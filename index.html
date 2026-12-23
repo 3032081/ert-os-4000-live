@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+  :root{
+    --bg:#060910; --panel:#0b1220; --panel2:#111b2e;
+    --gold:#d4af37; --gold2:#f5df94; --border:rgba(212,175,55,0.32);
+    --txt:#f1f5f9; --mut:#94a3b8; --sky:#38bdf8; --ok:#22c55e; --err:#ef4444;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+  .app{display:flex;flex-direction:column;height:100dvh;width:100vw}
+
+  /* HEADER */
+  header{height:48px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#080d18;border-bottom:1px solid var(--border);flex-shrink:0;z-index:1000}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#f5df94,#b8860b);color:#060910;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-txt b{color:var(--gold2);font-size:13px}
+  .brand-txt small{display:block;font-size:9.5px;color:var(--mut)}
+  .hdr-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+  /* BUTTONS & INPUTS */
+  .btn{padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;border:1px solid rgba(212,175,55,.35);background:#121c30;color:#e2e8f0;cursor:pointer;white-space:nowrap;transition:.15s}
+  .btn:hover{border-color:var(--gold);color:var(--gold2)}
+  .btn.on{background:rgba(212,175,55,.26);border-color:var(--gold);color:var(--gold2)}
+  .btn-gold{background:linear-gradient(135deg,#f5df94,#c5961c);color:#070a12;border:none}
+  .btn-sky{background:#0284c7;color:#fff;border-color:#38bdf8}
+  .btn-gps{background:rgba(37,99,235,.28);color:#bfdbfe;border-color:#60a5fa}
+  .btn-purp{background:rgba(147,51,234,.28);color:#e9d5ff;border-color:#c084fc}
+  .btn-red{background:#dc2626;color:#fff;border-color:#f87171}
+  select,input[type=number],input[type=text]{background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:7px;padding:5px 7px;font-size:11.5px;font-weight:700;outline:none}
+  input[type=range]{width:100%;accent-color:#d4af37;cursor:pointer}
+
+  /* WORKSPACE */
+  .work{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+  .drawer{width:320px;max-width:88vw;background:rgba(9,15,28,.96);border-left:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;z-index:900;flex-shrink:0;transition:transform .2s ease}
+  .drawer.closed{position:absolute;top:0;bottom:0;right:0;transform:translateX(105%)}
+  @media(max-width:820px){
+    .drawer{position:absolute;top:0;bottom:0;right:0;box-shadow:-6px 0 28px rgba(0,0,0,.65)}
+  }
+  .card{background:#10192c;border:1px solid rgba(148,163,184,.2);border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:6px}
+  .card.gold{border-color:rgba(212,175,55,.4)}
+  .card.sky{border-color:rgba(56,189,248,.45);background:#0c172b}
+  .card.purp{border-color:rgba(192,132,252,.45)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--gold2)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+  .row{display:flex;align-items:center;gap:5px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+  /* MAP CONTAINER */
+  .map-wrap{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
+  #map{flex:1;width:100%;height:100%;background:#111827;z-index:1}
+
+  /* FLOATING MAP OVERLAYS */
+  .float-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:700;pointer-events:none;flex-wrap:wrap}
+  .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(7,12,22,.86);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:4px 6px;pointer-events:auto;flex-wrap:wrap}
+  .float-bot{position:absolute;bottom:8px;left:8px;z-index:700;background:rgba(7,12,22,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:11px;padding:7px 9px;min-width:215px;font-size:10.5px}
+  .mini-sec{height:104px;background:#060c17;border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:600}
+  .mini-sec-h{padding:3px 10px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .mini-sec canvas{width:100%;flex:1;display:block}
+
+  /* FOOTER SEGMENTED RESISTIVITY BAR */
+  footer{padding:5px 10px 7px;background:#070c17;border-top:1px solid rgba(212,175,55,.45);display:flex;flex-direction:column;gap:4px;flex-shrink:0;z-index:1000}
+  .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;flex-wrap:wrap}
+  .badge{padding:2px 7px;border-radius:6px;font-weight:800;font-size:10.5px}
+  .b-err{background:rgba(239,68,68,.2);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+  .b-qual{background:rgba(34,197,94,.2);border:1px solid rgba(74,222,128,.5);color:#bbf7d0}
+  .seg-bar{height:20px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.2);font-size:9.5px;font-weight:800}
+  .seg-z{display:flex;align-items:center;justify-content:center;padding:0 3px;border-left:1px solid rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* MODALS (TABLE / CURVES / CONTACT R / SAFETY) */
+  .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.84);backdrop-filter:blur(6px);z-index:2000;display:none;align-items:center;justify-content:center;padding:12px}
+  .modal-bg.open{display:flex}
+  .modal{width:100%;max-width:960px;max-height:88dvh;background:#0a1120;border:1px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+  .modal-h{padding:10px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--gold2);font-size:13px}
+  .modal-b{padding:12px;overflow:auto;flex:1;min-height:0}
+  table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+  th{position:sticky;top:0;background:#142038;color:var(--gold2);padding:6px 5px;border-bottom:1px solid var(--border);text-align:center}
+  td{padding:5px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
+  .curves-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:460px}
+  @media(max-width:700px){.curves-grid{grid-template-columns:1fr;height:auto}}
+  .curve-box{background:#060b14;border:1px solid var(--border);border-radius:10px;padding:7px;display:flex;flex-direction:column;min-height:175px}
+  .curve-box canvas{width:100%;flex:1;display:block}
+
+  /* PULSING GOOGLE-STYLE LIVE GPS BLUE DOT */
+  .gps-dot-wrap{position:relative;width:24px;height:24px}
+  .gps-pulse{position:absolute;inset:-8px;border-radius:50%;background:rgba(37,99,235,.32);border:2px solid rgba(96,165,250,.85);animation:gpsPulse 1.8s infinite}
+  .gps-core{position:absolute;inset:4px;border-radius:50%;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 10px rgba(37,99,235,.9)}
+  @keyframes gpsPulse{0%{transform:scale(.75);opacity:.95}70%{transform:scale(1.65);opacity:0}100%{transform:scale(1.65);opacity:0}}
+
+  /* ELECTRODE PINS */
+  .epin{border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:9px;color:#050810;box-shadow:0 1px 4px rgba(0,0,0,.75)}
+  .epin.bend-edge{border:3px solid #d8b4fe;box-shadow:0 0 10px #c084fc}
+  .epin.active-tx{border:3px solid #fda4af;transform:scale(1.25)}
+  .flag-lbl{background:rgba(6,10,18,.9);border-radius:5px;padding:1px 5px;font-size:9.5px;font-weight:900;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP OS BAR -->
+  <header>
+    <div class="brand">
+      <div class="logo">E4</div>
+      <div class="brand-txt">
+        <b>ERT OS 4000</b>
+        <small>Google Maps حية + GPS حقيقي + انحناء الخط بمسافة ثابتة</small>
+      </div>
+    </div>
+    <div class="hdr-acts">
+      <button onclick="activateRealGps()" id="btnGpsTop" class="btn btn-gps">🔵 موقعي GPS</button>
+      <button onclick="openModal('tbl')" class="btn">📋 الجدول</button>
+      <button onclick="openModal('crv')" class="btn">📈 المنحنيات</button>
+      <button onclick="openModal('rc')" class="btn">⚡ التلامس</button>
+      <button onclick="openModal('safe')" class="btn btn-red">🛡️ REV228</button>
+      <button onclick="toggleDrawer()" id="btnMenu" class="btn btn-gold">⚙️ التحكم</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="work">
+    <!-- COLLAPSIBLE FIELD CONTROL DRAWER -->
+    <aside id="drawer" class="drawer">
+
+      <!-- 1. REAL LIVE GPS BLUE DOT -->
+      <div class="card sky">
+        <div class="card-h" style="color:#7dd3fc">
+          <span>🔵 الموقع الفعلي (GPS حي)</span>
+          <span id="gpsStatus" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
+        </div>
+        <div class="mono" style="font-size:10.5px;background:rgba(0,0,0,.35);padding:5px 7px;border-radius:7px;display:flex;justify-content:space-between">
+          <span id="gpsCoordsTxt">اضغط (موقعي GPS) للالتقاط</span>
+          <span id="gpsAccTxt" style="color:#7dd3fc">—</span>
+        </div>
+        <div class="grid2">
+          <button onclick="activateRealGps()" class="btn btn-gps">📡 التقاط موقعي الفعلي</button>
+          <button onclick="snapStartToGps()" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 ابدأ الخط من موقعي</button>
+        </div>
+        <div class="row">
+          <input id="manualCoords" type="text" placeholder="أو الصق إحداثي: 31.4175, 31.8144" style="flex:1;min-width:0;font-size:10.5px">
+          <button onclick="jumpManualCoords()" class="btn">انتقال</button>
+        </div>
+      </div>
+
+      <!-- 2. ELECTRODES & FIXED 0.25 EDITABLE SPACING -->
+      <div class="card gold">
+        <div class="card-h">
+          <span>⚙️ الأقطاب والمسافة الثابتة</span>
+          <span style="font-size:10px;color:#86efac">🔒 a مقفولة</span>
+        </div>
+        <div class="grid2">
+          <select id="selCount" onchange="rebuildSurvey(false)">
+            <option value="16">16 قطب</option>
+            <option value="24" selected>24 قطب</option>
+            <option value="32">32 قطب</option>
+            <option value="48">48 قطب</option>
+            <option value="64">64 قطب</option>
+          </select>
+          <select id="selUnit" onchange="changeUnit()">
+            <option value="m" selected>متر (كل 0.25 م)</option>
+            <option value="cm">سم (كل 0.25 سم)</option>
+          </select>
+        </div>
+        <div class="row">
+          <button onclick="stepSpacing(-0.25)" class="btn">−0.25</button>
+          <input id="inpSpacing" type="number" step="0.25" min="0.25" max="200" value="5.00" oninput="applyManualSpacing()" onchange="applyManualSpacing()" style="flex:1;min-width:0;text-align:center" class="mono">
+          <button onclick="stepSpacing(0.25)" class="btn">+0.25</button>
+        </div>
+        <div class="grid2">
+          <select id="selArray" onchange="rebuildSurvey(false)">
+            <option value="wenner">Wenner-Alpha</option>
+            <option value="schlum">Schlumberger</option>
+            <option value="dipole">Dipole-Dipole</option>
+          </select>
+          <select id="selScen" onchange="rebuildSurvey(false)">
+            <option value="gold_void">فراغ + عرق ذهب</option>
+            <option value="void">فراغ أثري عميق</option>
+            <option value="water">مياه جوفية</option>
+          </select>
+        </div>
+        <button id="btnPickLine" onclick="startPickStartDir()" class="btn" style="border-color:#34d399;color:#a7f3d0">
+          📍 حدد نقطة البداية واتجاه النهاية على Google Maps
+        </button>
+      </div>
+
+      <!-- 3. ARC-LENGTH-PRESERVING PERPENDICULAR LINE BEND -->
+      <div class="card purp">
+        <div class="card-h" style="color:#e9d5ff">
+          <span>↪ انحناء الخط (يمين / يسار فقط)</span>
+          <span id="bendValLbl" class="mono" style="color:var(--gold2)">0.0 m</span>
+        </div>
+        <button id="btnPickBend" onclick="startPickBendZone()" class="btn btn-purp">
+          ↪ اختر (بداية الانحناء) ثم (نهاية الانحناء) على الخط
+        </button>
+        <div class="grid2" style="font-size:10px">
+          <div>
+            <div style="color:var(--mut);margin-bottom:2px">بداية الانحناء:</div>
+            <select id="selBendStart" onchange="syncBendFromDropdown()" style="width:100%"></select>
+          </div>
+          <div>
+            <div style="color:var(--mut);margin-bottom:2px">نهاية الانحناء:</div>
+            <select id="selBendEnd" onchange="syncBendFromDropdown()" style="width:100%"></select>
+          </div>
+        </div>
+        <input id="rngBend" type="range" min="-30" max="30" step="0.5" value="0" oninput="setBendAmp(this.value)">
+        <div class="grid3">
+          <button onclick="nudgeBend(-1)" class="btn btn-purp">⤴ يسار الخط</button>
+          <button onclick="setBendAmp(0)" class="btn">➖ مستقيم</button>
+          <button onclick="nudgeBend(1)" class="btn btn-purp">يمين الخط ⤵</button>
+        </div>
+      </div>
+
+      <!-- 4. WHOLE LINE SHIFT + FIELD EXECUTION -->
+      <div class="card">
+        <div class="card-h" style="color:#7dd3fc">
+          <span>↔️ تحريك الخط كلياً والتشغيل</span>
+          <span id="shiftLbl" class="mono" style="color:var(--gold2)">0.0m</span>
+        </div>
+        <div class="grid3">
+          <button onclick="shiftWholeLine(-1)" class="btn">◀ خط يسار</button>
+          <button onclick="resetLineShift()" class="btn">🎯 تصفير</button>
+          <button onclick="shiftWholeLine(1)" class="btn">خط يمين ▶</button>
+        </div>
+        <div class="row" style="font-size:10px;justify-content:space-between">
+          <span style="color:var(--mut)">زاوية الخط: <b id="azLbl" style="color:var(--gold2)">90°</b></span>
+          <input id="rngAz" type="range" min="0" max="359" value="90" oninput="setAzimuth(this.value)" style="width:155px">
+        </div>
+        <div class="grid2">
+          <button onclick="runContactCheck()" class="btn btn-sky">⚡ 1. فحص الأقطاب</button>
+          <button onclick="startSurveyScan()" class="btn btn-gold">▶ 2. بدء المسح</button>
+        </div>
+        <div class="grid3">
+          <button onclick="fixPoorStakes()" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
+          <button onclick="exportKml()" class="btn">🌍 KML</button>
+          <button onclick="exportCsv()" class="btn">📊 CSV</button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN REAL GOOGLE MAPS VIEWPORT -->
+    <div class="map-wrap">
+      <!-- TOP FLOATING GOOGLE MAP LAYER SWITCHER -->
+      <div class="float-top">
+        <div class="pill-bar">
+          <button id="ly-y" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين (قمر+شوارع)</button>
+          <button id="ly-s" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر صناعي</button>
+          <button id="ly-p" onclick="setGoogleLayer('p')" class="btn">⛰️ تضاريس</button>
+          <button id="ly-m" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
+        </div>
+        <div class="pill-bar" style="font-size:10.5px">
+          <span id="statusBanner" style="color:var(--gold2);font-weight:800">خريطة Google Maps الحية جاهزة — اضغط 🔵 موقعي GPS</span>
+        </div>
+      </div>
+
+      <!-- LIVE LEAFLET + GOOGLE MAPS -->
+      <div id="map"></div>
+
+      <!-- FLOATING TELEMETRY CARD -->
+      <div class="float-bot">
+        <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--gold2);margin-bottom:4px">
+          <span id="lineInfoTxt">🔒 a=5.00m | L=115.0m</span>
+          <span id="quadTxt" class="mono" style="color:#7dd3fc">A:1 B:4</span>
+        </div>
+        <div class="grid3 mono" style="text-align:center;background:rgba(0,0,0,.38);padding:4px;border-radius:7px;font-size:10px">
+          <div><div style="color:var(--mut);font-size:8.5px">ρa (Ω·m)</div><b id="liveRho" style="color:#fde047">—</b></div>
+          <div><div style="color:var(--mut);font-size:8.5px">العمق Z</div><b id="liveZ" style="color:#7dd3fc">—</b></div>
+          <div><div style="color:var(--mut);font-size:8.5px">التقدم</div><b id="livePct" style="color:#86efac">0%</b></div>
+        </div>
+      </div>
+
+      <!-- SYNCED LIVE 2D DEPTH SECTION DRAWER -->
+      <div class="mini-sec">
+        <div class="mini-sec-h">
+          <span style="color:var(--gold2);font-weight:800">📊 المقطع الرأسي الحي المتزامن مع خريطة Google Maps (2D ERT)</span>
+          <span id="secStats" class="mono" style="color:#7dd3fc">0 / 0</span>
+        </div>
+        <canvas id="miniSecCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSISTENT DYNAMIC RESISTIVITY-SEGMENTED GUIDANCE BAR + RMS ERROR % + QUALITY % -->
+  <footer>
+    <div class="ft-top">
+      <div style="font-weight:800;color:var(--gold2)">
+        📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:
+        <span id="rhoRangeTxt" class="mono" style="color:#7dd3fc">16 – 4600 Ω·m</span>
+      </div>
+      <div style="display:flex;gap:6px" class="mono">
+        <span id="ftRms" class="badge b-err">نسبة الخطأ RMS: 1.9%</span>
+        <span id="ftQual" class="badge b-qual">جودة الفحص: 94% (ممتاز)</span>
+      </div>
+    </div>
+    <div id="segBar" class="seg-bar"></div>
+  </footer>
+
+</div>
+
+<!-- MODALS: MEASUREMENT TABLE, 4 SCIENTIFIC CURVES, CONTACT R, REV228 SAFETY -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-h">
+      <span id="modalTitle">جدول القياسات</span>
+      <div style="display:flex;gap:6px">
+        <button id="modalActionBtn" class="btn btn-gold" style="display:none"></button>
+        <button onclick="closeModal()" class="btn">✕ إغلاق</button>
+      </div>
+    </div>
+    <div id="modalBody" class="modal-b"></div>
+  </div>
+</div>
+
+<script>
+// ================= STATE =================
+const S = {
+  // Default center: Damietta / Egypt (immediately flies to user's real GPS upon click!)
+  centerLat: 31.4175, centerLon: 31.8144,
+  gpsLat: null, gpsLon: null, gpsAcc: 5, gpsWatchId: null,
+  count: 24, spacingVal: 5.00, unit: 'm', arr: 'wenner', scen: 'gold_void',
+  azDeg: 90, shiftM: 0,
+  bendStart: 7, bendEnd: 16, bendAmp: 0,
+  pickMode: null, // 'line1','line2','bend1','bend2'
+  tempStartLL: null,
+  electrodes: [], // {id, lat, lon, rc, checked}
+  readings: [], scanIdx: 0, scanning: false, checking: false, checkIdx: 0,
+  fsm: 'READY', rstC: false, rstA: false, openModalId: null
+};
+
+// ================= LEAFLET REAL GOOGLE MAPS INIT =================
+const map = L.map('map', { center: [S.centerLat, S.centerLon], zoom: 18, maxZoom: 21, zoomControl: true });
+const gLayers = {
+  y: L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Hybrid' }),
+  s: L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Satellite' }),
+  p: L.tileLayer('https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Terrain' }),
+  m: L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Streets' })
+};
+let curLayerKey = 'y';
+gLayers.y.addTo(map);
+L.control.scale({ metric:true, imperial:false, position:'bottomright' }).addTo(map);
+
+const heatGroup = L.layerGroup().addTo(map);
+const lineGroup = L.layerGroup().addTo(map);
+const pinGroup  = L.layerGroup().addTo(map);
+const gpsGroup  = L.layerGroup().addTo(map);
+let gpsMarker = null, gpsCircle = null;
+
+function setGoogleLayer(k){
+  map.removeLayer(gLayers[curLayerKey]);
+  curLayerKey = k; gLayers[k].addTo(map);
+  ['y','s','p','m'].forEach(id => document.getElementById('ly-'+id).classList.toggle('on', id===k));
+}
+function toggleDrawer(){ document.getElementById('drawer').classList.toggle('closed'); setTimeout(()=>map.invalidateSize(), 220); }
+
+// ================= REAL HARDWARE HTTPS GPS (PULSING BLUE DOT) =================
+function activateRealGps(){
+  if(!navigator.geolocation){
+    setStatus('⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً');
+    return;
+  }
+  document.getElementById('gpsStatus').textContent = 'جاري الالتقاط...';
+  document.getElementById('btnGpsTop').textContent = '🔵 جاري البحث...';
+  if(S.gpsWatchId !== null) navigator.geolocation.clearWatch(S.gpsWatchId);
+  let firstFix = true;
+  S.gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    S.gpsLat = pos.coords.latitude;
+    S.gpsLon = pos.coords.longitude;
+    S.gpsAcc = Math.max(1.5, pos.coords.accuracy || 5);
+    document.getElementById('gpsStatus').textContent = 'GPS حقيقي ✓';
+    document.getElementById('btnGpsTop').textContent = '🔵 GPS متصل ✓';
+    document.getElementById('gpsCoordsTxt').textContent = `${S.gpsLat.toFixed(6)}°N, ${S.gpsLon.toFixed(6)}°E`;
+    document.getElementById('gpsAccTxt').textContent = `±${Math.round(S.gpsAcc)}m`;
+    document.getElementById('manualCoords').value = `${S.gpsLat.toFixed(6)}, ${S.gpsLon.toFixed(6)}`;
+    renderGpsBlueDot();
+    if(firstFix){
+      firstFix = false;
+      S.centerLat = S.gpsLat; S.centerLon = S.gpsLon; S.shiftM = 0;
+      map.flyTo([S.gpsLat, S.gpsLon], 19, { duration: 1.1 });
+      rebuildSurvey(false);
+      setStatus(`🔵 تم تحديد موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر على Google Maps`);
+    }
+  }, err => {
+    document.getElementById('gpsStatus').textContent = 'تعذّر الإذن';
+    document.getElementById('btnGpsTop').textContent = '🔵 تفعيل GPS';
+    setStatus('⚠️ يرجى السماح بإذن الموقع (Location) في المتصفح وتفعيل GPS الهاتف');
+  }, { enableHighAccuracy:true, maximumAge:1500, timeout:12000 });
+}
+
+function renderGpsBlueDot(){
+  if(S.gpsLat === null) return;
+  gpsGroup.clearLayers();
+  gpsCircle = L.circle([S.gpsLat, S.gpsLon], { radius: S.gpsAcc, color:'#60a5fa', weight:1.5, fillColor:'#3b82f6', fillOpacity:0.16 }).addTo(gpsGroup);
+  const blueIcon = L.divIcon({ className:'', html:'<div class="gps-dot-wrap"><div class="gps-pulse"></div><div class="gps-core"></div></div>', iconSize:[24,24], iconAnchor:[12,12] });
+  gpsMarker = L.marker([S.gpsLat, S.gpsLon], { icon:blueIcon, zIndexOffset:1000 }).bindTooltip('🔵 موقعك الفعلي (GPS حي)', { direction:'top', offset:[0,-10] }).addTo(gpsGroup);
+}
+
+function snapStartToGps(){
+  if(S.gpsLat === null){ activateRealGps(); return; }
+  const totalL = (S.count - 1) * spM();
+  const c = offsetLL(S.gpsLat, S.gpsLon, S.azDeg, totalL / 2);
+  S.centerLat = c.lat; S.centerLon = c.lon; S.shiftM = 0;
+  buildBentLine(); drawAllMapLayers();
+  map.panTo([S.gpsLat, S.gpsLon]);
+  setStatus('📍 تم تثبيت بداية الخط (START) على النقطة الزرقاء لموقعك');
+}
+
+function jumpManualCoords(){
+  const p = document.getElementById('manualCoords').value.split(/[,\s]+/).map(Number);
+  if(p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])){
+    S.gpsLat = p[0]; S.gpsLon = p[1]; S.centerLat = p[0]; S.centerLon = p[1]; S.shiftM = 0;
+    renderGpsBlueDot(); map.flyTo([p[0], p[1]], 19, { duration:0.8 });
+    buildBentLine(); drawAllMapLayers();
+    setStatus(`📍 تم الانتقال للإحداثي ${p[0].toFixed(5)}, ${p[1].toFixed(5)}`);
+  }
+}
+
+// ================= GEODESIC HELPERS & FIXED SPACING =================
+function spM(){ return Math.max(0.0025, S.unit === 'm' ? S.spacingVal : S.spacingVal / 100); }
+function fmtD(m){ return S.unit === 'm' ? `${m.toFixed(2)}m` : `${(m*100).toFixed(2)}cm`; }
+function offsetLL(lat, lon, brgDeg, distM){
+  const R = 6378137, br = brgDeg * Math.PI / 180, lr = lat * Math.PI / 180;
+  return { lat: lat + (distM * Math.cos(br) / R) * 180 / Math.PI, lon: lon + (distM * Math.sin(br) / (R * Math.cos(lr))) * 180 / Math.PI };
+}
+function bearingLL(a, b){
+  const r = Math.PI/180, dL = (b.lon - a.lon)*r;
+  return (Math.atan2(Math.sin(dL)*Math.cos(b.lat*r), Math.cos(a.lat*r)*Math.sin(b.lat*r) - Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos(dL))*180/Math.PI + 360) % 360;
+}
+function setStatus(t){ document.getElementById('statusBanner').textContent = t; }
+
+function ertColor(rho, alpha=1){
+  const t = Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.min(10000, rho))) - 1) / 3));
+  let r=0,g=0,b=0;
+  if(t<0.22){ const u=t/0.22; r=8; g=35+145*u; b=165+85*u; }
+  else if(t<0.45){ const u=(t-0.22)/0.23; r=10+45*u; g=180+65*u; b=250-170*u; }
+  else if(t<0.68){ const u=(t-0.45)/0.23; r=55+195*u; g=245-15*u; b=80-70*u; }
+  else if(t<0.86){ const u=(t-0.68)/0.18; r=250; g=230-150*u; b=10; }
+  else { const u=(t-0.86)/0.14; r=250-75*u; g=80-70*u; b=10+18*u; }
+  return `rgba(${r|0},${g|0},${b|0},${alpha})`;
+}
+function evalSubsurface(xN, zN){
+  let rho = 65 + zN * 145;
+  if(S.scen === 'gold_void'){
+    const d1 = Math.hypot((xN - 0.64)/0.14, (zN - 0.44)/0.22);
+    if(d1 < 1.3) rho = Math.max(rho, 4600 * Math.exp(-d1*d1*1.6));
+    const d2 = Math.hypot((xN - 0.34)/0.13, (zN - 0.36)/0.20);
+    if(d2 < 1.1) rho = 16 + (rho - 16) * Math.min(1, d2*d2);
+  } else if(S.scen === 'void'){
+    const dV = Math.hypot((xN - 0.50)/0.16, (zN - 0.42)/0.24);
+    if(dV < 1.35) rho = Math.max(rho, 6800 * Math.exp(-dV*dV*1.5));
+  } else {
+    rho = 280 + zN * 240;
+    const dW = Math.hypot((xN - 0.52)/0.24, (zN - 0.50)/0.25);
+    if(dW < 1.2) rho = 14 + (rho - 14) * Math.min(1, dW*dW);
+  }
+  return Math.max(10, Math.min(10000, rho));
+}
+
+// ================= ARC-LENGTH-PRESERVING PERPENDICULAR LINE BEND =================
+function buildBentLine(){
+  const aM = spM(), N = S.count;
+  const s0 = Math.min(S.bendStart, S.bendEnd) * aM;
+  const s1 = Math.max(S.bendStart, S.bendEnd) * aM;
+  const bLen = Math.max(aM, s1 - s0);
+  const ampM = S.bendAmp * (S.unit === 'm' ? 1 : 0.01);
+  const perpAt = (x) => (x <= s0 || x >= s1 || Math.abs(ampM) < 1e-6) ? 0 : ampM * Math.pow(Math.sin(Math.PI * (x - s0) / bLen), 2);
+
+  const fine = aM / 40;
+  const pts = [{x:0, y:0}];
+  let cx = 0, cy = 0;
+  for(let k=1; k<N; k++){
+    let acc = 0;
+    while(acc < aM){
+      const nx = cx + fine, ny = perpAt(nx);
+      acc += Math.hypot(nx - cx, ny - cy);
+      cx = nx; cy = ny;
+    }
+    pts.push({x:cx, y:cy});
+  }
+  const midX = pts[N-1].x / 2;
+  const prev = S.electrodes.map(e => ({rc:e.rc, checked:e.checked}));
+  S.electrodes = [];
+  for(let i=0; i<N; i++){
+    const along = (pts[i].x - midX) + S.shiftM;
+    const perp = pts[i].y;
+    const p1 = offsetLL(S.centerLat, S.centerLon, S.azDeg, along);
+    const p2 = offsetLL(p1.lat, p1.lon, (S.azDeg + 90) % 360, perp);
+    let rc = prev[i] ? prev[i].rc : (0.65 + ((i*19+5)%13)*0.11);
+    if(!prev[i]){ if(i===Math.floor(N*0.28)||i===Math.floor(N*0.72)) rc=7.4; else if(i===Math.floor(N*0.5)) rc=3.1; }
+    S.electrodes.push({ id:i+1, lat:p2.lat, lon:p2.lon, rc:+rc.toFixed(2), checked: prev[i]?prev[i].checked:false });
+  }
+  document.getElementById('bendValLbl').textContent = `${S.bendAmp>=0?'+':''}${S.bendAmp.toFixed(1)} ${S.unit}`;
+  document.getElementById('shiftLbl').textContent = `${S.shiftM>=0?'+':''}${fmtD(S.shiftM)}`;
+  document.getElementById('lineInfoTxt').textContent = `🔒 a=${fmtD(aM)} | L=${fmtD((N-1)*aM)}`;
+}
+
+function drawAllMapLayers(){
+  heatGroup.clearLayers(); lineGroup.clearLayers(); pinGroup.clearLayers();
+  if(S.electrodes.length < 2) return;
+
+  // 1. Progressive Geodesic ERT Heatmap Corridor ON GOOGLE MAPS following the exact bent line!
+  const prog = S.readings.length ? (S.scanIdx / S.readings.length) : 0;
+  if(prog > 0.01){
+    const segs = Math.max(1, Math.floor((S.electrodes.length - 1) * Math.min(1, prog * 1.08)));
+    const halfW = Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * 0.12));
+    for(let i=0; i<segs; i++){
+      const e0 = S.electrodes[i], e1 = S.electrodes[i+1];
+      const brg = bearingLL(e0, e1), perpR = (brg + 90) % 360;
+      const xN = (i + 0.5) / (S.electrodes.length - 1);
+      for(let b=0; b<5; b++){
+        const f0 = (b/5)*2 - 1, f1 = ((b+1)/5)*2 - 1, de = Math.abs((f0+f1)/2);
+        const rho = evalSubsurface(xN, 0.45 * (1 - de*0.2));
+        const c1 = offsetLL(e0.lat, e0.lon, perpR, halfW * f0);
+        const c2 = offsetLL(e1.lat, e1.lon, perpR, halfW * f0);
+        const c3 = offsetLL(e1.lat, e1.lon, perpR, halfW * f1);
+        const c4 = offsetLL(e0.lat, e0.lon, perpR, halfW * f1);
+        L.polygon([[c1.lat,c1.lon],[c2.lat,c2.lon],[c3.lat,c3.lon],[c4.lat,c4.lon]], {
+          stroke:false, fillColor:ertColor(rho, 1), fillOpacity: 0.72 * (1 - de*0.45), interactive:false
+        }).addTo(heatGroup);
+      }
+    }
+    if(prog > 0.65){
+      const tIdx = Math.min(S.electrodes.length-1, Math.floor(S.electrodes.length * (S.scen==='gold_void'?0.64:0.50)));
+      const te = S.electrodes[tIdx];
+      L.circle([te.lat, te.lon], { radius: halfW*0.85, color:'#fef08a', weight:2.2, dashArray:'6 5', fillOpacity:0.06, interactive:false }).addTo(heatGroup);
+    }
+  }
+
+  // 2. Main Survey Polyline + Glowing Purple Bend Segment
+  L.polyline(S.electrodes.map(e => [e.lat, e.lon]), { color:'#f5df94', weight:3, opacity:0.95 }).addTo(lineGroup);
+  const bendSlice = S.electrodes.slice(S.bendStart, S.bendEnd + 1);
+  if(bendSlice.length >= 2){
+    L.polyline(bendSlice.map(e => [e.lat, e.lon]), { color:'#c084fc', weight:5, opacity:0.95 }).addTo(lineGroup);
+  }
+
+  // 3. Smart Electrode Markers on Google Maps
+  const curR = (S.scanning && S.scanIdx > 0) ? S.readings[S.scanIdx - 1] : null;
+  S.electrodes.forEach((e, idx) => {
+    let bg = '#64748b';
+    if(e.checked) bg = e.rc > 5 ? '#ef4444' : (e.rc >= 2 ? '#f59e0b' : '#22c55e');
+    if(S.checking && idx === S.checkIdx) bg = '#38bdf8';
+    const isEdge = (idx === S.bendStart || idx === S.bendEnd);
+    const isTx = curR && (e.id === curR.a || e.id === curR.b);
+    if(isTx) bg = '#f43f5e';
+    const sz = (isEdge || isTx) ? 20 : 17;
+    const icon = L.divIcon({
+      className:'',
+      html:`<div class="epin ${isEdge?'bend-edge':''} ${isTx?'active-tx':''}" style="width:${sz}px;height:${sz}px;background:${bg}">${e.id}</div>`,
+      iconSize:[sz,sz], iconAnchor:[sz/2,sz/2]
+    });
+    const mk = L.marker([e.lat, e.lon], { icon }).addTo(pinGroup);
+    mk.on('click', () => onElectrodeClick(idx));
+    mk.bindTooltip(`E${e.id} | Rc=${e.rc} kΩ`, { direction:'top', offset:[0,-8] });
+  });
+
+  // START / END & BEND START / BEND END Flags
+  const addFlag = (e, text, col, dy) => {
+    const ic = L.divIcon({ className:'', html:`<div class="flag-lbl" style="color:${col};border:1px solid ${col}">${text}</div>`, iconSize:[64,18], iconAnchor:[32,dy] });
+    L.marker([e.lat, e.lon], { icon:ic, interactive:false }).addTo(pinGroup);
+  };
+  addFlag(S.electrodes[0], '▶ START', '#34d399', 26);
+  addFlag(S.electrodes[S.electrodes.length-1], 'END ■', '#fb7185', 26);
+  if(S.electrodes[S.bendStart]) addFlag(S.electrodes[S.bendStart], `↪ بداية E${S.bendStart+1}`, '#e9d5ff', -14);
+  if(S.electrodes[S.bendEnd])   addFlag(S.electrodes[S.bendEnd],   `نهاية E${S.bendEnd+1} ↩`, '#e9d5ff', -14);
+}
+
+function onElectrodeClick(idx){
+  if(S.pickMode === 'bend1'){
+    S.bendStart = idx; S.pickMode = 'bend2';
+    setStatus(`2️⃣ بداية الانحناء: E${idx+1} — الآن اضغط على قطب (نهاية الانحناء)`);
+    drawAllMapLayers(); return;
+  }
+  if(S.pickMode === 'bend2'){
+    S.bendEnd = idx;
+    if(S.bendStart > S.bendEnd){ const t=S.bendStart; S.bendStart=S.bendEnd; S.bendEnd=t; }
+    if(S.bendEnd - S.bendStart < 2) S.bendEnd = Math.min(S.count-1, S.bendStart + 2);
+    S.pickMode = null;
+    document.getElementById('btnPickBend').classList.remove('on');
+    document.getElementById('selBendStart').value = S.bendStart;
+    document.getElementById('selBendEnd').value = S.bendEnd;
+    if(Math.abs(S.bendAmp) < 0.5) setBendAmp(8);
+    else { buildBentLine(); drawAllMapLayers(); }
+    setStatus(`✅ تم تحديد الانحناء بين E${S.bendStart+1} و E${S.bendEnd+1} مع بقاء المسافة a ثابتة`);
+    return;
+  }
+  // Tap red electrode to re-test & fix contact resistance!
+  if(S.electrodes[idx].rc > 5.0){
+    S.electrodes[idx].rc = 0.82; S.electrodes[idx].checked = true;
+    updateQualityBar(); drawAllMapLayers();
+    setStatus(`💧 تم ترطيب وإصلاح القطب E${idx+1} (Rc = 0.82 kΩ)`);
+  }
+}
+
+map.on('click', ev => {
+  if(S.pickMode === 'line1'){
+    S.tempStartLL = { lat: ev.latlng.lat, lon: ev.latlng.lng }; S.pickMode = 'line2';
+    setStatus('2️⃣ تم تحديد البداية — اضغط على Google Maps لتحديد اتجاه النهاية (المسافة a تظل ثابتة)');
+  } else if(S.pickMode === 'line2'){
+    const p2 = { lat: ev.latlng.lat, lon: ev.latlng.lng };
+    S.azDeg = Math.round(bearingLL(S.tempStartLL, p2));
+    document.getElementById('azLbl').textContent = S.azDeg + '°';
+    document.getElementById('rngAz').value = S.azDeg;
+    const totalL = (S.count - 1) * spM();
+    const c = offsetLL(S.tempStartLL.lat, S.tempStartLL.lon, S.azDeg, totalL / 2);
+    S.centerLat = c.lat; S.centerLon = c.lon; S.shiftM = 0; S.pickMode = null;
+    document.getElementById('btnPickLine').classList.remove('on');
+    buildBentLine(); drawAllMapLayers();
+    setStatus(`✅ تم رسم الخط بالاتجاه ${S.azDeg}° مع بقاء المسافة a=${fmtD(spM())} ثابتة`);
+  }
+});
+
+// ================= CONTROLS =================
+function changeUnit(){ S.unit = document.getElementById('selUnit').value; rebuildSurvey(false); }
+function stepSpacing(d){ S.spacingVal = Math.max(0.25, +(S.spacingVal + d).toFixed(2)); document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2); rebuildSurvey(false); }
+function applyManualSpacing(){ const v = parseFloat(document.getElementById('inpSpacing').value); if(!isNaN(v) && v >= 0.25){ S.spacingVal = +v.toFixed(2); rebuildSurvey(false); } }
+function startPickStartDir(){ S.pickMode = 'line1'; document.getElementById('btnPickLine').classList.add('on'); setStatus('1️⃣ اضغط على خريطة Google Maps لتحديد نقطة البداية START'); }
+function startPickBendZone(){ S.pickMode = 'bend1'; document.getElementById('btnPickBend').classList.add('on'); setStatus('1️⃣ اضغط القطب الأول على الخط لتحديد (بداية الانحناء)'); }
+function setBendAmp(v){ S.bendAmp = Math.max(-30, Math.min(30, parseFloat(v))); document.getElementById('rngBend').value = S.bendAmp; buildBentLine(); drawAllMapLayers(); }
+function nudgeBend(dir){ setBendAmp(S.bendAmp + dir * 2.5); }
+function syncBendFromDropdown(){
+  const a = parseInt(document.getElementById('selBendStart').value,10), b = parseInt(document.getElementById('selBendEnd').value,10);
+  S.bendStart = Math.min(a,b); S.bendEnd = Math.max(a,b);
+  if(S.bendEnd - S.bendStart < 2) S.bendEnd = Math.min(S.count-1, S.bendStart + 2);
+  buildBentLine(); drawAllMapLayers();
+}
+function shiftWholeLine(dir){ S.shiftM += dir * spM(); buildBentLine(); drawAllMapLayers(); }
+function resetLineShift(){ S.shiftM = 0; buildBentLine(); drawAllMapLayers(); }
+function setAzimuth(v){ S.azDeg = parseInt(v,10); document.getElementById('azLbl').textContent = S.azDeg + '°'; buildBentLine(); drawAllMapLayers(); }
+
+function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
+function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
+function startSurveyScan(){
+  if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
+  S.checking = false; S.electrodes.forEach(e=>e.checked=true);
+  if(S.scanIdx >= S.readings.length) S.scanIdx = 0;
+  S.scanning = true;
+  setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
+}
+
+function rebuildSurvey(fitBounds=false){
+  S.count = parseInt(document.getElementById('selCount').value, 10);
+  S.arr = document.getElementById('selArray').value;
+  S.scen = document.getElementById('selScen').value;
+  S.scanning = false; S.checking = false; S.scanIdx = 0; S.checkIdx = 0;
+
+  const s1 = document.getElementById('selBendStart'), s2 = document.getElementById('selBendEnd');
+  const opts = Array.from({length:S.count}, (_,i)=>`<option value="${i}">E${i+1}</option>`).join('');
+  s1.innerHTML = opts; s2.innerHTML = opts;
+  S.bendStart = Math.min(S.bendStart, S.count - 3);
+  S.bendEnd = Math.min(Math.max(S.bendStart + 2, S.bendEnd), S.count - 1);
+  s1.value = S.bendStart; s2.value = S.bendEnd;
+
+  S.electrodes = [];
+  buildBentLine();
+
+  const aM = spM(), totalLen = (S.count - 1) * aM;
+  S.readings = [];
+  const maxN = Math.min(7, Math.floor((S.count - 1) / 3));
+  let seq = 1;
+  for(let n=1; n<=maxN; n++){
+    for(let i=0; i<S.count; i++){
+      let a,b,m,nn, xMid, zP, kFac;
+      if(S.arr==='wenner'){ a=i+1; m=a+n; nn=a+2*n; b=a+3*n; if(b>S.count)break; xMid=((a+b-2)/2)*aM; zP=0.519*n*aM; kFac=2*Math.PI*n*aM; }
+      else if(S.arr==='dipole'){ a=i+1; b=i+2; m=b+n; nn=m+1; if(nn>S.count)break; xMid=((a+nn-2)/2)*aM; zP=0.416*(n+1)*aM; kFac=Math.PI*n*(n+1)*(n+2)*aM; }
+      else { a=i+1; m=a+n; nn=m+1; b=nn+n; if(b>S.count)break; xMid=((m+nn-2)/2)*aM; zP=0.38*(b-a)*aM; kFac=Math.PI*n*(n+1)*aM; }
+      const rhoT = evalSubsurface(xMid/Math.max(0.01,totalLen), Math.min(1, zP/Math.max(0.5,totalLen*0.25)));
+      const rhoApp = +(rhoT*(1+Math.sin(seq*12.7)*0.028)).toFixed(1);
+      const rhoPred = +(rhoT*(1+Math.cos(seq*5.3)*0.015)).toFixed(1);
+      S.readings.push({ seq:seq++, a, b, m, n:nn, k:+kFac.toFixed(1), x:+xMid.toFixed(2), z:+zP.toFixed(2), v:+((rhoApp*450)/Math.max(0.1,kFac)).toFixed(2), i:450, rho:rhoApp, pred:rhoPred, active:true });
+    }
+  }
+  updateQualityBar(); drawAllMapLayers(); drawMiniSection();
+  if(fitBounds && S.electrodes.length >= 2){
+    map.fitBounds(L.latLngBounds(S.electrodes.map(e=>[e.lat,e.lon])).pad(0.28));
+  }
+}
+
+// ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
+function updateQualityBar(){
+  const pct = S.readings.length ? Math.round((S.scanIdx / S.readings.length) * 100) : 0;
+  document.getElementById('livePct').textContent = pct + '%';
+  document.getElementById('secStats').textContent = `${S.scanIdx} / ${S.readings.length}`;
+  const sample = S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx).filter(d=>d.active) : S.readings.filter(d=>d.active);
+  let errSum=0, rMin=1e9, rMax=0; const bins=[0,0,0,0,0];
+  sample.forEach(d => {
+    errSum += Math.abs(d.rho - d.pred) / Math.max(1, d.rho) * 100;
+    rMin = Math.min(rMin, d.rho); rMax = Math.max(rMax, d.rho);
+    if(d.rho < 40) bins[0]++; else if(d.rho < 150) bins[1]++; else if(d.rho < 500) bins[2]++; else if(d.rho < 1500) bins[3]++; else bins[4]++;
+  });
+  const rms = sample.length ? errSum / sample.length : 1.9;
+  const poor = S.electrodes.filter(e=>e.rc>5).length / Math.max(1, S.electrodes.length);
+  const qual = Math.max(45, Math.min(99, Math.round(99 - rms*2.8 - poor*35)));
+  document.getElementById('ftRms').textContent = `نسبة الخطأ RMS: ${rms.toFixed(1)}%`;
+  document.getElementById('ftQual').textContent = `جودة الفحص: ${qual}% (${qual>=88?'ممتاز':qual>=72?'جيد جداً':'افحص الأقطاب'})`;
+  document.getElementById('rhoRangeTxt').textContent = sample.length ? `${rMin.toFixed(0)} – ${rMax.toFixed(0)} Ω·m` : '—';
+  const meta=[{t:'<40 مياه',bg:'#0284c7',fg:'#fff'},{t:'40–150 رطب',bg:'#10b981',fg:'#04140d'},{t:'150–500 طمي',bg:'#eab308',fg:'#1a1200'},{t:'500–1.5k صخر',bg:'#f97316',fg:'#fff'},{t:'>1.5k فراغ',bg:'#dc2626',fg:'#fff'}];
+  const tot = Math.max(1, sample.length);
+  document.getElementById('segBar').innerHTML = bins.map((c,i)=>{ const p=Math.round(c/tot*100); return `<div class="seg-z" style="flex:${Math.max(10,p)};background:${meta[i].bg};color:${meta[i].fg}">${meta[i].t} (${p}%)</div>`; }).join('');
+}
+
+function drawMiniSection(){
+  const c = document.getElementById('miniSecCanvas'), r = c.getBoundingClientRect(); if(!r.width||!r.height) return;
+  c.width = Math.floor(r.width); c.height = Math.floor(r.height);
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.fillStyle='#050a14'; ctx.fillRect(0,0,W,H);
+  const pad=22, gw=W-44, gh=H-8, ins=gw*0.2;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(pad,4); ctx.lineTo(pad+gw,4); ctx.lineTo(pad+gw-ins,4+gh); ctx.lineTo(pad+ins,4+gh); ctx.closePath(); ctx.clip();
+  const cols=44, rows=10, act=Math.floor(cols*(S.readings.length?S.scanIdx/S.readings.length:0));
+  for(let ix=0;ix<act;ix++) for(let iz=0;iz<rows;iz++){ ctx.fillStyle=ertColor(evalSubsurface((ix+0.5)/cols,(iz+0.5)/rows),1); ctx.fillRect(pad+ix*gw/cols,4+iz*gh/rows,gw/cols+1,gh/rows+1); }
+  ctx.restore();
+  ctx.strokeStyle='rgba(212,175,55,0.65)'; ctx.beginPath(); ctx.moveTo(pad,4); ctx.lineTo(pad+gw,4); ctx.lineTo(pad+gw-ins,4+gh); ctx.lineTo(pad+ins,4+gh); ctx.closePath(); ctx.stroke();
+}
+
+// ================= MODALS (TABLE, 4 CURVES, CONTACT R, SAFETY) =================
+function openModal(id){
+  S.openModalId = id;
+  const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
+  act.style.display = 'none';
+  if(id === 'tbl'){
+    t.textContent = `📋 جدول القياسات التفاعلي (${S.readings.length} قراءة)`;
+    act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
+    const rows = S.readings.slice(0, Math.max(25, S.scanIdx)).map((d,idx)=>{
+      const err = (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1);
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td class="mono">${d.a}-${d.b}-${d.m}-${d.n}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
+    }).join('');
+    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } else if(id === 'crv'){
+    t.textContent = '📈 المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)';
+    b.innerHTML = `<div class="curves-grid">
+      <div class="curve-box"><div style="font-size:11px;font-weight:800;color:#f5df94;margin-bottom:4px">1. 1D VES Sounding (Log ρa vs Z)</div><canvas id="c1"></canvas></div>
+      <div class="curve-box"><div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:4px">2. البروفيل الأفقي (ρa vs Distance X)</div><canvas id="c2"></canvas></div>
+      <div class="curve-box"><div style="font-size:11px;font-weight:800;color:#d8b4fe;margin-bottom:4px">3. تقارب خطأ العكس (RMS Convergence)</div><canvas id="c3"></canvas></div>
+      <div class="curve-box"><div style="font-size:11px;font-weight:800;color:#86efac;margin-bottom:4px">4. موجة الحقن الثنائية واضمحلال IP</div><canvas id="c4"></canvas></div>
+    </div>`;
+    setTimeout(drawModalCurves, 40);
+  } else if(id === 'rc'){
+    t.textContent = '⚡ فحص مقاومة تلامس الإلكترودات (Contact Resistance)';
+    act.style.display = 'inline-block'; act.textContent = '💧 إصلاح الأقطاب الحمراء'; act.onclick = ()=>{ fixPoorStakes(); openModal('rc'); };
+    b.innerHTML = `<div style="height:260px"><canvas id="rcModC" style="width:100%;height:100%"></canvas></div>`;
+    setTimeout(()=>{
+      const c=document.getElementById('rcModC'), r=c.getBoundingClientRect(); c.width=r.width; c.height=r.height;
+      const ctx=c.getContext('2d'), W=c.width, H=c.height; ctx.fillStyle='#060b14'; ctx.fillRect(0,0,W,H);
+      const bw=Math.max(5,(W-24)/S.electrodes.length-2);
+      S.electrodes.forEach((e,i)=>{ const h=Math.min(1,e.rc/10)*(H-28); ctx.fillStyle=e.rc>5?'#ef4444':(e.rc>=2?'#f59e0b':'#22c55e'); ctx.fillRect(12+i*((W-24)/S.electrodes.length), H-18-h, bw, h); ctx.fillStyle='#94a3b8'; ctx.font='9px monospace'; ctx.textAlign='center'; if(S.count<=32||i%2===0) ctx.fillText(e.id, 12+i*((W-24)/S.electrodes.length)+bw/2, H-5); });
+    }, 40);
+  } else if(id === 'safe'){
+    t.textContent = '🛡️ أمان REV228 (7-State FSM — L0–L2 Sim) + فاحص أرضي 50V';
+    b.innerHTML = `<div class="grid2" style="gap:12px">
+      <div class="card" style="border-color:#ef4444">
+        <div class="card-h" style="color:#fca5a5">7-State Safety FSM (REV228)</div>
+        <div id="fsmTxt" class="mono" style="background:#050810;padding:8px;border-radius:7px;font-size:11px">STATE: ${S.fsm} | PSFB 200kHz 2T:32T | 2× C3M0030170K</div>
+        <div class="grid2"><button onclick="S.fsm='FAULT_LATCHED';S.scanning=false;S.rstC=false;S.rstA=false;openModal('safe');" class="btn btn-red">حقن عطل DESAT</button><button onclick="S.fsm='FAULT_LATCHED';S.scanning=false;S.rstC=false;S.rstA=false;openModal('safe');" class="btn btn-red">حقن عطل IMD</button></div>
+        <div class="grid3"><button onclick="S.rstC=true;setStatus('Step 1 Clear OK');" class="btn">1. مسح</button><button onclick="if(S.rstC){S.rstA=true;setStatus('Step 2 ACK OK');}" class="btn">2. ACK</button><button onclick="if(S.rstC&&S.rstA){S.fsm='READY';openModal('safe');}" class="btn btn-gold">3. PIN 4000</button></div>
+      </div>
+      <div class="card" style="border-color:#22c55e">
+        <div class="card-h" style="color:#86efac">فاحص مقاومة الأرضي الآمن 50V / 50mA</div>
+        <div class="mono" style="background:#050810;padding:8px;border-radius:7px;font-size:11px;line-height:1.7">
+          IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz<br>
+          <b style="color:#4ade80">R_earth = 18.50 Ω</b> (50/60Hz Noise Rejected -68 dB)<br>
+          Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω
+        </div>
+      </div>
+    </div>`;
+  }
+  bg.classList.add('open');
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; }
+function drawModalCurves(){
+  const plot=(id,arr,col)=>{ const c=document.getElementById(id); if(!c)return; const r=c.getBoundingClientRect(); c.width=r.width; c.height=r.height; const ctx=c.getContext('2d'); ctx.fillStyle='#050a14'; ctx.fillRect(0,0,c.width,c.height); ctx.strokeStyle='rgba(148,163,184,.18)'; for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(10,c.height*i/4);ctx.lineTo(c.width-10,c.height*i/4);ctx.stroke();} ctx.strokeStyle=col; ctx.lineWidth=2.3; ctx.beginPath(); arr.forEach((v,i)=>{ const x=12+(i/(arr.length-1))*(c.width-24), y=c.height-12-v*(c.height-24); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }); ctx.stroke(); };
+  plot('c1',[0.22,0.18,0.30,0.55,0.84,0.74,0.45],'#38bdf8');
+  plot('c2',[0.24,0.16,0.28,0.68,0.92,0.78,0.36,0.26],'#34d399');
+  plot('c3',[0.92,0.60,0.38,0.24,0.16,0.10],'#f472b6');
+  plot('c4',[0.88,0.88,0.58,0.52,0.50,0.12,0.12,0.42,0.48,0.50],'#fbbf24');
+}
+
+// ================= EXPORTS =================
+function dl(n,t){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download=n; a.click(); }
+function exportKml(){
+  const coords = S.electrodes.map(e=>`${e.lon.toFixed(7)},${e.lat.toFixed(7)},0`).join('\n');
+  const pins = S.electrodes.map(e=>`<Placemark><name>E${e.id}</name><description>Rc=${e.rc}kOhm</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('\n');
+  dl('ERT_OS_4000_GoogleMaps_Line.kml', `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Live Survey</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
+}
+function exportCsv(){
+  dl('ERT_OS_4000_Measurements.csv', ['Seq,A,B,M,N,K,X,Z,V_mV,I_mA,Rho_a,Pred',...S.readings.map(d=>`${d.seq},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.rho},${d.pred}`)].join('\n'));
+}
+
+// ================= REAL-TIME LOOP =================
+setInterval(() => {
+  if(S.checking){
+    if(S.checkIdx < S.electrodes.length){
+      S.electrodes[S.checkIdx].checked = true; S.checkIdx++;
+      drawAllMapLayers();
+    } else {
+      S.checking = false;
+      const poor = S.electrodes.filter(e=>e.rc>5).length;
+      updateQualityBar(); drawAllMapLayers();
+      setStatus(poor ? `⚠️ تم فحص الأقطاب: ${poor} أقطاب حمراء (>5kΩ) — اضغط عليها أو اضغط (💧 إصلاح)` : '✅ جميع الأقطاب ممتازة — اضغط (▶ بدء المسح)');
+    }
+  } else if(S.scanning){
+    S.scanIdx = Math.min(S.readings.length, S.scanIdx + Math.max(1, Math.ceil(S.readings.length / 55)));
+    const cur = S.readings[S.scanIdx - 1];
+    if(cur){
+      document.getElementById('quadTxt').textContent = `A:${cur.a} B:${cur.b}`;
+      document.getElementById('liveRho').textContent = cur.rho;
+      document.getElementById('liveZ').textContent = fmtD(cur.z);
+    }
+    updateQualityBar(); drawAllMapLayers(); drawMiniSection();
+    if(S.scanIdx >= S.readings.length){
+      S.scanning = false;
+      setStatus('✅ اكتمل المسح وتشكّل الرسم الجيوفيزيائي كاملاً فوق Google Maps');
+    }
+  }
+}, 105);
+
+// Collapse drawer automatically on narrow phones so Google Maps fills screen first
+if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed');
+rebuildSurvey(true);
+setTimeout(() => runContactCheck(), 400);
+</script>
+</body>
+</html>
