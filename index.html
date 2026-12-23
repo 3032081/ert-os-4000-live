@@ -54,16 +54,21 @@
   .row{display:flex;align-items:center;gap:5px}
   .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
 
-  /* MAP CONTAINER */
-  .map-wrap{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
-  #map{flex:1;width:100%;height:100%;background:#111827;z-index:1}
+  /* MAP CONTAINER + 3D MAP TILT + UNDERGROUND FLIP */
+  .map-wrap{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;background:#040812;overflow:hidden}
+  .map-stage{flex:1;position:relative;width:100%;height:100%;perspective:1150px;overflow:hidden}
+  #mapShell{position:absolute;inset:0;transition:transform .55s cubic-bezier(.22,.8,.36,1);transform-style:preserve-3d}
+  #mapShell.mode-3d{transform:rotateX(48deg) rotateZ(var(--map-yaw,0deg)) scale(1.22);transform-origin:center 60%;box-shadow:0 28px 60px rgba(0,0,0,.85)}
+  #map{width:100%;height:100%;background:#111827;z-index:1}
+  #flipUnderground{position:absolute;inset:0;z-index:800;background:#050914;display:none;flex-direction:column;padding:10px;gap:8px}
+  #flipUnderground.open{display:flex}
 
   /* FLOATING MAP OVERLAYS */
-  .float-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:700;pointer-events:none;flex-wrap:wrap}
-  .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(7,12,22,.86);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:4px 6px;pointer-events:auto;flex-wrap:wrap}
-  .float-bot{position:absolute;bottom:8px;left:8px;z-index:700;background:rgba(7,12,22,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:11px;padding:7px 9px;min-width:215px;font-size:10.5px}
-  .mini-sec{height:104px;background:#060c17;border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:600}
-  .mini-sec-h{padding:3px 10px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .float-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
+  .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(7,12,22,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:4px 6px;pointer-events:auto;flex-wrap:wrap}
+  .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(7,12,22,.9);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:11px;padding:7px 9px;min-width:235px;font-size:10.5px}
+  .mini-sec{height:112px;background:#060c17;border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:600}
+  .mini-sec-h{padding:3px 10px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.07);gap:6px}
   .mini-sec canvas{width:100%;flex:1;display:block}
 
   /* FOOTER SEGMENTED RESISTIVITY BAR */
@@ -75,12 +80,12 @@
   .seg-bar{height:20px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.2);font-size:9.5px;font-weight:800}
   .seg-z{display:flex;align-items:center;justify-content:center;padding:0 3px;border-left:1px solid rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  /* MODALS (TABLE / CURVES / CONTACT R / SAFETY) */
-  .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.84);backdrop-filter:blur(6px);z-index:2000;display:none;align-items:center;justify-content:center;padding:12px}
+  /* MODALS (TABLE / CURVES / 2D-3D STUDIO / CONTACT R / SAFETY) */
+  .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.86);backdrop-filter:blur(6px);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
   .modal-bg.open{display:flex}
-  .modal{width:100%;max-width:960px;max-height:88dvh;background:#0a1120;border:1px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
-  .modal-h{padding:10px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--gold2);font-size:13px}
-  .modal-b{padding:12px;overflow:auto;flex:1;min-height:0}
+  .modal{width:100%;max-width:1000px;max-height:90dvh;background:#0a1120;border:1px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+  .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--gold2);font-size:13px;gap:8px;flex-wrap:wrap}
+  .modal-b{padding:10px;overflow:auto;flex:1;min-height:0}
   table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
   th{position:sticky;top:0;background:#142038;color:var(--gold2);padding:6px 5px;border-bottom:1px solid var(--border);text-align:center}
   td{padding:5px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
@@ -111,16 +116,18 @@
       <div class="logo">E4</div>
       <div class="brand-txt">
         <b>ERT OS 4000</b>
-        <small>Google Maps حية + GPS حقيقي + انحناء الخط بمسافة ثابتة</small>
+        <small>خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
       </div>
     </div>
     <div class="hdr-acts">
-      <button onclick="activateRealGps()" id="btnGpsTop" class="btn btn-gps">🔵 موقعي GPS</button>
-      <button onclick="startPickStartDir()" id="btnPickLineTop" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية ونهاية</button>
+      <button onclick="activateRealGps()" id="btnGpsTop" class="btn btn-gps">🔵 موقعي</button>
+      <button onclick="startPickStartDir()" id="btnPickLineTop" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
+      <button onclick="toggleMap3D()" id="btnMap3D" class="btn btn-purp">🌐 خريطة 3D</button>
+      <button onclick="toggleFlipUnderground()" id="btnFlipMap" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
+      <button onclick="openModal('tomo')" class="btn btn-gold">🧊 2D / 3D</button>
       <button onclick="openModal('tbl')" class="btn">📋 الجدول</button>
       <button onclick="openModal('crv')" class="btn">📈 المنحنيات</button>
-      <button onclick="openModal('rc')" class="btn">⚡ التلامس</button>
-      <button onclick="openModal('safe')" class="btn btn-red">🛡️ REV228</button>
+      <button onclick="openModal('safe')" class="btn btn-red">🛡️</button>
       <button onclick="toggleDrawer()" id="btnMenu" class="btn btn-gold">⚙️ التحكم</button>
     </div>
   </header>
@@ -137,7 +144,7 @@
           <span id="gpsStatus" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
         </div>
         <div class="mono" style="font-size:10.5px;background:rgba(0,0,0,.35);padding:5px 7px;border-radius:7px;display:flex;justify-content:space-between">
-          <span id="gpsCoordsTxt">اضغط (موقعي GPS) للالتقاط</span>
+          <span id="gpsCoordsTxt">اضغط (موقعي) للالتقاط</span>
           <span id="gpsAccTxt" style="color:#7dd3fc">—</span>
         </div>
         <div class="grid2">
@@ -150,12 +157,33 @@
         </div>
       </div>
 
-      <!-- 2. ELECTRODES & FIXED 0.25 EDITABLE SPACING -->
+      <!-- 2. TARGET DEPTH + FULL MATRIX + FIXED 0.25 SPACING + INJECTION PULSE -->
       <div class="card gold">
         <div class="card-h">
-          <span>⚙️ الأقطاب والمسافة الثابتة</span>
-          <span style="font-size:10px;color:#86efac">🔒 a مقفولة</span>
+          <span>🎯 العمق المطلوب والمصفوفة والأقطاب</span>
+          <span id="reachBadge" style="font-size:9.5px;color:#86efac">✓ يغطي العمق</span>
         </div>
+
+        <!-- TARGET DEPTH PLANNER -->
+        <div style="background:rgba(212,175,55,.09);border:1px solid rgba(212,175,55,.45);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:var(--gold2)">
+            <span>🎯 تحديد العمق المطلوب (متر):</span>
+            <span id="maxReachTxt" class="mono" style="font-size:10px;color:#7dd3fc">أقصى عمق: 28.8m</span>
+          </div>
+          <div class="row">
+            <input id="inpTargetDepth" type="number" step="1" min="2" max="250" value="30" oninput="onTargetDepthInput()" onchange="onTargetDepthInput()" style="width:70px;text-align:center" class="mono">
+            <button onclick="autoFitMatrixToDepth()" class="btn btn-gold" style="flex:1;font-size:10.5px">⚡ ضبط المصفوفة والمسافة للعمق</button>
+          </div>
+          <div class="row" style="gap:3px;flex-wrap:wrap">
+            <button onclick="setQuickDepth(10)" class="btn" style="padding:2px 5px;font-size:9.5px">10m</button>
+            <button onclick="setQuickDepth(20)" class="btn" style="padding:2px 5px;font-size:9.5px">20m</button>
+            <button onclick="setQuickDepth(35)" class="btn" style="padding:2px 5px;font-size:9.5px">35m</button>
+            <button onclick="setQuickDepth(50)" class="btn" style="padding:2px 5px;font-size:9.5px">50m</button>
+            <button onclick="setQuickDepth(80)" class="btn" style="padding:2px 5px;font-size:9.5px">80m</button>
+            <button onclick="setQuickDepth(120)" class="btn" style="padding:2px 5px;font-size:9.5px">120m</button>
+          </div>
+        </div>
+
         <div class="grid2">
           <select id="selCount" onchange="rebuildSurvey(false)">
             <option value="16">16 قطب</option>
@@ -176,7 +204,7 @@
         </div>
         <div class="grid2">
           <select id="selArray" onchange="rebuildSurvey(false)">
-            <option value="full_matrix" selected>🔷 مصفوفة كاملة (Full Matrix)</option>
+            <option value="full_matrix" selected>🔷 مصفوفة كاملة (حسب العمق)</option>
             <option value="wenner">Wenner-Alpha (كامل)</option>
             <option value="schlum">Schlumberger (كامل)</option>
             <option value="dipole">Dipole-Dipole (كامل)</option>
@@ -188,6 +216,7 @@
             <option value="water">مياه جوفية</option>
           </select>
         </div>
+
         <!-- INJECTION PULSE DURATION & STACKING CONTROLS -->
         <div style="background:rgba(0,0,0,.34);border:1px solid rgba(56,189,248,.32);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:5px">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;color:#7dd3fc">
@@ -222,6 +251,7 @@
             <span id="estTimeTxt" style="color:#86efac">الوقت: —</span>
           </div>
         </div>
+
         <button id="btnPickLine" onclick="startPickStartDir()" class="btn" style="border-color:#34d399;color:#a7f3d0">
           📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة
         </button>
@@ -241,13 +271,11 @@
           <button id="bm-single" onclick="setBendMode('single')" class="btn btn-purp on">📌 إلكترود واحد</button>
           <button id="bm-range" onclick="setBendMode('range')" class="btn btn-purp">↪ بداية ونهاية</button>
         </div>
-        <!-- Single Electrode Picker -->
         <div id="boxSingleElec" class="row" style="font-size:10.5px">
           <span style="color:var(--mut);white-space:nowrap">الإلكترود:</span>
           <select id="selSingleElec" onchange="selectSingleElec(this.value)" style="flex:1"></select>
           <button id="btnPickSingle" onclick="startPickSingleElec()" class="btn btn-purp">👆 اختر من الخريطة</button>
         </div>
-        <!-- Range Start/End Picker -->
         <div id="boxRangeElec" style="display:none;flex-direction:column;gap:5px">
           <button id="btnPickBend" onclick="startPickBendZone()" class="btn btn-purp">
             ↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط
@@ -300,29 +328,81 @@
 
     </aside>
 
-    <!-- MAIN REAL GOOGLE MAPS VIEWPORT -->
+    <!-- MAIN REAL GOOGLE MAPS VIEWPORT (2D MAP / 3D TILTED MAP / UNDERGROUND FLIP!) -->
     <div class="map-wrap">
-      <!-- TOP FLOATING GOOGLE MAP LAYER SWITCHER -->
+      <!-- TOP FLOATING GOOGLE MAP LAYER + 3D MAP CONTROLS -->
       <div class="float-top">
         <div class="pill-bar">
-          <button id="ly-y" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين (قمر+شوارع)</button>
-          <button id="ly-s" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر صناعي</button>
+          <button id="ly-y" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين</button>
+          <button id="ly-s" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر</button>
           <button id="ly-p" onclick="setGoogleLayer('p')" class="btn">⛰️ تضاريس</button>
           <button id="ly-m" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
+          <button id="ly-3d" onclick="toggleMap3D()" class="btn btn-purp">🌐 خريطة 3D</button>
+          <button id="ly-flip" onclick="toggleFlipUnderground()" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب لتحت السطح</button>
+        </div>
+        <div id="map3dBar" class="pill-bar" style="display:none;border-color:#c084fc">
+          <button onclick="rotateMap3D(-15)" class="btn btn-purp">↺ تدوير</button>
+          <button onclick="rotateMap3D(15)" class="btn btn-purp">تدوير ↻</button>
+          <button onclick="S.mapYaw=0;applyMap3DTransform();" class="btn">🧭 شمال</button>
         </div>
         <div class="pill-bar" style="font-size:10.5px">
-          <span id="statusBanner" style="color:var(--gold2);font-weight:800">خريطة Google Maps الحية جاهزة — اضغط 🔵 موقعي GPS</span>
+          <span id="statusBanner" style="color:var(--gold2);font-weight:800">خريطة Google Maps الحية جاهزة — حدد العمق المطلوب ثم ابدأ المسح</span>
         </div>
       </div>
 
-      <!-- LIVE LEAFLET + GOOGLE MAPS -->
-      <div id="map"></div>
+      <!-- 3D PERSPECTIVE MAP STAGE + LIVE UNDERGROUND FLIP CANVAS -->
+      <div id="mapStage" class="map-stage">
+        <div id="mapShell"><div id="map"></div></div>
 
-      <!-- FLOATING TELEMETRY CARD -->
+        <!-- FLIPPED UNDERGROUND 3D/2D FULL VIEW (when user clicks 🔄 قلب الخريطة!) -->
+        <div id="flipUnderground">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#0d1629;border:1px solid var(--border);border-radius:10px;padding:6px 10px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-weight:900;color:var(--gold2);font-size:12px">🔄 التصوير المقلوب تحت السطح (0m → <b id="flipDepthMax">30m</b>)</span>
+              <button id="fl-3d" onclick="setFlipSubMode('3d')" class="btn btn-purp on">🧊 مجسم 3D تفاعلي</button>
+              <button id="fl-2d" onclick="setFlipSubMode('2d')" class="btn">📊 مقطع 2D كامل</button>
+              <button onclick="S.isoOnly=!S.isoOnly;drawFlipCanvas();" id="btnIsoFlip" class="btn">💎 عزل الأهداف 3D</button>
+              <button onclick="S.flipLR=!S.flipLR;drawFlipCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
+            </div>
+            <button onclick="toggleFlipUnderground()" class="btn btn-gold">🗺️ العودة لخريطة Google Maps</button>
+          </div>
+          <div style="flex:1;min-height:0;position:relative;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#040812">
+            <canvas id="flipCanvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas>
+            <div style="position:absolute;bottom:8px;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(6,10,18,.84);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:10.5px;flex-wrap:wrap">
+              <span style="color:#7dd3fc">👆 اسحب باللمس لتدوير المجسم 360°</span>
+              <div class="row" style="gap:8px">
+                <span style="color:var(--gold2)">قص العمق Z: <b id="cutZLbl" class="mono">100%</b></span>
+                <input type="range" min="20" max="100" value="100" oninput="S.volSliceZ=this.value/100;document.getElementById('cutZLbl').textContent=this.value+'%';drawFlipCanvas();" style="width:110px">
+                <button onclick="S.rotY-=0.35;drawFlipCanvas();" class="btn">↺</button>
+                <button onclick="S.rotY+=0.35;drawFlipCanvas();" class="btn">↻</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING TELEMETRY + LIVE DEPTH SLICE SLIDER OVER GOOGLE MAPS -->
       <div class="float-bot">
         <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--gold2);margin-bottom:4px">
           <span id="lineInfoTxt">🔒 a=5.00m | L=115.0m</span>
           <span id="quadTxt" class="mono" style="color:#7dd3fc">A:1 B:4</span>
+        </div>
+        <div style="margin-bottom:5px;background:rgba(0,0,0,.42);padding:4px 6px;border-radius:7px;border:1px solid rgba(56,189,248,.3)">
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#bae6fd;margin-bottom:2px">
+            <span>🔪 شريحة العمق المعروضة على الخريطة:</span>
+            <b id="mapSliceDepthTxt" class="mono" style="color:#fde047">13.0 m</b>
+          </div>
+          <input id="rngMapSlice" type="range" min="5" max="100" value="45" oninput="setMapSlice(this.value)">
+        </div>
+        <div style="margin-bottom:5px;background:rgba(0,0,0,.42);padding:4px 6px;border-radius:7px;border:1px solid rgba(212,175,55,.3);display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#fde68a;margin-bottom:2px"><span>🌫️ شفافية الخريطة</span><b id="mapOpTxt" class="mono">100%</b></div>
+            <input id="rngMapOp" type="range" min="0" max="100" value="100" oninput="setMapOpacity(this.value)">
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#bae6fd;margin-bottom:2px"><span>🎨 شفافية التصوير</span><b id="heatOpTxt" class="mono">72%</b></div>
+            <input id="rngHeatOp" type="range" min="5" max="100" value="72" oninput="setHeatOpacity(this.value)">
+          </div>
         </div>
         <div class="grid3 mono" style="text-align:center;background:rgba(0,0,0,.38);padding:4px;border-radius:7px;font-size:10px">
           <div><div style="color:var(--mut);font-size:8.5px">ρa (Ω·m)</div><b id="liveRho" style="color:#fde047">—</b></div>
@@ -331,10 +411,14 @@
         </div>
       </div>
 
-      <!-- SYNCED LIVE 2D DEPTH SECTION DRAWER -->
+      <!-- SYNCED LIVE 2D / 3D SUBSURFACE DRAWER UNDER GOOGLE MAPS -->
       <div class="mini-sec">
         <div class="mini-sec-h">
-          <span style="color:var(--gold2);font-weight:800">📊 المقطع الرأسي الحي المتزامن مع خريطة Google Maps (2D ERT)</span>
+          <div class="row" style="gap:5px">
+            <button id="ms-2d" onclick="setMiniMode('2d')" class="btn on" style="padding:1.5px 6px;font-size:9.5px">📊 مقطع 2D</button>
+            <button id="ms-3d" onclick="setMiniMode('3d')" class="btn btn-purp" style="padding:1.5px 6px;font-size:9.5px">🧊 مجسم 3D</button>
+            <button onclick="openModal('tomo')" class="btn btn-gold" style="padding:1.5px 6px;font-size:9.5px">⤢ تكبير 2D/3D</button>
+          </div>
           <span id="secStats" class="mono" style="color:#7dd3fc">0 / 0</span>
         </div>
         <canvas id="miniSecCanvas"></canvas>
@@ -388,7 +472,12 @@ const S = {
   tempStartLL: null,
   electrodes: [], // {id, lat, lon, rc, checked}
   readings: [], scanIdx: 0, scanning: false, checking: false, checkIdx: 0,
-  fsm: 'READY', rstC: false, rstA: false, openModalId: null
+  fsm: 'READY', rstC: false, rstA: false, openModalId: null,
+  // Target depth + depth slice + 3D map + underground flip + transparency
+  targetDepthM: 30, mapSliceFrac: 0.45, map3D: false, mapYaw: 0,
+  flipped: false, flipSubMode: '3d', miniMode: '2d', tomoMode: '3d',
+  flipLR: false, isoOnly: false, rotY: -0.62, rotX: 0.48, volSliceZ: 1.0,
+  mapOpacity: 1.0, heatAlpha: 0.72
 };
 
 // ================= LEAFLET REAL GOOGLE MAPS INIT =================
@@ -411,7 +500,7 @@ let gpsMarker = null, gpsCircle = null;
 
 function setGoogleLayer(k){
   map.removeLayer(gLayers[curLayerKey]);
-  curLayerKey = k; gLayers[k].addTo(map);
+  curLayerKey = k; gLayers[k].addTo(map); gLayers[k].setOpacity(S.mapOpacity);
   ['y','s','p','m'].forEach(id => document.getElementById('ly-'+id).classList.toggle('on', id===k));
 }
 function toggleDrawer(){ document.getElementById('drawer').classList.toggle('closed'); setTimeout(()=>map.invalidateSize(), 220); }
@@ -597,13 +686,13 @@ function drawAllMapLayers(){
       const xN = (i + 0.5) / (S.electrodes.length - 1);
       for(let b=0; b<5; b++){
         const f0 = (b/5)*2 - 1, f1 = ((b+1)/5)*2 - 1, de = Math.abs((f0+f1)/2);
-        const rho = evalSubsurface(xN, 0.45 * (1 - de*0.2));
+        const rho = evalSubsurface(xN, Math.min(1, S.mapSliceFrac * (1 - de*0.12)));
         const c1 = offsetLL(e0.lat, e0.lon, perpR, halfW * f0);
         const c2 = offsetLL(e1.lat, e1.lon, perpR, halfW * f0);
         const c3 = offsetLL(e1.lat, e1.lon, perpR, halfW * f1);
         const c4 = offsetLL(e0.lat, e0.lon, perpR, halfW * f1);
         L.polygon([[c1.lat,c1.lon],[c2.lat,c2.lon],[c3.lat,c3.lon],[c4.lat,c4.lon]], {
-          stroke:false, fillColor:ertColor(rho, 1), fillOpacity: 0.72 * (1 - de*0.45), interactive:false
+          stroke:false, fillColor:ertColor(rho, 1), fillOpacity: S.heatAlpha * (1 - de*0.45), interactive:false
         }).addTo(heatGroup);
       }
     }
@@ -861,7 +950,8 @@ function rebuildSurvey(fitBounds=false){
   S.electrodes = [];
   buildBentLine();
 
-  const aM = spM(), totalLen = (S.count - 1) * aM, maxD = Math.max(0.5, totalLen * 0.25);
+  const aM = spM(), totalLen = (S.count - 1) * aM, maxD = effDepth();
+  const depthLimit = Math.max(S.targetDepthM * 1.15, 0.6 * aM);
   S.readings = [];
   const seen = new Set();
   let seq = 1;
@@ -870,6 +960,7 @@ function rebuildSurvey(fitBounds=false){
 
   const pushQuad = (tag, lvl, a, b, m, nn, xMid, zP, kFac) => {
     if(a<1||b<1||m<1||nn<1||a>S.count||b>S.count||m>S.count||nn>S.count) return;
+    if(zP > depthLimit) return; // matrix executed strictly down to the requested target depth
     const key = `${a}-${b}-${m}-${nn}`;
     if(seen.has(key)) return;
     seen.add(key);
@@ -935,9 +1026,10 @@ function rebuildSurvey(fitBounds=false){
   S.readings.sort((p, q) => (p.z - q.z) || (p.x - q.x));
   S.readings.forEach((d, idx) => d.seq = idx + 1);
 
-  document.getElementById('matrixInfoTxt').textContent = `${S.readings.length} قراءة (${S.arr==='full_matrix'?'مصفوفة شاملة':S.arr.toUpperCase()})`;
+  document.getElementById('matrixInfoTxt').textContent = `${S.readings.length} قراءة • 0–${effDepth().toFixed(1)}m`;
+  updateDepthUI();
   updateTiming();
-  drawAllMapLayers(); drawMiniSection();
+  drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   if(fitBounds && S.electrodes.length >= 2){
     map.fitBounds(L.latLngBounds(S.electrodes.map(e=>[e.lat,e.lon])).pad(0.28));
   }
@@ -968,30 +1060,302 @@ function updateQualityBar(){
   document.getElementById('segBar').innerHTML = bins.map((c,i)=>{ const p=Math.round(c/tot*100); return `<div class="seg-z" style="flex:${Math.max(10,p)};background:${meta[i].bg};color:${meta[i].fg}">${meta[i].t} (${p}%)</div>`; }).join('');
 }
 
+// ================= TARGET DEPTH PLANNER =================
+function maxReachM(){ return (S.count - 1) * spM() * 0.25; }
+function effDepth(){ return Math.max(0.5, Math.min(S.targetDepthM, maxReachM())); }
+function updateDepthUI(){
+  const reach = maxReachM(), ok = reach >= S.targetDepthM, zE = effDepth();
+  document.getElementById('maxReachTxt').textContent = `أقصى عمق للخط: ${reach.toFixed(1)}m`;
+  const rb = document.getElementById('reachBadge');
+  rb.textContent = ok ? `✓ يغطي ${S.targetDepthM}m` : `⚠️ يحتاج توسيع (${reach.toFixed(1)}m)`;
+  rb.style.color = ok ? '#86efac' : '#fbbf24';
+  document.getElementById('flipDepthMax').textContent = zE.toFixed(1) + 'm';
+  document.getElementById('mapSliceDepthTxt').textContent = (S.mapSliceFrac * zE).toFixed(1) + ' m';
+}
+function onTargetDepthInput(){
+  const v = parseFloat(document.getElementById('inpTargetDepth').value);
+  if(isNaN(v) || v < 1) return;
+  S.targetDepthM = Math.min(500, v);
+  rebuildSurvey(false);
+  setStatus(S.targetDepthM <= maxReachM() ? `🎯 العمق المطلوب ${S.targetDepthM}m — المصفوفة منفذة حتى هذا العمق` : `⚠️ الخط الحالي يصل ${maxReachM().toFixed(1)}m فقط — اضغط (⚡ ضبط المصفوفة والمسافة للعمق)`);
+}
+function setQuickDepth(d){ document.getElementById('inpTargetDepth').value = d; S.targetDepthM = d; autoFitMatrixToDepth(); }
+function autoFitMatrixToDepth(){
+  const v = parseFloat(document.getElementById('inpTargetDepth').value);
+  if(!isNaN(v) && v >= 1) S.targetDepthM = Math.min(500, v);
+  const N = parseInt(document.getElementById('selCount').value, 10);
+  const Lreq = S.targetDepthM / 0.25, aReq = Lreq / Math.max(1, N - 1);
+  S.spacingVal = S.unit === 'm' ? Math.max(0.25, Math.ceil(aReq * 4) / 4) : Math.max(0.25, Math.ceil(aReq * 100 * 4) / 4);
+  document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2);
+  document.getElementById('selArray').value = 'full_matrix';
+  rebuildSurvey(true);
+  setStatus(`⚡ تم ضبط المصفوفة الكاملة للعمق ${S.targetDepthM}m: طول الخط ${fmtD((S.count-1)*spM())} • a = ${fmtD(spM())} • ${S.readings.length} قراءة`);
+}
+function setMapSlice(pct){
+  S.mapSliceFrac = Math.max(0.03, Math.min(1, pct / 100));
+  updateDepthUI(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+}
+
+// ================= MAP TRANSPARENCY =================
+function setMapOpacity(v){
+  S.mapOpacity = Math.max(0, Math.min(1, v / 100));
+  Object.values(gLayers).forEach(l => l.setOpacity(S.mapOpacity));
+  document.getElementById('mapOpTxt').textContent = Math.round(S.mapOpacity * 100) + '%';
+}
+function setHeatOpacity(v){
+  S.heatAlpha = Math.max(0.05, Math.min(1, v / 100));
+  document.getElementById('heatOpTxt').textContent = Math.round(S.heatAlpha * 100) + '%';
+  drawAllMapLayers();
+}
+
+// ================= 3D TILTED GOOGLE MAP =================
+function applyMap3DTransform(){
+  document.getElementById('mapShell').style.setProperty('--map-yaw', S.mapYaw + 'deg');
+}
+function toggleMap3D(){
+  S.map3D = !S.map3D;
+  document.getElementById('mapShell').classList.toggle('mode-3d', S.map3D);
+  document.getElementById('btnMap3D').classList.toggle('on', S.map3D);
+  document.getElementById('ly-3d').classList.toggle('on', S.map3D);
+  document.getElementById('map3dBar').style.display = S.map3D ? 'flex' : 'none';
+  applyMap3DTransform();
+  setTimeout(() => map.invalidateSize(), 580);
+  setStatus(S.map3D ? '🌐 وضع الخريطة 3D مفعّل — استخدم (↺ تدوير / تدوير ↻)' : '🗺️ عودة للخريطة المسطحة 2D');
+}
+function rotateMap3D(deg){ if(!S.map3D) toggleMap3D(); S.mapYaw = (S.mapYaw + deg) % 360; applyMap3DTransform(); }
+
+// ================= UNDERGROUND FLIP =================
+function toggleFlipUnderground(){
+  S.flipped = !S.flipped;
+  document.getElementById('flipUnderground').classList.toggle('open', S.flipped);
+  document.getElementById('btnFlipMap').classList.toggle('on', S.flipped);
+  document.getElementById('ly-flip').classList.toggle('on', S.flipped);
+  document.querySelector('.float-bot').style.display = S.flipped ? 'none' : '';
+  document.querySelector('.float-top').style.display = S.flipped ? 'none' : '';
+  if(S.flipped) requestAnimationFrame(drawFlipCanvas);
+  else setTimeout(() => map.invalidateSize(), 60);
+  setStatus(S.flipped ? '🔄 تم قلب الخريطة — عرض التصوير تحت السطح 0m → ' + effDepth().toFixed(1) + 'm' : '🗺️ عودة لخريطة Google Maps الحية');
+}
+function setFlipSubMode(m){
+  S.flipSubMode = m;
+  document.getElementById('fl-3d').classList.toggle('on', m === '3d');
+  document.getElementById('fl-2d').classList.toggle('on', m === '2d');
+  drawFlipCanvas();
+}
+function drawFlipCanvas(){
+  if(!S.flipped) return;
+  document.getElementById('btnIsoFlip').classList.toggle('on', S.isoOnly);
+  const c = document.getElementById('flipCanvas');
+  if(S.flipSubMode === '3d') draw3DVolumeOn(c, true); else draw2DSectionOn(c, true);
+}
+function setMiniMode(m){
+  S.miniMode = m;
+  document.getElementById('ms-2d').classList.toggle('on', m === '2d');
+  document.getElementById('ms-3d').classList.toggle('on', m === '3d');
+  drawMiniSection();
+}
 function drawMiniSection(){
-  const c = document.getElementById('miniSecCanvas'), r = c.getBoundingClientRect(); if(!r.width||!r.height) return;
-  c.width = Math.floor(r.width); c.height = Math.floor(r.height);
-  const ctx = c.getContext('2d'), W = c.width, H = c.height;
-  ctx.fillStyle='#050a14'; ctx.fillRect(0,0,W,H);
-  const pad=22, gw=W-44, gh=H-8, ins=gw*0.2;
-  ctx.save(); ctx.beginPath(); ctx.moveTo(pad,4); ctx.lineTo(pad+gw,4); ctx.lineTo(pad+gw-ins,4+gh); ctx.lineTo(pad+ins,4+gh); ctx.closePath(); ctx.clip();
-  const cols=44, rows=10, prog = S.readings.length ? S.scanIdx/S.readings.length : 0;
-  const actRows = Math.max(1, Math.ceil(rows * prog));
-  if(prog > 0.01){
-    for(let iz=0; iz<actRows; iz++) for(let ix=0; ix<cols; ix++){
-      ctx.fillStyle = ertColor(evalSubsurface((ix+0.5)/cols, (iz+0.5)/rows), 0.92);
-      ctx.fillRect(pad+ix*gw/cols, 4+iz*gh/rows, gw/cols+1, gh/rows+1);
-    }
-    // Plot live Full-Matrix data points (x, z) acquired so far!
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    const stride = Math.max(1, Math.floor(S.scanIdx / 180));
-    for(let k=0; k<S.scanIdx; k+=stride){
-      const d = S.readings[k];
-      ctx.fillRect(pad + d.xN*gw - 1, 4 + d.zN*gh - 1, 2, 2);
+  const c = document.getElementById('miniSecCanvas');
+  if(S.miniMode === '3d') draw3DVolumeOn(c, false); else draw2DSectionOn(c, false);
+}
+function refreshTomoViews(){
+  if(S.flipped) drawFlipCanvas();
+  if(S.openModalId === 'tomo') drawTomoCanvas();
+}
+
+// ================= SHARED HELPERS =================
+function prepCanvas(c){
+  const r = c.getBoundingClientRect(); if(!r.width || !r.height) return null;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.floor(r.width * dpr); c.height = Math.floor(r.height * dpr);
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: r.width, H: r.height };
+}
+// Fraction (0..1) of the depth section revealed so far (readings are sorted surface → depth)
+function revealFrac(){
+  const n = S.readings.length; if(!n || S.scanIdx <= 0) return 0;
+  if(S.scanIdx >= n) return 1;
+  const maxZ = S.readings[n-1].zN || 1;
+  return Math.min(1, S.readings[S.scanIdx-1].zN / maxZ + 0.04);
+}
+// 3D field: along-line x, across-line y (-0.5..0.5), depth z
+function evalVolume(xN, yN, zN){
+  const bg = (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
+  const r = evalSubsurface(xN, zN);
+  return bg + (r - bg) * Math.exp(-Math.pow(yN / 0.3, 2));
+}
+
+// ================= 2D TOMOGRAPHY SECTION =================
+function draw2DSectionOn(c, detailed){
+  const P = prepCanvas(c); if(!P) return;
+  const { ctx, W, H } = P;
+  ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H);
+  const zE = effDepth(), Lm = (S.count - 1) * spM();
+  const pl = detailed ? 46 : 26, pr = detailed ? 16 : 10, pt = detailed ? 22 : 5, pb = detailed ? (S.flipped ? 60 : 28) : 5;
+  const gw = W - pl - pr, gh = H - pt - pb, ins = gw * 0.16;
+  const rev = revealFrac(), preview = rev < 0.01;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.clip();
+  const cols = detailed ? 110 : 60, rows = detailed ? 44 : 16;
+  for(let iz=0; iz<rows; iz++){
+    const zN = (iz + 0.5) / rows;
+    const vis = preview ? 0.22 : (zN <= rev ? 0.95 : 0.1);
+    for(let ix=0; ix<cols; ix++){
+      let xN = (ix + 0.5) / cols; if(S.flipLR) xN = 1 - xN;
+      ctx.fillStyle = ertColor(evalSubsurface(xN, zN), vis);
+      ctx.fillRect(pl + ix*gw/cols, pt + iz*gh/rows, gw/cols + 1, gh/rows + 1);
     }
   }
+  // Acquired matrix data points
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  const stride = Math.max(1, Math.floor(S.scanIdx / (detailed ? 600 : 180)));
+  for(let k=0; k<S.scanIdx; k+=stride){
+    const d = S.readings[k]; const xN = S.flipLR ? 1 - d.xN : d.xN;
+    ctx.fillRect(pl + xN*gw - 1, pt + d.zN*gh - 1, 2, 2);
+  }
+  // Anomaly outlines once revealed
+  if(rev > 0.5 && detailed){
+    const targets = S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ عالي المقاومة'],[0.34,0.36,'#38bdf8','منطقة موصلة']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه جوفية']];
+    targets.forEach(t => {
+      const x = pl + (S.flipLR ? 1 - t[0] : t[0]) * gw, y = pt + t[1] * gh;
+      ctx.setLineDash([6,4]); ctx.strokeStyle = t[2]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x, y, gw*0.09, gh*0.2, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = t[2]; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(`${t[3]} ≈ ${(t[1]*zE).toFixed(1)}m`, x, y - gh*0.2 - 4);
+    });
+  }
   ctx.restore();
-  ctx.strokeStyle='rgba(212,175,55,0.65)'; ctx.beginPath(); ctx.moveTo(pad,4); ctx.lineTo(pad+gw,4); ctx.lineTo(pad+gw-ins,4+gh); ctx.lineTo(pad+ins,4+gh); ctx.closePath(); ctx.stroke();
+  // Depth slice line
+  const ys = pt + S.mapSliceFrac * gh;
+  ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(pl, ys); ctx.lineTo(pl+gw, ys); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.stroke();
+  ctx.font = (detailed ? 10 : 8.5) + 'px ui-monospace,monospace'; ctx.fillStyle = '#94a3b8';
+  // Depth axis
+  ctx.textAlign = 'right';
+  const zt = detailed ? 6 : 3;
+  for(let i=0; i<=zt; i++){ const y = pt + gh*i/zt; ctx.fillText((zE*i/zt).toFixed(1) + 'm', pl - 3, y + 3); }
+  ctx.fillStyle = '#fde047'; ctx.fillText((S.mapSliceFrac*zE).toFixed(1) + '◀', pl - 3, ys - 3);
+  if(detailed){
+    ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8';
+    for(let i=0; i<=8; i++){ const x = pl + gw*i/8; ctx.fillText((Lm*i/8).toFixed(1) + 'm', x, pt - 7); }
+    ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + 14);
+    ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + 14);
+    if(S.targetDepthM > maxReachM()){ ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center'; ctx.fillText(`⚠️ العمق المطلوب ${S.targetDepthM}m أكبر من مدى الخط — اضغط ضبط المصفوفة`, pl + gw/2, pt + gh + 14); }
+    if(preview){ ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; ctx.fillText('معاينة النموذج — ابدأ المسح لتشكيل المقطع', pl + gw/2, pt + gh/2); }
+  }
+}
+
+// ================= 3D VOLUMETRIC TOMOGRAPHY =================
+function draw3DVolumeOn(c, interactive){
+  const P = prepCanvas(c); if(!P) return;
+  const { ctx, W, H } = P;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const zE = effDepth(), Lm = (S.count - 1) * spM();
+  const BX = 1.0, BY = 0.42, BZ = 0.62 * S.volSliceZ; // half-length, half-width, depth
+  const scale = interactive ? Math.min(W * 0.36, H * 0.62) : Math.min(W * 0.26, H * 0.45);
+  const cx = W / 2, cy = H * (interactive ? 0.3 : 0.36);
+  const cyw = Math.cos(S.rotY), syw = Math.sin(S.rotY), cp = Math.cos(S.rotX), sp = Math.sin(S.rotX);
+  const proj = (X, Y, Z) => { // Z: vertical (0 surface, negative down)
+    const x1 = X*cyw - Y*syw, y1 = X*syw + Y*cyw;
+    const sy = -Z*cp + y1*sp, dz = y1*cp + Z*sp;
+    const f = 3.4 / (3.4 + dz);
+    return { x: cx + x1*scale*f, y: cy + sy*scale*f, d: dz, f };
+  };
+  const rev = revealFrac(), preview = rev < 0.01;
+  const nx = interactive ? 22 : 14, ny = interactive ? 9 : 6, nz = interactive ? 12 : 7;
+  const vox = [];
+  for(let ix=0; ix<nx; ix++) for(let iy=0; iy<ny; iy++) for(let iz=0; iz<nz; iz++){
+    const zN = ((iz + 0.5) / nz) * S.volSliceZ;
+    let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5;
+    const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
+    const anomaly = rho > 1200 || rho < 35;
+    if(S.isoOnly && !anomaly) continue;
+    // Shell + interior anomalies (targets glow through the translucent top surface)
+    const shell = (ix===0||ix===nx-1||iy===0||iy===ny-1||iz===0||iz===nz-1);
+    if(!S.isoOnly && !shell && !anomaly) continue;
+    const X = -BX + (ix + 0.5) * 2*BX / nx, Y = -BY + (iy + 0.5) * 2*BY / ny, Z = -(iz + 0.5) * BZ / nz;
+    const p = proj(X, Y, Z);
+    const vis = preview ? 0.35 : (zN <= rev ? 1 : 0.18);
+    vox.push({ p, rho, vis: vis * (S.isoOnly || anomaly ? 1 : (iz === 0 ? 0.3 : 0.55)), anomaly });
+  }
+  // X-ray: soil shell first (back→front), then glowing targets on top so voids/veins are always visible
+  vox.sort((a, b) => ((a.anomaly && !S.isoOnly) - (b.anomaly && !S.isoOnly)) || (b.p.d - a.p.d));
+  const cell = (2*BX / nx) * scale * 1.18;
+  vox.forEach(v => {
+    const s = cell * v.p.f;
+    if(S.isoOnly || v.anomaly){
+      ctx.shadowColor = ertColor(v.rho, 1); ctx.shadowBlur = 10;
+      ctx.fillStyle = ertColor(v.rho, 0.85 * v.vis);
+      ctx.beginPath(); ctx.arc(v.p.x, v.p.y, s * 0.55, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = ertColor(v.rho, 0.96 * v.vis);
+      ctx.fillRect(v.p.x - s/2, v.p.y - s/2, s, s);
+    }
+  });
+  ctx.shadowBlur = 0;
+  // Wireframe box
+  const corners = [];
+  [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => corners.push(proj(X, Y, Z)))));
+  const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  ctx.strokeStyle = 'rgba(212,175,55,0.8)'; ctx.lineWidth = 1.2;
+  edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(corners[a].x, corners[a].y); ctx.lineTo(corners[b].x, corners[b].y); ctx.stroke(); });
+  // Survey line + electrodes on surface
+  const pS = proj(-BX, 0, 0), pE = proj(BX, 0, 0);
+  ctx.strokeStyle = '#f5df94'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pS.x, pS.y); ctx.lineTo(pE.x, pE.y); ctx.stroke();
+  const ne = Math.min(S.count, interactive ? 64 : 24);
+  for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x-1.5, p.y-1.5, 3, 3); }
+  // Depth slice plane
+  const zs = -S.mapSliceFrac * 0.62;
+  if(-zs <= BZ){
+    const q = [proj(-BX,-BY,zs), proj(BX,-BY,zs), proj(BX,BY,zs), proj(-BX,BY,zs)];
+    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.setLineDash([5,4]);
+    ctx.beginPath(); q.forEach((p,i)=> i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.font = (interactive ? 11 : 8.5) + 'px system-ui'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#34d399'; ctx.fillText(S.flipLR ? 'END' : 'START', pS.x, pS.y - 6);
+  ctx.fillStyle = '#fb7185'; ctx.fillText(S.flipLR ? 'START' : 'END', pE.x, pE.y - 6);
+  if(interactive){
+    const pb = proj(-BX, -BY, -BZ);
+    ctx.fillStyle = '#7dd3fc'; ctx.fillText(`Z = ${(zE*S.volSliceZ).toFixed(1)}m`, pb.x, pb.y + 14);
+    const pm = proj(0, BY, 0); ctx.fillStyle = '#94a3b8'; ctx.fillText(`L = ${Lm.toFixed(1)}m`, pm.x, pm.y - 8);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#f5df94'; ctx.font = 'bold 12px system-ui';
+    ctx.fillText(S.isoOnly ? '💎 عزل الأهداف: فراغات / عروق / مياه فقط' : '🧊 مجسم المقاومة 3D', W - 12, 20);
+    if(preview){ ctx.textAlign = 'center'; ctx.fillStyle = '#e2e8f0'; ctx.fillText('معاينة النموذج — ابدأ المسح لتشكيل المجسم', W/2, H - 70); }
+  }
+}
+
+// 360° touch / mouse rotation for any 3D canvas
+function attachRotate(c, redraw){
+  let drag = null;
+  c.style.touchAction = 'none';
+  c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
+  c.addEventListener('pointermove', e => {
+    if(!drag) return;
+    S.rotY += (e.clientX - drag.x) * 0.012;
+    S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
+    drag = { x: e.clientX, y: e.clientY };
+    requestAnimationFrame(redraw);
+  });
+  const end = () => { drag = null; c.style.cursor = 'grab'; };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+attachRotate(document.getElementById('flipCanvas'), () => { if(S.flipSubMode === '3d') drawFlipCanvas(); });
+attachRotate(document.getElementById('miniSecCanvas'), () => { if(S.miniMode === '3d') drawMiniSection(); });
+window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
+
+// ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
+function setTomoMode(m){
+  S.tomoMode = m;
+  ['2d','3d'].forEach(k => { const b = document.getElementById('tm-' + k); if(b) b.classList.toggle('on', k === m); });
+  drawTomoCanvas();
+}
+function drawTomoCanvas(){
+  const c = document.getElementById('tomoCanvas'); if(!c) return;
+  const ib = document.getElementById('tm-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
+  if(S.tomoMode === '3d') draw3DVolumeOn(c, true); else draw2DSectionOn(c, true);
 }
 
 // ================= MODALS (TABLE, 4 CURVES, CONTACT R, SAFETY) =================
@@ -999,6 +1363,28 @@ function openModal(id){
   S.openModalId = id;
   const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
   act.style.display = 'none';
+  if(id === 'tomo'){
+    t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;height:68dvh">
+      <div class="row" style="flex-wrap:wrap;gap:5px">
+        <button id="tm-3d" onclick="setTomoMode('3d')" class="btn btn-purp ${S.tomoMode==='3d'?'on':''}">🧊 مجسم 3D</button>
+        <button id="tm-2d" onclick="setTomoMode('2d')" class="btn ${S.tomoMode==='2d'?'on':''}">📊 مقطع 2D</button>
+        <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
+        <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
+        <span style="font-size:10.5px;color:var(--gold2);margin-right:auto">قص العمق Z:</span>
+        <input type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;drawTomoCanvas();" style="width:120px">
+        <span style="font-size:10.5px;color:#bae6fd">شريحة:</span>
+        <input type="range" min="5" max="100" value="${Math.round(S.mapSliceFrac*100)}" oninput="document.getElementById('rngMapSlice').value=this.value;setMapSlice(this.value);" style="width:120px">
+      </div>
+      <div style="flex:1;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas></div>
+      <div style="font-size:10.5px;color:#7dd3fc">👆 اسحب باللمس أو الماوس لتدوير المجسم 360° • الخط الأبيض المتقطع = شريحة العمق المعروضة على خريطة Google</div>
+    </div>`;
+    bg.classList.add('open');
+    const tc = document.getElementById('tomoCanvas');
+    attachRotate(tc, () => { if(S.tomoMode === '3d') drawTomoCanvas(); });
+    requestAnimationFrame(drawTomoCanvas);
+    return;
+  }
   if(id === 'tbl'){
     t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
@@ -1101,7 +1487,7 @@ setInterval(() => {
         setStatus(`▶ مصفوفة كاملة [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
       }
     }
-    updateQualityBar(); drawAllMapLayers(); drawMiniSection();
+    updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
     if(S.scanIdx >= S.readings.length){
       S.scanning = false;
       setStatus(`✅ اكتمل فحص المصفوفة الكاملة (${S.readings.length} قراءة • مدة حقن ${S.tonMs}ms × ${S.stacks})`);
