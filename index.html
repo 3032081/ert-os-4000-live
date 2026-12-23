@@ -190,23 +190,36 @@
         </button>
       </div>
 
-      <!-- 3. ARC-LENGTH-PRESERVING PERPENDICULAR LINE BEND -->
+      <!-- 3. SINGLE ELECTRODE OR START/END RANGE PERPENDICULAR MOVE (FIXED SPACING a) -->
       <div class="card purp">
         <div class="card-h" style="color:#e9d5ff">
-          <span>↪ انحناء الخط (يمين / يسار فقط)</span>
+          <span>↪ تحريك إلكترود أو بداية/نهاية انحناء</span>
           <span id="bendValLbl" class="mono" style="color:var(--gold2)">0.0 m</span>
         </div>
-        <button id="btnPickBend" onclick="startPickBendZone()" class="btn btn-purp">
-          ↪ اختر (بداية الانحناء) ثم (نهاية الانحناء) على الخط
-        </button>
-        <div class="grid2" style="font-size:10px">
-          <div>
-            <div style="color:var(--mut);margin-bottom:2px">بداية الانحناء:</div>
-            <select id="selBendStart" onchange="syncBendFromDropdown()" style="width:100%"></select>
-          </div>
-          <div>
-            <div style="color:var(--mut);margin-bottom:2px">نهاية الانحناء:</div>
-            <select id="selBendEnd" onchange="syncBendFromDropdown()" style="width:100%"></select>
+        <div class="grid2">
+          <button id="bm-single" onclick="setBendMode('single')" class="btn btn-purp on">📌 إلكترود واحد</button>
+          <button id="bm-range" onclick="setBendMode('range')" class="btn btn-purp">↪ بداية ونهاية</button>
+        </div>
+        <!-- Single Electrode Picker -->
+        <div id="boxSingleElec" class="row" style="font-size:10.5px">
+          <span style="color:var(--mut);white-space:nowrap">الإلكترود:</span>
+          <select id="selSingleElec" onchange="selectSingleElec(this.value)" style="flex:1"></select>
+          <button id="btnPickSingle" onclick="startPickSingleElec()" class="btn btn-purp">👆 اختر من الخريطة</button>
+        </div>
+        <!-- Range Start/End Picker -->
+        <div id="boxRangeElec" style="display:none;flex-direction:column;gap:5px">
+          <button id="btnPickBend" onclick="startPickBendZone()" class="btn btn-purp">
+            ↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط
+          </button>
+          <div class="grid2" style="font-size:10px">
+            <div>
+              <div style="color:var(--mut);margin-bottom:2px">بداية التحريك:</div>
+              <select id="selBendStart" onchange="syncBendFromDropdown()" style="width:100%"></select>
+            </div>
+            <div>
+              <div style="color:var(--mut);margin-bottom:2px">نهاية التحريك:</div>
+              <select id="selBendEnd" onchange="syncBendFromDropdown()" style="width:100%"></select>
+            </div>
           </div>
         </div>
         <input id="rngBend" type="range" min="-30" max="30" step="0.5" value="0" oninput="setBendAmp(this.value)">
@@ -217,20 +230,21 @@
         </div>
       </div>
 
-      <!-- 4. WHOLE LINE SHIFT + FIELD EXECUTION -->
+      <!-- 4. ROTATE AROUND START + WHOLE LINE SHIFT + FIELD EXECUTION -->
       <div class="card">
         <div class="card-h" style="color:#7dd3fc">
-          <span>↔️ تحريك الخط كلياً والتشغيل</span>
-          <span id="shiftLbl" class="mono" style="color:var(--gold2)">0.0m</span>
+          <span>🧭 زاوية الخط من البداية (START) + الإزاحة</span>
+          <span id="azLbl" class="mono" style="color:var(--gold2)">90°</span>
+        </div>
+        <div class="row">
+          <button onclick="stepAzimuth(-5)" class="btn">↺ −5°</button>
+          <input id="rngAz" type="range" min="0" max="359" value="90" oninput="setAzimuth(this.value)" style="flex:1">
+          <button onclick="stepAzimuth(5)" class="btn">+5° ↻</button>
         </div>
         <div class="grid3">
           <button onclick="shiftWholeLine(-1)" class="btn">◀ خط يسار</button>
-          <button onclick="resetLineShift()" class="btn">🎯 تصفير</button>
+          <button onclick="resetLineShift()" class="btn">🎯 <span id="shiftLbl" class="mono">0m</span></button>
           <button onclick="shiftWholeLine(1)" class="btn">خط يمين ▶</button>
-        </div>
-        <div class="row" style="font-size:10px;justify-content:space-between">
-          <span style="color:var(--mut)">زاوية الخط: <b id="azLbl" style="color:var(--gold2)">90°</b></span>
-          <input id="rngAz" type="range" min="0" max="359" value="90" oninput="setAzimuth(this.value)" style="width:155px">
         </div>
         <div class="grid2">
           <button onclick="runContactCheck()" class="btn btn-sky">⚡ 1. فحص الأقطاب</button>
@@ -321,13 +335,15 @@
 <script>
 // ================= STATE =================
 const S = {
-  // Default center: Damietta / Egypt (immediately flies to user's real GPS upon click!)
-  centerLat: 31.4175, centerLon: 31.8144,
+  // Anchored STRICTLY to START (E1) so rotating the angle pivots around START, NOT the center!
+  startLat: 31.4175, startLon: 31.8140,
   gpsLat: null, gpsLon: null, gpsAcc: 5, gpsWatchId: null,
   count: 24, spacingVal: 5.00, unit: 'm', arr: 'wenner', scen: 'gold_void',
   azDeg: 90, shiftM: 0,
+  bendMode: 'single', // 'single' = single chosen electrode | 'range' = bendStart..bendEnd
+  singleElec: 11,     // 0-based index (E12 default)
   bendStart: 7, bendEnd: 16, bendAmp: 0,
-  pickMode: null, // 'line1','line2','bend1','bend2'
+  pickMode: null, // 'line1','line2','single','bend1','bend2'
   tempStartLL: null,
   electrodes: [], // {id, lat, lon, rc, checked}
   readings: [], scanIdx: 0, scanning: false, checking: false, checkIdx: 0,
@@ -335,7 +351,7 @@ const S = {
 };
 
 // ================= LEAFLET REAL GOOGLE MAPS INIT =================
-const map = L.map('map', { center: [S.centerLat, S.centerLon], zoom: 18, maxZoom: 21, zoomControl: true });
+const map = L.map('map', { center: [S.startLat, S.startLon], zoom: 18, maxZoom: 21, zoomControl: true });
 const gLayers = {
   y: L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Hybrid' }),
   s: L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Satellite' }),
@@ -381,10 +397,10 @@ function activateRealGps(){
     renderGpsBlueDot();
     if(firstFix){
       firstFix = false;
-      S.centerLat = S.gpsLat; S.centerLon = S.gpsLon; S.shiftM = 0;
+      S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0;
       map.flyTo([S.gpsLat, S.gpsLon], 19, { duration: 1.1 });
       rebuildSurvey(false);
-      setStatus(`🔵 تم تحديد موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر على Google Maps`);
+      setStatus(`🔵 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر`);
     }
   }, err => {
     document.getElementById('gpsStatus').textContent = 'تعذّر الإذن';
@@ -403,21 +419,19 @@ function renderGpsBlueDot(){
 
 function snapStartToGps(){
   if(S.gpsLat === null){ activateRealGps(); return; }
-  const totalL = (S.count - 1) * spM();
-  const c = offsetLL(S.gpsLat, S.gpsLon, S.azDeg, totalL / 2);
-  S.centerLat = c.lat; S.centerLon = c.lon; S.shiftM = 0;
+  S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0;
   buildBentLine(); drawAllMapLayers();
   map.panTo([S.gpsLat, S.gpsLon]);
-  setStatus('📍 تم تثبيت بداية الخط (START) على النقطة الزرقاء لموقعك');
+  setStatus('📍 تم تثبيت نقطة البداية (START) على النقطة الزرقاء — يمكنك تدوير الخط بالزاوية حولها');
 }
 
 function jumpManualCoords(){
   const p = document.getElementById('manualCoords').value.split(/[,\s]+/).map(Number);
   if(p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])){
-    S.gpsLat = p[0]; S.gpsLon = p[1]; S.centerLat = p[0]; S.centerLon = p[1]; S.shiftM = 0;
+    S.gpsLat = p[0]; S.gpsLon = p[1]; S.startLat = p[0]; S.startLon = p[1]; S.shiftM = 0;
     renderGpsBlueDot(); map.flyTo([p[0], p[1]], 19, { duration:0.8 });
     buildBentLine(); drawAllMapLayers();
-    setStatus(`📍 تم الانتقال للإحداثي ${p[0].toFixed(5)}, ${p[1].toFixed(5)}`);
+    setStatus(`📍 تم نقل نقطة البداية START للإحداثي ${p[0].toFixed(5)}, ${p[1].toFixed(5)}`);
   }
 }
 
@@ -462,16 +476,42 @@ function evalSubsurface(xN, zN){
   return Math.max(10, Math.min(10000, rho));
 }
 
-// ================= ARC-LENGTH-PRESERVING PERPENDICULAR LINE BEND =================
+// ================= START-PIVOTED + ARC-LENGTH-PRESERVING PERPENDICULAR MOVE =================
+// 1. Anchored STRICTLY at START (E1 = startLat, startLon) so changing azDeg pivots around START!
+// 2. Supports BOTH Single-Electrode perpendicular offset ('single') AND Range Bend ('range')
+//    while maintaining EXACT physical arc-length spacing `a` between EVERY adjacent electrode!
+function getActiveBendBounds(){
+  if(S.bendMode === 'single'){
+    const lo = Math.max(0, S.singleElec - 1);
+    const hi = Math.min(S.count - 1, S.singleElec + 1);
+    return { lo, hi };
+  }
+  return { lo: Math.min(S.bendStart, S.bendEnd), hi: Math.max(S.bendStart, S.bendEnd) };
+}
+
 function buildBentLine(){
   const aM = spM(), N = S.count;
-  const s0 = Math.min(S.bendStart, S.bendEnd) * aM;
-  const s1 = Math.max(S.bendStart, S.bendEnd) * aM;
+  const { lo, hi } = getActiveBendBounds();
+  const s0 = lo * aM, s1 = hi * aM;
   const bLen = Math.max(aM, s1 - s0);
   const ampM = S.bendAmp * (S.unit === 'm' ? 1 : 0.01);
-  const perpAt = (x) => (x <= s0 || x >= s1 || Math.abs(ampM) < 1e-6) ? 0 : ampM * Math.pow(Math.sin(Math.PI * (x - s0) / bLen), 2);
 
-  const fine = aM / 40;
+  const perpAt = (x) => {
+    if(Math.abs(ampM) < 1e-6) return 0;
+    if(S.bendMode === 'single'){
+      // Sharp localized triangle/bell centered tightly on the single chosen electrode
+      const cX = S.singleElec * aM;
+      const halfSpan = aM * 1.15;
+      const d = Math.abs(x - cX);
+      if(d >= halfSpan) return 0;
+      const u = 1 - d / halfSpan;
+      return ampM * u * u * (3 - 2 * u);
+    }
+    if(x <= s0 || x >= s1) return 0;
+    return ampM * Math.pow(Math.sin(Math.PI * (x - s0) / bLen), 2);
+  };
+
+  const fine = aM / 45;
   const pts = [{x:0, y:0}];
   let cx = 0, cy = 0;
   for(let k=1; k<N; k++){
@@ -483,13 +523,14 @@ function buildBentLine(){
     }
     pts.push({x:cx, y:cy});
   }
-  const midX = pts[N-1].x / 2;
+
   const prev = S.electrodes.map(e => ({rc:e.rc, checked:e.checked}));
   S.electrodes = [];
   for(let i=0; i<N; i++){
-    const along = (pts[i].x - midX) + S.shiftM;
-    const perp = pts[i].y;
-    const p1 = offsetLL(S.centerLat, S.centerLon, S.azDeg, along);
+    // STRICTLY PIVOTED AT START (E1 = pts[0] at along = S.shiftM)! Rotating azDeg swings around START!
+    const along = pts[i].x + S.shiftM;
+    const perp  = pts[i].y;
+    const p1 = offsetLL(S.startLat, S.startLon, S.azDeg, along);
     const p2 = offsetLL(p1.lat, p1.lon, (S.azDeg + 90) % 360, perp);
     let rc = prev[i] ? prev[i].rc : (0.65 + ((i*19+5)%13)*0.11);
     if(!prev[i]){ if(i===Math.floor(N*0.28)||i===Math.floor(N*0.72)) rc=7.4; else if(i===Math.floor(N*0.5)) rc=3.1; }
@@ -497,7 +538,7 @@ function buildBentLine(){
   }
   document.getElementById('bendValLbl').textContent = `${S.bendAmp>=0?'+':''}${S.bendAmp.toFixed(1)} ${S.unit}`;
   document.getElementById('shiftLbl').textContent = `${S.shiftM>=0?'+':''}${fmtD(S.shiftM)}`;
-  document.getElementById('lineInfoTxt').textContent = `🔒 a=${fmtD(aM)} | L=${fmtD((N-1)*aM)}`;
+  document.getElementById('lineInfoTxt').textContent = `🔒 a=${fmtD(aM)} | L=${fmtD((N-1)*aM)} | 🧭 ${S.azDeg}°`;
 }
 
 function drawAllMapLayers(){
@@ -532,9 +573,10 @@ function drawAllMapLayers(){
     }
   }
 
-  // 2. Main Survey Polyline + Glowing Purple Bend Segment
+  // 2. Main Survey Polyline + Glowing Purple Active Segment
   L.polyline(S.electrodes.map(e => [e.lat, e.lon]), { color:'#f5df94', weight:3, opacity:0.95 }).addTo(lineGroup);
-  const bendSlice = S.electrodes.slice(S.bendStart, S.bendEnd + 1);
+  const { lo, hi } = getActiveBendBounds();
+  const bendSlice = S.electrodes.slice(lo, hi + 1);
   if(bendSlice.length >= 2){
     L.polyline(bendSlice.map(e => [e.lat, e.lon]), { color:'#c084fc', weight:5, opacity:0.95 }).addTo(lineGroup);
   }
@@ -545,13 +587,13 @@ function drawAllMapLayers(){
     let bg = '#64748b';
     if(e.checked) bg = e.rc > 5 ? '#ef4444' : (e.rc >= 2 ? '#f59e0b' : '#22c55e');
     if(S.checking && idx === S.checkIdx) bg = '#38bdf8';
-    const isEdge = (idx === S.bendStart || idx === S.bendEnd);
+    const isHighlight = (S.bendMode === 'single') ? (idx === S.singleElec) : (idx === S.bendStart || idx === S.bendEnd);
     const isTx = curR && (e.id === curR.a || e.id === curR.b);
     if(isTx) bg = '#f43f5e';
-    const sz = (isEdge || isTx) ? 20 : 17;
+    const sz = (isHighlight || isTx) ? 21 : 17;
     const icon = L.divIcon({
       className:'',
-      html:`<div class="epin ${isEdge?'bend-edge':''} ${isTx?'active-tx':''}" style="width:${sz}px;height:${sz}px;background:${bg}">${e.id}</div>`,
+      html:`<div class="epin ${isHighlight?'bend-edge':''} ${isTx?'active-tx':''}" style="width:${sz}px;height:${sz}px;background:${bg}">${e.id}</div>`,
       iconSize:[sz,sz], iconAnchor:[sz/2,sz/2]
     });
     const mk = L.marker([e.lat, e.lon], { icon }).addTo(pinGroup);
@@ -559,21 +601,33 @@ function drawAllMapLayers(){
     mk.bindTooltip(`E${e.id} | Rc=${e.rc} kΩ`, { direction:'top', offset:[0,-8] });
   });
 
-  // START / END & BEND START / BEND END Flags
+  // START (Pivot) / END & Active Move Target Flags
   const addFlag = (e, text, col, dy) => {
-    const ic = L.divIcon({ className:'', html:`<div class="flag-lbl" style="color:${col};border:1px solid ${col}">${text}</div>`, iconSize:[64,18], iconAnchor:[32,dy] });
+    const ic = L.divIcon({ className:'', html:`<div class="flag-lbl" style="color:${col};border:1px solid ${col}">${text}</div>`, iconSize:[76,18], iconAnchor:[38,dy] });
     L.marker([e.lat, e.lon], { icon:ic, interactive:false }).addTo(pinGroup);
   };
-  addFlag(S.electrodes[0], '▶ START', '#34d399', 26);
+  addFlag(S.electrodes[0], '⚓ START', '#34d399', 26);
   addFlag(S.electrodes[S.electrodes.length-1], 'END ■', '#fb7185', 26);
-  if(S.electrodes[S.bendStart]) addFlag(S.electrodes[S.bendStart], `↪ بداية E${S.bendStart+1}`, '#e9d5ff', -14);
-  if(S.electrodes[S.bendEnd])   addFlag(S.electrodes[S.bendEnd],   `نهاية E${S.bendEnd+1} ↩`, '#e9d5ff', -14);
+  if(S.bendMode === 'single' && S.electrodes[S.singleElec]){
+    addFlag(S.electrodes[S.singleElec], `📌 E${S.singleElec+1}`, '#e9d5ff', -14);
+  } else {
+    if(S.electrodes[S.bendStart]) addFlag(S.electrodes[S.bendStart], `↪ بداية E${S.bendStart+1}`, '#e9d5ff', -14);
+    if(S.electrodes[S.bendEnd])   addFlag(S.electrodes[S.bendEnd],   `نهاية E${S.bendEnd+1} ↩`, '#e9d5ff', -14);
+  }
 }
 
 function onElectrodeClick(idx){
+  if(S.pickMode === 'single'){
+    S.singleElec = idx; S.pickMode = null;
+    document.getElementById('btnPickSingle').classList.remove('on');
+    document.getElementById('selSingleElec').value = idx;
+    buildBentLine(); drawAllMapLayers();
+    setStatus(`📌 تم اختيار القطب E${idx+1} — استخدم (⤴ يسار الخط / يمين الخط ⤵) لتحريكه`);
+    return;
+  }
   if(S.pickMode === 'bend1'){
     S.bendStart = idx; S.pickMode = 'bend2';
-    setStatus(`2️⃣ بداية الانحناء: E${idx+1} — الآن اضغط على قطب (نهاية الانحناء)`);
+    setStatus(`2️⃣ بداية التحريك: E${idx+1} — الآن اضغط على قطب (نهاية التحريك)`);
     drawAllMapLayers(); return;
   }
   if(S.pickMode === 'bend2'){
@@ -586,41 +640,55 @@ function onElectrodeClick(idx){
     document.getElementById('selBendEnd').value = S.bendEnd;
     if(Math.abs(S.bendAmp) < 0.5) setBendAmp(8);
     else { buildBentLine(); drawAllMapLayers(); }
-    setStatus(`✅ تم تحديد الانحناء بين E${S.bendStart+1} و E${S.bendEnd+1} مع بقاء المسافة a ثابتة`);
+    setStatus(`✅ تم تحديد نطاق التحريك: E${S.bendStart+1} → E${S.bendEnd+1} بمسافة ثابتة`);
     return;
   }
-  // Tap red electrode to re-test & fix contact resistance!
+  // Clicking any electrode in single mode directly selects it (or fixes red stake!)
   if(S.electrodes[idx].rc > 5.0){
     S.electrodes[idx].rc = 0.82; S.electrodes[idx].checked = true;
     updateQualityBar(); drawAllMapLayers();
     setStatus(`💧 تم ترطيب وإصلاح القطب E${idx+1} (Rc = 0.82 kΩ)`);
+  } else if(S.bendMode === 'single'){
+    S.singleElec = idx;
+    document.getElementById('selSingleElec').value = idx;
+    buildBentLine(); drawAllMapLayers();
+    setStatus(`📌 تم اختيار القطب E${idx+1} للتحريك يمين/يسار الخط`);
   }
 }
 
 map.on('click', ev => {
   if(S.pickMode === 'line1'){
     S.tempStartLL = { lat: ev.latlng.lat, lon: ev.latlng.lng }; S.pickMode = 'line2';
-    setStatus('2️⃣ تم تحديد البداية — اضغط على Google Maps لتحديد اتجاه النهاية (المسافة a تظل ثابتة)');
+    setStatus('2️⃣ تم تثبيت نقطة البداية (START) — اضغط على Google Maps لتحديد زاوية النهاية');
   } else if(S.pickMode === 'line2'){
     const p2 = { lat: ev.latlng.lat, lon: ev.latlng.lng };
     S.azDeg = Math.round(bearingLL(S.tempStartLL, p2));
     document.getElementById('azLbl').textContent = S.azDeg + '°';
     document.getElementById('rngAz').value = S.azDeg;
-    const totalL = (S.count - 1) * spM();
-    const c = offsetLL(S.tempStartLL.lat, S.tempStartLL.lon, S.azDeg, totalL / 2);
-    S.centerLat = c.lat; S.centerLon = c.lon; S.shiftM = 0; S.pickMode = null;
+    // Anchor STRICTLY to START (tempStartLL)
+    S.startLat = S.tempStartLL.lat; S.startLon = S.tempStartLL.lon; S.shiftM = 0; S.pickMode = null;
     document.getElementById('btnPickLine').classList.remove('on');
     buildBentLine(); drawAllMapLayers();
-    setStatus(`✅ تم رسم الخط بالاتجاه ${S.azDeg}° مع بقاء المسافة a=${fmtD(spM())} ثابتة`);
+    setStatus(`✅ تم تثبيت START ورسم الخط بزاوية ${S.azDeg}° ومسافة ثابتة ${fmtD(spM())}`);
   }
 });
 
 // ================= CONTROLS =================
+function setBendMode(m){
+  S.bendMode = m; S.pickMode = null;
+  document.getElementById('bm-single').classList.toggle('on', m==='single');
+  document.getElementById('bm-range').classList.toggle('on', m==='range');
+  document.getElementById('boxSingleElec').style.display = m==='single' ? 'flex' : 'none';
+  document.getElementById('boxRangeElec').style.display = m==='range' ? 'flex' : 'none';
+  buildBentLine(); drawAllMapLayers();
+}
+function selectSingleElec(v){ S.singleElec = parseInt(v,10); buildBentLine(); drawAllMapLayers(); }
+function startPickSingleElec(){ S.bendMode='single'; S.pickMode='single'; document.getElementById('btnPickSingle').classList.add('on'); setStatus('📌 اضغط مباشرة على الإلكترود المراد تحريكه على خريطة Google Maps'); }
 function changeUnit(){ S.unit = document.getElementById('selUnit').value; rebuildSurvey(false); }
 function stepSpacing(d){ S.spacingVal = Math.max(0.25, +(S.spacingVal + d).toFixed(2)); document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2); rebuildSurvey(false); }
 function applyManualSpacing(){ const v = parseFloat(document.getElementById('inpSpacing').value); if(!isNaN(v) && v >= 0.25){ S.spacingVal = +v.toFixed(2); rebuildSurvey(false); } }
-function startPickStartDir(){ S.pickMode = 'line1'; document.getElementById('btnPickLine').classList.add('on'); setStatus('1️⃣ اضغط على خريطة Google Maps لتحديد نقطة البداية START'); }
-function startPickBendZone(){ S.pickMode = 'bend1'; document.getElementById('btnPickBend').classList.add('on'); setStatus('1️⃣ اضغط القطب الأول على الخط لتحديد (بداية الانحناء)'); }
+function startPickStartDir(){ S.pickMode = 'line1'; document.getElementById('btnPickLine').classList.add('on'); setStatus('1️⃣ اضغط على Google Maps لتحديد نقطة البداية START'); }
+function startPickBendZone(){ S.bendMode='range'; S.pickMode='bend1'; document.getElementById('btnPickBend').classList.add('on'); setStatus('1️⃣ اضغط القطب الأول على الخط لتحديد (بداية التحريك)'); }
 function setBendAmp(v){ S.bendAmp = Math.max(-30, Math.min(30, parseFloat(v))); document.getElementById('rngBend').value = S.bendAmp; buildBentLine(); drawAllMapLayers(); }
 function nudgeBend(dir){ setBendAmp(S.bendAmp + dir * 2.5); }
 function syncBendFromDropdown(){
@@ -631,7 +699,8 @@ function syncBendFromDropdown(){
 }
 function shiftWholeLine(dir){ S.shiftM += dir * spM(); buildBentLine(); drawAllMapLayers(); }
 function resetLineShift(){ S.shiftM = 0; buildBentLine(); drawAllMapLayers(); }
-function setAzimuth(v){ S.azDeg = parseInt(v,10); document.getElementById('azLbl').textContent = S.azDeg + '°'; buildBentLine(); drawAllMapLayers(); }
+function setAzimuth(v){ S.azDeg = ((parseInt(v,10) % 360) + 360) % 360; document.getElementById('azLbl').textContent = S.azDeg + '°'; document.getElementById('rngAz').value = S.azDeg; buildBentLine(); drawAllMapLayers(); }
+function stepAzimuth(d){ setAzimuth(S.azDeg + d); }
 
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
 function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
@@ -649,12 +718,14 @@ function rebuildSurvey(fitBounds=false){
   S.scen = document.getElementById('selScen').value;
   S.scanning = false; S.checking = false; S.scanIdx = 0; S.checkIdx = 0;
 
-  const s1 = document.getElementById('selBendStart'), s2 = document.getElementById('selBendEnd');
   const opts = Array.from({length:S.count}, (_,i)=>`<option value="${i}">E${i+1}</option>`).join('');
-  s1.innerHTML = opts; s2.innerHTML = opts;
+  const sSingle = document.getElementById('selSingleElec');
+  const s1 = document.getElementById('selBendStart'), s2 = document.getElementById('selBendEnd');
+  sSingle.innerHTML = opts; s1.innerHTML = opts; s2.innerHTML = opts;
+  S.singleElec = Math.min(S.singleElec, S.count - 1);
   S.bendStart = Math.min(S.bendStart, S.count - 3);
   S.bendEnd = Math.min(Math.max(S.bendStart + 2, S.bendEnd), S.count - 1);
-  s1.value = S.bendStart; s2.value = S.bendEnd;
+  sSingle.value = S.singleElec; s1.value = S.bendStart; s2.value = S.bendEnd;
 
   S.electrodes = [];
   buildBentLine();
