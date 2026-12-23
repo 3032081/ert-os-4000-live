@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
   :root{
     --bg:#060910; --panel:#0b1220; --panel2:#111b2e;
@@ -54,20 +54,28 @@
   .row{display:flex;align-items:center;gap:5px}
   .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
 
-  /* MAP CONTAINER + 3D MAP TILT + UNDERGROUND FLIP */
+  /* MAP CONTAINER + TRUE WEBGL 3D GOOGLE MAP + GEO-LOCKED UNDERGROUND CANVAS */
   .map-wrap{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;background:#040812;overflow:hidden}
-  .map-stage{flex:1;position:relative;width:100%;height:100%;perspective:1150px;overflow:hidden}
-  #mapShell{position:absolute;inset:0;transition:transform .55s cubic-bezier(.22,.8,.36,1);transform-style:preserve-3d}
-  #mapShell.mode-3d{transform:rotateX(48deg) rotateZ(var(--map-yaw,0deg)) scale(1.22);transform-origin:center 60%;box-shadow:0 28px 60px rgba(0,0,0,.85)}
-  #map{width:100%;height:100%;background:#111827;z-index:1}
-  #flipUnderground{position:absolute;inset:0;z-index:800;background:#050914;display:none;flex-direction:column;padding:10px;gap:8px}
-  #flipUnderground.open{display:flex}
+  .map-stage{flex:1;position:relative;width:100%;height:100%;overflow:hidden;background:#050a14}
+  #map{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  #geoDepthCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
+  .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{z-index:25!important}
+
+  /* REAL GOOGLE MAPS-STYLE FLOATING CONTROLS (3D / COMPASS / GPS / ZOOM) */
+  .g-ctrls{position:absolute;right:10px;bottom:14px;z-index:760;display:flex;flex-direction:column;gap:7px;align-items:center}
+  .g-btn{width:40px;height:40px;border-radius:10px;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);color:#f8fafc;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.55);transition:.15s;user-select:none}
+  .g-btn:hover{border-color:var(--gold);color:var(--gold2)}
+  .g-btn.on{background:#1d4ed8;border-color:#93c5fd;color:#fff;box-shadow:0 0 14px rgba(59,130,246,.65)}
+  .g-zoom-grp{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 3px 12px rgba(0,0,0,.55)}
+  .g-zoom-grp .g-btn{border:none;border-radius:0;height:36px;box-shadow:none}
+  .g-zoom-grp .g-btn:first-child{border-bottom:1px solid rgba(255,255,255,.15)}
+  #gCompassNeedle{display:inline-block;transition:transform .1s linear;font-size:17px}
 
   /* FLOATING MAP OVERLAYS */
   .float-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
   .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(7,12,22,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:4px 6px;pointer-events:auto;flex-wrap:wrap}
-  .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(7,12,22,.9);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:11px;padding:7px 9px;min-width:235px;font-size:10.5px}
-  .mini-sec{height:112px;background:#060c17;border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:600}
+  .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(7,12,22,.9);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:11px;padding:7px 9px;min-width:235px;max-width:calc(100vw - 74px);font-size:10.5px}
+  .mini-sec{height:108px;background:#060c17;border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:600}
   .mini-sec-h{padding:3px 10px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.07);gap:6px}
   .mini-sec canvas{width:100%;flex:1;display:block}
 
@@ -95,16 +103,16 @@
   .curve-box canvas{width:100%;flex:1;display:block}
 
   /* PULSING GOOGLE-STYLE LIVE GPS BLUE DOT */
-  .gps-dot-wrap{position:relative;width:24px;height:24px}
+  .gps-dot-wrap{position:relative;width:24px;height:24px;pointer-events:none}
   .gps-pulse{position:absolute;inset:-8px;border-radius:50%;background:rgba(37,99,235,.32);border:2px solid rgba(96,165,250,.85);animation:gpsPulse 1.8s infinite}
   .gps-core{position:absolute;inset:4px;border-radius:50%;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 10px rgba(37,99,235,.9)}
   @keyframes gpsPulse{0%{transform:scale(.75);opacity:.95}70%{transform:scale(1.65);opacity:0}100%{transform:scale(1.65);opacity:0}}
 
   /* ELECTRODE PINS */
-  .epin{border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:9px;color:#050810;box-shadow:0 1px 4px rgba(0,0,0,.75)}
+  .epin{border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:9px;color:#050810;box-shadow:0 1px 4px rgba(0,0,0,.75);cursor:pointer}
   .epin.bend-edge{border:3px solid #d8b4fe;box-shadow:0 0 10px #c084fc}
   .epin.active-tx{border:3px solid #fda4af;transform:scale(1.25)}
-  .flag-lbl{background:rgba(6,10,18,.9);border-radius:5px;padding:1px 5px;font-size:9.5px;font-weight:900;white-space:nowrap}
+  .flag-lbl{background:rgba(6,10,18,.92);border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.7)}
 </style>
 </head>
 <body>
@@ -328,60 +336,49 @@
 
     </aside>
 
-    <!-- MAIN REAL GOOGLE MAPS VIEWPORT (2D MAP / 3D TILTED MAP / UNDERGROUND FLIP!) -->
+    <!-- MAIN REAL GOOGLE MAPS 3D WEBGL VIEWPORT -->
     <div class="map-wrap">
-      <!-- TOP FLOATING GOOGLE MAP LAYER + 3D MAP CONTROLS -->
+      <!-- TOP FLOATING GOOGLE MAP LAYER + 3D / UNDERGROUND FLIP CONTROLS -->
       <div class="float-top">
         <div class="pill-bar">
           <button id="ly-y" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين</button>
           <button id="ly-s" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر</button>
           <button id="ly-p" onclick="setGoogleLayer('p')" class="btn">⛰️ تضاريس</button>
           <button id="ly-m" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
-          <button id="ly-3d" onclick="toggleMap3D()" class="btn btn-purp">🌐 خريطة 3D</button>
-          <button id="ly-flip" onclick="toggleFlipUnderground()" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب لتحت السطح</button>
+          <button id="ly-3d" onclick="toggleMap3D()" class="btn btn-purp">🌐 3D</button>
+          <button id="ly-flip" onclick="toggleFlipUnderground()" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة (عرض العمق)</button>
         </div>
         <div id="map3dBar" class="pill-bar" style="display:none;border-color:#c084fc">
-          <button onclick="rotateMap3D(-15)" class="btn btn-purp">↺ تدوير</button>
-          <button onclick="rotateMap3D(15)" class="btn btn-purp">تدوير ↻</button>
-          <button onclick="S.mapYaw=0;applyMap3DTransform();" class="btn">🧭 شمال</button>
+          <button onclick="rotateMap3D(-25)" class="btn btn-purp">↺ تدوير</button>
+          <button onclick="rotateMap3D(25)" class="btn btn-purp">تدوير ↻</button>
+          <button onclick="resetNorth()" class="btn">🧭 شمال</button>
+          <button id="ug-3d" onclick="setUndergroundStyle('3d')" class="btn btn-purp on">🧊 3D تحت الخريطة</button>
+          <button id="ug-2d" onclick="setUndergroundStyle('2d')" class="btn">📊 ستارة 2D</button>
+          <button id="ug-iso" onclick="S.isoOnly=!S.isoOnly;this.classList.toggle('on',S.isoOnly);drawGeoDepthOverlay();refreshTomoViews();" class="btn">💎 عزل الأهداف</button>
         </div>
         <div class="pill-bar" style="font-size:10.5px">
-          <span id="statusBanner" style="color:var(--gold2);font-weight:800">خريطة Google Maps الحية جاهزة — حدد العمق المطلوب ثم ابدأ المسح</span>
+          <span id="statusBanner" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق</span>
         </div>
       </div>
 
-      <!-- 3D PERSPECTIVE MAP STAGE + LIVE UNDERGROUND FLIP CANVAS -->
+      <!-- TRUE WEBGL 3D GOOGLE MAP + GEO-LOCKED UNDERGROUND 2D/3D CANVAS + GOOGLE CONTROLS -->
       <div id="mapStage" class="map-stage">
-        <div id="mapShell"><div id="map"></div></div>
+        <div id="map"></div>
+        <canvas id="geoDepthCanvas"></canvas>
 
-        <!-- FLIPPED UNDERGROUND 3D/2D FULL VIEW (when user clicks 🔄 قلب الخريطة!) -->
-        <div id="flipUnderground">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#0d1629;border:1px solid var(--border);border-radius:10px;padding:6px 10px">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-weight:900;color:var(--gold2);font-size:12px">🔄 التصوير المقلوب تحت السطح (0m → <b id="flipDepthMax">30m</b>)</span>
-              <button id="fl-3d" onclick="setFlipSubMode('3d')" class="btn btn-purp on">🧊 مجسم 3D تفاعلي</button>
-              <button id="fl-2d" onclick="setFlipSubMode('2d')" class="btn">📊 مقطع 2D كامل</button>
-              <button onclick="S.isoOnly=!S.isoOnly;drawFlipCanvas();" id="btnIsoFlip" class="btn">💎 عزل الأهداف 3D</button>
-              <button onclick="S.flipLR=!S.flipLR;drawFlipCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
-            </div>
-            <button onclick="toggleFlipUnderground()" class="btn btn-gold">🗺️ العودة لخريطة Google Maps</button>
-          </div>
-          <div style="flex:1;min-height:0;position:relative;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#040812">
-            <canvas id="flipCanvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas>
-            <div style="position:absolute;bottom:8px;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(6,10,18,.84);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:10.5px;flex-wrap:wrap">
-              <span style="color:#7dd3fc">👆 اسحب باللمس لتدوير المجسم 360°</span>
-              <div class="row" style="gap:8px">
-                <span style="color:var(--gold2)">قص العمق Z: <b id="cutZLbl" class="mono">100%</b></span>
-                <input type="range" min="20" max="100" value="100" oninput="S.volSliceZ=this.value/100;document.getElementById('cutZLbl').textContent=this.value+'%';drawFlipCanvas();" style="width:110px">
-                <button onclick="S.rotY-=0.35;drawFlipCanvas();" class="btn">↺</button>
-                <button onclick="S.rotY+=0.35;drawFlipCanvas();" class="btn">↻</button>
-              </div>
-            </div>
+        <!-- REAL GOOGLE MAPS-STYLE FLOATING CONTROLS -->
+        <div class="g-ctrls">
+          <button id="gBtn3D" onclick="toggleMap3D()" class="g-btn" title="تبديل 2D / 3D مثل خرائط جوجل">3D</button>
+          <button id="gBtnCompass" onclick="resetNorth()" class="g-btn" title="اتجاه الشمال"><span id="gCompassNeedle">🧭</span></button>
+          <button id="gBtnLoc" onclick="snapStartToGps()" class="g-btn" title="موقعي الفعلي GPS">⌖</button>
+          <div class="g-zoom-grp">
+            <button onclick="map.zoomIn()" class="g-btn" title="تكبير">+</button>
+            <button onclick="map.zoomOut()" class="g-btn" title="تصغير">−</button>
           </div>
         </div>
       </div>
 
-      <!-- FLOATING TELEMETRY + LIVE DEPTH SLICE SLIDER OVER GOOGLE MAPS -->
+      <!-- FLOATING TELEMETRY + LIVE DEPTH SLICE + TRANSPARENCY OVER GOOGLE MAPS -->
       <div class="float-bot">
         <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--gold2);margin-bottom:4px">
           <span id="lineInfoTxt">🔒 a=5.00m | L=115.0m</span>
@@ -475,35 +472,101 @@ const S = {
   fsm: 'READY', rstC: false, rstA: false, openModalId: null,
   // Target depth + depth slice + 3D map + underground flip + transparency
   targetDepthM: 30, mapSliceFrac: 0.45, map3D: false, mapYaw: 0,
-  flipped: false, flipSubMode: '3d', miniMode: '2d', tomoMode: '3d',
+  flipped: false, ugStyle: '3d', miniMode: '2d', tomoMode: '3d',
   flipLR: false, isoOnly: false, rotY: -0.62, rotX: 0.48, volSliceZ: 1.0,
-  mapOpacity: 1.0, heatAlpha: 0.72
+  mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 0.72
 };
 
-// ================= LEAFLET REAL GOOGLE MAPS INIT =================
-const map = L.map('map', { center: [S.startLat, S.startLon], zoom: 18, maxZoom: 21, zoomControl: true });
-const gLayers = {
-  y: L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Hybrid' }),
-  s: L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Satellite' }),
-  p: L.tileLayer('https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Terrain' }),
-  m: L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains:['0','1','2','3'], maxZoom:21, attribution:'Google Streets' })
-};
-let curLayerKey = 'y';
-gLayers.y.addTo(map);
-L.control.scale({ metric:true, imperial:false, position:'bottomright' }).addTo(map);
+// ================= MAPLIBRE GL JS: REAL 3D WEBGL GOOGLE MAPS =================
+let curLayerKey = 'y', mapReady = false;
+const gTileUrl = k => ['0','1','2','3'].map(s => `https://mt${s}.google.com/vt/lyrs=${k}&x={x}&y={y}&z={z}`);
 
-const heatGroup = L.layerGroup().addTo(map);
-const lineGroup = L.layerGroup().addTo(map);
-const pinGroup  = L.layerGroup().addTo(map);
-const gpsGroup  = L.layerGroup().addTo(map);
-let gpsMarker = null, gpsCircle = null;
+const map = new maplibregl.Map({
+  container: 'map',
+  center: [S.startLon, S.startLat],
+  zoom: 18,
+  maxZoom: 21,
+  pitch: 0,
+  bearing: 0,
+  maxPitch: 85,
+  attributionControl: false,
+  style: {
+    version: 8,
+    sources: {
+      'g-y': { type:'raster', tiles:gTileUrl('y'), tileSize:256, maxzoom:21 },
+      'g-s': { type:'raster', tiles:gTileUrl('s'), tileSize:256, maxzoom:21 },
+      'g-p': { type:'raster', tiles:gTileUrl('p'), tileSize:256, maxzoom:21 },
+      'g-m': { type:'raster', tiles:gTileUrl('m'), tileSize:256, maxzoom:21 },
+      'ofm': { type:'vector', url:'https://tiles.openfreemap.org/planet' }
+    },
+    layers: [
+      { id:'bg-dark', type:'background', paint:{ 'background-color':'#050a14' } },
+      { id:'layer-y', type:'raster', source:'g-y', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-s', type:'raster', source:'g-s', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-p', type:'raster', source:'g-p', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-m', type:'raster', source:'g-m', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      {
+        id:'3d-buildings', type:'fill-extrusion', source:'ofm', 'source-layer':'building', minzoom:14,
+        paint:{
+          'fill-extrusion-color':'#94a3b8',
+          'fill-extrusion-height':['coalesce',['get','render_height'],8],
+          'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
+          'fill-extrusion-opacity': 0.35
+        }
+      }
+    ]
+  }
+});
+map.addControl(new maplibregl.ScaleControl({ maxWidth:100, unit:'metric' }), 'bottom-right');
+
+let electrodeMarkers = [], gpsMarker = null, tempStartMarker = null;
+const emptyFC = () => ({ type:'FeatureCollection', features:[] });
+
+map.on('load', () => {
+  mapReady = true;
+  map.addSource('ert-gps', { type:'geojson', data:emptyFC() });
+  map.addLayer({ id:'ert-gps-fill', type:'fill', source:'ert-gps', paint:{ 'fill-color':'#3b82f6', 'fill-opacity':0.16 } });
+  map.addLayer({ id:'ert-gps-line', type:'line', source:'ert-gps', paint:{ 'line-color':'#60a5fa', 'line-width':1.5 } });
+
+  map.addSource('ert-heat', { type:'geojson', data:emptyFC() });
+  map.addLayer({ id:'ert-heat-fill', type:'fill', source:'ert-heat', paint:{ 'fill-color':['get','col'], 'fill-opacity':['get','op'] } });
+  map.addSource('ert-target', { type:'geojson', data:emptyFC() });
+  map.addLayer({ id:'ert-target-line', type:'line', source:'ert-target', paint:{ 'line-color':'#fef08a', 'line-width':2.4, 'line-dasharray':[2,2] } });
+
+  map.addSource('ert-line', { type:'geojson', data:emptyFC() });
+  map.addLayer({ id:'ert-line-main', type:'line', source:'ert-line', filter:['==',['get','kind'],'main'], paint:{ 'line-color':'#f5df94', 'line-width':3, 'line-opacity':0.95 } });
+  map.addLayer({ id:'ert-line-bend', type:'line', source:'ert-line', filter:['==',['get','kind'],'bend'], paint:{ 'line-color':'#c084fc', 'line-width':5, 'line-opacity':0.95 } });
+
+  map.addSource('ert-temp', { type:'geojson', data:emptyFC() });
+  map.addLayer({ id:'ert-temp-pt', type:'circle', source:'ert-temp', paint:{ 'circle-radius':9, 'circle-color':'#22c55e', 'circle-stroke-color':'#ffffff', 'circle-stroke-width':3 } });
+
+  drawAllMapLayers();
+  renderGpsBlueDot();
+  drawGeoDepthOverlay();
+});
+
+map.on('move', () => {
+  const b = map.getBearing(), p = map.getPitch();
+  const needle = document.getElementById('gCompassNeedle');
+  if(needle) needle.style.transform = `rotate(${-b}deg)`;
+  const is3d = p > 15;
+  S.map3D = is3d;
+  document.getElementById('gBtn3D').classList.toggle('on', is3d);
+  document.getElementById('btnMap3D').classList.toggle('on', is3d);
+  document.getElementById('ly-3d').classList.toggle('on', is3d);
+  document.getElementById('map3dBar').style.display = (is3d || S.flipped) ? 'flex' : 'none';
+  drawGeoDepthOverlay();
+});
+map.on('resize', () => drawGeoDepthOverlay());
 
 function setGoogleLayer(k){
-  map.removeLayer(gLayers[curLayerKey]);
-  curLayerKey = k; gLayers[k].addTo(map); gLayers[k].setOpacity(S.mapOpacity);
-  ['y','s','p','m'].forEach(id => document.getElementById('ly-'+id).classList.toggle('on', id===k));
+  curLayerKey = k;
+  ['y','s','p','m'].forEach(id => {
+    if(mapReady && map.getLayer('layer-'+id)) map.setLayoutProperty('layer-'+id, 'visibility', id===k ? 'visible' : 'none');
+    document.getElementById('ly-'+id).classList.toggle('on', id===k);
+  });
 }
-function toggleDrawer(){ document.getElementById('drawer').classList.toggle('closed'); setTimeout(()=>map.invalidateSize(), 220); }
+function toggleDrawer(){ document.getElementById('drawer').classList.toggle('closed'); setTimeout(()=>{ map.resize(); drawGeoDepthOverlay(); }, 230); }
 
 // ================= REAL HARDWARE HTTPS GPS (PULSING BLUE DOT) =================
 function activateRealGps(){
@@ -528,7 +591,7 @@ function activateRealGps(){
     if(firstFix){
       firstFix = false;
       S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0;
-      map.flyTo([S.gpsLat, S.gpsLon], 19, { duration: 1.1 });
+      map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom:19, duration:1100 });
       rebuildSurvey(false);
       setStatus(`🔵 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر`);
     }
@@ -539,19 +602,29 @@ function activateRealGps(){
   }, { enableHighAccuracy:true, maximumAge:1500, timeout:12000 });
 }
 
+function geoCircleRing(lat, lon, rM, steps=36){
+  const ring = [];
+  for(let i=0; i<=steps; i++){ const p = offsetLL(lat, lon, (i/steps)*360, rM); ring.push([p.lon, p.lat]); }
+  return ring;
+}
+
 function renderGpsBlueDot(){
   if(S.gpsLat === null) return;
-  gpsGroup.clearLayers();
-  gpsCircle = L.circle([S.gpsLat, S.gpsLon], { radius: S.gpsAcc, color:'#60a5fa', weight:1.5, fillColor:'#3b82f6', fillOpacity:0.16 }).addTo(gpsGroup);
-  const blueIcon = L.divIcon({ className:'', html:'<div class="gps-dot-wrap"><div class="gps-pulse"></div><div class="gps-core"></div></div>', iconSize:[24,24], iconAnchor:[12,12] });
-  gpsMarker = L.marker([S.gpsLat, S.gpsLon], { icon:blueIcon, zIndexOffset:1000 }).bindTooltip('🔵 موقعك الفعلي (GPS حي)', { direction:'top', offset:[0,-10] }).addTo(gpsGroup);
+  if(mapReady && map.getSource('ert-gps')){
+    map.getSource('ert-gps').setData({ type:'FeatureCollection', features:[{ type:'Feature', geometry:{ type:'Polygon', coordinates:[geoCircleRing(S.gpsLat, S.gpsLon, S.gpsAcc)] } }] });
+  }
+  if(gpsMarker) gpsMarker.remove();
+  const el = document.createElement('div');
+  el.innerHTML = '<div class="gps-dot-wrap"><div class="gps-pulse"></div><div class="gps-core"></div></div>';
+  el.title = '🔵 موقعك الفعلي (GPS حي)';
+  gpsMarker = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat([S.gpsLon, S.gpsLat]).addTo(map);
 }
 
 function snapStartToGps(){
   if(S.gpsLat === null){ activateRealGps(); return; }
   S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0;
   buildBentLine(); drawAllMapLayers();
-  map.panTo([S.gpsLat, S.gpsLon]);
+  map.easeTo({ center:[S.gpsLon, S.gpsLat], duration:600 });
   setStatus('📍 تم تثبيت نقطة البداية (START) على النقطة الزرقاء — يمكنك تدوير الخط بالزاوية حولها');
 }
 
@@ -559,7 +632,7 @@ function jumpManualCoords(){
   const p = document.getElementById('manualCoords').value.split(/[,\s]+/).map(Number);
   if(p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])){
     S.gpsLat = p[0]; S.gpsLon = p[1]; S.startLat = p[0]; S.startLon = p[1]; S.shiftM = 0;
-    renderGpsBlueDot(); map.flyTo([p[0], p[1]], 19, { duration:0.8 });
+    renderGpsBlueDot(); map.flyTo({ center:[p[1], p[0]], zoom:19, duration:800 });
     buildBentLine(); drawAllMapLayers();
     setStatus(`📍 تم نقل نقطة البداية START للإحداثي ${p[0].toFixed(5)}, ${p[1].toFixed(5)}`);
   }
@@ -672,10 +745,12 @@ function buildBentLine(){
 }
 
 function drawAllMapLayers(){
-  heatGroup.clearLayers(); lineGroup.clearLayers(); pinGroup.clearLayers();
+  electrodeMarkers.forEach(m => m.remove());
+  electrodeMarkers = [];
   if(S.electrodes.length < 2) return;
 
   // 1. Progressive Geodesic ERT Heatmap Corridor ON GOOGLE MAPS following the exact bent line!
+  const heatFeatures = [], targetFeatures = [];
   const prog = S.readings.length ? (S.scanIdx / S.readings.length) : 0;
   if(prog > 0.01){
     const segs = Math.max(1, Math.floor((S.electrodes.length - 1) * Math.min(1, prog * 1.08)));
@@ -691,24 +766,32 @@ function drawAllMapLayers(){
         const c2 = offsetLL(e1.lat, e1.lon, perpR, halfW * f0);
         const c3 = offsetLL(e1.lat, e1.lon, perpR, halfW * f1);
         const c4 = offsetLL(e0.lat, e0.lon, perpR, halfW * f1);
-        L.polygon([[c1.lat,c1.lon],[c2.lat,c2.lon],[c3.lat,c3.lon],[c4.lat,c4.lon]], {
-          stroke:false, fillColor:ertColor(rho, 1), fillOpacity: S.heatAlpha * (1 - de*0.45), interactive:false
-        }).addTo(heatGroup);
+        heatFeatures.push({
+          type:'Feature',
+          properties:{ col:ertColor(rho, 1), op:+(S.heatAlpha * (1 - de*0.45)).toFixed(3) },
+          geometry:{ type:'Polygon', coordinates:[[[c1.lon,c1.lat],[c2.lon,c2.lat],[c3.lon,c3.lat],[c4.lon,c4.lat],[c1.lon,c1.lat]]] }
+        });
       }
     }
     if(prog > 0.65){
       const tIdx = Math.min(S.electrodes.length-1, Math.floor(S.electrodes.length * (S.scen==='gold_void'?0.64:0.50)));
       const te = S.electrodes[tIdx];
-      L.circle([te.lat, te.lon], { radius: halfW*0.85, color:'#fef08a', weight:2.2, dashArray:'6 5', fillOpacity:0.06, interactive:false }).addTo(heatGroup);
+      targetFeatures.push({ type:'Feature', geometry:{ type:'LineString', coordinates:geoCircleRing(te.lat, te.lon, halfW*0.85, 32) } });
     }
   }
 
   // 2. Main Survey Polyline + Glowing Purple Active Segment
-  L.polyline(S.electrodes.map(e => [e.lat, e.lon]), { color:'#f5df94', weight:3, opacity:0.95 }).addTo(lineGroup);
+  const lineFeatures = [{ type:'Feature', properties:{ kind:'main' }, geometry:{ type:'LineString', coordinates:S.electrodes.map(e=>[e.lon,e.lat]) } }];
   const { lo, hi } = getActiveBendBounds();
   const bendSlice = S.electrodes.slice(lo, hi + 1);
   if(bendSlice.length >= 2){
-    L.polyline(bendSlice.map(e => [e.lat, e.lon]), { color:'#c084fc', weight:5, opacity:0.95 }).addTo(lineGroup);
+    lineFeatures.push({ type:'Feature', properties:{ kind:'bend' }, geometry:{ type:'LineString', coordinates:bendSlice.map(e=>[e.lon,e.lat]) } });
+  }
+
+  if(mapReady){
+    if(map.getSource('ert-heat'))   map.getSource('ert-heat').setData({ type:'FeatureCollection', features:heatFeatures });
+    if(map.getSource('ert-target')) map.getSource('ert-target').setData({ type:'FeatureCollection', features:targetFeatures });
+    if(map.getSource('ert-line'))   map.getSource('ert-line').setData({ type:'FeatureCollection', features:lineFeatures });
   }
 
   // 3. Smart Electrode Markers on Google Maps
@@ -723,51 +806,56 @@ function drawAllMapLayers(){
     if(isTx) bg = '#f43f5e';
     else if(isRx) bg = '#06b6d4';
     const sz = (isHighlight || isTx || isRx) ? 21 : 17;
-    const icon = L.divIcon({
-      className:'',
-      html:`<div class="epin ${isHighlight?'bend-edge':''} ${(isTx||isRx)?'active-tx':''}" style="width:${sz}px;height:${sz}px;background:${bg}">${e.id}</div>`,
-      iconSize:[sz,sz], iconAnchor:[sz/2,sz/2]
-    });
-    const mk = L.marker([e.lat, e.lon], { icon }).addTo(pinGroup);
-    mk.on('click', () => onElectrodeClick(idx));
-    mk.bindTooltip(`E${e.id} | Rc=${e.rc} kΩ`, { direction:'top', offset:[0,-8] });
+    const el = document.createElement('div');
+    el.className = `epin ${isHighlight?'bend-edge':''} ${(isTx||isRx)?'active-tx':''}`;
+    el.style.cssText = `width:${sz}px;height:${sz}px;background:${bg}`;
+    el.textContent = e.id;
+    el.title = `E${e.id} | Rc=${e.rc} kΩ`;
+    el.addEventListener('click', ev => { ev.stopPropagation(); onElectrodeClick(idx); });
+    const mk = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat([e.lon, e.lat]).addTo(map);
+    electrodeMarkers.push(mk);
   });
 
   // Draggable START (⚓) and END (■) handles directly on Google Maps!
-  const addFlag = (e, text, col, dy) => {
-    const ic = L.divIcon({ className:'', html:`<div class="flag-lbl" style="color:${col};border:1px solid ${col}">${text}</div>`, iconSize:[78,18], iconAnchor:[39,dy] });
-    L.marker([e.lat, e.lon], { icon:ic, interactive:false }).addTo(pinGroup);
+  const addFlag = (e, text, col, offsetY) => {
+    const el = document.createElement('div');
+    el.className = 'flag-lbl'; el.style.cssText = `color:${col};border:1px solid ${col};pointer-events:none`;
+    el.textContent = text;
+    electrodeMarkers.push(new maplibregl.Marker({ element:el, anchor:'center', offset:[0, offsetY] }).setLngLat([e.lon, e.lat]).addTo(map));
   };
   const eStart = S.electrodes[0], eEnd = S.electrodes[S.electrodes.length - 1];
-  const mkStart = L.marker([eStart.lat, eStart.lon], {
-    draggable: true, zIndexOffset: 900,
-    icon: L.divIcon({ className:'', html:'<div class="flag-lbl" style="color:#34d399;border:2px solid #34d399;cursor:grab">⚓ START ✥</div>', iconSize:[86,20], iconAnchor:[43,28] })
-  }).addTo(pinGroup);
-  mkStart.on('dragend', ev => {
-    const ll = ev.target.getLatLng();
+  const elS = document.createElement('div');
+  elS.className = 'flag-lbl'; elS.style.cssText = 'color:#34d399;border:2px solid #34d399;cursor:grab';
+  elS.textContent = '⚓ START ✥';
+  const mkStart = new maplibregl.Marker({ element:elS, draggable:true, anchor:'bottom', offset:[0, -14] }).setLngLat([eStart.lon, eStart.lat]).addTo(map);
+  mkStart.on('dragend', () => {
+    const ll = mkStart.getLngLat();
     applyStartAndEndPoints({ lat: ll.lat, lon: ll.lng }, { lat: eEnd.lat, lon: eEnd.lon });
   });
+  electrodeMarkers.push(mkStart);
 
-  const mkEnd = L.marker([eEnd.lat, eEnd.lon], {
-    draggable: true, zIndexOffset: 900,
-    icon: L.divIcon({ className:'', html:'<div class="flag-lbl" style="color:#fb7185;border:2px solid #fb7185;cursor:grab">END ■ ✥</div>', iconSize:[78,20], iconAnchor:[39,28] })
-  }).addTo(pinGroup);
-  mkEnd.on('dragend', ev => {
-    const ll = ev.target.getLatLng();
+  const elE = document.createElement('div');
+  elE.className = 'flag-lbl'; elE.style.cssText = 'color:#fb7185;border:2px solid #fb7185;cursor:grab';
+  elE.textContent = 'END ■ ✥';
+  const mkEnd = new maplibregl.Marker({ element:elE, draggable:true, anchor:'bottom', offset:[0, -14] }).setLngLat([eEnd.lon, eEnd.lat]).addTo(map);
+  mkEnd.on('dragend', () => {
+    const ll = mkEnd.getLngLat();
     applyStartAndEndPoints({ lat: eStart.lat, lon: eStart.lon }, { lat: ll.lat, lon: ll.lng });
   });
+  electrodeMarkers.push(mkEnd);
 
   if(S.bendMode === 'single' && S.electrodes[S.singleElec]){
-    addFlag(S.electrodes[S.singleElec], `📌 E${S.singleElec+1}`, '#e9d5ff', -14);
+    addFlag(S.electrodes[S.singleElec], `📌 E${S.singleElec+1}`, '#e9d5ff', 22);
   } else {
-    if(S.electrodes[S.bendStart]) addFlag(S.electrodes[S.bendStart], `↪ بداية E${S.bendStart+1}`, '#e9d5ff', -14);
-    if(S.electrodes[S.bendEnd])   addFlag(S.electrodes[S.bendEnd],   `نهاية E${S.bendEnd+1} ↩`, '#e9d5ff', -14);
+    if(S.electrodes[S.bendStart]) addFlag(S.electrodes[S.bendStart], `↪ بداية E${S.bendStart+1}`, '#e9d5ff', 22);
+    if(S.electrodes[S.bendEnd])   addFlag(S.electrodes[S.bendEnd],   `نهاية E${S.bendEnd+1} ↩`, '#e9d5ff', 22);
   }
 
   // Update START & END GPS coordinates in panel
   const sEl = document.getElementById('startLLTxt'), eEl = document.getElementById('endLLTxt');
   if(sEl) sEl.textContent = `${eStart.lat.toFixed(5)},${eStart.lon.toFixed(5)}`;
   if(eEl) eEl.textContent = `${eEnd.lat.toFixed(5)},${eEnd.lon.toFixed(5)}`;
+  drawGeoDepthOverlay();
 }
 
 function distanceLL(a, b){
@@ -794,7 +882,6 @@ function applyStartAndEndPoints(p1, p2){
   setStatus(`✅ المسافة الكلية ${fmtD(distM)} ← تم حساب المسافة بين الأقطاب تلقائياً: a = ${fmtD(spM())} (زاوية ${S.azDeg}°)`);
 }
 
-let tempStartMarker = null;
 function onElectrodeClick(idx){
   if(S.pickMode === 'single'){
     S.singleElec = idx; S.pickMode = null;
@@ -837,14 +924,15 @@ function onElectrodeClick(idx){
 
 map.on('click', ev => {
   if(S.pickMode === 'line1'){
-    S.tempStartLL = { lat: ev.latlng.lat, lon: ev.latlng.lng }; S.pickMode = 'line2';
-    if(tempStartMarker) map.removeLayer(tempStartMarker);
-    tempStartMarker = L.circleMarker([ev.latlng.lat, ev.latlng.lng], { radius:9, color:'#ffffff', fillColor:'#22c55e', fillOpacity:1, weight:3 }).addTo(map);
+    S.tempStartLL = { lat: ev.lngLat.lat, lon: ev.lngLat.lng }; S.pickMode = 'line2';
+    if(mapReady && map.getSource('ert-temp')){
+      map.getSource('ert-temp').setData({ type:'FeatureCollection', features:[{ type:'Feature', geometry:{ type:'Point', coordinates:[ev.lngLat.lng, ev.lngLat.lat] } }] });
+    }
     setStatus('2️⃣ تم تثبيت البداية (START) — اضغط الآن على نقطة النهاية (END) لحساب المسافة بين الأقطاب تلقائياً');
   } else if(S.pickMode === 'line2'){
-    const p2 = { lat: ev.latlng.lat, lon: ev.latlng.lng };
+    const p2 = { lat: ev.lngLat.lat, lon: ev.lngLat.lng };
     S.pickMode = null;
-    if(tempStartMarker){ map.removeLayer(tempStartMarker); tempStartMarker = null; }
+    if(mapReady && map.getSource('ert-temp')) map.getSource('ert-temp').setData(emptyFC());
     document.getElementById('btnPickLine').classList.remove('on');
     document.getElementById('btnPickLineTop').classList.remove('on');
     applyStartAndEndPoints(S.tempStartLL, p2);
@@ -1031,7 +1119,9 @@ function rebuildSurvey(fitBounds=false){
   updateTiming();
   drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   if(fitBounds && S.electrodes.length >= 2){
-    map.fitBounds(L.latLngBounds(S.electrodes.map(e=>[e.lat,e.lon])).pad(0.28));
+    const b = new maplibregl.LngLatBounds();
+    S.electrodes.forEach(e => b.extend([e.lon, e.lat]));
+    map.fitBounds(b, { padding: 65, duration: 600 });
   }
 }
 
@@ -1069,7 +1159,6 @@ function updateDepthUI(){
   const rb = document.getElementById('reachBadge');
   rb.textContent = ok ? `✓ يغطي ${S.targetDepthM}m` : `⚠️ يحتاج توسيع (${reach.toFixed(1)}m)`;
   rb.style.color = ok ? '#86efac' : '#fbbf24';
-  document.getElementById('flipDepthMax').textContent = zE.toFixed(1) + 'm';
   document.getElementById('mapSliceDepthTxt').textContent = (S.mapSliceFrac * zE).toFixed(1) + ' m';
 }
 function onTargetDepthInput(){
@@ -1096,10 +1185,16 @@ function setMapSlice(pct){
   updateDepthUI(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
 }
 
-// ================= MAP TRANSPARENCY =================
+// ================= MAP TRANSPARENCY (WEBGL GOOGLE TILES + 3D BUILDINGS) =================
 function setMapOpacity(v){
   S.mapOpacity = Math.max(0, Math.min(1, v / 100));
-  Object.values(gLayers).forEach(l => l.setOpacity(S.mapOpacity));
+  if(mapReady){
+    ['y','s','p','m'].forEach(id => {
+      if(map.getLayer('layer-'+id)) map.setPaintProperty('layer-'+id, 'raster-opacity', S.mapOpacity);
+    });
+    if(map.getLayer('3d-buildings')) map.setPaintProperty('3d-buildings', 'fill-extrusion-opacity', +(0.35 * S.mapOpacity).toFixed(2));
+  }
+  const rng = document.getElementById('rngMapOp'); if(rng) rng.value = Math.round(S.mapOpacity * 100);
   document.getElementById('mapOpTxt').textContent = Math.round(S.mapOpacity * 100) + '%';
 }
 function setHeatOpacity(v){
@@ -1108,46 +1203,175 @@ function setHeatOpacity(v){
   drawAllMapLayers();
 }
 
-// ================= 3D TILTED GOOGLE MAP =================
-function applyMap3DTransform(){
-  document.getElementById('mapShell').style.setProperty('--map-yaw', S.mapYaw + 'deg');
-}
+// ================= REAL GOOGLE-STYLE 3D MAP + UNDERGROUND FLIP =================
 function toggleMap3D(){
-  S.map3D = !S.map3D;
-  document.getElementById('mapShell').classList.toggle('mode-3d', S.map3D);
-  document.getElementById('btnMap3D').classList.toggle('on', S.map3D);
-  document.getElementById('ly-3d').classList.toggle('on', S.map3D);
-  document.getElementById('map3dBar').style.display = S.map3D ? 'flex' : 'none';
-  applyMap3DTransform();
-  setTimeout(() => map.invalidateSize(), 580);
-  setStatus(S.map3D ? '🌐 وضع الخريطة 3D مفعّل — استخدم (↺ تدوير / تدوير ↻)' : '🗺️ عودة للخريطة المسطحة 2D');
+  const go3d = map.getPitch() < 20;
+  map.easeTo({ pitch: go3d ? 62 : 0, bearing: go3d ? S.mapYaw : 0, duration: 750 });
+  setStatus(go3d ? '🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة' : '🗺️ عودة للعرض المسطح 2D');
 }
-function rotateMap3D(deg){ if(!S.map3D) toggleMap3D(); S.mapYaw = (S.mapYaw + deg) % 360; applyMap3DTransform(); }
-
-// ================= UNDERGROUND FLIP =================
+function rotateMap3D(deg){
+  const nextB = (map.getBearing() + deg + 360) % 360;
+  S.mapYaw = nextB;
+  map.easeTo({ bearing: nextB, pitch: Math.max(45, map.getPitch()), duration: 400 });
+}
+function resetNorth(){
+  S.mapYaw = 0;
+  map.easeTo({ bearing: 0, duration: 500 });
+}
+function setUndergroundStyle(m){
+  S.ugStyle = m;
+  document.getElementById('ug-3d').classList.toggle('on', m === '3d');
+  document.getElementById('ug-2d').classList.toggle('on', m === '2d');
+  drawGeoDepthOverlay();
+}
 function toggleFlipUnderground(){
   S.flipped = !S.flipped;
-  document.getElementById('flipUnderground').classList.toggle('open', S.flipped);
   document.getElementById('btnFlipMap').classList.toggle('on', S.flipped);
   document.getElementById('ly-flip').classList.toggle('on', S.flipped);
-  document.querySelector('.float-bot').style.display = S.flipped ? 'none' : '';
-  document.querySelector('.float-top').style.display = S.flipped ? 'none' : '';
-  if(S.flipped) requestAnimationFrame(drawFlipCanvas);
-  else setTimeout(() => map.invalidateSize(), 60);
-  setStatus(S.flipped ? '🔄 تم قلب الخريطة — عرض التصوير تحت السطح 0m → ' + effDepth().toFixed(1) + 'm' : '🗺️ عودة لخريطة Google Maps الحية');
+  document.getElementById('map3dBar').style.display = (S.flipped || map.getPitch() > 15) ? 'flex' : 'none';
+  if(S.flipped){
+    S.prevMapOpacity = S.mapOpacity;
+    if(S.mapOpacity > 0.6) setMapOpacity(42);
+    const viewBearing = (S.azDeg - 28 + 360) % 360;
+    S.mapYaw = viewBearing;
+    map.easeTo({ pitch: 76, bearing: viewBearing, duration: 850 });
+    setStatus('🔄 تم قلب الخريطة 3D — شاهد صور العمق والمجسم 0m → ' + effDepth().toFixed(1) + 'm مباشرة تحت خريطة جوجل');
+  } else {
+    setMapOpacity(Math.round((S.prevMapOpacity || 1) * 100));
+    map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
+    setStatus('🗺️ عودة لسطح خريطة Google Maps');
+  }
 }
-function setFlipSubMode(m){
-  S.flipSubMode = m;
-  document.getElementById('fl-3d').classList.toggle('on', m === '3d');
-  document.getElementById('fl-2d').classList.toggle('on', m === '2d');
-  drawFlipCanvas();
+
+// ================= GEO-LOCKED UNDERGROUND 2D/3D OVERLAY ON GOOGLE MAPS =================
+function drawGeoDepthOverlay(){
+  const c = document.getElementById('geoDepthCanvas');
+  if(!c) return;
+  const P = prepCanvas(c); if(!P) return;
+  const { ctx, W, H } = P;
+  ctx.clearRect(0, 0, W, H);
+
+  const pitchDeg = map.getPitch();
+  if((pitchDeg < 3 && !S.flipped) || S.electrodes.length < 2) return;
+
+  const mid = S.electrodes[Math.floor(S.electrodes.length / 2)];
+  const pA = map.project([mid.lon, mid.lat]);
+  const east10 = offsetLL(mid.lat, mid.lon, (map.getBearing() + 90) % 360, 10);
+  const pB = map.project([east10.lon, east10.lat]);
+  const pxPerM = Math.max(0.15, Math.hypot(pB.x - pA.x, pB.y - pA.y) / 10);
+  const sinPitch = Math.sin(pitchDeg * Math.PI / 180);
+  const projUG = (lat, lon, depthM) => {
+    const p = map.project([lon, lat]);
+    return { x: p.x, y: p.y + depthM * pxPerM * sinPitch };
+  };
+
+  const zE = effDepth(), zShow = zE * S.volSliceZ;
+  const rev = revealFrac(), preview = rev < 0.01;
+  const N = S.electrodes.length;
+  const halfW = Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * 0.12));
+
+  if(S.ugStyle === '2d'){
+    // Vertical 2D ERT Tomography Curtain hanging straight down from the bent survey line!
+    const rows = 14;
+    for(let i=0; i<N-1; i++){
+      const e0 = S.electrodes[i], e1 = S.electrodes[i+1];
+      let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
+      for(let iz=0; iz<rows; iz++){
+        const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
+        const vis = preview ? 0.35 : (zNm <= rev ? 0.92 : 0.14);
+        const rho = evalSubsurface(xN, zNm);
+        if(S.isoOnly && rho <= 1200 && rho >= 35) continue;
+        const a0 = projUG(e0.lat, e0.lon, zN0 * zShow), a1 = projUG(e1.lat, e1.lon, zN0 * zShow);
+        const b1 = projUG(e1.lat, e1.lon, zN1 * zShow), b0 = projUG(e0.lat, e0.lon, zN1 * zShow);
+        ctx.fillStyle = ertColor(rho, vis * S.heatAlpha);
+        ctx.beginPath(); ctx.moveTo(a0.x,a0.y); ctx.lineTo(a1.x,a1.y); ctx.lineTo(b1.x,b1.y); ctx.lineTo(b0.x,b0.y); ctx.closePath(); ctx.fill();
+      }
+    }
+  } else {
+    // 3D Volumetric Underground Block + Depth-Slice Plane + Glowing 3D Targets under Google Maps!
+    if(!S.isoOnly){
+      const rows = 10;
+      for(const side of [-1, 1]){
+        for(let i=0; i<N-1; i++){
+          const e0 = S.electrodes[i], e1 = S.electrodes[i+1];
+          const p0 = offsetLL(e0.lat, e0.lon, (bearingLL(e0,e1)+90)%360, side * halfW);
+          const p1 = offsetLL(e1.lat, e1.lon, (bearingLL(e0,e1)+90)%360, side * halfW);
+          let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
+          for(let iz=0; iz<rows; iz++){
+            const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
+            const rho = evalVolume(xN, side * 0.42, zNm);
+            const vis = preview ? 0.25 : (zNm <= rev ? 0.55 : 0.12);
+            const a0 = projUG(p0.lat, p0.lon, zN0 * zShow), a1 = projUG(p1.lat, p1.lon, zN0 * zShow);
+            const b1 = projUG(p1.lat, p1.lon, zN1 * zShow), b0 = projUG(p0.lat, p0.lon, zN1 * zShow);
+            ctx.fillStyle = ertColor(rho, vis * S.heatAlpha);
+            ctx.beginPath(); ctx.moveTo(a0.x,a0.y); ctx.lineTo(a1.x,a1.y); ctx.lineTo(b1.x,b1.y); ctx.lineTo(b0.x,b0.y); ctx.closePath(); ctx.fill();
+          }
+        }
+      }
+    }
+    // 3D Wireframe Box around the underground block
+    ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.4;
+    for(const side of [-1, 1]){
+      ctx.beginPath();
+      S.electrodes.forEach((e, i) => {
+        const brg = i < N-1 ? bearingLL(e, S.electrodes[i+1]) : bearingLL(S.electrodes[i-1], e);
+        const sPt = offsetLL(e.lat, e.lon, (brg+90)%360, side * halfW);
+        const p = projUG(sPt.lat, sPt.lon, zShow);
+        i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+    }
+    // Vertical corner pillars at START and END
+    [0, N-1].forEach(idx => {
+      const e = S.electrodes[idx], brg = idx===0 ? bearingLL(e, S.electrodes[1]) : bearingLL(S.electrodes[N-2], e);
+      [-1, 1].forEach(side => {
+        const sPt = offsetLL(e.lat, e.lon, (brg+90)%360, side * halfW);
+        const top = projUG(sPt.lat, sPt.lon, 0), bot = projUG(sPt.lat, sPt.lon, zShow);
+        ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.lineTo(bot.x, bot.y); ctx.stroke();
+      });
+    });
+
+    // Glowing 3D Underground Targets suspended at their exact geo-location & depth!
+    const targets = S.scen === 'gold_void'
+      ? [{ xN:0.64, zN:0.44, col:'#fde047', lbl:'عرق/فراغ' }, { xN:0.34, zN:0.36, col:'#38bdf8', lbl:'موصل' }]
+      : S.scen === 'void'
+      ? [{ xN:0.50, zN:0.42, col:'#fde047', lbl:'فراغ أثري' }]
+      : [{ xN:0.52, zN:0.50, col:'#38bdf8', lbl:'مياه جوفية' }];
+    targets.forEach(t => {
+      const xUse = S.flipLR ? 1 - t.xN : t.xN;
+      const idx = Math.min(N - 1, Math.max(0, Math.round(xUse * (N - 1))));
+      const te = S.electrodes[idx];
+      const dM = t.zN * zE;
+      if(dM > zShow) return;
+      const pt = projUG(te.lat, te.lon, dM);
+      const rad = Math.max(12, Math.min(46, halfW * pxPerM * 0.85));
+      const grd = ctx.createRadialGradient(pt.x, pt.y, rad * 0.15, pt.x, pt.y, rad);
+      grd.addColorStop(0, t.col); grd.addColorStop(0.55, t.col + 'aa'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([4,3]); ctx.strokeStyle = t.col; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, rad * 0.78, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(`${t.lbl} ≈ ${dM.toFixed(1)}m`, pt.x, pt.y - rad * 0.85 - 3);
+    });
+  }
+
+  // Depth-slice dashed line along the underground curtain + Start/End depth labels
+  const zSl = S.mapSliceFrac * zE;
+  if(zSl <= zShow){
+    ctx.setLineDash([6,4]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    S.electrodes.forEach((e, i) => { const p = projUG(e.lat, e.lon, zSl); i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  const pS0 = projUG(S.electrodes[0].lat, S.electrodes[0].lon, 0), pSb = projUG(S.electrodes[0].lat, S.electrodes[0].lon, zShow);
+  const pEb = projUG(S.electrodes[N-1].lat, S.electrodes[N-1].lon, zShow);
+  ctx.strokeStyle = 'rgba(245,223,148,0.8)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pS0.x, pS0.y); ctx.lineTo(pSb.x, pSb.y); ctx.lineTo(pEb.x, pEb.y); ctx.stroke();
+  ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px ui-monospace,monospace'; ctx.textAlign = 'right';
+  ctx.fillText(`Z = ${zShow.toFixed(1)}m`, pSb.x - 6, pSb.y + 4);
 }
-function drawFlipCanvas(){
-  if(!S.flipped) return;
-  document.getElementById('btnIsoFlip').classList.toggle('on', S.isoOnly);
-  const c = document.getElementById('flipCanvas');
-  if(S.flipSubMode === '3d') draw3DVolumeOn(c, true); else draw2DSectionOn(c, true);
-}
+
 function setMiniMode(m){
   S.miniMode = m;
   document.getElementById('ms-2d').classList.toggle('on', m === '2d');
@@ -1159,7 +1383,7 @@ function drawMiniSection(){
   if(S.miniMode === '3d') draw3DVolumeOn(c, false); else draw2DSectionOn(c, false);
 }
 function refreshTomoViews(){
-  if(S.flipped) drawFlipCanvas();
+  drawGeoDepthOverlay();
   if(S.openModalId === 'tomo') drawTomoCanvas();
 }
 
@@ -1342,7 +1566,6 @@ function attachRotate(c, redraw){
   const end = () => { drag = null; c.style.cursor = 'grab'; };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
 }
-attachRotate(document.getElementById('flipCanvas'), () => { if(S.flipSubMode === '3d') drawFlipCanvas(); });
 attachRotate(document.getElementById('miniSecCanvas'), () => { if(S.miniMode === '3d') drawMiniSection(); });
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
