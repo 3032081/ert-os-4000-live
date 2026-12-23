@@ -116,6 +116,7 @@
     </div>
     <div class="hdr-acts">
       <button onclick="activateRealGps()" id="btnGpsTop" class="btn btn-gps">🔵 موقعي GPS</button>
+      <button onclick="startPickStartDir()" id="btnPickLineTop" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية ونهاية</button>
       <button onclick="openModal('tbl')" class="btn">📋 الجدول</button>
       <button onclick="openModal('crv')" class="btn">📈 المنحنيات</button>
       <button onclick="openModal('rc')" class="btn">⚡ التلامس</button>
@@ -186,8 +187,12 @@
           </select>
         </div>
         <button id="btnPickLine" onclick="startPickStartDir()" class="btn" style="border-color:#34d399;color:#a7f3d0">
-          📍 حدد نقطة البداية واتجاه النهاية على Google Maps
+          📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة
         </button>
+        <div class="grid2 mono" style="font-size:9.5px;background:rgba(0,0,0,.35);padding:5px 6px;border-radius:7px">
+          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:#34d399">START:</span> <span id="startLLTxt">—</span></div>
+          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:#fb7185">END:</span> <span id="endLLTxt">—</span></div>
+        </div>
       </div>
 
       <!-- 3. SINGLE ELECTRODE OR START/END RANGE PERPENDICULAR MOVE (FIXED SPACING a) -->
@@ -601,21 +606,68 @@ function drawAllMapLayers(){
     mk.bindTooltip(`E${e.id} | Rc=${e.rc} kΩ`, { direction:'top', offset:[0,-8] });
   });
 
-  // START (Pivot) / END & Active Move Target Flags
+  // Draggable START (⚓) and END (■) handles directly on Google Maps!
   const addFlag = (e, text, col, dy) => {
-    const ic = L.divIcon({ className:'', html:`<div class="flag-lbl" style="color:${col};border:1px solid ${col}">${text}</div>`, iconSize:[76,18], iconAnchor:[38,dy] });
+    const ic = L.divIcon({ className:'', html:`<div class="flag-lbl" style="color:${col};border:1px solid ${col}">${text}</div>`, iconSize:[78,18], iconAnchor:[39,dy] });
     L.marker([e.lat, e.lon], { icon:ic, interactive:false }).addTo(pinGroup);
   };
-  addFlag(S.electrodes[0], '⚓ START', '#34d399', 26);
-  addFlag(S.electrodes[S.electrodes.length-1], 'END ■', '#fb7185', 26);
+  const eStart = S.electrodes[0], eEnd = S.electrodes[S.electrodes.length - 1];
+  const mkStart = L.marker([eStart.lat, eStart.lon], {
+    draggable: true, zIndexOffset: 900,
+    icon: L.divIcon({ className:'', html:'<div class="flag-lbl" style="color:#34d399;border:2px solid #34d399;cursor:grab">⚓ START ✥</div>', iconSize:[86,20], iconAnchor:[43,28] })
+  }).addTo(pinGroup);
+  mkStart.on('dragend', ev => {
+    const ll = ev.target.getLatLng();
+    applyStartAndEndPoints({ lat: ll.lat, lon: ll.lng }, { lat: eEnd.lat, lon: eEnd.lon });
+  });
+
+  const mkEnd = L.marker([eEnd.lat, eEnd.lon], {
+    draggable: true, zIndexOffset: 900,
+    icon: L.divIcon({ className:'', html:'<div class="flag-lbl" style="color:#fb7185;border:2px solid #fb7185;cursor:grab">END ■ ✥</div>', iconSize:[78,20], iconAnchor:[39,28] })
+  }).addTo(pinGroup);
+  mkEnd.on('dragend', ev => {
+    const ll = ev.target.getLatLng();
+    applyStartAndEndPoints({ lat: eStart.lat, lon: eStart.lon }, { lat: ll.lat, lon: ll.lng });
+  });
+
   if(S.bendMode === 'single' && S.electrodes[S.singleElec]){
     addFlag(S.electrodes[S.singleElec], `📌 E${S.singleElec+1}`, '#e9d5ff', -14);
   } else {
     if(S.electrodes[S.bendStart]) addFlag(S.electrodes[S.bendStart], `↪ بداية E${S.bendStart+1}`, '#e9d5ff', -14);
     if(S.electrodes[S.bendEnd])   addFlag(S.electrodes[S.bendEnd],   `نهاية E${S.bendEnd+1} ↩`, '#e9d5ff', -14);
   }
+
+  // Update START & END GPS coordinates in panel
+  const sEl = document.getElementById('startLLTxt'), eEl = document.getElementById('endLLTxt');
+  if(sEl) sEl.textContent = `${eStart.lat.toFixed(5)},${eStart.lon.toFixed(5)}`;
+  if(eEl) eEl.textContent = `${eEnd.lat.toFixed(5)},${eEnd.lon.toFixed(5)}`;
 }
 
+function distanceLL(a, b){
+  const R = 6378137, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function applyStartAndEndPoints(p1, p2){
+  const distM = distanceLL(p1, p2);
+  if(distM < 0.5){ setStatus('⚠️ المسافة بين البداية والنهاية صغيرة جداً'); return; }
+  S.startLat = p1.lat; S.startLon = p1.lon;
+  S.azDeg = Math.round(bearingLL(p1, p2));
+  S.shiftM = 0; S.bendAmp = 0;
+  document.getElementById('azLbl').textContent = S.azDeg + '°';
+  document.getElementById('rngAz').value = S.azDeg;
+  document.getElementById('rngBend').value = 0;
+  // Auto-calculate exact electrode spacing a = L / (N - 1) from Start & End!
+  const aM = distM / Math.max(1, S.count - 1);
+  S.spacingVal = S.unit === 'm' ? Math.max(0.05, +aM.toFixed(2)) : Math.max(0.25, +(aM * 100).toFixed(2));
+  document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2);
+  rebuildSurvey(false);
+  setStatus(`✅ المسافة الكلية ${fmtD(distM)} ← تم حساب المسافة بين الأقطاب تلقائياً: a = ${fmtD(spM())} (زاوية ${S.azDeg}°)`);
+}
+
+let tempStartMarker = null;
 function onElectrodeClick(idx){
   if(S.pickMode === 'single'){
     S.singleElec = idx; S.pickMode = null;
@@ -659,17 +711,16 @@ function onElectrodeClick(idx){
 map.on('click', ev => {
   if(S.pickMode === 'line1'){
     S.tempStartLL = { lat: ev.latlng.lat, lon: ev.latlng.lng }; S.pickMode = 'line2';
-    setStatus('2️⃣ تم تثبيت نقطة البداية (START) — اضغط على Google Maps لتحديد زاوية النهاية');
+    if(tempStartMarker) map.removeLayer(tempStartMarker);
+    tempStartMarker = L.circleMarker([ev.latlng.lat, ev.latlng.lng], { radius:9, color:'#ffffff', fillColor:'#22c55e', fillOpacity:1, weight:3 }).addTo(map);
+    setStatus('2️⃣ تم تثبيت البداية (START) — اضغط الآن على نقطة النهاية (END) لحساب المسافة بين الأقطاب تلقائياً');
   } else if(S.pickMode === 'line2'){
     const p2 = { lat: ev.latlng.lat, lon: ev.latlng.lng };
-    S.azDeg = Math.round(bearingLL(S.tempStartLL, p2));
-    document.getElementById('azLbl').textContent = S.azDeg + '°';
-    document.getElementById('rngAz').value = S.azDeg;
-    // Anchor STRICTLY to START (tempStartLL)
-    S.startLat = S.tempStartLL.lat; S.startLon = S.tempStartLL.lon; S.shiftM = 0; S.pickMode = null;
+    S.pickMode = null;
+    if(tempStartMarker){ map.removeLayer(tempStartMarker); tempStartMarker = null; }
     document.getElementById('btnPickLine').classList.remove('on');
-    buildBentLine(); drawAllMapLayers();
-    setStatus(`✅ تم تثبيت START ورسم الخط بزاوية ${S.azDeg}° ومسافة ثابتة ${fmtD(spM())}`);
+    document.getElementById('btnPickLineTop').classList.remove('on');
+    applyStartAndEndPoints(S.tempStartLL, p2);
   }
 });
 
@@ -683,12 +734,28 @@ function setBendMode(m){
   buildBentLine(); drawAllMapLayers();
 }
 function selectSingleElec(v){ S.singleElec = parseInt(v,10); buildBentLine(); drawAllMapLayers(); }
-function startPickSingleElec(){ S.bendMode='single'; S.pickMode='single'; document.getElementById('btnPickSingle').classList.add('on'); setStatus('📌 اضغط مباشرة على الإلكترود المراد تحريكه على خريطة Google Maps'); }
+function startPickSingleElec(){
+  S.bendMode='single'; S.pickMode='single';
+  document.getElementById('btnPickSingle').classList.add('on');
+  if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed');
+  setStatus('📌 اضغط مباشرة على الإلكترود المراد تحريكه على خريطة Google Maps');
+}
 function changeUnit(){ S.unit = document.getElementById('selUnit').value; rebuildSurvey(false); }
 function stepSpacing(d){ S.spacingVal = Math.max(0.25, +(S.spacingVal + d).toFixed(2)); document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2); rebuildSurvey(false); }
 function applyManualSpacing(){ const v = parseFloat(document.getElementById('inpSpacing').value); if(!isNaN(v) && v >= 0.25){ S.spacingVal = +v.toFixed(2); rebuildSurvey(false); } }
-function startPickStartDir(){ S.pickMode = 'line1'; document.getElementById('btnPickLine').classList.add('on'); setStatus('1️⃣ اضغط على Google Maps لتحديد نقطة البداية START'); }
-function startPickBendZone(){ S.bendMode='range'; S.pickMode='bend1'; document.getElementById('btnPickBend').classList.add('on'); setStatus('1️⃣ اضغط القطب الأول على الخط لتحديد (بداية التحريك)'); }
+function startPickStartDir(){
+  S.pickMode = 'line1';
+  document.getElementById('btnPickLine').classList.add('on');
+  document.getElementById('btnPickLineTop').classList.add('on');
+  if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed');
+  setStatus('1️⃣ اضغط على Google Maps لتحديد نقطة البداية (START)');
+}
+function startPickBendZone(){
+  S.bendMode='range'; S.pickMode='bend1';
+  document.getElementById('btnPickBend').classList.add('on');
+  if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed');
+  setStatus('1️⃣ اضغط القطب الأول على الخط لتحديد (بداية التحريك)');
+}
 function setBendAmp(v){ S.bendAmp = Math.max(-30, Math.min(30, parseFloat(v))); document.getElementById('rngBend').value = S.bendAmp; buildBentLine(); drawAllMapLayers(); }
 function nudgeBend(dir){ setBendAmp(S.bendAmp + dir * 2.5); }
 function syncBendFromDropdown(){
