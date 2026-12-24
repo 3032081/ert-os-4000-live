@@ -77,9 +77,11 @@
   .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(7,12,22,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:6px 8px;width:232px;max-width:calc(100vw - 68px);font-size:10px;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
-  .mini-sec{height:108px;background:#060c17;border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:600}
-  .mini-sec-h{padding:3px 10px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.07);gap:6px}
-  .mini-sec canvas{width:100%;flex:1;display:block}
+  .sec-splitter{height:22px;background:linear-gradient(180deg,#0f192d,#080e1b);border-top:1px solid rgba(212,175,55,.45);border-bottom:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650}
+  .sec-grip{width:54px;height:4px;border-radius:4px;background:rgba(245,223,148,.65);margin:0 auto}
+  .mini-sec{height:155px;min-height:80px;max-height:76%;background:#060c17;display:flex;flex-direction:column;flex-shrink:0;z-index:600}
+  .mini-sec-h{padding:3px 10px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.07);gap:6px;flex-wrap:wrap}
+  .mini-sec canvas{width:100%;flex:1;min-height:0;display:block}
 
   /* FOOTER SEGMENTED RESISTIVITY BAR */
   footer{padding:5px 10px 7px;background:#070c17;border-top:1px solid rgba(212,175,55,.45);display:flex;flex-direction:column;gap:4px;flex-shrink:0;z-index:1000}
@@ -412,13 +414,25 @@
         </div>
       </div>
 
+      <!-- DRAGGABLE UP/DOWN SPLITTER BETWEEN MAP & GEOMETRIC SECTION -->
+      <div id="secSplitter" class="sec-splitter" title="اسحب لأعلى أو لأسفل لتوسيع الخريطة أو الشكل الهندسي">
+        <div class="row" style="gap:4px">
+          <button onclick="event.stopPropagation();setMiniHeightPct(60)" class="btn" style="padding:1px 6px;font-size:9px">⏶ توسيع الشكل</button>
+          <button onclick="event.stopPropagation();setMiniHeightPct(42)" class="btn" style="padding:1px 6px;font-size:9px">⚖️ 50/50</button>
+          <button onclick="event.stopPropagation();setMiniHeightPct(18)" class="btn" style="padding:1px 6px;font-size:9px">⏷ توسيع الخريطة</button>
+        </div>
+        <div class="sec-grip"></div>
+        <span style="font-size:9px;color:#94a3b8">⇕ اسحب للتوسيع</span>
+      </div>
+
       <!-- SYNCED LIVE 2D / 3D SUBSURFACE DRAWER UNDER GOOGLE MAPS -->
-      <div class="mini-sec">
+      <div id="miniSec" class="mini-sec">
         <div class="mini-sec-h">
           <div class="row" style="gap:5px">
             <button id="ms-2d" onclick="setMiniMode('2d')" class="btn on" style="padding:1.5px 6px;font-size:9.5px">📊 مقطع 2D</button>
             <button id="ms-3d" onclick="setMiniMode('3d')" class="btn btn-purp" style="padding:1.5px 6px;font-size:9.5px">🧊 مجسم 3D</button>
-            <button onclick="openModal('tomo')" class="btn btn-gold" style="padding:1.5px 6px;font-size:9.5px">⤢ تكبير 2D/3D</button>
+            <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" class="btn" style="padding:1.5px 6px;font-size:9.5px">💎 عزل</button>
+            <button onclick="openModal('tomo')" class="btn btn-gold" style="padding:1.5px 6px;font-size:9.5px">⤢ ملء الشاشة</button>
           </div>
           <span id="secStats" class="mono" style="color:#7dd3fc">0 / 0</span>
         </div>
@@ -1282,12 +1296,12 @@ function drawGeoDepthOverlay(){
       let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
       for(let iz=0; iz<rows; iz++){
         const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
-        const vis = preview ? 0.35 : (zNm <= rev ? 0.92 : 0.14);
+        if(!isCellMeasured(xN, zNm)) continue;
         const rho = evalSubsurface(xN, zNm);
         if(S.isoOnly && rho <= 1200 && rho >= 35) continue;
         const a0 = projUG(e0.lat, e0.lon, zN0 * zShow), a1 = projUG(e1.lat, e1.lon, zN0 * zShow);
         const b1 = projUG(e1.lat, e1.lon, zN1 * zShow), b0 = projUG(e0.lat, e0.lon, zN1 * zShow);
-        ctx.fillStyle = ertColor(rho, vis * S.heatAlpha);
+        ctx.fillStyle = ertColor(rho, 0.92 * S.heatAlpha);
         ctx.beginPath(); ctx.moveTo(a0.x,a0.y); ctx.lineTo(a1.x,a1.y); ctx.lineTo(b1.x,b1.y); ctx.lineTo(b0.x,b0.y); ctx.closePath(); ctx.fill();
       }
     }
@@ -1303,11 +1317,11 @@ function drawGeoDepthOverlay(){
           let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
           for(let iz=0; iz<rows; iz++){
             const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
+            if(!isCellMeasured(xN, zNm)) continue;
             const rho = evalVolume(xN, side * 0.42, zNm);
-            const vis = preview ? 0.25 : (zNm <= rev ? 0.55 : 0.12);
             const a0 = projUG(p0.lat, p0.lon, zN0 * zShow), a1 = projUG(p1.lat, p1.lon, zN0 * zShow);
             const b1 = projUG(p1.lat, p1.lon, zN1 * zShow), b0 = projUG(p0.lat, p0.lon, zN1 * zShow);
-            ctx.fillStyle = ertColor(rho, vis * S.heatAlpha);
+            ctx.fillStyle = ertColor(rho, 0.6 * S.heatAlpha);
             ctx.beginPath(); ctx.moveTo(a0.x,a0.y); ctx.lineTo(a1.x,a1.y); ctx.lineTo(b1.x,b1.y); ctx.lineTo(b0.x,b0.y); ctx.closePath(); ctx.fill();
           }
         }
@@ -1374,7 +1388,48 @@ function drawGeoDepthOverlay(){
   ctx.beginPath(); ctx.moveTo(pS0.x, pS0.y); ctx.lineTo(pSb.x, pSb.y); ctx.lineTo(pEb.x, pEb.y); ctx.stroke();
   ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px ui-monospace,monospace'; ctx.textAlign = 'right';
   ctx.fillText(`Z = ${zShow.toFixed(1)}m`, pSb.x - 6, pSb.y + 4);
+  if(S.scanning && S.scanIdx > 0){
+    const cur = S.readings[S.scanIdx - 1];
+    const xU = S.flipLR ? 1 - cur.xN : cur.xN;
+    const ei = Math.min(N - 1, Math.max(0, Math.round(xU * (N - 1))));
+    const ap = projUG(S.electrodes[ei].lat, S.electrodes[ei].lon, cur.zN * zE);
+    if(cur.zN * zE <= zShow){
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ap.x, ap.y, 7, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ap.x, ap.y, 3.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
 }
+
+// ================= DRAGGABLE UP/DOWN SPLITTER (MAP ↔ GEOMETRIC VIEW) =================
+function setMiniHeightPx(px){
+  const wrap = document.querySelector('.map-wrap'), ms = document.getElementById('miniSec');
+  if(!wrap || !ms) return;
+  const maxH = Math.max(160, Math.floor(wrap.clientHeight * 0.76));
+  const h = Math.max(82, Math.min(maxH, Math.round(px)));
+  ms.style.height = h + 'px';
+  map.resize(); drawGeoDepthOverlay(); drawMiniSection();
+}
+function setMiniHeightPct(pct){
+  const wrap = document.querySelector('.map-wrap');
+  if(wrap) setMiniHeightPx(wrap.clientHeight * (pct / 100));
+}
+(function initSplitter(){
+  const sp = document.getElementById('secSplitter');
+  if(!sp) return;
+  let drag = null;
+  sp.addEventListener('pointerdown', e => {
+    if(e.target.tagName === 'BUTTON') return;
+    drag = { y: e.clientY, h: document.getElementById('miniSec').getBoundingClientRect().height };
+    sp.setPointerCapture(e.pointerId);
+  });
+  sp.addEventListener('pointermove', e => {
+    if(!drag) return;
+    setMiniHeightPx(drag.h + (drag.y - e.clientY));
+  });
+  const end = () => { drag = null; };
+  sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
+})();
 
 function setMiniMode(m){
   S.miniMode = m;
@@ -1383,12 +1438,41 @@ function setMiniMode(m){
   drawMiniSection();
 }
 function drawMiniSection(){
+  const ib = document.getElementById('ms-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
   const c = document.getElementById('miniSecCanvas');
   if(S.miniMode === '3d') draw3DVolumeOn(c, false); else draw2DSectionOn(c, false);
 }
 function refreshTomoViews(){
   drawGeoDepthOverlay();
   if(S.openModalId === 'tomo') drawTomoCanvas();
+}
+
+// ================= LIVE SPATIAL COVERAGE (REVEALS EACH PART AS SCANNED) =================
+let _covIdx = -1, _covLen = -1, _covGrid = null;
+const COV_X = 28, COV_Z = 14;
+function ensureCoverage(){
+  if(_covIdx === S.scanIdx && _covLen === S.readings.length && _covGrid) return _covGrid;
+  _covIdx = S.scanIdx; _covLen = S.readings.length;
+  const g = new Uint8Array(COV_X * COV_Z);
+  for(let k=0; k<S.scanIdx; k++){
+    const d = S.readings[k];
+    const cx = Math.min(COV_X - 1, Math.max(0, Math.floor(d.xN * COV_X)));
+    const cz = Math.min(COV_Z - 1, Math.max(0, Math.floor(d.zN * COV_Z)));
+    for(let dz=-1; dz<=1; dz++) for(let dx=-1; dx<=1; dx++){
+      const nx = cx + dx, nz = cz + dz;
+      if(nx >= 0 && nx < COV_X && nz >= 0 && nz < COV_Z) g[nz * COV_X + nx] = 1;
+    }
+  }
+  _covGrid = g;
+  return g;
+}
+function isCellMeasured(xN, zN){
+  if(S.scanIdx <= 0 || !S.readings.length) return false;
+  if(S.scanIdx >= S.readings.length) return true;
+  const g = ensureCoverage();
+  const ix = Math.min(COV_X - 1, Math.max(0, Math.floor(xN * COV_X)));
+  const iz = Math.min(COV_Z - 1, Math.max(0, Math.floor(zN * COV_Z)));
+  return g[iz * COV_X + ix] === 1;
 }
 
 // ================= SHARED HELPERS =================
@@ -1399,12 +1483,10 @@ function prepCanvas(c){
   const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, W: r.width, H: r.height };
 }
-// Fraction (0..1) of the depth section revealed so far (readings are sorted surface → depth)
 function revealFrac(){
   const n = S.readings.length; if(!n || S.scanIdx <= 0) return 0;
   if(S.scanIdx >= n) return 1;
-  const maxZ = S.readings[n-1].zN || 1;
-  return Math.min(1, S.readings[S.scanIdx-1].zN / maxZ + 0.04);
+  return Math.min(1, S.scanIdx / n);
 }
 // 3D field: along-line x, across-line y (-0.5..0.5), depth z
 function evalVolume(xN, yN, zN){
@@ -1413,145 +1495,201 @@ function evalVolume(xN, yN, zN){
   return bg + (r - bg) * Math.exp(-Math.pow(yN / 0.3, 2));
 }
 
-// ================= 2D TOMOGRAPHY SECTION =================
+// ================= 2D TOMOGRAPHY SECTION (COMPLETE FRAMING + LIVE SCAN) =================
 function draw2DSectionOn(c, detailed){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
   ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H);
   const zE = effDepth(), Lm = (S.count - 1) * spM();
-  const pl = detailed ? 46 : 26, pr = detailed ? 16 : 10, pt = detailed ? 22 : 5, pb = detailed ? (S.flipped ? 60 : 28) : 5;
-  const gw = W - pl - pr, gh = H - pt - pb, ins = gw * 0.16;
-  const rev = revealFrac(), preview = rev < 0.01;
+  const compact = !detailed && H < 140;
+  const pl = detailed ? 48 : 38, pr = detailed ? 16 : 12;
+  const pt = detailed ? 22 : (compact ? 11 : 18);
+  const pb = detailed ? 28 : (compact ? 14 : 20);
+  const gw = Math.max(40, W - pl - pr), gh = Math.max(30, H - pt - pb), ins = gw * 0.14;
+  const empty = S.scanIdx <= 0;
+
   ctx.save();
   ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.clip();
-  const cols = detailed ? 110 : 60, rows = detailed ? 44 : 16;
+  ctx.fillStyle = '#081122'; ctx.fillRect(pl, pt, gw, gh);
+
+  const cols = detailed ? 110 : 68, rows = detailed ? 44 : 22;
   for(let iz=0; iz<rows; iz++){
     const zN = (iz + 0.5) / rows;
-    const vis = preview ? 0.22 : (zN <= rev ? 0.95 : 0.1);
     for(let ix=0; ix<cols; ix++){
       let xN = (ix + 0.5) / cols; if(S.flipLR) xN = 1 - xN;
-      ctx.fillStyle = ertColor(evalSubsurface(xN, zN), vis);
+      if(!isCellMeasured(xN, zN)) continue;
+      const rho = evalSubsurface(xN, zN);
+      if(S.isoOnly && rho <= 1200 && rho >= 35) continue;
+      ctx.fillStyle = ertColor(rho, 0.96);
       ctx.fillRect(pl + ix*gw/cols, pt + iz*gh/rows, gw/cols + 1, gh/rows + 1);
     }
   }
   // Acquired matrix data points
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  const stride = Math.max(1, Math.floor(S.scanIdx / (detailed ? 600 : 180)));
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  const stride = Math.max(1, Math.floor(S.scanIdx / (detailed ? 600 : 220)));
   for(let k=0; k<S.scanIdx; k+=stride){
     const d = S.readings[k]; const xN = S.flipLR ? 1 - d.xN : d.xN;
     ctx.fillRect(pl + xN*gw - 1, pt + d.zN*gh - 1, 2, 2);
   }
-  // Anomaly outlines once revealed
-  if(rev > 0.5 && detailed){
-    const targets = S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ عالي المقاومة'],[0.34,0.36,'#38bdf8','منطقة موصلة']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه جوفية']];
+  // Live active measuring point pulse!
+  if(S.scanning && S.scanIdx > 0){
+    const cur = S.readings[S.scanIdx - 1];
+    const ax = pl + (S.flipLR ? 1 - cur.xN : cur.xN) * gw, ay = pt + cur.zN * gh;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ax, ay, 2.5, 0, Math.PI*2); ctx.fill();
+  }
+  // Anomaly outlines once measured
+  if(!empty){
+    const targets = S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
     targets.forEach(t => {
+      if(!isCellMeasured(t[0], t[1])) return;
       const x = pl + (S.flipLR ? 1 - t[0] : t[0]) * gw, y = pt + t[1] * gh;
-      ctx.setLineDash([6,4]); ctx.strokeStyle = t[2]; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(x, y, gw*0.09, gh*0.2, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = t[2]; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText(`${t[3]} ≈ ${(t[1]*zE).toFixed(1)}m`, x, y - gh*0.2 - 4);
+      ctx.setLineDash([5,4]); ctx.strokeStyle = t[2]; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(x, y, gw*0.08, gh*0.18, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      if(detailed || H > 150){
+        ctx.fillStyle = t[2]; ctx.font = 'bold 10.5px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`${t[3]} ≈ ${(t[1]*zE).toFixed(1)}m`, x, y - gh*0.18 - 4);
+      }
     });
   }
   ctx.restore();
+
   // Depth slice line
   const ys = pt + S.mapSliceFrac * gh;
-  ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.3;
+  ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(pl, ys); ctx.lineTo(pl+gw, ys); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 1.2;
+  // Complete trapezoid frame + top electrode ticks
+  ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.stroke();
-  ctx.font = (detailed ? 10 : 8.5) + 'px ui-monospace,monospace'; ctx.fillStyle = '#94a3b8';
-  // Depth axis
+  for(let i=0; i<S.count; i++){
+    const ex = pl + (i / Math.max(1, S.count - 1)) * gw;
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(ex - 1, pt - 2, 2, 3);
+  }
+
+  ctx.font = (compact ? 8.5 : 10) + 'px ui-monospace,monospace'; ctx.fillStyle = '#94a3b8';
   ctx.textAlign = 'right';
-  const zt = detailed ? 6 : 3;
-  for(let i=0; i<=zt; i++){ const y = pt + gh*i/zt; ctx.fillText((zE*i/zt).toFixed(1) + 'm', pl - 3, y + 3); }
-  ctx.fillStyle = '#fde047'; ctx.fillText((S.mapSliceFrac*zE).toFixed(1) + '◀', pl - 3, ys - 3);
-  if(detailed){
+  const zt = compact ? 2 : 5;
+  for(let i=0; i<=zt; i++){ const y = pt + gh*i/zt; ctx.fillText((zE*i/zt).toFixed(1) + 'm', pl - 4, y + 3); }
+  ctx.fillStyle = '#fde047'; ctx.fillText((S.mapSliceFrac*zE).toFixed(1) + '◀', pl - 4, ys - 2);
+  if(!compact){
     ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8';
-    for(let i=0; i<=8; i++){ const x = pl + gw*i/8; ctx.fillText((Lm*i/8).toFixed(1) + 'm', x, pt - 7); }
-    ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + 14);
-    ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + 14);
-    if(S.targetDepthM > maxReachM()){ ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center'; ctx.fillText(`⚠️ العمق المطلوب ${S.targetDepthM}m أكبر من مدى الخط — اضغط ضبط المصفوفة`, pl + gw/2, pt + gh + 14); }
-    if(preview){ ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; ctx.fillText('معاينة النموذج — ابدأ المسح لتشكيل المقطع', pl + gw/2, pt + gh/2); }
+    const xt = detailed ? 8 : 4;
+    for(let i=0; i<=xt; i++){ const x = pl + gw*i/xt; ctx.fillText((Lm*i/xt).toFixed(1) + 'm', x, pt - 5); }
+  }
+  ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + (compact ? 11 : 15));
+  ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + (compact ? 11 : 15));
+  if(empty){
+    ctx.fillStyle = 'rgba(226,232,240,0.8)'; ctx.textAlign = 'center'; ctx.font = 'bold ' + (compact ? 10 : 12) + 'px system-ui';
+    ctx.fillText('اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة', pl + gw/2, pt + gh/2 + 4);
   }
 }
 
-// ================= 3D VOLUMETRIC TOMOGRAPHY =================
+// ================= 3D VOLUMETRIC TOMOGRAPHY (AUTO-FIT 100% COMPLETE + LIVE SCAN) =================
 function draw3DVolumeOn(c, interactive){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const zE = effDepth(), Lm = (S.count - 1) * spM();
-  const BX = 1.0, BY = 0.42, BZ = 0.62 * S.volSliceZ; // half-length, half-width, depth
-  const scale = interactive ? Math.min(W * 0.36, H * 0.62) : Math.min(W * 0.26, H * 0.45);
-  const cx = W / 2, cy = H * (interactive ? 0.3 : 0.36);
+  const BX = 1.0, BY = 0.42, BZ = 0.62 * S.volSliceZ;
   const cyw = Math.cos(S.rotY), syw = Math.sin(S.rotY), cp = Math.cos(S.rotX), sp = Math.sin(S.rotX);
-  const proj = (X, Y, Z) => { // Z: vertical (0 surface, negative down)
+  const projRaw = (X, Y, Z) => {
     const x1 = X*cyw - Y*syw, y1 = X*syw + Y*cyw;
     const sy = -Z*cp + y1*sp, dz = y1*cp + Z*sp;
-    const f = 3.4 / (3.4 + dz);
-    return { x: cx + x1*scale*f, y: cy + sy*scale*f, d: dz, f };
+    const f = 3.6 / (3.6 + dz);
+    return { x: x1*f, y: sy*f, d: dz, f };
   };
-  const rev = revealFrac(), preview = rev < 0.01;
-  const nx = interactive ? 22 : 14, ny = interactive ? 9 : 6, nz = interactive ? 12 : 7;
+  // Auto-fit all 8 corners inside canvas with safe margins so NOTHING is ever clipped!
+  let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
+  [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => {
+    const q = projRaw(X, Y, Z);
+    minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x);
+    minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y);
+  })));
+  const padX = interactive ? 34 : 24, padT = interactive ? 28 : 16, padB = interactive ? 28 : 18;
+  const scale = Math.min((W - padX*2) / Math.max(0.1, maxX - minX), (H - padT - padB) / Math.max(0.1, maxY - minY));
+  const cx = W / 2 - ((minX + maxX) / 2) * scale;
+  const cy = padT + (H - padT - padB) / 2 - ((minY + maxY) / 2) * scale;
+  const proj = (X, Y, Z) => {
+    const q = projRaw(X, Y, Z);
+    return { x: cx + q.x * scale, y: cy + q.y * scale, d: q.d, f: q.f };
+  };
+
+  const empty = S.scanIdx <= 0;
+  const nx = interactive ? 22 : 16, ny = interactive ? 9 : 6, nz = interactive ? 12 : 8;
   const vox = [];
   for(let ix=0; ix<nx; ix++) for(let iy=0; iy<ny; iy++) for(let iz=0; iz<nz; iz++){
     const zN = ((iz + 0.5) / nz) * S.volSliceZ;
     let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5;
+    if(!isCellMeasured(S.flipLR ? 1 - xN : xN, zN)) continue;
     const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
     const anomaly = rho > 1200 || rho < 35;
     if(S.isoOnly && !anomaly) continue;
-    // Shell + interior anomalies (targets glow through the translucent top surface)
     const shell = (ix===0||ix===nx-1||iy===0||iy===ny-1||iz===0||iz===nz-1);
     if(!S.isoOnly && !shell && !anomaly) continue;
     const X = -BX + (ix + 0.5) * 2*BX / nx, Y = -BY + (iy + 0.5) * 2*BY / ny, Z = -(iz + 0.5) * BZ / nz;
     const p = proj(X, Y, Z);
-    const vis = preview ? 0.35 : (zN <= rev ? 1 : 0.18);
-    vox.push({ p, rho, vis: vis * (S.isoOnly || anomaly ? 1 : (iz === 0 ? 0.3 : 0.55)), anomaly });
+    vox.push({ p, rho, vis: (S.isoOnly || anomaly ? 1 : (iz === 0 ? 0.35 : 0.62)), anomaly });
   }
-  // X-ray: soil shell first (back→front), then glowing targets on top so voids/veins are always visible
   vox.sort((a, b) => ((a.anomaly && !S.isoOnly) - (b.anomaly && !S.isoOnly)) || (b.p.d - a.p.d));
-  const cell = (2*BX / nx) * scale * 1.18;
+  const cell = (2*BX / nx) * scale * 1.15;
   vox.forEach(v => {
     const s = cell * v.p.f;
     if(S.isoOnly || v.anomaly){
-      ctx.shadowColor = ertColor(v.rho, 1); ctx.shadowBlur = 10;
-      ctx.fillStyle = ertColor(v.rho, 0.85 * v.vis);
-      ctx.beginPath(); ctx.arc(v.p.x, v.p.y, s * 0.55, 0, Math.PI*2); ctx.fill();
+      ctx.shadowColor = ertColor(v.rho, 1); ctx.shadowBlur = 9;
+      ctx.fillStyle = ertColor(v.rho, 0.88 * v.vis);
+      ctx.beginPath(); ctx.arc(v.p.x, v.p.y, s * 0.52, 0, Math.PI*2); ctx.fill();
     } else {
-      ctx.fillStyle = ertColor(v.rho, 0.96 * v.vis);
+      ctx.fillStyle = ertColor(v.rho, 0.94 * v.vis);
       ctx.fillRect(v.p.x - s/2, v.p.y - s/2, s, s);
     }
   });
   ctx.shadowBlur = 0;
-  // Wireframe box
+
+  // Live active measuring probe inside 3D volume!
+  if(S.scanning && S.scanIdx > 0){
+    const cur = S.readings[S.scanIdx - 1];
+    const ax = -BX + (S.flipLR ? 1 - cur.xN : cur.xN) * 2 * BX;
+    const az = -cur.zN * 0.62;
+    if(-az <= BZ){
+      const ap = proj(ax, 0, az);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(ap.x, ap.y, 6, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ap.x, ap.y, 3, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  // Complete 3D Wireframe Box
   const corners = [];
   [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => corners.push(proj(X, Y, Z)))));
   const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-  ctx.strokeStyle = 'rgba(212,175,55,0.8)'; ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.25;
   edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(corners[a].x, corners[a].y); ctx.lineTo(corners[b].x, corners[b].y); ctx.stroke(); });
+
   // Survey line + electrodes on surface
   const pS = proj(-BX, 0, 0), pE = proj(BX, 0, 0);
   ctx.strokeStyle = '#f5df94'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pS.x, pS.y); ctx.lineTo(pE.x, pE.y); ctx.stroke();
   const ne = Math.min(S.count, interactive ? 64 : 24);
   for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x-1.5, p.y-1.5, 3, 3); }
+
   // Depth slice plane
   const zs = -S.mapSliceFrac * 0.62;
   if(-zs <= BZ){
     const q = [proj(-BX,-BY,zs), proj(BX,-BY,zs), proj(BX,BY,zs), proj(-BX,BY,zs)];
-    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.setLineDash([5,4]);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.setLineDash([4,4]);
     ctx.beginPath(); q.forEach((p,i)=> i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
   }
-  ctx.font = (interactive ? 11 : 8.5) + 'px system-ui'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#34d399'; ctx.fillText(S.flipLR ? 'END' : 'START', pS.x, pS.y - 6);
-  ctx.fillStyle = '#fb7185'; ctx.fillText(S.flipLR ? 'START' : 'END', pE.x, pE.y - 6);
-  if(interactive){
-    const pb = proj(-BX, -BY, -BZ);
-    ctx.fillStyle = '#7dd3fc'; ctx.fillText(`Z = ${(zE*S.volSliceZ).toFixed(1)}m`, pb.x, pb.y + 14);
-    const pm = proj(0, BY, 0); ctx.fillStyle = '#94a3b8'; ctx.fillText(`L = ${Lm.toFixed(1)}m`, pm.x, pm.y - 8);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#f5df94'; ctx.font = 'bold 12px system-ui';
-    ctx.fillText(S.isoOnly ? '💎 عزل الأهداف: فراغات / عروق / مياه فقط' : '🧊 مجسم المقاومة 3D', W - 12, 20);
-    if(preview){ ctx.textAlign = 'center'; ctx.fillStyle = '#e2e8f0'; ctx.fillText('معاينة النموذج — ابدأ المسح لتشكيل المجسم', W/2, H - 70); }
+
+  ctx.font = (interactive ? 11 : 9) + 'px system-ui'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#34d399'; ctx.fillText(S.flipLR ? 'END' : 'START', pS.x, pS.y - 5);
+  ctx.fillStyle = '#fb7185'; ctx.fillText(S.flipLR ? 'START' : 'END', pE.x, pE.y - 5);
+  const pb = proj(-BX, -BY, -BZ);
+  ctx.fillStyle = '#7dd3fc'; ctx.fillText(`Z=${(zE*S.volSliceZ).toFixed(1)}m`, pb.x, Math.min(H - 4, pb.y + 12));
+  const pm = proj(0, BY, 0); ctx.fillStyle = '#94a3b8'; ctx.fillText(`L=${Lm.toFixed(1)}m`, pm.x, Math.max(11, pm.y - 5));
+  if(empty){
+    ctx.fillStyle = 'rgba(226,232,240,0.82)'; ctx.font = 'bold ' + (interactive ? 12 : 10) + 'px system-ui';
+    ctx.fillText('اضغط (▶ بدء المسح) لبناء المجسم 3D لحظياً', W/2, H/2);
   }
 }
 
