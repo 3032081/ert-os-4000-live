@@ -1,0 +1,29 @@
+# ERT OS 4000 — دليل العمل المشترك (Claude + Antigravity)
+
+This repo is edited by the owner through two AI tools. `main` is the single source of truth and is published live by GitHub Pages: https://3032081.github.io/ert-os-4000-live/
+
+## قبل أي تعديل / Before editing
+1. `git pull --ff-only origin main` — always start from the latest version.
+2. Read the "سجل التسليم" section at the end of this file.
+3. Only one tool works at a time. Never force-push. If the push is rejected, pull, re-apply your change, test again.
+
+## بعد كل تعديل / After editing
+1. Check that the page boots to 100% with no console errors, on phone and desktop widths.
+2. Add one line at the top of the handoff log: date, tool, what changed, what is next.
+3. Commit with a clear message, then push to `main` when the owner approves publishing.
+
+## الملفات / Files
+- `index.html`: the whole app (UI, simulator, report, logo, sound). Edit it in place; do not regenerate or minify it.
+- `sw.js`: offline cache. `manifest.webmanifest`, `icon.svg`: PWA files.
+- In `index.html`: `ErtLogo` = Earth/Moon/Sun logo, `SND` = sound engine, `buildAiReportHtml` = 12-page report, `rebuildSurvey` / `evalSubsurface` = synthetic data.
+- Any copy kept elsewhere (such as `ert_os_google_maps_live.html`) is updated from this repo, never the other way round.
+
+## قواعد ثابتة / Fixed rules
+- All readings are simulated. Keep the "محاكاة — ليست نتائج ميدانية" notice on every report page until real, verified instrument data is connected.
+- No control code for the 1200V circuit before review by a qualified electrical safety engineer.
+- `FAULT_LATCHED` never clears automatically.
+- UI language is Arabic (RTL) first; keep the other languages working.
+- This repo is public: never commit passwords, API keys or client data.
+
+## سجل التسليم / Handoff log
+- 2026-12-24 — Claude — living Earth/Moon/Sun E4 logo, sound engine with mute and volume, simulation notice on the report, 12-page PDF print fix (`9689e1f`). Next: PDF colours and empty space; try sounds and map on the real device.
