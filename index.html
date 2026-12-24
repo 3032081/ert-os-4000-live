@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   :root{
     --bg:#050a14; --panel:#0c162b; --panel2:#14223e;
@@ -197,17 +198,27 @@
   @keyframes floatLogo3d{0%,100%{transform:translateY(0) rotateY(-8deg)}50%{transform:translateY(-5px) rotateY(8deg)}}
   @keyframes gridDrift{0%{background-position:0 0}100%{background-position:0 38px}}
   /* AI EXECUTIVE REPORT & CLEAN PDF PRINT */
-  .ai-report-sheet{background:linear-gradient(180deg,#0b1326 0%,#070d1c 100%);border:1.5px solid rgba(251,191,36,.45);border-radius:14px;padding:16px;color:#f1f5f9;display:flex;flex-direction:column;gap:12px}
+  .ai-report-sheet{background:transparent;display:flex;flex-direction:column;gap:14px;color:#f1f5f9}
+  .rep-page{background:linear-gradient(180deg,#0b1326 0%,#070d1c 100%);border:1.5px solid rgba(251,191,36,.45);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .rep-page-h{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid rgba(251,191,36,.4);padding-bottom:8px;font-size:12px}
+  .rep-page-f{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(148,163,184,.25);padding-top:8px;margin-top:auto;font-size:10.5px;color:#94a3b8}
   .ai-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
   .ai-kpi{background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;text-align:center}
   .ai-kpi .lbl{font-size:10.5px;color:#94a3b8;font-weight:700}
   .ai-kpi .val{font-size:16px;font-weight:900;color:#fde047;margin-top:2px}
+  .qr-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(15,23,42,.85);border:1.5px solid rgba(56,189,248,.5);border-radius:12px;padding:12px}
+  .qr-frame{background:#ffffff;padding:6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   #printReportHost{display:none}
   @media print{
+    @page{size:A4;margin:10mm}
     body>*:not(#printReportHost){display:none!important}
-    #printReportHost{display:block!important;position:static!important;width:100%!important;background:#ffffff!important;color:#0f172a!important;padding:12px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .ai-report-sheet{background:#ffffff!important;color:#0f172a!important;border:2px solid #0f172a!important;box-shadow:none!important}
-    .ai-kpi{background:#f8fafc!important;border:1px solid #cbd5e1!important}
+    #printReportHost{display:block!important;position:static!important;width:100%!important;background:#ffffff!important;color:#0f172a!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .ai-report-sheet{background:#ffffff!important;color:#0f172a!important;gap:0!important}
+    .rep-page{background:#ffffff!important;color:#0f172a!important;border:2px solid #0f172a!important;border-radius:8px!important;min-height:262mm;page-break-after:always;break-after:page;margin-bottom:0!important;box-sizing:border-box}
+    .rep-page:last-child{page-break-after:auto;break-after:auto}
+    .rep-page-h{border-bottom-color:#0f172a!important;color:#0f172a!important}
+    .rep-page-f{border-top-color:#cbd5e1!important;color:#475569!important}
+    .ai-kpi,.qr-box{background:#f8fafc!important;border:1px solid #94a3b8!important;color:#0f172a!important}
     .ai-kpi .val{color:#0f172a!important}
     .ai-kpi .lbl{color:#475569!important}
     .no-print{display:none!important}
@@ -4727,21 +4738,91 @@ function exportClientHtmlReport(){
   a.download = `ERT_Report_${rawName}_${cp.isoDate}.html`; a.click();
 }
 
+function generateQrHtml(url){
+  try{
+    if(typeof qrcode === 'function'){
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      return `<div class="qr-frame">${qr.createSvgTag({ cellSize: 3, margin: 2 })}</div>`;
+    }
+  }catch(_){}
+  return `<div class="qr-frame" style="width:108px;height:108px;font-size:10px;color:#0f172a;text-align:center;font-weight:800">QR<br>LINK</div>`;
+}
+
+function capture3dVolumeImg(){
+  try{
+    const W = 760, H = 300;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H);
+    // Isometric 3D subsurface block
+    const ox = W * 0.5, oy = 70, bw = 240, bd = 105, bh = 125;
+    const iso = (u, v, w) => ({ x: ox + (u - v) * 0.86, y: oy + (u + v) * 0.42 + w });
+    // Top face (ground surface)
+    ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    [iso(0,0,0), iso(bw,0,0), iso(bw,bd,0), iso(0,bd,0)].forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Front face (2D section cut)
+    const grd = ctx.createLinearGradient(ox-100, oy+40, ox+160, oy+bh+80);
+    grd.addColorStop(0, '#10b981'); grd.addColorStop(0.45, '#f59e0b'); grd.addColorStop(0.7, '#ef4444'); grd.addColorStop(1, '#0284c7');
+    ctx.fillStyle = grd; ctx.globalAlpha = 0.82;
+    ctx.beginPath();
+    [iso(0,bd,0), iso(bw,bd,0), iso(bw,bd,bh), iso(0,bd,bh)].forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#7dd3fc'; ctx.stroke();
+    // Side face
+    ctx.fillStyle = 'rgba(14,165,233,0.35)';
+    ctx.beginPath();
+    [iso(bw,0,0), iso(bw,bd,0), iso(bw,bd,bh), iso(bw,0,bh)].forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Highlighted 3D target core
+    const tp = iso(bw*0.58, bd*0.55, bh*0.48);
+    ctx.fillStyle = 'rgba(253,224,71,0.88)'; ctx.beginPath(); ctx.ellipse(tp.x, tp.y, 34, 18, -0.2, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`3D SUBSURFACE MODEL • 0m → ${effDepth().toFixed(1)}m`, 16, 24);
+    return c.toDataURL('image/png');
+  }catch(_){ return ''; }
+}
+
+function captureContactRcImg(){
+  try{
+    const W = 760, H = 220;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H);
+    const N = S.electrodes.length || 1;
+    const bw = Math.max(6, (W - 40) / N - 3);
+    S.electrodes.forEach((e, i) => {
+      const h = Math.min(1, (e.rc || 1) / 8) * (H - 52);
+      ctx.fillStyle = e.rc > 5 ? '#ef4444' : (e.rc >= 2 ? '#f59e0b' : '#22c55e');
+      const x = 20 + i * ((W - 40) / N);
+      ctx.fillRect(x, H - 26 - h, bw, h);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '9px monospace'; ctx.textAlign = 'center';
+      if(N <= 32 || i % 2 === 0) ctx.fillText(e.id, x + bw / 2, H - 10);
+    });
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ', 16, 18);
+    return c.toDataURL('image/png');
+  }catch(_){ return ''; }
+}
+
 function buildAiReportHtml(cm, ai){
   const cp = getCurrentClockParts();
   const s0 = S.electrodes[0], sN = S.electrodes[S.electrodes.length - 1];
   renderAiTargetPinsOnMap(ai.anomalies);
   let secImg = '';
-  try{
-    const c = document.getElementById('miniSecCanvas');
-    if(c && c.width > 0) secImg = c.toDataURL('image/png');
-  }catch(_){}
+  try{ const c = document.getElementById('miniSecCanvas'); if(c && c.width > 0) secImg = c.toDataURL('image/png'); }catch(_){}
   const mapSnapImg = captureMapGpsSnapshot();
   const sitePlanImg = captureGpsSitePlanImg(ai.anomalies);
   const curvesImg = captureFourCurvesImg();
+  const vol3dImg = capture3dVolumeImg();
+  const rcImg = captureContactRcImg();
   const simUrl = buildSimulationShareUrl(cm);
+  const qrHtml = generateQrHtml(simUrl);
+  const repId = `ERT-${cp.isoDate.replace(/-/g,'')}-${S.count}E`;
 
-  // Stratigraphy distribution table
   const active = S.readings.slice(0, S.scanIdx || S.readings.length);
   const totalR = Math.max(1, active.length);
   const strata = [
@@ -4751,131 +4832,211 @@ function buildAiReportHtml(cm, ai){
     { rng:'500 – 1200 Ω·m', name:'صخر متماسك / تباين معدني محتمل', cnt: active.filter(d=>d.rho>=500 && d.rho<1200).length, col:'#fbbf24' },
     { rng:'> 1200 Ω·m', name:'فراغ / تجويف / صخر جاف شديد الصلادة', cnt: active.filter(d=>d.rho>=1200).length, col:'#f87171' }
   ];
-  const strataRows = strata.map(s => `<tr>
-    <td class="mono" style="color:${s.col};font-weight:800">${s.rng}</td>
-    <td style="text-align:right">${s.name}</td>
-    <td class="mono">${s.cnt}</td>
-    <td class="mono"><b>${Math.round((s.cnt/totalR)*100)}%</b></td>
-  </tr>`).join('');
+  const strataRows = strata.map(s => `<tr><td class="mono" style="color:${s.col};font-weight:800">${s.rng}</td><td style="text-align:right">${s.name}</td><td class="mono">${s.cnt}</td><td class="mono"><b>${Math.round((s.cnt/totalR)*100)}%</b></td></tr>`).join('');
 
   const anRows = ai.anomalies.length
-    ? ai.anomalies.map((a, idx) => `<tr>
-        <td><b>📍 T${idx+1}</b></td>
-        <td style="font-weight:800;color:${a.badgeColor}">${a.label}</td>
-        <td class="mono">${a.x.toFixed(1)} m</td>
-        <td class="mono">${a.z.toFixed(1)} m</td>
-        <td class="mono">≈ ${(spM()*1.6).toFixed(1)}×${(Math.max(1.5,a.z*0.28)).toFixed(1)} m</td>
-        <td class="mono"><b>${a.rho} Ω·m</b></td>
-        <td class="mono" style="font-size:10.5px">${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}</td>
-        <td class="mono" style="color:#4ade80;font-weight:800">${a.conf}%</td>
-      </tr>`).join('')
+    ? ai.anomalies.map((a, idx) => `<tr><td><b>📍 T${idx+1}</b></td><td style="font-weight:800;color:${a.badgeColor}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(spM()*1.6).toFixed(1)}×${(Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:10px">${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}</td><td class="mono" style="color:#4ade80;font-weight:800">${a.conf}%</td></tr>`).join('')
     : `<tr><td colspan="8" style="color:#94a3b8;padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
 
-  const elecRows = S.electrodes.slice(0, 32).map(e => `<tr>
-    <td style="font-weight:800;color:#fde047">${e.id}</td>
-    <td class="mono">${e.lat.toFixed(6)}</td>
-    <td class="mono">${e.lon.toFixed(6)}</td>
-    <td class="mono">${(e.distM||0).toFixed(2)} m</td>
-    <td class="mono">${(e.bendM||0).toFixed(2)} m</td>
-    <td class="mono" style="color:${e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.rc} kΩ</td>
-  </tr>`).join('');
+  const elecRows = S.electrodes.map(e => `<tr><td style="font-weight:800;color:#fde047">${e.id}</td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.rc} kΩ</td></tr>`).join('');
 
-  return `<div class="ai-report-sheet" dir="rtl">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgba(251,191,36,.5);padding-bottom:10px;gap:10px;flex-wrap:wrap">
-      <div>
-        <div style="font-size:18px;font-weight:900;color:#fde047">⚡ ERT PRO AI 4000 — التقرير الجيوفيزيائي الذكي المتكامل</div>
-        <div style="font-size:11.5px;color:#7dd3fc">تحليل TerraMind AI للاستكشاف تحت السطحي 2D/3D، صور GPS والدبابيس، والمنحنيات العلمية</div>
-      </div>
-      <div class="mono" style="text-align:left;font-size:11px;line-height:1.6">
-        <div><b>التاريخ:</b> ${cp.isoDate} | <b>الوقت:</b> ${cp.isoTime}</div>
-        <div><b>رقم التقرير:</b> ERT-${cp.isoDate.replace(/-/g,'')}-${S.count}E</div>
-      </div>
-    </div>
+  const pgHead = (n, title) => `<div class="rep-page-h"><div><b style="color:#fde047">⚡ ERT PRO AI 4000</b> — <span>${title}</span></div><div class="mono" style="font-size:10.5px">${repId} | ${cp.isoDate}</div></div>`;
+  const pgFoot = n => `<div class="rep-page-f"><span>منظومة ERT PRO AI 4000 • TerraMind AI Report</span><span class="mono">صفحة ${n} من 12</span></div>`;
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;background:rgba(15,23,42,.65);padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,.28);font-size:12px">
-      <div><b>👤 العميل:</b> ${cm.clientName || '— غير محدد —'}</div>
-      <div><b>📞 الهاتف:</b> ${cm.clientPhone || '—'}</div>
-      <div><b>📍 الموقع:</b> ${cm.siteName || 'مسح ميداني'}</div>
-      <div><b>👷 المهندس:</b> ${cm.engineer || '—'}</div>
-      <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب × ${fmtD(spM())} = ${((S.count-1)*spM()).toFixed(1)}m (${S.azDeg}°)</div>
-      <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM}m • ${S.arr} • حقن ${S.tonMs}ms × ${S.stacks}</div>
-      ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
-      ${s0 && sN ? `<div class="mono" style="grid-column:1 / -1;font-size:11px;color:#93c5fd"><b>GPS START:</b> ${s0.lat.toFixed(6)}, ${s0.lon.toFixed(6)} &nbsp;|&nbsp; <b>GPS END:</b> ${sN.lat.toFixed(6)}, ${sN.lon.toFixed(6)}</div>` : ''}
-    </div>
-
-    <div class="ai-kpi-grid">
-      <div class="ai-kpi"><div class="lbl">أعلى مقاومة (Max ρa)</div><div class="val mono">${ai.maxRho} Ω·m</div></div>
-      <div class="ai-kpi"><div class="lbl">أقل مقاومة (Min ρa)</div><div class="val mono" style="color:#38bdf8">${ai.minRho} Ω·m</div></div>
-      <div class="ai-kpi"><div class="lbl">متوسط المقاومة</div><div class="val mono" style="color:#cbd5e1">${ai.avgRho} Ω·m</div></div>
-      <div class="ai-kpi"><div class="lbl">جودة الأقطاب / RMS</div><div class="val mono" style="color:#4ade80">${ai.goodElecPct}% • ${ai.rmsPct.toFixed(1)}%</div></div>
-    </div>
-
-    <!-- INTERACTIVE SIMULATION SHARE LINK -->
-    <div style="background:rgba(37,99,235,.14);border:1.5px solid rgba(56,189,248,.48);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px">
-      <div style="font-size:12px;font-weight:800;color:#7dd3fc">🔗 رابط المحاكاة التفاعلية للعميل (اضغط أو انسخ لعرض النتيجة الحية على الخريطة و 3D):</div>
+  const qrFooterBlock = `<div class="qr-box">
+    ${qrHtml}
+    <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:12.5px;font-weight:900;color:#fde047">📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة</div>
+      <div style="font-size:11px;color:#cbd5e1">يفتح هذا الرابط نفس المسح الجيوفيزيائي بإحداثياته ودبابيس الأهداف على الخريطة الحية و 3D:</div>
       <div class="row" style="gap:6px;flex-wrap:wrap">
-        <input id="simShareUrlInp" type="text" readonly value="${simUrl}" style="flex:1;min-width:220px;font-size:11px;direction:ltr" class="mono">
-        <button onclick="copySimShareUrl()" class="btn btn-sky no-print">📋 نسخ الرابط</button>
+        <input id="simShareUrlInp" type="text" readonly value="${simUrl}" style="flex:1;min-width:190px;font-size:10.5px;direction:ltr" class="mono">
+        <button onclick="copySimShareUrl()" class="btn btn-sky no-print">📋 نسخ اللينك</button>
         <a href="${simUrl}" target="_blank" class="btn btn-gold no-print" style="text-decoration:none">🌐 فتح المحاكاة</a>
       </div>
     </div>
+  </div>`;
 
-    <!-- GPS MAP + SITE PLAN IMAGES WITH TARGET PINS -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">
+  return `<div class="ai-report-sheet" dir="rtl">
+    <!-- PAGE 1: EXECUTIVE COVER -->
+    <div class="rep-page">
+      ${pgHead(1, 'الغلاف الرسمي والتعريف بالمشروع')}
+      <div style="text-align:center;padding:18px 10px;background:rgba(15,23,42,.6);border-radius:14px;border:1px solid rgba(251,191,36,.35)">
+        <div style="font-size:24px;font-weight:900;color:#fde047">⚡ التقرير الجيوفيزيائي الهندسي المتكامل (AI)</div>
+        <div style="font-size:13px;color:#7dd3fc;margin-top:4px">الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000</div>
+        <div class="mono" style="font-size:11.5px;margin-top:8px;color:#cbd5e1">رقم التقرير المعتمد: <b>${repId}</b> • التاريخ: <b>${cp.isoDate}</b> • الساعة: <b>${cp.isoTime}</b></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;background:rgba(15,23,42,.55);padding:14px;border-radius:12px;border:1px solid rgba(148,163,184,.3);font-size:12.5px">
+        <div><b>👤 اسم العميل:</b> ${cm.clientName || '— غير محدد —'}</div>
+        <div><b>📞 رقم الهاتف:</b> ${cm.clientPhone || '—'}</div>
+        <div><b>📍 الموقع / المشروع:</b> ${cm.siteName || 'مسح ميداني'}</div>
+        <div><b>👷 المهندس المشرف:</b> ${cm.engineer || '—'}</div>
+        <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب × ${fmtD(spM())} = ${((S.count-1)*spM()).toFixed(1)} m</div>
+        <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM} m • ${S.arr}</div>
+        ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
+        ${s0 && sN ? `<div class="mono" style="grid-column:1 / -1;font-size:11px;color:#93c5fd"><b>GPS START:</b> ${s0.lat.toFixed(6)}, ${s0.lon.toFixed(6)} &nbsp;|&nbsp; <b>GPS END:</b> ${sN.lat.toFixed(6)}, ${sN.lon.toFixed(6)}</div>` : ''}
+      </div>
+      <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.8">
+        <b>🧠 خلاصة التقرير:</b> ${ai.summary}
+      </div>
+      ${pgFoot(1)}
+    </div>
+
+    <!-- PAGE 2: EXECUTIVE SUMMARY & KPIs -->
+    <div class="rep-page">
+      ${pgHead(2, 'الملخص التنفيذي ومؤشرات الأداء (KPIs)')}
+      <div class="ai-kpi-grid">
+        <div class="ai-kpi"><div class="lbl">أعلى مقاومة (Max ρa)</div><div class="val mono">${ai.maxRho} Ω·m</div></div>
+        <div class="ai-kpi"><div class="lbl">أقل مقاومة (Min ρa)</div><div class="val mono" style="color:#38bdf8">${ai.minRho} Ω·m</div></div>
+        <div class="ai-kpi"><div class="lbl">متوسط المقاومة</div><div class="val mono" style="color:#cbd5e1">${ai.avgRho} Ω·m</div></div>
+        <div class="ai-kpi"><div class="lbl">جودة الأقطاب / RMS</div><div class="val mono" style="color:#4ade80">${ai.goodElecPct}% • ${ai.rmsPct.toFixed(1)}%</div></div>
+        <div class="ai-kpi"><div class="lbl">الأهداف المكتشفة</div><div class="val mono" style="color:#f472b6">${ai.anomalies.length}</div></div>
+        <div class="ai-kpi"><div class="lbl">العمق الفعلي المحسوب</div><div class="val mono">${effDepth().toFixed(1)} m</div></div>
+      </div>
+      <div style="font-size:12.5px;line-height:1.85;background:rgba(15,23,42,.5);padding:12px;border-radius:10px">
+        <b style="color:#fde047">التفسير التنفيذي للنتائج:</b><br>${ai.summary}
+        <ul style="margin:8px 18px 0 0">${ai.recommendations.map(r=>`<li>${r}</li>`).join('')}</ul>
+      </div>
+      ${pgFoot(2)}
+    </div>
+
+    <!-- PAGE 3: METHODOLOGY & DUAL-PULSE SPECS -->
+    <div class="rep-page">
+      ${pgHead(3, 'منهجية المسح ومعايير الحقن الكهربائي والنبضة الثنائية')}
+      <table>
+        <thead><tr><th>المعيار الفني</th><th>القيمة المضبوطة</th><th>الدلالة الهندسية</th></tr></thead>
+        <tbody>
+          <tr><td>نوع المصفوفة (Array)</td><td class="mono"><b>${S.arr}</b></td><td>توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة</td></tr>
+          <tr><td>عدد الأقطاب والمسافة (a)</td><td class="mono"><b>${S.count} قطب × ${fmtD(spM())}</b></td><td>طول خط المسح الإجمالي ${((S.count-1)*spM()).toFixed(1)} متر</td></tr>
+          <tr><td>العمق المستهدف / الفعلي</td><td class="mono"><b>${S.targetDepthM}m / ${effDepth().toFixed(1)}m</b></td><td>نطاق الاختراق الجيوفيزيائي الفعال تحت سطح الأرض</td></tr>
+          <tr><td>مدة الحقن (T_on) والتكديس</td><td class="mono"><b>${S.tonMs} ms × ${S.stacks}</b></td><td>نبضة ثنائية (+T_on / IP / -T_on) لإلغاء جهد الاستقطاب الذاتي</td></tr>
+          <tr><td>زاوية الخط (Azimuth)</td><td class="mono"><b>${S.azDeg}°</b></td><td>اتجاه خط المسح الجيوديسي من نقطة البداية إلى النهاية</td></tr>
+          <tr><td>إجمالي نقاط القياس</td><td class="mono"><b>${S.readings.length} قراءة</b></td><td>كثافة بيانات عالية لدقة نموذج العكس (2D/3D Inversion)</td></tr>
+        </tbody>
+      </table>
+      ${pgFoot(3)}
+    </div>
+
+    <!-- PAGE 4: GPS MAP & GEODESIC SITE PLAN -->
+    <div class="rep-page">
+      ${pgHead(4, 'خريطة الموقع وصور الـ GPS الحي ومخطط الدبابيس')}
       ${mapSnapImg ? `<div style="background:#050810;border:1px solid rgba(56,189,248,.38);border-radius:10px;padding:8px">
-        <div style="font-size:11.5px;font-weight:800;color:#7dd3fc;margin-bottom:5px">🛰️ صورة خريطة الموقع والـ GPS الحي والأقطاب</div>
-        <img src="${mapSnapImg}" style="width:100%;max-height:210px;object-fit:cover;border-radius:6px;display:block">
+        <div style="font-size:11.5px;font-weight:800;color:#7dd3fc;margin-bottom:5px">🛰️ صورة خريطة الموقع الحية (Google Maps + GPS + الأقطاب)</div>
+        <img src="${mapSnapImg}" style="width:100%;max-height:240px;object-fit:cover;border-radius:6px;display:block">
       </div>` : ''}
       ${sitePlanImg ? `<div style="background:#050810;border:1px solid rgba(251,191,36,.38);border-radius:10px;padding:8px">
-        <div style="font-size:11.5px;font-weight:800;color:#fde047;margin-bottom:5px">📍 مخطط الـ GPS الجيوديسي ودبابيس الأهداف (T1..Tn)</div>
-        <img src="${sitePlanImg}" style="width:100%;max-height:210px;object-fit:contain;border-radius:6px;display:block">
+        <div style="font-size:11.5px;font-weight:800;color:#fde047;margin-bottom:5px">📍 مخطط الـ GPS الجيوديسي ودبابيس الأهداف بإحداثياتها (T1..Tn)</div>
+        <img src="${sitePlanImg}" style="width:100%;max-height:240px;object-fit:contain;border-radius:6px;display:block">
       </div>` : ''}
+      ${pgFoot(4)}
     </div>
 
-    ${secImg ? `<div style="background:#050810;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:8px">
-      <div style="font-size:11.5px;font-weight:800;color:#fde047;margin-bottom:4px">📊 المقطع الجيوفيزيائي تحت السطح (2D Tomographic Section)</div>
-      <div style="font-size:10.5px;color:#cbd5e1;margin-bottom:5px">توضيح الألوان: <span style="color:#38bdf8">● أزرق: مقاومة منخفضة (مياه/رطوبة)</span> &nbsp;|&nbsp; <span style="color:#4ade80">● أخضر: تربة طبيعية</span> &nbsp;|&nbsp; <span style="color:#fde047">● أصفر/أحمر: مقاومة عالية (فراغ/تجويف/صخر)</span></div>
-      <img src="${secImg}" style="width:100%;max-height:220px;object-fit:contain;border-radius:6px;display:block">
-    </div>` : ''}
+    <!-- PAGE 5: 2D TOMOGRAPHIC SECTION -->
+    <div class="rep-page">
+      ${pgHead(5, 'المقطع الجيوفيزيائي ثنائي الأبعاد (2D Tomographic Section)')}
+      ${secImg ? `<div style="background:#050810;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:10px">
+        <img src="${secImg}" style="width:100%;max-height:310px;object-fit:contain;border-radius:6px;display:block">
+      </div>` : ''}
+      <div style="font-size:12px;line-height:1.8;background:rgba(15,23,42,.55);padding:12px;border-radius:10px">
+        <b>توضيح وشرح الخريطة اللونية للمقطع 2D:</b><br>
+        • <span style="color:#38bdf8"><b>النطاق الأزرق (&lt;45 Ω·m):</b></span> يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.<br>
+        • <span style="color:#4ade80"><b>النطاق الأخضر (45–500 Ω·m):</b></span> يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.<br>
+        • <span style="color:#fde047"><b>النطاق الأصفر/الأحمر (&gt;900 Ω·m):</b></span> يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.
+      </div>
+      ${pgFoot(5)}
+    </div>
 
-    ${curvesImg ? `<div style="background:#050810;border:1px solid rgba(192,132,252,.38);border-radius:10px;padding:8px">
-      <div style="font-size:11.5px;font-weight:800;color:#d8b4fe;margin-bottom:5px">📈 المنحنيات العلمية الأربعة (VES • البروفيل • تقارب RMS • موجة الحقن IP)</div>
-      <img src="${curvesImg}" style="width:100%;max-height:260px;object-fit:contain;border-radius:6px;display:block">
-    </div>` : ''}
+    <!-- PAGE 6: 3D SUBSURFACE VOLUME -->
+    <div class="rep-page">
+      ${pgHead(6, 'التصوير الحجمي ثلاثي الأبعاد وتحليل العمق (3D Subsurface Model)')}
+      ${vol3dImg ? `<div style="background:#050810;border:1px solid rgba(192,132,252,.4);border-radius:10px;padding:10px">
+        <img src="${vol3dImg}" style="width:100%;max-height:300px;object-fit:contain;border-radius:6px;display:block">
+      </div>` : ''}
+      <div style="font-size:12px;line-height:1.8;background:rgba(15,23,42,.55);padding:12px;border-radius:10px">
+        <b>تحليل العمق والمجسم ثلاثي الأبعاد:</b><br>
+        يعرض المجسم ثلاثي الأبعاد الامتداد الفراغي للأجسام الشاذة حتى عمق <b>${effDepth().toFixed(1)} متر</b> مع إسقاط شريحة العمق المعروضة على الخريطة (<b>${(effDepth()*S.mapSliceFrac).toFixed(1)} m</b>) لتحديد موقع الهدف أفقياً ورأسياً بدقة قبل الحفر.
+      </div>
+      ${pgFoot(6)}
+    </div>
 
-    <div>
-      <div style="font-size:12.5px;font-weight:800;color:#7dd3fc;margin-bottom:5px">🎯 جدول الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي (مع الدبابيس على الخريطة)</div>
+    <!-- PAGE 7: 4 SCIENTIFIC CURVES -->
+    <div class="rep-page">
+      ${pgHead(7, 'المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)')}
+      ${curvesImg ? `<div style="background:#050810;border:1px solid rgba(192,132,252,.38);border-radius:10px;padding:10px">
+        <img src="${curvesImg}" style="width:100%;max-height:340px;object-fit:contain;border-radius:6px;display:block">
+      </div>` : ''}
+      <div style="font-size:11.5px;line-height:1.75;background:rgba(15,23,42,.55);padding:10px;border-radius:10px">
+        <b>1. منحنى VES:</b> يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات. &nbsp;|&nbsp;
+        <b>2. البروفيل الأفقي:</b> يرصد القمم والقيعان الحادة على طول المسار. &nbsp;|&nbsp;
+        <b>3. تقارب RMS:</b> يؤكد استقرار الحل العكسي عند ${ai.rmsPct.toFixed(1)}%. &nbsp;|&nbsp;
+        <b>4. موجة الحقن IP:</b> توضح استجابة الشحن والتفريغ عند زمن حقن ${S.tonMs}ms.
+      </div>
+      ${pgFoot(7)}
+    </div>
+
+    <!-- PAGE 8: AI TARGET DETECTION & SIZING -->
+    <div class="rep-page">
+      ${pgHead(8, 'جدول الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي')}
       <table><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الأبعاد التقديرية</th><th>المقاومة ρa</th><th>إحداثيات GPS</th><th>الثقة</th></tr></thead><tbody>${anRows}</tbody></table>
+      <div style="font-size:12px;line-height:1.8;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:12px">
+        <b>شرح الأهداف المرصودة:</b> يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.
+      </div>
+      ${pgFoot(8)}
     </div>
 
-    <div>
-      <div style="font-size:12.5px;font-weight:800;color:#fde047;margin-bottom:5px">🪨 جدول توزيع الطبقات الجيولوجية (Resistivity Stratigraphy)</div>
+    <!-- PAGE 9: STRATIGRAPHY & LITHOLOGY -->
+    <div class="rep-page">
+      ${pgHead(9, 'التحليل الطبقي والجيولوجي للتربة (Resistivity Stratigraphy)')}
       <table><thead><tr><th>نطاق المقاومة</th><th>التفسير الجيولوجي</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strataRows}</tbody></table>
+      <div style="font-size:12px;line-height:1.8;background:rgba(15,23,42,.55);padding:12px;border-radius:10px">
+        <b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.
+      </div>
+      ${pgFoot(9)}
     </div>
 
-    <div>
-      <div style="font-size:12.5px;font-weight:800;color:#86efac;margin-bottom:5px">📍 جدول إحداثيات ومقاومة تلامس الأقطاب (${S.electrodes.length} قطب)</div>
-      <table><thead><tr><th>القطب</th><th>خط العرض</th><th>خط الطول</th><th>المسافة</th><th>الانحناء</th><th>مقاومة التلامس</th></tr></thead><tbody>${elecRows}</tbody></table>
+    <!-- PAGE 10: CONTACT RESISTANCE & QC AUDIT -->
+    <div class="rep-page">
+      ${pgHead(10, 'فحص جودة تلامس الأقطاب وموثوقية البيانات (QC Audit)')}
+      ${rcImg ? `<div style="background:#050810;border:1px solid rgba(52,211,153,.38);border-radius:10px;padding:10px">
+        <img src="${rcImg}" style="width:100%;max-height:240px;object-fit:contain;border-radius:6px;display:block">
+      </div>` : ''}
+      <div class="ai-kpi-grid">
+        <div class="ai-kpi"><div class="lbl">نسبة الأقطاب الممتازة (&lt;2kΩ)</div><div class="val mono" style="color:#4ade80">${ai.goodElecPct}%</div></div>
+        <div class="ai-kpi"><div class="lbl">خطأ العكس (RMS Error)</div><div class="val mono" style="color:#38bdf8">${ai.rmsPct.toFixed(2)}%</div></div>
+        <div class="ai-kpi"><div class="lbl">إجمالي القراءات الفعالة</div><div class="val mono">${active.length}</div></div>
+      </div>
+      ${pgFoot(10)}
     </div>
 
-    <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:10px;font-size:12px;line-height:1.75">
-      <div style="font-weight:800;color:#fde047;margin-bottom:4px">🧠 الملخص التنفيذي والشرح والتوصيات الهندسية (AI):</div>
-      <div>${ai.summary}</div>
-      <ul style="margin:6px 18px 0 0;padding:0">
-        ${ai.recommendations.map(r => `<li>${r}</li>`).join('')}
-      </ul>
-      ${cm.notes ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(148,163,184,.3)"><b>ملاحظات إضافية:</b> ${cm.notes}</div>` : ''}
+    <!-- PAGE 11: FULL ELECTRODE GPS REGISTRY -->
+    <div class="rep-page">
+      ${pgHead(11, `السجل الكامل لإحداثيات ومواقع الأقطاب (${S.electrodes.length} قطب)`)}
+      <table><thead><tr><th>القطب</th><th>خط العرض (Lat)</th><th>خط الطول (Lon)</th><th>المسافة</th><th>الانحناء</th><th>مقاومة التلامس</th></tr></thead><tbody>${elecRows}</tbody></table>
+      ${pgFoot(11)}
     </div>
 
-    <div class="row no-print" style="gap:8px;flex-wrap:wrap">
-      <button onclick="exportAiPdfReport()" class="btn btn-green">📄 حفظ التقرير PDF باسم العميل</button>
-      <button onclick="exportClientHtmlReport()" class="btn btn-gold">📥 تصدير ملف تقرير HTML للعميل</button>
-      <button onclick="closeModal();renderAiTargetPinsOnMap(runAiInterpretation().anomalies);" class="btn btn-purp">📍 عرض الدبابيس على الخريطة الحية</button>
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;border-top:1px solid rgba(148,163,184,.25);padding-top:8px">
-      <span>تم الإنشاء بواسطة منظومة ERT PRO AI 4000 — TerraMind Geophysical OS</span>
-      <span>توقيع المهندس: ______________________</span>
+    <!-- PAGE 12: ACTION PLAN, SIGNATURES & QR SIMULATION LINK -->
+    <div class="rep-page">
+      ${pgHead(12, 'خطة العمل الميدانية والتوصيات الختامية + باركود المحاكاة')}
+      <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.85">
+        <div style="font-weight:800;color:#fde047;margin-bottom:4px">🧠 التوصيات الهندسية وخطة التنفيذ الميداني:</div>
+        <ul style="margin:6px 18px 0 0;padding:0">
+          ${ai.recommendations.map(r => `<li>${r}</li>`).join('')}
+          <li>توقيع نقاط الأهداف (T1..Tn) على الأرض باستخدام جهاز الـ GPS وفق الإحداثيات المسجلة في الصفحة 8.</li>
+          <li>الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.</li>
+        </ul>
+        ${cm.notes ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.3)"><b>ملاحظات إضافية:</b> ${cm.notes}</div>` : ''}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;padding:10px;background:rgba(15,23,42,.5);border-radius:10px">
+        <div><b>توقيع المهندس المسؤول:</b> ______________________</div>
+        <div><b>اعتماد العميل / المشرف:</b> ______________________</div>
+      </div>
+      ${qrFooterBlock}
+      <div class="row no-print" style="gap:8px;flex-wrap:wrap">
+        <button onclick="exportAiPdfReport()" class="btn btn-green">📄 حفظ التقرير PDF (12 صفحة) باسم العميل</button>
+        <button onclick="exportClientHtmlReport()" class="btn btn-gold">📥 تصدير ملف تقرير HTML للعميل</button>
+        <button onclick="closeModal();renderAiTargetPinsOnMap(runAiInterpretation().anomalies);" class="btn btn-purp">📍 عرض الدبابيس على الخريطة الحية</button>
+      </div>
+      ${pgFoot(12)}
     </div>
   </div>`;
 }

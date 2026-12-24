@@ -12,7 +12,8 @@ const CORE_URLS = [
 
 const VENDOR_URLS = [
   'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',
-  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'
+  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js',
+  'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'
 ];
 
 self.addEventListener('install', event => {
