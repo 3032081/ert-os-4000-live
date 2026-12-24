@@ -121,9 +121,48 @@
   .epin.bend-edge{border:3px solid #d8b4fe;box-shadow:0 0 10px #c084fc}
   .epin.active-tx{border:3px solid #fda4af;transform:scale(1.25)}
   .flag-lbl{background:rgba(6,10,18,.92);border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.7)}
+
+  /* STARTUP / OPENING PAGE (#splashScreen) */
+  #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(circle at 50% 20%,#111e38 0%,#050914 72%);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+  #splashScreen.hidden{display:none}
+  .splash-card{width:100%;max-width:540px;background:rgba(10,17,32,.94);border:1px solid var(--gold);border-radius:18px;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,.85);display:flex;flex-direction:column;gap:14px;text-align:center}
+  .splash-logo{width:64px;height:64px;margin:0 auto;border-radius:18px;background:linear-gradient(135deg,#f5df94,#b8860b);color:#060910;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(212,175,55,.45)}
 </style>
 </head>
 <body>
+<!-- STARTUP / OPENING PAGE -->
+<div id="splashScreen">
+  <div class="splash-card">
+    <div class="splash-logo">E4</div>
+    <div>
+      <div style="font-size:20px;font-weight:900;color:var(--gold2);letter-spacing:.5px">ERT OS 4000 &bull; TerraMind AI</div>
+      <div id="spSub" style="font-size:12px;color:#94a3b8;margin-top:3px">نظام التصوير الجيوفيزيائي 3D على خرائط Google Maps والـ GPS الحي</div>
+    </div>
+    <div id="spLastBox" style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#bae6fd" class="mono">
+      آخر استخدام: جاهز للاستكمال
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onclick="enterApp('resume')" id="spBtnResume" class="btn btn-gold" style="width:100%;min-height:44px;font-size:13.5px">▶ استكمال آخر استخدام</button>
+      <div class="grid2" style="gap:8px">
+        <button onclick="enterApp('new_gps')" class="btn btn-gps" style="min-height:42px">🔵 مسح جديد + GPS حي</button>
+        <button onclick="enterApp('files')" class="btn btn-sky" style="min-height:42px">💾 الملفات المحفوظة</button>
+      </div>
+      <div class="grid2" style="gap:8px">
+        <button onclick="enterApp('settings')" class="btn" style="min-height:40px">⚙️ الإعدادات</button>
+        <select id="spLang" onchange="setLanguage(this.value)" style="min-height:40px;text-align:center">
+          <option value="ar">🌐 العربية</option>
+          <option value="en">🌐 English</option>
+          <option value="fr">🌐 Français</option>
+          <option value="es">🌐 Español</option>
+          <option value="tr">🌐 Türkçe</option>
+          <option value="de">🌐 Deutsch</option>
+        </select>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#64748b" class="mono">ERT PRO AI 4000 v4.7 &bull; REV228 Safety L0–L2 Sim &bull; Auto-Save Active</div>
+  </div>
+</div>
+
 <div class="app">
 
   <!-- EXPANDABLE TOP OS TASKBAR -->
@@ -147,6 +186,7 @@
       </div>
     </div>
     <div id="hdrExtra" class="hdr-extra">
+      <button onclick="openSplash()" class="btn">🏠 صفحة الفتح</button>
       <select id="selLang" onchange="setLanguage(this.value)" title="اللغة / Language">
         <option value="ar">🌐 العربية</option>
         <option value="en">🌐 English</option>
@@ -2296,10 +2336,85 @@ if(window.innerWidth < 820){
   document.getElementById('drawer').classList.add('closed');
   toggleFloatHud(true);
 }
+// ================= LAST-SESSION AUTO-SAVE ON CLOSE & STARTUP OPENING PAGE =================
+function saveLastSession(){
+  try{
+    localStorage.setItem('ert_os_last_session_v1', JSON.stringify({
+      savedAt: new Date().toLocaleString(),
+      startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
+      unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, shiftM: S.shiftM,
+      targetDepthM: S.targetDepthM, tonMs: S.tonMs, stacks: S.stacks, simSpeed: S.simSpeed,
+      mapSliceFrac: S.mapSliceFrac, mapOpacity: S.mapOpacity, heatAlpha: S.heatAlpha,
+      layer: curLayerKey, miniMode: S.miniMode, tomoMode: S.tomoMode,
+      scanIdx: S.scanIdx, isoOnly: S.isoOnly, flipLR: S.flipLR,
+      calX: S.calX, calZ: S.calZ, calX1: S.calX1, calZ1: S.calZ1, calX2: S.calX2, calZ2: S.calZ2
+    }));
+  }catch(_){}
+}
+function getLastSession(){ try{ return JSON.parse(localStorage.getItem('ert_os_last_session_v1') || 'null'); }catch(_){ return null; } }
+function restoreLastSession(){
+  const d = getLastSession(); if(!d) return false;
+  S.startLat = d.startLat ?? S.startLat; S.startLon = d.startLon ?? S.startLon;
+  S.azDeg = d.azDeg ?? 90; S.shiftM = d.shiftM ?? 0; S.unit = d.unit || 'm';
+  S.spacingVal = d.spacingVal || 5.0; S.targetDepthM = d.targetDepthM || 30;
+  S.tonMs = d.tonMs || 1000; S.stacks = d.stacks || 2; S.simSpeed = d.simSpeed || 100;
+  S.mapSliceFrac = d.mapSliceFrac ?? 0.45; S.heatAlpha = d.heatAlpha ?? 0.72;
+  S.isoOnly = !!d.isoOnly; S.flipLR = !!d.flipLR;
+  S.calX = d.calX ?? 0.64; S.calZ = d.calZ ?? 0.44;
+  S.calX1 = d.calX1 ?? null; S.calZ1 = d.calZ1 ?? null; S.calX2 = d.calX2 ?? null; S.calZ2 = d.calZ2 ?? null;
+  document.getElementById('selCount').value = d.count || 24;
+  document.getElementById('selUnit').value = S.unit;
+  document.getElementById('inpSpacing').value = Number(S.spacingVal).toFixed(2);
+  document.getElementById('selArray').value = d.arr || 'full_matrix';
+  document.getElementById('selScen').value = d.scen || 'gold_void';
+  document.getElementById('inpTargetDepth').value = S.targetDepthM;
+  document.getElementById('inpTon').value = S.tonMs;
+  document.getElementById('selStacks').value = S.stacks;
+  document.getElementById('selSpeed').value = S.simSpeed;
+  document.getElementById('rngAz').value = S.azDeg; document.getElementById('azLbl').textContent = S.azDeg + '°';
+  document.getElementById('rngMapSlice').value = Math.round(S.mapSliceFrac * 100);
+  document.getElementById('rngHeatOp').value = Math.round(S.heatAlpha * 100);
+  document.getElementById('heatOpTxt').textContent = Math.round(S.heatAlpha * 100) + '%';
+  if(d.layer) setGoogleLayer(d.layer);
+  if(typeof d.mapOpacity === 'number') setMapOpacity(Math.round(d.mapOpacity * 100));
+  if(d.miniMode) setMiniMode(d.miniMode);
+  if(d.tomoMode) S.tomoMode = d.tomoMode;
+  rebuildSurvey(true);
+  S.scanIdx = Math.min(S.readings.length, d.scanIdx || 0);
+  syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
+  return true;
+}
+function openSplash(){
+  saveLastSession();
+  const d = getLastSession(), box = document.getElementById('spLastBox');
+  if(box) box.textContent = d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m • القراءات ${d.scanIdx}/${S.readings.length}` : 'أهلاً بك — لم يتم حفظ جلسة سابقة بعد، اضغط بدء مسح جديد';
+  document.getElementById('splashScreen').classList.remove('hidden');
+}
+function enterApp(mode){
+  document.getElementById('splashScreen').classList.add('hidden');
+  setTimeout(() => { map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 60);
+  if(mode === 'new_gps'){
+    resetSurveyScan(); activateRealGps();
+  } else if(mode === 'files'){
+    openModal('files');
+  } else if(mode === 'settings'){
+    openModal('settings');
+  } else {
+    if(S.scanIdx === 0) setTimeout(() => runContactCheck(), 300);
+  }
+}
+window.addEventListener('beforeunload', saveLastSession);
+window.addEventListener('pagehide', saveLastSession);
+document.addEventListener('visibilitychange', () => { if(document.hidden) saveLastSession(); });
+setInterval(saveLastSession, 6000);
+
 const _initCfg = getAppSettings();
-if(_initCfg.lang && _initCfg.lang !== 'ar') setLanguage(_initCfg.lang);
-rebuildSurvey(true);
-setTimeout(() => runContactCheck(), 400);
+if(_initCfg.lang && _initCfg.lang !== 'ar'){
+  setLanguage(_initCfg.lang);
+  const spL = document.getElementById('spLang'); if(spL) spL.value = _initCfg.lang;
+}
+if(!restoreLastSession()) rebuildSurvey(true);
+openSplash();
 </script>
 </body>
 </html>
