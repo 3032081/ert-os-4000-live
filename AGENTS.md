@@ -27,6 +27,7 @@ This repo is edited by the owner through two AI tools. `main` is the single sour
 - This repo is public: never commit passwords, API keys or client data.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — app now runs without WebGL or the map library (`makeMap` / `mapStandIn`, `MAP_OFF`; square is entered by numbers); phone toolbars are single sliding rows so map and section stay large; loading page and Windows badge in the opening design. Next: check on the real map and a real phone; tagline colour; PDF colours.
 - 2026-12-24 — Claude — square survey reworked: pick 3 points on the map, scan and save line by line, then save the whole square; X/Y/Z point picking with linked sections; louder sound with touch unlock; opening page over the real night sky (5044 catalogue stars, d3-celestial data, BSD: keep the notice in `index.html`); one language at a time (`L10N`, Arabic and English complete). Next: full phrase tables for the other 20 languages; PDF colours; run without WebGL.
 - 2026-12-24 — Claude — square survey (`S.grid`: parallel lines merged into one 3D volume, `gridVolume` / `drawGrid3D`), continuous autosave with a second copy and automatic files before work is replaced, heliocentric E4 logo. Next: check on the real map; run without WebGL; PDF colours.
 - 2026-12-24 — Claude — electrode count 4/8/16/24/32/48/64/96/128, default 16 at 8 m spacing; report registry grows to as many pages as needed; real electrode distances in the report. Next: run without WebGL; PDF colours.
