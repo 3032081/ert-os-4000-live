@@ -350,23 +350,35 @@
     <!-- COLLAPSIBLE FIELD CONTROL DRAWER -->
     <aside id="drawer" class="drawer">
 
-      <!-- 1. REAL LIVE GPS BLUE DOT -->
+      <!-- 1. REAL LIVE + OFFLINE SATELLITE GPS BLUE DOT -->
       <div class="card sky">
         <div class="card-h" style="color:#7dd3fc">
-          <span data-i18n="cardGps">🔵 الموقع الفعلي (GPS حي)</span>
+          <span data-i18n="cardGps">🔵 GPS حي وأوفلاين (أقمار صناعية)</span>
           <span id="gpsStatus" data-i18n="gpsReady" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
         </div>
         <div class="mono" style="font-size:10.5px;background:rgba(0,0,0,.35);padding:5px 7px;border-radius:7px;display:flex;justify-content:space-between">
           <span id="gpsCoordsTxt" data-i18n="gpsPrompt">اضغط (موقعي) للالتقاط</span>
           <span id="gpsAccTxt" style="color:#7dd3fc">—</span>
         </div>
+        <div id="gpsExtraTxt" class="mono" style="font-size:9.5px;color:#cbd5e1;display:flex;justify-content:space-between;padding:0 2px">
+          <span>🛰️ يعمل بدون إنترنت (أقمار صناعية)</span>
+          <span id="gpsAltTxt">Alt: —</span>
+        </div>
         <div class="grid2">
           <button onclick="activateRealGps()" data-i18n="btnCapGps" class="btn btn-gps">📡 التقاط موقعي الفعلي</button>
           <button onclick="snapStartToGps()" data-i18n="btnSnapGps" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 ابدأ الخط من موقعي</button>
         </div>
+        <div class="grid2">
+          <button onclick="precacheAreaTiles()" id="btnPrecacheArea" class="btn btn-gold" style="font-size:10.5px">📥 حفظ خريطة المنطقة للأوفلاين</button>
+          <button onclick="connectSerialNmeaGps()" id="btnSerialGps" class="btn btn-sky" style="font-size:10.5px">🔌 GPS خارجي (USB/COM)</button>
+        </div>
         <div class="row">
           <input id="manualCoords" type="text" placeholder="31.4175, 31.8144" style="flex:1;min-width:0;font-size:10.5px">
           <button onclick="jumpManualCoords()" data-i18n="btnGo" class="btn">انتقال</button>
+          <button onclick="saveOfflineWaypoint()" class="btn" title="حفظ نقطة ميدانية أوفلاين">📌</button>
+        </div>
+        <div id="offlineWpRow" class="row" style="display:none;font-size:10px">
+          <select id="selOfflineWp" onchange="jumpOfflineWaypoint(this.value)" style="flex:1;font-size:10px"></select>
         </div>
       </div>
 
@@ -1049,11 +1061,15 @@ function activateRealGps(){
     S.gpsLat = pos.coords.latitude;
     S.gpsLon = pos.coords.longitude;
     S.gpsAcc = Math.max(1.5, pos.coords.accuracy || 5);
-    document.getElementById('gpsStatus').textContent = 'GPS حقيقي ✓';
-    document.getElementById('btnGpsTop').textContent = '🔵 GPS متصل ✓';
+    const alt = pos.coords.altitude;
+    const altEl = document.getElementById('gpsAltTxt');
+    if(altEl) altEl.textContent = (typeof alt === 'number' && !isNaN(alt)) ? `Alt: ${alt.toFixed(1)}m` : '🛰️ Satellite Lock';
+    document.getElementById('gpsStatus').textContent = navigator.onLine ? 'GPS حقيقي ✓' : 'GPS أوفلاين ✓';
+    document.getElementById('btnGpsTop').textContent = navigator.onLine ? '🔵 GPS متصل ✓' : '🛰️ GPS أوفلاين ✓';
     document.getElementById('gpsCoordsTxt').textContent = `${S.gpsLat.toFixed(6)}°N, ${S.gpsLon.toFixed(6)}°E`;
     document.getElementById('gpsAccTxt').textContent = `±${Math.round(S.gpsAcc)}m`;
     document.getElementById('manualCoords').value = `${S.gpsLat.toFixed(6)}, ${S.gpsLon.toFixed(6)}`;
+    try{ localStorage.setItem('ert_os_last_gps_v1', JSON.stringify({ lat:S.gpsLat, lon:S.gpsLon, acc:S.gpsAcc, alt:alt??null, ts:Date.now() })); }catch(_){}
     renderGpsBlueDot();
     if(firstFix){
       firstFix = false;
@@ -1063,9 +1079,20 @@ function activateRealGps(){
       setStatus(`🔵 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر`);
     }
   }, err => {
-    document.getElementById('gpsStatus').textContent = 'تعذّر الإذن';
-    document.getElementById('btnGpsTop').textContent = '🔵 تفعيل GPS';
-    setStatus('⚠️ يرجى السماح بإذن الموقع (Location) في المتصفح وتفعيل GPS الهاتف');
+    // Fallback to last cached GPS fix if offline and waiting for satellite lock
+    let cached = null;
+    try{ cached = JSON.parse(localStorage.getItem('ert_os_last_gps_v1') || 'null'); }catch(_){}
+    if(cached && typeof cached.lat === 'number'){
+      S.gpsLat = cached.lat; S.gpsLon = cached.lon; S.gpsAcc = cached.acc || 10;
+      document.getElementById('gpsStatus').textContent = 'آخر GPS محفوظ';
+      document.getElementById('gpsCoordsTxt').textContent = `${S.gpsLat.toFixed(6)}°N, ${S.gpsLon.toFixed(6)}°E`;
+      document.getElementById('gpsAccTxt').textContent = `±${Math.round(S.gpsAcc)}m`;
+      renderGpsBlueDot();
+    } else {
+      document.getElementById('gpsStatus').textContent = 'تعذّر الإذن';
+      document.getElementById('btnGpsTop').textContent = '🔵 تفعيل GPS';
+    }
+    setStatus('⚠️ يرجى السماح بإذن الموقع (Location) وتفعيل GPS الجهاز (يعمل بالأقمار الصناعية بدون إنترنت)');
   }, { enableHighAccuracy:true, maximumAge:1500, timeout:12000 });
 }
 
@@ -1104,6 +1131,142 @@ function jumpManualCoords(){
     setStatus(`📍 تم نقل نقطة البداية START للإحداثي ${p[0].toFixed(5)}, ${p[1].toFixed(5)}`);
   }
 }
+
+// ================= OFFLINE AREA MAP PRE-CACHE + USB/COM NMEA GPS + WAYPOINTS =================
+function latLonToTile(lat, lon, z){
+  const n = Math.pow(2, z);
+  const x = Math.floor((lon + 180) / 360 * n);
+  const rad = lat * Math.PI / 180;
+  const y = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
+  return { x, y };
+}
+async function precacheAreaTiles(){
+  if(!navigator.onLine){
+    alert('⚠️ يجب وجود إنترنت أثناء تحميل خريطة المنطقة لأول مرة، وبعدها ستعمل في الصحراء بدون إنترنت.');
+    return;
+  }
+  const btn = document.getElementById('btnPrecacheArea');
+  const center = (typeof map !== 'undefined' && map) ? map.getCenter() : { lat: S.startLat, lng: S.startLon };
+  const lat = S.gpsLat ?? center.lat, lon = S.gpsLon ?? center.lng;
+  const ly = (typeof curLayerKey !== 'undefined' && curLayerKey) ? curLayerKey : 'y';
+  const urls = [];
+  [[16, 1], [17, 1], [18, 2], [19, 2]].forEach(([z, r]) => {
+    const c = latLonToTile(lat, lon, z);
+    for(let dx = -r; dx <= r; dx++){
+      for(let dy = -r; dy <= r; dy++){
+        urls.push(`https://mt1.google.com/vt/lyrs=${ly}&x=${c.x+dx}&y=${c.y+dy}&z=${z}`);
+      }
+    }
+  });
+  let done = 0;
+  if(btn) btn.disabled = true;
+  for(let i = 0; i < urls.length; i += 6){
+    const batch = urls.slice(i, i + 6);
+    await Promise.all(batch.map(u => fetch(u, { mode:'no-cors' }).catch(()=>{})));
+    done += batch.length;
+    if(btn) btn.textContent = `📥 جاري الحفظ ${done}/${urls.length}`;
+  }
+  if(btn){ btn.disabled = false; btn.textContent = `✅ تم حفظ ${urls.length} بلاطة`; }
+  if(typeof refreshTileStats === 'function') refreshTileStats();
+  setStatus(`✅ تم حفظ ${urls.length} بلاطة خرائط حول الموقع (${lat.toFixed(4)}, ${lon.toFixed(4)}) للعمل أوفلاين في الصحراء`);
+}
+
+let _serialPort = null;
+function parseNmeaLatLon(val, hemi){
+  if(!val || !hemi) return NaN;
+  const dot = val.indexOf('.');
+  if(dot < 2) return NaN;
+  const degLen = dot - 2;
+  const deg = parseFloat(val.slice(0, degLen));
+  const min = parseFloat(val.slice(degLen));
+  let res = deg + min / 60;
+  if(hemi === 'S' || hemi === 'W') res = -res;
+  return res;
+}
+async function connectSerialNmeaGps(){
+  if(!('serial' in navigator)){
+    alert('⚠️ منفذ GPS التسلسلي (Web Serial) متاح في Chrome / Edge على Windows/Linux/Android.\nيمكنك استخدام GPS الجهاز الداخلي بالضغط على "التقاط موقعي الفعلي" (يعمل بدون إنترنت عبر الأقمار الصناعية).');
+    return;
+  }
+  const btn = document.getElementById('btnSerialGps');
+  try{
+    _serialPort = await navigator.serial.requestPort();
+    await _serialPort.open({ baudRate: 9600 });
+    if(btn) btn.textContent = '🛰️ GPS خارجي متصل';
+    document.getElementById('gpsStatus').textContent = 'NMEA USB/COM ✓';
+    const decoder = new TextDecoderStream();
+    _serialPort.readable.pipeTo(decoder.writable);
+    const reader = decoder.readable.getReader();
+    let buf = '';
+    while(true){
+      const { value, done } = await reader.read();
+      if(done) break;
+      buf += value;
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop() || '';
+      for(const line of lines){
+        if(line.startsWith('$GPGGA') || line.startsWith('$GNGGA')){
+          const f = line.split(',');
+          const lat = parseNmeaLatLon(f[2], f[3]);
+          const lon = parseNmeaLatLon(f[4], f[5]);
+          const fixQ = parseInt(f[6], 10) || 0;
+          const sats = parseInt(f[7], 10) || 0;
+          const alt = parseFloat(f[9]);
+          if(!isNaN(lat) && !isNaN(lon) && fixQ > 0){
+            S.gpsLat = lat; S.gpsLon = lon;
+            S.gpsAcc = fixQ === 4 ? 0.02 : fixQ === 5 ? 0.3 : 2.5;
+            document.getElementById('gpsCoordsTxt').textContent = `${lat.toFixed(6)}°N, ${lon.toFixed(6)}°E`;
+            document.getElementById('gpsAccTxt').textContent = `±${S.gpsAcc < 1 ? (S.gpsAcc*100).toFixed(0)+'cm' : S.gpsAcc+'m'} (${sats}sat)`;
+            const altEl = document.getElementById('gpsAltTxt');
+            if(altEl && !isNaN(alt)) altEl.textContent = `Alt: ${alt.toFixed(1)}m | ${sats} Sat`;
+            renderGpsBlueDot();
+          }
+        }
+      }
+    }
+  }catch(err){
+    if(btn) btn.textContent = '🔌 GPS خارجي (USB/COM)';
+    if(err && err.name !== 'NotFoundError') setStatus('⚠️ تعذر فتح منفذ GPS الخارجي: ' + err.message);
+  }
+}
+
+function getOfflineWaypoints(){ try{ return JSON.parse(localStorage.getItem('ert_os_offline_wps_v1') || '[]'); }catch(_){ return []; } }
+function renderOfflineWaypoints(){
+  const list = getOfflineWaypoints(), row = document.getElementById('offlineWpRow'), sel = document.getElementById('selOfflineWp');
+  if(!row || !sel) return;
+  if(!list.length){ row.style.display = 'none'; return; }
+  row.style.display = 'flex';
+  sel.innerHTML = '<option value="">📌 نقاط ميدانية محفوظة (' + list.length + ')...</option>' +
+    list.map((w, i) => `<option value="${i}">${w.name} (${w.lat.toFixed(5)}, ${w.lon.toFixed(5)})</option>`).join('');
+}
+function saveOfflineWaypoint(){
+  const lat = S.gpsLat ?? S.startLat, lon = S.gpsLon ?? S.startLon;
+  const name = prompt('اسم النقطة الميدانية (أوفلاين):', `WP_${getOfflineWaypoints().length + 1}`);
+  if(!name) return;
+  const list = getOfflineWaypoints();
+  list.unshift({ name: name.trim(), lat, lon, ts: new Date().toISOString() });
+  localStorage.setItem('ert_os_offline_wps_v1', JSON.stringify(list.slice(0, 50)));
+  renderOfflineWaypoints();
+  setStatus(`📌 تم حفظ النقطة "${name}" أوفلاين (${lat.toFixed(5)}, ${lon.toFixed(5)})`);
+}
+function jumpOfflineWaypoint(idxStr){
+  if(idxStr === '') return;
+  const w = getOfflineWaypoints()[parseInt(idxStr, 10)];
+  if(!w) return;
+  document.getElementById('manualCoords').value = `${w.lat.toFixed(6)}, ${w.lon.toFixed(6)}`;
+  jumpManualCoords();
+}
+renderOfflineWaypoints();
+// Restore last cached GPS fix immediately on startup if available
+try{
+  const _lastGps = JSON.parse(localStorage.getItem('ert_os_last_gps_v1') || 'null');
+  if(_lastGps && typeof _lastGps.lat === 'number'){
+    S.gpsLat = _lastGps.lat; S.gpsLon = _lastGps.lon; S.gpsAcc = _lastGps.acc || 8;
+    document.getElementById('gpsCoordsTxt').textContent = `${S.gpsLat.toFixed(6)}°N, ${S.gpsLon.toFixed(6)}°E`;
+    document.getElementById('gpsAccTxt').textContent = `±${Math.round(S.gpsAcc)}m`;
+    document.getElementById('manualCoords').value = `${S.gpsLat.toFixed(6)}, ${S.gpsLon.toFixed(6)}`;
+  }
+}catch(_){}
 
 // ================= GEODESIC HELPERS & FIXED SPACING =================
 function spM(){ return Math.max(0.0025, S.unit === 'm' ? S.spacingVal : S.spacingVal / 100); }
@@ -1770,6 +1933,20 @@ function drawGeoDepthOverlay(){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
   ctx.clearRect(0, 0, W, H);
+
+  if(!navigator.onLine){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56,189,248,0.14)';
+    ctx.lineWidth = 1;
+    const step = 48;
+    for(let x = 0; x < W; x += step){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for(let y = 0; y < H; y += step){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(253,224,71,0.75)';
+    ctx.font = 'bold 11px ui-monospace, monospace';
+    const c = map ? map.getCenter() : { lat: S.startLat, lng: S.startLon };
+    ctx.fillText(`🛰️ OFFLINE GPS GRID • ${c.lat.toFixed(5)}°N, ${c.lng.toFixed(5)}°E`, 14, 54);
+    ctx.restore();
+  }
 
   const pitchDeg = map.getPitch();
   if((pitchDeg < 3 && !S.flipped) || S.electrodes.length < 2) return;
