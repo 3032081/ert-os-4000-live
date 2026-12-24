@@ -27,6 +27,11 @@
   .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(212,175,55,.22)}
   header.expanded .hdr-extra{display:flex}
+  .os-clock{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,41,59,.8));border:1px solid rgba(212,175,55,.45);box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;transition:.15s;flex-shrink:0}
+  .os-clock:hover{border-color:var(--gold);box-shadow:0 0 12px rgba(212,175,55,.28)}
+  .os-clock-t{font-size:13.5px;font-weight:900;color:var(--gold2);letter-spacing:.4px}
+  .os-clock-d{font-size:10px;color:#7dd3fc;font-weight:700;line-height:1.15}
+  .os-clock-tz{font-size:9px;color:#94a3b8;display:block}
 
   /* BUTTONS & INPUTS (TOUCH-ERGONOMIC UNIFIED SIZING) */
   .btn{padding:7px 12px;min-height:35px;border-radius:9px;font-size:12px;font-weight:800;border:1px solid rgba(212,175,55,.38);background:#121c30;color:#e2e8f0;cursor:pointer;white-space:nowrap;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -258,6 +263,13 @@
         <div class="brand-txt">
           <b>ERT OS 4000</b>
           <small id="hdrSubTxt" data-i18n="sub">خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
+        </div>
+      </div>
+      <div id="osClockWidget" class="os-clock" onclick="openModal('settings')" title="إعدادات الوقت والتاريخ والمنطقة الزمنية">
+        <span id="osClockIcon" style="font-size:15px">🕒</span>
+        <div>
+          <div id="osClockTime" class="os-clock-t mono">--:--:--</div>
+          <div class="os-clock-d"><span id="osClockDate">----/--/--</span> <span id="osClockTz" class="os-clock-tz mono">Cairo (UTC+02:00)</span></div>
         </div>
       </div>
       <div class="hdr-acts">
@@ -2226,6 +2238,42 @@ function openModal(id){
           <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
         </div>
       </div>
+      <div class="card" style="grid-column:1/-1;border-color:rgba(56,189,248,.48)">
+        <div class="card-h" style="color:#7dd3fc">
+          <span>🕒 الوقت والتاريخ والمنطقة الزمنية (Windows Style)</span>
+          <span id="cfgClockSyncLbl" class="mono" style="font-size:10px;color:#86efac">${getClockCfg().mode==='auto'?'🌐 تلقائي (إنترنت)':'✋ ضبط يدوي'}</span>
+        </div>
+        <div class="grid3" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">وضع الضبط:
+            <select id="cfgTimeMode" onchange="onClockModeChange(this.value)" style="width:100%;margin-top:4px">
+              <option value="auto" ${getClockCfg().mode==='auto'?'selected':''}>🌐 تلقائي عن طريق الإنترنت</option>
+              <option value="manual" ${getClockCfg().mode==='manual'?'selected':''}>✋ تعديل يدوي (التاريخ والوقت)</option>
+            </select>
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">تنسيق الساعة:
+            <select id="cfgTimeFmt" style="width:100%;margin-top:4px">
+              <option value="12" ${getClockCfg().fmt==='12'?'selected':''}>12 ساعة (ص / م)</option>
+              <option value="24" ${getClockCfg().fmt==='24'?'selected':''}>24 ساعة (00–23)</option>
+            </select>
+          </label>
+          <div style="display:flex;align-items:flex-end">
+            <button type="button" onclick="syncInternetTime(true)" class="btn btn-sky" style="width:100%">🔄 مزامنة الآن من النت</button>
+          </div>
+        </div>
+        <label style="font-size:11px;color:#cbd5e1">المنطقة الزمنية (مثل Windows):
+          <select id="cfgTz" style="width:100%;margin-top:4px">
+            ${WIN_TIMEZONES.map(z=>`<option value="${z.tz}" ${getClockCfg().tz===z.tz?'selected':''}>${z.label}</option>`).join('')}
+          </select>
+        </label>
+        <div id="cfgManualBox" class="grid2" style="gap:8px;${getClockCfg().mode==='manual'?'':'opacity:.55'}">
+          <label style="font-size:11px;color:#cbd5e1">التاريخ (يدوي):
+            <input id="cfgManualDate" type="date" value="${getCurrentClockParts().isoDate}" style="width:100%;margin-top:4px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700">
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">الوقت (يدوي):
+            <input id="cfgManualTime" type="time" step="1" value="${getCurrentClockParts().isoTime}" style="width:100%;margin-top:4px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700">
+          </label>
+        </div>
+      </div>
       <div class="card" style="grid-column:1/-1;border-color:rgba(248,113,113,.5)">
         <div class="card-h" style="color:#fca5a5"><span>🔒 قفل الجهاز وإدارة المستخدمين (${(cfg.users||[]).length} مستخدم)</span><span style="font-size:10px;color:${cfg.lockEnabled?'#4ade80':'#94a3b8'}">${cfg.lockEnabled?'مفعّل ✓':'غير مفعّل'}</span></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0;cursor:pointer">
@@ -2782,6 +2830,122 @@ function applyUserSettings(){
   document.getElementById('inpTargetDepth').value = cfg.depth || 30; S.targetDepthM = cfg.depth || 30;
   setQuickTon(cfg.ton || 1000);
 }
+const WIN_TIMEZONES = [
+  { tz:'Etc/GMT+12', short:'UTC-12', label:'(UTC-12:00) International Date Line West' },
+  { tz:'America/Los_Angeles', short:'UTC-08', label:'(UTC-08:00) Pacific Time (US & Canada)' },
+  { tz:'America/Denver', short:'UTC-07', label:'(UTC-07:00) Mountain Time (US & Canada)' },
+  { tz:'America/Chicago', short:'UTC-06', label:'(UTC-06:00) Central Time (US & Canada)' },
+  { tz:'America/New_York', short:'UTC-05', label:'(UTC-05:00) Eastern Time (US & Canada)' },
+  { tz:'America/Sao_Paulo', short:'UTC-03', label:'(UTC-03:00) Brasilia' },
+  { tz:'UTC', short:'UTC', label:'(UTC+00:00) Coordinated Universal Time (UTC)' },
+  { tz:'Europe/London', short:'London', label:'(UTC+00:00) Dublin, Edinburgh, Lisbon, London' },
+  { tz:'Europe/Berlin', short:'Berlin', label:'(UTC+01:00) Amsterdam, Berlin, Rome, Vienna' },
+  { tz:'Europe/Paris', short:'Paris', label:'(UTC+01:00) Brussels, Copenhagen, Madrid, Paris' },
+  { tz:'Africa/Cairo', short:'Cairo', label:'(UTC+02:00) Cairo (Egypt)' },
+  { tz:'Africa/Tripoli', short:'Tripoli', label:'(UTC+02:00) Tripoli (Libya)' },
+  { tz:'Asia/Amman', short:'Amman', label:'(UTC+02:00) Amman, Beirut, Damascus' },
+  { tz:'Europe/Athens', short:'Athens', label:'(UTC+02:00) Athens, Bucharest' },
+  { tz:'Asia/Riyadh', short:'Riyadh', label:'(UTC+03:00) Kuwait, Riyadh' },
+  { tz:'Asia/Baghdad', short:'Baghdad', label:'(UTC+03:00) Baghdad' },
+  { tz:'Europe/Istanbul', short:'Istanbul', label:'(UTC+03:00) Istanbul' },
+  { tz:'Europe/Moscow', short:'Moscow', label:'(UTC+03:00) Moscow, St. Petersburg' },
+  { tz:'Asia/Tehran', short:'Tehran', label:'(UTC+03:30) Tehran' },
+  { tz:'Asia/Dubai', short:'Dubai', label:'(UTC+04:00) Abu Dhabi, Muscat' },
+  { tz:'Asia/Karachi', short:'Karachi', label:'(UTC+05:00) Islamabad, Karachi' },
+  { tz:'Asia/Kolkata', short:'India', label:'(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi' },
+  { tz:'Asia/Bangkok', short:'Bangkok', label:'(UTC+07:00) Bangkok, Hanoi, Jakarta' },
+  { tz:'Asia/Shanghai', short:'Beijing', label:'(UTC+08:00) Beijing, Hong Kong, Singapore' },
+  { tz:'Asia/Tokyo', short:'Tokyo', label:'(UTC+09:00) Osaka, Sapporo, Tokyo' },
+  { tz:'Asia/Seoul', short:'Seoul', label:'(UTC+09:00) Seoul' },
+  { tz:'Australia/Sydney', short:'Sydney', label:'(UTC+10:00) Canberra, Melbourne, Sydney' }
+];
+let _netOffsetMs = 0, _netSynced = false;
+function getClockCfg(){
+  try{
+    return Object.assign({ mode:'auto', tz:'Africa/Cairo', fmt:'12', manualOffsetMs:0 }, JSON.parse(localStorage.getItem(userKey('ert_os_clock_v1')) || localStorage.getItem('ert_os_clock_v1') || '{}'));
+  }catch(_){ return { mode:'auto', tz:'Africa/Cairo', fmt:'12', manualOffsetMs:0 }; }
+}
+function saveClockCfg(cc){
+  try{
+    localStorage.setItem('ert_os_clock_v1', JSON.stringify(cc));
+    localStorage.setItem(userKey('ert_os_clock_v1'), JSON.stringify(cc));
+  }catch(_){}
+}
+function getCurrentClockParts(){
+  const cc = getClockCfg();
+  const nowMs = cc.mode === 'manual' ? (Date.now() + (cc.manualOffsetMs || 0)) : (Date.now() + _netOffsetMs);
+  const dt = new Date(nowMs);
+  const tz = cc.tz || 'Africa/Cairo';
+  let isoDate = '', isoTime = '', dispTime = '', dispDate = '';
+  try{
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).formatToParts(dt);
+    const g = t => (p.find(x => x.type === t) || {}).value || '00';
+    const hh = g('hour') === '24' ? '00' : g('hour');
+    isoDate = `${g('year')}-${g('month')}-${g('day')}`;
+    isoTime = `${hh}:${g('minute')}:${g('second')}`;
+    const lang = document.documentElement.lang || 'ar';
+    dispDate = new Intl.DateTimeFormat(lang, { timeZone:tz, weekday:'short', year:'numeric', month:'2-digit', day:'2-digit' }).format(dt);
+    dispTime = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : lang, { timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:(cc.fmt === '12') }).format(dt);
+  }catch(_){
+    isoDate = dt.toISOString().slice(0, 10);
+    isoTime = dt.toTimeString().slice(0, 8);
+    dispDate = isoDate; dispTime = isoTime;
+  }
+  const tzObj = WIN_TIMEZONES.find(x => x.tz === tz);
+  return { isoDate, isoTime, dispDate, dispTime, tzShort: tzObj ? tzObj.short : tz, mode: cc.mode };
+}
+function updateOsClock(){
+  const tEl = document.getElementById('osClockTime'), dEl = document.getElementById('osClockDate'), tzEl = document.getElementById('osClockTz'), icEl = document.getElementById('osClockIcon');
+  if(!tEl) return;
+  const p = getCurrentClockParts();
+  tEl.textContent = p.dispTime;
+  if(dEl) dEl.textContent = p.dispDate;
+  if(tzEl) tzEl.textContent = `${p.tzShort} • ${p.mode==='manual'?'يدوي':(_netSynced?'نت ✓':'تلقائي')}`;
+  if(icEl) icEl.textContent = p.mode === 'manual' ? '✋' : (_netSynced ? '🌐' : '🕒');
+}
+async function syncInternetTime(notify=false){
+  const tz = document.getElementById('cfgTz')?.value || getClockCfg().tz || 'Africa/Cairo';
+  const lbl = document.getElementById('cfgClockSyncLbl');
+  if(lbl) lbl.textContent = '⏳ جاري المزامنة...';
+  try{
+    const r = await fetch(`https://worldtimeapi.org/api/timezone/${encodeURIComponent(tz)}`, { cache:'no-store' });
+    if(r.ok){
+      const j = await r.json();
+      if(j && j.unixtime){
+        _netOffsetMs = (j.unixtime * 1000) - Date.now();
+        _netSynced = true;
+        if(lbl) lbl.textContent = '🌐 متزامن من الإنترنت ✓';
+        const cc = getClockCfg(); cc.mode = 'auto'; cc.tz = tz; saveClockCfg(cc);
+        const mSel = document.getElementById('cfgTimeMode'); if(mSel) mSel.value = 'auto';
+        updateOsClock();
+        if(notify) setStatus(`🌐 تمت مزامنة الساعة من الإنترنت (${tz})`);
+        return;
+      }
+    }
+  }catch(_){}
+  try{
+    const r2 = await fetch(`https://timeapi.io/api/Time/current/zone?timeZone=${encodeURIComponent(tz)}`, { cache:'no-store' });
+    if(r2.ok){
+      const j2 = await r2.json();
+      if(j2 && j2.dateTime){
+        _netOffsetMs = 0; _netSynced = true;
+        if(lbl) lbl.textContent = '🌐 متزامن من الإنترنت ✓';
+        updateOsClock();
+        if(notify) setStatus(`🌐 تمت مزامنة الساعة من الإنترنت (${tz})`);
+        return;
+      }
+    }
+  }catch(_){}
+  _netOffsetMs = 0; _netSynced = false;
+  if(lbl) lbl.textContent = '🕒 توقيت الجهاز (محلي)';
+  updateOsClock();
+  if(notify) setStatus('🕒 تم استخدام ساعة النظام المحلية (تعذر الوصول لخادم الوقت)');
+}
+function onClockModeChange(val){
+  const box = document.getElementById('cfgManualBox'), lbl = document.getElementById('cfgClockSyncLbl');
+  if(box) box.style.opacity = val === 'manual' ? '1' : '0.55';
+  if(lbl) lbl.textContent = val === 'manual' ? '✋ ضبط يدوي' : (_netSynced ? '🌐 متزامن من الإنترنت ✓' : '🌐 تلقائي (إنترنت)');
+}
 function saveAppSettings(){
   const cfg = {
     lang: document.getElementById('cfgLang').value,
@@ -2792,6 +2956,21 @@ function saveAppSettings(){
     mapOp: parseInt(document.getElementById('cfgMapOp').value, 10) || 100
   };
   localStorage.setItem(userKey('ert_os_settings_v1'), JSON.stringify(cfg));
+  if(document.getElementById('cfgTz')){
+    const mode = document.getElementById('cfgTimeMode').value;
+    const tz = document.getElementById('cfgTz').value;
+    const fmt = document.getElementById('cfgTimeFmt').value;
+    let manualOffsetMs = 0;
+    if(mode === 'manual'){
+      const dStr = document.getElementById('cfgManualDate').value;
+      const tStr = document.getElementById('cfgManualTime').value || '00:00:00';
+      const target = new Date(`${dStr}T${tStr.length===5?tStr+':00':tStr}`);
+      if(!isNaN(target.getTime())) manualOffsetMs = target.getTime() - Date.now();
+    }
+    saveClockCfg({ mode, tz, fmt, manualOffsetMs });
+    if(mode === 'auto') syncInternetTime(false);
+    updateOsClock();
+  }
   const lc = getLockCfg();
   lc.lockEnabled = !!document.getElementById('cfgLockOn')?.checked && (lc.users || []).length > 0;
   saveLockCfg(lc);
@@ -3143,6 +3322,9 @@ setInterval(saveLastSession, 6000);
 const _initCfg = getAppSettings();
 populateLangSelects();
 setLanguage(_initCfg.lang || 'ar');
+updateOsClock();
+setInterval(updateOsClock, 1000);
+if(getClockCfg().mode === 'auto') syncInternetTime(false);
 if(!restoreLastSession()) rebuildSurvey(true);
 openSplash(true);
 </script>
