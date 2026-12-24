@@ -3033,8 +3033,10 @@ function getCurrentClockParts(){
     isoDate = `${g('year')}-${g('month')}-${g('day')}`;
     isoTime = `${hh}:${g('minute')}:${g('second')}`;
     const lang = document.documentElement.lang || 'ar';
-    dispDate = new Intl.DateTimeFormat(lang, { timeZone:tz, weekday:'short', year:'numeric', month:'2-digit', day:'2-digit' }).format(dt);
-    dispTime = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : lang, { timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:(cc.fmt === '12') }).format(dt);
+    const loc = lang === 'ar' ? 'ar-EG-u-nu-latn' : `${lang}-u-nu-latn`;
+    const enDig = s => String(s).replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x0660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x06F0);
+    dispDate = enDig(new Intl.DateTimeFormat(loc, { timeZone:tz, weekday:'short', year:'numeric', month:'2-digit', day:'2-digit' }).format(dt));
+    dispTime = enDig(new Intl.DateTimeFormat(loc, { timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:(cc.fmt === '12') }).format(dt));
   }catch(_){
     isoDate = dt.toISOString().slice(0, 10);
     isoTime = dt.toTimeString().slice(0, 8);
@@ -3363,7 +3365,7 @@ if(window.innerWidth < 820){
 function saveLastSession(){
   try{
     localStorage.setItem(userKey('ert_os_last_session_v1'), JSON.stringify({
-      savedAt: new Date().toLocaleString(),
+      savedAt: `${getCurrentClockParts().isoDate} ${getCurrentClockParts().isoTime}`,
       startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
       unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, shiftM: S.shiftM,
       targetDepthM: S.targetDepthM, tonMs: S.tonMs, stacks: S.stacks, simSpeed: S.simSpeed,
