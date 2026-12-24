@@ -1152,14 +1152,14 @@ function quickSaveAfterScan(){
   const name = `Scan_${S.targetDepthM}m_${new Date().toISOString().slice(0,16).replace('T','_')}`;
   const list = getSavedFiles();
   list.unshift({
-    name, date: new Date().toLocaleString(),
+    name, date: new Date().toLocaleString(), owner: S.currentUser?.user || 'عام',
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
     readingsCount: S.readings.length, scanIdx: S.scanIdx
   });
-  localStorage.setItem('ert_os_saved_files_v1', JSON.stringify(list.slice(0, 30)));
-  setStatus(`💾 تم حفظ التصوير "${name}" في الملفات المحفوظة`);
+  localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list.slice(0, 30)));
+  setStatus(`💾 تم حفظ التصوير "${name}" في ملفات ${S.currentUser?.user || 'الجهاز'}`);
   openModal('files');
 }
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
@@ -2193,6 +2193,27 @@ function openModal(id){
           <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
         </div>
       </div>
+      <div class="card" style="grid-column:1/-1;border-color:rgba(248,113,113,.5)">
+        <div class="card-h" style="color:#fca5a5"><span>🔒 قفل الجهاز وإدارة المستخدمين (${(cfg.users||[]).length} مستخدم)</span><span style="font-size:10px;color:${cfg.lockEnabled?'#4ade80':'#94a3b8'}">${cfg.lockEnabled?'مفعّل ✓':'غير مفعّل'}</span></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0;cursor:pointer">
+          <input id="cfgLockOn" type="checkbox" ${cfg.lockEnabled?'checked':''} onchange="toggleLockSetting(this.checked)" style="width:16px;height:16px;accent-color:#d4af37">
+          <span>تفعيل قفل الجهاز عند التشغيل (يطلب يوزرنيم وباسورد)</span>
+        </label>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <input id="cfgNewUser" type="text" placeholder="اسم المستخدم" style="flex:1;min-width:110px">
+          <input id="cfgNewPass" type="password" placeholder="كلمة المرور" style="flex:1;min-width:110px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700;outline:none">
+          <select id="cfgNewRole"><option value="مدير">مدير</option><option value="مشغل">مشغل</option></select>
+          <button onclick="addLockUser()" class="btn btn-sky">➕ إضافة مستخدم</button>
+        </div>
+        <div style="max-height:130px;overflow:auto">
+          <table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>حذف</th></tr></thead>
+          <tbody>${(cfg.users||[]).length ? cfg.users.map((u,i)=>`<tr><td style="font-weight:800;color:#f5df94">${u.user}</td><td>${u.role||'مشغل'}</td><td><button onclick="deleteLockUser(${i})" class="btn btn-red" style="padding:2px 8px;min-height:26px;font-size:10px">🗑️</button></td></tr>`).join('') : '<tr><td colspan="3" style="color:#94a3b8">لا يوجد مستخدمون — أضف مستخدماً أعلاه</td></tr>'}</tbody></table>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
+          <button onclick="lockDeviceNow()" class="btn btn-red">🔒 قفل الجهاز الآن</button>
+        </div>
+      </div>
     </div>`;
   } else if(id === 'update'){
     t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
@@ -2302,20 +2323,21 @@ function setLanguage(lang){
   setTimeout(()=>{ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 50);
 }
 
-function getSavedFiles(){ try{ return JSON.parse(localStorage.getItem('ert_os_saved_files_v1') || '[]'); }catch(_){ return []; } }
+function userKey(base){ const u = S.currentUser?.user; return u ? `${base}_u_${u}` : base; }
+function getSavedFiles(){ try{ return JSON.parse(localStorage.getItem(userKey('ert_os_saved_files_v1')) || '[]'); }catch(_){ return []; } }
 function saveCurrentSurvey(){
   const name = (document.getElementById('inpSaveName')?.value || 'Survey').trim();
   const list = getSavedFiles();
   list.unshift({
-    name, date: new Date().toLocaleString(),
+    name, date: new Date().toLocaleString(), owner: S.currentUser?.user || 'عام',
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
     readingsCount: S.readings.length, scanIdx: S.scanIdx
   });
-  localStorage.setItem('ert_os_saved_files_v1', JSON.stringify(list.slice(0, 30)));
+  localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list.slice(0, 30)));
   openModal('files');
-  setStatus(`💾 تم حفظ الملف "${name}" بنجاح`);
+  setStatus(`💾 تم حفظ الملف "${name}" في ملفات ${S.currentUser?.user || 'الجهاز'}`);
 }
 function loadSavedSurvey(idx){
   const f = getSavedFiles()[idx]; if(!f) return;
@@ -2332,15 +2354,33 @@ function loadSavedSurvey(idx){
 }
 function deleteSavedSurvey(idx){
   const list = getSavedFiles(); list.splice(idx, 1);
-  localStorage.setItem('ert_os_saved_files_v1', JSON.stringify(list));
+  localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list));
   openModal('files');
 }
 function exportSavedCsv(idx){ loadSavedSurvey(idx); exportCsv(); }
 function exportSavedKml(idx){ loadSavedSurvey(idx); exportKml(); }
 
+function getLockCfg(){
+  try{ return Object.assign({ lockEnabled:false, users:[] }, JSON.parse(localStorage.getItem('ert_os_lock_v1') || '{}')); }
+  catch(_){ return { lockEnabled:false, users:[] }; }
+}
+function saveLockCfg(lc){ localStorage.setItem('ert_os_lock_v1', JSON.stringify(lc)); }
 function getAppSettings(){
-  try{ return Object.assign({ lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }, JSON.parse(localStorage.getItem('ert_os_settings_v1') || '{}')); }
-  catch(_){ return { lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }; }
+  const lc = getLockCfg();
+  try{
+    const uCfg = Object.assign({ lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }, JSON.parse(localStorage.getItem(userKey('ert_os_settings_v1')) || '{}'));
+    return Object.assign(uCfg, { lockEnabled: lc.lockEnabled, users: lc.users });
+  }catch(_){ return { lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100, lockEnabled: lc.lockEnabled, users: lc.users }; }
+}
+function applyUserSettings(){
+  const cfg = getAppSettings();
+  setLanguage(cfg.lang || 'ar');
+  const spL = document.getElementById('spLang'); if(spL) spL.value = cfg.lang || 'ar';
+  setGoogleLayer(cfg.layer || 'y');
+  setMapOpacity(cfg.mapOp ?? 100);
+  document.getElementById('selUnit').value = cfg.unit || 'm'; S.unit = cfg.unit || 'm';
+  document.getElementById('inpTargetDepth').value = cfg.depth || 30; S.targetDepthM = cfg.depth || 30;
+  setQuickTon(cfg.ton || 1000);
 }
 function saveAppSettings(){
   const cfg = {
@@ -2351,18 +2391,72 @@ function saveAppSettings(){
     ton: parseInt(document.getElementById('cfgTon').value, 10) || 1000,
     mapOp: parseInt(document.getElementById('cfgMapOp').value, 10) || 100
   };
-  localStorage.setItem('ert_os_settings_v1', JSON.stringify(cfg));
-  setLanguage(cfg.lang);
-  setGoogleLayer(cfg.layer);
-  setMapOpacity(cfg.mapOp);
-  document.getElementById('selUnit').value = cfg.unit; S.unit = cfg.unit;
-  document.getElementById('inpTargetDepth').value = cfg.depth; S.targetDepthM = cfg.depth;
-  setQuickTon(cfg.ton);
+  localStorage.setItem(userKey('ert_os_settings_v1'), JSON.stringify(cfg));
+  const lc = getLockCfg();
+  lc.lockEnabled = !!document.getElementById('cfgLockOn')?.checked && (lc.users || []).length > 0;
+  saveLockCfg(lc);
+  applyUserSettings();
   rebuildSurvey(false);
   closeModal();
-  setStatus('⚙️ تم حفظ وتطبيق الإعدادات');
+  setStatus(`⚙️ تم حفظ إعدادات ${S.currentUser?.user || 'الجهاز'}`);
 }
-function resetAppSettings(){ localStorage.removeItem('ert_os_settings_v1'); setLanguage('ar'); openModal('settings'); }
+function toggleLockSetting(on){
+  const lc = getLockCfg();
+  if(on && !(lc.users||[]).length){
+    document.getElementById('cfgLockOn').checked = false;
+    setStatus('⚠️ أضف مستخدماً واحداً على الأقل أولاً لتفعيل قفل الجهاز');
+    return;
+  }
+  lc.lockEnabled = on; saveLockCfg(lc);
+}
+function addLockUser(){
+  const u = (document.getElementById('cfgNewUser')?.value || '').trim();
+  const p = (document.getElementById('cfgNewPass')?.value || '').trim();
+  const r = document.getElementById('cfgNewRole')?.value || 'مشغل';
+  if(!u || !p){ setStatus('⚠️ أدخل اسم المستخدم وكلمة المرور'); return; }
+  const lc = getLockCfg();
+  lc.users = (lc.users || []).filter(x => x.user !== u);
+  lc.users.push({ user: u, pass: p, role: r });
+  lc.lockEnabled = true;
+  saveLockCfg(lc);
+  openModal('settings');
+  setStatus(`🔒 تم إضافة المستخدم "${u}" بملفاته وإعداداته المستقلة`);
+}
+function deleteLockUser(idx){
+  const lc = getLockCfg();
+  (lc.users || []).splice(idx, 1);
+  if(!lc.users.length) lc.lockEnabled = false;
+  saveLockCfg(lc);
+  openModal('settings');
+}
+function lockDeviceNow(){
+  const lc = getLockCfg();
+  if(!(lc.users||[]).length){ setStatus('⚠️ أضف مستخدماً أولاً لقفل الجهاز'); return; }
+  lc.lockEnabled = true; saveLockCfg(lc);
+  S.currentUser = null;
+  closeModal();
+  openSplash(false, true);
+}
+function unlockDevice(){
+  const u = (document.getElementById('loginUser')?.value || '').trim();
+  const p = (document.getElementById('loginPass')?.value || '').trim();
+  const lc = getLockCfg();
+  const found = (lc.users || []).find(x => x.user === u && x.pass === p);
+  if(!found){
+    const err = document.getElementById('loginErr');
+    if(err) err.style.display = 'block';
+    return;
+  }
+  S.currentUser = found;
+  document.getElementById('loginErr').style.display = 'none';
+  document.getElementById('splashLogin').style.display = 'none';
+  document.getElementById('splashActions').style.display = 'flex';
+  applyUserSettings();
+  if(!restoreLastSession()) rebuildSurvey(true);
+  const d = getLastSession(), box = document.getElementById('spLastBox');
+  if(box) box.textContent = `👤 ${found.user} (${found.role}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
+}
+function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); setLanguage('ar'); openModal('settings'); }
 function forceHardRefresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
 
 // ================= EXPORTS =================
@@ -2434,7 +2528,7 @@ if(window.innerWidth < 820){
 // ================= LAST-SESSION AUTO-SAVE ON CLOSE & STARTUP OPENING PAGE =================
 function saveLastSession(){
   try{
-    localStorage.setItem('ert_os_last_session_v1', JSON.stringify({
+    localStorage.setItem(userKey('ert_os_last_session_v1'), JSON.stringify({
       savedAt: new Date().toLocaleString(),
       startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
       unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, shiftM: S.shiftM,
@@ -2446,7 +2540,7 @@ function saveLastSession(){
     }));
   }catch(_){}
 }
-function getLastSession(){ try{ return JSON.parse(localStorage.getItem('ert_os_last_session_v1') || 'null'); }catch(_){ return null; } }
+function getLastSession(){ try{ return JSON.parse(localStorage.getItem(userKey('ert_os_last_session_v1')) || 'null'); }catch(_){ return null; } }
 function restoreLastSession(){
   const d = getLastSession(); if(!d) return false;
   S.startLat = d.startLat ?? S.startLat; S.startLon = d.startLon ?? S.startLon;
@@ -2479,24 +2573,28 @@ function restoreLastSession(){
   syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
   return true;
 }
-function openSplash(withBoot=false){
+function openSplash(withBoot=false, forceLock=false){
   saveLastSession();
+  const lc = getLockCfg();
+  const needLock = (lc.lockEnabled && (lc.users||[]).length > 0) && (forceLock || !S.currentUser);
   const d = getLastSession(), box = document.getElementById('spLastBox');
   if(box) box.textContent = d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m • القراءات ${d.scanIdx}/${S.readings.length}` : 'أهلاً بك — لم يتم حفظ جلسة سابقة بعد، اضغط بدء مسح جديد';
-  const bp = document.getElementById('bootPanel'), sa = document.getElementById('splashActions');
+  const bp = document.getElementById('bootPanel'), sa = document.getElementById('splashActions'), sl = document.getElementById('splashLogin');
   document.getElementById('splashScreen').classList.remove('hidden');
-  if(!withBoot){
+  const finish = () => {
     if(bp) bp.style.display = 'none';
-    if(sa) sa.style.display = 'flex';
-    return;
-  }
+    if(needLock){ if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
+    else { if(sl) sl.style.display = 'none'; if(sa) sa.style.display = 'flex'; }
+  };
+  if(!withBoot){ finish(); return; }
   if(bp) bp.style.display = 'flex';
   if(sa) sa.style.display = 'none';
-  const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🗺️ جاري تحميل خرائط Google Maps 3D...', '🔵 جاري تحديد الموقع الحالي (GPS)...', '🛡️ تفعيل أمان REV228 — جاهز على موقعك ✓'];
+  if(sl) sl.style.display = 'none';
+  const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🗺️ جاري تحميل خرائط Google Maps 3D...', '🔵 جاري تحديد الموقع الحالي (GPS)...', '🛡️ تفعيل أمان REV228 — جاهز ✓'];
   if(!S.gpsWatchId) setTimeout(() => { try{ activateRealGps(); }catch(_){} }, 250);
   let p = 0;
   const iv = setInterval(() => {
-    p = Math.min(100, p + 3);
+    p = Math.min(100, p + 2);
     const bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'), msg = document.getElementById('bootMsg');
     if(bar) bar.style.width = p + '%';
     if(pct) pct.textContent = p + '%';
@@ -2505,11 +2603,8 @@ function openSplash(withBoot=false){
     if(p >= 72 || S.gpsLat !== null) document.getElementById('bs3')?.classList.add('ok');
     if(p >= 96) document.getElementById('bs4')?.classList.add('ok');
     if(msg) msg.textContent = msgs[Math.min(3, Math.floor(p / 26))];
-    if(p >= 100){
-      clearInterval(iv);
-      setTimeout(() => { if(bp) bp.style.display = 'none'; if(sa) sa.style.display = 'flex'; }, 350);
-    }
-  }, 95);
+    if(p >= 100){ clearInterval(iv); setTimeout(finish, 400); }
+  }, 110);
 }
 function enterApp(mode){
   document.getElementById('splashScreen').classList.add('hidden');
