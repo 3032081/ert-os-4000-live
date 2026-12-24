@@ -26,7 +26,7 @@
   .app{display:flex;flex-direction:column;height:100dvh;width:100vw}
 
   /* EXPANDABLE HEADER / TASKBAR */
-  header{min-height:50px;padding:6px 10px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#0c162c 0%,#070e1d 100%);border-bottom:1.5px solid rgba(251,191,36,.48);flex-shrink:0;z-index:1000}
+  header{position:relative;min-height:50px;padding:6px 10px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#0c162c 0%,#070e1d 100%);border-bottom:1.5px solid rgba(251,191,36,.48);flex-shrink:0;z-index:1000}
   .hdr-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap}
   .hdr-right{display:flex;align-items:center;gap:12px;min-width:0}
   .brand{display:flex;align-items:center;gap:9px;min-width:0;padding-inline-start:4px}
@@ -37,6 +37,8 @@
   .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
   header.expanded .hdr-extra{display:flex}
+  .taskbar-edge-btn{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);z-index:1010;height:24px;padding:0 16px;border:1.5px solid #fde047;border-top:none;border-bottom:3px solid #92400e;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 100%);color:#fde047;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:5px;cursor:grab;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.65),inset 0 1px 0 rgba(253,224,71,.35);transition:background .15s;user-select:none;white-space:nowrap}
+  .taskbar-edge-btn:hover{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
   .os-clock{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(15,27,52,.96),rgba(23,37,68,.9));border:1.5px solid rgba(56,189,248,.55);box-shadow:0 2px 12px rgba(14,165,233,.22);cursor:pointer;transition:.15s;flex-shrink:0}
   .os-clock:hover{border-color:#fef08a;box-shadow:0 0 14px rgba(251,191,36,.35)}
   .os-clock-t{font-size:14.5px;font-weight:700;color:#fef08a;letter-spacing:.3px}
@@ -344,7 +346,6 @@
         <button onclick="toggleMap3D()" id="btnMap3D" data-i18n="m3d" class="btn btn-purp">🌐 خريطة 3D</button>
         <button onclick="toggleFlipUnderground()" id="btnFlipMap" data-i18n="flip" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
         <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
-        <button onclick="toggleTaskbarExpand()" id="btnExpandHdr" data-i18n="expandHdr" class="btn" style="border-color:#c084fc;color:#e9d5ff">⏷ شريط المهام</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
       </div>
     </div>
@@ -363,6 +364,7 @@
       <button onclick="openModal('about')" id="btnAboutTop" data-i18n="about" class="btn">ℹ️ عنا</button>
       <button onclick="openModal('safe')" id="btnSafeTop" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
     </div>
+    <button id="btnExpandHdr" data-i18n="expandHdr" class="taskbar-edge-btn" title="اضغط لفتح/طي شريط المهام أو اسحب يميناً ويساراً">▼ شريط المهام</button>
   </header>
 
   <!-- WORKSPACE -->
@@ -718,6 +720,7 @@
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
           <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" style="min-height:42px;padding:6px 18px;font-size:14.5px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼ التحكم</button>
+          <button id="btnTaskbarBelow" onclick="toggleTaskbarExpand()" data-i18n="expandHdr" class="btn btn-smart" style="min-height:42px;padding:6px 16px;font-size:14px" title="فتح / طي شريط المهام">▼ شريط المهام</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
         </div>
         <div class="row" style="gap:6px">
@@ -2959,10 +2962,12 @@ function drawModalCurves(){
 
 // ================= EXPANDABLE TASKBAR, MULTI-LANGUAGE, SAVED FILES & SETTINGS =================
 function toggleTaskbarExpand(){
-  const hdr = document.getElementById('topHdr'), btn = document.getElementById('btnExpandHdr');
+  const hdr = document.getElementById('topHdr'), btn = document.getElementById('btnExpandHdr'), btn2 = document.getElementById('btnTaskbarBelow');
   const exp = hdr.classList.toggle('expanded');
   const t = I18N[document.documentElement.lang] || I18N.ar;
-  if(btn) btn.textContent = exp ? (t.collapseHdr || '⏶ طي الشريط') : (t.expandHdr || '⏷ شريط المهام');
+  const label = exp ? (t.collapseHdr || '▲ طي الشريط') : (t.expandHdr || '▼ شريط المهام');
+  if(btn) btn.textContent = label;
+  if(btn2) btn2.textContent = label;
   setTimeout(() => { map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 60);
 }
 
@@ -3425,8 +3430,12 @@ function setLanguage(lang){
     const txt = tr(key, '');
     if(txt) el.textContent = txt;
   });
-  const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr');
-  if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '⏶') : (t.expandHdr || '⏷');
+  const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr'), bExp2 = document.getElementById('btnTaskbarBelow');
+  if(hdr){
+    const lbl = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
+    if(bExp) bExp.textContent = lbl;
+    if(bExp2) bExp2.textContent = lbl;
+  }
   // Translate dropdown options so no Arabic leaks into other languages
   const sc = document.getElementById('selCount');
   if(sc) Array.from(sc.options).forEach(o => { o.textContent = `${o.value} ${tr('elecsUnit','Electrodes')}`; });
@@ -4170,6 +4179,49 @@ enableDragScroll(document.getElementById('hdrExtra'));
   window.addEventListener('mouseup', end);
   btn.addEventListener('touchstart', e => { if(e.touches[0]) start(e.touches[0].clientY); }, { passive:true });
   window.addEventListener('touchmove', e => { if(down && e.touches[0]) move(e.touches[0].clientY); }, { passive:true });
+  window.addEventListener('touchend', end);
+})();
+
+// Make top taskbar edge button (#btnExpandHdr) draggable left & right + click to toggle
+(function(){
+  const btn = document.getElementById('btnExpandHdr'), hdr = document.getElementById('topHdr');
+  if(!btn || !hdr) return;
+  try{
+    const savedLeft = localStorage.getItem('ert_os_taskbar_btn_left');
+    if(savedLeft) btn.style.left = savedLeft;
+  }catch(_){}
+  let down = false, moved = false, sx = 0, startLeft = 0;
+  const getLeftPx = () => {
+    const hr = hdr.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    return (br.left - hr.left) + br.width / 2;
+  };
+  const start = x => {
+    down = true; moved = false; sx = x;
+    startLeft = getLeftPx();
+    btn.style.cursor = 'grabbing';
+  };
+  const move = x => {
+    if(!down) return;
+    const dx = x - sx;
+    if(!moved && Math.abs(dx) > 5) moved = true;
+    if(moved){
+      const hw = hdr.getBoundingClientRect().width || window.innerWidth;
+      const clamped = Math.max(70, Math.min(hw - 70, startLeft + dx));
+      btn.style.left = Math.round(clamped) + 'px';
+    }
+  };
+  const end = () => {
+    if(!down) return;
+    down = false;
+    btn.style.cursor = 'grab';
+    if(!moved) toggleTaskbarExpand();
+    else { try{ localStorage.setItem('ert_os_taskbar_btn_left', btn.style.left); }catch(_){} }
+  };
+  btn.addEventListener('mousedown', e => { if(e.button === 0){ e.preventDefault(); start(e.clientX); } });
+  window.addEventListener('mousemove', e => move(e.clientX));
+  window.addEventListener('mouseup', end);
+  btn.addEventListener('touchstart', e => { if(e.touches[0]) start(e.touches[0].clientX); }, { passive:true });
+  window.addEventListener('touchmove', e => { if(down && e.touches[0]) move(e.touches[0].clientX); }, { passive:true });
   window.addEventListener('touchend', end);
 })();
 
