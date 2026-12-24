@@ -515,6 +515,7 @@
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
           <button onclick="openModal('tbl')" data-i18n="tbl" class="btn">📋 الجدول</button>
+          <button onclick="openModal('grid')" class="btn btn-purp" style="grid-column:1 / -1">▦ مسح مربع 3D (عدة خطوط مدمجة)</button>
           <button onclick="openModal('ai_report')" class="btn btn-smart" style="grid-column:1 / -1">🤖 تحليل AI واستخراج تقرير PDF</button>
         </div>
       </div>
@@ -766,6 +767,7 @@
           <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
           <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
           <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
+          <button onclick="openModal('grid')" class="btn btn-purp">▦ مربع 3D</button>
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
           <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" style="min-height:42px;padding:6px 18px;font-size:14.5px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▲ التحكم</button>
@@ -774,6 +776,7 @@
         </div>
         <div class="row" style="gap:6px">
           <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11px;font-weight:700">0 / 0</span>
+          <span id="autosaveTxt" style="font-size:11px;margin-inline-start:auto"></span>
         </div>
         <div id="lineToolsBody" style="display:none;width:100%;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)">
           <!-- TARGET DEPTH + FULL MATRIX (NEXT TO LINE TOOLS) -->
@@ -1076,6 +1079,9 @@ map.on('load', () => {
 
   map.addSource('ert-heat', { type:'geojson', data:emptyFC() });
   map.addLayer({ id:'ert-heat-fill', type:'fill', source:'ert-heat', paint:{ 'fill-color':['get','col'], 'fill-opacity':['get','op'] } });
+  map.addSource('ert-grid', { type:'geojson', data:emptyFC() });
+  map.addLayer({ id:'ert-grid-fill', type:'fill', source:'ert-grid', filter:['has','op'], paint:{ 'fill-color':['get','col'], 'fill-opacity':['get','op'], 'fill-antialias':false } });
+  map.addLayer({ id:'ert-grid-line', type:'line', source:'ert-grid', filter:['==',['get','kind'],'line'], paint:{ 'line-color':['get','col'], 'line-width':1.6, 'line-opacity':0.9 } });
   map.addSource('ert-target', { type:'geojson', data:emptyFC() });
   map.addLayer({ id:'ert-target-line', type:'line', source:'ert-target', paint:{ 'line-color':'#fef08a', 'line-width':2.4, 'line-dasharray':[2,2] } });
 
@@ -1374,22 +1380,288 @@ function ertColor(rho, alpha=1){
   return `rgba(${r|0},${g|0},${b|0},${alpha})`;
 }
 function evalSubsurface(xN, zN){
+  // yN = position of the current line across the square (0…1); a single line passes through the centre of the bodies
+  const g = S.grid, yN = g && g.on ? g.cur / Math.max(1, g.n - 1) : null, off = (c, r) => yN === null ? 0 : (yN - c) / r;
   let rho = 65 + zN * 145;
   if(S.scen === 'gold_void'){
-    const d1 = Math.hypot((xN - 0.64)/0.14, (zN - 0.44)/0.22);
+    const d1 = Math.hypot((xN - 0.64)/0.14, (zN - 0.44)/0.22, off(.40, .26));
     if(d1 < 1.3) rho = Math.max(rho, 4600 * Math.exp(-d1*d1*1.6));
-    const d2 = Math.hypot((xN - 0.34)/0.13, (zN - 0.36)/0.20);
+    const d2 = Math.hypot((xN - 0.34 - (yN === null ? 0 : (yN - .5) * .24))/0.13, (zN - 0.36)/0.20, off(.55, .62));
     if(d2 < 1.1) rho = 16 + (rho - 16) * Math.min(1, d2*d2);
   } else if(S.scen === 'void'){
-    const dV = Math.hypot((xN - 0.50)/0.16, (zN - 0.42)/0.24);
+    const dV = Math.hypot((xN - 0.50)/0.16, (zN - 0.42)/0.24, off(.5, .28));
     if(dV < 1.35) rho = Math.max(rho, 6800 * Math.exp(-dV*dV*1.5));
   } else {
     rho = 280 + zN * 240;
-    const dW = Math.hypot((xN - 0.52)/0.24, (zN - 0.50)/0.25);
+    const dW = Math.hypot((xN - 0.52)/0.24, (zN - 0.50)/0.25, off(.5, .6));
     if(dW < 1.2) rho = 14 + (rho - 14) * Math.min(1, dW*dW);
   }
   return Math.max(10, Math.min(10000, rho));
 }
+
+// ================= SQUARE / AREA SURVEY: PARALLEL LINES MERGED INTO ONE 3D VOLUME =================
+// Line k is the START line moved k × gap metres to the right of its direction. Every finished line keeps
+// its own readings; the volume is interpolated between finished lines (quasi-3D), never invented outside them.
+S.grid = { on:false, n:9, gap:15, auto:true, cur:0, lines:[], vol:null, view:'cut', cx:0, cy:0.4, cz:0, ry:-0.7, rx:0.52 };
+let _gridKeep = false, _quietRebuild = false;
+const gridDone = () => S.grid.lines.reduce((c, l) => c + (l ? 1 : 0), 0);
+const gridLen = () => (S.count - 1) * spM();
+const gridWid = () => (S.grid.n - 1) * S.grid.gap;
+function gridLL(x, y){ const a = offsetLL(S.startLat, S.startLon, S.azDeg, x + S.shiftM); return offsetLL(a.lat, a.lon, (S.azDeg + 90) % 360, y); }
+function gridInvalidate(){ S.grid.lines = []; S.grid.vol = null; S.grid.cur = 0; }
+function gridGoto(i){
+  const g = S.grid; g.cur = Math.max(0, Math.min(g.n - 1, i));
+  _gridKeep = true; try{ rebuildSurvey(false); } finally { _gridKeep = false; }
+  if(g.lines[g.cur]) S.scanIdx = S.readings.length;
+  syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+}
+function gridNext(from){ const g = S.grid; for(let k = 0; k < g.n; k++){ const i = (from + k) % g.n; if(!g.lines[i]) return i; } return -1; }
+// Called by ▶: moves on to the next unmeasured line. Returns false when there is nothing left to scan.
+function gridPrepareStart(){
+  const g = S.grid;
+  if(!g.lines[g.cur]) return true;
+  const nx = gridNext(g.cur); if(nx < 0){ setStatus('✅ كل خطوط المربع ممسوحة — افتح (▦ مربع 3D) لعرض المجسم'); openModal('grid'); return false; }
+  gridGoto(nx); return true;
+}
+function gridLineDone(){
+  const g = S.grid; g.lines[g.cur] = S.readings; g.vol = null; S.unsaved = true;
+  const done = gridDone(), nx = gridNext(g.cur);
+  if(nx < 0){
+    syncScanBtns(); drawAllMapLayers(); saveLastSession();
+    setStatus(`✅ اكتمل مسح المربع: ${g.n} خطوط مدمجة في مجسم 3D واحد`); openModal('grid'); return;
+  }
+  const was = g.cur + 1; gridGoto(nx);
+  if(g.auto){ S.scanning = true; syncScanBtns(); setStatus(`▶ انتهى الخط ${was} (${done}/${g.n}) — بدأ مسح الخط ${nx + 1}`); }
+  else setStatus(`✅ انتهى الخط ${was} (${done}/${g.n}) — انقل الأقطاب ${g.gap}m إلى الخط ${nx + 1} ثم اضغط ▶`);
+  saveLastSession();
+  if(S.openModalId === 'grid') openModal('grid');
+}
+function gridConfig(k, v){
+  const g = S.grid; S.scanning = false;
+  if(k === 'auto'){ g.auto = !!v; saveLastSession(); return; }
+  stashUnsaved();
+  if(k === 'on') g.on = !!v;
+  if(k === 'n') g.n = Math.max(2, Math.min(33, Math.round(+v) || 2));
+  if(k === 'gap') g.gap = Math.max(0.05, Math.min(500, +(+v).toFixed(2) || 1));
+  if(k === 'square') g.gap = Math.max(0.05, +(gridLen() / (g.n - 1)).toFixed(2));
+  if(k === 'on' && v && !g._sized){ g._sized = true; g.gap = Math.max(0.05, +(gridLen() / (g.n - 1)).toFixed(2)); }
+  rebuildSurvey(false); gridFit(); openModal('grid');
+}
+function gridRestart(){ S.scanning = false; stashUnsaved(); gridInvalidate(); gridGoto(0); saveLastSession(); openModal('grid'); setStatus('↺ بدأ مربع جديد — والعمل السابق محفوظ في الملفات'); }
+function gridRun(){ closeModal(); startSurveyScan(); }
+function gridFit(){
+  if(!S.grid.on || !mapReady) return;
+  const b = new maplibregl.LngLatBounds();
+  [[0,0],[gridLen(),0],[gridLen(),gridWid()],[0,gridWid()]].forEach(p => { const l = gridLL(p[0], p[1]); b.extend([l.lon, l.lat]); });
+  map.fitBounds(b, { padding:55, duration:600 });
+}
+
+// One measured line → regular X/Z plane of log10(ρa); cells the array never reached stay empty (NaN)
+function gridPlane(rd, nx, nz){
+  const sum = new Float64Array(nx * nz), wt = new Float64Array(nx * nz), lo = new Float64Array(nz).fill(9), hi = new Float64Array(nz).fill(-9);
+  rd.forEach(d => {
+    const fx = d.xN * nx - .5, fz = Math.min(.999, d.zN) * nz - .5, v = Math.log10(Math.max(1, d.rho));
+    for(let z = 0; z <= Math.min(nz - 1, Math.max(0, Math.round(fz))); z++){ if(d.xN < lo[z]) lo[z] = d.xN; if(d.xN > hi[z]) hi[z] = d.xN; }
+    for(let i = Math.max(0, Math.ceil(fx - 1.6)); i <= Math.min(nx - 1, fx + 1.6); i++) for(let k = Math.max(0, Math.ceil(fz - 1.6)); k <= Math.min(nz - 1, fz + 1.6); k++){
+      const w = Math.exp(-((i - fx) ** 2 + (k - fz) ** 2) * 1.4); sum[k*nx+i] += w * v; wt[k*nx+i] += w; }
+  });
+  let o = new Float64Array(nx * nz).fill(NaN); const inside = (i, k) => (i + 1) / nx >= lo[k] && i / nx <= hi[k];
+  for(let q = 0; q < o.length; q++) if(wt[q] > .02 && inside(q % nx, (q / nx) | 0)) o[q] = sum[q] / wt[q];
+  for(let it = 0; it < nx; it++){ // fill the gaps between measured points, inside the covered area only
+    const c = o.slice(); let left = 0;
+    for(let k = 0; k < nz; k++) for(let i = 0; i < nx; i++) if(isNaN(o[k*nx+i]) && inside(i, k)){
+      let s = 0, n = 0; for(const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x = i + a, z = k + b; if(x >= 0 && x < nx && z >= 0 && z < nz && !isNaN(o[z*nx+x])){ s += o[z*nx+x]; n++; } }
+      if(n) c[k*nx+i] = s / n; else left++; }
+    o = c; if(!left) break;
+  }
+  return o;
+}
+function gridVolume(){
+  const g = S.grid; if(g.vol) return g.vol;
+  const idx = []; for(let i = 0; i < g.n; i++) if(g.lines[i]) idx.push(i);
+  if(idx.length < 2) return null;
+  const nx = 44, nz = 22, ny = Math.min(44, Math.max(12, (g.n - 1) * 4)), planes = {}, d = new Float64Array(nx * ny * nz).fill(NaN);
+  idx.forEach(i => planes[i] = gridPlane(g.lines[i], nx, nz));
+  for(let j = 0; j < ny; j++){
+    const f = (j + .5) / ny * (g.n - 1); let a = -1, b = -1;
+    idx.forEach(i => { if(i <= f) a = i; if(i >= f && b < 0) b = i; });
+    if(a < 0 || b < 0) continue;
+    const t = a === b ? 0 : (f - a) / (b - a), A = planes[a], B = planes[b];
+    for(let q = 0; q < nx * nz; q++) d[j * nx * nz + q] = A[q] * (1 - t) + B[q] * t;
+  }
+  return g.vol = { nx, ny, nz, d, id:Math.random(), L:gridLen(), W:gridWid(), D:effDepth(), at:(i, j, k) => d[(j * nz + k) * nx + i] };
+}
+const gridCls = v => isNaN(v) ? 0 : v >= 2.9542 ? 1 : v <= 1.6812 ? 2 : 0; // ≥900 Ω·m or ≤48 Ω·m, as in the line analysis
+function gridTargets(){
+  const V = gridVolume(); if(!V) return []; if(V.targets) return V.targets;
+  const { nx, ny, nz, d } = V, seen = new Uint8Array(d.length), out = [], cell = V.L/nx * V.W/ny * V.D/nz;
+  for(let s = 0; s < d.length; s++){
+    const c = gridCls(d[s]); if(!c || seen[s]) continue;
+    const st = [s]; seen[s] = 1; let n = 0, w = 0, sx = 0, sy = 0, sz = 0, pk = d[s], b = [1e9,-1,1e9,-1,1e9,-1];
+    while(st.length){
+      const q = st.pop(), i = q % nx, k = ((q / nx) | 0) % nz, j = (q / (nx * nz)) | 0, m = Math.abs(d[q] - (c === 1 ? 2.8 : 1.8)) + .02;
+      n++; w += m; sx += m * i; sy += m * j; sz += m * k; if(c === 1 ? d[q] > pk : d[q] < pk) pk = d[q];
+      b = [Math.min(b[0],i),Math.max(b[1],i),Math.min(b[2],j),Math.max(b[3],j),Math.min(b[4],k),Math.max(b[5],k)];
+      [[i>0,-1],[i<nx-1,1],[k>0,-nx],[k<nz-1,nx],[j>0,-nx*nz],[j<ny-1,nx*nz]].forEach(([ok, o]) => { if(ok && !seen[q+o] && gridCls(d[q+o]) === c){ seen[q+o] = 1; st.push(q+o); } });
+    }
+    if(n < 8) continue;
+    const x = (sx/w+.5)/nx*V.L, y = (sy/w+.5)/ny*V.W, z = (sz/w+.5)/nz*V.D, ll = gridLL(x, y);
+    out.push({ kind:c === 1 ? 'void' : 'water', label:c === 1 ? 'نطاق عالي المقاومة (فراغ / صخر محتمل)' : 'نطاق منخفض المقاومة (رطوبة / موصل محتمل)', badgeColor:c === 1 ? '#fde047' : '#38bdf8',
+      x, y, z, lx:(b[1]-b[0]+1)/nx*V.L, ly:(b[3]-b[2]+1)/ny*V.W, lz:(b[5]-b[4]+1)/nz*V.D, top:b[4]/nz*V.D, vol:n*cell, rho:Math.round(10**pk), lat:ll.lat, lon:ll.lon, conf:'—' });
+  }
+  return V.targets = out.sort((a, b) => b.vol - a.vol).slice(0, 8);
+}
+
+// ---- 3D drawing on a plain 2D canvas, so it works without WebGL ----
+function drawGrid3D(ctx, W, H, o){
+  const V = gridVolume(); ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H); if(!V) return;
+  const { nx, ny, nz } = V, m = Math.max(V.L, V.W), bx = V.L/m, by = V.W/m, ex = Math.max(1, .42*m/V.D), bz = V.D/m*ex;
+  const sr = Math.sin(o.ry), cr = Math.cos(o.ry), sp = Math.sin(o.rx), cp = Math.cos(o.rx);
+  const R = Math.hypot(bx, by), sc = Math.min(W * .86 / R, H * .8 / (R * sp + bz * cp));
+  const P = (x, y, z) => { const a = (x-.5)*bx, b = (y-.5)*by, c = (.5-z)*bz, u = a*cr - b*sr, v = a*sr + b*cr; return [W/2 + u*sc, H/2 + 4 - (c*cp + v*sp)*sc, v*cp - c*sp]; };
+  const col = v => isNaN(v) ? 'rgb(22,32,54)' : ertColor(10**v, 1);
+  const Q = [], quad = (a, b, c, d, f, al) => { const p = [P(...a),P(...b),P(...c),P(...d)]; Q.push([(p[0][2]+p[2][2])/2, p, f, al || 1]); };
+  const ix = Math.max(1, Math.round(o.cx*nx)), iy = Math.max(1, Math.round(o.cy*ny)), iz = Math.min(nz-1, Math.round(o.cz*nz));
+  // In the cropped cube the sliders always take material from the side facing the viewer, so the cut stays visible
+  const rx = Math.min(nx-1, Math.round(o.cx*nx)), ry = Math.min(ny-1, Math.round(o.cy*ny)), lx = sr < 0 ? 0 : rx, hx = sr < 0 ? nx-rx : nx, ly = cr < 0 ? 0 : ry, hy = cr < 0 ? ny-ry : ny;
+  const faceX = (x, i, y0, y1, z0, al) => { for(let j = y0; j < y1; j++) for(let k = z0; k < nz; k++) if(!(al && isNaN(V.at(i,j,k)))) quad([x,j/ny,k/nz],[x,(j+1)/ny,k/nz],[x,(j+1)/ny,(k+1)/nz],[x,j/ny,(k+1)/nz], col(V.at(i,j,k)), al); };
+  const faceY = (y, j, x0, x1, z0, al) => { for(let i = x0; i < x1; i++) for(let k = z0; k < nz; k++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,y,k/nz],[(i+1)/nx,y,k/nz],[(i+1)/nx,y,(k+1)/nz],[i/nx,y,(k+1)/nz], col(V.at(i,j,k)), al); };
+  const faceZ = (z, k, x0, x1, y0, y1, al) => { for(let i = x0; i < x1; i++) for(let j = y0; j < y1; j++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,j/ny,z],[(i+1)/nx,j/ny,z],[(i+1)/nx,(j+1)/ny,z],[i/nx,(j+1)/ny,z], col(V.at(i,j,k)), al); };
+  const wire = (x0, x1, y0, y1, z0, c) => { ctx.strokeStyle = c; ctx.lineWidth = 1; [[0,0],[1,0],[1,1],[0,1]].forEach((q, n, A) => { const r = A[(n+1)%4], e = (a, b) => { const p = P(...a), s = P(...b); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(s[0],s[1]); ctx.stroke(); };
+    const X = v => x0 + v*(x1-x0), Y = v => y0 + v*(y1-y0); e([X(q[0]),Y(q[1]),z0],[X(r[0]),Y(r[1]),z0]); e([X(q[0]),Y(q[1]),1],[X(r[0]),Y(r[1]),1]); e([X(q[0]),Y(q[1]),z0],[X(q[0]),Y(q[1]),1]); }); };
+  if(o.view === 'cut'){ // solid block, cropped by the sliders: only the faces turned to the viewer
+    faceX(sr < 0 ? hx/nx : lx/nx, sr < 0 ? hx-1 : lx, ly, hy, iz);
+    faceY(cr < 0 ? hy/ny : ly/ny, cr < 0 ? hy-1 : ly, lx, hx, iz);
+    faceZ(iz/nz, iz, lx, hx, ly, hy);
+  } else if(o.view === 'slices'){ faceX((ix-.5)/nx, ix-1, 0, ny, 0, .93); faceY((iy-.5)/ny, iy-1, 0, nx, 0, .93); faceZ((iz+.5)/nz, iz, 0, nx, 0, ny, .93); }
+  else { // targets only
+    const sh = (c, f) => c === 1 ? `rgb(${250*f|0},${150*f|0},${30*f|0})` : `rgb(${40*f|0},${150*f|0},${250*f|0})`;
+    for(let j = 0; j < ny; j++) for(let k = 0; k < nz; k++) for(let i = 0; i < nx; i++){
+      const c = gridCls(V.at(i,j,k)); if(!c) continue; const X = i/nx, Y = j/ny, Z = k/nz, X1 = (i+1)/nx, Y1 = (j+1)/ny, Z1 = (k+1)/nz, same = (a, b, e) => a >= 0 && b >= 0 && e >= 0 && a < nx && b < ny && e < nz && gridCls(V.at(a,b,e)) === c;
+      if(!same(i,j,k-1)) quad([X,Y,Z],[X1,Y,Z],[X1,Y1,Z],[X,Y1,Z], sh(c,1));
+      const di = sr < 0 ? 1 : -1, xx = di > 0 ? X1 : X; if(!same(i+di,j,k)) quad([xx,Y,Z],[xx,Y1,Z],[xx,Y1,Z1],[xx,Y,Z1], sh(c,.72));
+      const dj = cr < 0 ? 1 : -1, yy = dj > 0 ? Y1 : Y; if(!same(i,j+dj,k)) quad([X,yy,Z],[X1,yy,Z],[X1,yy,Z1],[X,yy,Z1], sh(c,.86));
+    }
+  }
+  wire(0, 1, 0, 1, 0, 'rgba(148,163,184,.5)');
+  Q.sort((a, b) => b[0] - a[0]).forEach(([, p, f, al]) => { ctx.globalAlpha = al; ctx.fillStyle = ctx.strokeStyle = f; ctx.lineWidth = .7; ctx.beginPath(); p.forEach((q, n) => n ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+  ctx.globalAlpha = 1; if(o.view === 'cut') wire(lx/nx, hx/nx, ly/ny, hy/ny, iz/nz, 'rgba(254,240,138,.75)');
+  // Survey lines on the surface
+  const g = S.grid, st = g.n > 17 ? 4 : g.n > 9 ? 2 : 1; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.textAlign = 'center';
+  for(let i = 0; i < g.n; i++){ const y = i/(g.n-1), a = P(0,y,0), b = P(1,y,0); ctx.strokeStyle = g.lines[i] ? 'rgba(134,239,172,.85)' : 'rgba(148,163,184,.4)'; ctx.setLineDash(g.lines[i] ? [] : [4,4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    if(i % st === 0 || i === g.n-1){ const e = P(-.05,y,0); ctx.fillStyle = '#bbf7d0'; ctx.fillText('L'+(i+1), e[0], e[1]+3); } }
+  ctx.setLineDash([]); ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px ui-monospace,monospace';
+  const t = (p, s) => { const q = P(...p); ctx.fillText(s, Math.max(48, Math.min(W-48, q[0])), Math.max(12, Math.min(H-6, q[1]))); };
+  t([.5,1.13,0], `X ${V.L.toFixed(1)}m`); t([1.12,.5,0], `Y ${V.W.toFixed(1)}m`); t([1.06,1.06,1], `Z ${V.D.toFixed(1)}m`);
+  ctx.textAlign = 'left'; ctx.font = '10px ui-monospace,monospace'; ctx.fillStyle = '#94a3b8';
+  if(ex > 1.02) ctx.fillText(`Vertical ×${ex.toFixed(1)}`, 10, H-10);
+  const lw = Math.min(170, W*.34); for(let i = 0; i < lw; i++){ ctx.fillStyle = ertColor(10**(1+3*i/lw)); ctx.fillRect(10+i, 10, 1.5, 8); }
+  ctx.fillStyle = '#cbd5e1'; ctx.fillText('10', 10, 29); ctx.textAlign = 'center'; ctx.fillText('316', 10+lw/2, 29); ctx.textAlign = 'right'; ctx.fillText('10k Ω·m', 10+lw, 29); ctx.textAlign = 'left';
+}
+function gridRender(){
+  const c = document.getElementById('gridCanvas'); if(!c) return; const r = c.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
+  if(r.width < 10) return; c.width = r.width*k; c.height = r.height*k; const x = c.getContext('2d'); x.setTransform(k,0,0,k,0,0); drawGrid3D(x, r.width, r.height, S.grid);
+  const V = S.grid.vol, T = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v.toFixed(1)+'m'; }; if(V){ T('gX', S.grid.cx*V.L); T('gY', S.grid.cy*V.W); T('gZ', S.grid.cz*V.D); }
+}
+function gridShot(view, w = 860, h = 460){ const c = document.createElement('canvas'); c.width = w; c.height = h; drawGrid3D(c.getContext('2d'), w, h, { ...S.grid, view, ry:-.7, rx:.52, ...gridCutAt(view) }); return c.toDataURL('image/png'); }
+// Opening position of the cuts: straight through the largest target
+function gridCutAt(view){ const V = gridVolume(), T = V && gridTargets()[0], y = T ? T.y/V.W : .5; return view === 'slices' ? { cx:T ? T.x/V.L : .5, cy:y, cz:T ? T.z/V.D : .4 } : { cx:0, cy:Math.min(.9, y), cz:0 }; }
+function gridSliders(){ ['cx','cy','cz'].forEach(k => { const e = document.getElementById('gs_'+k); if(e) e.value = Math.round(S.grid[k]*100); }); }
+function gridSet(k, v){ S.grid[k] = v; if(k === 'view'){ Object.assign(S.grid, gridCutAt(v)); gridSliders(); }
+  if(k === 'view') document.querySelectorAll('[data-gv]').forEach(b => b.classList.toggle('on', b.dataset.gv === v)); requestAnimationFrame(gridRender); }
+function gridRowsHtml(T){ return T.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="color:${a.badgeColor};font-weight:800">${a.label}</td><td class="mono">${a.x.toFixed(1)} / ${a.y.toFixed(1)}</td><td class="mono">${a.top.toFixed(1)} → ${(a.top+a.lz).toFixed(1)}</td><td class="mono">${a.lx.toFixed(1)}×${a.ly.toFixed(1)}×${a.lz.toFixed(1)}</td><td class="mono">${a.rho}</td><td class="mono" style="font-size:10px">${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}</td></tr>`).join('') || '<tr><td colspan="7">لا توجد نطاقات شاذة بارزة داخل الحجم الممسوح</td></tr>'; }
+const GRID_TH = '<thead><tr><th>#</th><th>النوع</th><th>X / Y (م)</th><th>العمق من → إلى (م)</th><th>الأبعاد (م)</th><th>Ω·m</th><th>GPS</th></tr></thead>';
+function gridModal(t, b){
+  const g = S.grid, a = spM(), done = gridDone(), V = g.on ? gridVolume() : null, ratio = g.gap / a, q = ratio <= 2.05 ? ['#86efac','ممتاز'] : ratio <= 4.05 ? ['#fde047','مقبول'] : ['#fca5a5','واسع — قد تضيع أهداف بين الخطوط'];
+  const sec = 3 * S.tonMs * S.stacks / 1000 * S.readings.length * g.n, mins = Math.round(sec/60), hh = Math.floor(mins/60), mm = mins%60;
+  if(V && g._cutFor !== V.id){ g._cutFor = V.id; Object.assign(g, gridCutAt(g.view)); }
+  t.textContent = '▦ مسح مربع ثلاثي الأبعاد (خطوط متوازية مدمجة)';
+  b.innerHTML = `<div style="display:flex;flex-direction:column;gap:9px">
+    <div class="grid2"><button onclick="gridConfig('on',false)" class="btn ${g.on?'':'btn-gold'}">— خط واحد</button><button onclick="gridConfig('on',true)" class="btn ${g.on?'btn-gold':''}">▦ مربع (عدة خطوط)</button></div>
+    ${!g.on ? '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.8">اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، ثم دمجها تلقائياً في مجسم 3D واحد.</div>' : `
+    <div class="card gold"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;align-items:end;font-size:11.5px">
+      <label>عدد الخطوط<input type="number" min="2" max="33" value="${g.n}" onchange="gridConfig('n',this.value)" style="width:100%" class="mono"></label>
+      <label>المسافة بين الخطوط (م)<input type="number" min="0.05" step="0.25" value="${g.gap}" onchange="gridConfig('gap',this.value)" style="width:100%" class="mono"></label>
+      <button onclick="gridConfig('square')" class="btn btn-sky">▦ اجعله مربعاً</button></div>
+      <div class="mono" style="font-size:11.5px;color:#7dd3fc;line-height:1.8">${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • ${g.n} خطوط × ${S.count} قطب • ${S.readings.length * g.n} قراءة • زمن الحقن ≈ ${hh}س ${mm}د</div>
+      <div style="font-size:11.5px;color:${q[0]}">كثافة الخطوط: ${q[1]} (${ratio.toFixed(1)} × المسافة بين الأقطاب)</div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:12px"><input type="checkbox" ${g.auto?'checked':''} onchange="gridConfig('auto',this.checked)" style="width:18px;height:18px">انتقال تلقائي للخط التالي (أوقفه لتنقل الأقطاب بنفسك بين الخطوط)</label></div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px">${Array.from({length:g.n}, (_, i) => `<button onclick="S.scanning=false;gridGoto(${i});openModal('grid')" class="btn" style="min-height:32px;padding:3px 9px;font-size:11.5px;border-color:${g.lines[i]?'#22c55e':i===g.cur?'#fde047':'#475569'};color:${g.lines[i]?'#86efac':i===g.cur?'#fde047':'#94a3b8'}">${g.lines[i]?'✓ ':''}L${i+1}</button>`).join('')}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button onclick="gridRun()" class="btn btn-green" ${done>=g.n?'disabled style="opacity:.5"':''}>▶ ${done||S.scanIdx?'أكمل':'ابدأ'} مسح المربع (${done}/${g.n})</button><button onclick="gridRestart()" class="btn btn-red">↺ مربع جديد</button>
+      ${done?`<button onclick="quickSaveAfterScan()" class="btn btn-gold">💾 حفظ</button>`:''}${V?`<button onclick="gridExportCsv()" class="btn">📊 CSV</button><button onclick="closeModal();renderAiTargetPinsOnMap(gridTargets());gridFit()" class="btn btn-purp">📍 على الخريطة</button><button onclick="openModal('ai_report')" class="btn btn-smart">📄 التقرير</button>`:''}</div>
+    ${V ? `<div class="row" style="gap:5px;flex-wrap:wrap"><button data-gv="cut" onclick="gridSet('view','cut')" class="btn ${g.view==='cut'?'on':''}">🧊 مكعب مقصوص</button><button data-gv="slices" onclick="gridSet('view','slices')" class="btn ${g.view==='slices'?'on':''}">✚ 3 شرائح</button><button data-gv="targets" onclick="gridSet('view','targets')" class="btn ${g.view==='targets'?'on':''}">💎 الأهداف فقط</button></div>
+    <canvas id="gridCanvas" style="width:100%;height:min(52dvh,440px);display:block;border:1px solid var(--border);border-radius:10px;touch-action:none;cursor:grab"></canvas>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;font-size:11px">${[['cx','X','gX',g.cx],['cy','Y','gY',g.cy],['cz','العمق Z','gZ',g.cz]].map(s => `<label><span style="display:flex;justify-content:space-between"><span>قص ${s[1]}</span><b id="${s[2]}" class="mono" style="color:#fde047"></b></span> <input id="gs_${s[0]}" type="range" min="0" max="100" value="${Math.round(s[3]*100)}" oninput="gridSet('${s[0]}',this.value/100)" style="width:100%"></label>`).join('')}</div>
+    <div style="overflow-x:auto"><table>${GRID_TH}<tbody>${gridRowsHtml(gridTargets())}</tbody></table></div>
+    <div style="font-size:11px;color:#fca5a5;line-height:1.7">⚠️ محاكاة — ليست نتائج ميدانية. المجسم مدمج من ${done} خطوط متوازية، وما بين الخطوط محسوب بالاستيفاء وليس مقاساً.</div>` : `<div style="font-size:12px;color:#cbd5e1">يظهر المجسم بعد اكتمال خطين على الأقل، ويتحدث مع كل خط جديد.</div>`}`}
+  </div>`;
+  document.getElementById('modalBg').classList.add('open');
+  const c = document.getElementById('gridCanvas'); if(!c) return;
+  let p = null; c.onpointerdown = e => { e.stopPropagation(); p = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if(!p) return; e.stopPropagation(); g.ry += (e.clientX-p[0])*.009; g.rx = Math.max(.08, Math.min(1.5, g.rx + (e.clientY-p[1])*.007)); p = [e.clientX, e.clientY]; if(!c._q){ c._q = 1; requestAnimationFrame(() => { c._q = 0; gridRender(); }); } };
+  c.onpointerup = c.onpointercancel = () => { p = null; }; requestAnimationFrame(gridRender);
+}
+window.addEventListener('resize', () => { if(S.openModalId === 'grid') gridRender(); });
+function gridExportCsv(){
+  const o = ['# SIMULATION - NOT FIELD DATA', 'Line,Seq,Array,A,B,M,N,X_m,Y_m,Z_m,Rho_a,Lat,Lon'];
+  S.grid.lines.forEach((l, i) => l && l.forEach(d => { const p = gridLL(d.x, i*S.grid.gap); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${(i*S.grid.gap).toFixed(2)},${d.z},${d.rho},${p.lat.toFixed(7)},${p.lon.toFixed(7)}`); }));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Grid3D')}.csv`, o.join('\n'));
+}
+// Map: outline, every line, and the merged plan view at the chosen depth slice
+let _gridMapKey = '', _gridMapFC = null;
+function gridMapFC(){
+  const g = S.grid; if(!g.on) return emptyFC();
+  const V = S.scanning ? null : gridVolume(), key = [V&&V.id, S.mapSliceFrac, S.startLat, S.startLon, S.azDeg, S.shiftM, g.n, g.gap, g.cur, gridDone(), gridLen(), S.heatAlpha].join();
+  if(key === _gridMapKey) return _gridMapFC;
+  const F = [], c = (x, y) => { const l = gridLL(x, y); return [l.lon, l.lat]; }, L = gridLen(), Wd = gridWid();
+  if(V){ const k = Math.min(V.nz-1, Math.floor(S.mapSliceFrac*V.nz)); for(let i = 0; i < V.nx; i += 2) for(let j = 0; j < V.ny; j += 2){ const v = V.at(i,j,k); if(isNaN(v)) continue; const x = i/V.nx*L, y = j/V.ny*Wd, X = Math.min(1,(i+2)/V.nx)*L, Y = Math.min(1,(j+2)/V.ny)*Wd;
+    F.push({ type:'Feature', properties:{ col:ertColor(10**v,1), op:S.heatAlpha }, geometry:{ type:'Polygon', coordinates:[[c(x,y),c(X,y),c(X,Y),c(x,Y),c(x,y)]] } }); } }
+  F.push({ type:'Feature', properties:{ kind:'line', col:'#ffffff' }, geometry:{ type:'LineString', coordinates:[c(0,0),c(L,0),c(L,Wd),c(0,Wd),c(0,0)] } });
+  for(let i = 0; i < g.n; i++) F.push({ type:'Feature', properties:{ kind:'line', col:g.lines[i]?'#4ade80':'#94a3b8' }, geometry:{ type:'LineString', coordinates:[c(0,i*g.gap),c(L,i*g.gap)] } });
+  _gridMapKey = key; return _gridMapFC = { type:'FeatureCollection', features:F };
+}
+function gridReportPage(head, foot){
+  const V = S.grid.on ? gridVolume() : null; if(!V) return '';
+  return `<div class="rep-page">${head}<div style="font-size:12px;line-height:1.7">مساحة ${V.L.toFixed(1)} × ${V.W.toFixed(1)} م حتى عمق ${V.D.toFixed(1)} م — ${gridDone()} من ${S.grid.n} خطوط متوازية، المسافة بينها ${S.grid.gap} م. القيم بين الخطوط محسوبة بالاستيفاء.</div>
+    <div style="display:grid;gap:8px"><img src="${gridShot('cut')}" style="width:100%;border-radius:8px"><img src="${gridShot('targets',860,340)}" style="width:100%;border-radius:8px"></div>
+    <table style="font-size:10px">${GRID_TH}<tbody>${gridRowsHtml(gridTargets())}</tbody></table>${foot}</div>`;
+}
+
+// ================= WORK IS NEVER LOST: CONTINUOUS AUTOSAVE + AUTOMATIC COPY BEFORE ANYTHING REPLACES IT =================
+S.unsaved = false;
+let _restoring = false, _lastAuto = 0;
+function gridState(){ const g = S.grid; return { on:g.on, n:g.n, gap:g.gap, auto:g.auto, cur:g.cur, sized:!!g._sized, done:Array.from({length:g.n}, (_, i) => i).filter(i => g.lines[i]) }; }
+function applyGridState(d, scanIdx){ // rebuilds each finished line from its settings
+  const g = S.grid; gridInvalidate(); if(!d){ g.on = false; return; }
+  Object.assign(g, { on:!!d.on, n:d.n || 9, gap:d.gap || 15, auto:d.auto !== false, _sized:!!d.sized });
+  if(!g.on) return;
+  _gridKeep = _quietRebuild = true;
+  try{ (d.done || []).forEach(i => { g.cur = i; rebuildSurvey(false); g.lines[i] = S.readings; }); } finally { _gridKeep = _quietRebuild = false; }
+  gridGoto(d.cur || 0); if(!g.lines[g.cur]) S.scanIdx = Math.min(S.readings.length, scanIdx || 0);
+}
+function lineShape(){ return { bendAmp:S.bendAmp, bendMode:S.bendMode, singleElec:S.singleElec, bendStart:S.bendStart, bendEnd:S.bendEnd }; }
+function applyLineShape(d){ if(!d || d.bendAmp === undefined) return; ['bendAmp','bendMode','singleElec','bendStart','bendEnd'].forEach(k => { if(d[k] !== undefined) S[k] = d[k]; }); document.getElementById('rngBend').value = S.bendAmp; }
+function applyElectrodes(list){ if(Array.isArray(list)) list.forEach((e, i) => { const t = S.electrodes[i]; if(!t || typeof e.lat !== 'number') return; t.lat = e.lat; t.lon = e.lon; if(typeof e.rc === 'number' && e.rc > 0) t.rc = e.rc; }); }
+const hasWork = d => !!d && ((d.scanIdx || 0) > 0 || !!(d.grid && d.grid.on && d.grid.done && d.grid.done.length));
+function storeFiles(list){ // the newest 5 automatic copies and up to 30 files in all; named files are the last to go
+  let autos = 0; list = list.filter(f => !f.autoCopy || ++autos <= 5);
+  while(list.length > 30){ let i = list.length - 1; while(i > 0 && !list[i].autoCopy) i--; list.splice(i > 0 ? i : list.length - 1, 1); }
+  try{ localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list)); return true; }
+  catch(_){ setStatus('⚠️ مساحة التخزين ممتلئة — احذف ملفات قديمة ثم احفظ مرة أخرى'); return false; }
+}
+function stashUnsaved(){
+  if(_restoring) return; const d = getLastSession(); if(!d || !d.unsaved || !hasWork(d)) return;
+  const list = getSavedFiles(), a = d.unit === 'm' ? d.spacingVal : d.spacingVal / 100;
+  list.unshift({ ...d, autoCopy:true, name:stampFileName('تلقائي_غير_محفوظ'), date:d.savedAt, owner:S.currentUser?.user || 'عام', lenM:((d.count-1)*a).toFixed(1), readingsCount:d.readingsCount || 0 });
+  if(storeFiles(list)){ S.unsaved = false; d.unsaved = false; try{ localStorage.setItem(userKey('ert_os_last_session_v1'), JSON.stringify(d)); }catch(_){} }
+}
+function autosaveTick(){ const n = Date.now(); if(n - _lastAuto > 1500){ _lastAuto = n; saveLastSession(); } }
+function showAutosave(ok){
+  const e = document.getElementById('autosaveTxt'); if(!e) return; const t = getCurrentClockParts().isoTime;
+  e.textContent = !ok ? '⚠️ تعذر الحفظ التلقائي' : S.unsaved ? `🛟 محفوظ تلقائياً ${t} — لم تحفظه باسم بعد` : `✓ محفوظ ${t}`;
+  e.style.color = !ok ? '#fca5a5' : S.unsaved ? '#fde047' : '#86efac';
+}
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); }catch(_){}
 
 // ================= START-PIVOTED + ARC-LENGTH-PRESERVING PERPENDICULAR MOVE =================
 // 1. Anchored STRICTLY at START (E1 = startLat, startLon) so changing azDeg pivots around START!
@@ -1446,7 +1718,7 @@ function buildBentLine(){
     const along = pts[i].x + S.shiftM;
     const perp  = pts[i].y;
     const p1 = offsetLL(S.startLat, S.startLon, S.azDeg, along);
-    const p2 = offsetLL(p1.lat, p1.lon, (S.azDeg + 90) % 360, perp);
+    const p2 = offsetLL(p1.lat, p1.lon, (S.azDeg + 90) % 360, perp + (S.grid.on ? S.grid.cur * S.grid.gap : 0));
     let rc = prev[i] ? prev[i].rc : (0.65 + ((i*19+5)%13)*0.11);
     if(!prev[i]){ if(N>=8 && (i===Math.floor(N*0.28)||i===Math.floor(N*0.72))) rc=7.4; else if(i===Math.floor(N*0.5)) rc=3.1; }
     S.electrodes.push({ id:i+1, lat:p2.lat, lon:p2.lon, distM:+(i*aM).toFixed(4), bendM:+perp.toFixed(4), rc:+rc.toFixed(2), checked: prev[i]?prev[i].checked:false });
@@ -1464,7 +1736,7 @@ function drawAllMapLayers(){
   // 1. Progressive Geodesic ERT Heatmap Corridor ON GOOGLE MAPS following the exact bent line!
   const heatFeatures = [], targetFeatures = [];
   const prog = S.readings.length ? (S.scanIdx / S.readings.length) : 0;
-  if(prog > 0.01){
+  if(prog > 0.01 && !(S.grid.on && !S.scanning && gridDone() > 1)){
     const segs = Math.max(1, Math.floor((S.electrodes.length - 1) * Math.min(1, prog * 1.08)));
     const halfW = Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * 0.12));
     for(let i=0; i<segs; i++){
@@ -1510,6 +1782,7 @@ function drawAllMapLayers(){
   }
 
   if(mapReady){
+    if(map.getSource('ert-grid'))   map.getSource('ert-grid').setData(gridMapFC());
     if(map.getSource('ert-heat'))   map.getSource('ert-heat').setData({ type:'FeatureCollection', features:heatFeatures });
     if(map.getSource('ert-target')) map.getSource('ert-target').setData({ type:'FeatureCollection', features:targetFeatures });
     if(map.getSource('ert-line'))   map.getSource('ert-line').setData({ type:'FeatureCollection', features:lineFeatures });
@@ -1574,6 +1847,7 @@ function drawAllMapLayers(){
     if(S.electrodes[S.bendEnd])   addFlag(S.electrodes[S.bendEnd],   `نهاية E${S.bendEnd+1} ↩`, '#e9d5ff', 22);
   }
 
+  if(S.grid.on) addFlag(eEnd, `L${S.grid.cur + 1}/${S.grid.n}`, '#86efac', 22);
   // Update START & END GPS coordinates in panel
   const sEl = document.getElementById('startLLTxt'), eEl = document.getElementById('endLLTxt');
   if(sEl) sEl.textContent = `${eStart.lat.toFixed(5)},${eStart.lon.toFixed(5)}`;
@@ -1716,7 +1990,7 @@ function syncScanBtns(){
   }
   if(br) br.classList.toggle('on', S.scanning);
   if(bs){
-    const done = !S.scanning && S.readings.length > 0 && S.scanIdx >= S.readings.length;
+    const done = !S.scanning && ((S.readings.length > 0 && S.scanIdx >= S.readings.length) || (S.grid.on && gridDone() > 0));
     bs.style.display = done ? 'inline-flex' : 'none';
   }
   if(typeof syncAllMirrors === 'function') syncAllMirrors();
@@ -1760,12 +2034,13 @@ function quickSaveAfterScan(){
   const list = getSavedFiles();
   list.unshift({
     name, date: `${getCurrentClockParts().isoDate} ${getCurrentClockParts().isoTime}`, owner: S.currentUser?.user || 'عام',
-    startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
+    startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
-    tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
-    readingsCount: S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
+    tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
   });
-  localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list.slice(0, 30)));
+  if(!storeFiles(list)) return;
+  S.unsaved = false; saveLastSession();
   setStatus(`💾 تم حفظ التصوير "${name}" ومواقع ${S.electrodes.length} قطب`);
   openModal('files');
 }
@@ -1773,6 +2048,7 @@ function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.e
 function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
 function startSurveyScan(){
   if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
+  if(S.grid.on && !gridPrepareStart()) return;
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
   if(S.scanIdx >= S.readings.length) S.scanIdx = 0;
   S.scanning = true; syncScanBtns();
@@ -1780,7 +2056,7 @@ function startSurveyScan(){
 }
 function pauseSurveyScan(){
   if(S.scanning){
-    S.scanning = false; syncScanBtns();
+    S.scanning = false; syncScanBtns(); saveLastSession();
     setStatus(`⏸ تم الإيقاف المؤقت عند القراءة ${S.scanIdx}/${S.readings.length} — اضغط (▶ استئناف) للمتابعة`);
   } else if(S.checking){
     S.checking = false; syncScanBtns();
@@ -1790,6 +2066,8 @@ function pauseSurveyScan(){
   }
 }
 function resetSurveyScan(){
+  stashUnsaved(); S.unsaved = false;
+  if(S.grid.on){ S.grid.lines[S.grid.cur] = null; S.grid.vol = null; }
   S.scanning = false; S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0;
   syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
@@ -1822,6 +2100,7 @@ function updateTiming(){
 }
 
 function rebuildSurvey(fitBounds=false){
+  if(!_gridKeep){ stashUnsaved(); gridInvalidate(); S.unsaved = false; }
   S.count = parseInt(document.getElementById('selCount').value, 10);
   S.arr = document.getElementById('selArray').value;
   S.scen = document.getElementById('selScen').value;
@@ -1855,7 +2134,7 @@ function rebuildSurvey(fitBounds=false){
     seen.add(key);
     const rhoT = evalSubsurface(xMid / Math.max(0.01, totalLen), Math.min(1, zP / maxD));
     const noiseAmp = 0.032 * snrScale;
-    const rhoApp = +(rhoT * (1 + Math.sin(seq * 12.7) * noiseAmp)).toFixed(1);
+    const rhoApp = +(rhoT * (1 + Math.sin(seq * 12.7 + (S.grid.on ? S.grid.cur * 7.3 : 0)) * noiseAmp)).toFixed(1);
     const rhoPred = +(rhoT * (1 + Math.cos(seq * 5.3) * (noiseAmp * 0.52))).toFixed(1);
     S.readings.push({
       seq: seq++, arrTag: tag, level: lvl, a, b, m, n: nn,
@@ -1914,6 +2193,7 @@ function rebuildSurvey(fitBounds=false){
   // Sort by depth level so scan builds cleanly from surface downward across the full matrix!
   S.readings.sort((p, q) => (p.z - q.z) || (p.x - q.x));
   S.readings.forEach((d, idx) => d.seq = idx + 1);
+  if(_quietRebuild) return;
 
   document.getElementById('matrixInfoTxt').textContent = `${S.readings.length} قراءة • 0–${effDepth().toFixed(1)}m`;
   updateDepthUI();
@@ -2670,6 +2950,7 @@ function openModal(id){
   S.openModalId = id;
   const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
   act.style.display = 'none';
+  if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'tomo'){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
     b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;height:68dvh">
@@ -2800,9 +3081,9 @@ function openModal(id){
     t.textContent = '💾 الملفات المحفوظة وأرشيف المسوحات الميدانية';
     const list = getSavedFiles();
     const rows = list.length ? list.map((f, idx) => `<tr>
-      <td style="text-align:right;font-weight:800;color:#f5df94">${f.name}</td>
+      <td style="text-align:right;font-weight:800;color:#f5df94">${f.autoCopy ? '🛟 ' : ''}${f.name}</td>
       <td class="mono">${f.date}</td>
-      <td class="mono">${f.count} قطب / L=${f.lenM}m</td>
+      <td class="mono">${f.grid && f.grid.on ? `▦ ${f.grid.done.length}/${f.grid.n} خطوط • ` : ''}${f.count} قطب / L=${f.lenM}m</td>
       <td class="mono">${f.targetDepthM}m</td>
       <td class="mono">${f.readingsCount}</td>
       <td style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
@@ -3549,32 +3830,33 @@ function saveCurrentSurvey(){
   const list = getSavedFiles();
   list.unshift({
     name, date: `${getCurrentClockParts().isoDate} ${getCurrentClockParts().isoTime}`, owner: S.currentUser?.user || 'عام',
-    startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
+    startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
-    tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
-    readingsCount: S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
+    tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
   });
-  localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list.slice(0, 30)));
+  if(!storeFiles(list)) return;
+  S.unsaved = false; saveLastSession();
   openModal('files');
   setStatus(`💾 تم حفظ الملف "${name}" ومواقع ${S.electrodes.length} قطب في ملفات ${S.currentUser?.user || 'الجهاز'}`);
 }
 function loadSavedSurvey(idx){
   const f = getSavedFiles()[idx]; if(!f) return;
+  S.scanning = false; stashUnsaved(); S.shiftM = f.shiftM || 0;
   S.startLat=f.startLat; S.startLon=f.startLon; S.azDeg=f.azDeg; S.unit=f.unit; S.spacingVal=f.spacingVal;
   S.targetDepthM=f.targetDepthM; S.tonMs=f.tonMs; S.stacks=f.stacks;
   document.getElementById('selCount').value=f.count; document.getElementById('selUnit').value=f.unit;
   document.getElementById('inpSpacing').value=f.spacingVal; document.getElementById('selArray').value=f.arr;
   document.getElementById('selScen').value=f.scen; document.getElementById('inpTargetDepth').value=f.targetDepthM;
   document.getElementById('inpTon').value=f.tonMs; document.getElementById('selStacks').value=f.stacks;
-  rebuildSurvey(true);
-  if(Array.isArray(f.electrodes)){
-    f.electrodes.forEach((se, i) => {
-      if(S.electrodes[i] && typeof se.lat === 'number' && typeof se.lon === 'number'){
-        S.electrodes[i].lat = se.lat; S.electrodes[i].lon = se.lon;
-      }
-    });
-  }
-  S.scanIdx = Math.min(S.readings.length, f.scanIdx || S.readings.length);
+  _restoring = true;
+  try{
+    applyLineShape(f); rebuildSurvey(true); if(f.bendMode) setBendMode(f.bendMode);
+    applyGridState(f.grid, f.scanIdx); applyElectrodes(f.electrodes);
+    if(!S.grid.on) S.scanIdx = Math.min(S.readings.length, f.scanIdx ?? S.readings.length);
+    S.unsaved = false;
+  } finally { _restoring = false; }
+  syncScanBtns(); gridFit(); saveLastSession();
   updateQualityBar(); drawAllMapLayers(); drawMiniSection(); closeModal();
   setStatus(`📂 تم فتح المسح المحفوظ "${f.name}"`);
 }
@@ -3968,12 +4250,14 @@ setInterval(() => {
         document.getElementById('quadTxt').textContent = `${cur.arrTag} A:${cur.a} B:${cur.b} M:${cur.m} N:${cur.n}`;
         document.getElementById('liveRho').textContent = cur.rho;
         document.getElementById('liveZ').textContent = fmtD(cur.z);
-        setStatus(`▶ مصفوفة كاملة [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
+        setStatus(`▶ ${S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : ''}مصفوفة كاملة [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
       }
     }
     updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
-    if(S.scanIdx >= S.readings.length){
-      S.scanning = false; syncScanBtns();
+    S.unsaved = true; autosaveTick();
+    if(S.scanIdx >= S.readings.length && S.grid.on){ S.scanning = false; gridLineDone(); }
+    else if(S.scanIdx >= S.readings.length){
+      S.scanning = false; syncScanBtns(); saveLastSession();
       setStatus(`✅ اكتمل فحص المصفوفة الكاملة (${S.readings.length} قراءة • مدة حقن ${S.tonMs}ms × ${S.stacks})`);
     }
   }
@@ -4040,7 +4324,8 @@ window.addEventListener('resize', syncDrawerEdgeBtn);
 // ================= LAST-SESSION AUTO-SAVE ON CLOSE & STARTUP OPENING PAGE =================
 function saveLastSession(){
   try{
-    localStorage.setItem(userKey('ert_os_last_session_v1'), JSON.stringify({
+    if(_restoring) return;
+    const data = JSON.stringify({
       savedAt: `${getCurrentClockParts().isoDate} ${getCurrentClockParts().isoTime}`,
       startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
       unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, shiftM: S.shiftM,
@@ -4048,11 +4333,19 @@ function saveLastSession(){
       mapSliceFrac: S.mapSliceFrac, mapOpacity: S.mapOpacity, heatAlpha: S.heatAlpha,
       layer: curLayerKey, miniMode: S.miniMode, tomoMode: S.tomoMode,
       scanIdx: S.scanIdx, isoOnly: S.isoOnly, flipLR: S.flipLR,
-      calX: S.calX, calZ: S.calZ, calX1: S.calX1, calZ1: S.calZ1, calX2: S.calX2, calZ2: S.calZ2
-    }));
-  }catch(_){}
+      calX: S.calX, calZ: S.calZ, calX1: S.calX1, calZ1: S.calZ1, calX2: S.calX2, calZ2: S.calZ2,
+      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes()
+    });
+    const k = userKey('ert_os_last_session_v1'), prev = localStorage.getItem(k);
+    if(prev && prev.endsWith('}')) localStorage.setItem(k + '_prev', prev); // second copy in case power is cut during a write
+    localStorage.setItem(k, data); showAutosave(true);
+  }catch(_){ showAutosave(false); }
 }
-function getLastSession(){ try{ return JSON.parse(localStorage.getItem(userKey('ert_os_last_session_v1')) || 'null'); }catch(_){ return null; } }
+function getLastSession(){
+  const k = userKey('ert_os_last_session_v1');
+  for(const q of [k, k + '_prev']){ try{ const d = JSON.parse(localStorage.getItem(q) || 'null'); if(d) return d; }catch(_){} }
+  return null;
+}
 function restoreLastSession(){
   const d = getLastSession(); if(!d) return false;
   S.startLat = d.startLat ?? S.startLat; S.startLon = d.startLon ?? S.startLon;
@@ -4080,8 +4373,13 @@ function restoreLastSession(){
   if(typeof d.mapOpacity === 'number') setMapOpacity(Math.round(d.mapOpacity * 100));
   if(d.miniMode) setMiniMode(d.miniMode);
   if(d.tomoMode) S.tomoMode = d.tomoMode;
-  rebuildSurvey(true);
-  S.scanIdx = Math.min(S.readings.length, d.scanIdx || 0);
+  _restoring = true;
+  try{
+    applyLineShape(d); rebuildSurvey(true); if(d.bendMode) setBendMode(d.bendMode);
+    applyGridState(d.grid, d.scanIdx); applyElectrodes(d.electrodes);
+    if(!S.grid.on) S.scanIdx = Math.min(S.readings.length, d.scanIdx || 0);
+    S.unsaved = !!d.unsaved && hasWork(d);
+  } finally { _restoring = false; }
   syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
   return true;
 }
@@ -4100,6 +4398,7 @@ function openSplash(withBoot=false, forceLock=false){
     if(needLock){ renderSavedLoginUsers(); applyRememberedLogin(); if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
     else { if(sl) sl.style.display = 'none'; if(sa) sa.style.display = 'flex'; }
   };
+  if(box && d && d.unsaved && hasWork(d)) box.textContent = `🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • ${box.textContent}${d.grid && d.grid.on ? ` • ▦ ${d.grid.done.length}/${d.grid.n} خطوط` : ''}`;
   if(!withBoot){ finish(); return; }
   if(bp) bp.style.display = 'flex';
   if(sa) sa.style.display = 'none';
@@ -4139,7 +4438,8 @@ function enterApp(mode){
   } else if(mode === 'settings'){
     openModal('settings');
   } else {
-    if(S.scanIdx === 0) setTimeout(() => runContactCheck(), 300);
+    if(S.unsaved){ gridFit(); setTimeout(() => setStatus(`🛟 تم استرجاع عملك${S.grid.on ? ` — مربع ${gridDone()}/${S.grid.n} خطوط` : ''}، القراءة ${S.scanIdx}/${S.readings.length}. اضغط ▶ للمتابعة`), 400); }
+    else if(S.scanIdx === 0 && !gridDone()) setTimeout(() => runContactCheck(), 300);
   }
 }
 window.addEventListener('beforeunload', saveLastSession);
@@ -4384,7 +4684,8 @@ function applySimFromUrl(){
     document.getElementById('inpTon').value = S.tonMs;
     document.getElementById('selStacks').value = S.stacks;
     rebuildSurvey(true);
-    S.scanIdx = Math.min(S.readings.length, p.idx || S.readings.length);
+    if(p.g){ applyGridState(p.g, p.idx); S.unsaved = false; }
+    if(!S.grid.on) S.scanIdx = Math.min(S.readings.length, p.idx || S.readings.length);
     syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
     if(typeof map !== 'undefined' && map) map.flyTo({ center:[S.startLon, S.startLat], zoom:18.5, duration:800 });
     document.getElementById('splashScreen')?.classList.add('hidden');
@@ -4744,7 +5045,7 @@ function buildSimulationShareUrl(cm){
     const payload = {
       lat: +S.startLat.toFixed(6), lon: +S.startLon.toFixed(6), c: S.count,
       sp: S.spacingVal, u: S.unit, a: S.arr, sc: S.scen, az: S.azDeg,
-      d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length,
+      d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length, g: S.grid.on ? gridState() : undefined,
       cl: cm?.clientName || '', si: cm?.siteName || ''
     };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -4875,7 +5176,8 @@ function buildAiReportHtml(cm, ai){
 
   const regChunks = [];
   for(let i = 0; i < S.electrodes.length; i += 52) regChunks.push(S.electrodes.slice(i, i + 52));
-  const totalPages = 11 + Math.max(1, regChunks.length);
+  const hasGrid = S.grid.on && gridDone() > 1;
+  const totalPages = 11 + Math.max(1, regChunks.length) + (hasGrid ? 1 : 0);
   const pgHead = (n, title) => `<div class="rep-page-h"><div><b style="color:#fde047">⚡ ERT PRO AI 4000</b> — <span>${title}</span></div><div class="mono" style="font-size:10.5px">${repId} | ${cp.isoDate}</div></div><div class="rep-sim" style="background:#7f1d1d;color:#fff;border:1.5px solid #f87171;border-radius:8px;padding:7px 10px;text-align:center;font-size:12px;font-weight:800;line-height:1.6">⚠️ محاكاة — ليست نتائج ميدانية. القراءات والأهداف والإحداثيات مولّدة من سيناريو برمجي، ولا يجوز الحفر أو الشراء أو التعاقد بناءً عليها.<br><span dir="ltr">SIMULATION — NOT FIELD DATA</span></div>`;
   const pgFoot = n => `<div class="rep-page-f"><span>منظومة ERT PRO AI 4000 • TerraMind AI Report</span><span class="mono">صفحة ${n} من ${totalPages}</span></div>`;
 
@@ -5054,6 +5356,7 @@ function buildAiReportHtml(cm, ai){
 
     <!-- PAGE 11+: FULL ELECTRODE GPS REGISTRY (one or more pages) -->
     ${registryPages}
+    ${hasGrid ? gridReportPage(pgHead(totalPages - 1, 'مسح المربع ثلاثي الأبعاد — دمج الخطوط المتوازية'), pgFoot(totalPages - 1)) : ''}
 
     <!-- PAGE 12: ACTION PLAN, SIGNATURES & QR SIMULATION LINK -->
     <div class="rep-page">
@@ -5167,25 +5470,26 @@ const ErtLogo = (() => {
     const c = document.getElementById(id); if(!c) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = +c.dataset.w * dpr, H = +c.dataset.h * dpr, R = +c.dataset.r * dpr;
     c.width = W; c.height = H; c.style.width = c.dataset.w + 'px'; c.style.height = c.dataset.h + 'px';
-    views.push({ c, x:c.getContext('2d'), W, H, R, E:sphere(R, .41), M:sphere(R * .27, 0), last:0 });
+    views.push({ c, x:c.getContext('2d'), W, H, R, E:sphere(R * .27, .41), M:sphere(R * .088, 0), last:0 });
   }
+  // Real arrangement: the E4 Sun in the centre, the Earth orbiting it, the Moon orbiting the Earth.
+  // Directions, 23.4° axis tilt, 5° lunar inclination and 13.37 lunar months per year are real; sizes, distances and day length are compressed to fit.
+  const YEAR = 48, SE = .5, CE = Math.sqrt(1 - SE * SE);
   function draw(v, t){
-    const { x, W, H, R } = v, cx = W / 2, cy = H / 2;
-    // The E4 sun glides on its own orbit in front of the Earth; daylight on Earth and Moon follows it.
-    const sa = t * .55 + 2.5, sx = cx + Math.cos(sa) * R * 1.12, sy = cy + Math.sin(sa) * R * .5;
-    const lx = (sx - cx) / R, ly = -(sy - cy) / R, ln = Math.hypot(lx, ly, .95), L = [lx / ln, ly / ln, .95 / ln];
-    const ma = t * .85, mz = Math.sin(ma), ms = 1 + mz * .16, mx = cx + Math.cos(ma) * R * 1.62, my = cy - Math.cos(ma) * R * .42 + mz * R * .34;
+    const { x, W, H, R } = v, cx = W / 2, cy = H / 2, A = R * 1.5, M = R * .42, th = t / YEAR * 6.2831853 + 3.7, ph = th * 13.37;
+    const at = (a, r, inc) => ({ x:Math.cos(a) * r, up:Math.sin(a) * r * SE + Math.sin(a) * r * inc * CE, z:-Math.sin(a) * r * CE });
+    const e = at(th, A, 0), q = at(ph, M, .087), m = { x:e.x + q.x, up:e.up + q.up, z:e.z + q.z };
+    const light = p => { const n = Math.hypot(p.x, p.up, p.z) || 1; return [-p.x / n, -p.up / n, -p.z / n]; };
+    const ring = (X, Y, r, a, b, c) => { x.strokeStyle = c; x.lineWidth = Math.max(1, R * .014); x.beginPath(); x.ellipse(X, Y, r, r * SE, 0, a, b); x.stroke(); };
+    const body = (S0, tx, rot, p, air, amb) => { const k = 1 + .17 * p.z / A, z = S0.n * k, X = cx + p.x, Y = cy - p.up;
+      if(air){ const g = x.createRadialGradient(X, Y, S0.n * k * .45, X, Y, S0.n * k * .66); g.addColorStop(0, 'rgba(90,170,255,.55)'); g.addColorStop(1, 'rgba(56,150,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, S0.n * k * .66, 0, 7); x.fill(); }
+      x.drawImage(paint(S0, tx, rot, light(p), air, amb), X - z / 2, Y - z / 2, z, z); };
     x.clearRect(0, 0, W, H);
-    x.save(); x.translate(cx, cy); x.rotate(-.2535); x.strokeStyle = 'rgba(148,197,253,.26)'; x.lineWidth = Math.max(1, R * .014);
-    x.beginPath(); x.ellipse(0, 0, R * 1.674, R * .34, 0, 0, 7); x.stroke(); x.restore();
-    const moon = () => { const m = paint(v.M, tex.moon, .25, L, false, .22), z = v.M.n * ms; x.drawImage(m, mx - z / 2, my - z / 2, z, z); };
-    if(mz < 0) moon();
-    const g = x.createRadialGradient(cx, cy, R * .94, cx, cy, R * 1.2);
-    g.addColorStop(0, 'rgba(90,170,255,.5)'); g.addColorStop(1, 'rgba(56,150,255,0)');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R * 1.2, 0, 7); x.fill();
-    x.drawImage(paint(v.E, tex.earth, .1 - t * .018, L, true, .26), cx - v.E.n / 2, cy - v.E.n / 2);
-    if(mz >= 0) moon();
-    sun(x, sx, sy, R * .5, t);
+    ring(cx, cy, A, Math.PI, 2 * Math.PI, 'rgba(148,197,253,.3)');
+    const bodies = [{ z:0, f:() => { sun(x, cx, cy, R * .72, t); ring(cx, cy, A, 0, Math.PI, 'rgba(148,197,253,.42)'); } },
+      { z:e.z, f:() => { ring(cx + e.x, cy - e.up, M, 0, 7, 'rgba(226,232,240,.2)'); body(v.E, tex.earth, .1 - t * .09, e, true, .5); } },
+      { z:m.z, f:() => body(v.M, tex.moon, .25, m, false, .45) }];
+    bodies.sort((a, b) => a.z - b.z).forEach(b => b.f());
   }
   let first = true;
   function frame(now){
