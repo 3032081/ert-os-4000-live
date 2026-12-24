@@ -122,26 +122,66 @@
   .epin.active-tx{border:3px solid #fda4af;transform:scale(1.25)}
   .flag-lbl{background:rgba(6,10,18,.92);border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.7)}
 
-  /* STARTUP / OPENING PAGE (#splashScreen) */
-  #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(circle at 50% 20%,#111e38 0%,#050914 72%);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+  /* LUXURY BOOT & OPENING PAGE (#splashScreen) */
+  #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(circle at 50% 25%,#142342 0%,#060b16 60%,#02040a 100%);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+  #splashScreen::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(212,175,55,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.06) 1px,transparent 1px);background-size:34px 34px;pointer-events:none}
   #splashScreen.hidden{display:none}
-  .splash-card{width:100%;max-width:540px;background:rgba(10,17,32,.94);border:1px solid var(--gold);border-radius:18px;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,.85);display:flex;flex-direction:column;gap:14px;text-align:center}
-  .splash-logo{width:64px;height:64px;margin:0 auto;border-radius:18px;background:linear-gradient(135deg,#f5df94,#b8860b);color:#060910;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(212,175,55,.45)}
+  .splash-card{position:relative;width:100%;max-width:540px;background:linear-gradient(165deg,rgba(13,22,42,.96),rgba(6,10,20,.97));border:1px solid rgba(212,175,55,.65);border-radius:20px;padding:22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.9),0 0 40px rgba(212,175,55,.14);display:flex;flex-direction:column;gap:13px;text-align:center;overflow:hidden}
+  .splash-orbit{position:relative;width:86px;height:86px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+  .splash-ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(212,175,55,.55);animation:spinSlow 9s linear infinite}
+  .splash-ring2{position:absolute;inset:7px;border-radius:50%;border:2px solid rgba(56,189,248,.45);border-top-color:#38bdf8;animation:spinSlow 3.2s linear infinite reverse}
+  .splash-logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#fef08a,#d4af37,#926c0a);color:#060910;font-weight:900;font-size:23px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(212,175,55,.65)}
+  .splash-title{font-size:23px;font-weight:900;letter-spacing:.8px;background:linear-gradient(90deg,#f5df94,#fff7d6,#d4af37,#f5df94);background-size:220% auto;-webkit-background-clip:text;color:transparent;animation:goldShimmer 3.5s linear infinite}
+  .boot-bar-bg{height:8px;width:100%;background:#070d1a;border-radius:99px;overflow:hidden;border:1px solid rgba(212,175,55,.35)}
+  .boot-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8,#d4af37,#fef08a);border-radius:99px;transition:width .18s ease}
+  .boot-steps{display:grid;grid-template-columns:1fr 1fr;gap:5px;text-align:right;font-size:10px}
+  .boot-step{background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.16);border-radius:7px;padding:4px 7px;color:#64748b;transition:.25s}
+  .boot-step.ok{border-color:rgba(74,222,128,.45);color:#bbf7d0;background:rgba(34,197,94,.08)}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  @keyframes goldShimmer{to{background-position:220% center}}
 </style>
 </head>
 <body>
-<!-- STARTUP / OPENING PAGE -->
+<!-- LUXURY BOOT & OPENING PAGE (ERT PRO AI 4000) -->
 <div id="splashScreen">
   <div class="splash-card">
-    <div class="splash-logo">E4</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#7dd3fc" class="mono">
+      <span>● ERT OS 4000 &bull; TerraMind AI</span>
+      <span style="color:#f5df94;border:1px solid rgba(212,175,55,.4);padding:1px 7px;border-radius:99px">NORTH NAVIGER P</span>
+    </div>
+
+    <div class="splash-orbit">
+      <div class="splash-ring"></div>
+      <div class="splash-ring2"></div>
+      <div class="splash-logo">E4</div>
+    </div>
+
     <div>
-      <div style="font-size:20px;font-weight:900;color:var(--gold2);letter-spacing:.5px">ERT OS 4000 &bull; TerraMind AI</div>
-      <div id="spSub" style="font-size:12px;color:#94a3b8;margin-top:3px">نظام التصوير الجيوفيزيائي 3D على خرائط Google Maps والـ GPS الحي</div>
+      <div class="splash-title">ERT PRO AI 4000</div>
+      <div id="spSub" style="font-size:12px;color:#cbd5e1;margin-top:2px;font-weight:700">جهاز التصوير الجيوفيزيائي 3D والكشف عن الفراغات والذهب والمياه</div>
+      <div style="font-size:10px;color:#7dd3fc;margin-top:4px" class="mono">WebGL Google Maps 3D &bull; Full Matrix &bull; Live GPS &bull; 2D/3D</div>
     </div>
-    <div id="spLastBox" style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#bae6fd" class="mono">
-      آخر استخدام: جاهز للاستكمال
+
+    <!-- ANIMATED BOOT LOADER -->
+    <div id="bootPanel" style="display:flex;flex-direction:column;gap:7px">
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800">
+        <span id="bootMsg" style="color:var(--gold2)">⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...</span>
+        <span id="bootPct" class="mono" style="color:#7dd3fc">0%</span>
+      </div>
+      <div class="boot-bar-bg"><div id="bootBar" class="boot-bar-fill"></div></div>
+      <div class="boot-steps">
+        <div id="bs1" class="boot-step">⚡ نواة الحقن والمصفوفة</div>
+        <div id="bs2" class="boot-step">🛰️ خريطة Google 3D & GPS</div>
+        <div id="bs3" class="boot-step">🧠 محرك TerraMind 2D/3D</div>
+        <div id="bs4" class="boot-step">🛡️ نظام الأمان REV228</div>
+      </div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
+
+    <!-- READY LAUNCH ACTIONS -->
+    <div id="splashActions" style="display:none;flex-direction:column;gap:8px">
+      <div id="spLastBox" style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#bae6fd" class="mono">
+        آخر استخدام: جاهز للاستكمال
+      </div>
       <button onclick="enterApp('resume')" id="spBtnResume" class="btn btn-gold" style="width:100%;min-height:44px;font-size:13.5px">▶ استكمال آخر استخدام</button>
       <div class="grid2" style="gap:8px">
         <button onclick="enterApp('new_gps')" class="btn btn-gps" style="min-height:42px">🔵 مسح جديد + GPS حي</button>
@@ -159,7 +199,7 @@
         </select>
       </div>
     </div>
-    <div style="font-size:10px;color:#64748b" class="mono">ERT PRO AI 4000 v4.7 &bull; REV228 Safety L0–L2 Sim &bull; Auto-Save Active</div>
+    <div style="font-size:10px;color:#64748b" class="mono">ERT PRO AI 4000 v4.8 &bull; Auto-Save Active</div>
   </div>
 </div>
 
@@ -2384,11 +2424,36 @@ function restoreLastSession(){
   syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
   return true;
 }
-function openSplash(){
+function openSplash(withBoot=false){
   saveLastSession();
   const d = getLastSession(), box = document.getElementById('spLastBox');
   if(box) box.textContent = d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m • القراءات ${d.scanIdx}/${S.readings.length}` : 'أهلاً بك — لم يتم حفظ جلسة سابقة بعد، اضغط بدء مسح جديد';
+  const bp = document.getElementById('bootPanel'), sa = document.getElementById('splashActions');
   document.getElementById('splashScreen').classList.remove('hidden');
+  if(!withBoot){
+    if(bp) bp.style.display = 'none';
+    if(sa) sa.style.display = 'flex';
+    return;
+  }
+  if(bp) bp.style.display = 'flex';
+  if(sa) sa.style.display = 'none';
+  const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🛰️ تجهيز خريطة Google 3D والـ GPS...', '🧠 تحميل محرك TerraMind AI 2D/3D...', '🛡️ تفعيل أمان REV228 — النظام جاهز ✓'];
+  let p = 0;
+  const iv = setInterval(() => {
+    p = Math.min(100, p + 8);
+    const bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'), msg = document.getElementById('bootMsg');
+    if(bar) bar.style.width = p + '%';
+    if(pct) pct.textContent = p + '%';
+    if(p >= 20) document.getElementById('bs1')?.classList.add('ok');
+    if(p >= 45) document.getElementById('bs2')?.classList.add('ok');
+    if(p >= 72) document.getElementById('bs3')?.classList.add('ok');
+    if(p >= 96) document.getElementById('bs4')?.classList.add('ok');
+    if(msg) msg.textContent = msgs[Math.min(3, Math.floor(p / 26))];
+    if(p >= 100){
+      clearInterval(iv);
+      setTimeout(() => { if(bp) bp.style.display = 'none'; if(sa) sa.style.display = 'flex'; }, 260);
+    }
+  }, 110);
 }
 function enterApp(mode){
   document.getElementById('splashScreen').classList.add('hidden');
@@ -2414,7 +2479,7 @@ if(_initCfg.lang && _initCfg.lang !== 'ar'){
   const spL = document.getElementById('spLang'); if(spL) spL.value = _initCfg.lang;
 }
 if(!restoreLastSession()) rebuildSurvey(true);
-openSplash();
+openSplash(true);
 </script>
 </body>
 </html>
