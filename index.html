@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#050a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -316,6 +322,8 @@
     </div>
     <div id="hdrExtra" class="hdr-extra">
       <div id="selLangWrap" class="lang-pick"></div>
+      <span id="netStatePill" class="badge b-qual" style="font-size:11px;padding:4px 9px">🟢 متصل</span>
+      <button onclick="installPwaApp()" id="btnInstallPwa" class="btn btn-sky">📲 تثبيت التطبيق أوفلاين</button>
       <button onclick="openModal('files')" id="btnFiles" data-i18n="files" class="btn btn-gold">💾 الملفات المحفوظة</button>
       <button onclick="openModal('crv')" id="btnCrvTop" data-i18n="crv" class="btn">📈 المنحنيات</button>
       <button onclick="openModal('tbl')" id="btnTblTop" data-i18n="tbl" class="btn">📋 الجدول</button>
@@ -2314,11 +2322,24 @@ function openModal(id){
           <button onclick="lockDeviceNow()" class="btn btn-red">🔒 قفل الجهاز الآن</button>
         </div>
       </div>
+      <div class="card" style="gap:8px;border-color:#0284c7">
+        <div class="card-h"><span>📡 وضع الأوفلاين الميداني وتثبيت التطبيق (PWA)</span><span id="cfgNetBadge" style="color:${navigator.onLine?'#4ade80':'#fbbf24'}">${navigator.onLine?'● متصل':'● وضع أوفلاين'}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;color:#cbd5e1">
+          <span>بلاطات الخرائط المخزنة محلياً للصحراء: <b id="cfgTileCount" style="color:#38bdf8">—</b></span>
+          <span>يعمل تلقائياً بدون إنترنت بعد التثبيت أو فتح أي منطقة على الخريطة</span>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button onclick="installPwaApp()" class="btn btn-sky">📲 تثبيت كتطبيق (PWA)</button>
+          <button onclick="downloadStandaloneOfflineHtml()" class="btn btn-gold">📥 تنزيل نسخة ملف واحد (.html)</button>
+          <button onclick="clearOfflineTiles()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
+        </div>
+      </div>
     </div>`;
     renderLangPicker('cfgLangWrap', cfg.lang || 'ar', code => {
       const h = document.getElementById('cfgLang'); if(h) h.value = code;
       setLanguage(code);
     });
+    refreshTileStats();
   } else if(id === 'update'){
     t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
     b.innerHTML = `<div class="card gold" style="gap:10px">
@@ -3606,6 +3627,93 @@ setInterval(updateOsClock, 1000);
 if(getClockCfg().mode === 'auto') syncInternetTime(false);
 if(!restoreLastSession()) rebuildSurvey(true);
 openSplash(true);
+
+// ================= PWA OFFLINE ENGINE & STANDALONE EXPORT =================
+let _deferredInstallPrompt = null;
+function updateNetStatePill(){
+  const pill = document.getElementById('netStatePill');
+  const badge = document.getElementById('cfgNetBadge');
+  const online = navigator.onLine;
+  if(pill){
+    pill.textContent = online ? '🟢 متصل' : '🟡 وضع أوفلاين';
+    pill.className = 'badge ' + (online ? 'b-qual' : 'b-warn');
+  }
+  if(badge){
+    badge.textContent = online ? '● متصل' : '● وضع أوفلاين';
+    badge.style.color = online ? '#4ade80' : '#fbbf24';
+  }
+}
+window.addEventListener('online', updateNetStatePill);
+window.addEventListener('offline', updateNetStatePill);
+updateNetStatePill();
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _deferredInstallPrompt = e;
+  const b = document.getElementById('btnInstallPwa');
+  if(b){ b.style.display = ''; b.classList.add('btn-gold'); }
+});
+window.addEventListener('appinstalled', () => {
+  _deferredInstallPrompt = null;
+  const b = document.getElementById('btnInstallPwa');
+  if(b) b.textContent = '✅ التطبيق مثبت';
+});
+async function installPwaApp(){
+  if(_deferredInstallPrompt){
+    _deferredInstallPrompt.prompt();
+    const res = await _deferredInstallPrompt.userChoice;
+    if(res && res.outcome === 'accepted') _deferredInstallPrompt = null;
+    return;
+  }
+  if(window.matchMedia('(display-mode: standalone)').matches){
+    alert('✅ التطبيق مثبت ويعمل بالفعل في وضع الأوفلاين المستقل.');
+  } else {
+    alert('لتثبيت التطبيق على Windows / Android / iOS:\n• Chrome/Edge: اضغط أيقونة التثبيت (+) في شريط العنوان أو القائمة ⋮ ← تثبيت التطبيق\n• Safari iOS: مشاركة ← إضافة إلى الشاشة الرئيسية\n• أو استخدم زر "تنزيل نسخة ملف واحد (.html)" من الإعدادات.');
+  }
+}
+function swMessage(msg){
+  return new Promise(resolve => {
+    const ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if(!ctrl) return resolve(null);
+    const ch = new MessageChannel();
+    ch.port1.onmessage = ev => resolve(ev.data || null);
+    ctrl.postMessage(msg, [ch.port2]);
+    setTimeout(() => resolve(null), 1500);
+  });
+}
+async function refreshTileStats(){
+  const el = document.getElementById('cfgTileCount');
+  if(!el) return;
+  const res = await swMessage({ type: 'TILE_STATS' });
+  el.textContent = res && typeof res.count === 'number' ? `${res.count} بلاطة` : 'جاهز للتخزين التلقائي';
+}
+async function clearOfflineTiles(){
+  await swMessage({ type: 'CLEAR_TILES' });
+  refreshTileStats();
+  alert('🗑️ تم مسح كاش بلاطات الخرائط المخزنة محلياً.');
+}
+function downloadStandaloneOfflineHtml(){
+  try{
+    saveLastSession();
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    const cp = getCurrentClockParts();
+    a.href = URL.createObjectURL(blob);
+    a.download = `ERT_OS_4000_Offline_${cp.isoDate}_${cp.isoTime.replace(/:/g,'-')}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }catch(err){
+    alert('تعذر تصدير النسخة: ' + err.message);
+  }
+}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      refreshTileStats();
+    }).catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>

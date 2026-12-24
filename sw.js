@@ -1,0 +1,120 @@
+const APP_CACHE = 'ert-os-4000-app-v1';
+const ASSET_CACHE = 'ert-os-4000-assets-v1';
+const TILE_CACHE = 'ert-os-4000-tiles-v1';
+const MAX_TILES = 1600;
+
+const CORE_URLS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.svg'
+];
+
+const VENDOR_URLS = [
+  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',
+  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const appCache = await caches.open(APP_CACHE);
+    await appCache.addAll(CORE_URLS).catch(() => {});
+    const assetCache = await caches.open(ASSET_CACHE);
+    await Promise.all(VENDOR_URLS.map(u => assetCache.add(u).catch(() => {})));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keep = new Set([APP_CACHE, ASSET_CACHE, TILE_CACHE]);
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => !keep.has(k)).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+async function trimTileCache() {
+  try {
+    const cache = await caches.open(TILE_CACHE);
+    const keys = await cache.keys();
+    if (keys.length > MAX_TILES) {
+      const delCount = keys.length - MAX_TILES;
+      for (let i = 0; i < delCount; i++) await cache.delete(keys[i]);
+    }
+  } catch (_) {}
+}
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // 1. Google / Map tiles: Cache-first + background refresh for instant offline desert/field maps
+  if (url.hostname.includes('google.com') && url.pathname.includes('/vt')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(TILE_CACHE);
+      const cached = await cache.match(req);
+      if (cached) {
+        fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); }).catch(() => {});
+        return cached;
+      }
+      try {
+        const res = await fetch(req);
+        if (res && (res.ok || res.type === 'opaque')) {
+          cache.put(req, res.clone());
+          trimTileCache();
+        }
+        return res;
+      } catch (_) {
+        return new Response('', { status: 504, statusText: 'Offline tile unavailable' });
+      }
+    })());
+    return;
+  }
+
+  // 2. Vendor CDN assets (MapLibre, Fonts): Cache-first / stale-while-revalidate
+  if (url.hostname.includes('unpkg.com') || url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(ASSET_CACHE);
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone());
+        return res;
+      } catch (_) {
+        return cached || new Response('', { status: 504 });
+      }
+    })());
+    return;
+  }
+
+  // 3. App Shell (same-origin): Network-first with instant offline cache fallback
+  if (url.origin === self.location.origin) {
+    event.respondWith((async () => {
+      const cache = await caches.open(APP_CACHE);
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone());
+        return res;
+      } catch (_) {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        if (req.mode === 'navigate') return cache.match('./index.html');
+        return new Response('', { status: 504 });
+      }
+    })());
+  }
+});
+
+self.addEventListener('message', async event => {
+  if (event.data && event.data.type === 'CLEAR_TILES') {
+    await caches.delete(TILE_CACHE);
+    event.ports[0]?.postMessage({ ok: true });
+  } else if (event.data && event.data.type === 'TILE_STATS') {
+    const cache = await caches.open(TILE_CACHE);
+    const keys = await cache.keys();
+    event.ports[0]?.postMessage({ count: keys.length });
+  }
+});
