@@ -193,6 +193,25 @@
   @keyframes spinSlow{to{transform:rotate(360deg)}}
   @keyframes goldShimmer{to{background-position:240% center}}
   @keyframes floatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  /* AI EXECUTIVE REPORT & CLEAN PDF PRINT */
+  .ai-report-sheet{background:linear-gradient(180deg,#0b1326 0%,#070d1c 100%);border:1.5px solid rgba(251,191,36,.45);border-radius:14px;padding:16px;color:#f1f5f9;display:flex;flex-direction:column;gap:12px}
+  .ai-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .ai-kpi{background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;text-align:center}
+  .ai-kpi .lbl{font-size:10.5px;color:#94a3b8;font-weight:700}
+  .ai-kpi .val{font-size:16px;font-weight:900;color:#fde047;margin-top:2px}
+  #printReportHost{display:none}
+  @media print{
+    body>*:not(#printReportHost){display:none!important}
+    #printReportHost{display:block!important;position:static!important;width:100%!important;background:#ffffff!important;color:#0f172a!important;padding:12px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .ai-report-sheet{background:#ffffff!important;color:#0f172a!important;border:2px solid #0f172a!important;box-shadow:none!important}
+    .ai-kpi{background:#f8fafc!important;border:1px solid #cbd5e1!important}
+    .ai-kpi .val{color:#0f172a!important}
+    .ai-kpi .lbl{color:#475569!important}
+    .no-print{display:none!important}
+    table{color:#0f172a!important;border-collapse:collapse!important}
+    th{background:#0f172a!important;color:#ffffff!important}
+    td{border-color:#cbd5e1!important;color:#0f172a!important}
+  }
 </style>
 </head>
 <body>
@@ -337,6 +356,7 @@
       <button onclick="openModal('crv')" id="btnCrvTop" data-i18n="crv" class="btn">📈 المنحنيات</button>
       <button onclick="openModal('tbl')" id="btnTblTop" data-i18n="tbl" class="btn">📋 الجدول</button>
       <button onclick="openModal('rc')" id="btnRcTop" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
+      <button onclick="openModal('ai_report')" id="btnAiRepTop" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
       <span style="width:1px;height:24px;background:rgba(212,175,55,.28);margin:0 2px"></span>
       <button onclick="openModal('settings')" id="btnSetTop" data-i18n="set" class="btn">⚙️ الإعدادات</button>
       <button onclick="openModal('update')" id="btnUpdTop" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
@@ -457,6 +477,7 @@
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
           <button onclick="openModal('tbl')" data-i18n="tbl" class="btn">📋 الجدول</button>
+          <button onclick="openModal('ai_report')" class="btn btn-smart" style="grid-column:1 / -1">🤖 تحليل AI واستخراج تقرير PDF</button>
         </div>
       </div>
 
@@ -2614,6 +2635,34 @@ function openModal(id){
     requestAnimationFrame(drawTomoCanvas);
     return;
   }
+  if(id === 'ai_report'){
+    t.textContent = '🤖 التحليل الذكي بالـ AI واستخراج التقرير (PDF باسم العميل)';
+    act.style.display = 'inline-block'; act.textContent = '📄 حفظ PDF باسم العميل'; act.onclick = exportAiPdfReport;
+    const cm = getClientMeta();
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card sky no-print" style="gap:8px">
+        <div class="card-h" style="color:#7dd3fc">
+          <span>👤 بيانات العميل والمشروع (قابلة للتعديل والإضافة لاحقاً)</span>
+          <button onclick="saveClientMeta();refreshAiReportPreview();" class="btn btn-gold" style="padding:3px 10px;min-height:28px;font-size:11px">🔄 تحديث المعاينة</button>
+        </div>
+        <div class="grid2" style="gap:6px">
+          <input id="repClientName" type="text" placeholder="اسم العميل (يُحفظ التقرير باسمه)" value="${cm.clientName}">
+          <input id="repClientPhone" type="text" placeholder="رقم الهاتف / واتساب العميل" value="${cm.clientPhone}">
+          <input id="repSiteName" type="text" placeholder="اسم الموقع / المنطقة" value="${cm.siteName}">
+          <input id="repEngineer" type="text" placeholder="المهندس / المشرف" value="${cm.engineer}">
+        </div>
+        <input id="repExtraInfo" type="text" placeholder="بيانات إضافية (نوع التربة / رقم القطعة / عمق الحفر المستهدف...)" value="${cm.extraInfo}">
+        <textarea id="repNotes" rows="2" placeholder="ملاحظات ميدانية إضافية أو توصيات خاصة..." style="background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.45);border-radius:8px;padding:6px 9px;font-size:12px;width:100%">${cm.notes}</textarea>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button onclick="saveClientMeta();refreshAiReportPreview();" class="btn btn-smart">🤖 تشغيل التحليل الذكي وتحديث التقرير</button>
+          <button onclick="exportAiPdfReport()" class="btn btn-green">📄 حفظ التقرير PDF باسم العميل</button>
+        </div>
+      </div>
+      <div id="aiReportPreviewWrap"></div>
+    </div>`;
+    refreshAiReportPreview();
+    return;
+  }
   if(id === 'elecs'){
     t.textContent = `📍 سجل مواقع وإحداثيات الأقطاب (${S.electrodes.length} قطب)`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير مواقع الأقطاب (CSV)'; act.onclick = exportElectrodesCsv;
@@ -4286,7 +4335,204 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     }).catch(()=>{});
   });
 }
+
+// ================= AI GEOPHYSICAL ANALYZER & CLIENT PDF REPORT BUILDER =================
+function getClientMeta(){
+  try{
+    return Object.assign({
+      clientName: '', clientPhone: '', siteName: '',
+      engineer: (S.currentUser && S.currentUser.user) ? S.currentUser.user : 'مهندس المسح',
+      extraInfo: '', notes: ''
+    }, JSON.parse(localStorage.getItem(userKey('ert_os_client_meta_v1')) || '{}'));
+  }catch(_){
+    return { clientName:'', clientPhone:'', siteName:'', engineer:'مهندس المسح', extraInfo:'', notes:'' };
+  }
+}
+function saveClientMeta(){
+  const meta = {
+    clientName: (document.getElementById('repClientName')?.value || '').trim(),
+    clientPhone: (document.getElementById('repClientPhone')?.value || '').trim(),
+    siteName: (document.getElementById('repSiteName')?.value || '').trim(),
+    engineer: (document.getElementById('repEngineer')?.value || '').trim(),
+    extraInfo: (document.getElementById('repExtraInfo')?.value || '').trim(),
+    notes: (document.getElementById('repNotes')?.value || '').trim()
+  };
+  try{ localStorage.setItem(userKey('ert_os_client_meta_v1'), JSON.stringify(meta)); }catch(_){}
+  return meta;
+}
+function interpCoordAtX(xM){
+  if(!S.electrodes.length) return { lat: S.startLat, lon: S.startLon };
+  const totalLen = Math.max(0.01, (S.count - 1) * spM());
+  const frac = Math.max(0, Math.min(1, xM / totalLen));
+  const fIdx = frac * (S.electrodes.length - 1);
+  const i0 = Math.floor(fIdx), i1 = Math.min(S.electrodes.length - 1, i0 + 1), t = fIdx - i0;
+  const e0 = S.electrodes[i0], e1 = S.electrodes[i1];
+  return { lat: e0.lat + (e1.lat - e0.lat) * t, lon: e0.lon + (e1.lon - e0.lon) * t };
+}
+function runAiInterpretation(){
+  const activeCount = S.scanIdx > 0 ? S.scanIdx : S.readings.length;
+  const data = S.readings.slice(0, activeCount).filter(r => r && r.active !== false);
+  const totalLen = ((S.count - 1) * spM());
+  if(!data.length){
+    return {
+      minRho:0, maxRho:0, avgRho:0, rmsPct:0, goodElecPct:100,
+      anomalies:[], summary:'لا توجد قراءات كافية للتحليل بعد — قم بتشغيل المسح أولاً.',
+      recommendations:['ابدأ فحص الأقطاب ثم شغّل المسح لاستخراج الأهداف والشذوذات.']
+    };
+  }
+  let minR = Infinity, maxR = -Infinity, sumR = 0, errSq = 0;
+  data.forEach(d => {
+    if(d.rho < minR) minR = d.rho;
+    if(d.rho > maxR) maxR = d.rho;
+    sumR += d.rho;
+    const rel = (d.rho - d.pred) / Math.max(1, d.rho);
+    errSq += rel * rel;
+  });
+  const avgR = sumR / data.length;
+  const rmsPct = Math.sqrt(errSq / data.length) * 100;
+  const goodElec = S.electrodes.filter(e => e.rc < 2).length;
+  const goodElecPct = S.electrodes.length ? Math.round((goodElec / S.electrodes.length) * 100) : 100;
+
+  // Cluster localized anomalies into distinct subsurface targets
+  const targets = [];
+  const highPts = data.filter(d => d.rho >= Math.max(900, avgR * 1.9)).sort((a,b) => b.rho - a.rho);
+  const lowPts  = data.filter(d => d.rho <= Math.min(48, avgR * 0.35)).sort((a,b) => a.rho - b.rho);
+  const addCluster = (pts, kind, label, badgeColor) => {
+    pts.forEach(p => {
+      const dup = targets.some(t => t.kind === kind && Math.abs(t.x - p.x) < Math.max(4, totalLen * 0.1) && Math.abs(t.z - p.z) < 5);
+      if(!dup && targets.length < 6){
+        const ll = interpCoordAtX(p.x);
+        const conf = kind === 'void'
+          ? Math.min(97, Math.round(72 + Math.min(25, (p.rho - 900) / 140)))
+          : Math.min(96, Math.round(74 + Math.min(22, (55 - p.rho) * 0.6)));
+        targets.push({ kind, label, badgeColor, x: p.x, z: p.z, rho: Math.round(p.rho), lat: ll.lat, lon: ll.lon, conf });
+      }
+    });
+  };
+  addCluster(highPts, 'void', 'فراغ / تجويف صخري عالي المقاومة', '#fde047');
+  addCluster(lowPts, 'water', 'نطاق مياه جوفية / تربة موصلة', '#38bdf8');
+
+  const scanModeTxt = S.scanIdx > 0 ? `بيانات مسح فعلي (${S.scanIdx}/${S.readings.length})` : `تحليل محاكاة المصفوفة (${data.length} نقطة)`;
+  const summary = targets.length
+    ? `رصد محرك TerraMind AI عدد ${targets.length} شذوذ(ات) جيوفيزيائية رئيسية ضمن ${scanModeTxt} بعمق مستهدف ${S.targetDepthM}m. تراوحت المقاومة الظاهرية بين ${Math.round(minR)} و ${Math.round(maxR)} Ω·m بمتوسط ${Math.round(avgR)} Ω·m ونسبة خطأ عكس RMS = ${rmsPct.toFixed(1)}%.`
+    : `تُظهر بيانات ${scanModeTxt} تدرجاً طبقياً منتظماً بمتوسط مقاومة ${Math.round(avgR)} Ω·m (من ${Math.round(minR)} إلى ${Math.round(maxR)} Ω·m) بدون شذوذات حادة خارجة عن النطاق الطبيعي.`;
+
+  const recommendations = [
+    targets.some(t => t.kind === 'void')
+      ? `التحقق الميداني أو الجس عند المسافة X = ${targets.find(t=>t.kind==='void').x.toFixed(1)}m وعمق Z ≈ ${targets.find(t=>t.kind==='void').z.toFixed(1)}m لاحتمال وجود فراغ أو تجويف.`
+      : 'لا توجد مؤشرات تجويف حادة عالية المقاومة.',
+    targets.some(t => t.kind === 'water')
+      ? `رُصد نطاق منخفض المقاومة (${targets.find(t=>t.kind==='water').rho} Ω·m) عند X = ${targets.find(t=>t.kind==='water').x.toFixed(1)}m وعمق ${targets.find(t=>t.kind==='water').z.toFixed(1)}m — مؤشر واعد للرطوبة أو المياه الجوفية.`
+      : 'المقاومة المنخفضة ضمن الحدود الطبقية المعتادة.',
+    goodElecPct >= 85
+      ? `جودة تلامس الأقطاب ممتازة (${goodElecPct}% < 2kΩ) مما يعزز موثوقية التفسير.`
+      : `يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية ${goodElecPct}%) وإعادة المسح لرفع الدقة.`
+  ];
+  return { minRho: Math.round(minR), maxRho: Math.round(maxR), avgRho: Math.round(avgR), rmsPct, goodElecPct, anomalies: targets, summary, recommendations };
+}
+
+function buildAiReportHtml(cm, ai){
+  const cp = getCurrentClockParts();
+  const s0 = S.electrodes[0], sN = S.electrodes[S.electrodes.length - 1];
+  let secImg = '';
+  try{
+    const c = document.getElementById('miniC');
+    if(c && c.width > 0) secImg = c.toDataURL('image/png');
+  }catch(_){}
+  const anRows = ai.anomalies.length
+    ? ai.anomalies.map((a, idx) => `<tr>
+        <td><b>#${idx+1}</b></td>
+        <td style="font-weight:800;color:${a.badgeColor}">${a.label}</td>
+        <td class="mono">${a.x.toFixed(1)} m</td>
+        <td class="mono">${a.z.toFixed(1)} m</td>
+        <td class="mono"><b>${a.rho} Ω·m</b></td>
+        <td class="mono" style="font-size:10.5px">${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}</td>
+        <td class="mono" style="color:#4ade80;font-weight:800">${a.conf}%</td>
+      </tr>`).join('')
+    : `<tr><td colspan="7" style="color:#94a3b8;padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
+
+  return `<div class="ai-report-sheet" dir="rtl">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgba(251,191,36,.5);padding-bottom:10px;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:18px;font-weight:900;color:#fde047">⚡ ERT PRO AI 4000 — التقرير الجيوفيزيائي الذكي</div>
+        <div style="font-size:11.5px;color:#7dd3fc">تحليل TerraMind AI للاستكشاف تحت السطحي 2D/3D ومسوحات المقاومة الكهربائية</div>
+      </div>
+      <div class="mono" style="text-align:left;font-size:11px;line-height:1.6">
+        <div><b>التاريخ:</b> ${cp.isoDate} | <b>الوقت:</b> ${cp.isoTime}</div>
+        <div><b>رقم التقرير:</b> ERT-${cp.isoDate.replace(/-/g,'')}-${S.count}E</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;background:rgba(15,23,42,.65);padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,.28);font-size:12px">
+      <div><b>👤 العميل:</b> ${cm.clientName || '— غير محدد —'}</div>
+      <div><b>📞 الهاتف:</b> ${cm.clientPhone || '—'}</div>
+      <div><b>📍 الموقع:</b> ${cm.siteName || 'مسح ميداني'}</div>
+      <div><b>👷 المهندس:</b> ${cm.engineer || '—'}</div>
+      <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب × ${fmtD(spM())} = ${((S.count-1)*spM()).toFixed(1)}m (${S.azDeg}°)</div>
+      <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM}m • ${S.arr} • حقن ${S.tonMs}ms × ${S.stacks}</div>
+      ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
+      ${s0 && sN ? `<div class="mono" style="grid-column:1 / -1;font-size:11px;color:#93c5fd"><b>GPS START:</b> ${s0.lat.toFixed(6)}, ${s0.lon.toFixed(6)} &nbsp;|&nbsp; <b>GPS END:</b> ${sN.lat.toFixed(6)}, ${sN.lon.toFixed(6)}</div>` : ''}
+    </div>
+
+    <div class="ai-kpi-grid">
+      <div class="ai-kpi"><div class="lbl">أعلى مقاومة (Max ρa)</div><div class="val mono">${ai.maxRho} Ω·m</div></div>
+      <div class="ai-kpi"><div class="lbl">أقل مقاومة (Min ρa)</div><div class="val mono" style="color:#38bdf8">${ai.minRho} Ω·m</div></div>
+      <div class="ai-kpi"><div class="lbl">متوسط المقاومة</div><div class="val mono" style="color:#cbd5e1">${ai.avgRho} Ω·m</div></div>
+      <div class="ai-kpi"><div class="lbl">جودة الأقطاب / RMS</div><div class="val mono" style="color:#4ade80">${ai.goodElecPct}% • ${ai.rmsPct.toFixed(1)}%</div></div>
+    </div>
+
+    ${secImg ? `<div style="background:#050810;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:8px">
+      <div style="font-size:11.5px;font-weight:800;color:#fde047;margin-bottom:5px">📊 المقطع الجيوفيزيائي تحت السطح (2D Tomographic Section)</div>
+      <img src="${secImg}" style="width:100%;max-height:220px;object-fit:contain;border-radius:6px;display:block">
+    </div>` : ''}
+
+    <div>
+      <div style="font-size:12.5px;font-weight:800;color:#7dd3fc;margin-bottom:5px">🤖 الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي</div>
+      <table><thead><tr><th>#</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>المقاومة ρa</th><th>إحداثيات GPS</th><th>الثقة</th></tr></thead><tbody>${anRows}</tbody></table>
+    </div>
+
+    <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:10px;font-size:12px;line-height:1.75">
+      <div style="font-weight:800;color:#fde047;margin-bottom:4px">🧠 الملخص التنفيذي والتوصيات الهندسية (AI):</div>
+      <div>${ai.summary}</div>
+      <ul style="margin:6px 18px 0 0;padding:0">
+        ${ai.recommendations.map(r => `<li>${r}</li>`).join('')}
+      </ul>
+      ${cm.notes ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(148,163,184,.3)"><b>ملاحظات إضافية:</b> ${cm.notes}</div>` : ''}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;border-top:1px solid rgba(148,163,184,.25);padding-top:8px">
+      <span>تم الإنشاء بواسطة منظومة ERT PRO AI 4000 — TerraMind Geophysical OS</span>
+      <span>توقيع المهندس: ______________________</span>
+    </div>
+  </div>`;
+}
+
+function refreshAiReportPreview(){
+  const wrap = document.getElementById('aiReportPreviewWrap');
+  if(!wrap) return;
+  const cm = getClientMeta();
+  const ai = runAiInterpretation();
+  wrap.innerHTML = buildAiReportHtml(cm, ai);
+}
+
+function exportAiPdfReport(){
+  const cm = saveClientMeta();
+  const ai = runAiInterpretation();
+  const html = buildAiReportHtml(cm, ai);
+  const host = document.getElementById('printReportHost');
+  if(!host) return;
+  host.innerHTML = html;
+  const rawName = (cm.clientName || cm.siteName || 'Client').replace(/[\\/:*?"<>|]/g, '_');
+  const cp = getCurrentClockParts();
+  const prevTitle = document.title;
+  document.title = `ERT_Report_${rawName}_${cp.isoDate}_${cp.isoTime.replace(/:/g,'-')}`;
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => { document.title = prevTitle; }, 600);
+  }, 120);
+}
 </script>
+<div id="printReportHost"></div>
 </body>
 </html>
 
