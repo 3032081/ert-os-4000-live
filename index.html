@@ -16,14 +16,17 @@
   html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
   .app{display:flex;flex-direction:column;height:100dvh;width:100vw}
 
-  /* HEADER */
-  header{height:48px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#080d18;border-bottom:1px solid var(--border);flex-shrink:0;z-index:1000}
+  /* EXPANDABLE HEADER / TASKBAR */
+  header{min-height:48px;padding:6px 10px;display:flex;flex-direction:column;gap:6px;background:#080d18;border-bottom:1px solid var(--border);flex-shrink:0;z-index:1000}
+  .hdr-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
   .brand{display:flex;align-items:center;gap:8px;min-width:0}
   .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#f5df94,#b8860b);color:#060910;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand-txt b{color:var(--gold2);font-size:13px}
   .brand-txt small{display:block;font-size:9.5px;color:var(--mut)}
-  .hdr-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(212,175,55,.22)}
+  header.expanded .hdr-extra{display:flex}
 
   /* BUTTONS & INPUTS */
   .btn{padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;border:1px solid rgba(212,175,55,.35);background:#121c30;color:#e2e8f0;cursor:pointer;white-space:nowrap;transition:.15s}
@@ -123,25 +126,43 @@
 <body>
 <div class="app">
 
-  <!-- TOP OS BAR -->
-  <header>
-    <div class="brand">
-      <div class="logo">E4</div>
-      <div class="brand-txt">
-        <b>ERT OS 4000</b>
-        <small>خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
+  <!-- EXPANDABLE TOP OS TASKBAR -->
+  <header id="topHdr">
+    <div class="hdr-row1">
+      <div class="brand">
+        <div class="logo">E4</div>
+        <div class="brand-txt">
+          <b>ERT OS 4000</b>
+          <small id="hdrSubTxt">خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
+        </div>
+      </div>
+      <div class="hdr-acts">
+        <button onclick="activateRealGps()" id="btnGpsTop" class="btn btn-gps">🔵 موقعي</button>
+        <button onclick="startPickStartDir()" id="btnPickLineTop" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
+        <button onclick="toggleMap3D()" id="btnMap3D" class="btn btn-purp">🌐 خريطة 3D</button>
+        <button onclick="toggleFlipUnderground()" id="btnFlipMap" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
+        <button onclick="openModal('tomo')" id="btnTomoTop" class="btn btn-gold">🧊 2D / 3D</button>
+        <button onclick="toggleTaskbarExpand()" id="btnExpandHdr" class="btn" style="border-color:#c084fc;color:#e9d5ff">⏷ شريط المهام</button>
+        <button onclick="toggleDrawer()" id="btnMenu" class="btn btn-gold">⚙️ التحكم</button>
       </div>
     </div>
-    <div class="hdr-acts">
-      <button onclick="activateRealGps()" id="btnGpsTop" class="btn btn-gps">🔵 موقعي</button>
-      <button onclick="startPickStartDir()" id="btnPickLineTop" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-      <button onclick="toggleMap3D()" id="btnMap3D" class="btn btn-purp">🌐 خريطة 3D</button>
-      <button onclick="toggleFlipUnderground()" id="btnFlipMap" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
-      <button onclick="openModal('tomo')" class="btn btn-gold">🧊 2D / 3D</button>
-      <button onclick="openModal('tbl')" class="btn">📋 الجدول</button>
-      <button onclick="openModal('crv')" class="btn">📈 المنحنيات</button>
-      <button onclick="openModal('safe')" class="btn btn-red">🛡️</button>
-      <button onclick="toggleDrawer()" id="btnMenu" class="btn btn-gold">⚙️ التحكم</button>
+    <div id="hdrExtra" class="hdr-extra">
+      <select id="selLang" onchange="setLanguage(this.value)" title="اللغة / Language" style="padding:5px 8px;font-size:11px">
+        <option value="ar">🌐 العربية</option>
+        <option value="en">🌐 English</option>
+        <option value="fr">🌐 Français</option>
+        <option value="es">🌐 Español</option>
+        <option value="tr">🌐 Türkçe</option>
+        <option value="de">🌐 Deutsch</option>
+      </select>
+      <button onclick="openModal('files')" id="btnFiles" class="btn btn-gold">💾 الملفات المحفوظة</button>
+      <button onclick="openModal('crv')" id="btnCrvTop" class="btn">📈 المنحنيات</button>
+      <button onclick="openModal('tbl')" id="btnTblTop" class="btn">📋 الجدول</button>
+      <button onclick="openModal('rc')" id="btnRcTop" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
+      <button onclick="openModal('settings')" id="btnSetTop" class="btn">⚙️ الإعدادات</button>
+      <button onclick="openModal('update')" id="btnUpdTop" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+      <button onclick="openModal('about')" id="btnAboutTop" class="btn">ℹ️ عنا</button>
+      <button onclick="openModal('safe')" id="btnSafeTop" class="btn btn-red">🛡️ الأمان REV228</button>
     </div>
   </header>
 
@@ -1960,17 +1981,234 @@ function openModal(id){
         </div>
       </div>
     </div>`;
+  } else if(id === 'files'){
+    t.textContent = '💾 الملفات المحفوظة وأرشيف المسوحات الميدانية';
+    const list = getSavedFiles();
+    const rows = list.length ? list.map((f, idx) => `<tr>
+      <td style="text-align:right;font-weight:800;color:#f5df94">${f.name}</td>
+      <td class="mono">${f.date}</td>
+      <td class="mono">${f.count} قطب / L=${f.lenM}m</td>
+      <td class="mono">${f.targetDepthM}m</td>
+      <td class="mono">${f.readingsCount}</td>
+      <td style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
+        <button onclick="loadSavedSurvey(${idx})" class="btn btn-sky" style="padding:3px 7px;font-size:10px">📂 فتح</button>
+        <button onclick="exportSavedCsv(${idx})" class="btn" style="padding:3px 7px;font-size:10px">📊 CSV</button>
+        <button onclick="exportSavedKml(${idx})" class="btn" style="padding:3px 7px;font-size:10px">🌍 KML</button>
+        <button onclick="deleteSavedSurvey(${idx})" class="btn btn-red" style="padding:3px 7px;font-size:10px">🗑️</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="6" style="padding:18px;color:#94a3b8">لا توجد ملفات محفوظة بعد — اضغط (💾 حفظ المسح الحالي) لحفظ المسح على جهازك</td></tr>`;
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="flex-wrap:wrap;gap:6px;background:#0e172a;padding:8px;border-radius:9px;border:1px solid var(--border)">
+        <input id="inpSaveName" type="text" placeholder="اسم المسح (مثلاً: موقع_الذهب_الشرقي)" value="Survey_${new Date().toISOString().slice(0,16).replace('T','_')}" style="flex:1;min-width:180px">
+        <button onclick="saveCurrentSurvey()" class="btn btn-gold">💾 حفظ المسح الحالي</button>
+        <button onclick="exportCsv()" class="btn">📊 تصدير CSV</button>
+        <button onclick="exportKml()" class="btn">🌍 تصدير KML</button>
+      </div>
+      <table><thead><tr><th>اسم الملف</th><th>التاريخ</th><th>الخط</th><th>العمق</th><th>القراءات</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>`;
+  } else if(id === 'settings'){
+    t.textContent = '⚙️ إعدادات النظام والخريطة والحقن';
+    const cfg = getAppSettings();
+    b.innerHTML = `<div class="grid2" style="gap:10px">
+      <div class="card gold">
+        <div class="card-h">🌐 اللغة والوحدات</div>
+        <label style="font-size:11px;color:#cbd5e1">لغة الواجهة:
+          <select id="cfgLang" style="width:100%;margin-top:4px">
+            <option value="ar" ${cfg.lang==='ar'?'selected':''}>العربية (RTL)</option>
+            <option value="en" ${cfg.lang==='en'?'selected':''}>English (LTR)</option>
+            <option value="fr" ${cfg.lang==='fr'?'selected':''}>Français (LTR)</option>
+            <option value="es" ${cfg.lang==='es'?'selected':''}>Español (LTR)</option>
+            <option value="tr" ${cfg.lang==='tr'?'selected':''}>Türkçe (LTR)</option>
+            <option value="de" ${cfg.lang==='de'?'selected':''}>Deutsch (LTR)</option>
+          </select>
+        </label>
+        <label style="font-size:11px;color:#cbd5e1">وحدة المسافة الافتراضية:
+          <select id="cfgUnit" style="width:100%;margin-top:4px">
+            <option value="m" ${cfg.unit==='m'?'selected':''}>متر (m)</option>
+            <option value="cm" ${cfg.unit==='cm'?'selected':''}>سنتيمتر (cm)</option>
+          </select>
+        </label>
+        <label style="font-size:11px;color:#cbd5e1">نوع الخريطة الافتراضي:
+          <select id="cfgLayer" style="width:100%;margin-top:4px">
+            <option value="y" ${cfg.layer==='y'?'selected':''}>هجين (Hybrid)</option>
+            <option value="s" ${cfg.layer==='s'?'selected':''}>قمر صناعي (Satellite)</option>
+            <option value="p" ${cfg.layer==='p'?'selected':''}>تضاريس (Terrain)</option>
+            <option value="m" ${cfg.layer==='m'?'selected':''}>شوارع (Streets)</option>
+          </select>
+        </label>
+      </div>
+      <div class="card sky">
+        <div class="card-h">⚡ إعدادات المسح والحقن</div>
+        <label style="font-size:11px;color:#cbd5e1">العمق المطلوب الافتراضي (m):
+          <input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px">
+        </label>
+        <label style="font-size:11px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):
+          <input id="cfgTon" type="number" min="100" max="10000" step="50" value="${cfg.ton}" style="width:100%;margin-top:4px">
+        </label>
+        <label style="font-size:11px;color:#cbd5e1">شفافية الخريطة (%):
+          <input id="cfgMapOp" type="number" min="0" max="100" value="${cfg.mapOp}" style="width:100%;margin-top:4px">
+        </label>
+        <div class="grid2" style="margin-top:6px">
+          <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
+          <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
+        </div>
+      </div>
+    </div>`;
+  } else if(id === 'update'){
+    t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
+    b.innerHTML = `<div class="card gold" style="gap:10px">
+      <div class="card-h"><span>الإصدار الحالي: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)</span><span style="color:#4ade80">● متصل</span></div>
+      <div class="mono" style="background:#050810;padding:10px;border-radius:8px;font-size:11px;line-height:1.8;color:#cbd5e1">
+        • خريطة Google Maps 3D حقيقية (MapLibre WebGL + مباني 3D + GPS حي)<br>
+        • قلب الخريطة وعرض صور العمق تحت السطح + شريحة العمق والشفافية<br>
+        • المصفوفة الشاملة حسب العمق المطلوب (WN + DP + SC + GR) + مدة الحقن<br>
+        • خطين أفقي ورأسي متحركين + تحديد البداية والنهاية والعرض والارتفاع<br>
+        • شريط فحص وتشغيل وإيقاف مؤقت أسفل الخريطة + شريط مهام قابل للتوسيع
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button onclick="forceHardRefresh()" class="btn btn-gold">🔄 فحص وتحديث النسخة الآن (تحديث فوري)</button>
+        <button onclick="closeModal()" class="btn">إغلاق</button>
+      </div>
+    </div>`;
+  } else if(id === 'about'){
+    t.textContent = 'ℹ️ عن النظام — ERT OS 4000 & TerraMind AI';
+    b.innerHTML = `<div class="grid2" style="gap:10px">
+      <div class="card gold">
+        <div class="card-h">منظومة ERT PRO AI 4000</div>
+        <p style="margin:0;font-size:11.5px;line-height:1.7;color:#cbd5e1">
+          نظام تشغيل ميداني متكامل للتصوير الجيوفيزيائي بالمقاومة الكهربية والاستقطاب المستحث (ERT / IP) مع التكامل اللحظي على خرائط Google Maps 3D والـ GPS الفعلي، مصمم للعمل على الهواتف والأجهزة اللوحية ومحطة <b>NORTH NAVIGER P</b>.
+        </p>
+      </div>
+      <div class="card sky">
+        <div class="card-h">الأمان والمعايير الهندسية</div>
+        <div class="mono" style="font-size:11px;line-height:1.7;color:#cbd5e1">
+          • نموذج الأمان REV228 (7-State FSM — L0–L2 Sim)<br>
+          • فاحص أرضي آمن 50V / 50mA (IEC 61557-5)<br>
+          • تصدير قياسي: CSV / KML / Surfer .DAT<br>
+          • أرشفة محلية للمسوحات وإعدادات متعددة اللغات
+        </div>
+      </div>
+    </div>`;
   }
   bg.classList.add('open');
 }
 function closeModal(){ document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; }
 function drawModalCurves(){
-  const plot=(id,arr,col)=>{ const c=document.getElementById(id); if(!c)return; const r=c.getBoundingClientRect(); c.width=r.width; c.height=r.height; const ctx=c.getContext('2d'); ctx.fillStyle='#050a14'; ctx.fillRect(0,0,c.width,c.height); ctx.strokeStyle='rgba(148,163,184,.18)'; for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(10,c.height*i/4);ctx.lineTo(c.width-10,c.height*i/4);ctx.stroke();} ctx.strokeStyle=col; ctx.lineWidth=2.3; ctx.beginPath(); arr.forEach((v,i)=>{ const x=12+(i/(arr.length-1))*(c.width-24), y=c.height-12-v*(c.height-24); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }); ctx.stroke(); };
-  plot('c1',[0.22,0.18,0.30,0.55,0.84,0.74,0.45],'#38bdf8');
-  plot('c2',[0.24,0.16,0.28,0.68,0.92,0.78,0.36,0.26],'#34d399');
-  plot('c3',[0.92,0.60,0.38,0.24,0.16,0.10],'#f472b6');
-  plot('c4',[0.88,0.88,0.58,0.52,0.50,0.12,0.12,0.42,0.48,0.50],'#fbbf24');
+  const plot=(id,pts,col,yLbl)=>{
+    const c=document.getElementById(id); if(!c)return;
+    const P=prepCanvas(c); if(!P)return;
+    const {ctx,W,H}=P;
+    ctx.fillStyle='#050a14'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(148,163,184,.16)'; ctx.lineWidth=1;
+    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(28,H*i/4);ctx.lineTo(W-10,H*i/4);ctx.stroke();}
+    if(!pts.length) return;
+    const mn=Math.min(...pts), mx=Math.max(...pts), span=Math.max(1e-6, mx-mn);
+    ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
+    pts.forEach((v,i)=>{ const x=32+(i/Math.max(1,pts.length-1))*(W-42), y=H-18-((v-mn)/span)*(H-32); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    ctx.stroke();
+    ctx.fillStyle='#94a3b8'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
+    ctx.fillText(mx.toFixed(0)+(yLbl||''), 4, 12); ctx.fillText(mn.toFixed(0)+(yLbl||''), 4, H-8);
+  };
+  const samp = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).slice(0, 120);
+  const byZ = [...samp].sort((a,b)=>a.z-b.z).map(d=>Math.log10(Math.max(1,d.rho)));
+  const byX = [...samp].sort((a,b)=>a.x-b.x).map(d=>d.rho);
+  const rmsIter = [6.8, 4.4, 3.1, 2.3, 1.8, Math.max(0.8, 1.9 - Math.log2(Math.max(1,(S.tonMs/500)*S.stacks))*0.2)];
+  const ipWave = [0, 100, 100, 42, 24, 14, 7, 0, -100, -100, -42, -24, -14, -7, 0];
+  plot('c1', byZ.length?byZ:[1.8,2.1,2.9,3.5,2.7], '#38bdf8', ' log');
+  plot('c2', byX.length?byX:[120,90,45,350,2400,4100,600,140], '#34d399', 'Ω');
+  plot('c3', rmsIter, '#f472b6', '%');
+  plot('c4', ipWave, '#fbbf24', '%');
 }
+
+// ================= EXPANDABLE TASKBAR, MULTI-LANGUAGE, SAVED FILES & SETTINGS =================
+function toggleTaskbarExpand(){
+  const hdr = document.getElementById('topHdr'), btn = document.getElementById('btnExpandHdr');
+  const exp = hdr.classList.toggle('expanded');
+  if(btn) btn.textContent = exp ? '⏶ طي الشريط' : '⏷ شريط المهام';
+  setTimeout(() => { map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 60);
+}
+
+const I18N = {
+  ar:{ dir:'rtl', sub:'خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS', gps:'🔵 موقعي', pick:'📍 بداية/نهاية', m3d:'🌐 خريطة 3D', flip:'🔄 قلب الخريطة', tomo:'🧊 2D / 3D', ctrl:'⚙️ التحكم', test:'⚡ فحص الأقطاب', fix:'💧 إصلاح', run:'▶ تشغيل المسح', pause:'⏸ إيقاف مؤقت', reset:'↺ إعادة', files:'💾 الملفات المحفوظة', crv:'📈 المنحنيات', tbl:'📋 الجدول', rc:'⚡ مقاومة الأقطاب', set:'⚙️ الإعدادات', upd:'🔄 التحديث', about:'ℹ️ عنا', safe:'🛡️ الأمان REV228' },
+  en:{ dir:'ltr', sub:'Live 3D Google Maps + Target Depth + 2D/3D + Real GPS', gps:'🔵 My GPS', pick:'📍 Start/End', m3d:'🌐 3D Map', flip:'🔄 Flip Map', tomo:'🧊 2D / 3D', ctrl:'⚙️ Controls', test:'⚡ Contact R', fix:'💧 Fix', run:'▶ Start Scan', pause:'⏸ Pause', reset:'↺ Reset', files:'💾 Saved Files', crv:'📈 Curves', tbl:'📋 Table', rc:'⚡ Contact R', set:'⚙️ Settings', upd:'🔄 Update', about:'ℹ️ About', safe:'🛡️ Safety REV228' },
+  fr:{ dir:'ltr', sub:'Google Maps 3D + Profondeur Cible + 2D/3D + GPS', gps:'🔵 Mon GPS', pick:'📍 Début/Fin', m3d:'🌐 Carte 3D', flip:'🔄 Basculer', tomo:'🧊 2D / 3D', ctrl:'⚙️ Contrôles', test:'⚡ Test R', fix:'💧 Corriger', run:'▶ Démarrer', pause:'⏸ Pause', reset:'↺ Réinit.', files:'💾 Fichiers', crv:'📈 Courbes', tbl:'📋 Tableau', rc:'⚡ Contact R', set:'⚙️ Paramètres', upd:'🔄 Mise à jour', about:'ℹ️ À propos', safe:'🛡️ Sécurité' },
+  es:{ dir:'ltr', sub:'Google Maps 3D + Profundidad + 2D/3D + GPS Real', gps:'🔵 Mi GPS', pick:'📍 Inicio/Fin', m3d:'🌐 Mapa 3D', flip:'🔄 Voltear', tomo:'🧊 2D / 3D', ctrl:'⚙️ Control', test:'⚡ Test R', fix:'💧 Reparar', run:'▶ Iniciar', pause:'⏸ Pausa', reset:'↺ Reiniciar', files:'💾 Archivos', crv:'📈 Curvas', tbl:'📋 Tabla', rc:'⚡ Contacto R', set:'⚙️ Ajustes', upd:'🔄 Actualizar', about:'ℹ️ Acerca', safe:'🛡️ Seguridad' },
+  tr:{ dir:'ltr', sub:'Canlı 3D Google Harita + Hedef Derinlik + 2D/3D', gps:'🔵 GPS Konum', pick:'📍 Baş/Son', m3d:'🌐 3D Harita', flip:'🔄 Çevir', tomo:'🧊 2D / 3D', ctrl:'⚙️ Kontrol', test:'⚡ Test R', fix:'💧 Düzelt', run:'▶ Başlat', pause:'⏸ Duraklat', reset:'↺ Sıfırla', files:'💾 Dosyalar', crv:'📈 Eğriler', tbl:'📋 Tablo', rc:'⚡ Temas R', set:'⚙️ Ayarlar', upd:'🔄 Güncelle', about:'ℹ️ Hakkında', safe:'🛡️ Güvenlik' },
+  de:{ dir:'ltr', sub:'Live 3D Google Maps + Zieltiefe + 2D/3D + GPS', gps:'🔵 Mein GPS', pick:'📍 Start/Ende', m3d:'🌐 3D Karte', flip:'🔄 Kippen', tomo:'🧊 2D / 3D', ctrl:'⚙️ Steuerung', test:'⚡ Test R', fix:'💧 Korrigieren', run:'▶ Starten', pause:'⏸ Pause', reset:'↺ Reset', files:'💾 Dateien', crv:'📈 Kurven', tbl:'📋 Tabelle', rc:'⚡ Kontakt R', set:'⚙️ Einstell.', upd:'🔄 Update', about:'ℹ️ Über uns', safe:'🛡️ Sicherheit' }
+};
+function setLanguage(lang){
+  const t = I18N[lang] || I18N.ar;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = t.dir;
+  const sel = document.getElementById('selLang'); if(sel) sel.value = lang;
+  const mapTxt = { hdrSubTxt:t.sub, btnGpsTop:t.gps, btnPickLineTop:t.pick, btnMap3D:t.m3d, btnFlipMap:t.flip, btnTomoTop:t.tomo, btnMenu:t.ctrl, btnTestBelow:t.test, btnRunBelow:t.run, btnPauseBelow:t.pause, btnFiles:t.files, btnCrvTop:t.crv, btnTblTop:t.tbl, btnRcTop:t.rc, btnSetTop:t.set, btnUpdTop:t.upd, btnAboutTop:t.about, btnSafeTop:t.safe };
+  Object.entries(mapTxt).forEach(([k,v]) => { const e=document.getElementById(k); if(e) e.textContent=v; });
+  try{ const c=getAppSettings(); c.lang=lang; localStorage.setItem('ert_os_settings_v1', JSON.stringify(c)); }catch(_){}
+  setTimeout(()=>{ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 50);
+}
+
+function getSavedFiles(){ try{ return JSON.parse(localStorage.getItem('ert_os_saved_files_v1') || '[]'); }catch(_){ return []; } }
+function saveCurrentSurvey(){
+  const name = (document.getElementById('inpSaveName')?.value || 'Survey').trim();
+  const list = getSavedFiles();
+  list.unshift({
+    name, date: new Date().toLocaleString(),
+    startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
+    unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
+    tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
+    readingsCount: S.readings.length, scanIdx: S.scanIdx
+  });
+  localStorage.setItem('ert_os_saved_files_v1', JSON.stringify(list.slice(0, 30)));
+  openModal('files');
+  setStatus(`💾 تم حفظ الملف "${name}" بنجاح`);
+}
+function loadSavedSurvey(idx){
+  const f = getSavedFiles()[idx]; if(!f) return;
+  S.startLat=f.startLat; S.startLon=f.startLon; S.azDeg=f.azDeg; S.unit=f.unit; S.spacingVal=f.spacingVal;
+  S.targetDepthM=f.targetDepthM; S.tonMs=f.tonMs; S.stacks=f.stacks;
+  document.getElementById('selCount').value=f.count; document.getElementById('selUnit').value=f.unit;
+  document.getElementById('inpSpacing').value=f.spacingVal; document.getElementById('selArray').value=f.arr;
+  document.getElementById('selScen').value=f.scen; document.getElementById('inpTargetDepth').value=f.targetDepthM;
+  document.getElementById('inpTon').value=f.tonMs; document.getElementById('selStacks').value=f.stacks;
+  rebuildSurvey(true);
+  S.scanIdx = Math.min(S.readings.length, f.scanIdx || S.readings.length);
+  updateQualityBar(); drawAllMapLayers(); drawMiniSection(); closeModal();
+  setStatus(`📂 تم فتح المسح المحفوظ "${f.name}"`);
+}
+function deleteSavedSurvey(idx){
+  const list = getSavedFiles(); list.splice(idx, 1);
+  localStorage.setItem('ert_os_saved_files_v1', JSON.stringify(list));
+  openModal('files');
+}
+function exportSavedCsv(idx){ loadSavedSurvey(idx); exportCsv(); }
+function exportSavedKml(idx){ loadSavedSurvey(idx); exportKml(); }
+
+function getAppSettings(){
+  try{ return Object.assign({ lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }, JSON.parse(localStorage.getItem('ert_os_settings_v1') || '{}')); }
+  catch(_){ return { lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }; }
+}
+function saveAppSettings(){
+  const cfg = {
+    lang: document.getElementById('cfgLang').value,
+    unit: document.getElementById('cfgUnit').value,
+    layer: document.getElementById('cfgLayer').value,
+    depth: parseFloat(document.getElementById('cfgDepth').value) || 30,
+    ton: parseInt(document.getElementById('cfgTon').value, 10) || 1000,
+    mapOp: parseInt(document.getElementById('cfgMapOp').value, 10) || 100
+  };
+  localStorage.setItem('ert_os_settings_v1', JSON.stringify(cfg));
+  setLanguage(cfg.lang);
+  setGoogleLayer(cfg.layer);
+  setMapOpacity(cfg.mapOp);
+  document.getElementById('selUnit').value = cfg.unit; S.unit = cfg.unit;
+  document.getElementById('inpTargetDepth').value = cfg.depth; S.targetDepthM = cfg.depth;
+  setQuickTon(cfg.ton);
+  rebuildSurvey(false);
+  closeModal();
+  setStatus('⚙️ تم حفظ وتطبيق الإعدادات');
+}
+function resetAppSettings(){ localStorage.removeItem('ert_os_settings_v1'); setLanguage('ar'); openModal('settings'); }
+function forceHardRefresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
 
 // ================= EXPORTS =================
 function dl(n,t){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download=n; a.click(); }
@@ -2038,6 +2276,8 @@ if(window.innerWidth < 820){
   document.getElementById('drawer').classList.add('closed');
   toggleFloatHud(true);
 }
+const _initCfg = getAppSettings();
+if(_initCfg.lang && _initCfg.lang !== 'ar') setLanguage(_initCfg.lang);
 rebuildSurvey(true);
 setTimeout(() => runContactCheck(), 400);
 </script>
