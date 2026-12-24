@@ -1202,10 +1202,10 @@ function syncScanBtns(){
   }
 }
 function quickSaveAfterScan(){
-  const name = `Scan_${S.targetDepthM}m_${new Date().toISOString().slice(0,16).replace('T','_')}`;
+  const name = stampFileName(`Scan_${S.targetDepthM}m`);
   const list = getSavedFiles();
   list.unshift({
-    name, date: new Date().toLocaleString(), owner: S.currentUser?.user || 'عام',
+    name, date: `${getCurrentClockParts().isoDate} ${getCurrentClockParts().isoTime}`, owner: S.currentUser?.user || 'عام',
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
@@ -2192,7 +2192,7 @@ function openModal(id){
     </tr>`).join('') : `<tr><td colspan="6" style="padding:18px;color:#94a3b8">لا توجد ملفات محفوظة بعد — اضغط (💾 حفظ المسح الحالي) لحفظ المسح على جهازك</td></tr>`;
     b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
       <div class="row" style="flex-wrap:wrap;gap:6px;background:#0e172a;padding:8px;border-radius:9px;border:1px solid var(--border)">
-        <input id="inpSaveName" type="text" placeholder="اسم المسح (مثلاً: موقع_الذهب_الشرقي)" value="Survey_${new Date().toISOString().slice(0,16).replace('T','_')}" style="flex:1;min-width:180px">
+        <input id="inpSaveName" type="text" placeholder="اسم المسح (سيُضاف التاريخ والوقت تلقائياً)" value="Survey" style="flex:1;min-width:180px">
         <button onclick="saveCurrentSurvey()" class="btn btn-gold">💾 حفظ المسح الحالي</button>
         <button onclick="exportCsv()" class="btn">📊 تصدير CSV</button>
         <button onclick="exportKml()" class="btn">🌍 تصدير KML</button>
@@ -2775,11 +2775,17 @@ function setLanguage(lang){
 
 function userKey(base){ const u = S.currentUser?.user; return u ? `${base}_u_${u}` : base; }
 function getSavedFiles(){ try{ return JSON.parse(localStorage.getItem(userKey('ert_os_saved_files_v1')) || '[]'); }catch(_){ return []; } }
+function stampFileName(base){
+  const clean = (base || 'Survey').trim().replace(/_\d{4}-\d{2}-\d{2}_\d{2}[-:]\d{2}(?:[-:]\d{2})?$/, '') || 'Survey';
+  const p = getCurrentClockParts();
+  return `${clean}_${p.isoDate}_${p.isoTime.replace(/:/g,'-')}`;
+}
 function saveCurrentSurvey(){
-  const name = (document.getElementById('inpSaveName')?.value || 'Survey').trim();
+  const raw = (document.getElementById('inpSaveName')?.value || 'Survey').trim();
+  const name = stampFileName(raw);
   const list = getSavedFiles();
   list.unshift({
-    name, date: new Date().toLocaleString(), owner: S.currentUser?.user || 'عام',
+    name, date: `${getCurrentClockParts().isoDate} ${getCurrentClockParts().isoTime}`, owner: S.currentUser?.user || 'عام',
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
@@ -3152,10 +3158,10 @@ function dl(n,t){ const a=document.createElement('a'); a.href=URL.createObjectUR
 function exportKml(){
   const coords = S.electrodes.map(e=>`${e.lon.toFixed(7)},${e.lat.toFixed(7)},0`).join('\n');
   const pins = S.electrodes.map(e=>`<Placemark><name>E${e.id}</name><description>Rc=${e.rc}kOhm</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('\n');
-  dl('ERT_OS_4000_GoogleMaps_Line.kml', `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
+  dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
 }
 function exportCsv(){
-  dl('ERT_OS_4000_FullMatrix.csv', ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred}`)].join('\n'));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred}`)].join('\n'));
 }
 
 // ================= REAL-TIME LOOP PACED BY INJECTION PULSE DURATION =================
