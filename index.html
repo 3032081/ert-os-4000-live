@@ -79,6 +79,8 @@
   .drawer-resizer{width:7px;background:linear-gradient(180deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));cursor:ew-resize;flex-shrink:0;z-index:910;display:flex;align-items:center;justify-content:center;touch-action:none;transition:.15s}
   .drawer-resizer:hover,.drawer-resizer.active{background:var(--gold);width:9px}
   .drawer-resizer::after{content:"⋮";color:#fef08a;font-size:13px;font-weight:900}
+  .drawer-edge-btn{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:960;width:28px;height:68px;border:1.5px solid #fde047;border-right:none;border-radius:12px 0 0 12px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);color:#fde047;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:-4px 0 16px rgba(0,0,0,.65);transition:right .2s ease,background .15s,transform .15s;user-select:none}
+  .drawer-edge-btn:hover{background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);color:#050a14}
   @media(max-width:820px){
     .drawer{position:absolute;top:0;bottom:0;right:0;box-shadow:-6px 0 28px rgba(0,0,0,.65)}
     .drawer-resizer{display:none}
@@ -316,7 +318,6 @@
         <button onclick="toggleFlipUnderground()" id="btnFlipMap" data-i18n="flip" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
         <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
         <button onclick="toggleTaskbarExpand()" id="btnExpandHdr" data-i18n="expandHdr" class="btn" style="border-color:#c084fc;color:#e9d5ff">⏷ شريط المهام</button>
-        <button onclick="toggleDrawer()" id="btnMenu" data-i18n="ctrl" class="btn btn-gold">⚙️ التحكم</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
       </div>
     </div>
@@ -455,9 +456,102 @@
             <span id="estTimeTxt" style="color:#86efac">الوقت: —</span>
           </div>
         </div>
+      </div>
+
+      <!-- 3. LINE ANGLE + START/END (MIRRORED IN DRAWER) -->
+      <div class="card">
+        <div class="card-h" style="color:#7dd3fc">
+          <span data-i18n="cardAz">🧭 زاوية الخط من البداية (START) + الإزاحة</span>
+          <span data-sync-text="azLbl" class="mono" style="color:var(--gold2)">90°</span>
+        </div>
+        <button data-i18n="pickLineFull" onclick="startPickStartDir()" class="btn" style="border-color:#34d399;color:#a7f3d0">
+          📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة
+        </button>
+        <div class="grid2 mono" style="font-size:10px;background:rgba(0,0,0,.35);padding:4px 6px;border-radius:7px">
+          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:#34d399">START:</span> <span data-sync-text="startLLTxt">—</span></div>
+          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:#fb7185">END:</span> <span data-sync-text="endLLTxt">—</span></div>
+        </div>
+        <div class="row">
+          <button onclick="stepAzimuth(-5)" class="btn">↺ −5°</button>
+          <input data-sync="rngAz" type="range" min="0" max="359" value="90" oninput="syncFromMirror(this)" style="flex:1">
+          <button onclick="stepAzimuth(5)" class="btn">+5° ↻</button>
+        </div>
+        <div class="grid3">
+          <button onclick="shiftWholeLine(-1)" data-i18n="shiftL" class="btn">◀ خط يسار</button>
+          <button onclick="resetLineShift()" class="btn">🎯 <span data-sync-text="shiftLbl" class="mono">0m</span></button>
+          <button onclick="shiftWholeLine(1)" data-i18n="shiftR" class="btn">خط يمين ▶</button>
+        </div>
+      </div>
+
+      <!-- 4. SINGLE ELECTRODE OR BEND RANGE (MIRRORED IN DRAWER) -->
+      <div class="card purp">
+        <div class="card-h" style="color:#e9d5ff">
+          <span data-i18n="cardBend">↪ تحريك إلكترود أو بداية/نهاية انحناء</span>
+          <span data-sync-text="bendValLbl" class="mono" style="color:var(--gold2)">0.0 m</span>
+        </div>
+        <div class="grid2">
+          <button data-sync-btn="bm-single" data-i18n="bmSingle" onclick="setBendMode('single')" class="btn btn-purp on">📌 إلكترود واحد</button>
+          <button data-sync-btn="bm-range" data-i18n="bmRange" onclick="setBendMode('range')" class="btn btn-purp">↪ بداية ونهاية</button>
+        </div>
+        <div data-sync-vis="boxSingleElec" class="row" style="font-size:10.5px">
+          <span data-i18n="lblElec" style="color:var(--mut);white-space:nowrap">الإلكترود:</span>
+          <select data-sync="selSingleElec" onchange="syncFromMirror(this)" style="flex:1"></select>
+          <button data-i18n="pickMap" onclick="startPickSingleElec()" class="btn btn-purp">👆 اختر من الخريطة</button>
+        </div>
+        <div data-sync-vis="boxRangeElec" style="display:none;flex-direction:column;gap:5px">
+          <button data-i18n="pickBend" onclick="startPickBendZone()" class="btn btn-purp">
+            ↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط
+          </button>
+          <div class="grid2" style="font-size:10px">
+            <div>
+              <div data-i18n="bendStart" style="color:var(--mut);margin-bottom:2px">بداية التحريك:</div>
+              <select data-sync="selBendStart" onchange="syncFromMirror(this)" style="width:100%"></select>
+            </div>
+            <div>
+              <div data-i18n="bendEnd" style="color:var(--mut);margin-bottom:2px">نهاية التحريك:</div>
+              <select data-sync="selBendEnd" onchange="syncFromMirror(this)" style="width:100%"></select>
+            </div>
+          </div>
+        </div>
+        <input data-sync="rngBend" type="range" min="-30" max="30" step="0.5" value="0" oninput="syncFromMirror(this)">
+        <div class="grid3">
+          <button onclick="nudgeBend(-1)" data-i18n="bendL" class="btn btn-purp">⤴ يسار الخط</button>
+          <button onclick="setBendAmp(0)" data-i18n="bendZero" class="btn">➖ مستقيم</button>
+          <button onclick="nudgeBend(1)" data-i18n="bendR" class="btn btn-purp">يمين الخط ⤵</button>
+        </div>
+      </div>
+
+      <!-- 5. SCAN ACTIONS & TRANSPARENCY / DEPTH SLICE (MIRRORED IN DRAWER) -->
+      <div class="card">
+        <div class="card-h" style="color:#fde68a">
+          <span>⚡ التشغيل والشفافية وشريحة العمق</span>
+          <span data-sync-text="mapSliceDepthTxt" class="mono" style="color:#7dd3fc">13.0 m</span>
+        </div>
+        <div class="grid2">
+          <button onclick="runContactCheck()" data-i18n="test" class="btn btn-sky">⚡ فحص الأقطاب</button>
+          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
+          <button onclick="startSurveyScan()" data-i18n="run" class="btn btn-gold">▶ تشغيل المسح</button>
+          <button onclick="pauseSurveyScan()" data-i18n="pause" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
+        </div>
+        <div style="font-size:10px;color:#bae6fd">
+          <div style="display:flex;justify-content:space-between"><span>🔪 شريحة العمق</span><b data-sync-text="mapSliceDepthTxt" class="mono">13.0 m</b></div>
+          <input data-sync="rngMapSlice" type="range" min="5" max="100" value="45" oninput="syncFromMirror(this)">
+        </div>
+        <div class="grid2" style="font-size:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;color:#fde68a"><span>🌫️ الخريطة</span><b data-sync-text="mapOpTxt" class="mono">100%</b></div>
+            <input data-sync="rngMapOp" type="range" min="0" max="100" value="100" oninput="syncFromMirror(this)">
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;color:#bae6fd"><span>🎨 التصوير</span><b data-sync-text="heatOpTxt" class="mono">72%</b></div>
+            <input data-sync="rngHeatOp" type="range" min="5" max="100" value="72" oninput="syncFromMirror(this)">
+          </div>
+        </div>
+      </div>
 
     </aside>
     <div id="drawerResizer" class="drawer-resizer" title="اسحب لتوسيع أو تضييق القائمة"></div>
+    <button id="drawerEdgeBtn" class="drawer-edge-btn" onclick="toggleDrawer()" title="فتح / إغلاق لوحة التحكم">▶</button>
 
     <!-- MAIN REAL GOOGLE MAPS 3D WEBGL VIEWPORT -->
     <div class="map-wrap">
@@ -503,7 +597,7 @@
         <div id="floatBot" class="float-bot min">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;color:var(--gold2)">
             <span id="lineInfoTxt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔒 a=5.00m | L=115m</span>
-            <button id="btnHudMin" onclick="toggleFloatHud()" class="btn" style="padding:2px 8px;min-height:26px;font-size:10.5px">▸ الشفافية والعمق</button>
+            <button id="btnHudMin" onclick="toggleFloatHud()" class="btn" style="padding:2px 10px;min-height:26px;font-size:13px" title="الشفافية والعمق">▲</button>
           </div>
           <div class="fb-body" style="margin-top:5px">
             <div style="margin-bottom:4px;background:rgba(0,0,0,.42);padding:4px 6px;border-radius:7px;border:1px solid rgba(56,189,248,.3)">
@@ -541,13 +635,107 @@
           <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-gold">▶ تشغيل المسح</button>
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
-          <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-purp" style="border-color:#c084fc">▸ إظهار أدوات الخط والانحناء</button>
+          <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-purp" style="border-color:#c084fc;min-width:44px;font-size:14px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn" style="display:none;background:#16a34a;border-color:#4ade80;color:#fff">💾 حفظ التصوير</button>
         </div>
         <div class="row" style="gap:6px">
           <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11px;font-weight:700">0 / 0</span>
         </div>
-        <div id="lineToolsBody" style="display:none;width:100%;grid-template-columns:1fr 1fr;gap:8px;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)">
+        <div id="lineToolsBody" style="display:none;width:100%;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)">
+          <!-- TARGET DEPTH + FULL MATRIX (NEXT TO LINE TOOLS) -->
+          <div class="card gold">
+            <div class="card-h">
+              <span data-i18n="cardDepth">🎯 العمق المطلوب والمصفوفة</span>
+              <span data-sync-text="reachBadge" style="font-size:9.5px;color:#86efac">✓ يغطي العمق</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--gold2)">
+              <span data-i18n="lblTargetDepth">العمق (متر):</span>
+              <span data-sync-text="maxReachTxt" class="mono" style="color:#7dd3fc">أقصى عمق: 28.8m</span>
+            </div>
+            <div class="row">
+              <input data-sync="inpTargetDepth" type="number" step="1" min="2" max="250" value="30" oninput="syncFromMirror(this)" onchange="syncFromMirror(this)" style="width:66px;text-align:center" class="mono">
+              <button onclick="autoFitMatrixToDepth()" data-i18n="btnAutoFit" class="btn btn-gold" style="flex:1;font-size:10px">⚡ ضبط المصفوفة للعمق</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px">
+              <button onclick="setQuickDepth(10)" class="btn" style="min-height:26px;padding:2px;font-size:10.5px">10m</button>
+              <button onclick="setQuickDepth(20)" class="btn" style="min-height:26px;padding:2px;font-size:10.5px">20m</button>
+              <button onclick="setQuickDepth(35)" class="btn" style="min-height:26px;padding:2px;font-size:10.5px">35m</button>
+              <button onclick="setQuickDepth(50)" class="btn" style="min-height:26px;padding:2px;font-size:10.5px">50m</button>
+              <button onclick="setQuickDepth(80)" class="btn" style="min-height:26px;padding:2px;font-size:10.5px">80m</button>
+              <button onclick="setQuickDepth(120)" class="btn" style="min-height:26px;padding:2px;font-size:10.5px">120m</button>
+            </div>
+            <div class="grid2">
+              <select data-sync="selCount" onchange="syncFromMirror(this)">
+                <option value="16">16 قطب</option>
+                <option value="24" selected>24 قطب</option>
+                <option value="32">32 قطب</option>
+                <option value="48">48 قطب</option>
+                <option value="64">64 قطب</option>
+              </select>
+              <select data-sync="selUnit" onchange="syncFromMirror(this)">
+                <option value="m" selected>متر (كل 0.25 م)</option>
+                <option value="cm">سم (كل 0.25 سم)</option>
+              </select>
+            </div>
+            <div class="row">
+              <button onclick="stepSpacing(-0.25)" class="btn">−0.25</button>
+              <input data-sync="inpSpacing" type="number" step="0.25" min="0.25" max="200" value="5.00" oninput="syncFromMirror(this)" onchange="syncFromMirror(this)" style="flex:1;min-width:0;text-align:center" class="mono">
+              <button onclick="stepSpacing(0.25)" class="btn">+0.25</button>
+            </div>
+            <div class="grid2">
+              <select data-sync="selArray" onchange="syncFromMirror(this)">
+                <option value="full_matrix" selected>🔷 مصفوفة كاملة</option>
+                <option value="wenner">Wenner-Alpha</option>
+                <option value="schlum">Schlumberger</option>
+                <option value="dipole">Dipole-Dipole</option>
+                <option value="gradient">Multi-Gradient</option>
+              </select>
+              <select data-sync="selScen" onchange="syncFromMirror(this)">
+                <option value="gold_void">فراغ + عرق ذهب</option>
+                <option value="void">فراغ أثري عميق</option>
+                <option value="water">مياه جوفية</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- INJECTION PULSE DURATION & DUAL PULSE (NEXT TO LINE TOOLS) -->
+          <div class="card sky">
+            <div class="card-h" style="color:#7dd3fc">
+              <span data-i18n="injHdr">⚡ مدة الحقن والنبضة الثنائية (T_on / IP)</span>
+              <span data-sync-text="matrixInfoTxt" class="mono" style="color:#fde047;font-size:10px">Full Matrix</span>
+            </div>
+            <div class="row" style="font-size:10px">
+              <span data-i18n="injDur" style="color:var(--mut);white-space:nowrap">مدة الحقن (ms):</span>
+              <input data-sync="inpTon" type="number" step="50" min="100" max="10000" value="1000" oninput="syncFromMirror(this)" onchange="syncFromMirror(this)" style="width:68px;text-align:center" class="mono">
+              <select data-sync="selStacks" onchange="syncFromMirror(this)" style="flex:1;font-size:10px">
+                <option value="1">تكديس 1×</option>
+                <option value="2" selected>تكديس 2×</option>
+                <option value="4">تكديس 4×</option>
+                <option value="8">تكديس 8×</option>
+              </select>
+            </div>
+            <div class="row" style="gap:3px;flex-wrap:wrap">
+              <button onclick="setQuickTon(250)" class="btn" style="padding:2px 6px;font-size:10px">250ms</button>
+              <button onclick="setQuickTon(500)" class="btn" style="padding:2px 6px;font-size:10px">500ms</button>
+              <button onclick="setQuickTon(1000)" class="btn" style="padding:2px 6px;font-size:10px">1s</button>
+              <button onclick="setQuickTon(2000)" class="btn" style="padding:2px 6px;font-size:10px">2s</button>
+              <button onclick="setQuickTon(4000)" class="btn" style="padding:2px 6px;font-size:10px">4s</button>
+            </div>
+            <div class="row" style="font-size:10px">
+              <span style="color:var(--mut);white-space:nowrap">سرعة المحاكاة:</span>
+              <select data-sync="selSpeed" onchange="syncFromMirror(this)" style="flex:1;font-size:10px">
+                <option value="1">سرعة 1× حقيقي</option>
+                <option value="20">سرعة 20×</option>
+                <option value="100" selected>سرعة 100× سريع</option>
+                <option value="999">⚡ فوري</option>
+              </select>
+            </div>
+            <div class="mono" style="font-size:9.5px;color:#cbd5e1;display:flex;justify-content:space-between;background:rgba(0,0,0,.3);padding:4px 6px;border-radius:6px">
+              <span data-sync-text="cycleTxt">دورة: +1.0s / IP 0.5s / -1.0s</span>
+              <span data-sync-text="estTimeTxt" style="color:#86efac">الوقت: —</span>
+            </div>
+          </div>
+
           <!-- LINE ANGLE + START/END FIRST -->
           <div class="card">
             <div class="card-h" style="color:#7dd3fc">
@@ -783,7 +971,21 @@ function setGoogleLayer(k){
     document.getElementById('ly-'+id).classList.toggle('on', id===k);
   });
 }
-function toggleDrawer(){ document.getElementById('drawer').classList.toggle('closed'); setTimeout(()=>{ map.resize(); drawGeoDepthOverlay(); }, 230); }
+function syncDrawerEdgeBtn(){
+  const drw = document.getElementById('drawer'), btn = document.getElementById('drawerEdgeBtn');
+  if(!drw || !btn) return;
+  const closed = drw.classList.contains('closed');
+  btn.textContent = closed ? '◀' : '▶';
+  btn.style.right = closed ? '0px' : (Math.round(drw.getBoundingClientRect().width) + 'px');
+}
+function toggleDrawer(forceClosed){
+  const drw = document.getElementById('drawer');
+  if(!drw) return;
+  if(typeof forceClosed === 'boolean') drw.classList.toggle('closed', forceClosed);
+  else drw.classList.toggle('closed');
+  syncDrawerEdgeBtn();
+  setTimeout(()=>{ syncDrawerEdgeBtn(); if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); } }, 230);
+}
 
 // ================= REAL HARDWARE HTTPS GPS (PULSING BLUE DOT) =================
 function activateRealGps(){
@@ -3365,25 +3567,59 @@ function toggleFloatHud(forceMin){
   if(!fb || !btn) return;
   const min = typeof forceMin === 'boolean' ? forceMin : !fb.classList.contains('min');
   fb.classList.toggle('min', min);
-  const lang = document.documentElement.lang || 'ar';
-  btn.textContent = min ? (lang==='ar' ? '▸ الشفافية والعمق' : '▸ Opacity & Depth') : tr('hudHide','▾ إخفاء');
+  btn.textContent = min ? '▲' : '▼';
 }
 function toggleLineTools(forceOpen){
   const body = document.getElementById('lineToolsBody'), btn = document.getElementById('btnLineToolsToggle');
   if(!body || !btn) return;
   const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
   body.style.display = open ? 'grid' : 'none';
-  const lang = document.documentElement.lang || 'ar';
-  btn.textContent = open ? (lang==='ar' ? '▾ إخفاء أدوات الخط' : '▾ Hide Line Tools') : (lang==='ar' ? '▸ إظهار أدوات الخط والانحناء' : '▸ Line & Bend Tools');
+  btn.textContent = open ? '▲' : '▼';
   setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
 }
 
-// Default both Transparency/Depth HUD and Line Tools HUD to hidden/collapsed on startup
+function syncFromMirror(el){
+  const id = el && el.getAttribute('data-sync');
+  if(!id) return;
+  const target = document.getElementById(id);
+  if(!target) return;
+  target.value = el.value;
+  const evName = el.tagName === 'SELECT' ? 'change' : 'input';
+  target.dispatchEvent(new Event(evName, { bubbles:true }));
+  syncAllMirrors();
+}
+function syncAllMirrors(){
+  document.querySelectorAll('[data-sync]').forEach(el => {
+    const id = el.getAttribute('data-sync');
+    const src = document.getElementById(id);
+    if(!src) return;
+    if(el.tagName === 'SELECT' && src.tagName === 'SELECT' && el.options.length !== src.options.length){
+      el.innerHTML = src.innerHTML;
+    }
+    if(document.activeElement !== el && el.value !== src.value){
+      el.value = src.value;
+    }
+  });
+  document.querySelectorAll('[data-sync-text]').forEach(el => {
+    const src = document.getElementById(el.getAttribute('data-sync-text'));
+    if(src && el.textContent !== src.textContent) el.textContent = src.textContent;
+  });
+  document.querySelectorAll('[data-sync-btn]').forEach(el => {
+    const src = document.getElementById(el.getAttribute('data-sync-btn'));
+    if(src) el.classList.toggle('on', src.classList.contains('on'));
+  });
+  document.querySelectorAll('[data-sync-vis]').forEach(el => {
+    const src = document.getElementById(el.getAttribute('data-sync-vis'));
+    if(src) el.style.display = src.style.display;
+  });
+}
+setInterval(syncAllMirrors, 250);
+
+// Default Transparency/Depth HUD, Line Tools HUD, and Drawer to hidden/collapsed on startup
 toggleFloatHud(true);
 toggleLineTools(false);
-if(window.innerWidth < 820){
-  document.getElementById('drawer').classList.add('closed');
-}
+toggleDrawer(true);
+window.addEventListener('resize', syncDrawerEdgeBtn);
 // ================= LAST-SESSION AUTO-SAVE ON CLOSE & STARTUP OPENING PAGE =================
 function saveLastSession(){
   try{
@@ -3541,9 +3777,10 @@ enableDragScroll(document.getElementById('hdrExtra'));
     const nw = Math.max(250, Math.min(820, sw + dx));
     drw.style.width = nw + 'px';
     drw.classList.toggle('wide', nw >= 490);
+    syncDrawerEdgeBtn();
     if(typeof map !== 'undefined' && map) map.resize();
   };
-  const stop = () => { if(!active) return; active = false; res.classList.remove('active'); drw.style.transition = ''; if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } };
+  const stop = () => { if(!active) return; active = false; res.classList.remove('active'); drw.style.transition = ''; syncDrawerEdgeBtn(); if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } };
   res.addEventListener('mousedown', e => { e.preventDefault(); start(e.clientX); });
   window.addEventListener('mousemove', e => move(e.clientX));
   window.addEventListener('mouseup', stop);
