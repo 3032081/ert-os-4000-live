@@ -33,6 +33,14 @@
   .os-clock-t{font-size:14.5px;font-weight:700;color:#fef08a;letter-spacing:.3px}
   .os-clock-d{font-size:11px;color:#7dd3fc;font-weight:600;line-height:1.2}
   .os-clock-tz{font-size:10px;color:#e2e8f0;font-weight:600;display:block}
+  .lang-pick{position:relative;display:inline-block}
+  .lang-btn{padding:6px 10px;min-height:36px;border-radius:9px;font-size:12.5px;font-weight:700;border:1.5px solid rgba(251,191,36,.52);background:#081020;color:#fef08a;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;width:100%;justify-content:space-between}
+  .lang-btn:hover{border-color:#fef08a}
+  .flag-img{width:20px;height:14px;border-radius:2px;object-fit:cover;box-shadow:0 0 2px rgba(0,0,0,.6);flex-shrink:0}
+  .lang-menu{position:absolute;top:calc(100% + 4px);inset-inline-start:0;min-width:210px;max-height:260px;overflow-y:auto;background:#0b1426;border:1.5px solid var(--gold);border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.85);z-index:4000;display:none;flex-direction:column;gap:2px}
+  .lang-menu.open{display:flex}
+  .lang-opt{padding:6px 9px;border-radius:7px;border:none;background:transparent;color:#f8fafc;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:start;width:100%}
+  .lang-opt:hover,.lang-opt.active{background:rgba(251,191,36,.22);color:#fef08a}
 
   /* BUTTONS & INPUTS (CRISP READABLE TYPOGRAPHY) */
   .btn{padding:6px 11px;min-height:36px;border-radius:9px;font-size:12.5px;font-weight:700;line-height:1.25;border:1px solid rgba(251,191,36,.48);background:linear-gradient(180deg,#1a2a48 0%,#111d35 100%);color:#ffffff;cursor:pointer;white-space:nowrap;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 6px rgba(0,0,0,.35);min-width:0}
@@ -252,7 +260,7 @@
       </div>
       <div class="grid2" style="gap:8px">
         <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="min-height:40px">⚙️ الإعدادات</button>
-        <select id="spLang" onchange="setLanguage(this.value)" style="min-height:40px;text-align:center"></select>
+        <div id="spLangWrap" class="lang-pick" style="width:100%"></div>
       </div>
     </div>
     <div style="font-size:10px;color:#94a3b8" class="mono">ERT PRO AI 4000 v4.9 &bull; Multi-User &bull; Auto-Save Active</div>
@@ -292,7 +300,7 @@
     </div>
     <div id="hdrExtra" class="hdr-extra">
       <button onclick="openSplash()" id="btnHomeTop" data-i18n="home" class="btn">🏠 صفحة الفتح</button>
-      <select id="selLang" onchange="setLanguage(this.value)" title="Language"></select>
+      <div id="selLangWrap" class="lang-pick"></div>
       <button onclick="openModal('files')" id="btnFiles" data-i18n="files" class="btn btn-gold">💾 الملفات المحفوظة</button>
       <button onclick="openModal('crv')" id="btnCrvTop" data-i18n="crv" class="btn">📈 المنحنيات</button>
       <button onclick="openModal('tbl')" id="btnTblTop" data-i18n="tbl" class="btn">📋 الجدول</button>
@@ -314,10 +322,10 @@
       <div class="card sky">
         <div class="card-h" style="color:#7dd3fc">
           <span data-i18n="cardGps">🔵 الموقع الفعلي (GPS حي)</span>
-          <span id="gpsStatus" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
+          <span id="gpsStatus" data-i18n="gpsReady" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
         </div>
         <div class="mono" style="font-size:10.5px;background:rgba(0,0,0,.35);padding:5px 7px;border-radius:7px;display:flex;justify-content:space-between">
-          <span id="gpsCoordsTxt">اضغط (موقعي) للالتقاط</span>
+          <span id="gpsCoordsTxt" data-i18n="gpsPrompt">اضغط (موقعي) للالتقاط</span>
           <span id="gpsAccTxt" style="color:#7dd3fc">—</span>
         </div>
         <div class="grid2">
@@ -393,11 +401,11 @@
         <!-- INJECTION PULSE DURATION & STACKING CONTROLS -->
         <div style="background:rgba(0,0,0,.34);border:1px solid rgba(56,189,248,.32);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:5px">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;color:#7dd3fc">
-            <span>⚡ مدة الحقن والنبضة الثنائية (T_on / IP)</span>
+            <span data-i18n="injHdr">⚡ مدة الحقن والنبضة الثنائية (T_on / IP)</span>
             <span id="matrixInfoTxt" class="mono" style="color:#fde047">Full Matrix</span>
           </div>
           <div class="row" style="font-size:10px">
-            <span style="color:var(--mut);white-space:nowrap">مدة الحقن (ms):</span>
+            <span data-i18n="injDur" style="color:var(--mut);white-space:nowrap">مدة الحقن (ms):</span>
             <input id="inpTon" type="number" step="50" min="100" max="10000" value="1000" oninput="updateTiming()" onchange="updateTiming()" style="width:68px;text-align:center" class="mono">
             <select id="selStacks" onchange="updateTiming()" style="flex:1;font-size:10px">
               <option value="1">تكديس 1×</option>
@@ -425,7 +433,7 @@
           </div>
         </div>
 
-        <button id="btnPickLine" onclick="startPickStartDir()" class="btn" style="border-color:#34d399;color:#a7f3d0">
+        <button id="btnPickLine" data-i18n="pickLineFull" onclick="startPickStartDir()" class="btn" style="border-color:#34d399;color:#a7f3d0">
           📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة
         </button>
         <div class="grid2 mono" style="font-size:9.5px;background:rgba(0,0,0,.35);padding:5px 6px;border-radius:7px">
@@ -1267,8 +1275,8 @@ function updateTiming(){
   const perReadingSec = ((2 * S.tonMs + 2 * toffMs) * S.stacks) / 1000;
   const totalSec = Math.round(perReadingSec * S.readings.length);
   const mins = Math.floor(totalSec / 60), secs = totalSec % 60;
-  document.getElementById('cycleTxt').textContent = `دورة: +${(S.tonMs/1000).toFixed(2)}s / IP ${(toffMs/1000).toFixed(2)}s / -${(S.tonMs/1000).toFixed(2)}s`;
-  document.getElementById('estTimeTxt').textContent = `الوقت: ${mins > 0 ? mins + 'm ' : ''}${secs}s`;
+  document.getElementById('cycleTxt').textContent = `${tr('cycleLbl','Cycle:')} +${(S.tonMs/1000).toFixed(2)}s / IP ${(toffMs/1000).toFixed(2)}s / -${(S.tonMs/1000).toFixed(2)}s`;
+  document.getElementById('estTimeTxt').textContent = `${tr('timeLbl','Est. Time:')} ${mins > 0 ? mins + 'm ' : ''}${secs}s`;
   updateQualityBar();
 }
 
@@ -1394,10 +1402,10 @@ function updateQualityBar(){
   const poor = S.electrodes.filter(e=>e.rc>5).length / Math.max(1, S.electrodes.length);
   const matrixBonus = (S.arr === 'full_matrix') ? 2 : 0;
   const qual = Math.max(45, Math.min(99, Math.round(98 + matrixBonus - rms*2.6 - poor*35)));
-  document.getElementById('ftRms').textContent = `نسبة الخطأ RMS: ${rms.toFixed(1)}%`;
-  document.getElementById('ftQual').textContent = `جودة الفحص: ${qual}% (${qual>=88?'ممتاز':qual>=72?'جيد جداً':'افحص الأقطاب'})`;
+  document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} ${rms.toFixed(1)}%`;
+  document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} ${qual}% (${qual>=88?tr('qualExc','Excellent'):qual>=72?tr('qualGood','Very Good'):tr('qualCheck','Check Stakes')})`;
   document.getElementById('rhoRangeTxt').textContent = sample.length ? `${rMin.toFixed(0)} – ${rMax.toFixed(0)} Ω·m` : '—';
-  const meta=[{t:'<40 مياه',bg:'#0284c7',fg:'#fff'},{t:'40–150 رطب',bg:'#10b981',fg:'#04140d'},{t:'150–500 طمي',bg:'#eab308',fg:'#1a1200'},{t:'500–1.5k صخر',bg:'#f97316',fg:'#fff'},{t:'>1.5k فراغ',bg:'#dc2626',fg:'#fff'}];
+  const meta=[{t:tr('zWater','<40 Water'),bg:'#0284c7',fg:'#fff'},{t:tr('zMoist','40–150 Moist'),bg:'#10b981',fg:'#04140d'},{t:tr('zClay','150–500 Clay'),bg:'#eab308',fg:'#1a1200'},{t:tr('zRock','500–1.5k Rock'),bg:'#f97316',fg:'#fff'},{t:tr('zVoid','>1.5k Void'),bg:'#dc2626',fg:'#fff'}];
   const tot = Math.max(1, sample.length);
   document.getElementById('segBar').innerHTML = bins.map((c,i)=>{ const p=Math.round(c/tot*100); return `<div class="seg-z" style="flex:${Math.max(10,p)};background:${meta[i].bg};color:${meta[i].fg}">${meta[i].t} (${p}%)</div>`; }).join('');
 }
@@ -1407,9 +1415,9 @@ function maxReachM(){ return (S.count - 1) * spM() * 0.25; }
 function effDepth(){ return Math.max(0.5, Math.min(S.targetDepthM, maxReachM())); }
 function updateDepthUI(){
   const reach = maxReachM(), ok = reach >= S.targetDepthM, zE = effDepth();
-  document.getElementById('maxReachTxt').textContent = `أقصى عمق للخط: ${reach.toFixed(1)}m`;
+  document.getElementById('maxReachTxt').textContent = `${tr('maxReach','Max Reach:')} ${reach.toFixed(1)}m`;
   const rb = document.getElementById('reachBadge');
-  rb.textContent = ok ? `✓ يغطي ${S.targetDepthM}m` : `⚠️ يحتاج توسيع (${reach.toFixed(1)}m)`;
+  rb.textContent = ok ? `${tr('covers','✓ Covers')} ${S.targetDepthM}m` : `${tr('needsExp','⚠️ Expand')} (${reach.toFixed(1)}m)`;
   rb.style.color = ok ? '#86efac' : '#fbbf24';
   document.getElementById('mapSliceDepthTxt').textContent = (S.mapSliceFrac * zE).toFixed(1) + ' m';
 }
@@ -2211,9 +2219,8 @@ function openModal(id){
       <div class="card gold">
         <div class="card-h">🌐 اللغة والوحدات</div>
         <label style="font-size:11px;color:#cbd5e1">لغة الواجهة / Language:
-          <select id="cfgLang" style="width:100%;margin-top:4px">
-            ${Object.entries(I18N).map(([code,v]) => `<option value="${code}" ${cfg.lang===code?'selected':''}>${v.label} (${v.dir.toUpperCase()})</option>`).join('')}
-          </select>
+          <input type="hidden" id="cfgLang" value="${cfg.lang || 'ar'}">
+          <div id="cfgLangWrap" class="lang-pick" style="width:100%;margin-top:4px"></div>
         </label>
         <label style="font-size:11px;color:#cbd5e1">وحدة المسافة الافتراضية:
           <select id="cfgUnit" style="width:100%;margin-top:4px">
@@ -2307,6 +2314,10 @@ function openModal(id){
         </div>
       </div>
     </div>`;
+    renderLangPicker('cfgLangWrap', cfg.lang || 'ar', code => {
+      const h = document.getElementById('cfgLang'); if(h) h.value = code;
+      setLanguage(code);
+    });
   } else if(id === 'update'){
     t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
     b.innerHTML = `<div class="card gold" style="gap:10px">
@@ -2412,7 +2423,14 @@ const I18N = {
     hudHide:'▾ إخفاء', sliceLbl:'🔪 شريحة العمق:', mapOpLbl:'🌫️ الخريطة', heatOpLbl:'🎨 التصوير', depthZ:'العمق Z', prog:'التقدم',
     test:'⚡ فحص الأقطاب', fix:'💧 إصلاح', run:'▶ تشغيل المسح', pause:'⏸ إيقاف مؤقت', resume:'▶ استئناف', reset:'↺ إعادة', saveScan:'💾 حفظ التصوير',
     expSec:'⏶ توسيع الشكل', expMap:'⏷ توسيع الخريطة', dragHint:'⇕ اسحب للتوسيع', sec2d:'📊 مقطع 2D', mod3d:'🧊 مجسم 3D', isoShort:'💎 عزل', calBtn:'✛ خطين X/Z', calStart:'⊢ بداية', calEnd:'⊣ نهاية', fullScr:'⤢ ملء الشاشة',
-    guideLbl:'📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:', closeBtn:'✕ إغلاق'
+    guideLbl:'📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:', closeBtn:'✕ إغلاق',
+    gpsReady:'جاهز', gpsPrompt:'اضغط (موقعي) للالتقاط', injHdr:'⚡ مدة الحقن والنبضة الثنائية (T_on / IP)', injDur:'مدة الحقن (ms):', pickLineFull:'📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة',
+    rmsLbl:'نسبة الخطأ RMS:', qualLbl:'جودة الفحص:', qualExc:'ممتاز', qualGood:'جيد جداً', qualCheck:'افحص الأقطاب',
+    zWater:'<40 مياه', zMoist:'40–150 رطب', zClay:'150–500 طمي', zRock:'500–1.5k صخر', zVoid:'>1.5k فراغ',
+    maxReach:'أقصى عمق للخط:', covers:'✓ يغطي', needsExp:'⚠️ يحتاج توسيع', cycleLbl:'دورة:', timeLbl:'الوقت:',
+    elecsUnit:'قطب', unitM:'متر (كل 0.25 م)', unitCm:'سم (كل 0.25 سم)', arrFull:'🔷 مصفوفة كاملة (حسب العمق)',
+    scGold:'فراغ + عرق ذهب', scVoid:'فراغ أثري عميق', scWater:'مياه جوفية', stackLbl:'تكديس', speedLbl:'سرعة', speedFast:'⚡ فوري',
+    manualLbl:'يدوي', autoLbl:'تلقائي', netOkLbl:'نت ✓', lastUse:'آخر استخدام', readyResume:'آخر استخدام: جاهز للاستكمال', noSession:'أهلاً بك — لم يتم حفظ جلسة سابقة بعد، اضغط بدء مسح جديد'
   },
   en:{ label:'🇺🇸 English', dir:'ltr',
     bootMsg:'⚡ Booting & Checking ERT PRO AI 4000...', bs1:'⚡ Injection & Matrix Core', bs2:'🗺️ Loading Google 3D Maps', bs3:'🔵 Acquiring Live GPS', bs4:'🛡️ REV228 Safety System',
@@ -2428,7 +2446,14 @@ const I18N = {
     hudHide:'▾ Hide', sliceLbl:'🔪 Depth Slice:', mapOpLbl:'🌫️ Map', heatOpLbl:'🎨 Imaging', depthZ:'Depth Z', prog:'Progress',
     test:'⚡ Contact R', fix:'💧 Fix', run:'▶ Start Scan', pause:'⏸ Pause', resume:'▶ Resume', reset:'↺ Reset', saveScan:'💾 Save Scan',
     expSec:'⏶ Expand Plot', expMap:'⏷ Expand Map', dragHint:'⇕ Drag to Resize', sec2d:'📊 2D Section', mod3d:'🧊 3D Model', isoShort:'💎 Isolate', calBtn:'✛ X/Z Crosshair', calStart:'⊢ Start', calEnd:'⊣ End', fullScr:'⤢ Fullscreen',
-    guideLbl:'📊 Resistivity-Segmented Guidance Scale:', closeBtn:'✕ Close'
+    guideLbl:'📊 Resistivity-Segmented Guidance Scale:', closeBtn:'✕ Close',
+    gpsReady:'Ready', gpsPrompt:'Press (My GPS) to capture', injHdr:'⚡ Injection Pulse & IP (T_on / IP)', injDur:'Pulse (ms):', pickLineFull:'📍 Pick START and END points on Map',
+    rmsLbl:'RMS Error:', qualLbl:'Scan Quality:', qualExc:'Excellent', qualGood:'Very Good', qualCheck:'Check Stakes',
+    zWater:'<40 Water', zMoist:'40–150 Moist', zClay:'150–500 Clay', zRock:'500–1.5k Rock', zVoid:'>1.5k Void',
+    maxReach:'Max Reach:', covers:'✓ Covers', needsExp:'⚠️ Expand line', cycleLbl:'Cycle:', timeLbl:'Est. Time:',
+    elecsUnit:'Electrodes', unitM:'Meters (0.25m step)', unitCm:'cm (0.25cm step)', arrFull:'🔷 Full Matrix (Auto Depth)',
+    scGold:'Void + Gold Vein', scVoid:'Deep Arch. Void', scWater:'Groundwater', stackLbl:'Stack', speedLbl:'Speed', speedFast:'⚡ Instant',
+    manualLbl:'Manual', autoLbl:'Auto', netOkLbl:'Net ✓', lastUse:'Last Session', readyResume:'Last Session: Ready to Resume', noSession:'Welcome — No saved session yet, press Start New Scan'
   },
   fr:{ label:'🇫🇷 Français', dir:'ltr',
     bootMsg:'⚡ Démarrage ERT PRO AI 4000...', bs1:'⚡ Noyau Injection & Matrice', bs2:'🗺️ Google Maps 3D', bs3:'🔵 Localisation GPS', bs4:'🛡️ Sécurité REV228',
@@ -2751,9 +2776,60 @@ const I18N = {
     guideLbl:'📊 สเกลค่าความต้านทาน:', closeBtn:'✕ ปิด'
   }
 };
+const LANG_CC = { ar:'sa', en:'us', fr:'fr', es:'es', de:'de', tr:'tr', ru:'ru', zh:'cn', ja:'jp', ko:'kr', pt:'br', it:'it', fa:'ir', ur:'pk', hi:'in', id:'id', nl:'nl', pl:'pl', el:'gr', uk:'ua', vi:'vn', th:'th' };
+function tr(key, fb=''){
+  const l = document.documentElement.lang || 'ar';
+  return (I18N[l] && I18N[l][key]) || (I18N.en && I18N.en[key]) || (I18N.ar && I18N.ar[key]) || fb;
+}
+function flagImg(code){
+  const cc = LANG_CC[code] || 'un';
+  return `<img class="flag-img" src="https://flagcdn.com/w24/${cc}.png" alt="${cc.toUpperCase()}" onerror="this.style.display='none'">`;
+}
+function langDisplayName(code){
+  const raw = (I18N[code] && I18N[code].label) || code.toUpperCase();
+  return raw.replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '');
+}
+function renderLangPicker(wrapId, currentLang, onPick){
+  const wrap = document.getElementById(wrapId); if(!wrap) return;
+  const cur = I18N[currentLang] ? currentLang : 'ar';
+  const name = langDisplayName(cur);
+  wrap.innerHTML = `
+    <button type="button" class="lang-btn" onclick="event.stopPropagation();toggleLangMenu('${wrapId}')">
+      <span style="display:inline-flex;align-items:center;gap:7px">${flagImg(cur)}<span>${name}</span></span>
+      <span style="font-size:10px;opacity:.85">▾</span>
+    </button>
+    <div class="lang-menu" id="${wrapId}_menu">
+      ${Object.keys(I18N).map(code => `
+        <button type="button" class="lang-opt ${code===cur?'active':''}" data-code="${code}">
+          ${flagImg(code)}<span>${langDisplayName(code)}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+  wrap.querySelectorAll('.lang-opt').forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      wrap.querySelector('.lang-menu')?.classList.remove('open');
+      if(onPick) onPick(btn.getAttribute('data-code'));
+    };
+  });
+}
+function toggleLangMenu(wrapId){
+  const m = document.getElementById(wrapId + '_menu');
+  const was = m && m.classList.contains('open');
+  document.querySelectorAll('.lang-menu.open').forEach(x => x.classList.remove('open'));
+  if(m && !was) m.classList.add('open');
+}
+document.addEventListener('click', () => document.querySelectorAll('.lang-menu.open').forEach(x => x.classList.remove('open')));
+
 function populateLangSelects(){
-  const opts = Object.entries(I18N).map(([code,v]) => `<option value="${code}">${v.label}</option>`).join('');
-  ['spLang','selLang'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML = opts; });
+  const cur = document.documentElement.lang || 'ar';
+  renderLangPicker('spLangWrap', cur, code => setLanguage(code));
+  renderLangPicker('selLangWrap', cur, code => setLanguage(code));
+  const cfgH = document.getElementById('cfgLang');
+  if(document.getElementById('cfgLangWrap')){
+    renderLangPicker('cfgLangWrap', cur, code => { if(cfgH) cfgH.value = code; setLanguage(code); });
+  }
 }
 function setLanguage(lang){
   if(!I18N[lang]) lang = 'ar';
@@ -2761,20 +2837,45 @@ function setLanguage(lang){
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir;
   populateLangSelects();
-  ['selLang','spLang','cfgLang'].forEach(id => { const e=document.getElementById(id); if(e) e.value = lang; });
+  const cfgH = document.getElementById('cfgLang'); if(cfgH) cfgH.value = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    const txt = t[key] || I18N.en[key] || I18N.ar[key];
+    const txt = tr(key, '');
     if(txt) el.textContent = txt;
   });
   const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr');
   if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '⏶') : (t.expandHdr || '⏷');
+  // Translate dropdown options so no Arabic leaks into other languages
+  const sc = document.getElementById('selCount');
+  if(sc) Array.from(sc.options).forEach(o => { o.textContent = `${o.value} ${tr('elecsUnit','Electrodes')}`; });
+  const su = document.getElementById('selUnit');
+  if(su){ if(su.options[0]) su.options[0].textContent = tr('unitM','Meters (0.25m)'); if(su.options[1]) su.options[1].textContent = tr('unitCm','cm (0.25cm)'); }
+  const sa = document.getElementById('selArray');
+  if(sa && sa.options[0]) sa.options[0].textContent = tr('arrFull','🔷 Full Matrix');
+  const ss = document.getElementById('selScen');
+  if(ss){ if(ss.options[0]) ss.options[0].textContent = tr('scGold','Void + Gold'); if(ss.options[1]) ss.options[1].textContent = tr('scVoid','Deep Void'); if(ss.options[2]) ss.options[2].textContent = tr('scWater','Groundwater'); }
+  const sk = document.getElementById('selStacks');
+  if(sk) Array.from(sk.options).forEach(o => { o.textContent = `${tr('stackLbl','Stack')} ${o.value}×`; });
+  const sp = document.getElementById('selSpeed');
+  if(sp){
+    if(sp.options[0]) sp.options[0].textContent = `${tr('speedLbl','Speed')} 1×`;
+    if(sp.options[1]) sp.options[1].textContent = `${tr('speedLbl','Speed')} 20×`;
+    if(sp.options[2]) sp.options[2].textContent = `${tr('speedLbl','Speed')} 100×`;
+    if(sp.options[3]) sp.options[3].textContent = tr('speedFast','⚡ Instant');
+  }
+  const lu = document.getElementById('loginUser'), lp = document.getElementById('loginPass');
+  if(lu) lu.placeholder = lang === 'ar' ? 'اسم المستخدم (Username)' : 'Username';
+  if(lp) lp.placeholder = lang === 'ar' ? 'كلمة المرور (Password)' : 'Password';
   try{
     localStorage.setItem('ert_os_lang_v1', lang);
     const c = JSON.parse(localStorage.getItem(userKey('ert_os_settings_v1')) || '{}');
     c.lang = lang;
     localStorage.setItem(userKey('ert_os_settings_v1'), JSON.stringify(c));
   }catch(_){}
+  if(typeof S !== 'undefined' && S.readings && S.readings.length){
+    try{ updateTiming(); updateDepthUI(); updateQualityBar(); }catch(_){}
+  }
+  if(typeof updateOsClock === 'function') try{ updateOsClock(); }catch(_){}
   if(typeof map !== 'undefined' && map){ setTimeout(()=>{ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 50); }
 }
 
@@ -2914,7 +3015,7 @@ function updateOsClock(){
   const p = getCurrentClockParts();
   tEl.textContent = p.dispTime;
   if(dEl) dEl.textContent = p.dispDate;
-  if(tzEl) tzEl.textContent = `${p.tzShort} • ${p.mode==='manual'?'يدوي':(_netSynced?'نت ✓':'تلقائي')}`;
+  if(tzEl) tzEl.textContent = `${p.tzShort} • ${p.mode==='manual'?tr('manualLbl','Manual'):(_netSynced?tr('netOkLbl','Net ✓'):tr('autoLbl','Auto'))}`;
   if(icEl) icEl.textContent = p.mode === 'manual' ? '✋' : (_netSynced ? '🌐' : '🕒');
 }
 async function syncInternetTime(notify=false){
@@ -3279,7 +3380,7 @@ function openSplash(withBoot=false, forceLock=false){
   const lc = getLockCfg();
   const needLock = (lc.lockEnabled && (lc.users||[]).length > 0) && (forceLock || !S.currentUser);
   const d = getLastSession(), box = document.getElementById('spLastBox');
-  if(box) box.textContent = d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m • القراءات ${d.scanIdx}/${S.readings.length}` : 'أهلاً بك — لم يتم حفظ جلسة سابقة بعد، اضغط بدء مسح جديد';
+  if(box) box.textContent = d ? `${tr('lastUse','Last Session')} (${d.savedAt}): ${d.count} ${tr('elecsUnit','Electrodes')} • ${d.targetDepthM}m • ${d.scanIdx}/${S.readings.length}` : tr('noSession','Welcome — Ready for New Scan');
   const bp = document.getElementById('bootPanel'), sa = document.getElementById('splashActions'), sl = document.getElementById('splashLogin');
   document.getElementById('splashScreen').classList.remove('hidden');
   const finish = () => {
