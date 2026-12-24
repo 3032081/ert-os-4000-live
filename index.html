@@ -445,6 +445,7 @@
           <button onclick="startSurveyScan()" id="btnRunBelow" class="btn btn-gold">▶ تشغيل المسح</button>
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" class="btn">↺ إعادة</button>
+          <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" class="btn" style="display:none;background:#16a34a;border-color:#4ade80;color:#fff">💾 حفظ التصوير</button>
         </div>
         <div class="row" style="gap:6px">
           <span id="calReadout" class="mono" style="color:#fde047;font-size:10.5px">X: — | Z: —</span>
@@ -1055,13 +1056,31 @@ function setAzimuth(v){ S.azDeg = ((parseInt(v,10) % 360) + 360) % 360; document
 function stepAzimuth(d){ setAzimuth(S.azDeg + d); }
 
 function syncScanBtns(){
-  const bp = document.getElementById('btnPauseBelow'), br = document.getElementById('btnRunBelow');
+  const bp = document.getElementById('btnPauseBelow'), br = document.getElementById('btnRunBelow'), bs = document.getElementById('btnSaveAfterScan');
   if(bp){
     const paused = !S.scanning && S.scanIdx > 0 && S.scanIdx < S.readings.length;
     bp.classList.toggle('on', paused);
-    bp.textContent = paused ? '▶ استئناف' : '⏸ إيقاف مؤقت';
+    bp.textContent = paused ? (I18N[document.documentElement.lang]?.resume || '▶ استئناف') : (I18N[document.documentElement.lang]?.pause || '⏸ إيقاف مؤقت');
   }
   if(br) br.classList.toggle('on', S.scanning);
+  if(bs){
+    const done = !S.scanning && S.readings.length > 0 && S.scanIdx >= S.readings.length;
+    bs.style.display = done ? 'inline-flex' : 'none';
+  }
+}
+function quickSaveAfterScan(){
+  const name = `Scan_${S.targetDepthM}m_${new Date().toISOString().slice(0,16).replace('T','_')}`;
+  const list = getSavedFiles();
+  list.unshift({
+    name, date: new Date().toLocaleString(),
+    startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
+    unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
+    tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
+    readingsCount: S.readings.length, scanIdx: S.scanIdx
+  });
+  localStorage.setItem('ert_os_saved_files_v1', JSON.stringify(list.slice(0, 30)));
+  setStatus(`💾 تم حفظ التصوير "${name}" في الملفات المحفوظة`);
+  openModal('files');
 }
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
 function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
