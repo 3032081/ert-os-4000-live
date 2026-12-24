@@ -202,12 +202,29 @@
     </div>
 
     <!-- DEVICE LOCK LOGIN SCREEN (when lockEnabled) -->
-    <div id="splashLogin" style="display:none;flex-direction:column;gap:8px;text-align:right">
+    <div id="splashLogin" style="display:none;flex-direction:column;gap:8px">
       <div data-i18n="lockBanner" style="background:linear-gradient(135deg,rgba(239,68,68,.18),rgba(217,119,6,.12));border:1px solid rgba(248,113,113,.48);border-radius:11px;padding:8px 10px;font-size:12px;color:#fecaca;text-align:center;font-weight:800">
         🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول
       </div>
+      <div id="savedUsersWrap" style="display:none;flex-direction:column;gap:5px;background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.28);border-radius:10px;padding:7px 9px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7dd3fc;font-weight:700">
+          <span data-i18n="savedUsersLbl">👤 مستخدمون سبق دخولهم:</span>
+          <button type="button" onclick="clearAllSavedLoginUsers()" data-i18n="clearAll" class="btn" style="padding:1px 7px;font-size:9.5px;border-color:rgba(248,113,113,.45);color:#fca5a5">✕ مسح الكل</button>
+        </div>
+        <div id="savedUsersList" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+      </div>
       <input id="loginUser" type="text" placeholder="اسم المستخدم (Username)" autocomplete="username" style="width:100%">
-      <input id="loginPass" type="password" placeholder="كلمة المرور (Password)" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockDevice()" style="width:100%;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700;outline:none">
+      <div style="position:relative;display:flex;align-items:center">
+        <input id="loginPass" type="password" placeholder="كلمة المرور (Password)" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockDevice()" style="width:100%;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;padding-inline-end:38px;min-height:35px;font-size:12px;font-weight:700;outline:none">
+        <button type="button" id="btnTogglePass" onclick="togglePassVis('loginPass','btnTogglePass')" title="إظهار / إخفاء كلمة المرور" style="position:absolute;inset-inline-end:5px;background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:15px;padding:4px 6px;line-height:1">👁️</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:#cbd5e1">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none">
+          <input id="chkRememberMe" type="checkbox" onchange="onRememberToggle(this.checked)" style="width:16px;height:16px;accent-color:#d4af37;cursor:pointer">
+          <span data-i18n="rememberMe">تذكرني</span>
+        </label>
+        <button type="button" id="btnForgetMe" onclick="forgetRememberedLogin()" data-i18n="forgetMe" style="display:none;background:transparent;border:1px solid rgba(248,113,113,.4);color:#fca5a5;border-radius:6px;padding:2px 8px;font-size:10px;cursor:pointer">✕ إزالة التذكر</button>
+      </div>
       <div id="loginErr" data-i18n="loginErr" style="display:none;color:#f87171;font-size:11px;font-weight:800;text-align:center">❌ اسم المستخدم أو كلمة المرور غير صحيحة</div>
       <button onclick="unlockDevice()" data-i18n="unlockBtn" class="btn btn-gold" style="width:100%;min-height:44px;font-size:13.5px">🔓 فتح الجهاز</button>
     </div>
@@ -2217,7 +2234,10 @@ function openModal(id){
         </label>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <input id="cfgNewUser" type="text" placeholder="اسم المستخدم" style="flex:1;min-width:110px">
-          <input id="cfgNewPass" type="password" placeholder="كلمة المرور" style="flex:1;min-width:110px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700;outline:none">
+          <div style="position:relative;flex:1;min-width:120px;display:flex;align-items:center">
+            <input id="cfgNewPass" type="password" placeholder="كلمة المرور" style="width:100%;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;padding-inline-end:34px;min-height:35px;font-size:12px;font-weight:700;outline:none">
+            <button type="button" id="btnToggleCfgPass" onclick="togglePassVis('cfgNewPass','btnToggleCfgPass')" style="position:absolute;inset-inline-end:4px;background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:14px;padding:3px 5px;line-height:1">👁️</button>
+          </div>
           <select id="cfgNewRole"><option value="مدير">مدير</option><option value="مشغل">مشغل</option></select>
           <button onclick="addLockUser()" class="btn btn-sky">➕ إضافة مستخدم</button>
         </div>
@@ -2324,7 +2344,7 @@ function toggleTaskbarExpand(){
 const I18N = {
   ar:{ label:'🇸🇦 العربية', dir:'rtl',
     bootMsg:'⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...', bs1:'⚡ نواة الحقن والمصفوفة', bs2:'🗺️ تحميل خرائط Google 3D', bs3:'🔵 تحديد الموقع الحالي GPS', bs4:'🛡️ نظام الأمان REV228',
-    lockBanner:'🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول', loginErr:'❌ اسم المستخدم أو كلمة المرور غير صحيحة', unlockBtn:'🔓 فتح الجهاز',
+    lockBanner:'🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول', loginErr:'❌ اسم المستخدم أو كلمة المرور غير صحيحة', unlockBtn:'🔓 فتح الجهاز', savedUsersLbl:'👤 مستخدمون سبق دخولهم:', clearAll:'✕ مسح الكل', rememberMe:'تذكرني', forgetMe:'✕ إزالة التذكر',
     spResume:'▶ استكمال آخر استخدام', spNewGps:'🔵 مسح جديد + GPS حي',
     sub:'خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS', gps:'🔵 موقعي', pick:'📍 بداية/نهاية', m3d:'🌐 خريطة 3D', flip:'🔄 قلب الخريطة', tomo:'🧊 2D / 3D', expandHdr:'⏷ شريط المهام', collapseHdr:'⏶ طي الشريط', ctrl:'⚙️ التحكم', home:'🏠 صفحة الفتح',
     files:'💾 الملفات المحفوظة', crv:'📈 المنحنيات', tbl:'📋 الجدول', rc:'⚡ مقاومة الأقطاب', set:'⚙️ الإعدادات', upd:'🔄 التحديث', about:'ℹ️ عنا', safe:'🛡️ الأمان REV228',
@@ -2340,7 +2360,7 @@ const I18N = {
   },
   en:{ label:'🇺🇸 English', dir:'ltr',
     bootMsg:'⚡ Booting & Checking ERT PRO AI 4000...', bs1:'⚡ Injection & Matrix Core', bs2:'🗺️ Loading Google 3D Maps', bs3:'🔵 Acquiring Live GPS', bs4:'🛡️ REV228 Safety System',
-    lockBanner:'🔒 Device Locked — Enter Username & Password', loginErr:'❌ Invalid username or password', unlockBtn:'🔓 Unlock Device',
+    lockBanner:'🔒 Device Locked — Enter Username & Password', loginErr:'❌ Invalid username or password', unlockBtn:'🔓 Unlock Device', savedUsersLbl:'👤 Previously Logged-In Users:', clearAll:'✕ Clear All', rememberMe:'Remember Me', forgetMe:'✕ Forget Me',
     spResume:'▶ Resume Last Session', spNewGps:'🔵 New Scan + Live GPS',
     sub:'Live 3D Google Maps + Target Depth + 2D/3D + Real GPS', gps:'🔵 My GPS', pick:'📍 Start/End', m3d:'🌐 3D Map', flip:'🔄 Flip Map', tomo:'🧊 2D / 3D', expandHdr:'⏷ Taskbar', collapseHdr:'⏶ Collapse', ctrl:'⚙️ Controls', home:'🏠 Boot Screen',
     files:'💾 Saved Files', crv:'📈 Curves', tbl:'📋 Table', rc:'⚡ Contact R', set:'⚙️ Settings', upd:'🔄 Update', about:'ℹ️ About', safe:'🛡️ Safety REV228',
@@ -2817,6 +2837,106 @@ function lockDeviceNow(){
   closeModal();
   openSplash(false, true);
 }
+function togglePassVis(inpId, btnId){
+  const inp = document.getElementById(inpId), btn = document.getElementById(btnId);
+  if(!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  if(btn) btn.textContent = show ? '🙈' : '👁️';
+}
+function getSavedLoginUsers(){
+  try{ return JSON.parse(localStorage.getItem('ert_os_saved_users_v1') || '[]'); }catch(_){ return []; }
+}
+function setSavedLoginUsers(arr){
+  try{ localStorage.setItem('ert_os_saved_users_v1', JSON.stringify(arr.slice(0, 12))); }catch(_){}
+}
+function getRememberedLogin(){
+  try{ return JSON.parse(localStorage.getItem('ert_os_remember_v1') || 'null'); }catch(_){ return null; }
+}
+function setRememberedLogin(obj){
+  try{
+    if(obj) localStorage.setItem('ert_os_remember_v1', JSON.stringify(obj));
+    else localStorage.removeItem('ert_os_remember_v1');
+  }catch(_){}
+}
+function renderSavedLoginUsers(){
+  const wrap = document.getElementById('savedUsersWrap'), list = document.getElementById('savedUsersList');
+  if(!wrap || !list) return;
+  const arr = getSavedLoginUsers();
+  if(!arr.length){ wrap.style.display = 'none'; list.innerHTML = ''; return; }
+  wrap.style.display = 'flex';
+  list.innerHTML = arr.map((x, idx) => `
+    <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(30,41,59,.92);border:1px solid rgba(212,175,55,.4);border-radius:999px;padding:3px 6px;font-size:11px">
+      <button type="button" onclick="selectSavedLoginUser(${idx})" style="background:transparent;border:none;color:#fde68a;font-weight:800;cursor:pointer;padding:0 3px;font-size:11px">👤 ${x.user}${x.pass?' 🔑':''}</button>
+      <button type="button" onclick="removeSavedLoginUser(${idx})" title="حذف الاسم" style="background:rgba(239,68,68,.22);border:none;color:#fca5a5;border-radius:50%;width:17px;height:17px;line-height:15px;font-size:10px;cursor:pointer;padding:0">✕</button>
+    </div>
+  `).join('');
+}
+function selectSavedLoginUser(idx){
+  const item = getSavedLoginUsers()[idx]; if(!item) return;
+  const uEl = document.getElementById('loginUser'), pEl = document.getElementById('loginPass'), chk = document.getElementById('chkRememberMe');
+  if(uEl) uEl.value = item.user || '';
+  if(pEl) pEl.value = item.pass || '';
+  if(chk) chk.checked = !!item.pass;
+  const fBtn = document.getElementById('btnForgetMe'); if(fBtn) fBtn.style.display = item.pass ? 'inline-block' : 'none';
+  if(!item.pass && pEl) pEl.focus();
+}
+function removeSavedLoginUser(idx){
+  const arr = getSavedLoginUsers();
+  const removed = arr.splice(idx, 1)[0];
+  setSavedLoginUsers(arr);
+  const rem = getRememberedLogin();
+  if(removed && rem && rem.user === removed.user){
+    setRememberedLogin(null);
+    const chk = document.getElementById('chkRememberMe'); if(chk) chk.checked = false;
+    const fBtn = document.getElementById('btnForgetMe'); if(fBtn) fBtn.style.display = 'none';
+  }
+  const uEl = document.getElementById('loginUser'), pEl = document.getElementById('loginPass');
+  if(removed && uEl && uEl.value.trim() === removed.user){ uEl.value = ''; if(pEl) pEl.value = ''; }
+  renderSavedLoginUsers();
+}
+function clearAllSavedLoginUsers(){
+  setSavedLoginUsers([]);
+  forgetRememberedLogin();
+  renderSavedLoginUsers();
+}
+function onRememberToggle(checked){
+  if(!checked){
+    setRememberedLogin(null);
+    const u = (document.getElementById('loginUser')?.value || '').trim();
+    if(u){
+      const arr = getSavedLoginUsers().map(x => x.user === u ? { user: x.user, pass: '' } : x);
+      setSavedLoginUsers(arr);
+      renderSavedLoginUsers();
+    }
+    const fBtn = document.getElementById('btnForgetMe'); if(fBtn) fBtn.style.display = 'none';
+  }
+}
+function forgetRememberedLogin(){
+  setRememberedLogin(null);
+  const chk = document.getElementById('chkRememberMe'); if(chk) chk.checked = false;
+  const fBtn = document.getElementById('btnForgetMe'); if(fBtn) fBtn.style.display = 'none';
+  const pEl = document.getElementById('loginPass'); if(pEl) pEl.value = '';
+  const u = (document.getElementById('loginUser')?.value || '').trim();
+  if(u){
+    const arr = getSavedLoginUsers().map(x => x.user === u ? { user: x.user, pass: '' } : x);
+    setSavedLoginUsers(arr);
+    renderSavedLoginUsers();
+  }
+}
+function applyRememberedLogin(){
+  const rem = getRememberedLogin();
+  const uEl = document.getElementById('loginUser'), pEl = document.getElementById('loginPass'), chk = document.getElementById('chkRememberMe'), fBtn = document.getElementById('btnForgetMe');
+  if(rem && rem.user){
+    if(uEl) uEl.value = rem.user;
+    if(pEl) pEl.value = rem.pass || '';
+    if(chk) chk.checked = true;
+    if(fBtn) fBtn.style.display = 'inline-block';
+  } else {
+    if(chk) chk.checked = false;
+    if(fBtn) fBtn.style.display = 'none';
+  }
+}
 function unlockDevice(){
   const u = (document.getElementById('loginUser')?.value || '').trim();
   const p = (document.getElementById('loginPass')?.value || '').trim();
@@ -2827,6 +2947,12 @@ function unlockDevice(){
     if(err) err.style.display = 'block';
     return;
   }
+  const remember = !!document.getElementById('chkRememberMe')?.checked;
+  const arr = getSavedLoginUsers().filter(x => x.user !== u);
+  arr.unshift({ user: u, pass: remember ? p : '' });
+  setSavedLoginUsers(arr);
+  setRememberedLogin(remember ? { user: u, pass: p } : null);
+  renderSavedLoginUsers();
   S.currentUser = found;
   document.getElementById('loginErr').style.display = 'none';
   document.getElementById('splashLogin').style.display = 'none';
@@ -2965,7 +3091,7 @@ function openSplash(withBoot=false, forceLock=false){
   document.getElementById('splashScreen').classList.remove('hidden');
   const finish = () => {
     if(bp) bp.style.display = 'none';
-    if(needLock){ if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
+    if(needLock){ renderSavedLoginUsers(); applyRememberedLogin(); if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
     else { if(sl) sl.style.display = 'none'; if(sa) sa.style.display = 'flex'; }
   };
   if(!withBoot){ finish(); return; }
