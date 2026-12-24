@@ -77,10 +77,11 @@
   .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(7,12,22,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:6px 8px;width:232px;max-width:calc(100vw - 68px);font-size:10px;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
-  .sec-splitter{height:22px;background:linear-gradient(180deg,#0f192d,#080e1b);border-top:1px solid rgba(212,175,55,.45);border-bottom:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650}
+  .field-act-bar{background:#091122;border-top:1px solid var(--border);padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
+  .sec-splitter{height:30px;background:linear-gradient(180deg,#0f192d,#080e1b);border-top:1px solid rgba(212,175,55,.45);border-bottom:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650}
   .sec-grip{width:54px;height:4px;border-radius:4px;background:rgba(245,223,148,.65);margin:0 auto}
-  .mini-sec{height:155px;min-height:80px;max-height:76%;background:#060c17;display:flex;flex-direction:column;flex-shrink:0;z-index:600}
-  .mini-sec-h{padding:3px 10px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.07);gap:6px;flex-wrap:wrap}
+  .mini-sec{height:165px;min-height:86px;max-height:76%;background:#060c17;display:flex;flex-direction:column;flex-shrink:0;z-index:600}
+  .mini-sec-h{padding:5px 8px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:11px;border-bottom:1px solid rgba(255,255,255,.07);gap:6px;flex-wrap:wrap}
   .mini-sec canvas{width:100%;flex:1;min-height:0;display:block}
 
   /* FOOTER SEGMENTED RESISTIVITY BAR */
@@ -414,33 +415,44 @@
         </div>
       </div>
 
+      <!-- TEST / FIX / RUN / PAUSE ACTION BAR BELOW GOOGLE MAPS -->
+      <div id="fieldActionBar" class="field-act-bar">
+        <div class="row" style="gap:5px;flex-wrap:wrap">
+          <button onclick="runContactCheck()" id="btnTestBelow" class="btn btn-sky">⚡ فحص الأقطاب</button>
+          <button onclick="fixPoorStakes()" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
+          <button onclick="startSurveyScan()" id="btnRunBelow" class="btn btn-gold">▶ تشغيل المسح</button>
+          <button onclick="pauseSurveyScan()" id="btnPauseBelow" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
+          <button onclick="resetSurveyScan()" class="btn">↺ إعادة</button>
+        </div>
+        <div class="row" style="gap:6px">
+          <span id="calReadout" class="mono" style="color:#fde047;font-size:10.5px">X: — | Z: —</span>
+          <span id="secStats" class="mono" style="color:#7dd3fc;font-size:10.5px">0 / 0</span>
+        </div>
+      </div>
+
       <!-- DRAGGABLE UP/DOWN SPLITTER BETWEEN MAP & GEOMETRIC SECTION -->
       <div id="secSplitter" class="sec-splitter" title="اسحب لأعلى أو لأسفل لتوسيع الخريطة أو الشكل الهندسي">
-        <div class="row" style="gap:4px">
-          <button onclick="event.stopPropagation();setMiniHeightPct(60)" class="btn" style="padding:1px 6px;font-size:9px">⏶ توسيع الشكل</button>
-          <button onclick="event.stopPropagation();setMiniHeightPct(42)" class="btn" style="padding:1px 6px;font-size:9px">⚖️ 50/50</button>
-          <button onclick="event.stopPropagation();setMiniHeightPct(18)" class="btn" style="padding:1px 6px;font-size:9px">⏷ توسيع الخريطة</button>
+        <div class="row" style="gap:5px">
+          <button onclick="event.stopPropagation();setMiniHeightPct(60)" class="btn">⏶ توسيع الشكل</button>
+          <button onclick="event.stopPropagation();setMiniHeightPct(42)" class="btn">⚖️ 50/50</button>
+          <button onclick="event.stopPropagation();setMiniHeightPct(18)" class="btn">⏷ توسيع الخريطة</button>
         </div>
         <div class="sec-grip"></div>
-        <span style="font-size:9px;color:#94a3b8">⇕ اسحب للتوسيع</span>
+        <span style="font-size:10px;color:#94a3b8">⇕ اسحب للتوسيع</span>
       </div>
 
       <!-- SYNCED LIVE 2D / 3D SUBSURFACE DRAWER UNDER GOOGLE MAPS -->
       <div id="miniSec" class="mini-sec">
         <div class="mini-sec-h">
-          <div class="row" style="gap:4px;flex-wrap:wrap">
-            <button id="ms-2d" onclick="setMiniMode('2d')" class="btn on" style="padding:1.5px 6px;font-size:9.5px">📊 مقطع 2D</button>
-            <button id="ms-3d" onclick="setMiniMode('3d')" class="btn btn-purp" style="padding:1.5px 6px;font-size:9.5px">🧊 مجسم 3D</button>
-            <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" class="btn" style="padding:1.5px 6px;font-size:9.5px">💎 عزل</button>
-            <button id="ms-cal" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on" style="padding:1.5px 6px;font-size:9.5px">✛ خطين X/Z</button>
-            <button onclick="setCalStart()" class="btn" style="padding:1.5px 6px;font-size:9.5px;border-color:#22c55e;color:#86efac">⊢ بداية</button>
-            <button onclick="setCalEnd()" class="btn" style="padding:1.5px 6px;font-size:9.5px;border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
-            <button onclick="clearCalRange()" class="btn" style="padding:1.5px 5px;font-size:9px">✕</button>
-            <button onclick="openModal('tomo')" class="btn btn-gold" style="padding:1.5px 6px;font-size:9.5px">⤢ ملء الشاشة</button>
-          </div>
-          <div class="row" style="gap:8px">
-            <span id="calReadout" class="mono" style="color:#fde047;font-size:9.5px">X: — | Z: —</span>
-            <span id="secStats" class="mono" style="color:#7dd3fc">0 / 0</span>
+          <div class="row" style="gap:5px;flex-wrap:wrap">
+            <button id="ms-2d" onclick="setMiniMode('2d')" class="btn on">📊 مقطع 2D</button>
+            <button id="ms-3d" onclick="setMiniMode('3d')" class="btn btn-purp">🧊 مجسم 3D</button>
+            <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" class="btn">💎 عزل</button>
+            <button id="ms-cal" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
+            <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
+            <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
+            <button onclick="clearCalRange()" class="btn">✕</button>
+            <button onclick="openModal('tomo')" class="btn btn-gold">⤢ ملء الشاشة</button>
           </div>
         </div>
         <canvas id="miniSecCanvas" style="touch-action:none;cursor:crosshair"></canvas>
@@ -1020,14 +1032,39 @@ function resetLineShift(){ S.shiftM = 0; buildBentLine(); drawAllMapLayers(); }
 function setAzimuth(v){ S.azDeg = ((parseInt(v,10) % 360) + 360) % 360; document.getElementById('azLbl').textContent = S.azDeg + '°'; document.getElementById('rngAz').value = S.azDeg; buildBentLine(); drawAllMapLayers(); }
 function stepAzimuth(d){ setAzimuth(S.azDeg + d); }
 
-function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
+function syncScanBtns(){
+  const bp = document.getElementById('btnPauseBelow'), br = document.getElementById('btnRunBelow');
+  if(bp){
+    const paused = !S.scanning && S.scanIdx > 0 && S.scanIdx < S.readings.length;
+    bp.classList.toggle('on', paused);
+    bp.textContent = paused ? '▶ استئناف' : '⏸ إيقاف مؤقت';
+  }
+  if(br) br.classList.toggle('on', S.scanning);
+}
+function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
 function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
 function startSurveyScan(){
   if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
   if(S.scanIdx >= S.readings.length) S.scanIdx = 0;
-  S.scanning = true;
+  S.scanning = true; syncScanBtns();
   setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
+}
+function pauseSurveyScan(){
+  if(S.scanning){
+    S.scanning = false; syncScanBtns();
+    setStatus(`⏸ تم الإيقاف المؤقت عند القراءة ${S.scanIdx}/${S.readings.length} — اضغط (▶ استئناف) للمتابعة`);
+  } else if(S.checking){
+    S.checking = false; syncScanBtns();
+    setStatus('⏸ تم إيقاف فحص الأقطاب مؤقتاً');
+  } else if(S.scanIdx > 0 && S.scanIdx < S.readings.length){
+    startSurveyScan();
+  }
+}
+function resetSurveyScan(){
+  S.scanning = false; S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0;
+  syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+  setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
 }
 
 // ================= FULL MATRIX & INJECTION PULSE DURATION ENGINE =================
@@ -1982,7 +2019,7 @@ setInterval(() => {
     }
     updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
     if(S.scanIdx >= S.readings.length){
-      S.scanning = false;
+      S.scanning = false; syncScanBtns();
       setStatus(`✅ اكتمل فحص المصفوفة الكاملة (${S.readings.length} قراءة • مدة حقن ${S.tonMs}ms × ${S.stacks})`);
     }
   }
