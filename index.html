@@ -1825,6 +1825,27 @@ function draw2DSectionOn(c, detailed){
     ctx.fillText(`Z:${zm}m`, pl - 4, hz + 3);
   }
 
+  if(c._hover){
+    const hv = c._hover;
+    const rho = evalSubsurface(hv.xN, hv.zN);
+    const xm = (hv.xN * Lm).toFixed(1), zm = (hv.zN * zE).toFixed(1);
+    const eIdx = Math.min(S.count, Math.max(1, Math.round(hv.xN * (S.count - 1)) + 1));
+    const tag = rho < 40 ? 'مياه' : (rho < 150 ? 'رطب' : (rho < 500 ? 'طمي' : (rho < 1500 ? 'صخر' : 'فراغ/عرق')));
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(hv.px, hv.py, 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = ertColor(rho, 1);
+    ctx.beginPath(); ctx.arc(hv.px, hv.py, 3, 0, Math.PI * 2); ctx.fill();
+    const bw = 166, bh = 34;
+    const bx = (hv.px + 12 + bw <= W - 4) ? hv.px + 12 : Math.max(4, hv.px - bw - 12);
+    const by = (hv.py - bh - 8 >= 4) ? hv.py - bh - 8 : Math.min(H - bh - 4, hv.py + 10);
+    ctx.fillStyle = 'rgba(6,10,18,0.94)'; ctx.strokeStyle = ertColor(rho, 0.95); ctx.lineWidth = 1.4;
+    ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px ui-monospace,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`ρa = ${rho.toFixed(1)} Ω·m (${tag})`, bx + 6, by + 13);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = '9.5px ui-monospace,monospace';
+    ctx.fillText(`X:${xm}m (E${eIdx}) | Z:${zm}m`, bx + 6, by + 27);
+  }
+
   if(empty){
     ctx.fillStyle = 'rgba(226,232,240,0.8)'; ctx.textAlign = 'center'; ctx.font = 'bold ' + (compact ? 10 : 12) + 'px system-ui';
     ctx.fillText('اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة', pl + gw/2, pt + gh/2 + 4);
@@ -1979,7 +2000,25 @@ function attachSectionPointer(c, getMode, redraw){
     else { drag = { mode:'rot', x: e.clientX, y: e.clientY }; c.style.cursor = 'grabbing'; }
   });
   c.addEventListener('pointermove', e => {
-    if(!drag) return;
+    if(!drag){
+      if(getMode() === '2d' && c._plot){
+        const P = c._plot, r = c.getBoundingClientRect();
+        const lx = e.clientX - r.left, ly = e.clientY - r.top;
+        if(lx >= P.pl && lx <= P.pl + P.gw && ly >= P.pt && ly <= P.pt + P.gh){
+          let xN = Math.max(0, Math.min(1, (lx - P.pl) / P.gw));
+          if(S.flipLR) xN = 1 - xN;
+          const zN = Math.max(0, Math.min(1, (ly - P.pt) / P.gh));
+          c._hover = { xN, zN, px: lx, py: ly };
+          const xm = (xN * (S.count - 1) * spM()).toFixed(1), zm = (zN * effDepth()).toFixed(1);
+          const eIdx = Math.min(S.count, Math.max(1, Math.round(xN * (S.count - 1)) + 1));
+          const rho = evalSubsurface(xN, zN).toFixed(0);
+          const el = document.getElementById('calReadout'); if(el) el.textContent = `X:${xm}m(E${eIdx}) Z:${zm}m ρ:${rho}Ω`;
+          const te = document.getElementById('tmCalReadout'); if(te) te.textContent = `X:${xm}m(E${eIdx}) Z:${zm}m ρ:${rho}Ω`;
+          requestAnimationFrame(redraw);
+        } else if(c._hover){ c._hover = null; requestAnimationFrame(redraw); }
+      }
+      return;
+    }
     if(drag.mode === 'cal'){ moveCal(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
     S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
@@ -1988,6 +2027,7 @@ function attachSectionPointer(c, getMode, redraw){
   });
   const end = () => { drag = null; c.style.cursor = getMode() === '2d' ? 'crosshair' : 'grab'; };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  c.addEventListener('pointerleave', () => { if(c._hover){ c._hover = null; updateCalReadout(); requestAnimationFrame(redraw); } });
 }
 attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode, drawMiniSection);
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
@@ -2196,18 +2236,33 @@ function closeModal(){ document.getElementById('modalBg').classList.remove('open
 function drawModalCurves(){
   const plot=(id,pts,col,yLbl)=>{
     const c=document.getElementById(id); if(!c)return;
-    const P=prepCanvas(c); if(!P)return;
-    const {ctx,W,H}=P;
-    ctx.fillStyle='#050a14'; ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='rgba(148,163,184,.16)'; ctx.lineWidth=1;
-    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(28,H*i/4);ctx.lineTo(W-10,H*i/4);ctx.stroke();}
-    if(!pts.length) return;
-    const mn=Math.min(...pts), mx=Math.max(...pts), span=Math.max(1e-6, mx-mn);
-    ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
-    pts.forEach((v,i)=>{ const x=32+(i/Math.max(1,pts.length-1))*(W-42), y=H-18-((v-mn)/span)*(H-32); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
-    ctx.stroke();
-    ctx.fillStyle='#94a3b8'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
-    ctx.fillText(mx.toFixed(0)+(yLbl||''), 4, 12); ctx.fillText(mn.toFixed(0)+(yLbl||''), 4, H-8);
+    const draw=(hx)=>{
+      const P=prepCanvas(c); if(!P)return;
+      const {ctx,W,H}=P;
+      ctx.fillStyle='#050a14'; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle='rgba(148,163,184,.16)'; ctx.lineWidth=1;
+      for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(28,H*i/4);ctx.lineTo(W-10,H*i/4);ctx.stroke();}
+      if(!pts.length) return;
+      const mn=Math.min(...pts), mx=Math.max(...pts), span=Math.max(1e-6, mx-mn);
+      ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
+      pts.forEach((v,i)=>{ const x=32+(i/Math.max(1,pts.length-1))*(W-42), y=H-18-((v-mn)/span)*(H-32); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+      ctx.stroke();
+      ctx.fillStyle='#94a3b8'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
+      ctx.fillText(mx.toFixed(1)+(yLbl||''), 4, 12); ctx.fillText(mn.toFixed(1)+(yLbl||''), 4, H-8);
+      if(typeof hx==='number'){
+        const t=Math.max(0,Math.min(1,(hx-32)/Math.max(1,W-42)));
+        const idx=Math.round(t*(pts.length-1)), v=pts[idx];
+        const px=32+(idx/Math.max(1,pts.length-1))*(W-42), py=H-18-((v-mn)/span)*(H-32);
+        ctx.setLineDash([3,3]); ctx.strokeStyle='#fde047'; ctx.beginPath(); ctx.moveTo(px,8); ctx.lineTo(px,H-12); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(px,py,4,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='rgba(6,10,18,.92)'; ctx.fillRect(Math.min(W-94,Math.max(32,px-42)), 4, 88, 16);
+        ctx.fillStyle='#fde047'; ctx.font='bold 10px ui-monospace,monospace'; ctx.textAlign='center';
+        ctx.fillText(`${v.toFixed(1)}${yLbl||''}`, Math.min(W-50,Math.max(76,px+2)), 15);
+      }
+    };
+    draw(null);
+    c.onpointermove = e => { const r=c.getBoundingClientRect(); draw(e.clientX - r.left); };
+    c.onpointerleave = () => draw(null);
   };
   const samp = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).slice(0, 120);
   const byZ = [...samp].sort((a,b)=>a.z-b.z).map(d=>Math.log10(Math.max(1,d.rho)));
@@ -2440,7 +2495,7 @@ function openSplash(withBoot=false){
   const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🛰️ تجهيز خريطة Google 3D والـ GPS...', '🧠 تحميل محرك TerraMind AI 2D/3D...', '🛡️ تفعيل أمان REV228 — النظام جاهز ✓'];
   let p = 0;
   const iv = setInterval(() => {
-    p = Math.min(100, p + 8);
+    p = Math.min(100, p + 3);
     const bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'), msg = document.getElementById('bootMsg');
     if(bar) bar.style.width = p + '%';
     if(pct) pct.textContent = p + '%';
@@ -2451,9 +2506,9 @@ function openSplash(withBoot=false){
     if(msg) msg.textContent = msgs[Math.min(3, Math.floor(p / 26))];
     if(p >= 100){
       clearInterval(iv);
-      setTimeout(() => { if(bp) bp.style.display = 'none'; if(sa) sa.style.display = 'flex'; }, 260);
+      setTimeout(() => { if(bp) bp.style.display = 'none'; if(sa) sa.style.display = 'flex'; }, 350);
     }
-  }, 110);
+  }, 95);
 }
 function enterApp(mode){
   document.getElementById('splashScreen').classList.add('hidden');
