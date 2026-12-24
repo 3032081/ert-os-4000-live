@@ -28,8 +28,8 @@
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(212,175,55,.22)}
   header.expanded .hdr-extra{display:flex}
 
-  /* BUTTONS & INPUTS */
-  .btn{padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;border:1px solid rgba(212,175,55,.35);background:#121c30;color:#e2e8f0;cursor:pointer;white-space:nowrap;transition:.15s}
+  /* BUTTONS & INPUTS (TOUCH-ERGONOMIC UNIFIED SIZING) */
+  .btn{padding:7px 12px;min-height:35px;border-radius:9px;font-size:12px;font-weight:800;border:1px solid rgba(212,175,55,.38);background:#121c30;color:#e2e8f0;cursor:pointer;white-space:nowrap;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:4px}
   .btn:hover{border-color:var(--gold);color:var(--gold2)}
   .btn.on{background:rgba(212,175,55,.26);border-color:var(--gold);color:var(--gold2)}
   .btn-gold{background:linear-gradient(135deg,#f5df94,#c5961c);color:#070a12;border:none}
@@ -37,7 +37,7 @@
   .btn-gps{background:rgba(37,99,235,.28);color:#bfdbfe;border-color:#60a5fa}
   .btn-purp{background:rgba(147,51,234,.28);color:#e9d5ff;border-color:#c084fc}
   .btn-red{background:#dc2626;color:#fff;border-color:#f87171}
-  select,input[type=number],input[type=text]{background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:7px;padding:5px 7px;font-size:11.5px;font-weight:700;outline:none}
+  select,input[type=number],input[type=text]{background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700;outline:none}
   input[type=range]{width:100%;accent-color:#d4af37;cursor:pointer}
 
   /* WORKSPACE */
@@ -81,7 +81,7 @@
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
   .field-act-bar{background:#091122;border-top:1px solid var(--border);padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
-  .sec-splitter{height:30px;background:linear-gradient(180deg,#0f192d,#080e1b);border-top:1px solid rgba(212,175,55,.45);border-bottom:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650}
+  .sec-splitter{min-height:38px;padding:4px 8px;background:linear-gradient(180deg,#0f192d,#080e1b);border-top:1px solid rgba(212,175,55,.45);border-bottom:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650}
   .sec-grip{width:54px;height:4px;border-radius:4px;background:rgba(245,223,148,.65);margin:0 auto}
   .mini-sec{height:165px;min-height:86px;max-height:76%;background:#060c17;display:flex;flex-direction:column;flex-shrink:0;z-index:600}
   .mini-sec-h{padding:5px 8px;background:#0c1424;display:flex;justify-content:space-between;align-items:center;font-size:11px;border-bottom:1px solid rgba(255,255,255,.07);gap:6px;flex-wrap:wrap}
@@ -147,7 +147,7 @@
       </div>
     </div>
     <div id="hdrExtra" class="hdr-extra">
-      <select id="selLang" onchange="setLanguage(this.value)" title="اللغة / Language" style="padding:5px 8px;font-size:11px">
+      <select id="selLang" onchange="setLanguage(this.value)" title="اللغة / Language">
         <option value="ar">🌐 العربية</option>
         <option value="en">🌐 English</option>
         <option value="fr">🌐 Français</option>
@@ -159,6 +159,7 @@
       <button onclick="openModal('crv')" id="btnCrvTop" class="btn">📈 المنحنيات</button>
       <button onclick="openModal('tbl')" id="btnTblTop" class="btn">📋 الجدول</button>
       <button onclick="openModal('rc')" id="btnRcTop" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
+      <span style="width:1px;height:24px;background:rgba(212,175,55,.28);margin:0 2px"></span>
       <button onclick="openModal('settings')" id="btnSetTop" class="btn">⚙️ الإعدادات</button>
       <button onclick="openModal('update')" id="btnUpdTop" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
       <button onclick="openModal('about')" id="btnAboutTop" class="btn">ℹ️ عنا</button>
