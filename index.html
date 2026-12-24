@@ -171,8 +171,8 @@
       <div class="boot-bar-bg"><div id="bootBar" class="boot-bar-fill"></div></div>
       <div class="boot-steps">
         <div id="bs1" class="boot-step">⚡ نواة الحقن والمصفوفة</div>
-        <div id="bs2" class="boot-step">🛰️ خريطة Google 3D & GPS</div>
-        <div id="bs3" class="boot-step">🧠 محرك TerraMind 2D/3D</div>
+        <div id="bs2" class="boot-step">🗺️ تحميل خرائط Google 3D</div>
+        <div id="bs3" class="boot-step">🔵 تحديد الموقع الحالي GPS</div>
         <div id="bs4" class="boot-step">🛡️ نظام الأمان REV228</div>
       </div>
     </div>
@@ -2492,7 +2492,8 @@ function openSplash(withBoot=false){
   }
   if(bp) bp.style.display = 'flex';
   if(sa) sa.style.display = 'none';
-  const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🛰️ تجهيز خريطة Google 3D والـ GPS...', '🧠 تحميل محرك TerraMind AI 2D/3D...', '🛡️ تفعيل أمان REV228 — النظام جاهز ✓'];
+  const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🗺️ جاري تحميل خرائط Google Maps 3D...', '🔵 جاري تحديد الموقع الحالي (GPS)...', '🛡️ تفعيل أمان REV228 — جاهز على موقعك ✓'];
+  if(!S.gpsWatchId) setTimeout(() => { try{ activateRealGps(); }catch(_){} }, 250);
   let p = 0;
   const iv = setInterval(() => {
     p = Math.min(100, p + 3);
@@ -2500,8 +2501,8 @@ function openSplash(withBoot=false){
     if(bar) bar.style.width = p + '%';
     if(pct) pct.textContent = p + '%';
     if(p >= 20) document.getElementById('bs1')?.classList.add('ok');
-    if(p >= 45) document.getElementById('bs2')?.classList.add('ok');
-    if(p >= 72) document.getElementById('bs3')?.classList.add('ok');
+    if(p >= 45 || mapReady) document.getElementById('bs2')?.classList.add('ok');
+    if(p >= 72 || S.gpsLat !== null) document.getElementById('bs3')?.classList.add('ok');
     if(p >= 96) document.getElementById('bs4')?.classList.add('ok');
     if(msg) msg.textContent = msgs[Math.min(3, Math.floor(p / 26))];
     if(p >= 100){
@@ -2512,9 +2513,17 @@ function openSplash(withBoot=false){
 }
 function enterApp(mode){
   document.getElementById('splashScreen').classList.add('hidden');
-  setTimeout(() => { map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 60);
+  setTimeout(() => {
+    map.resize(); drawGeoDepthOverlay(); drawMiniSection();
+    if(S.gpsLat !== null && (mode === 'resume' || mode === 'new_gps')){
+      map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom:19, duration:700 });
+    } else if(S.gpsLat === null && (mode === 'resume' || mode === 'new_gps')){
+      activateRealGps();
+    }
+  }, 60);
   if(mode === 'new_gps'){
-    resetSurveyScan(); activateRealGps();
+    resetSurveyScan();
+    if(S.gpsLat !== null) snapStartToGps(); else activateRealGps();
   } else if(mode === 'files'){
     openModal('files');
   } else if(mode === 'settings'){
