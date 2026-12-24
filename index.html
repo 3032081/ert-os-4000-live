@@ -189,27 +189,27 @@
     <!-- ANIMATED BOOT LOADER -->
     <div id="bootPanel" style="display:flex;flex-direction:column;gap:8px;background:rgba(3,7,18,.55);border:1px solid rgba(56,189,248,.22);border-radius:14px;padding:10px">
       <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800">
-        <span id="bootMsg" style="color:var(--gold2)">⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...</span>
+        <span id="bootMsg" data-i18n="bootMsg" style="color:var(--gold2)">⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...</span>
         <span id="bootPct" class="mono" style="color:#38bdf8">0%</span>
       </div>
       <div class="boot-bar-bg"><div id="bootBar" class="boot-bar-fill"></div></div>
       <div class="boot-steps">
-        <div id="bs1" class="boot-step">⚡ نواة الحقن والمصفوفة</div>
-        <div id="bs2" class="boot-step">🗺️ تحميل خرائط Google 3D</div>
-        <div id="bs3" class="boot-step">🔵 تحديد الموقع الحالي GPS</div>
-        <div id="bs4" class="boot-step">🛡️ نظام الأمان REV228</div>
+        <div id="bs1" data-i18n="bs1" class="boot-step">⚡ نواة الحقن والمصفوفة</div>
+        <div id="bs2" data-i18n="bs2" class="boot-step">🗺️ تحميل خرائط Google 3D</div>
+        <div id="bs3" data-i18n="bs3" class="boot-step">🔵 تحديد الموقع الحالي GPS</div>
+        <div id="bs4" data-i18n="bs4" class="boot-step">🛡️ نظام الأمان REV228</div>
       </div>
     </div>
 
     <!-- DEVICE LOCK LOGIN SCREEN (when lockEnabled) -->
     <div id="splashLogin" style="display:none;flex-direction:column;gap:8px;text-align:right">
-      <div style="background:linear-gradient(135deg,rgba(239,68,68,.18),rgba(217,119,6,.12));border:1px solid rgba(248,113,113,.48);border-radius:11px;padding:8px 10px;font-size:12px;color:#fecaca;text-align:center;font-weight:800">
+      <div data-i18n="lockBanner" style="background:linear-gradient(135deg,rgba(239,68,68,.18),rgba(217,119,6,.12));border:1px solid rgba(248,113,113,.48);border-radius:11px;padding:8px 10px;font-size:12px;color:#fecaca;text-align:center;font-weight:800">
         🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول
       </div>
       <input id="loginUser" type="text" placeholder="اسم المستخدم (Username)" autocomplete="username" style="width:100%">
       <input id="loginPass" type="password" placeholder="كلمة المرور (Password)" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockDevice()" style="width:100%;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700;outline:none">
-      <div id="loginErr" style="display:none;color:#f87171;font-size:11px;font-weight:800;text-align:center">❌ اسم المستخدم أو كلمة المرور غير صحيحة</div>
-      <button onclick="unlockDevice()" class="btn btn-gold" style="width:100%;min-height:44px;font-size:13.5px">🔓 فتح الجهاز</button>
+      <div id="loginErr" data-i18n="loginErr" style="display:none;color:#f87171;font-size:11px;font-weight:800;text-align:center">❌ اسم المستخدم أو كلمة المرور غير صحيحة</div>
+      <button onclick="unlockDevice()" data-i18n="unlockBtn" class="btn btn-gold" style="width:100%;min-height:44px;font-size:13.5px">🔓 فتح الجهاز</button>
     </div>
 
     <!-- READY LAUNCH ACTIONS -->
@@ -217,21 +217,14 @@
       <div id="spLastBox" style="background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(212,175,55,.08));border:1px solid rgba(56,189,248,.38);border-radius:11px;padding:8px 10px;font-size:11.5px;color:#bae6fd" class="mono">
         آخر استخدام: جاهز للاستكمال
       </div>
-      <button onclick="enterApp('resume')" id="spBtnResume" class="btn btn-gold" style="width:100%;min-height:46px;font-size:14px;box-shadow:0 6px 22px rgba(212,175,55,.35)">▶ استكمال آخر استخدام</button>
+      <button onclick="enterApp('resume')" id="spBtnResume" data-i18n="spResume" class="btn btn-gold" style="width:100%;min-height:46px;font-size:14px;box-shadow:0 6px 22px rgba(212,175,55,.35)">▶ استكمال آخر استخدام</button>
       <div class="grid2" style="gap:8px">
-        <button onclick="enterApp('new_gps')" class="btn" style="min-height:42px;background:linear-gradient(135deg,#1d4ed8,#0284c7);border-color:#60a5fa;color:#fff">🔵 مسح جديد + GPS حي</button>
-        <button onclick="enterApp('files')" class="btn" style="min-height:42px;background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff">💾 الملفات المحفوظة</button>
+        <button onclick="enterApp('new_gps')" data-i18n="spNewGps" class="btn" style="min-height:42px;background:linear-gradient(135deg,#1d4ed8,#0284c7);border-color:#60a5fa;color:#fff">🔵 مسح جديد + GPS حي</button>
+        <button onclick="enterApp('files')" data-i18n="files" class="btn" style="min-height:42px;background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff">💾 الملفات المحفوظة</button>
       </div>
       <div class="grid2" style="gap:8px">
-        <button onclick="enterApp('settings')" class="btn" style="min-height:40px">⚙️ الإعدادات</button>
-        <select id="spLang" onchange="setLanguage(this.value)" style="min-height:40px;text-align:center">
-          <option value="ar">🌐 العربية</option>
-          <option value="en">🌐 English</option>
-          <option value="fr">🌐 Français</option>
-          <option value="es">🌐 Español</option>
-          <option value="tr">🌐 Türkçe</option>
-          <option value="de">🌐 Deutsch</option>
-        </select>
+        <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="min-height:40px">⚙️ الإعدادات</button>
+        <select id="spLang" onchange="setLanguage(this.value)" style="min-height:40px;text-align:center"></select>
       </div>
     </div>
     <div style="font-size:10px;color:#94a3b8" class="mono">ERT PRO AI 4000 v4.9 &bull; Multi-User &bull; Auto-Save Active</div>
@@ -247,38 +240,31 @@
         <div class="logo">E4</div>
         <div class="brand-txt">
           <b>ERT OS 4000</b>
-          <small id="hdrSubTxt">خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
+          <small id="hdrSubTxt" data-i18n="sub">خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
         </div>
       </div>
       <div class="hdr-acts">
-        <button onclick="activateRealGps()" id="btnGpsTop" class="btn btn-gps">🔵 موقعي</button>
-        <button onclick="startPickStartDir()" id="btnPickLineTop" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-        <button onclick="toggleMap3D()" id="btnMap3D" class="btn btn-purp">🌐 خريطة 3D</button>
-        <button onclick="toggleFlipUnderground()" id="btnFlipMap" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
-        <button onclick="openModal('tomo')" id="btnTomoTop" class="btn btn-gold">🧊 2D / 3D</button>
-        <button onclick="toggleTaskbarExpand()" id="btnExpandHdr" class="btn" style="border-color:#c084fc;color:#e9d5ff">⏷ شريط المهام</button>
-        <button onclick="toggleDrawer()" id="btnMenu" class="btn btn-gold">⚙️ التحكم</button>
+        <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔵 موقعي</button>
+        <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
+        <button onclick="toggleMap3D()" id="btnMap3D" data-i18n="m3d" class="btn btn-purp">🌐 خريطة 3D</button>
+        <button onclick="toggleFlipUnderground()" id="btnFlipMap" data-i18n="flip" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
+        <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
+        <button onclick="toggleTaskbarExpand()" id="btnExpandHdr" data-i18n="expandHdr" class="btn" style="border-color:#c084fc;color:#e9d5ff">⏷ شريط المهام</button>
+        <button onclick="toggleDrawer()" id="btnMenu" data-i18n="ctrl" class="btn btn-gold">⚙️ التحكم</button>
       </div>
     </div>
     <div id="hdrExtra" class="hdr-extra">
-      <button onclick="openSplash()" class="btn">🏠 صفحة الفتح</button>
-      <select id="selLang" onchange="setLanguage(this.value)" title="اللغة / Language">
-        <option value="ar">🌐 العربية</option>
-        <option value="en">🌐 English</option>
-        <option value="fr">🌐 Français</option>
-        <option value="es">🌐 Español</option>
-        <option value="tr">🌐 Türkçe</option>
-        <option value="de">🌐 Deutsch</option>
-      </select>
-      <button onclick="openModal('files')" id="btnFiles" class="btn btn-gold">💾 الملفات المحفوظة</button>
-      <button onclick="openModal('crv')" id="btnCrvTop" class="btn">📈 المنحنيات</button>
-      <button onclick="openModal('tbl')" id="btnTblTop" class="btn">📋 الجدول</button>
-      <button onclick="openModal('rc')" id="btnRcTop" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
+      <button onclick="openSplash()" id="btnHomeTop" data-i18n="home" class="btn">🏠 صفحة الفتح</button>
+      <select id="selLang" onchange="setLanguage(this.value)" title="Language"></select>
+      <button onclick="openModal('files')" id="btnFiles" data-i18n="files" class="btn btn-gold">💾 الملفات المحفوظة</button>
+      <button onclick="openModal('crv')" id="btnCrvTop" data-i18n="crv" class="btn">📈 المنحنيات</button>
+      <button onclick="openModal('tbl')" id="btnTblTop" data-i18n="tbl" class="btn">📋 الجدول</button>
+      <button onclick="openModal('rc')" id="btnRcTop" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
       <span style="width:1px;height:24px;background:rgba(212,175,55,.28);margin:0 2px"></span>
-      <button onclick="openModal('settings')" id="btnSetTop" class="btn">⚙️ الإعدادات</button>
-      <button onclick="openModal('update')" id="btnUpdTop" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
-      <button onclick="openModal('about')" id="btnAboutTop" class="btn">ℹ️ عنا</button>
-      <button onclick="openModal('safe')" id="btnSafeTop" class="btn btn-red">🛡️ الأمان REV228</button>
+      <button onclick="openModal('settings')" id="btnSetTop" data-i18n="set" class="btn">⚙️ الإعدادات</button>
+      <button onclick="openModal('update')" id="btnUpdTop" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+      <button onclick="openModal('about')" id="btnAboutTop" data-i18n="about" class="btn">ℹ️ عنا</button>
+      <button onclick="openModal('safe')" id="btnSafeTop" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
     </div>
   </header>
 
@@ -290,7 +276,7 @@
       <!-- 1. REAL LIVE GPS BLUE DOT -->
       <div class="card sky">
         <div class="card-h" style="color:#7dd3fc">
-          <span>🔵 الموقع الفعلي (GPS حي)</span>
+          <span data-i18n="cardGps">🔵 الموقع الفعلي (GPS حي)</span>
           <span id="gpsStatus" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
         </div>
         <div class="mono" style="font-size:10.5px;background:rgba(0,0,0,.35);padding:5px 7px;border-radius:7px;display:flex;justify-content:space-between">
@@ -298,31 +284,31 @@
           <span id="gpsAccTxt" style="color:#7dd3fc">—</span>
         </div>
         <div class="grid2">
-          <button onclick="activateRealGps()" class="btn btn-gps">📡 التقاط موقعي الفعلي</button>
-          <button onclick="snapStartToGps()" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 ابدأ الخط من موقعي</button>
+          <button onclick="activateRealGps()" data-i18n="btnCapGps" class="btn btn-gps">📡 التقاط موقعي الفعلي</button>
+          <button onclick="snapStartToGps()" data-i18n="btnSnapGps" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 ابدأ الخط من موقعي</button>
         </div>
         <div class="row">
-          <input id="manualCoords" type="text" placeholder="أو الصق إحداثي: 31.4175, 31.8144" style="flex:1;min-width:0;font-size:10.5px">
-          <button onclick="jumpManualCoords()" class="btn">انتقال</button>
+          <input id="manualCoords" type="text" placeholder="31.4175, 31.8144" style="flex:1;min-width:0;font-size:10.5px">
+          <button onclick="jumpManualCoords()" data-i18n="btnGo" class="btn">انتقال</button>
         </div>
       </div>
 
       <!-- 2. TARGET DEPTH + FULL MATRIX + FIXED 0.25 SPACING + INJECTION PULSE -->
       <div class="card gold">
         <div class="card-h">
-          <span>🎯 العمق المطلوب والمصفوفة والأقطاب</span>
+          <span data-i18n="cardDepth">🎯 العمق المطلوب والمصفوفة والأقطاب</span>
           <span id="reachBadge" style="font-size:9.5px;color:#86efac">✓ يغطي العمق</span>
         </div>
 
         <!-- TARGET DEPTH PLANNER -->
         <div style="background:rgba(212,175,55,.09);border:1px solid rgba(212,175,55,.45);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:5px">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:var(--gold2)">
-            <span>🎯 تحديد العمق المطلوب (متر):</span>
+            <span data-i18n="lblTargetDepth">🎯 تحديد العمق المطلوب (متر):</span>
             <span id="maxReachTxt" class="mono" style="font-size:10px;color:#7dd3fc">أقصى عمق: 28.8m</span>
           </div>
           <div class="row">
             <input id="inpTargetDepth" type="number" step="1" min="2" max="250" value="30" oninput="onTargetDepthInput()" onchange="onTargetDepthInput()" style="width:70px;text-align:center" class="mono">
-            <button onclick="autoFitMatrixToDepth()" class="btn btn-gold" style="flex:1;font-size:10.5px">⚡ ضبط المصفوفة والمسافة للعمق</button>
+            <button onclick="autoFitMatrixToDepth()" data-i18n="btnAutoFit" class="btn btn-gold" style="flex:1;font-size:10.5px">⚡ ضبط المصفوفة والمسافة للعمق</button>
           </div>
           <div class="row" style="gap:3px;flex-wrap:wrap">
             <button onclick="setQuickDepth(10)" class="btn" style="padding:2px 5px;font-size:9.5px">10m</button>
@@ -414,45 +400,45 @@
       <!-- 3. SINGLE ELECTRODE OR START/END RANGE PERPENDICULAR MOVE (FIXED SPACING a) -->
       <div class="card purp">
         <div class="card-h" style="color:#e9d5ff">
-          <span>↪ تحريك إلكترود أو بداية/نهاية انحناء</span>
+          <span data-i18n="cardBend">↪ تحريك إلكترود أو بداية/نهاية انحناء</span>
           <span id="bendValLbl" class="mono" style="color:var(--gold2)">0.0 m</span>
         </div>
         <div class="grid2">
-          <button id="bm-single" onclick="setBendMode('single')" class="btn btn-purp on">📌 إلكترود واحد</button>
-          <button id="bm-range" onclick="setBendMode('range')" class="btn btn-purp">↪ بداية ونهاية</button>
+          <button id="bm-single" data-i18n="bmSingle" onclick="setBendMode('single')" class="btn btn-purp on">📌 إلكترود واحد</button>
+          <button id="bm-range" data-i18n="bmRange" onclick="setBendMode('range')" class="btn btn-purp">↪ بداية ونهاية</button>
         </div>
         <div id="boxSingleElec" class="row" style="font-size:10.5px">
-          <span style="color:var(--mut);white-space:nowrap">الإلكترود:</span>
+          <span data-i18n="lblElec" style="color:var(--mut);white-space:nowrap">الإلكترود:</span>
           <select id="selSingleElec" onchange="selectSingleElec(this.value)" style="flex:1"></select>
-          <button id="btnPickSingle" onclick="startPickSingleElec()" class="btn btn-purp">👆 اختر من الخريطة</button>
+          <button id="btnPickSingle" data-i18n="pickMap" onclick="startPickSingleElec()" class="btn btn-purp">👆 اختر من الخريطة</button>
         </div>
         <div id="boxRangeElec" style="display:none;flex-direction:column;gap:5px">
-          <button id="btnPickBend" onclick="startPickBendZone()" class="btn btn-purp">
+          <button id="btnPickBend" data-i18n="pickBend" onclick="startPickBendZone()" class="btn btn-purp">
             ↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط
           </button>
           <div class="grid2" style="font-size:10px">
             <div>
-              <div style="color:var(--mut);margin-bottom:2px">بداية التحريك:</div>
+              <div data-i18n="bendStart" style="color:var(--mut);margin-bottom:2px">بداية التحريك:</div>
               <select id="selBendStart" onchange="syncBendFromDropdown()" style="width:100%"></select>
             </div>
             <div>
-              <div style="color:var(--mut);margin-bottom:2px">نهاية التحريك:</div>
+              <div data-i18n="bendEnd" style="color:var(--mut);margin-bottom:2px">نهاية التحريك:</div>
               <select id="selBendEnd" onchange="syncBendFromDropdown()" style="width:100%"></select>
             </div>
           </div>
         </div>
         <input id="rngBend" type="range" min="-30" max="30" step="0.5" value="0" oninput="setBendAmp(this.value)">
         <div class="grid3">
-          <button onclick="nudgeBend(-1)" class="btn btn-purp">⤴ يسار الخط</button>
-          <button onclick="setBendAmp(0)" class="btn">➖ مستقيم</button>
-          <button onclick="nudgeBend(1)" class="btn btn-purp">يمين الخط ⤵</button>
+          <button onclick="nudgeBend(-1)" data-i18n="bendL" class="btn btn-purp">⤴ يسار الخط</button>
+          <button onclick="setBendAmp(0)" data-i18n="bendZero" class="btn">➖ مستقيم</button>
+          <button onclick="nudgeBend(1)" data-i18n="bendR" class="btn btn-purp">يمين الخط ⤵</button>
         </div>
       </div>
 
       <!-- 4. ROTATE AROUND START + WHOLE LINE SHIFT + FIELD EXECUTION -->
       <div class="card">
         <div class="card-h" style="color:#7dd3fc">
-          <span>🧭 زاوية الخط من البداية (START) + الإزاحة</span>
+          <span data-i18n="cardAz">🧭 زاوية الخط من البداية (START) + الإزاحة</span>
           <span id="azLbl" class="mono" style="color:var(--gold2)">90°</span>
         </div>
         <div class="row">
@@ -461,16 +447,16 @@
           <button onclick="stepAzimuth(5)" class="btn">+5° ↻</button>
         </div>
         <div class="grid3">
-          <button onclick="shiftWholeLine(-1)" class="btn">◀ خط يسار</button>
+          <button onclick="shiftWholeLine(-1)" data-i18n="shiftL" class="btn">◀ خط يسار</button>
           <button onclick="resetLineShift()" class="btn">🎯 <span id="shiftLbl" class="mono">0m</span></button>
-          <button onclick="shiftWholeLine(1)" class="btn">خط يمين ▶</button>
+          <button onclick="shiftWholeLine(1)" data-i18n="shiftR" class="btn">خط يمين ▶</button>
         </div>
         <div class="grid2">
-          <button onclick="runContactCheck()" class="btn btn-sky">⚡ 1. فحص الأقطاب</button>
-          <button onclick="startSurveyScan()" class="btn btn-gold">▶ 2. بدء المسح</button>
+          <button onclick="runContactCheck()" data-i18n="test" class="btn btn-sky">⚡ 1. فحص الأقطاب</button>
+          <button onclick="startSurveyScan()" data-i18n="run" class="btn btn-gold">▶ 2. بدء المسح</button>
         </div>
         <div class="grid3">
-          <button onclick="fixPoorStakes()" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
+          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
           <button onclick="exportKml()" class="btn">🌍 KML</button>
           <button onclick="exportCsv()" class="btn">📊 CSV</button>
         </div>
@@ -483,23 +469,23 @@
       <!-- TOP FLOATING GOOGLE MAP LAYER + 3D / UNDERGROUND FLIP CONTROLS -->
       <div class="float-top">
         <div class="pill-bar">
-          <button id="ly-y" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين</button>
-          <button id="ly-s" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر</button>
-          <button id="ly-p" onclick="setGoogleLayer('p')" class="btn">⛰️ تضاريس</button>
-          <button id="ly-m" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
+          <button id="ly-y" data-i18n="lyY" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين</button>
+          <button id="ly-s" data-i18n="lyS" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر</button>
+          <button id="ly-p" data-i18n="lyP" onclick="setGoogleLayer('p')" class="btn">⛰️ تضاريس</button>
+          <button id="ly-m" data-i18n="lyM" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
           <button id="ly-3d" onclick="toggleMap3D()" class="btn btn-purp">🌐 3D</button>
-          <button id="ly-flip" onclick="toggleFlipUnderground()" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة (عرض العمق)</button>
+          <button id="ly-flip" data-i18n="flip" onclick="toggleFlipUnderground()" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة (عرض العمق)</button>
         </div>
         <div id="map3dBar" class="pill-bar" style="display:none;border-color:#c084fc">
-          <button onclick="rotateMap3D(-25)" class="btn btn-purp">↺ تدوير</button>
-          <button onclick="rotateMap3D(25)" class="btn btn-purp">تدوير ↻</button>
-          <button onclick="resetNorth()" class="btn">🧭 شمال</button>
-          <button id="ug-3d" onclick="setUndergroundStyle('3d')" class="btn btn-purp on">🧊 3D تحت الخريطة</button>
-          <button id="ug-2d" onclick="setUndergroundStyle('2d')" class="btn">📊 ستارة 2D</button>
-          <button id="ug-iso" onclick="S.isoOnly=!S.isoOnly;this.classList.toggle('on',S.isoOnly);drawGeoDepthOverlay();refreshTomoViews();" class="btn">💎 عزل الأهداف</button>
+          <button data-i18n="rotL" onclick="rotateMap3D(-25)" class="btn btn-purp">↺ تدوير</button>
+          <button data-i18n="rotR" onclick="rotateMap3D(25)" class="btn btn-purp">تدوير ↻</button>
+          <button data-i18n="north" onclick="resetNorth()" class="btn">🧭 شمال</button>
+          <button id="ug-3d" data-i18n="ug3d" onclick="setUndergroundStyle('3d')" class="btn btn-purp on">🧊 3D تحت الخريطة</button>
+          <button id="ug-2d" data-i18n="ug2d" onclick="setUndergroundStyle('2d')" class="btn">📊 ستارة 2D</button>
+          <button id="ug-iso" data-i18n="iso" onclick="S.isoOnly=!S.isoOnly;this.classList.toggle('on',S.isoOnly);drawGeoDepthOverlay();refreshTomoViews();" class="btn">💎 عزل الأهداف</button>
         </div>
         <div class="pill-bar" style="font-size:10.5px">
-          <span id="statusBanner" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق</span>
+          <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق</span>
         </div>
       </div>
 
@@ -510,42 +496,42 @@
 
         <!-- REAL GOOGLE MAPS-STYLE FLOATING CONTROLS -->
         <div class="g-ctrls">
-          <button id="gBtn3D" onclick="toggleMap3D()" class="g-btn" title="تبديل 2D / 3D مثل خرائط جوجل">3D</button>
-          <button id="gBtnCompass" onclick="resetNorth()" class="g-btn" title="اتجاه الشمال"><span id="gCompassNeedle">🧭</span></button>
-          <button id="gBtnLoc" onclick="snapStartToGps()" class="g-btn" title="موقعي الفعلي GPS">⌖</button>
+          <button id="gBtn3D" onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
+          <button id="gBtnCompass" onclick="resetNorth()" class="g-btn" title="North"><span id="gCompassNeedle">🧭</span></button>
+          <button id="gBtnLoc" onclick="snapStartToGps()" class="g-btn" title="GPS">⌖</button>
           <div class="g-zoom-grp">
-            <button onclick="map.zoomIn()" class="g-btn" title="تكبير">+</button>
-            <button onclick="map.zoomOut()" class="g-btn" title="تصغير">−</button>
+            <button onclick="map.zoomIn()" class="g-btn" title="+">+</button>
+            <button onclick="map.zoomOut()" class="g-btn" title="-">−</button>
           </div>
         </div>
         <!-- COLLAPSIBLE TELEMETRY + DEPTH SLICE + TRANSPARENCY HUD -->
         <div id="floatBot" class="float-bot">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:var(--gold2)">
             <span id="lineInfoTxt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔒 a=5.00m | L=115m</span>
-            <button id="btnHudMin" onclick="toggleFloatHud()" class="btn" style="padding:1px 6px;font-size:9.5px">▾ إخفاء</button>
+            <button id="btnHudMin" data-i18n="hudHide" onclick="toggleFloatHud()" class="btn" style="padding:1px 6px;font-size:9.5px">▾ إخفاء</button>
           </div>
           <div class="fb-body" style="margin-top:5px">
             <div style="margin-bottom:4px;background:rgba(0,0,0,.42);padding:4px 6px;border-radius:7px;border:1px solid rgba(56,189,248,.3)">
               <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#bae6fd;margin-bottom:2px">
-                <span>🔪 شريحة العمق:</span>
+                <span data-i18n="sliceLbl">🔪 شريحة العمق:</span>
                 <b id="mapSliceDepthTxt" class="mono" style="color:#fde047">13.0 m</b>
               </div>
               <input id="rngMapSlice" type="range" min="5" max="100" value="45" oninput="setMapSlice(this.value)">
             </div>
             <div style="margin-bottom:4px;background:rgba(0,0,0,.42);padding:4px 6px;border-radius:7px;border:1px solid rgba(212,175,55,.3);display:grid;grid-template-columns:1fr 1fr;gap:6px">
               <div>
-                <div style="display:flex;justify-content:space-between;font-size:9px;color:#fde68a;margin-bottom:1px"><span>🌫️ الخريطة</span><b id="mapOpTxt" class="mono">100%</b></div>
+                <div style="display:flex;justify-content:space-between;font-size:9px;color:#fde68a;margin-bottom:1px"><span data-i18n="mapOpLbl">🌫️ الخريطة</span><b id="mapOpTxt" class="mono">100%</b></div>
                 <input id="rngMapOp" type="range" min="0" max="100" value="100" oninput="setMapOpacity(this.value)">
               </div>
               <div>
-                <div style="display:flex;justify-content:space-between;font-size:9px;color:#bae6fd;margin-bottom:1px"><span>🎨 التصوير</span><b id="heatOpTxt" class="mono">72%</b></div>
+                <div style="display:flex;justify-content:space-between;font-size:9px;color:#bae6fd;margin-bottom:1px"><span data-i18n="heatOpLbl">🎨 التصوير</span><b id="heatOpTxt" class="mono">72%</b></div>
                 <input id="rngHeatOp" type="range" min="5" max="100" value="72" oninput="setHeatOpacity(this.value)">
               </div>
             </div>
             <div class="grid3 mono" style="text-align:center;background:rgba(0,0,0,.38);padding:3px;border-radius:7px;font-size:9.5px">
               <div><div style="color:var(--mut);font-size:8px">ρa</div><b id="liveRho" style="color:#fde047">—</b></div>
-              <div><div style="color:var(--mut);font-size:8px">العمق Z</div><b id="liveZ" style="color:#7dd3fc">—</b></div>
-              <div><div style="color:var(--mut);font-size:8px">التقدم</div><b id="livePct" style="color:#86efac">0%</b></div>
+              <div><div data-i18n="depthZ" style="color:var(--mut);font-size:8px">العمق Z</div><b id="liveZ" style="color:#7dd3fc">—</b></div>
+              <div><div data-i18n="prog" style="color:var(--mut);font-size:8px">التقدم</div><b id="livePct" style="color:#86efac">0%</b></div>
             </div>
             <div id="quadTxt" class="mono" style="color:#7dd3fc;font-size:9px;text-align:center;margin-top:3px">A:1 B:4</div>
           </div>
@@ -555,12 +541,12 @@
       <!-- TEST / FIX / RUN / PAUSE ACTION BAR BELOW GOOGLE MAPS -->
       <div id="fieldActionBar" class="field-act-bar">
         <div class="row" style="gap:5px;flex-wrap:wrap">
-          <button onclick="runContactCheck()" id="btnTestBelow" class="btn btn-sky">⚡ فحص الأقطاب</button>
-          <button onclick="fixPoorStakes()" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
-          <button onclick="startSurveyScan()" id="btnRunBelow" class="btn btn-gold">▶ تشغيل المسح</button>
-          <button onclick="pauseSurveyScan()" id="btnPauseBelow" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
-          <button onclick="resetSurveyScan()" class="btn">↺ إعادة</button>
-          <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" class="btn" style="display:none;background:#16a34a;border-color:#4ade80;color:#fff">💾 حفظ التصوير</button>
+          <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-sky">⚡ فحص الأقطاب</button>
+          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
+          <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-gold">▶ تشغيل المسح</button>
+          <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
+          <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
+          <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn" style="display:none;background:#16a34a;border-color:#4ade80;color:#fff">💾 حفظ التصوير</button>
         </div>
         <div class="row" style="gap:6px">
           <span id="calReadout" class="mono" style="color:#fde047;font-size:10.5px">X: — | Z: —</span>
@@ -569,28 +555,28 @@
       </div>
 
       <!-- DRAGGABLE UP/DOWN SPLITTER BETWEEN MAP & GEOMETRIC SECTION -->
-      <div id="secSplitter" class="sec-splitter" title="اسحب لأعلى أو لأسفل لتوسيع الخريطة أو الشكل الهندسي">
+      <div id="secSplitter" class="sec-splitter">
         <div class="row" style="gap:5px">
-          <button onclick="event.stopPropagation();setMiniHeightPct(60)" class="btn">⏶ توسيع الشكل</button>
+          <button onclick="event.stopPropagation();setMiniHeightPct(60)" data-i18n="expSec" class="btn">⏶ توسيع الشكل</button>
           <button onclick="event.stopPropagation();setMiniHeightPct(42)" class="btn">⚖️ 50/50</button>
-          <button onclick="event.stopPropagation();setMiniHeightPct(18)" class="btn">⏷ توسيع الخريطة</button>
+          <button onclick="event.stopPropagation();setMiniHeightPct(18)" data-i18n="expMap" class="btn">⏷ توسيع الخريطة</button>
         </div>
         <div class="sec-grip"></div>
-        <span style="font-size:10px;color:#94a3b8">⇕ اسحب للتوسيع</span>
+        <span data-i18n="dragHint" style="font-size:10px;color:#94a3b8">⇕ اسحب للتوسيع</span>
       </div>
 
       <!-- SYNCED LIVE 2D / 3D SUBSURFACE DRAWER UNDER GOOGLE MAPS -->
       <div id="miniSec" class="mini-sec">
         <div class="mini-sec-h">
           <div class="row" style="gap:5px;flex-wrap:wrap">
-            <button id="ms-2d" onclick="setMiniMode('2d')" class="btn on">📊 مقطع 2D</button>
-            <button id="ms-3d" onclick="setMiniMode('3d')" class="btn btn-purp">🧊 مجسم 3D</button>
-            <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" class="btn">💎 عزل</button>
-            <button id="ms-cal" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
-            <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
-            <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
+            <button id="ms-2d" data-i18n="sec2d" onclick="setMiniMode('2d')" class="btn on">📊 مقطع 2D</button>
+            <button id="ms-3d" data-i18n="mod3d" onclick="setMiniMode('3d')" class="btn btn-purp">🧊 مجسم 3D</button>
+            <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
+            <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
+            <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
+            <button onclick="setCalEnd()" data-i18n="calEnd" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
             <button onclick="clearCalRange()" class="btn">✕</button>
-            <button onclick="openModal('tomo')" class="btn btn-gold">⤢ ملء الشاشة</button>
+            <button onclick="openModal('tomo')" data-i18n="fullScr" class="btn btn-gold">⤢ ملء الشاشة</button>
           </div>
         </div>
         <canvas id="miniSecCanvas" style="touch-action:none;cursor:crosshair"></canvas>
@@ -602,7 +588,7 @@
   <footer>
     <div class="ft-top">
       <div style="font-weight:800;color:var(--gold2)">
-        📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:
+        <span data-i18n="guideLbl">📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:</span>
         <span id="rhoRangeTxt" class="mono" style="color:#7dd3fc">16 – 4600 Ω·m</span>
       </div>
       <div style="display:flex;gap:6px" class="mono">
@@ -622,7 +608,7 @@
       <span id="modalTitle">جدول القياسات</span>
       <div style="display:flex;gap:6px">
         <button id="modalActionBtn" class="btn btn-gold" style="display:none"></button>
-        <button onclick="closeModal()" class="btn">✕ إغلاق</button>
+        <button onclick="closeModal()" data-i18n="closeBtn" class="btn">✕ إغلاق</button>
       </div>
     </div>
     <div id="modalBody" class="modal-b"></div>
@@ -2187,14 +2173,9 @@ function openModal(id){
     b.innerHTML = `<div class="grid2" style="gap:10px">
       <div class="card gold">
         <div class="card-h">🌐 اللغة والوحدات</div>
-        <label style="font-size:11px;color:#cbd5e1">لغة الواجهة:
+        <label style="font-size:11px;color:#cbd5e1">لغة الواجهة / Language:
           <select id="cfgLang" style="width:100%;margin-top:4px">
-            <option value="ar" ${cfg.lang==='ar'?'selected':''}>العربية (RTL)</option>
-            <option value="en" ${cfg.lang==='en'?'selected':''}>English (LTR)</option>
-            <option value="fr" ${cfg.lang==='fr'?'selected':''}>Français (LTR)</option>
-            <option value="es" ${cfg.lang==='es'?'selected':''}>Español (LTR)</option>
-            <option value="tr" ${cfg.lang==='tr'?'selected':''}>Türkçe (LTR)</option>
-            <option value="de" ${cfg.lang==='de'?'selected':''}>Deutsch (LTR)</option>
+            ${Object.entries(I18N).map(([code,v]) => `<option value="${code}" ${cfg.lang===code?'selected':''}>${v.label} (${v.dir.toUpperCase()})</option>`).join('')}
           </select>
         </label>
         <label style="font-size:11px;color:#cbd5e1">وحدة المسافة الافتراضية:
@@ -2335,27 +2316,390 @@ function drawModalCurves(){
 function toggleTaskbarExpand(){
   const hdr = document.getElementById('topHdr'), btn = document.getElementById('btnExpandHdr');
   const exp = hdr.classList.toggle('expanded');
-  if(btn) btn.textContent = exp ? '⏶ طي الشريط' : '⏷ شريط المهام';
+  const t = I18N[document.documentElement.lang] || I18N.ar;
+  if(btn) btn.textContent = exp ? (t.collapseHdr || '⏶ طي الشريط') : (t.expandHdr || '⏷ شريط المهام');
   setTimeout(() => { map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 60);
 }
 
 const I18N = {
-  ar:{ dir:'rtl', sub:'خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS', gps:'🔵 موقعي', pick:'📍 بداية/نهاية', m3d:'🌐 خريطة 3D', flip:'🔄 قلب الخريطة', tomo:'🧊 2D / 3D', ctrl:'⚙️ التحكم', test:'⚡ فحص الأقطاب', fix:'💧 إصلاح', run:'▶ تشغيل المسح', pause:'⏸ إيقاف مؤقت', reset:'↺ إعادة', files:'💾 الملفات المحفوظة', crv:'📈 المنحنيات', tbl:'📋 الجدول', rc:'⚡ مقاومة الأقطاب', set:'⚙️ الإعدادات', upd:'🔄 التحديث', about:'ℹ️ عنا', safe:'🛡️ الأمان REV228' },
-  en:{ dir:'ltr', sub:'Live 3D Google Maps + Target Depth + 2D/3D + Real GPS', gps:'🔵 My GPS', pick:'📍 Start/End', m3d:'🌐 3D Map', flip:'🔄 Flip Map', tomo:'🧊 2D / 3D', ctrl:'⚙️ Controls', test:'⚡ Contact R', fix:'💧 Fix', run:'▶ Start Scan', pause:'⏸ Pause', reset:'↺ Reset', files:'💾 Saved Files', crv:'📈 Curves', tbl:'📋 Table', rc:'⚡ Contact R', set:'⚙️ Settings', upd:'🔄 Update', about:'ℹ️ About', safe:'🛡️ Safety REV228' },
-  fr:{ dir:'ltr', sub:'Google Maps 3D + Profondeur Cible + 2D/3D + GPS', gps:'🔵 Mon GPS', pick:'📍 Début/Fin', m3d:'🌐 Carte 3D', flip:'🔄 Basculer', tomo:'🧊 2D / 3D', ctrl:'⚙️ Contrôles', test:'⚡ Test R', fix:'💧 Corriger', run:'▶ Démarrer', pause:'⏸ Pause', reset:'↺ Réinit.', files:'💾 Fichiers', crv:'📈 Courbes', tbl:'📋 Tableau', rc:'⚡ Contact R', set:'⚙️ Paramètres', upd:'🔄 Mise à jour', about:'ℹ️ À propos', safe:'🛡️ Sécurité' },
-  es:{ dir:'ltr', sub:'Google Maps 3D + Profundidad + 2D/3D + GPS Real', gps:'🔵 Mi GPS', pick:'📍 Inicio/Fin', m3d:'🌐 Mapa 3D', flip:'🔄 Voltear', tomo:'🧊 2D / 3D', ctrl:'⚙️ Control', test:'⚡ Test R', fix:'💧 Reparar', run:'▶ Iniciar', pause:'⏸ Pausa', reset:'↺ Reiniciar', files:'💾 Archivos', crv:'📈 Curvas', tbl:'📋 Tabla', rc:'⚡ Contacto R', set:'⚙️ Ajustes', upd:'🔄 Actualizar', about:'ℹ️ Acerca', safe:'🛡️ Seguridad' },
-  tr:{ dir:'ltr', sub:'Canlı 3D Google Harita + Hedef Derinlik + 2D/3D', gps:'🔵 GPS Konum', pick:'📍 Baş/Son', m3d:'🌐 3D Harita', flip:'🔄 Çevir', tomo:'🧊 2D / 3D', ctrl:'⚙️ Kontrol', test:'⚡ Test R', fix:'💧 Düzelt', run:'▶ Başlat', pause:'⏸ Duraklat', reset:'↺ Sıfırla', files:'💾 Dosyalar', crv:'📈 Eğriler', tbl:'📋 Tablo', rc:'⚡ Temas R', set:'⚙️ Ayarlar', upd:'🔄 Güncelle', about:'ℹ️ Hakkında', safe:'🛡️ Güvenlik' },
-  de:{ dir:'ltr', sub:'Live 3D Google Maps + Zieltiefe + 2D/3D + GPS', gps:'🔵 Mein GPS', pick:'📍 Start/Ende', m3d:'🌐 3D Karte', flip:'🔄 Kippen', tomo:'🧊 2D / 3D', ctrl:'⚙️ Steuerung', test:'⚡ Test R', fix:'💧 Korrigieren', run:'▶ Starten', pause:'⏸ Pause', reset:'↺ Reset', files:'💾 Dateien', crv:'📈 Kurven', tbl:'📋 Tabelle', rc:'⚡ Kontakt R', set:'⚙️ Einstell.', upd:'🔄 Update', about:'ℹ️ Über uns', safe:'🛡️ Sicherheit' }
+  ar:{ label:'🇸🇦 العربية', dir:'rtl',
+    bootMsg:'⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...', bs1:'⚡ نواة الحقن والمصفوفة', bs2:'🗺️ تحميل خرائط Google 3D', bs3:'🔵 تحديد الموقع الحالي GPS', bs4:'🛡️ نظام الأمان REV228',
+    lockBanner:'🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول', loginErr:'❌ اسم المستخدم أو كلمة المرور غير صحيحة', unlockBtn:'🔓 فتح الجهاز',
+    spResume:'▶ استكمال آخر استخدام', spNewGps:'🔵 مسح جديد + GPS حي',
+    sub:'خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS', gps:'🔵 موقعي', pick:'📍 بداية/نهاية', m3d:'🌐 خريطة 3D', flip:'🔄 قلب الخريطة', tomo:'🧊 2D / 3D', expandHdr:'⏷ شريط المهام', collapseHdr:'⏶ طي الشريط', ctrl:'⚙️ التحكم', home:'🏠 صفحة الفتح',
+    files:'💾 الملفات المحفوظة', crv:'📈 المنحنيات', tbl:'📋 الجدول', rc:'⚡ مقاومة الأقطاب', set:'⚙️ الإعدادات', upd:'🔄 التحديث', about:'ℹ️ عنا', safe:'🛡️ الأمان REV228',
+    cardGps:'🔵 الموقع الفعلي (GPS حي)', btnCapGps:'📡 التقاط موقعي الفعلي', btnSnapGps:'📍 ابدأ الخط من موقعي', btnGo:'انتقال',
+    cardDepth:'🎯 العمق المطلوب والمصفوفة والأقطاب', lblTargetDepth:'🎯 تحديد العمق المطلوب (متر):', btnAutoFit:'⚡ ضبط المصفوفة والمسافة للعمق',
+    cardBend:'↪ تحريك إلكترود أو بداية/نهاية انحناء', bmSingle:'📌 إلكترود واحد', bmRange:'↪ بداية ونهاية', lblElec:'الإلكترود:', pickMap:'👆 اختر من الخريطة', pickBend:'↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط', bendStart:'بداية التحريك:', bendEnd:'نهاية التحريك:', bendL:'⤴ يسار الخط', bendZero:'➖ مستقيم', bendR:'يمين الخط ⤵',
+    cardAz:'🧭 زاوية الخط من البداية (START) + الإزاحة', shiftL:'◀ خط يسار', shiftR:'خط يمين ▶',
+    lyY:'🗺️ هجين', lyS:'🛰️ قمر', lyP:'⛰️ تضاريس', lyM:'🛣️ شوارع', rotL:'↺ تدوير', rotR:'تدوير ↻', north:'🧭 شمال', ug3d:'🧊 3D تحت الخريطة', ug2d:'📊 ستارة 2D', iso:'💎 عزل الأهداف', bannerReady:'خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق',
+    hudHide:'▾ إخفاء', sliceLbl:'🔪 شريحة العمق:', mapOpLbl:'🌫️ الخريطة', heatOpLbl:'🎨 التصوير', depthZ:'العمق Z', prog:'التقدم',
+    test:'⚡ فحص الأقطاب', fix:'💧 إصلاح', run:'▶ تشغيل المسح', pause:'⏸ إيقاف مؤقت', resume:'▶ استئناف', reset:'↺ إعادة', saveScan:'💾 حفظ التصوير',
+    expSec:'⏶ توسيع الشكل', expMap:'⏷ توسيع الخريطة', dragHint:'⇕ اسحب للتوسيع', sec2d:'📊 مقطع 2D', mod3d:'🧊 مجسم 3D', isoShort:'💎 عزل', calBtn:'✛ خطين X/Z', calStart:'⊢ بداية', calEnd:'⊣ نهاية', fullScr:'⤢ ملء الشاشة',
+    guideLbl:'📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:', closeBtn:'✕ إغلاق'
+  },
+  en:{ label:'🇺🇸 English', dir:'ltr',
+    bootMsg:'⚡ Booting & Checking ERT PRO AI 4000...', bs1:'⚡ Injection & Matrix Core', bs2:'🗺️ Loading Google 3D Maps', bs3:'🔵 Acquiring Live GPS', bs4:'🛡️ REV228 Safety System',
+    lockBanner:'🔒 Device Locked — Enter Username & Password', loginErr:'❌ Invalid username or password', unlockBtn:'🔓 Unlock Device',
+    spResume:'▶ Resume Last Session', spNewGps:'🔵 New Scan + Live GPS',
+    sub:'Live 3D Google Maps + Target Depth + 2D/3D + Real GPS', gps:'🔵 My GPS', pick:'📍 Start/End', m3d:'🌐 3D Map', flip:'🔄 Flip Map', tomo:'🧊 2D / 3D', expandHdr:'⏷ Taskbar', collapseHdr:'⏶ Collapse', ctrl:'⚙️ Controls', home:'🏠 Boot Screen',
+    files:'💾 Saved Files', crv:'📈 Curves', tbl:'📋 Table', rc:'⚡ Contact R', set:'⚙️ Settings', upd:'🔄 Update', about:'ℹ️ About', safe:'🛡️ Safety REV228',
+    cardGps:'🔵 Live Position (Real GPS)', btnCapGps:'📡 Capture My GPS', btnSnapGps:'📍 Start Line at GPS', btnGo:'Go',
+    cardDepth:'🎯 Target Depth, Matrix & Electrodes', lblTargetDepth:'🎯 Target Depth (m):', btnAutoFit:'⚡ Auto-Fit Matrix to Depth',
+    cardBend:'↪ Move Electrode or Bend Range', bmSingle:'📌 Single Electrode', bmRange:'↪ Start/End Range', lblElec:'Electrode:', pickMap:'👆 Pick on Map', pickBend:'↪ Click Start then End electrode on line', bendStart:'Bend Start:', bendEnd:'Bend End:', bendL:'⤴ Left', bendZero:'➖ Straight', bendR:'Right ⤵',
+    cardAz:'🧭 Line Angle from START + Shift', shiftL:'◀ Shift Left', shiftR:'Shift Right ▶',
+    lyY:'🗺️ Hybrid', lyS:'🛰️ Satellite', lyP:'⛰️ Terrain', lyM:'🛣️ Streets', rotL:'↺ Rotate', rotR:'Rotate ↻', north:'🧭 North', ug3d:'🧊 Underground 3D', ug2d:'📊 2D Curtain', iso:'💎 Isolate Targets', bannerReady:'Live 3D Google Maps Ready — Press 3D or 🔄 Flip Map for Depth',
+    hudHide:'▾ Hide', sliceLbl:'🔪 Depth Slice:', mapOpLbl:'🌫️ Map', heatOpLbl:'🎨 Imaging', depthZ:'Depth Z', prog:'Progress',
+    test:'⚡ Contact R', fix:'💧 Fix', run:'▶ Start Scan', pause:'⏸ Pause', resume:'▶ Resume', reset:'↺ Reset', saveScan:'💾 Save Scan',
+    expSec:'⏶ Expand Plot', expMap:'⏷ Expand Map', dragHint:'⇕ Drag to Resize', sec2d:'📊 2D Section', mod3d:'🧊 3D Model', isoShort:'💎 Isolate', calBtn:'✛ X/Z Crosshair', calStart:'⊢ Start', calEnd:'⊣ End', fullScr:'⤢ Fullscreen',
+    guideLbl:'📊 Resistivity-Segmented Guidance Scale:', closeBtn:'✕ Close'
+  },
+  fr:{ label:'🇫🇷 Français', dir:'ltr',
+    bootMsg:'⚡ Démarrage ERT PRO AI 4000...', bs1:'⚡ Noyau Injection & Matrice', bs2:'🗺️ Google Maps 3D', bs3:'🔵 Localisation GPS', bs4:'🛡️ Sécurité REV228',
+    lockBanner:'🔒 Appareil verrouillé — Identifiant et mot de passe', loginErr:'❌ Identifiant ou mot de passe incorrect', unlockBtn:'🔓 Déverrouiller',
+    spResume:'▶ Reprendre la session', spNewGps:'🔵 Nouveau Scan + GPS',
+    sub:'Google Maps 3D + Profondeur Cible + 2D/3D + GPS', gps:'🔵 Mon GPS', pick:'📍 Début/Fin', m3d:'🌐 Carte 3D', flip:'🔄 Basculer', tomo:'🧊 2D / 3D', expandHdr:'⏷ Barre', collapseHdr:'⏶ Réduire', ctrl:'⚙️ Contrôles', home:'🏠 Accueil',
+    files:'💾 Fichiers', crv:'📈 Courbes', tbl:'📋 Tableau', rc:'⚡ Test R', set:'⚙️ Paramètres', upd:'🔄 Mise à jour', about:'ℹ️ À propos', safe:'🛡️ Sécurité',
+    cardGps:'🔵 Position GPS en direct', btnCapGps:'📡 Capturer GPS', btnSnapGps:'📍 Démarrer au GPS', btnGo:'Aller',
+    cardDepth:'🎯 Profondeur, Matrice & Électrodes', lblTargetDepth:'🎯 Profondeur cible (m):', btnAutoFit:'⚡ Adapter Matrice',
+    cardBend:'↪ Déplacer Électrode / Courbe', bmSingle:'📌 1 Électrode', bmRange:'↪ Plage Début/Fin', lblElec:'Électrode:', pickMap:'👆 Choisir sur carte', pickBend:'↪ Cliquez Début puis Fin sur la ligne', bendStart:'Début:', bendEnd:'Fin:', bendL:'⤴ Gauche', bendZero:'➖ Droit', bendR:'Droite ⤵',
+    cardAz:'🧭 Angle depuis START + Décalage', shiftL:'◀ Gauche', shiftR:'Droite ▶',
+    lyY:'🗺️ Hybride', lyS:'🛰️ Satellite', lyP:'⛰️ Relief', lyM:'🛣️ Rues', rotL:'↺ Pivoter', rotR:'Pivoter ↻', north:'🧭 Nord', ug3d:'🧊 3D Sous-sol', ug2d:'📊 Coupe 2D', iso:'💎 Isoler Cibles', bannerReady:'Google Maps 3D prêt — Cliquez 3D ou 🔄 Basculer',
+    hudHide:'▾ Masquer', sliceLbl:'🔪 Tranche:', mapOpLbl:'🌫️ Carte', heatOpLbl:'🎨 Imagerie', depthZ:'Prof. Z', prog:'Progrès',
+    test:'⚡ Test R', fix:'💧 Corriger', run:'▶ Démarrer', pause:'⏸ Pause', resume:'▶ Reprendre', reset:'↺ Réinit.', saveScan:'💾 Sauvegarder',
+    expSec:'⏶ Agrandir Coupe', expMap:'⏷ Agrandir Carte', dragHint:'⇕ Glisser', sec2d:'📊 Coupe 2D', mod3d:'🧊 Modèle 3D', isoShort:'💎 Isoler', calBtn:'✛ Curseur X/Z', calStart:'⊢ Début', calEnd:'⊣ Fin', fullScr:'⤢ Plein écran',
+    guideLbl:'📊 Échelle de résistivité :', closeBtn:'✕ Fermer'
+  },
+  es:{ label:'🇪🇸 Español', dir:'ltr',
+    bootMsg:'⚡ Iniciando ERT PRO AI 4000...', bs1:'⚡ Núcleo de Inyección', bs2:'🗺️ Cargando Google Maps 3D', bs3:'🔵 Obteniendo GPS', bs4:'🛡️ Seguridad REV228',
+    lockBanner:'🔒 Dispositivo bloqueado — Usuario y Contraseña', loginErr:'❌ Usuario o contraseña incorrectos', unlockBtn:'🔓 Desbloquear',
+    spResume:'▶ Reanudar última sesión', spNewGps:'🔵 Nuevo Escaneo + GPS',
+    sub:'Google Maps 3D + Profundidad + 2D/3D + GPS Real', gps:'🔵 Mi GPS', pick:'📍 Inicio/Fin', m3d:'🌐 Mapa 3D', flip:'🔄 Voltear', tomo:'🧊 2D / 3D', expandHdr:'⏷ Barra', collapseHdr:'⏶ Ocultar', ctrl:'⚙️ Control', home:'🏠 Inicio',
+    files:'💾 Archivos', crv:'📈 Curvas', tbl:'📋 Tabla', rc:'⚡ Contacto R', set:'⚙️ Ajustes', upd:'🔄 Actualizar', about:'ℹ️ Acerca', safe:'🛡️ Seguridad',
+    cardGps:'🔵 Posición GPS en vivo', btnCapGps:'📡 Capturar GPS', btnSnapGps:'📍 Iniciar en GPS', btnGo:'Ir',
+    cardDepth:'🎯 Profundidad, Matriz y Electrodos', lblTargetDepth:'🎯 Profundidad (m):', btnAutoFit:'⚡ Ajustar Matriz',
+    cardBend:'↪ Mover Electrodo / Curva', bmSingle:'📌 Un Electrodo', bmRange:'↪ Rango Inicio/Fin', lblElec:'Electrodo:', pickMap:'👆 Elegir en Mapa', pickBend:'↪ Clic Inicio y Fin en la línea', bendStart:'Inicio:', bendEnd:'Fin:', bendL:'⤴ Izquierda', bendZero:'➖ Recto', bendR:'Derecha ⤵',
+    cardAz:'🧭 Ángulo desde START + Desplaz.', shiftL:'◀ Izquierda', shiftR:'Derecha ▶',
+    lyY:'🗺️ Híbrido', lyS:'🛰️ Satélite', lyP:'⛰️ Terreno', lyM:'🛣️ Calles', rotL:'↺ Girar', rotR:'Girar ↻', north:'🧭 Norte', ug3d:'🧊 3D Subsuelo', ug2d:'📊 Cortina 2D', iso:'💎 Aislar Objetivos', bannerReady:'Google Maps 3D listo — Pulse 3D o 🔄 Voltear',
+    hudHide:'▾ Ocultar', sliceLbl:'🔪 Corte Prof.:', mapOpLbl:'🌫️ Mapa', heatOpLbl:'🎨 Imagen', depthZ:'Prof. Z', prog:'Progreso',
+    test:'⚡ Test R', fix:'💧 Reparar', run:'▶ Iniciar', pause:'⏸ Pausa', resume:'▶ Reanudar', reset:'↺ Reiniciar', saveScan:'💾 Guardar',
+    expSec:'⏶ Ampliar Corte', expMap:'⏷ Ampliar Mapa', dragHint:'⇕ Arrastrar', sec2d:'📊 Sección 2D', mod3d:'🧊 Modelo 3D', isoShort:'💎 Aislar', calBtn:'✛ Líneas X/Z', calStart:'⊢ Inicio', calEnd:'⊣ Fin', fullScr:'⤢ Pantalla completa',
+    guideLbl:'📊 Escala de resistividad:', closeBtn:'✕ Cerrar'
+  },
+  de:{ label:'🇩🇪 Deutsch', dir:'ltr',
+    bootMsg:'⚡ ERT PRO AI 4000 wird gestartet...', bs1:'⚡ Injektion & Matrix', bs2:'🗺️ Google Maps 3D', bs3:'🔵 Live-GPS Ortung', bs4:'🛡️ Sicherheit REV228',
+    lockBanner:'🔒 Gerät gesperrt — Benutzername & Passwort', loginErr:'❌ Benutzername oder Passwort falsch', unlockBtn:'🔓 Entsperren',
+    spResume:'▶ Letzte Sitzung fortsetzen', spNewGps:'🔵 Neuer Scan + GPS',
+    sub:'Live 3D Google Maps + Zieltiefe + 2D/3D + GPS', gps:'🔵 Mein GPS', pick:'📍 Start/Ende', m3d:'🌐 3D Karte', flip:'🔄 Kippen', tomo:'🧊 2D / 3D', expandHdr:'⏷ Leiste', collapseHdr:'⏶ Einklappen', ctrl:'⚙️ Steuerung', home:'🏠 Startseite',
+    files:'💾 Dateien', crv:'📈 Kurven', tbl:'📋 Tabelle', rc:'⚡ Kontakt R', set:'⚙️ Einstell.', upd:'🔄 Update', about:'ℹ️ Über uns', safe:'🛡️ Sicherheit',
+    cardGps:'🔵 Live-GPS-Position', btnCapGps:'📡 GPS erfassen', btnSnapGps:'📍 Start bei GPS', btnGo:'Los',
+    cardDepth:'🎯 Zieltiefe, Matrix & Elektroden', lblTargetDepth:'🎯 Zieltiefe (m):', btnAutoFit:'⚡ Matrix anpassen',
+    cardBend:'↪ Elektrode / Biegung', bmSingle:'📌 Einzelelektrode', bmRange:'↪ Bereich Start/Ende', lblElec:'Elektrode:', pickMap:'👆 Auf Karte wählen', pickBend:'↪ Start und Ende anklicken', bendStart:'Start:', bendEnd:'Ende:', bendL:'⤴ Links', bendZero:'➖ Gerade', bendR:'Rechts ⤵',
+    cardAz:'🧭 Linienwinkel + Versatz', shiftL:'◀ Links', shiftR:'Rechts ▶',
+    lyY:'🗺️ Hybrid', lyS:'🛰️ Satellit', lyP:'⛰️ Gelände', lyM:'🛣️ Straßen', rotL:'↺ Drehen', rotR:'Drehen ↻', north:'🧭 Nord', ug3d:'🧊 3D Untergrund', ug2d:'📊 2D Schnitt', iso:'💎 Ziele isolieren', bannerReady:'Google Maps 3D bereit — 3D oder 🔄 Kippen wählen',
+    hudHide:'▾ Ausblenden', sliceLbl:'🔪 Tiefenschnitt:', mapOpLbl:'🌫️ Karte', heatOpLbl:'🎨 Scan', depthZ:'Tiefe Z', prog:'Fortschritt',
+    test:'⚡ Kontakt R', fix:'💧 Korrigieren', run:'▶ Starten', pause:'⏸ Pause', resume:'▶ Weiter', reset:'↺ Reset', saveScan:'💾 Speichern',
+    expSec:'⏶ Schnitt größer', expMap:'⏷ Karte größer', dragHint:'⇕ Ziehen', sec2d:'📊 2D Schnitt', mod3d:'🧊 3D Modell', isoShort:'💎 Isolieren', calBtn:'✛ X/Z Achsen', calStart:'⊢ Start', calEnd:'⊣ Ende', fullScr:'⤢ Vollbild',
+    guideLbl:'📊 Widerstandsskala:', closeBtn:'✕ Schließen'
+  },
+  tr:{ label:'🇹🇷 Türkçe', dir:'ltr',
+    bootMsg:'⚡ ERT PRO AI 4000 Başlatılıyor...', bs1:'⚡ Enjeksiyon & Matris', bs2:'🗺️ Google 3D Harita', bs3:'🔵 Canlı GPS Konumu', bs4:'🛡️ Güvenlik REV228',
+    lockBanner:'🔒 Cihaz Kilitli — Kullanıcı Adı ve Şifre Girin', loginErr:'❌ Hatalı kullanıcı adı veya şifre', unlockBtn:'🔓 Kilidi Aç',
+    spResume:'▶ Son Oturuma Devam Et', spNewGps:'🔵 Yeni Tarama + GPS',
+    sub:'Canlı 3D Google Harita + Hedef Derinlik + 2D/3D', gps:'🔵 GPS Konum', pick:'📍 Baş/Son', m3d:'🌐 3D Harita', flip:'🔄 Çevir', tomo:'🧊 2D / 3D', expandHdr:'⏷ Görev Çubuğu', collapseHdr:'⏶ Daralt', ctrl:'⚙️ Kontrol', home:'🏠 Başlangıç',
+    files:'💾 Dosyalar', crv:'📈 Eğriler', tbl:'📋 Tablo', rc:'⚡ Temas R', set:'⚙️ Ayarlar', upd:'🔄 Güncelle', about:'ℹ️ Hakkında', safe:'🛡️ Güvenlik',
+    cardGps:'🔵 Canlı GPS Konumu', btnCapGps:'📡 GPS Al', btnSnapGps:'📍 GPS\'ten Başlat', btnGo:'Git',
+    cardDepth:'🎯 Hedef Derinlik, Matris & Elektrot', lblTargetDepth:'🎯 Hedef Derinlik (m):', btnAutoFit:'⚡ Matrisi Uyarla',
+    cardBend:'↪ Elektrot / Eğim Taşı', bmSingle:'📌 Tek Elektrot', bmRange:'↪ Baş/Son Aralığı', lblElec:'Elektrot:', pickMap:'👆 Haritadan Seç', pickBend:'↪ Başlangıç ve Bitiş seçin', bendStart:'Başlangıç:', bendEnd:'Bitiş:', bendL:'⤴ Sol', bendZero:'➖ Düz', bendR:'Sağ ⤵',
+    cardAz:'🧭 Hat Açısı + Kaydırma', shiftL:'◀ Sola Kaydır', shiftR:'Sağa Kaydır ▶',
+    lyY:'🗺️ Hibrit', lyS:'🛰️ Uydu', lyP:'⛰️ Arazi', lyM:'🛣️ Sokak', rotL:'↺ Döndür', rotR:'Döndür ↻', north:'🧭 Kuzey', ug3d:'🧊 3D Yeraltı', ug2d:'📊 2D Kesit', iso:'💎 Hedef İzole', bannerReady:'Google 3D Harita Hazır — 3D veya 🔄 Çevir\'e basın',
+    hudHide:'▾ Gizle', sliceLbl:'🔪 Derinlik Dilimi:', mapOpLbl:'🌫️ Harita', heatOpLbl:'🎨 Görüntü', depthZ:'Derinlik Z', prog:'İlerleme',
+    test:'⚡ Test R', fix:'💧 Düzelt', run:'▶ Başlat', pause:'⏸ Duraklat', resume:'▶ Devam', reset:'↺ Sıfırla', saveScan:'💾 Kaydet',
+    expSec:'⏶ Kesiti Büyüt', expMap:'⏷ Haritayı Büyüt', dragHint:'⇕ Sürükle', sec2d:'📊 2D Kesit', mod3d:'🧊 3D Model', isoShort:'💎 İzole', calBtn:'✛ X/Z Çizgisi', calStart:'⊢ Başla', calEnd:'⊣ Bitiş', fullScr:'⤢ Tam Ekran',
+    guideLbl:'📊 Özdirenç Rehber Ölçeği:', closeBtn:'✕ Kapat'
+  },
+  ru:{ label:'🇷🇺 Русский', dir:'ltr',
+    bootMsg:'⚡ Запуск ERT PRO AI 4000...', bs1:'⚡ Ядро матрицы', bs2:'🗺️ Карты Google 3D', bs3:'🔵 Поиск GPS', bs4:'🛡️ Защита REV228',
+    lockBanner:'🔒 Устройство заблокировано — Введите логин и пароль', loginErr:'❌ Неверный логин или пароль', unlockBtn:'🔓 Разблокировать',
+    spResume:'▶ Продолжить работу', spNewGps:'🔵 Новый скан + GPS',
+    sub:'Google Maps 3D + Глубина + 2D/3D + GPS', gps:'🔵 Мой GPS', pick:'📍 Старт/Финиш', m3d:'🌐 3D Карта', flip:'🔄 Перевернуть', tomo:'🧊 2D / 3D', expandHdr:'⏷ Панель', collapseHdr:'⏶ Свернуть', ctrl:'⚙️ Управление', home:'🏠 Главная',
+    files:'💾 Файлы', crv:'📈 Кривые', tbl:'📋 Таблица', rc:'⚡ Сопрот. R', set:'⚙️ Настройки', upd:'🔄 Обновить', about:'ℹ️ О нас', safe:'🛡️ Защита',
+    cardGps:'🔵 Живой GPS', btnCapGps:'📡 Захват GPS', btnSnapGps:'📍 Старт от GPS', btnGo:'Перейти',
+    cardDepth:'🎯 Целевая глубина и матрица', lblTargetDepth:'🎯 Глубина (м):', btnAutoFit:'⚡ Настроить матрицу',
+    cardBend:'↪ Сдвиг электрода / изгиб', bmSingle:'📌 1 Электрод', bmRange:'↪ Диапазон', lblElec:'Электрод:', pickMap:'👆 На карте', pickBend:'↪ Выберите начало и конец', bendStart:'Начало:', bendEnd:'Конец:', bendL:'⤴ Влево', bendZero:'➖ Прямо', bendR:'Вправо ⤵',
+    cardAz:'🧭 Угол линии + Сдвиг', shiftL:'◀ Влево', shiftR:'Вправо ▶',
+    lyY:'🗺️ Гибрид', lyS:'🛰️ Спутник', lyP:'⛰️ Рельеф', lyM:'🛣️ Схема', rotL:'↺ Влево', rotR:'Вправо ↻', north:'🧭 Север', ug3d:'🧊 3D Разрез', ug2d:'📊 2D Срез', iso:'💎 Цели', bannerReady:'Google Maps 3D готова — нажмите 3D или 🔄 Перевернуть',
+    hudHide:'▾ Скрыть', sliceLbl:'🔪 Срез глубины:', mapOpLbl:'🌫️ Карта', heatOpLbl:'🎨 Скан', depthZ:'Глубина Z', prog:'Прогресс',
+    test:'⚡ Тест R', fix:'💧 Исправить', run:'▶ Старт', pause:'⏸ Пауза', resume:'▶ Продолжить', reset:'↺ Сброс', saveScan:'💾 Сохранить',
+    expSec:'⏶ Шире разрез', expMap:'⏷ Шире карта', dragHint:'⇕ Тянуть', sec2d:'📊 2D Разрез', mod3d:'🧊 3D Модель', isoShort:'💎 Цели', calBtn:'✛ Оси X/Z', calStart:'⊢ Нач.', calEnd:'⊣ Кон.', fullScr:'⤢ Полный экран',
+    guideLbl:'📊 Шкала сопротивления:', closeBtn:'✕ Закрыть'
+  },
+  zh:{ label:'🇨🇳 中文 (简体)', dir:'ltr',
+    bootMsg:'⚡ 正在启动 ERT PRO AI 4000...', bs1:'⚡ 注入与矩阵核心', bs2:'🗺️ 加载 Google 3D 地图', bs3:'🔵 获取实时 GPS', bs4:'🛡️ REV228 安全系统',
+    lockBanner:'🔒 设备已锁定 — 请输入用户名和密码', loginErr:'❌ 用户名或密码错误', unlockBtn:'🔓 解锁设备',
+    spResume:'▶ 继续上次扫描', spNewGps:'🔵 新建扫描 + GPS',
+    sub:'实时 3D 地图 + 目标深度 + 2D/3D + GPS', gps:'🔵 我的GPS', pick:'📍 起点/终点', m3d:'🌐 3D地图', flip:'🔄 翻转地图', tomo:'🧊 2D / 3D', expandHdr:'⏷ 任务栏', collapseHdr:'⏶ 收起', ctrl:'⚙️ 控制', home:'🏠 启动页',
+    files:'💾 已存文件', crv:'📈 曲线', tbl:'📋 数据表', rc:'⚡ 接地电阻', set:'⚙️ 设置', upd:'🔄 更新', about:'ℹ️ 关于', safe:'🛡️ 安全',
+    cardGps:'🔵 实时 GPS 定位', btnCapGps:'📡 获取定位', btnSnapGps:'📍 从定位开始', btnGo:'前往',
+    cardDepth:'🎯 目标深度与电极矩阵', lblTargetDepth:'🎯 目标深度 (m):', btnAutoFit:'⚡ 自动匹配矩阵',
+    cardBend:'↪ 移动电极 / 弯曲测线', bmSingle:'📌 单电极', bmRange:'↪ 起止范围', lblElec:'电极:', pickMap:'👆 地图点选', pickBend:'↪ 点击起点和终点', bendStart:'起点:', bendEnd:'终点:', bendL:'⤴ 左移', bendZero:'➖ 直线', bendR:'右移 ⤵',
+    cardAz:'🧭 测线方位角 + 平移', shiftL:'◀ 左移', shiftR:'右移 ▶',
+    lyY:'🗺️ 混合', lyS:'🛰️ 卫星', lyP:'⛰️ 地形', lyM:'🛣️ 街道', rotL:'↺ 旋转', rotR:'旋转 ↻', north:'🧭 正北', ug3d:'🧊 地下 3D', ug2d:'📊 2D 剖面', iso:'💎 仅显示目标', bannerReady:'Google 3D 地图已就绪',
+    hudHide:'▾ 隐藏', sliceLbl:'🔪 深度切片:', mapOpLbl:'🌫️ 地图', heatOpLbl:'🎨 成像', depthZ:'深度 Z', prog:'进度',
+    test:'⚡ 测电阻', fix:'💧 修复', run:'▶ 开始扫描', pause:'⏸ 暂停', resume:'▶ 继续', reset:'↺ 重置', saveScan:'💾 保存',
+    expSec:'⏶ 放大剖面', expMap:'⏷ 放大地图', dragHint:'⇕ 拖动调整', sec2d:'📊 2D 剖面', mod3d:'🧊 3D 模型', isoShort:'💎 目标', calBtn:'✛ X/Z 标尺', calStart:'⊢ 起点', calEnd:'⊣ 终点', fullScr:'⤢ 全屏',
+    guideLbl:'📊 电阻率参考色标:', closeBtn:'✕ 关闭'
+  },
+  ja:{ label:'🇯🇵 日本語', dir:'ltr',
+    bootMsg:'⚡ ERT PRO AI 4000 を起動中...', bs1:'⚡ 注入・マトリックス核', bs2:'🗺️ Google 3D マップ', bs3:'🔵 リアルタイム GPS', bs4:'🛡️ REV228 安全システム',
+    lockBanner:'🔒 ロック中 — ユーザー名とパスワードを入力', loginErr:'❌ ユーザー名またはパスワードが違います', unlockBtn:'🔓 ロック解除',
+    spResume:'▶ 前回の続きから', spNewGps:'🔵 新規スキャン + GPS',
+    sub:'3D Googleマップ + 目標深度 + 2D/3D + GPS', gps:'🔵 現在地', pick:'📍 始点/終点', m3d:'🌐 3D地図', flip:'🔄 地図反転', tomo:'🧊 2D / 3D', expandHdr:'⏷ バー', collapseHdr:'⏶ 閉じる', ctrl:'⚙️ 設定パネル', home:'🏠 起動画面',
+    files:'💾 保存データ', crv:'📈 曲線', tbl:'📋 一覧表', rc:'⚡ 接地抵抗', set:'⚙️ 設定', upd:'🔄 更新', about:'ℹ️ 概要', safe:'🛡️ 安全',
+    cardGps:'🔵 リアルタイム GPS', btnCapGps:'📡 GPS取得', btnSnapGps:'📍 GPSから開始', btnGo:'移動',
+    cardDepth:'🎯 目標深度・マトリックス', lblTargetDepth:'🎯 目標深度 (m):', btnAutoFit:'⚡ 自動設定',
+    cardBend:'↪ 電極移動・ライン曲げ', bmSingle:'📌 単一電極', bmRange:'↪ 範囲指定', lblElec:'電極:', pickMap:'👆 地図で選択', pickBend:'↪ 始点と終点をクリック', bendStart:'始点:', bendEnd:'終点:', bendL:'⤴ 左', bendZero:'➖ 直線', bendR:'右 ⤵',
+    cardAz:'🧭 測線角度 + シフト', shiftL:'◀ 左へ', shiftR:'右へ ▶',
+    lyY:'🗺️ ハイブリッド', lyS:'🛰️ 衛星', lyP:'⛰️ 地形', lyM:'🛣️ 地図', rotL:'↺ 回転', rotR:'回転 ↻', north:'🧭 北', ug3d:'🧊 地下 3D', ug2d:'📊 2D 断面', iso:'💎 ターゲット', bannerReady:'Google 3D マップ準備完了',
+    hudHide:'▾ 隠す', sliceLbl:'🔪 深度スライス:', mapOpLbl:'🌫️ 地図', heatOpLbl:'🎨 解析', depthZ:'深度 Z', prog:'進捗',
+    test:'⚡ 抵抗測定', fix:'💧 補正', run:'▶ スキャン開始', pause:'⏸ 一時停止', resume:'▶ 再開', reset:'↺ リセット', saveScan:'💾 保存',
+    expSec:'⏶ 断面拡大', expMap:'⏷ 地図拡大', dragHint:'⇕ ドラッグ', sec2d:'📊 2D 断面', mod3d:'🧊 3D モデル', isoShort:'💎 抽出', calBtn:'✛ X/Z カーソル', calStart:'⊢ 始点', calEnd:'⊣ 終点', fullScr:'⤢ 全画面',
+    guideLbl:'📊 比抵抗スケール:', closeBtn:'✕ 閉じる'
+  },
+  ko:{ label:'🇰🇷 한국어', dir:'ltr',
+    bootMsg:'⚡ ERT PRO AI 4000 부팅 중...', bs1:'⚡ 주입 및 매트릭스 코어', bs2:'🗺️ Google 3D 지도', bs3:'🔵 실시간 GPS', bs4:'🛡️ REV228 안전 시스템',
+    lockBanner:'🔒 잠금 상태 — 아이디와 비밀번호 입력', loginErr:'❌ 아이디 또는 비밀번호 오류', unlockBtn:'🔓 잠금 해제',
+    spResume:'▶ 이전 작업 이어하기', spNewGps:'🔵 새 스캔 + GPS',
+    sub:'실시간 3D 지도 + 목표 깊이 + 2D/3D + GPS', gps:'🔵 내 GPS', pick:'📍 시작/끝', m3d:'🌐 3D 지도', flip:'🔄 지도 뒤집기', tomo:'🧊 2D / 3D', expandHdr:'⏷ 작업표시줄', collapseHdr:'⏶ 접기', ctrl:'⚙️ 제어', home:'🏠 시작화면',
+    files:'💾 저장파일', crv:'📈 곡선', tbl:'📋 측정표', rc:'⚡ 접지저항', set:'⚙️ 설정', upd:'🔄 업데이트', about:'ℹ️ 정보', safe:'🛡️ 안전',
+    cardGps:'🔵 실시간 GPS 위치', btnCapGps:'📡 GPS 수신', btnSnapGps:'📍 GPS에서 시작', btnGo:'이동',
+    cardDepth:'🎯 목표 깊이 및 매트릭스', lblTargetDepth:'🎯 목표 깊이 (m):', btnAutoFit:'⚡ 자동 맞춤',
+    cardBend:'↪ 전극 이동 / 굴곡', bmSingle:'📌 단일 전극', bmRange:'↪ 구간 지정', lblElec:'전극:', pickMap:'👆 지도 선택', pickBend:'↪ 시작과 끝 클릭', bendStart:'시작:', bendEnd:'끝:', bendL:'⤴ 왼쪽', bendZero:'➖ 직선', bendR:'오른쪽 ⤵',
+    cardAz:'🧭 각도 및 이동', shiftL:'◀ 왼쪽', shiftR:'오른쪽 ▶',
+    lyY:'🗺️ 하이브리드', lyS:'🛰️ 위성', lyP:'⛰️ 지형', lyM:'🛣️ 도로', rotL:'↺ 회전', rotR:'회전 ↻', north:'🧭 북쪽', ug3d:'🧊 지하 3D', ug2d:'📊 2D 단면', iso:'💎 목표 분리', bannerReady:'Google 3D 지도 준비됨',
+    hudHide:'▾ 숨기기', sliceLbl:'🔪 깊이 슬라이스:', mapOpLbl:'🌫️ 지도', heatOpLbl:'🎨 영상', depthZ:'깊이 Z', prog:'진행률',
+    test:'⚡ 저항측정', fix:'💧 보정', run:'▶ 스캔 시작', pause:'⏸ 일시정지', resume:'▶ 재개', reset:'↺ 초기화', saveScan:'💾 저장',
+    expSec:'⏶ 단면 확대', expMap:'⏷ 지도 확대', dragHint:'⇕ 드래그', sec2d:'📊 2D 단면', mod3d:'🧊 3D 모델', isoShort:'💎 분리', calBtn:'✛ X/Z 기준선', calStart:'⊢ 시작', calEnd:'⊣ 끝', fullScr:'⤢ 전체화면',
+    guideLbl:'📊 비저항 안내 막대:', closeBtn:'✕ 닫기'
+  },
+  pt:{ label:'🇧🇷 Português', dir:'ltr',
+    bootMsg:'⚡ Iniciando ERT PRO AI 4000...', bs1:'⚡ Núcleo de Injeção', bs2:'🗺️ Google Maps 3D', bs3:'🔵 GPS em Tempo Real', bs4:'🛡️ Segurança REV228',
+    lockBanner:'🔒 Bloqueado — Digite Usuário e Senha', loginErr:'❌ Usuário ou senha incorretos', unlockBtn:'🔓 Desbloquear',
+    spResume:'▶ Retomar última sessão', spNewGps:'🔵 Novo Exame + GPS',
+    sub:'Google Maps 3D + Profundidade + 2D/3D + GPS', gps:'🔵 Meu GPS', pick:'📍 Início/Fim', m3d:'🌐 Mapa 3D', flip:'🔄 Virar Mapa', tomo:'🧊 2D / 3D', expandHdr:'⏷ Barra', collapseHdr:'⏶ Recolher', ctrl:'⚙️ Controles', home:'🏠 Início',
+    files:'💾 Arquivos', crv:'📈 Curvas', tbl:'📋 Tabela', rc:'⚡ Contato R', set:'⚙️ Config.', upd:'🔄 Atualizar', about:'ℹ️ Sobre', safe:'🛡️ Segurança',
+    cardGps:'🔵 Posição GPS ao vivo', btnCapGps:'📡 Capturar GPS', btnSnapGps:'📍 Iniciar no GPS', btnGo:'Ir',
+    cardDepth:'🎯 Profundidade & Matriz', lblTargetDepth:'🎯 Profundidade (m):', btnAutoFit:'⚡ Ajustar Matriz',
+    cardBend:'↪ Mover Eletrodo / Curva', bmSingle:'📌 1 Eletrodo', bmRange:'↪ Início/Fim', lblElec:'Eletrodo:', pickMap:'👆 Escolher no Mapa', pickBend:'↪ Clique Início e Fim', bendStart:'Início:', bendEnd:'Fim:', bendL:'⤴ Esquerda', bendZero:'➖ Reto', bendR:'Direita ⤵',
+    cardAz:'🧭 Ângulo + Deslocamento', shiftL:'◀ Esquerda', shiftR:'Direita ▶',
+    lyY:'🗺️ Híbrido', lyS:'🛰️ Satélite', lyP:'⛰️ Terreno', lyM:'🛣️ Ruas', rotL:'↺ Girar', rotR:'Girar ↻', north:'🧭 Norte', ug3d:'🧊 3D Subsolo', ug2d:'📊 Corte 2D', iso:'💎 Isolar Alvos', bannerReady:'Google Maps 3D pronto',
+    hudHide:'▾ Ocultar', sliceLbl:'🔪 Fatia Prof.:', mapOpLbl:'🌫️ Mapa', heatOpLbl:'🎨 Imagem', depthZ:'Prof. Z', prog:'Progresso',
+    test:'⚡ Testar R', fix:'💧 Corrigir', run:'▶ Iniciar', pause:'⏸ Pausar', resume:'▶ Retomar', reset:'↺ Reiniciar', saveScan:'💾 Salvar',
+    expSec:'⏶ Ampliar Corte', expMap:'⏷ Ampliar Mapa', dragHint:'⇕ Arrastar', sec2d:'📊 Seção 2D', mod3d:'🧊 Modelo 3D', isoShort:'💎 Isolar', calBtn:'✛ Eixos X/Z', calStart:'⊢ Início', calEnd:'⊣ Fim', fullScr:'⤢ Tela Cheia',
+    guideLbl:'📊 Escala de resistividade:', closeBtn:'✕ Fechar'
+  },
+  it:{ label:'🇮🇹 Italiano', dir:'ltr',
+    bootMsg:'⚡ Avvio ERT PRO AI 4000...', bs1:'⚡ Nucleo Iniezione', bs2:'🗺️ Google Maps 3D', bs3:'🔵 GPS dal vivo', bs4:'🛡️ Sicurezza REV228',
+    lockBanner:'🔒 Dispositivo bloccato — Utente e Password', loginErr:'❌ Credenziali non valide', unlockBtn:'🔓 Sblocca',
+    spResume:'▶ Riprendi sessione', spNewGps:'🔵 Nuova Scansione + GPS',
+    sub:'Google Maps 3D + Profondità + 2D/3D + GPS', gps:'🔵 Mio GPS', pick:'📍 Inizio/Fine', m3d:'🌐 Mappa 3D', flip:'🔄 Capovolgi', tomo:'🧊 2D / 3D', expandHdr:'⏷ Barra', collapseHdr:'⏶ Riduci', ctrl:'⚙️ Controlli', home:'🏠 Avvio',
+    files:'💾 File salvati', crv:'📈 Curve', tbl:'📋 Tabella', rc:'⚡ Contatto R', set:'⚙️ Impost.', upd:'🔄 Aggiorna', about:'ℹ️ Info', safe:'🛡️ Sicurezza',
+    cardGps:'🔵 Posizione GPS', btnCapGps:'📡 Acquisisci GPS', btnSnapGps:'📍 Inizia da GPS', btnGo:'Vai',
+    cardDepth:'🎯 Profondità & Matrice', lblTargetDepth:'🎯 Profondità (m):', btnAutoFit:'⚡ Adatta Matrice',
+    cardBend:'↪ Sposta Elettrodo', bmSingle:'📌 Singolo', bmRange:'↪ Intervallo', lblElec:'Elettrodo:', pickMap:'👆 Scegli su Mappa', pickBend:'↪ Clicca Inizio e Fine', bendStart:'Inizio:', bendEnd:'Fine:', bendL:'⤴ Sinistra', bendZero:'➖ Dritto', bendR:'Destra ⤵',
+    cardAz:'🧭 Angolo + Spostamento', shiftL:'◀ Sinistra', shiftR:'Destra ▶',
+    lyY:'🗺️ Ibrida', lyS:'🛰️ Satellite', lyP:'⛰️ Terreno', lyM:'🛣️ Strade', rotL:'↺ Ruota', rotR:'Ruota ↻', north:'🧭 Nord', ug3d:'🧊 3D Sottosuolo', ug2d:'📊 Sezione 2D', iso:'💎 Isola Target', bannerReady:'Google Maps 3D pronto',
+    hudHide:'▾ Nascondi', sliceLbl:'🔪 Profondità:', mapOpLbl:'🌫️ Mappa', heatOpLbl:'🎨 Immagine', depthZ:'Prof. Z', prog:'Avanz.',
+    test:'⚡ Test R', fix:'💧 Correggi', run:'▶ Avvia', pause:'⏸ Pausa', resume:'▶ Riprendi', reset:'↺ Reset', saveScan:'💾 Salva',
+    expSec:'⏶ Espandi Grafico', expMap:'⏷ Espandi Mappa', dragHint:'⇕ Trascina', sec2d:'📊 Sezione 2D', mod3d:'🧊 Modello 3D', isoShort:'💎 Isola', calBtn:'✛ Assi X/Z', calStart:'⊢ Inizio', calEnd:'⊣ Fine', fullScr:'⤢ Schermo intero',
+    guideLbl:'📊 Scala resistività:', closeBtn:'✕ Chiudi'
+  },
+  fa:{ label:'🇮🇷 فارسی', dir:'rtl',
+    bootMsg:'⚡ در حال راه‌اندازی ERT PRO AI 4000...', bs1:'⚡ هسته تزریق و ماتریس', bs2:'🗺️ نقشه Google 3D', bs3:'🔵 موقعیت‌یابی GPS', bs4:'🛡️ سیستم ایمنی REV228',
+    lockBanner:'🔒 دستگاه قفل است — نام کاربری و رمز عبور را وارد کنید', loginErr:'❌ نام کاربری یا رمز عبور اشتباه است', unlockBtn:'🔓 باز کردن قفل',
+    spResume:'▶ ادامه آخرین اسکن', spNewGps:'🔵 اسکن جدید + GPS',
+    sub:'نقشه زنده 3D + عمق هدف + تصویر 2D/3D + GPS', gps:'🔵 موقعیت من', pick:'📍 شروع/پایان', m3d:'🌐 نقشه 3D', flip:'🔄 چرخش نقشه', tomo:'🧊 2D / 3D', expandHdr:'⏷ نوار ابزار', collapseHdr:'⏶ بستن نوار', ctrl:'⚙️ کنترل', home:'🏠 صفحه شروع',
+    files:'💾 فایل‌های ذخیره', crv:'📈 نمودارها', tbl:'📋 جدول', rc:'⚡ مقاومت الکترود', set:'⚙️ تنظیمات', upd:'🔄 بروزرسانی', about:'ℹ️ درباره ما', safe:'🛡️ ایمنی',
+    cardGps:'🔵 موقعیت زنده GPS', btnCapGps:'📡 دریافت GPS', btnSnapGps:'📍 شروع از GPS', btnGo:'برو',
+    cardDepth:'🎯 عمق هدف و ماتریس', lblTargetDepth:'🎯 عمق هدف (متر):', btnAutoFit:'⚡ تنظیم خودکار ماتریس',
+    cardBend:'↪ جابجایی الکترود / انحنا', bmSingle:'📌 تک الکترود', bmRange:'↪ محدوده شروع/پایان', lblElec:'الکترود:', pickMap:'👆 انتخاب از نقشه', pickBend:'↪ شروع و پایان را روی خط بزنید', bendStart:'شروع:', bendEnd:'پایان:', bendL:'⤴ چپ', bendZero:'➖ مستقیم', bendR:'راست ⤵',
+    cardAz:'🧭 زاویه خط + جابجایی', shiftL:'◀ خط چپ', shiftR:'خط راست ▶',
+    lyY:'🗺️ ترکیبی', lyS:'🛰️ ماهواره', lyP:'⛰️ ناهمواری', lyM:'🛣️ خیابان', rotL:'↺ چرخش', rotR:'چرخش ↻', north:'🧭 شمال', ug3d:'🧊 3D زیرسطحی', ug2d:'📊 مقطع 2D', iso:'💎 جداسازی هدف', bannerReady:'نقشه 3D گوگل آماده است',
+    hudHide:'▾ مخفی', sliceLbl:'🔪 برش عمق:', mapOpLbl:'🌫️ نقشه', heatOpLbl:'🎨 تصویر', depthZ:'عمق Z', prog:'پیشرفت',
+    test:'⚡ تست الکترود', fix:'💧 اصلاح', run:'▶ شروع اسکن', pause:'⏸ توقف موقت', resume:'▶ ادامه', reset:'↺ بازنشانی', saveScan:'💾 ذخیره اسکن',
+    expSec:'⏶ بزرگ کردن مقطع', expMap:'⏷ بزرگ کردن نقشه', dragHint:'⇕ کشیدن', sec2d:'📊 مقطع 2D', mod3d:'🧊 مدل 3D', isoShort:'💎 هدف', calBtn:'✛ محور X/Z', calStart:'⊢ شروع', calEnd:'⊣ پایان', fullScr:'⤢ تمام صفحه',
+    guideLbl:'📊 مقیاس مقاومت ویژه:', closeBtn:'✕ بستن'
+  },
+  ur:{ label:'🇵🇰 اردو', dir:'rtl',
+    bootMsg:'⚡ ERT PRO AI 4000 شروع ہو رہا ہے...', bs1:'⚡ انجیکشن اور میٹرکس', bs2:'🗺️ گوگل 3D نقشہ', bs3:'🔵 لائیو GPS لوکیشن', bs4:'🛡️ REV228 سیکیورٹی',
+    lockBanner:'🔒 ڈیوائس لاک ہے — صارف نام اور پاس ورڈ درج کریں', loginErr:'❌ غلط صارف نام یا پاس ورڈ', unlockBtn:'🔓 ان لاک کریں',
+    spResume:'▶ پچھلا سیشن جاری رکھیں', spNewGps:'🔵 نیا اسکین + GPS',
+    sub:'لائیو 3D گوگل میپس + گہرائی + 2D/3D + GPS', gps:'🔵 میرا GPS', pick:'📍 آغاز/اختتام', m3d:'🌐 3D نقشہ', flip:'🔄 نقشہ الٹیں', tomo:'🧊 2D / 3D', expandHdr:'⏷ ٹاسک بار', collapseHdr:'⏶ بند کریں', ctrl:'⚙️ کنٹرول', home:'🏠 ہوم اسکرین',
+    files:'💾 محفوظ فائلیں', crv:'📈 گراف', tbl:'📋 جدول', rc:'⚡ الیکٹروڈ R', set:'⚙️ ترتیبات', upd:'🔄 اپڈیٹ', about:'ℹ️ تعارف', safe:'🛡️ تحفظ',
+    cardGps:'🔵 لائیو GPS لوکیشن', btnCapGps:'📡 GPS حاصل کریں', btnSnapGps:'📍 GPS سے شروع', btnGo:'جائیں',
+    cardDepth:'🎯 مطلوبہ گہرائی اور میٹرکس', lblTargetDepth:'🎯 گہرائی (میٹر):', btnAutoFit:'⚡ خودکار میٹرکس',
+    cardBend:'↪ الیکٹروڈ حرکت', bmSingle:'📌 ایک الیکٹروڈ', bmRange:'↪ رینج', lblElec:'الیکٹروڈ:', pickMap:'👆 نقشے پر منتخب کریں', pickBend:'↪ آغاز اور اختتام منتخب کریں', bendStart:'آغاز:', bendEnd:'اختتام:', bendL:'⤴ بائیں', bendZero:'➖ سیدھا', bendR:'دائیں ⤵',
+    cardAz:'🧭 زاویہ + منتقلی', shiftL:'◀ بائیں', shiftR:'دائیں ▶',
+    lyY:'🗺️ ہائبرڈ', lyS:'🛰️ سیٹلائٹ', lyP:'⛰️ خطہ', lyM:'🛣️ سڑکیں', rotL:'↺ گھمائیں', rotR:'گھمائیں ↻', north:'🧭 شمال', ug3d:'🧊 3D زیر زمین', ug2d:'📊 2D سیکشن', iso:'💎 اہداف', bannerReady:'گوگل 3D نقشہ تیار ہے',
+    hudHide:'▾ چھپائیں', sliceLbl:'🔪 گہرائی:', mapOpLbl:'🌫️ نقشہ', heatOpLbl:'🎨 امیج', depthZ:'گہرائی Z', prog:'پیشرفت',
+    test:'⚡ ٹیسٹ R', fix:'💧 درست کریں', run:'▶ اسکین شروع', pause:'⏸ وقفہ', resume:'▶ جاری', reset:'↺ ری سیٹ', saveScan:'💾 محفوظ کریں',
+    expSec:'⏶ سیکشن بڑا', expMap:'⏷ نقشہ بڑا', dragHint:'⇕ کھینچیں', sec2d:'📊 2D سیکشن', mod3d:'🧊 3D ماڈل', isoShort:'💎 ہدف', calBtn:'✛ X/Z لائنیں', calStart:'⊢ آغاز', calEnd:'⊣ اختتام', fullScr:'⤢ فل اسکرین',
+    guideLbl:'📊 مزاحمتی پیمانہ:', closeBtn:'✕ بند کریں'
+  },
+  hi:{ label:'🇮🇳 हिन्दी', dir:'ltr',
+    bootMsg:'⚡ ERT PRO AI 4000 शुरू हो रहा है...', bs1:'⚡ इंजेक्शन व मैट्रिक्स', bs2:'🗺️ Google 3D मैप्स', bs3:'🔵 लाइव GPS लोकेशन', bs4:'🛡️ REV228 सुरक्षा',
+    lockBanner:'🔒 डिवाइस लॉक है — यूज़रनेम और पासवर्ड डालें', loginErr:'❌ गलत यूज़रनेम या पासवर्ड', unlockBtn:'🔓 अनलॉक करें',
+    spResume:'▶ पिछला सत्र जारी रखें', spNewGps:'🔵 नया स्कैन + GPS',
+    sub:'लाइव 3D मैप्स + गहराई + 2D/3D + GPS', gps:'🔵 मेरा GPS', pick:'📍 शुरू/अंत', m3d:'🌐 3D मैप', flip:'🔄 मैप पलटें', tomo:'🧊 2D / 3D', expandHdr:'⏷ टास्कबार', collapseHdr:'⏶ छुपाएं', ctrl:'⚙️ नियंत्रण', home:'🏠 होम',
+    files:'💾 सहेजी फ़ाइलें', crv:'📈 वक्र', tbl:'📋 तालिका', rc:'⚡ संपर्क R', set:'⚙️ सेटिंग्स', upd:'🔄 अपडेट', about:'ℹ️ परिचय', safe:'🛡️ सुरक्षा',
+    cardGps:'🔵 लाइव GPS स्थिति', btnCapGps:'📡 GPS पकड़ें', btnSnapGps:'📍 GPS से शुरू', btnGo:'जाएं',
+    cardDepth:'🎯 लक्ष्य गहराई और मैट्रिक्स', lblTargetDepth:'🎯 गहराई (m):', btnAutoFit:'⚡ ऑटो-फ़िट',
+    cardBend:'↪ इलेक्ट्रोड मोड़ें', bmSingle:'📌 एक इलेक्ट्रोड', bmRange:'↪ सीमा', lblElec:'इलेक्ट्रोड:', pickMap:'👆 मैप पर चुनें', pickBend:'↪ शुरू और अंत चुनें', bendStart:'शुरू:', bendEnd:'अंत:', bendL:'⤴ बाएं', bendZero:'➖ सीधा', bendR:'दाएं ⤵',
+    cardAz:'🧭 कोण + शिफ्ट', shiftL:'◀ बाएं', shiftR:'दाएं ▶',
+    lyY:'🗺️ हाइब्रिड', lyS:'🛰️ सैटेलाइट', lyP:'⛰️ भू-भाग', lyM:'🛣️ सड़कें', rotL:'↺ घुमाएं', rotR:'घुमाएं ↻', north:'🧭 उत्तर', ug3d:'🧊 3D भूमिगत', ug2d:'📊 2D सेक्शन', iso:'💎 लक्ष्य अलग', bannerReady:'Google 3D मैप तैयार है',
+    hudHide:'▾ छुपाएं', sliceLbl:'🔪 गहराई स्लाइस:', mapOpLbl:'🌫️ मैप', heatOpLbl:'🎨 इमेज', depthZ:'गहराई Z', prog:'प्रगति',
+    test:'⚡ टेस्ट R', fix:'💧 सुधारें', run:'▶ स्कैन शुरू', pause:'⏸ रोकें', resume:'▶ जारी', reset:'↺ रीसेट', saveScan:'💾 सहेजें',
+    expSec:'⏶ प्लॉट बढ़ाएं', expMap:'⏷ मैप बढ़ाएं', dragHint:'⇕ खींचें', sec2d:'📊 2D सेक्शन', mod3d:'🧊 3D मॉडल', isoShort:'💎 लक्ष्य', calBtn:'✛ X/Z रेखा', calStart:'⊢ शुरू', calEnd:'⊣ अंत', fullScr:'⤢ फुलस्क्रीन',
+    guideLbl:'📊 प्रतिरोधकता स्केल:', closeBtn:'✕ बंद करें'
+  },
+  id:{ label:'🇮🇩 Bahasa Indonesia', dir:'ltr',
+    bootMsg:'⚡ Memulai ERT PRO AI 4000...', bs1:'⚡ Inti Injeksi & Matriks', bs2:'🗺️ Google Maps 3D', bs3:'🔵 GPS Langsung', bs4:'🛡️ Keamanan REV228',
+    lockBanner:'🔒 Perangkat Terkunci — Masukkan Username & Sandi', loginErr:'❌ Username atau sandi salah', unlockBtn:'🔓 Buka Kunci',
+    spResume:'▶ Lanjutkan Sesi Terakhir', spNewGps:'🔵 Pindai Baru + GPS',
+    sub:'Google Maps 3D + Kedalaman + 2D/3D + GPS', gps:'🔵 GPS Saya', pick:'📍 Awal/Akhir', m3d:'🌐 Peta 3D', flip:'🔄 Balik Peta', tomo:'🧊 2D / 3D', expandHdr:'⏷ Taskbar', collapseHdr:'⏶ Tutup', ctrl:'⚙️ Kontrol', home:'🏠 Beranda',
+    files:'💾 File Tersimpan', crv:'📈 Kurva', tbl:'📋 Tabel', rc:'⚡ Kontak R', set:'⚙️ Pengaturan', upd:'🔄 Pembaruan', about:'ℹ️ Tentang', safe:'🛡️ Keamanan',
+    cardGps:'🔵 Posisi GPS Langsung', btnCapGps:'📡 Ambil GPS', btnSnapGps:'📍 Mulai di GPS', btnGo:'Pergi',
+    cardDepth:'🎯 Kedalaman & Matriks', lblTargetDepth:'🎯 Kedalaman (m):', btnAutoFit:'⚡ Sesuaikan Matriks',
+    cardBend:'↪ Geser Elektroda', bmSingle:'📌 1 Elektroda', bmRange:'↪ Rentang', lblElec:'Elektroda:', pickMap:'👆 Pilih di Peta', pickBend:'↪ Klik Awal lalu Akhir', bendStart:'Awal:', bendEnd:'Akhir:', bendL:'⤴ Kiri', bendZero:'➖ Lurus', bendR:'Kanan ⤵',
+    cardAz:'🧭 Sudut + Geser', shiftL:'◀ Geser Kiri', shiftR:'Geser Kanan ▶',
+    lyY:'🗺️ Hibrida', lyS:'🛰️ Satelit', lyP:'⛰️ Medan', lyM:'🛣️ Jalan', rotL:'↺ Putar', rotR:'Putar ↻', north:'🧭 Utara', ug3d:'🧊 3D Bawah Tanah', ug2d:'📊 Potongan 2D', iso:'💎 Isolasi Target', bannerReady:'Google Maps 3D Siap',
+    hudHide:'▾ Sembunyi', sliceLbl:'🔪 Irisan Kedalaman:', mapOpLbl:'🌫️ Peta', heatOpLbl:'🎨 Citra', depthZ:'Kedalaman Z', prog:'Progres',
+    test:'⚡ Tes R', fix:'💧 Perbaiki', run:'▶ Mulai Pindai', pause:'⏸ Jeda', resume:'▶ Lanjut', reset:'↺ Reset', saveScan:'💾 Simpan',
+    expSec:'⏶ Perbesar Plot', expMap:'⏷ Perbesar Peta', dragHint:'⇕ Tarik', sec2d:'📊 Bagian 2D', mod3d:'🧊 Model 3D', isoShort:'💎 Isolasi', calBtn:'✛ Garis X/Z', calStart:'⊢ Awal', calEnd:'⊣ Akhir', fullScr:'⤢ Layar Penuh',
+    guideLbl:'📊 Skala Resistivitas:', closeBtn:'✕ Tutup'
+  },
+  nl:{ label:'🇳🇱 Nederlands', dir:'ltr',
+    bootMsg:'⚡ ERT PRO AI 4000 wordt gestart...', bs1:'⚡ Injectie & Matrix', bs2:'🗺️ Google Maps 3D', bs3:'🔵 Live GPS', bs4:'🛡️ REV228 Beveiliging',
+    lockBanner:'🔒 Vergrendeld — Gebruikersnaam & Wachtwoord', loginErr:'❌ Ongeldige inloggegevens', unlockBtn:'🔓 Ontgrendelen',
+    spResume:'▶ Laatste sessie hervatten', spNewGps:'🔵 Nieuwe Scan + GPS',
+    sub:'Live 3D Google Maps + Diepte + 2D/3D + GPS', gps:'🔵 Mijn GPS', pick:'📍 Start/Eind', m3d:'🌐 3D Kaart', flip:'🔄 Kantelen', tomo:'🧊 2D / 3D', expandHdr:'⏷ Taakbalk', collapseHdr:'⏶ Inklappen', ctrl:'⚙️ Bediening', home:'🏠 Start',
+    files:'💾 Bestanden', crv:'📈 Grafieken', tbl:'📋 Tabel', rc:'⚡ Contact R', set:'⚙️ Instellingen', upd:'🔄 Update', about:'ℹ️ Over', safe:'🛡️ Veiligheid',
+    cardGps:'🔵 Live GPS Locatie', btnCapGps:'📡 GPS Ophalen', btnSnapGps:'📍 Start bij GPS', btnGo:'Ga',
+    cardDepth:'🎯 Doeldiepte & Matrix', lblTargetDepth:'🎯 Doeldiepte (m):', btnAutoFit:'⚡ Matrix Aanpassen',
+    cardBend:'↪ Elektrode Verplaatsen', bmSingle:'📌 1 Elektrode', bmRange:'↪ Bereik', lblElec:'Elektrode:', pickMap:'👆 Kies op Kaart', pickBend:'↪ Klik Start en Eind', bendStart:'Start:', bendEnd:'Eind:', bendL:'⤴ Links', bendZero:'➖ Recht', bendR:'Rechts ⤵',
+    cardAz:'🧭 Hoek + Verschuiven', shiftL:'◀ Links', shiftR:'Rechts ▶',
+    lyY:'🗺️ Hybride', lyS:'🛰️ Satelliet', lyP:'⛰️ Terrein', lyM:'🛣️ Wegen', rotL:'↺ Draaien', rotR:'Draaien ↻', north:'🧭 Noord', ug3d:'🧊 3D Ondergrond', ug2d:'📊 2D Profiel', iso:'💎 Isoleer Doelen', bannerReady:'Google Maps 3D Gereed',
+    hudHide:'▾ Verberg', sliceLbl:'🔪 Dieptesnede:', mapOpLbl:'🌫️ Kaart', heatOpLbl:'🎨 Beeld', depthZ:'Diepte Z', prog:'Voortgang',
+    test:'⚡ Test R', fix:'💧 Herstel', run:'▶ Start Scan', pause:'⏸ Pauze', resume:'▶ Hervat', reset:'↺ Reset', saveScan:'💾 Opslaan',
+    expSec:'⏶ Groter Profiel', expMap:'⏷ Grotere Kaart', dragHint:'⇕ Sleep', sec2d:'📊 2D Profiel', mod3d:'🧊 3D Model', isoShort:'💎 Isoleer', calBtn:'✛ X/Z Lijnen', calStart:'⊢ Start', calEnd:'⊣ Eind', fullScr:'⤢ Volledig scherm',
+    guideLbl:'📊 Weerstandsschaal:', closeBtn:'✕ Sluiten'
+  },
+  pl:{ label:'🇵🇱 Polski', dir:'ltr',
+    bootMsg:'⚡ Uruchamianie ERT PRO AI 4000...', bs1:'⚡ Rdzeń Iniekcji', bs2:'🗺️ Mapy Google 3D', bs3:'🔵 GPS na żywo', bs4:'🛡️ Bezpieczeństwo REV228',
+    lockBanner:'🔒 Zablokowane — Podaj login i hasło', loginErr:'❌ Błędny login lub hasło', unlockBtn:'🔓 Odblokuj',
+    spResume:'▶ Wznów ostatnią sesję', spNewGps:'🔵 Nowy Skan + GPS',
+    sub:'Mapy Google 3D + Głębokość + 2D/3D + GPS', gps:'🔵 Mój GPS', pick:'📍 Start/Koniec', m3d:'🌐 Mapa 3D', flip:'🔄 Odwróć', tomo:'🧊 2D / 3D', expandHdr:'⏷ Pasek', collapseHdr:'⏶ Zwiń', ctrl:'⚙️ Sterowanie', home:'🏠 Ekran startowy',
+    files:'💾 Pliki', crv:'📈 Wykresy', tbl:'📋 Tabela', rc:'⚡ Opór R', set:'⚙️ Ustawienia', upd:'🔄 Aktualizacja', about:'ℹ️ O nas', safe:'🛡️ Ochrona',
+    cardGps:'🔵 Pozycja GPS', btnCapGps:'📡 Pobierz GPS', btnSnapGps:'📍 Start z GPS', btnGo:'Idź',
+    cardDepth:'🎯 Głębokość i Matryca', lblTargetDepth:'🎯 Głębokość (m):', btnAutoFit:'⚡ Dopasuj Matrycę',
+    cardBend:'↪ Przesuń Elektrodę', bmSingle:'📌 1 Elektroda', bmRange:'↪ Zakres', lblElec:'Elektroda:', pickMap:'👆 Wybierz na Mapie', pickBend:'↪ Kliknij Start i Koniec', bendStart:'Start:', bendEnd:'Koniec:', bendL:'⤴ Lewo', bendZero:'➖ Prosto', bendR:'Prawo ⤵',
+    cardAz:'🧭 Kąt + Przesunięcie', shiftL:'◀ W lewo', shiftR:'W prawo ▶',
+    lyY:'🗺️ Hybryda', lyS:'🛰️ Satelita', lyP:'⛰️ Teren', lyM:'🛣️ Ulice', rotL:'↺ Obróć', rotR:'Obróć ↻', north:'🧭 Północ', ug3d:'🧊 3D Podziemie', ug2d:'📊 Przekrój 2D', iso:'💎 Izoluj Cele', bannerReady:'Mapa Google 3D gotowa',
+    hudHide:'▾ Ukryj', sliceLbl:'🔪 Warstwa:', mapOpLbl:'🌫️ Mapa', heatOpLbl:'🎨 Obraz', depthZ:'Głęb. Z', prog:'Postęp',
+    test:'⚡ Test R', fix:'💧 Napraw', run:'▶ Start', pause:'⏸ Pauza', resume:'▶ Wznów', reset:'↺ Reset', saveScan:'💾 Zapisz',
+    expSec:'⏶ Powiększ Wykres', expMap:'⏷ Powiększ Mapę', dragHint:'⇕ Przeciągnij', sec2d:'📊 Przekrój 2D', mod3d:'🧊 Model 3D', isoShort:'💎 Izoluj', calBtn:'✛ Linie X/Z', calStart:'⊢ Start', calEnd:'⊣ Koniec', fullScr:'⤢ Pełny ekran',
+    guideLbl:'📊 Skala oporności:', closeBtn:'✕ Zamknij'
+  },
+  el:{ label:'🇬🇷 Ελληνικά', dir:'ltr',
+    bootMsg:'⚡ Εκκίνηση ERT PRO AI 4000...', bs1:'⚡ Πυρήνας Έγχυσης', bs2:'🗺️ Χάρτες Google 3D', bs3:'🔵 Ζωντανό GPS', bs4:'🛡️ Ασφάλεια REV228',
+    lockBanner:'🔒 Κλειδωμένο — Όνομα χρήστη & Κωδικός', loginErr:'❌ Λάθος στοιχεία', unlockBtn:'🔓 Ξεκλείδωμα',
+    spResume:'▶ Συνέχιση συνεδρίας', spNewGps:'🔵 Νέα Σάρωση + GPS',
+    sub:'Google Maps 3D + Βάθος + 2D/3D + GPS', gps:'🔵 Το GPS μου', pick:'📍 Αρχή/Τέλος', m3d:'🌐 Χάρτης 3D', flip:'🔄 Αναστροφή', tomo:'🧊 2D / 3D', expandHdr:'⏷ Γραμμή', collapseHdr:'⏶ Σύμπτυξη', ctrl:'⚙️ Έλεγχος', home:'🏠 Αρχική',
+    files:'💾 Αρχεία', crv:'📈 Καμπύλες', tbl:'📋 Πίνακας', rc:'⚡ Επαφή R', set:'⚙️ Ρυθμίσεις', upd:'🔄 Ενημέρωση', about:'ℹ️ Σχετικά', safe:'🛡️ Ασφάλεια',
+    cardGps:'🔵 Ζωντανό GPS', btnCapGps:'📡 Λήψη GPS', btnSnapGps:'📍 Έναρξη στο GPS', btnGo:'Μετάβαση',
+    cardDepth:'🎯 Βάθος Στόχος & Πίνακας', lblTargetDepth:'🎯 Βάθος (m):', btnAutoFit:'⚡ Προσαρμογή',
+    cardBend:'↪ Μετακίνηση Ηλεκτροδίου', bmSingle:'📌 1 Ηλεκτρόδιο', bmRange:'↪ Εύρος', lblElec:'Ηλεκτρόδιο:', pickMap:'👆 Επιλογή στον Χάρτη', pickBend:'↪ Κλικ Αρχή & Τέλος', bendStart:'Αρχή:', bendEnd:'Τέλος:', bendL:'⤴ Αριστερά', bendZero:'➖ Ευθεία', bendR:'Δεξιά ⤵',
+    cardAz:'🧭 Γωνία + Μετατόπιση', shiftL:'◀ Αριστερά', shiftR:'Δεξιά ▶',
+    lyY:'🗺️ Υβριδικός', lyS:'🛰️ Δορυφόρος', lyP:'⛰️ Έδαφος', lyM:'🛣️ Δρόμοι', rotL:'↺ Περιστρ.', rotR:'Περιστρ. ↻', north:'🧭 Βορράς', ug3d:'🧊 3D Υπέδαφος', ug2d:'📊 Τομή 2D', iso:'💎 Απομόνωση', bannerReady:'Ο χάρτης Google 3D είναι έτοιμος',
+    hudHide:'▾ Απόκρυψη', sliceLbl:'🔪 Φέτα Βάθους:', mapOpLbl:'🌫️ Χάρτης', heatOpLbl:'🎨 Απεικόνιση', depthZ:'Βάθος Z', prog:'Πρόοδος',
+    test:'⚡ Έλεγχος R', fix:'💧 Διόρθωση', run:'▶ Έναρξη', pause:'⏸ Παύση', resume:'▶ Συνέχεια', reset:'↺ Επαναφορά', saveScan:'💾 Αποθήκευση',
+    expSec:'⏶ Μεγέθυνση Τομής', expMap:'⏷ Μεγέθυνση Χάρτη', dragHint:'⇕ Σύρετε', sec2d:'📊 Τομή 2D', mod3d:'🧊 Μοντέλο 3D', isoShort:'💎 Στόχοι', calBtn:'✛ Άξονες X/Z', calStart:'⊢ Αρχή', calEnd:'⊣ Τέλος', fullScr:'⤢ Πλήρης οθόνη',
+    guideLbl:'📊 Κλίμακα ειδικής αντίστασης:', closeBtn:'✕ Κλείσιμο'
+  },
+  uk:{ label:'🇺🇦 Українська', dir:'ltr',
+    bootMsg:'⚡ Запуск ERT PRO AI 4000...', bs1:'⚡ Ядро матриці', bs2:'🗺️ Карти Google 3D', bs3:'🔵 Живий GPS', bs4:'🛡️ Захист REV228',
+    lockBanner:'🔒 Заблоковано — Введіть логін та пароль', loginErr:'❌ Невірний логін або пароль', unlockBtn:'🔓 Розблокувати',
+    spResume:'▶ Продовжити сесію', spNewGps:'🔵 Новий скан + GPS',
+    sub:'Google Maps 3D + Глибина + 2D/3D + GPS', gps:'🔵 Мій GPS', pick:'📍 Старт/Фініш', m3d:'🌐 3D Карта', flip:'🔄 Перевернути', tomo:'🧊 2D / 3D', expandHdr:'⏷ Панель', collapseHdr:'⏶ Згорнути', ctrl:'⚙️ Керування', home:'🏠 Головна',
+    files:'💾 Файли', crv:'📈 Криві', tbl:'📋 Таблиця', rc:'⚡ Опір R', set:'⚙️ Налашт.', upd:'🔄 Оновити', about:'ℹ️ Про нас', safe:'🛡️ Захист',
+    cardGps:'🔵 Живий GPS', btnCapGps:'📡 Захопити GPS', btnSnapGps:'📍 Старт з GPS', btnGo:'Перейти',
+    cardDepth:'🎯 Цільова глибина і матриця', lblTargetDepth:'🎯 Глибина (м):', btnAutoFit:'⚡ Налаштувати',
+    cardBend:'↪ Зсув електрода', bmSingle:'📌 1 Електрод', bmRange:'↪ Діапазон', lblElec:'Електрод:', pickMap:'👆 На карті', pickBend:'↪ Початок і кінець', bendStart:'Початок:', bendEnd:'Кінець:', bendL:'⤴ Вліво', bendZero:'➖ Прямо', bendR:'Вправо ⤵',
+    cardAz:'🧭 Кут лінії + Зсув', shiftL:'◀ Вліво', shiftR:'Вправо ▶',
+    lyY:'🗺️ Гібрид', lyS:'🛰️ Супутник', lyP:'⛰️ Рельєф', lyM:'🛣️ Вулиці', rotL:'↺ Обертати', rotR:'Обертати ↻', north:'🧭 Північ', ug3d:'🧊 3D Надра', ug2d:'📊 2D Зріз', iso:'💎 Цілі', bannerReady:'Google Maps 3D готова',
+    hudHide:'▾ Сховати', sliceLbl:'🔪 Зріз глибини:', mapOpLbl:'🌫️ Карта', heatOpLbl:'🎨 Скан', depthZ:'Глиб. Z', prog:'Прогрес',
+    test:'⚡ Тест R', fix:'💧 Виправити', run:'▶ Старт', pause:'⏸ Пауза', resume:'▶ Далі', reset:'↺ Скинути', saveScan:'💾 Зберегти',
+    expSec:'⏶ Більше розріз', expMap:'⏷ Більше карта', dragHint:'⇕ Тягнути', sec2d:'📊 2D Розріз', mod3d:'🧊 3D Модель', isoShort:'💎 Цілі', calBtn:'✛ Осі X/Z', calStart:'⊢ Поч.', calEnd:'⊣ Кін.', fullScr:'⤢ На весь екран',
+    guideLbl:'📊 Шкала опору:', closeBtn:'✕ Закрити'
+  },
+  vi:{ label:'🇻🇳 Tiếng Việt', dir:'ltr',
+    bootMsg:'⚡ Đang khởi động ERT PRO AI 4000...', bs1:'⚡ Lõi Ma Trận', bs2:'🗺️ Bản đồ Google 3D', bs3:'🔵 GPS Trực Tiếp', bs4:'🛡️ Bảo vệ REV228',
+    lockBanner:'🔒 Đã khóa — Nhập tên & mật khẩu', loginErr:'❌ Sai tên hoặc mật khẩu', unlockBtn:'🔓 Mở khóa',
+    spResume:'▶ Tiếp tục phiên trước', spNewGps:'🔵 Quét Mới + GPS',
+    sub:'Google Maps 3D + Độ sâu + 2D/3D + GPS', gps:'🔵 GPS của tôi', pick:'📍 Đầu/Cuối', m3d:'🌐 Bản đồ 3D', flip:'🔄 Lật bản đồ', tomo:'🧊 2D / 3D', expandHdr:'⏷ Thanh tác vụ', collapseHdr:'⏶ Thu gọn', ctrl:'⚙️ Điều khiển', home:'🏠 Màn hình chính',
+    files:'💾 Tệp đã lưu', crv:'📈 Đường cong', tbl:'📋 Bảng số liệu', rc:'⚡ Điện trở R', set:'⚙️ Cài đặt', upd:'🔄 Cập nhật', about:'ℹ️ Giới thiệu', safe:'🛡️ An toàn',
+    cardGps:'🔵 Vị trí GPS thực', btnCapGps:'📡 Lấy GPS', btnSnapGps:'📍 Bắt đầu tại GPS', btnGo:'Đi',
+    cardDepth:'🎯 Độ sâu mục tiêu & Ma trận', lblTargetDepth:'🎯 Độ sâu (m):', btnAutoFit:'⚡ Tự động chỉnh',
+    cardBend:'↪ Di chuyển điện cực', bmSingle:'📌 1 Điện cực', bmRange:'↪ Khoảng', lblElec:'Điện cực:', pickMap:'👆 Chọn trên bản đồ', pickBend:'↪ Chọn Đầu và Cuối', bendStart:'Đầu:', bendEnd:'Cuối:', bendL:'⤴ Trái', bendZero:'➖ Thẳng', bendR:'Phải ⤵',
+    cardAz:'🧭 Góc tuyến + Dịch chuyển', shiftL:'◀ Sang trái', shiftR:'Sang phải ▶',
+    lyY:'🗺️ Hỗn hợp', lyS:'🛰️ Vệ tinh', lyP:'⛰️ Địa hình', lyM:'🛣️ Đường phố', rotL:'↺ Xoay', rotR:'Xoay ↻', north:'🧭 Bắc', ug3d:'🧊 3D Lòng đất', ug2d:'📊 Mặt cắt 2D', iso:'💎 Lọc mục tiêu', bannerReady:'Bản đồ Google 3D sẵn sàng',
+    hudHide:'▾ Ẩn', sliceLbl:'🔪 Lát cắt độ sâu:', mapOpLbl:'🌫️ Bản đồ', heatOpLbl:'🎨 Ảnh', depthZ:'Độ sâu Z', prog:'Tiến độ',
+    test:'⚡ Kiểm tra R', fix:'💧 Sửa', run:'▶ Bắt đầu', pause:'⏸ Tạm dừng', resume:'▶ Tiếp tục', reset:'↺ Đặt lại', saveScan:'💾 Lưu',
+    expSec:'⏶ Mở rộng cắt', expMap:'⏷ Mở rộng bản đồ', dragHint:'⇕ Kéo', sec2d:'📊 Mặt cắt 2D', mod3d:'🧊 Mô hình 3D', isoShort:'💎 Lọc', calBtn:'✛ Trục X/Z', calStart:'⊢ Đầu', calEnd:'⊣ Cuối', fullScr:'⤢ Toàn màn hình',
+    guideLbl:'📊 Thang điện trở suất:', closeBtn:'✕ Đóng'
+  },
+  th:{ label:'🇹🇭 ภาษาไทย', dir:'ltr',
+    bootMsg:'⚡ กำลังเปิดระบบ ERT PRO AI 4000...', bs1:'⚡ แกนฉีดกระแสและเมทริกซ์', bs2:'🗺️ แผนที่ Google 3D', bs3:'🔵 ตำแหน่ง GPS สด', bs4:'🛡️ ระบบความปลอดภัย REV228',
+    lockBanner:'🔒 เครื่องถูกล็อก — ใส่ชื่อผู้ใช้และรหัสผ่าน', loginErr:'❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', unlockBtn:'🔓 ปลดล็อก',
+    spResume:'▶ ทำงานต่อจากครั้งล่าสุด', spNewGps:'🔵 สแกนใหม่ + GPS',
+    sub:'แผนที่ 3D สด + ความลึก + 2D/3D + GPS', gps:'🔵 GPS ของฉัน', pick:'📍 เริ่ม/สิ้นสุด', m3d:'🌐 แผนที่ 3D', flip:'🔄 พลิกแผนที่', tomo:'🧊 2D / 3D', expandHdr:'⏷ แถบงาน', collapseHdr:'⏶ ย่อแถบ', ctrl:'⚙️ ควบคุม', home:'🏠 หน้าหลัก',
+    files:'💾 ไฟล์ที่บันทึก', crv:'📈 กราฟ', tbl:'📋 ตาราง', rc:'⚡ ความต้านทาน R', set:'⚙️ ตั้งค่า', upd:'🔄 อัปเดต', about:'ℹ️ เกี่ยวกับ', safe:'🛡️ ความปลอดภัย',
+    cardGps:'🔵 ตำแหน่ง GPS สด', btnCapGps:'📡 จับ GPS', btnSnapGps:'📍 เริ่มที่ GPS', btnGo:'ไป',
+    cardDepth:'🎯 ความลึกเป้าหมายและเมทริกซ์', lblTargetDepth:'🎯 ความลึก (m):', btnAutoFit:'⚡ ปรับอัตโนมัติ',
+    cardBend:'↪ ย้ายอิเล็กโทรด', bmSingle:'📌 1 อิเล็กโทรด', bmRange:'↪ ช่วง', lblElec:'อิเล็กโทรด:', pickMap:'👆 เลือกบนแผนที่', pickBend:'↪ คลิกจุดเริ่มและจบ', bendStart:'เริ่ม:', bendEnd:'จบ:', bendL:'⤴ ซ้าย', bendZero:'➖ ตรง', bendR:'ขวา ⤵',
+    cardAz:'🧭 มุมแนวสำรวจ + เลื่อน', shiftL:'◀ ซ้าย', shiftR:'ขวา ▶',
+    lyY:'🗺️ ไฮบริด', lyS:'🛰️ ดาวเทียม', lyP:'⛰️ ภูมิประเทศ', lyM:'🛣️ ถนน', rotL:'↺ หมุน', rotR:'หมุน ↻', north:'🧭 เหนือ', ug3d:'🧊 3D ใต้ดิน', ug2d:'📊 ภาพตัด 2D', iso:'💎 แยกเป้าหมาย', bannerReady:'แผนที่ Google 3D พร้อมใช้งาน',
+    hudHide:'▾ ซ่อน', sliceLbl:'🔪 ชั้นความลึก:', mapOpLbl:'🌫️ แผนที่', heatOpLbl:'🎨 ภาพ', depthZ:'ลึก Z', prog:'ความคืบหน้า',
+    test:'⚡ วัด R', fix:'💧 แก้ไข', run:'▶ เริ่มสแกน', pause:'⏸ พัก', resume:'▶ ต่อ', reset:'↺ รีเซ็ต', saveScan:'💾 บันทึก',
+    expSec:'⏶ ขยายกราฟ', expMap:'⏷ ขยายแผนที่', dragHint:'⇕ ลากเพื่อปรับ', sec2d:'📊 ภาพตัด 2D', mod3d:'🧊 โมเดล 3D', isoShort:'💎 แยก', calBtn:'✛ เส้น X/Z', calStart:'⊢ เริ่ม', calEnd:'⊣ จบ', fullScr:'⤢ เต็มจอ',
+    guideLbl:'📊 สเกลค่าความต้านทาน:', closeBtn:'✕ ปิด'
+  }
 };
+function populateLangSelects(){
+  const opts = Object.entries(I18N).map(([code,v]) => `<option value="${code}">${v.label}</option>`).join('');
+  ['spLang','selLang'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML = opts; });
+}
 function setLanguage(lang){
-  const t = I18N[lang] || I18N.ar;
+  if(!I18N[lang]) lang = 'ar';
+  const t = I18N[lang];
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir;
-  const sel = document.getElementById('selLang'); if(sel) sel.value = lang;
-  const mapTxt = { hdrSubTxt:t.sub, btnGpsTop:t.gps, btnPickLineTop:t.pick, btnMap3D:t.m3d, btnFlipMap:t.flip, btnTomoTop:t.tomo, btnMenu:t.ctrl, btnTestBelow:t.test, btnRunBelow:t.run, btnPauseBelow:t.pause, btnFiles:t.files, btnCrvTop:t.crv, btnTblTop:t.tbl, btnRcTop:t.rc, btnSetTop:t.set, btnUpdTop:t.upd, btnAboutTop:t.about, btnSafeTop:t.safe };
-  Object.entries(mapTxt).forEach(([k,v]) => { const e=document.getElementById(k); if(e) e.textContent=v; });
-  try{ const c=getAppSettings(); c.lang=lang; localStorage.setItem('ert_os_settings_v1', JSON.stringify(c)); }catch(_){}
-  setTimeout(()=>{ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 50);
+  populateLangSelects();
+  ['selLang','spLang','cfgLang'].forEach(id => { const e=document.getElementById(id); if(e) e.value = lang; });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const txt = t[key] || I18N.en[key] || I18N.ar[key];
+    if(txt) el.textContent = txt;
+  });
+  const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr');
+  if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '⏶') : (t.expandHdr || '⏷');
+  try{
+    localStorage.setItem('ert_os_lang_v1', lang);
+    const c = JSON.parse(localStorage.getItem(userKey('ert_os_settings_v1')) || '{}');
+    c.lang = lang;
+    localStorage.setItem(userKey('ert_os_settings_v1'), JSON.stringify(c));
+  }catch(_){}
+  if(typeof map !== 'undefined' && map){ setTimeout(()=>{ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 50); }
 }
 
 function userKey(base){ const u = S.currentUser?.user; return u ? `${base}_u_${u}` : base; }
@@ -2402,10 +2746,11 @@ function getLockCfg(){
 function saveLockCfg(lc){ localStorage.setItem('ert_os_lock_v1', JSON.stringify(lc)); }
 function getAppSettings(){
   const lc = getLockCfg();
+  const defLang = localStorage.getItem('ert_os_lang_v1') || 'ar';
   try{
-    const uCfg = Object.assign({ lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }, JSON.parse(localStorage.getItem(userKey('ert_os_settings_v1')) || '{}'));
+    const uCfg = Object.assign({ lang:defLang, unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }, JSON.parse(localStorage.getItem(userKey('ert_os_settings_v1')) || '{}'));
     return Object.assign(uCfg, { lockEnabled: lc.lockEnabled, users: lc.users });
-  }catch(_){ return { lang:'ar', unit:'m', layer:'y', depth:30, ton:1000, mapOp:100, lockEnabled: lc.lockEnabled, users: lc.users }; }
+  }catch(_){ return { lang:defLang, unit:'m', layer:'y', depth:30, ton:1000, mapOp:100, lockEnabled: lc.lockEnabled, users: lc.users }; }
 }
 function applyUserSettings(){
   const cfg = getAppSettings();
@@ -2670,10 +3015,8 @@ document.addEventListener('visibilitychange', () => { if(document.hidden) saveLa
 setInterval(saveLastSession, 6000);
 
 const _initCfg = getAppSettings();
-if(_initCfg.lang && _initCfg.lang !== 'ar'){
-  setLanguage(_initCfg.lang);
-  const spL = document.getElementById('spLang'); if(spL) spL.value = _initCfg.lang;
-}
+populateLangSelects();
+setLanguage(_initCfg.lang || 'ar');
 if(!restoreLastSession()) rebuildSurvey(true);
 openSplash(true);
 </script>
