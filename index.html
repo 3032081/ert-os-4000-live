@@ -5996,7 +5996,7 @@ const L10N = (() => {
   // ---- live page ----
   const mem = new WeakMap(), ATTR = ['title', 'placeholder', 'aria-label'], SKIP = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea,[data-raw],.lang-pick'); };
   function text(n){ if(SKIP(n)) return; const v = n.data, m = mem.get(n), src = m && m.out === v ? m.src : v, out = tx(src); mem.set(n, { src, out }); if(out !== v) n.data = out; }
-  function attrs(e){ if(!e.getAttribute) return; ATTR.forEach(a => { const v = e.getAttribute(a); if(!v) return; const k = '_l' + a, m = e[k], src = m && m.out === v ? m.src : v, out = tx(src); e[k] = { src, out }; if(out !== v) e.setAttribute(a, out); }); }
+  function attrs(e){ if(!e.getAttribute) return; ATTR.forEach(a => { const v = e.getAttribute(a); if(!v || v === 'E4') return; const k = '_l' + a, m = e[k], src = m && m.out === v ? m.src : v, out = tx(src); e[k] = { src, out }; if(out !== v) e.setAttribute(a, out); }); }
   function walk(root){ if(root.nodeType === 3) return text(root); if(root.nodeType !== 1 && root.nodeType !== 11) return; if(root.nodeType === 1) attrs(root); const w = document.createTreeWalker(root, 5); let n; while((n = w.nextNode())) n.nodeType === 3 ? text(n) : attrs(n); }
   new MutationObserver(L => L.forEach(m => m.type === 'childList' ? m.addedNodes.forEach(walk) : m.type === 'characterData' ? text(m.target) : attrs(m.target))).observe(document.documentElement, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:ATTR });
   const all = () => { cache.clear(); walk(document.body); const t = document.title; document.title = document._t0 = tx(document._t0 || t); };
