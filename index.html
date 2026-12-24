@@ -56,12 +56,19 @@
 
   /* WORKSPACE */
   .work{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
-  .drawer{width:342px;max-width:90vw;background:rgba(9,16,32,.97);border-left:1.5px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;z-index:900;flex-shrink:0;transition:transform .2s ease}
-  .drawer::-webkit-scrollbar{display:none}
+  .drawer{width:342px;min-width:250px;max-width:640px;background:rgba(9,16,32,.97);border-left:1.5px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab;z-index:900;flex-shrink:0;transition:transform .2s ease}
+  .drawer::-webkit-scrollbar,.modal-b::-webkit-scrollbar{width:8px;height:0}
+  .drawer::-webkit-scrollbar-track,.modal-b::-webkit-scrollbar-track{background:rgba(8,16,32,.85);border-radius:8px}
+  .drawer::-webkit-scrollbar-thumb,.modal-b::-webkit-scrollbar-thumb{background:rgba(251,191,36,.65);border-radius:8px;border:1px solid rgba(0,0,0,.4)}
+  .drawer::-webkit-scrollbar-thumb:hover,.modal-b::-webkit-scrollbar-thumb:hover{background:#fde047}
   .drawer.dragging{cursor:grabbing;user-select:none}
   .drawer.closed{position:absolute;top:0;bottom:0;right:0;transform:translateX(105%)}
+  .drawer-resizer{width:7px;background:linear-gradient(180deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));cursor:ew-resize;flex-shrink:0;z-index:910;display:flex;align-items:center;justify-content:center;touch-action:none;transition:.15s}
+  .drawer-resizer:hover,.drawer-resizer.active{background:var(--gold);width:9px}
+  .drawer-resizer::after{content:"⋮";color:#fef08a;font-size:13px;font-weight:900}
   @media(max-width:820px){
     .drawer{position:absolute;top:0;bottom:0;right:0;box-shadow:-6px 0 28px rgba(0,0,0,.65)}
+    .drawer-resizer{display:none}
   }
   .card{background:linear-gradient(160deg,#13203a 0%,#0d172b 100%);border:1px solid rgba(148,163,184,.34);border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:6px;min-width:0}
   .card.gold{border-color:rgba(251,191,36,.58);box-shadow:0 2px 12px rgba(251,191,36,.08)}
@@ -113,13 +120,12 @@
   .seg-bar{height:22px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:10px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.85)}
   .seg-z{display:flex;align-items:center;justify-content:center;padding:0 3px;border-left:1px solid rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  /* MODALS (TABLE / CURVES / 2D-3D STUDIO / CONTACT R / SAFETY) */
+  /* MODALS (MOVABLE & RESIZABLE) */
   .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);backdrop-filter:blur(6px);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
   .modal-bg.open{display:flex}
-  .modal{width:100%;max-width:1000px;max-height:90dvh;background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.8)}
-  .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--gold2);font-size:13.5px;gap:8px;flex-wrap:wrap}
-  .modal-b{padding:10px;overflow:auto;flex:1;min-height:0;scrollbar-width:none;-ms-overflow-style:none;cursor:grab}
-  .modal-b::-webkit-scrollbar{display:none}
+  .modal{position:relative;width:960px;max-width:98vw;min-width:300px;min-height:240px;max-height:94dvh;background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 18px 60px rgba(0,0,0,.8)}
+  .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--gold2);font-size:13.5px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
+  .modal-b{padding:10px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab}
   .modal-b.dragging{cursor:grabbing;user-select:none}
   table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
   th{position:sticky;top:0;background:#142038;color:var(--gold2);padding:6px 5px;border-bottom:1px solid var(--border);text-align:center}
@@ -508,6 +514,7 @@
       </div>
 
     </aside>
+    <div id="drawerResizer" class="drawer-resizer" title="اسحب لتوسيع أو تضييق القائمة"></div>
 
     <!-- MAIN REAL GOOGLE MAPS 3D WEBGL VIEWPORT -->
     <div class="map-wrap">
@@ -2781,9 +2788,33 @@ function tr(key, fb=''){
   const l = document.documentElement.lang || 'ar';
   return (I18N[l] && I18N[l][key]) || (I18N.en && I18N.en[key]) || (I18N.ar && I18N.ar[key]) || fb;
 }
+const FLAG_SVGS = {
+  ar:'<rect width="24" height="16" fill="#006C35"/><rect x="5" y="6" width="14" height="2" rx="1" fill="#fff"/><rect x="7" y="10" width="10" height="1.4" rx=".7" fill="#fff"/>',
+  en:'<rect width="24" height="16" fill="#fff"/><rect y="0" width="24" height="2.2" fill="#B22234"/><rect y="4.5" width="24" height="2.2" fill="#B22234"/><rect y="9" width="24" height="2.2" fill="#B22234"/><rect y="13.5" width="24" height="2.5" fill="#B22234"/><rect width="11" height="9" fill="#3C3B6E"/>',
+  fr:'<rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ED2939"/>',
+  es:'<rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/>',
+  de:'<rect width="24" height="5.3" fill="#000"/><rect y="5.3" width="24" height="5.4" fill="#DD0000"/><rect y="10.7" width="24" height="5.3" fill="#FFCE00"/>',
+  tr:'<rect width="24" height="16" fill="#E30A17"/><circle cx="10" cy="8" r="4" fill="#fff"/><circle cx="11.3" cy="8" r="3.2" fill="#E30A17"/><polygon points="15,8 16.5,6.8 16,8.6 17.5,9.5 15.6,9.5" fill="#fff"/>',
+  ru:'<rect width="24" height="5.3" fill="#fff"/><rect y="5.3" width="24" height="5.4" fill="#0039A6"/><rect y="10.7" width="24" height="5.3" fill="#D52B1E"/>',
+  zh:'<rect width="24" height="16" fill="#DE2910"/><polygon points="5,2.5 5.8,4.8 8,4.8 6.2,6.1 6.9,8.3 5,7 3.1,8.3 3.8,6.1 2,4.8 4.2,4.8" fill="#FFDE00"/>',
+  ja:'<rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.5" fill="#BC002D"/>',
+  ko:'<rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4" fill="#CD2E3A"/><path d="M8,8 A4,4 0 0,0 16,8 A2,2 0 0,1 12,8 A2,2 0 0,0 8,8 Z" fill="#0047A0"/>',
+  pt:'<rect width="24" height="16" fill="#009B3A"/><polygon points="12,2 21,8 12,14 3,8" fill="#FFDF00"/><circle cx="12" cy="8" r="3" fill="#002776"/>',
+  it:'<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#CE2B37"/>',
+  fa:'<rect width="24" height="5.3" fill="#239F40"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#DA0000"/><circle cx="12" cy="8" r="1.8" fill="#DA0000"/>',
+  ur:'<rect width="24" height="16" fill="#01411C"/><rect width="6" height="16" fill="#fff"/><circle cx="15" cy="8" r="3.5" fill="#fff"/><circle cx="16.2" cy="7.4" r="3" fill="#01411C"/>',
+  hi:'<rect width="24" height="5.3" fill="#FF9933"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#138808"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width="1"/>',
+  id:'<rect width="24" height="8" fill="#CE1126"/><rect y="8" width="24" height="8" fill="#fff"/>',
+  nl:'<rect width="24" height="5.3" fill="#AE1C28"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#21468B"/>',
+  pl:'<rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#DC143C"/>',
+  el:'<rect width="24" height="16" fill="#0D5EAF"/><rect y="2" width="24" height="1.8" fill="#fff"/><rect y="5.5" width="24" height="1.8" fill="#fff"/><rect y="9" width="24" height="1.8" fill="#fff"/><rect y="12.5" width="24" height="1.8" fill="#fff"/><rect width="9" height="9" fill="#0D5EAF"/><rect x="3.7" width="1.6" height="9" fill="#fff"/><rect y="3.7" width="9" height="1.6" fill="#fff"/>',
+  uk:'<rect width="24" height="8" fill="#005BBB"/><rect y="8" width="24" height="8" fill="#FFD500"/>',
+  vi:'<rect width="24" height="16" fill="#DA251D"/><polygon points="12,3.2 13.4,7 17.4,7 14.2,9.3 15.4,13 12,10.7 8.6,13 9.8,9.3 6.6,7 10.6,7" fill="#FFFF00"/>',
+  th:'<rect width="24" height="16" fill="#A51931"/><rect y="2.6" width="24" height="10.8" fill="#F4F5F8"/><rect y="5.2" width="24" height="5.6" fill="#2D2A4A"/>'
+};
 function flagImg(code){
-  const cc = LANG_CC[code] || 'un';
-  return `<img class="flag-img" src="https://flagcdn.com/w24/${cc}.png" alt="${cc.toUpperCase()}" onerror="this.style.display='none'">`;
+  const body = FLAG_SVGS[code] || '<rect width="24" height="16" fill="#334155"/>';
+  return `<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true">${body}</svg>`;
 }
 function langDisplayName(code){
   const raw = (I18N[code] && I18N[code].label) || code.toUpperCase();
@@ -3468,6 +3499,96 @@ function enableDragScroll(el){
 enableDragScroll(document.getElementById('drawer'));
 enableDragScroll(document.getElementById('modalBody'));
 enableDragScroll(document.getElementById('hdrExtra'));
+
+// Drawer horizontal resizer (widen / narrow)
+(function(){
+  const res = document.getElementById('drawerResizer'), drw = document.getElementById('drawer');
+  if(!res || !drw) return;
+  let active = false, sx = 0, sw = 342;
+  const start = x => { active = true; sx = x; sw = drw.getBoundingClientRect().width; res.classList.add('active'); drw.style.transition = 'none'; };
+  const move = x => {
+    if(!active) return;
+    const isRtl = document.documentElement.dir === 'rtl';
+    const dx = isRtl ? (sx - x) : (x - sx);
+    const nw = Math.max(250, Math.min(640, sw + dx));
+    drw.style.width = nw + 'px';
+    if(typeof map !== 'undefined' && map) map.resize();
+  };
+  const stop = () => { if(!active) return; active = false; res.classList.remove('active'); drw.style.transition = ''; if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } };
+  res.addEventListener('mousedown', e => { e.preventDefault(); start(e.clientX); });
+  window.addEventListener('mousemove', e => move(e.clientX));
+  window.addEventListener('mouseup', stop);
+  res.addEventListener('touchstart', e => { if(e.touches[0]) start(e.touches[0].clientX); }, { passive:true });
+  window.addEventListener('touchmove', e => { if(active && e.touches[0]) move(e.touches[0].clientX); }, { passive:true });
+  window.addEventListener('touchend', stop);
+})();
+
+// Make modal box movable by dragging its header (.modal-h)
+(function(){
+  const box = document.querySelector('#modalBg .modal'), hdr = document.querySelector('#modalBg .modal-h');
+  if(!box || !hdr) return;
+  let down = false, sx = 0, sy = 0, tx = 0, ty = 0;
+  hdr.addEventListener('mousedown', e => {
+    if(e.button !== 0 || ['BUTTON','INPUT','SELECT'].includes(e.target.tagName)) return;
+    down = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if(!down) return;
+    tx = e.clientX - sx; ty = e.clientY - sy;
+    box.style.transform = `translate(${tx}px, ${ty}px)`;
+  });
+  window.addEventListener('mouseup', () => { down = false; });
+  const origOpenModal = window.openModal;
+  if(typeof origOpenModal === 'function'){
+    window.openModal = function(id){ tx = 0; ty = 0; box.style.transform = ''; return origOpenModal(id); };
+  }
+})();
+
+function showPowerScreen(title, sub, pct, canReopen){
+  let ov = document.getElementById('winPowerOverlay');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'winPowerOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at center,#0c2348 0%,#030916 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px';
+    document.body.appendChild(ov);
+  }
+  ov.style.display = 'flex';
+  ov.innerHTML = `
+    <div style="font-size:42px">🪟</div>
+    <div style="font-size:20px;font-weight:700;color:#fef08a">${title}</div>
+    <div style="font-size:13px;color:#bae6fd">${sub}</div>
+    <div style="width:260px;height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden">
+      <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#fef08a);transition:width .4s"></div>
+    </div>
+    ${canReopen ? `<button onclick="document.getElementById('winPowerOverlay').style.display='none';location.reload();" class="btn btn-gold" style="margin-top:10px">▶ إعادة فتح البرنامج</button>` : ''}
+  `;
+}
+function winPowerAction(mode){
+  saveLastSession();
+  closeModal();
+  if(mode === 'shutdown'){
+    showPowerScreen('⏻ جاري إيقاف تشغيل Windows Embedded بالكامل...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
+    try{ fetch('/api/system/shutdown', { method:'POST' }).catch(()=>{}); }catch(_){}
+    setTimeout(() => {
+      try{ window.open('','_self'); window.close(); }catch(_){}
+      showPowerScreen('⏻ تم إيقاف تشغيل النظام بأمان', 'Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن', 100, true);
+    }, 1500);
+  } else if(mode === 'restart'){
+    showPowerScreen('🔄 جاري إعادة تشغيل Windows Embedded...', 'حفظ الجلسة وإعادة تهيئة المنظومة', 60, false);
+    try{ fetch('/api/system/restart', { method:'POST' }).catch(()=>{}); }catch(_){}
+    setTimeout(() => location.reload(), 1500);
+  } else if(mode === 'update'){
+    showPowerScreen('🛡️ جاري فحص وتثبيت تحديثات Windows & ERT OS 4000...', 'يرجى الانتظار — جاري تحديث الحزم والملفات', 75, false);
+    try{ fetch('/api/system/update', { method:'POST' }).catch(()=>{}); }catch(_){}
+    setTimeout(() => forceHardRefresh(), 1500);
+  }
+}
+function closeEntireApp(){
+  saveLastSession();
+  try{ fetch('/api/system/exit', { method:'POST' }).catch(()=>{}); }catch(_){}
+  try{ window.open('','_self'); window.close(); }catch(_){}
+  showPowerScreen('✕ تم إغلاق برنامج ERT PRO AI 4000 بالكامل', 'تم حفظ آخر جلسة وإعدادات المستخدم بنجاح — يمكنك إغلاق التبويب الآن', 100, true);
+}
 
 const _initCfg = getAppSettings();
 populateLangSelects();
