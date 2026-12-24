@@ -428,15 +428,22 @@
       <!-- SYNCED LIVE 2D / 3D SUBSURFACE DRAWER UNDER GOOGLE MAPS -->
       <div id="miniSec" class="mini-sec">
         <div class="mini-sec-h">
-          <div class="row" style="gap:5px">
+          <div class="row" style="gap:4px;flex-wrap:wrap">
             <button id="ms-2d" onclick="setMiniMode('2d')" class="btn on" style="padding:1.5px 6px;font-size:9.5px">📊 مقطع 2D</button>
             <button id="ms-3d" onclick="setMiniMode('3d')" class="btn btn-purp" style="padding:1.5px 6px;font-size:9.5px">🧊 مجسم 3D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" class="btn" style="padding:1.5px 6px;font-size:9.5px">💎 عزل</button>
+            <button id="ms-cal" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on" style="padding:1.5px 6px;font-size:9.5px">✛ خطين X/Z</button>
+            <button onclick="setCalStart()" class="btn" style="padding:1.5px 6px;font-size:9.5px;border-color:#22c55e;color:#86efac">⊢ بداية</button>
+            <button onclick="setCalEnd()" class="btn" style="padding:1.5px 6px;font-size:9.5px;border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
+            <button onclick="clearCalRange()" class="btn" style="padding:1.5px 5px;font-size:9px">✕</button>
             <button onclick="openModal('tomo')" class="btn btn-gold" style="padding:1.5px 6px;font-size:9.5px">⤢ ملء الشاشة</button>
           </div>
-          <span id="secStats" class="mono" style="color:#7dd3fc">0 / 0</span>
+          <div class="row" style="gap:8px">
+            <span id="calReadout" class="mono" style="color:#fde047;font-size:9.5px">X: — | Z: —</span>
+            <span id="secStats" class="mono" style="color:#7dd3fc">0 / 0</span>
+          </div>
         </div>
-        <canvas id="miniSecCanvas"></canvas>
+        <canvas id="miniSecCanvas" style="touch-action:none;cursor:crosshair"></canvas>
       </div>
     </div>
   </div>
@@ -492,7 +499,8 @@ const S = {
   targetDepthM: 30, mapSliceFrac: 0.45, map3D: false, mapYaw: 0,
   flipped: false, ugStyle: '3d', miniMode: '2d', tomoMode: '3d',
   flipLR: false, isoOnly: false, rotY: -0.62, rotX: 0.48, volSliceZ: 1.0,
-  mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 0.72
+  mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 0.72,
+  calOn: true, calX: 0.64, calZ: 0.44, calX1: null, calZ1: null, calX2: null, calZ2: null
 };
 
 // ================= MAPLIBRE GL JS: REAL 3D WEBGL GOOGLE MAPS =================
@@ -554,6 +562,7 @@ map.on('load', () => {
   map.addSource('ert-line', { type:'geojson', data:emptyFC() });
   map.addLayer({ id:'ert-line-main', type:'line', source:'ert-line', filter:['==',['get','kind'],'main'], paint:{ 'line-color':'#f5df94', 'line-width':3, 'line-opacity':0.95 } });
   map.addLayer({ id:'ert-line-bend', type:'line', source:'ert-line', filter:['==',['get','kind'],'bend'], paint:{ 'line-color':'#c084fc', 'line-width':5, 'line-opacity':0.95 } });
+  map.addLayer({ id:'ert-line-cal', type:'line', source:'ert-line', filter:['==',['get','kind'],'cal'], paint:{ 'line-color':'#38bdf8', 'line-width':7, 'line-opacity':0.95 } });
 
   map.addSource('ert-temp', { type:'geojson', data:emptyFC() });
   map.addLayer({ id:'ert-temp-pt', type:'circle', source:'ert-temp', paint:{ 'circle-radius':9, 'circle-color':'#22c55e', 'circle-stroke-color':'#ffffff', 'circle-stroke-width':3 } });
@@ -804,6 +813,15 @@ function drawAllMapLayers(){
   const bendSlice = S.electrodes.slice(lo, hi + 1);
   if(bendSlice.length >= 2){
     lineFeatures.push({ type:'Feature', properties:{ kind:'bend' }, geometry:{ type:'LineString', coordinates:bendSlice.map(e=>[e.lon,e.lat]) } });
+  }
+  if(S.calX1 !== null && S.calX2 !== null){
+    const N = S.electrodes.length;
+    const i1 = Math.max(0, Math.min(N-1, Math.round(Math.min(S.calX1, S.calX2) * (N-1))));
+    const i2 = Math.max(0, Math.min(N-1, Math.round(Math.max(S.calX1, S.calX2) * (N-1))));
+    const calSlice = S.electrodes.slice(i1, i2 + 1);
+    if(calSlice.length >= 2){
+      lineFeatures.push({ type:'Feature', properties:{ kind:'cal' }, geometry:{ type:'LineString', coordinates:calSlice.map(e=>[e.lon,e.lat]) } });
+    }
   }
 
   if(mapReady){
@@ -1431,14 +1449,37 @@ function setMiniHeightPct(pct){
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
 })();
 
+function setCalStart(){ S.calOn=true; S.calX1=S.calX; S.calZ1=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
+function setCalEnd(){ S.calOn=true; S.calX2=S.calX; S.calZ2=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
+function clearCalRange(){ S.calX1=S.calZ1=S.calX2=S.calZ2=null; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
+function updateCalReadout(){
+  const zE = effDepth(), Lm = (S.count - 1) * spM();
+  const xm = S.calX * Lm, zm = S.calZ * zE;
+  const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
+  const rho = evalSubsurface(S.calX, S.calZ);
+  let txt = `X:${xm.toFixed(1)}m(E${eIdx}) Z:${zm.toFixed(1)}m ρ:${rho.toFixed(0)}Ω`;
+  if(S.calX1 !== null && S.calX2 !== null){
+    const w = Math.abs(S.calX2 - S.calX1) * Lm, h = Math.abs(S.calZ2 - S.calZ1) * zE;
+    txt += ` | عرض:${w.toFixed(1)}m ارتفاع:${h.toFixed(1)}m`;
+  } else if(S.calX1 !== null){
+    txt += ` | بداية:${(S.calX1*Lm).toFixed(1)}m`;
+  }
+  const el = document.getElementById('calReadout'); if(el) el.textContent = txt;
+  const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
+}
+
 function setMiniMode(m){
   S.miniMode = m;
   document.getElementById('ms-2d').classList.toggle('on', m === '2d');
   document.getElementById('ms-3d').classList.toggle('on', m === '3d');
+  const mc = document.getElementById('miniSecCanvas');
+  if(mc) mc.style.cursor = m === '2d' ? 'crosshair' : 'grab';
   drawMiniSection();
 }
 function drawMiniSection(){
   const ib = document.getElementById('ms-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
+  const cb = document.getElementById('ms-cal'); if(cb) cb.classList.toggle('on', S.calOn);
+  updateCalReadout();
   const c = document.getElementById('miniSecCanvas');
   if(S.miniMode === '3d') draw3DVolumeOn(c, false); else draw2DSectionOn(c, false);
 }
@@ -1579,6 +1620,53 @@ function draw2DSectionOn(c, detailed){
   }
   ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + (compact ? 11 : 15));
   ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + (compact ? 11 : 15));
+  c._plot = { pl, pt, gw, gh };
+
+  // Start/End & Width/Height Caliper Box on 2D drawing
+  const xToPx = x => pl + (S.flipLR ? 1 - x : x) * gw;
+  if(S.calX1 !== null && S.calX2 !== null){
+    const px1 = xToPx(S.calX1), px2 = xToPx(S.calX2);
+    const pz1 = pt + S.calZ1 * gh, pz2 = pt + S.calZ2 * gh;
+    const rx = Math.min(px1, px2), rw = Math.max(2, Math.abs(px2 - px1));
+    const ry = Math.min(pz1, pz2), rh = Math.max(2, Math.abs(pz2 - pz1));
+    ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6; ctx.strokeRect(rx, ry, rw, rh);
+    ctx.strokeStyle = '#22c55e'; ctx.beginPath(); ctx.moveTo(px1, pt); ctx.lineTo(px1, pt+gh); ctx.stroke();
+    ctx.strokeStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(px2, pt); ctx.lineTo(px2, pt+gh); ctx.stroke();
+    const wm = (Math.abs(S.calX2 - S.calX1) * Lm).toFixed(1), hm = (Math.abs(S.calZ2 - S.calZ1) * zE).toFixed(1);
+    ctx.fillStyle = 'rgba(6,10,18,0.88)'; ctx.fillRect(rx + rw/2 - 64, Math.max(pt+2, ry - 16), 128, 14);
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 9.5px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(`عرض ${wm}m × ارتفاع ${hm}m`, rx + rw/2, Math.max(pt+12, ry - 5));
+  } else if(S.calX1 !== null){
+    const px1 = xToPx(S.calX1), pz1 = pt + S.calZ1 * gh;
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(px1, pt); ctx.lineTo(px1, pt+gh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pl, pz1); ctx.lineTo(pl+gw, pz1); ctx.stroke();
+    ctx.fillStyle = '#86efac'; ctx.font = 'bold 9.5px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('⊢ بداية', px1, pt + 11);
+  }
+
+  // Movable Horizontal (Z) & Vertical (X) Crosshair Lines
+  if(S.calOn){
+    const vx = xToPx(S.calX), hz = pt + S.calZ * gh;
+    ctx.setLineDash([4,3]);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(vx, pt); ctx.lineTo(vx, pt+gh); ctx.stroke();
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pl, hz); ctx.lineTo(pl+gw, hz); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(vx, hz, 5.5, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(vx, hz, 2.5, 0, Math.PI*2); ctx.fill();
+    const xm = (S.calX * Lm).toFixed(1), zm = (S.calZ * zE).toFixed(1);
+    const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
+    ctx.fillStyle = 'rgba(6,10,18,0.88)'; ctx.fillRect(Math.min(pl+gw-78, Math.max(pl, vx-38)), pt+2, 76, 13);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 9px ui-monospace,monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`X:${xm}m E${eIdx}`, Math.min(pl+gw-40, Math.max(pl+38, vx)), pt+12);
+    ctx.fillStyle = '#fde047'; ctx.textAlign = 'right';
+    ctx.fillText(`Z:${zm}m`, pl - 4, hz + 3);
+  }
+
   if(empty){
     ctx.fillStyle = 'rgba(226,232,240,0.8)'; ctx.textAlign = 'center'; ctx.font = 'bold ' + (compact ? 10 : 12) + 'px system-ui';
     ctx.fillText('اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة', pl + gw/2, pt + gh/2 + 4);
@@ -1673,6 +1761,25 @@ function draw3DVolumeOn(c, interactive){
   const ne = Math.min(S.count, interactive ? 64 : 24);
   for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x-1.5, p.y-1.5, 3, 3); }
 
+  // 3D Movable Horizontal (Z) & Vertical (X) Caliper Planes
+  if(S.calOn){
+    const cx3 = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX;
+    const cz3 = -S.calZ * 0.62;
+    ctx.setLineDash([4,3]);
+    ctx.strokeStyle = 'rgba(56,189,248,0.85)'; ctx.lineWidth = 1.3;
+    const vq = [proj(cx3,-BY,0), proj(cx3,BY,0), proj(cx3,BY,-BZ), proj(cx3,-BY,-BZ)];
+    ctx.beginPath(); vq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    if(-cz3 <= BZ){
+      ctx.strokeStyle = 'rgba(253,224,71,0.85)';
+      const hq = [proj(-BX,-BY,cz3), proj(BX,-BY,cz3), proj(BX,BY,cz3), proj(-BX,BY,cz3)];
+      ctx.beginPath(); hq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+      const ip = proj(cx3, 0, cz3);
+      ctx.setLineDash([]); ctx.strokeStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(ip.x, ip.y, 4.5, 0, Math.PI*2); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
   // Depth slice plane
   const zs = -S.mapSliceFrac * 0.62;
   if(-zs <= BZ){
@@ -1693,22 +1800,38 @@ function draw3DVolumeOn(c, interactive){
   }
 }
 
-// 360° touch / mouse rotation for any 3D canvas
-function attachRotate(c, redraw){
+// Unified touch/mouse pointer: moves X/Z crosshair lines in 2D, rotates 360° in 3D
+function attachSectionPointer(c, getMode, redraw){
   let drag = null;
   c.style.touchAction = 'none';
-  c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
+  const moveCal = (e) => {
+    const P = c._plot; if(!P) return;
+    const r = c.getBoundingClientRect();
+    const lx = e.clientX - r.left, ly = e.clientY - r.top;
+    let xN = Math.max(0, Math.min(1, (lx - P.pl) / P.gw));
+    if(S.flipLR) xN = 1 - xN;
+    const zN = Math.max(0, Math.min(1, (ly - P.pt) / P.gh));
+    S.calOn = true; S.calX = xN; S.calZ = zN;
+    updateCalReadout();
+    requestAnimationFrame(redraw);
+  };
+  c.addEventListener('pointerdown', e => {
+    c.setPointerCapture(e.pointerId);
+    if(getMode() === '2d'){ drag = { mode:'cal' }; moveCal(e); }
+    else { drag = { mode:'rot', x: e.clientX, y: e.clientY }; c.style.cursor = 'grabbing'; }
+  });
   c.addEventListener('pointermove', e => {
     if(!drag) return;
+    if(drag.mode === 'cal'){ moveCal(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
     S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
-    drag = { x: e.clientX, y: e.clientY };
+    drag = { mode:'rot', x: e.clientX, y: e.clientY };
     requestAnimationFrame(redraw);
   });
-  const end = () => { drag = null; c.style.cursor = 'grab'; };
+  const end = () => { drag = null; c.style.cursor = getMode() === '2d' ? 'crosshair' : 'grab'; };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
 }
-attachRotate(document.getElementById('miniSecCanvas'), () => { if(S.miniMode === '3d') drawMiniSection(); });
+attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode, drawMiniSection);
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
@@ -1735,18 +1858,23 @@ function openModal(id){
         <button id="tm-3d" onclick="setTomoMode('3d')" class="btn btn-purp ${S.tomoMode==='3d'?'on':''}">🧊 مجسم 3D</button>
         <button id="tm-2d" onclick="setTomoMode('2d')" class="btn ${S.tomoMode==='2d'?'on':''}">📊 مقطع 2D</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
+        <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
+        <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
+        <button onclick="clearCalRange()" class="btn">✕</button>
         <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
-        <span style="font-size:10.5px;color:var(--gold2);margin-right:auto">قص العمق Z:</span>
-        <input type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;drawTomoCanvas();" style="width:120px">
-        <span style="font-size:10.5px;color:#bae6fd">شريحة:</span>
-        <input type="range" min="5" max="100" value="${Math.round(S.mapSliceFrac*100)}" oninput="document.getElementById('rngMapSlice').value=this.value;setMapSlice(this.value);" style="width:120px">
+        <span style="font-size:10.5px;color:var(--gold2);margin-right:auto">قص Z:</span>
+        <input type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;drawTomoCanvas();" style="width:95px">
       </div>
-      <div style="flex:1;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas></div>
-      <div style="font-size:10.5px;color:#7dd3fc">👆 اسحب باللمس أو الماوس لتدوير المجسم 360° • الخط الأبيض المتقطع = شريحة العمق المعروضة على خريطة Google</div>
+      <div style="flex:1;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'grab'}"></canvas></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;font-size:10.5px">
+        <span style="color:#7dd3fc">👆 في 2D اسحب لتحريك الخطين الأفقي والرأسى (ثم ⊢ بداية / ⊣ نهاية لحساب العرض والارتفاع) • في 3D اسحب للتدوير 360°</span>
+        <span id="tmCalReadout" class="mono" style="color:#fde047"></span>
+      </div>
     </div>`;
     bg.classList.add('open');
     const tc = document.getElementById('tomoCanvas');
-    attachRotate(tc, () => { if(S.tomoMode === '3d') drawTomoCanvas(); });
+    attachSectionPointer(tc, () => S.tomoMode, drawTomoCanvas);
+    updateCalReadout();
     requestAnimationFrame(drawTomoCanvas);
     return;
   }
