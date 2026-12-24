@@ -49,7 +49,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 
 ## الحالة الآن / Current state
 - Claude: `claude/report-pdf` is finished and waits for the owner's approval before `main`.
-- Antigravity: map, location and GPS section (`antigravity/map-tools`); its push gives HTTP 403, so it hands over `handoff.patch`.
+- Antigravity: map, location and GPS section, on `antigravity/map-tools` started from `origin/main`; not started yet. Its push works since 2026-12-25 (`antigravity/push-test` was an empty test and can be deleted by Antigravity).
 - Next: check the Google map, the sound and the report QR code on a real phone; owner chooses the tagline colour (silver now); other languages if the owner names them.
 
 ## سجل التسليم / Handoff log
