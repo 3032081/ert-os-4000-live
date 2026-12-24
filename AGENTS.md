@@ -9,7 +9,7 @@ This repo is edited by the owner through two AI tools. `main` is the single sour
 4. Tell the owner in one or two Arabic lines where the work stopped and what is next, then continue from there.
 
 ## أثناء العمل / While working
-1. Work on your own branch: `claude/<topic>` or `antigravity/<topic>`. Never commit to the other tool's branch.
+1. Work on your own branch: `claude/<topic>` or `antigravity/<topic>`. Never commit to the other tool's branch. Antigravity may also use `agy-work`; treat it as an `antigravity/*` branch.
 2. Commit and push the branch after every finished step, so the other tool can continue if this one stops (quota, power). Branches are not published on the live site. An unfinished commit starts with `wip:` and says what is left.
 3. To take over a stopped branch, start your own from it: `git switch -c claude/<topic> origin/antigravity/<topic>` (or the reverse).
 
@@ -17,6 +17,9 @@ This repo is edited by the owner through two AI tools. `main` is the single sour
 1. `git fetch origin && git merge origin/main`, then check: the page boots to 100% with no console errors, on phone and desktop widths, in Arabic and in English.
 2. Update "الحالة الآن" and add one line at the top of the handoff log: date, tool, what changed, what is next.
 3. Show the owner the result. After the owner approves: `git switch main && git pull --ff-only origin main && git merge --no-ff <branch> && git push origin main`. This publishes the live site. Then delete your merged branch.
+
+## إذا رُفض الرفع / If a push is refused (HTTP 403)
+Commit locally, then make one file with `git fetch origin && git format-patch origin/main --stdout > handoff.patch` and give it to the owner. The other tool applies it on a new branch with `git am -3 handoff.patch`, tests it and pushes it. Never hand over a whole `index.html`: that can erase the other tool's work. Never put a token in the repo, the remote URL or the chat.
 
 ## العمل معًا في نفس الوقت / Working at the same time
 - Each tool takes a different section of `index.html` (list below) and writes it in its branch name, for example `claude/report-pdf` and `antigravity/map-tools`.
