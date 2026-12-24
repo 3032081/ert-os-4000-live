@@ -675,7 +675,7 @@
           <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-gold">▶ تشغيل المسح</button>
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
-          <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-purp" style="border-color:#c084fc;min-width:44px;font-size:14px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼</button>
+          <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-purp" style="border-color:#c084fc;font-size:12.5px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼ التحكم</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn" style="display:none;background:#16a34a;border-color:#4ade80;color:#fff">💾 حفظ التصوير</button>
         </div>
         <div class="row" style="gap:6px">
@@ -3614,7 +3614,7 @@ function toggleLineTools(forceOpen){
   if(!body || !btn) return;
   const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
   body.style.display = open ? 'grid' : 'none';
-  btn.textContent = open ? '▲' : '▼';
+  btn.textContent = open ? '▲ التحكم' : '▼ التحكم';
   setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
 }
 
