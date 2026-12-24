@@ -713,6 +713,19 @@
 
       <!-- TEST / FIX / RUN / PAUSE ACTION BAR BELOW GOOGLE MAPS -->
       <div id="fieldActionBar" class="field-act-bar">
+        <div id="botTaskbarBody" style="display:none;width:100%;flex-wrap:wrap;align-items:center;gap:6px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid rgba(251,191,36,.35)">
+          <button onclick="installPwaApp()" class="btn btn-sky">📲 تثبيت التطبيق أوفلاين</button>
+          <button onclick="openModal('files')" data-i18n="files" class="btn btn-gold">💾 الملفات المحفوظة</button>
+          <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
+          <button onclick="openModal('tbl')" data-i18n="tbl" class="btn">📋 الجدول</button>
+          <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
+          <button onclick="openModal('elecs')" class="btn btn-purp">📍 مواقع الأقطاب</button>
+          <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
+          <button onclick="openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
+          <button onclick="openModal('update')" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+          <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
+          <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
+        </div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
           <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
@@ -720,7 +733,7 @@
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
           <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" style="min-height:42px;padding:6px 18px;font-size:14.5px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼ التحكم</button>
-          <button id="btnTaskbarBelow" onclick="toggleTaskbarExpand()" data-i18n="expandHdr" class="btn btn-smart" style="min-height:42px;padding:6px 16px;font-size:14px" title="فتح / طي شريط المهام">▼ شريط المهام</button>
+          <button id="btnTaskbarBelow" onclick="toggleBottomTaskbar()" class="btn btn-smart" style="min-height:42px;padding:6px 16px;font-size:14px" title="فتح / طي شريط المهام فوق الشريط">▲ شريط المهام</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
         </div>
         <div class="row" style="gap:6px">
@@ -2962,13 +2975,19 @@ function drawModalCurves(){
 
 // ================= EXPANDABLE TASKBAR, MULTI-LANGUAGE, SAVED FILES & SETTINGS =================
 function toggleTaskbarExpand(){
-  const hdr = document.getElementById('topHdr'), btn = document.getElementById('btnExpandHdr'), btn2 = document.getElementById('btnTaskbarBelow');
+  const hdr = document.getElementById('topHdr'), btn = document.getElementById('btnExpandHdr');
   const exp = hdr.classList.toggle('expanded');
   const t = I18N[document.documentElement.lang] || I18N.ar;
-  const label = exp ? (t.collapseHdr || '▲ طي الشريط') : (t.expandHdr || '▼ شريط المهام');
-  if(btn) btn.textContent = label;
-  if(btn2) btn2.textContent = label;
+  if(btn) btn.textContent = exp ? (t.collapseHdr || '▲ طي الشريط') : (t.expandHdr || '▼ شريط المهام');
   setTimeout(() => { map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 60);
+}
+function toggleBottomTaskbar(forceOpen){
+  const body = document.getElementById('botTaskbarBody'), btn = document.getElementById('btnTaskbarBelow');
+  if(!body || !btn) return;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
+  body.style.display = open ? 'flex' : 'none';
+  btn.textContent = open ? '▼ شريط المهام' : '▲ شريط المهام';
+  setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
 }
 
 const I18N = {
@@ -3430,12 +3449,9 @@ function setLanguage(lang){
     const txt = tr(key, '');
     if(txt) el.textContent = txt;
   });
-  const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr'), bExp2 = document.getElementById('btnTaskbarBelow');
-  if(hdr){
-    const lbl = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
-    if(bExp) bExp.textContent = lbl;
-    if(bExp2) bExp2.textContent = lbl;
-  }
+  const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr'), bExp2 = document.getElementById('btnTaskbarBelow'), botBody = document.getElementById('botTaskbarBody');
+  if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
+  if(bExp2 && botBody) bExp2.textContent = botBody.style.display === 'flex' ? '▼ شريط المهام' : '▲ شريط المهام';
   // Translate dropdown options so no Arabic leaks into other languages
   const sc = document.getElementById('selCount');
   if(sc) Array.from(sc.options).forEach(o => { o.textContent = `${o.value} ${tr('elecsUnit','Electrodes')}`; });
