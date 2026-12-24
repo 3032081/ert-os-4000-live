@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -13,7 +16,7 @@
     --txt:#ffffff; --mut:#cbd5e1; --sky:#38bdf8; --ok:#22c55e; --err:#f87171;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;text-rendering:optimizeLegibility;overflow:hidden}
   .app{display:flex;flex-direction:column;height:100dvh;width:100vw}
 
   /* EXPANDABLE HEADER / TASKBAR */
@@ -21,9 +24,9 @@
   .hdr-row1{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
   .hdr-right{display:flex;align-items:center;gap:12px;min-width:0}
   .brand{display:flex;align-items:center;gap:9px;min-width:0;padding-inline-start:4px}
-  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#fef08a,#f59e0b);color:#050811;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 14px rgba(251,191,36,.45)}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#fef08a,#f59e0b);color:#050811;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand-txt b{color:#fef08a;font-size:18px;font-weight:700;letter-spacing:.4px;text-shadow:0 0 12px rgba(251,191,36,.35)}
+  .brand-txt b{color:#fef08a;font-size:18px;font-weight:700;letter-spacing:.3px}
   .brand-txt small{display:block;font-size:11px;color:#e2e8f0;font-weight:600;margin-top:1px}
   .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
@@ -92,7 +95,7 @@
 
   /* REAL GOOGLE MAPS-STYLE FLOATING CONTROLS (3D / COMPASS / GPS / ZOOM) */
   .g-ctrls{position:absolute;right:10px;bottom:14px;z-index:760;display:flex;flex-direction:column;gap:7px;align-items:center}
-  .g-btn{width:40px;height:40px;border-radius:10px;background:rgba(15,25,48,.94);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.32);color:#ffffff;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.6);transition:.15s;user-select:none}
+  .g-btn{width:40px;height:40px;border-radius:10px;background:rgba(15,25,48,.96);border:1.5px solid rgba(255,255,255,.32);color:#ffffff;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.6);transition:.15s;user-select:none}
   .g-btn:hover{border-color:#fef08a;color:#fef08a}
   .g-btn.on{background:#2563eb;border-color:#93c5fd;color:#fff;box-shadow:0 0 14px rgba(59,130,246,.72)}
   .g-zoom-grp{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.32);box-shadow:0 3px 12px rgba(0,0,0,.6)}
@@ -102,8 +105,8 @@
 
   /* FLOATING MAP OVERLAYS */
   .float-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
-  .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(8,14,28,.93);backdrop-filter:blur(8px);border:1px solid rgba(251,191,36,.48);border-radius:10px;padding:4px 6px;pointer-events:auto;flex-wrap:wrap}
-  .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(8,14,28,.94);backdrop-filter:blur(8px);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw - 68px);font-size:10.5px;transition:.18s}
+  .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.48);border-radius:10px;padding:4px 6px;pointer-events:auto;flex-wrap:wrap}
+  .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw - 68px);font-size:10.5px;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
   .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
@@ -116,14 +119,14 @@
   /* FOOTER SEGMENTED RESISTIVITY BAR */
   footer{padding:5px 10px 7px;background:#080f1e;border-top:1.5px solid rgba(251,191,36,.52);display:flex;flex-direction:column;gap:4px;flex-shrink:0;z-index:1000}
   .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;flex-wrap:wrap}
-  .badge{padding:2px 8px;border-radius:6px;font-weight:900;font-size:11px}
+  .badge{padding:2px 8px;border-radius:6px;font-weight:700;font-size:11px}
   .b-err{background:rgba(239,68,68,.28);border:1px solid rgba(248,113,113,.65);color:#fee2e2}
   .b-qual{background:rgba(34,197,94,.28);border:1px solid rgba(74,222,128,.65);color:#dcfce7}
-  .seg-bar{height:22px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:10px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  .seg-bar{height:22px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:700}
   .seg-z{display:flex;align-items:center;justify-content:center;padding:0 3px;border-left:1px solid rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* MODALS (MOVABLE & RESIZABLE) */
-  .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);backdrop-filter:blur(6px);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
+  .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
   .modal-bg.open{display:flex}
   .modal{position:relative;width:960px;max-width:98vw;min-width:300px;min-height:240px;max-height:94dvh;background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 18px 60px rgba(0,0,0,.8)}
   .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--gold2);font-size:13.5px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
@@ -144,23 +147,23 @@
   @keyframes gpsPulse{0%{transform:scale(.75);opacity:.95}70%{transform:scale(1.65);opacity:0}100%{transform:scale(1.65);opacity:0}}
 
   /* ELECTRODE PINS */
-  .epin{border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:9px;color:#050810;box-shadow:0 1px 4px rgba(0,0,0,.75);cursor:pointer}
+  .epin{border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9px;color:#050810;box-shadow:0 1px 4px rgba(0,0,0,.75);cursor:pointer}
   .epin.bend-edge{border:3px solid #d8b4fe;box-shadow:0 0 10px #c084fc}
   .epin.active-tx{border:3px solid #fda4af;transform:scale(1.25)}
-  .flag-lbl{background:rgba(6,10,18,.92);border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.7)}
+  .flag-lbl{background:rgba(6,10,18,.92);border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.7)}
 
   /* EXTRAORDINARY LUXURY BOOT & OPENING PAGE (#splashScreen) */
   #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 18% 15%,rgba(14,165,233,.22) 0%,transparent 48%),radial-gradient(ellipse at 85% 20%,rgba(212,175,55,.22) 0%,transparent 45%),radial-gradient(ellipse at 50% 90%,rgba(139,92,246,.18) 0%,transparent 52%),linear-gradient(160deg,#030712 0%,#081226 55%,#03060f 100%);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
   #splashScreen::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.055) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(circle at center,black 35%,transparent 90%);pointer-events:none}
   #splashScreen.hidden{display:none}
-  .splash-card{position:relative;width:100%;max-width:660px;background:linear-gradient(165deg,rgba(15,24,46,.92),rgba(6,10,22,.96));backdrop-filter:blur(22px);border:1.5px solid rgba(245,223,148,.55);border-radius:24px;padding:28px 24px 22px;box-shadow:0 28px 80px rgba(0,0,0,.92),0 0 55px rgba(14,165,233,.16),inset 0 1px 0 rgba(255,255,255,.16);display:flex;flex-direction:column;gap:15px;text-align:center;overflow:visible}
+  .splash-card{position:relative;width:100%;max-width:660px;background:linear-gradient(165deg,#0f1a33,#070c1a);border:1.5px solid rgba(245,223,148,.58);border-radius:24px;padding:28px 24px 22px;box-shadow:0 28px 80px rgba(0,0,0,.92),0 0 55px rgba(14,165,233,.16);display:flex;flex-direction:column;gap:15px;text-align:center;overflow:visible}
   .splash-card::before{content:"";position:absolute;top:-1px;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,#38bdf8,#fef08a,#d4af37,transparent);border-radius:99px}
   .splash-orbit{position:relative;width:108px;height:108px;margin:2px auto;display:flex;align-items:center;justify-content:center}
   .splash-sweep{position:absolute;inset:2px;border-radius:50%;background:conic-gradient(from 0deg,rgba(56,189,248,.38) 0deg,rgba(212,175,55,.18) 55deg,transparent 110deg,transparent 360deg);animation:spinSlow 2.6s linear infinite}
   .splash-ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(245,223,148,.65);animation:spinSlow 14s linear infinite}
   .splash-ring2{position:absolute;inset:9px;border-radius:50%;border:2px solid rgba(56,189,248,.28);border-top-color:#38bdf8;border-bottom-color:#f5df94;animation:spinSlow 4s linear infinite reverse}
-  .splash-logo{position:relative;width:66px;height:66px;border-radius:18px;background:linear-gradient(140deg,#fff7d6 0%,#f5df94 28%,#d4af37 68%,#8a6206 100%);color:#050811;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 32px rgba(212,175,55,.72),0 0 14px rgba(56,189,248,.45),inset 0 2px 3px rgba(255,255,255,.7);animation:floatLogo 3.2s ease-in-out infinite}
-  .splash-title{font-size:30px;font-weight:900;letter-spacing:1.2px;background:linear-gradient(90deg,#f5df94,#ffffff,#38bdf8,#fef08a,#d4af37);background-size:240% auto;-webkit-background-clip:text;color:transparent;animation:goldShimmer 4s linear infinite;text-shadow:0 0 24px rgba(212,175,55,.18)}
+  .splash-logo{position:relative;width:66px;height:66px;border-radius:18px;background:linear-gradient(140deg,#fff7d6 0%,#f5df94 28%,#d4af37 68%,#8a6206 100%);color:#050811;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 32px rgba(212,175,55,.72),0 0 14px rgba(56,189,248,.45);animation:floatLogo 3.2s ease-in-out infinite}
+  .splash-title{font-size:30px;font-weight:700;letter-spacing:.8px;color:#fef08a}
   .sp-pills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:6px}
   .sp-pill{font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:99px;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.34);color:#f1f5f9}
   .boot-bar-bg{height:10px;width:100%;background:rgba(4,9,20,.9);border-radius:99px;overflow:hidden;border:1px solid rgba(212,175,55,.42);box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
