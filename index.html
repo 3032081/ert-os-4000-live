@@ -254,37 +254,61 @@
   @keyframes goldShimmer{to{background-position:240% center}}
   @keyframes floatSolid{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes gridDrift{0%{background-position:0 0}100%{background-position:0 38px}}
-  /* AI EXECUTIVE REPORT & CLEAN PDF PRINT */
-  .ai-report-sheet{background:transparent;display:flex;flex-direction:column;gap:14px;color:#f1f5f9}
-  .rep-page{background:linear-gradient(180deg,#0b1326 0%,#070d1c 100%);border:1.5px solid rgba(251,191,36,.45);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
-  .rep-page-h{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid rgba(251,191,36,.4);padding-bottom:8px;font-size:12px}
-  .rep-sim{background:#7f1d1d;color:#fff;border:1.5px solid #f87171;border-radius:8px;padding:7px 10px;text-align:center;font-size:12px;font-weight:800;line-height:1.6}
-  .rep-page-f{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(148,163,184,.25);padding-top:8px;margin-top:auto;font-size:10.5px;color:#94a3b8}
-  .ai-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-  .ai-kpi{background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;text-align:center}
-  .ai-kpi .lbl{font-size:10.5px;color:#94a3b8;font-weight:700}
-  .ai-kpi .val{font-size:16px;font-weight:900;color:#fde047;margin-top:2px}
-  .qr-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(15,23,42,.85);border:1.5px solid rgba(56,189,248,.5);border-radius:12px;padding:12px}
-  .qr-frame{background:#ffffff;padding:6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   #printReportHost{display:none}
+</style>
+<style id="repCss">
+  /* CLIENT REPORT: the preview, the printed PDF and the HTML file share this one paper design */
+  .ai-report-sheet{display:flex;flex-direction:column;gap:14px;color:#0f172a;direction:inherit}
+  .rep-page{background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-top:6px solid #0f2a5f;border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:13px;box-sizing:border-box;font-size:14px;line-height:1.75}
+  .rep-page>*{min-width:0}
+  .rep-page-h{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #d4a017;padding-bottom:7px;font-size:12.5px;line-height:1.5}
+  .rep-page-h b{color:#0f2a5f}.rep-page-h .mono{color:#475569;white-space:nowrap;font-size:10.5px}
+  .rep-sim{background:#fee2e2;color:#7f1d1d;border:1.5px solid #b91c1c;border-radius:7px;padding:5px 10px;text-align:center;font-size:11.5px;font-weight:800;line-height:1.55}
+  .rep-page-f{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #cbd5e1;padding-top:7px;margin-top:auto;font-size:10.5px;color:#475569}
+  .rep-ttl{font-size:15px;font-weight:900;color:#0f2a5f;line-height:1.5}
+  .rep-box{background:#f4f7fc;border:1px solid #c7d5ea;border-inline-start:5px solid #1d4ed8;border-radius:8px;padding:10px 14px}
+  .rep-box.gold{background:#fffaeb;border-color:#ecd48a;border-inline-start-color:#c28a0a}
+  .rep-box ul{margin:4px 18px 0;padding:0}.rep-box li{margin:3px 0}
+  .rep-fig{border:1px solid #c7d5ea;border-radius:8px;padding:8px;background:#fff}
+  .rep-fig img{width:100%;height:auto;display:block;border-radius:4px}
+  .rep-hero{background:linear-gradient(160deg,#0f2a5f,#081430);color:#fff;border-radius:10px;padding:22px 14px;text-align:center}
+  .rep-hero img{height:170px;display:block;margin:0 auto 6px}
+  .rep-hero .t{font-size:25px;font-weight:900;color:#ffd866;line-height:1.5}.rep-hero .s{font-size:14.5px;color:#dbeafe}.rep-hero .m{font-size:12px;color:#fff;margin-top:8px}
+  .rep-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 18px;font-size:14px}
+  .rep-info b{color:#0f2a5f}
+  .rep-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:3px 22px;font-size:12.5px}
+  .rep-toc div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #94a3b8}
+  .rep-page table{width:100%;border-collapse:collapse;font-size:12.5px;color:#0f172a;background:#fff;line-height:1.5}
+  .rep-page th{position:static;background:#0f2a5f;color:#fff;padding:7px 6px;border:1px solid #0f2a5f;text-align:center;font-weight:800}
+  .rep-page td{padding:7px 6px;border:1px solid #cbd5e1;text-align:center;color:#0f172a}
+  .rep-page td.mono{white-space:nowrap}
+  .rep-page tbody tr:nth-child(even) td{background:#f4f7fc}
+  .rep-page .roomy td{padding:12px 8px;font-size:13.5px}.rep-page .reg td{padding:7.5px 6px}.rep-page .mid td{padding:4px 6px;font-size:12px}.rep-page .rep-sm{font-size:11px}.rep-page .rep-sm td{padding:4px}.rep-page .tight td,.rep-page .tight th{padding:4.6px 3px;font-size:9.5px;white-space:nowrap}
+  .rep-dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;border:1px solid rgba(15,23,42,.35)}
+  .rep-bar{display:flex;height:30px;border-radius:7px;overflow:hidden;border:1px solid #64748b;direction:ltr}
+  .rep-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:11.5px;color:#0f172a;min-width:0;overflow:hidden}
+  .ai-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .ai-kpi{background:#f4f7fc;border:1px solid #c7d5ea;border-top:4px solid #1d4ed8;border-radius:8px;padding:10px;text-align:center}
+  .ai-kpi .lbl{font-size:12.5px;color:#475569;font-weight:700}
+  .ai-kpi .val{font-size:22px;font-weight:900;color:#0f2a5f;margin-top:2px}
+  .rep-sign{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rep-sign div{border:1.5px solid #64748b;border-radius:8px;height:120px;padding:8px 12px;font-weight:800;color:#0f2a5f}
+  .qr-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#f4f7fc;border:1.5px solid #1d4ed8;border-radius:10px;padding:12px}
+  .qr-frame{background:#fff;padding:6px;border-radius:8px;display:inline-flex;flex-shrink:0;border:1px solid #94a3b8}
+  .qr-frame svg{width:190px;height:190px;display:block}
+  .rep-link{font:11px/1.5 ui-monospace,Consolas,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere;color:#1d4ed8;text-decoration:none;display:block}
+  @media(max-width:700px){.rep-page{padding:11px 10px;font-size:13px}.rep-page-h{flex-wrap:wrap}.rep-scroll{overflow-x:auto}.rep-scroll table{min-width:560px}.rep-two{grid-template-columns:1fr!important}}
   @media print{
-    @page{size:A4;margin:10mm}
+    @page{size:A4;margin:9mm}
     html,body{height:auto!important;overflow:visible!important;background:#fff!important}
-    body>*:not(#printReportHost){display:none!important}
-    #printReportHost{display:block!important;position:static!important;width:100%!important;background:#ffffff!important;color:#0f172a!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .ai-report-sheet{background:#ffffff!important;color:#0f172a!important;gap:0!important}
-    .rep-page{background:#ffffff!important;color:#0f172a!important;border:2px solid #0f172a!important;border-radius:8px!important;min-height:262mm;page-break-after:always;break-after:page;margin-bottom:0!important;box-sizing:border-box}
-    .rep-page:last-child{page-break-after:auto;break-after:auto}
-    .rep-page-h{border-bottom-color:#0f172a!important;color:#0f172a!important}
-    .rep-sim{background:#fee2e2!important;color:#7f1d1d!important;border:2px solid #b91c1c!important}
-    .rep-page-f{border-top-color:#cbd5e1!important;color:#475569!important}
-    .ai-kpi,.qr-box{background:#f8fafc!important;border:1px solid #94a3b8!important;color:#0f172a!important}
-    .ai-kpi .val{color:#0f172a!important}
-    .ai-kpi .lbl{color:#475569!important}
+    body{margin:0!important;padding:0!important}
+    body>*:not(#printReportHost):not(.ai-report-sheet){display:none!important}
+    #printReportHost{display:block!important;position:static!important;width:100%!important;background:#fff!important;padding:0!important}
+    #printReportHost,.ai-report-sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .ai-report-sheet{display:block!important}
+    .rep-page{min-height:277mm;break-after:page;page-break-after:always;break-inside:avoid;margin:0!important}
+    .rep-page:last-child{break-after:auto;page-break-after:auto}
     .no-print{display:none!important}
-    table{color:#0f172a!important;border-collapse:collapse!important}
-    th{background:#0f172a!important;color:#ffffff!important}
-    td{border-color:#cbd5e1!important;color:#0f172a!important}
   }
 </style>
 </head>
@@ -2013,11 +2037,11 @@ function gridMapFC(){
   for(let i = 0; i < g.n; i++) F.push({ type:'Feature', properties:{ kind:'line', col:g.lines[i]?'#4ade80':'#94a3b8' }, geometry:{ type:'LineString', coordinates:[c(0,i*g.gap),c(L,i*g.gap)] } });
   _gridMapKey = key; return _gridMapFC = { type:'FeatureCollection', features:F };
 }
-function gridReportPage(head, foot){
+function gridReportPage(head, foot){ // printed on white paper: pale target colours are darkened
   const V = S.grid.on ? gridVolume() : null; if(!V) return '';
-  return `<div class="rep-page">${head}<div style="font-size:12px;line-height:1.7">مساحة ${V.L.toFixed(1)} × ${V.W.toFixed(1)} م حتى عمق ${V.D.toFixed(1)} م — ${gridDone()} من ${S.grid.n} خطوط متوازية، المسافة بينها ${+S.grid.gap.toFixed(2)} م. القيم بين الخطوط محسوبة بالاستيفاء.</div>
-    <div style="display:grid;gap:8px"><img src="${gridShot('cut')}" style="width:100%;border-radius:8px"><img src="${gridShot('targets',860,340)}" style="width:100%;border-radius:8px"></div>
-    <table style="font-size:10px">${GRID_TH}<tbody>${gridRowsHtml(gridTargets())}</tbody></table>${S.grid.pts.length ? `<table style="font-size:10px"><thead>${GRID_PT_TH}</tr></thead><tbody>${gridPtRows(false)}</tbody></table>` : ''}${foot}</div>`;
+  return `<div class="rep-page">${head}<div class="rep-box">مساحة ${V.L.toFixed(1)} × ${V.W.toFixed(1)} م حتى عمق ${V.D.toFixed(1)} م — ${gridDone()} من ${S.grid.n} خطوط متوازية، المسافة بينها ${+S.grid.gap.toFixed(2)} م. القيم بين الخطوط محسوبة بالاستيفاء.</div>
+    <div class="rep-fig" style="display:grid;gap:8px"><img src="${gridShot('cut')}" style="width:100%;border-radius:8px"><img src="${gridShot('targets',860,340)}" style="width:100%;border-radius:8px"></div>
+    <table class="rep-sm">${GRID_TH}<tbody>${gridRowsHtml(gridTargets()).replace(/color:#(?:fde047|38bdf8)/g, 'color:#0f2a5f')}</tbody></table>${S.grid.pts.length ? `<table class="rep-sm"><thead>${GRID_PT_TH}</tr></thead><tbody>${gridPtRows(false)}</tbody></table>` : ''}${foot}</div>`;
 }
 
 // ================= WORK IS NEVER LOST: CONTINUOUS AUTOSAVE + AUTOMATIC COPY BEFORE ANYTHING REPLACES IT =================
@@ -3162,7 +3186,7 @@ function draw2DSectionOn(c, detailed){
 function draw3DVolumeOn(c, interactive){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d');
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c._paper ? '#ffffff' : '#0a1326'); g.addColorStop(1, c._paper ? '#eef3fb' : '#03060d'); // _paper = figure for the printed report
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const BX = 1.0, BY = 0.42, BZ = 0.62 * S.volSliceZ;
@@ -3242,7 +3266,7 @@ function draw3DVolumeOn(c, interactive){
 
   // Survey line + electrodes on surface
   const pS = proj(-BX, 0, 0), pE = proj(BX, 0, 0);
-  ctx.strokeStyle = '#f5df94'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pS.x, pS.y); ctx.lineTo(pE.x, pE.y); ctx.stroke();
+  ctx.strokeStyle = c._paper ? '#0f172a' : '#f5df94'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pS.x, pS.y); ctx.lineTo(pE.x, pE.y); ctx.stroke();
   const ne = Math.min(S.count, interactive ? 128 : 32);
   for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x-1.5, p.y-1.5, 3, 3); }
 
@@ -3269,16 +3293,16 @@ function draw3DVolumeOn(c, interactive){
   const zs = -S.mapSliceFrac * 0.62;
   if(-zs <= BZ){
     const q = [proj(-BX,-BY,zs), proj(BX,-BY,zs), proj(BX,BY,zs), proj(-BX,BY,zs)];
-    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.setLineDash([4,4]);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.strokeStyle = c._paper ? '#1d4ed8' : 'rgba(255,255,255,0.7)'; ctx.setLineDash([4,4]);
     ctx.beginPath(); q.forEach((p,i)=> i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
   }
 
-  ctx.font = (interactive ? 11 : 9) + 'px system-ui'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#34d399'; ctx.fillText(S.flipLR ? 'END' : 'START', pS.x, pS.y - 5);
-  ctx.fillStyle = '#fb7185'; ctx.fillText(S.flipLR ? 'START' : 'END', pE.x, pE.y - 5);
+  ctx.font = (c._paper ? 'bold 15' : interactive ? 11 : 9) + 'px system-ui'; ctx.textAlign = 'center';
+  ctx.fillStyle = c._paper ? '#047857' : '#34d399'; ctx.fillText(S.flipLR ? 'END' : 'START', pS.x, pS.y - 5);
+  ctx.fillStyle = c._paper ? '#be123c' : '#fb7185'; ctx.fillText(S.flipLR ? 'START' : 'END', pE.x, pE.y - 5);
   const pb = proj(-BX, -BY, -BZ);
-  ctx.fillStyle = '#7dd3fc'; ctx.fillText(`Z=${(zE*S.volSliceZ).toFixed(1)}m`, pb.x, Math.min(H - 4, pb.y + 12));
-  const pm = proj(0, BY, 0); ctx.fillStyle = '#94a3b8'; ctx.fillText(`L=${Lm.toFixed(1)}m`, pm.x, Math.max(11, pm.y - 5));
+  ctx.fillStyle = c._paper ? '#0f2a5f' : '#7dd3fc'; ctx.fillText(`Z=${(zE*S.volSliceZ).toFixed(1)}m`, pb.x, Math.min(H - 4, pb.y + 12));
+  const pm = proj(0, BY, 0); ctx.fillStyle = c._paper ? '#0f2a5f' : '#94a3b8'; ctx.fillText(`L=${Lm.toFixed(1)}m`, pm.x, Math.max(11, pm.y - 5));
   if(empty){
     ctx.fillStyle = 'rgba(226,232,240,0.82)'; ctx.font = 'bold ' + (interactive ? 12 : 10) + 'px system-ui';
     ctx.fillText('اضغط (▶ بدء المسح) لبناء المجسم 3D لحظياً', W/2, H/2);
@@ -5306,9 +5330,97 @@ function renderAiTargetPinsOnMap(targets){
   }catch(_){}
 }
 
+// Report figures: dark ink on white paper, drawn at double size
+const REP = { navy:'#0f2a5f', ink:'#0f172a', soft:'#475569', grid:'#d7e0ee', font:'"Segoe UI",Tahoma,sans-serif' };
+const REP_STRATA = [
+  { max:45, rng:'< 45 Ω·m', name:'تربة مشبعة / مياه جوفية / طين موصل', col:'#38bdf8' },
+  { max:150, rng:'45 – 150 Ω·m', name:'طمي رطب / تربة زراعية متوسطة التوصيل', col:'#34d399' },
+  { max:500, rng:'150 – 500 Ω·m', name:'تربة رسوبية / رمل جاف متماسك', col:'#bef264' },
+  { max:1200, rng:'500 – 1200 Ω·m', name:'صخر متماسك / تباين معدني محتمل', col:'#fbbf24' },
+  { max:Infinity, rng:'> 1200 Ω·m', name:'فراغ / تجويف / صخر جاف شديد الصلادة', col:'#f87171' }
+];
+const repBand = rho => REP_STRATA.findIndex(b => rho < b.max);
+const repActive = () => S.readings.slice(0, S.scanIdx || S.readings.length);
+function repFig(W, H, draw){
+  try{
+    const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
+    const x = c.getContext('2d'); x.scale(2, 2); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); draw(x, W, H);
+    return c.toDataURL('image/png');
+  }catch(e){ console.warn('report figure', e); return ''; }
+}
+function repTxt(x, t, px, py, size = 12, col = REP.ink, al = 'center', w = 'bold'){ x.font = `${w} ${size}px ${REP.font}`; x.fillStyle = col; x.textAlign = al; x.fillText(t, px, py); }
+function repPin(x, px, py, n, kind){ x.beginPath(); x.arc(px, py, 12, 0, 7); x.fillStyle = kind === 'water' ? '#0369a1' : '#b91c1c'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); repTxt(x, `T${n}`, px, py + 4, 10.5, '#fff'); }
+// Distance/depth frame shared by the section and the target chart
+function repAxes(x, W, H, l, t, r, b){
+  const Lm = (S.count - 1) * spM(), zE = effDepth(), gw = W - l - r, gh = H - t - b;
+  x.strokeStyle = REP.grid; x.lineWidth = 1;
+  for(let i = 0; i <= 8; i++){ const px = l + gw * i / 8; x.beginPath(); x.moveTo(px, t); x.lineTo(px, t + gh); x.stroke(); repTxt(x, (Lm * i / 8).toFixed(1), px, t - 9, 11.5, REP.soft); }
+  for(let i = 0; i <= 6; i++){ const py = t + gh * i / 6; x.beginPath(); x.moveTo(l, py); x.lineTo(l + gw, py); x.stroke(); repTxt(x, (zE * i / 6).toFixed(1), l - 8, py + 4, 11.5, REP.soft, 'right'); }
+  repTxt(x, 'المسافة على الخط (م)', l + gw / 2, 14, 12.5, REP.navy);
+  x.save(); x.translate(13, t + gh / 2); x.rotate(-Math.PI / 2); repTxt(x, 'العمق (م)', 0, 0, 12.5, REP.navy); x.restore();
+  return { gw, gh, Lm, zE, X:m => l + (S.flipLR ? 1 - m / Lm : m / Lm) * gw, Z:z => t + z / zE * gh };
+}
+// Pins that would sit on top of each other are pushed apart; a line leads back to the true place
+function repPins(x, T, P){
+  const used = [];
+  T.map((a, i) => ({ a, i, px:P(a).x, py:P(a).y })).map(p => {
+    let qx = p.px, qy = p.py, k = 0; while(used.some(u => Math.hypot(u[0] - qx, u[1] - qy) < 27) && k < 24){ k++; const an = k * .9; qx = p.px + Math.cos(an) * (24 + k * 3); qy = p.py + Math.sin(an) * (24 + k * 3); }
+    used.push([qx, qy]); if(k){ x.strokeStyle = REP.ink; x.lineWidth = 1.2; x.beginPath(); x.moveTo(p.px, p.py); x.lineTo(qx, qy); x.stroke(); x.fillStyle = REP.ink; x.beginPath(); x.arc(p.px, p.py, 2.6, 0, 7); x.fill(); }
+    p.qx = qx; p.qy = qy; return p;
+  }).forEach(p => repPin(x, p.qx, p.qy, p.i + 1, p.a.kind));
+}
+function repScale(x, l, y, w){
+  for(let i = 0; i < w; i++){ x.fillStyle = ertColor(10 ** (1 + 3 * i / w), 1); x.fillRect(l + i, y, 1.5, 15); }
+  x.strokeStyle = REP.soft; x.lineWidth = 1; x.strokeRect(l, y, w, 15);
+  [10, 30, 100, 300, 1000, 3000, 10000].forEach(v => { const px = l + (Math.log10(v) - 1) / 3 * w; x.beginPath(); x.moveTo(px, y + 15); x.lineTo(px, y + 20); x.stroke(); repTxt(x, String(v), px, y + 32, 11, REP.soft); });
+  repTxt(x, 'المقاومة الظاهرية (أوم·م) — مقياس لوغاريتمي', l + w / 2, y + 49, 12, REP.navy);
+}
+function repSectionImg(T){
+  return repFig(700, 500, (x, W, H) => {
+    const l = 56, t = 44, r = 24, b = 70, A = repAxes(x, W, H, l, t, r, b), ins = A.gw * .14, path = () => { x.beginPath(); x.moveTo(l, t); x.lineTo(l + A.gw, t); x.lineTo(l + A.gw - ins, t + A.gh); x.lineTo(l + ins, t + A.gh); x.closePath(); };
+    x.save(); path(); x.clip();
+    const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellMeasured(u, v)) continue; x.fillStyle = ertColor(evalSubsurface(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
+    x.fillStyle = 'rgba(15,23,42,.45)'; repActive().forEach(d => x.fillRect(A.X(d.x) - .9, A.Z(d.z) - .9, 1.8, 1.8)); x.restore();
+    path(); x.strokeStyle = REP.ink; x.lineWidth = 1.6; x.stroke();
+    S.electrodes.forEach((e, i) => { const px = l + i / Math.max(1, S.count - 1) * A.gw; x.fillStyle = '#047857'; x.beginPath(); x.moveTo(px, t); x.lineTo(px - 3.5, t - 6); x.lineTo(px + 3.5, t - 6); x.fill(); });
+    repPins(x, T, a => ({ x:A.X(a.x), y:A.Z(a.z) })); repScale(x, l, H - 56, A.gw);
+  });
+}
+function repTargetsImg(T){
+  return repFig(700, 350, (x, W, H) => {
+    const A = repAxes(x, W, H, 56, 44, 24, 16);
+    T.forEach(a => { x.fillStyle = a.kind === 'water' ? 'rgba(14,165,233,.25)' : 'rgba(239,68,68,.22)'; x.strokeStyle = a.kind === 'water' ? '#0369a1' : '#b91c1c'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(A.X(a.x), A.Z(a.z), spM() * .8 / A.Lm * A.gw, Math.max(1.5, a.z * .28) / 2 / A.zE * A.gh, 0, 0, 7); x.fill(); x.stroke(); });
+    x.strokeStyle = REP.ink; x.lineWidth = 1.6; x.strokeRect(56, 44, A.gw, A.gh); repPins(x, T, a => ({ x:A.X(a.x), y:A.Z(a.z) }));
+  });
+}
+function repPulseImg(){
+  return repFig(700, 270, (x, W, H) => {
+    const on = S.tonMs / 1000, off = on / 2, P = [[0, 0], [0, 1], [on, 1], [on, 0], [on + off, 0], [on + off, -1], [2 * on + off, -1], [2 * on + off, 0], [2 * on + 2 * off, 0]], tot = 2 * on + 2 * off, X = t => 60 + t / tot * (W - 90), Y = v => 138 - v * 78;
+    x.strokeStyle = REP.grid; x.lineWidth = 1; [1, 0, -1].forEach(v => { x.beginPath(); x.moveTo(60, Y(v)); x.lineTo(W - 30, Y(v)); x.stroke(); });
+    ['+I', '0', '−I'].forEach((q, i) => repTxt(x, q, 48, Y(1 - i) + 4, 13, REP.navy, 'right'));
+    x.fillStyle = 'rgba(29,78,216,.14)'; x.fillRect(X(0), Y(1), X(on) - X(0), Y(0) - Y(1)); x.fillStyle = 'rgba(185,28,28,.13)'; x.fillRect(X(on + off), Y(0), X(on) - X(0), Y(-1) - Y(0));
+    x.strokeStyle = REP.navy; x.lineWidth = 3; x.beginPath(); P.forEach((p, i) => i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1]))); x.stroke();
+    [['حقن موجب', on / 2, 1], ['سكون', on + off / 2, 0], ['حقن سالب', on * 1.5 + off, -1], ['سكون', 2 * on + off * 1.5, 0]].forEach(q => repTxt(x, q[0], X(q[1]), q[2] ? Y(q[2] / 2) + 4 : Y(0) - 9, 13, REP.ink));
+    [0, on, on + off, 2 * on + off, tot].forEach(v => repTxt(x, v.toFixed(2), X(v), H - 26, 11.5, REP.soft)); repTxt(x, 'الزمن (ثانية)', W / 2, H - 7, 12.5, REP.navy);
+  });
+}
+function repDepthLevels(n = 6){
+  const zE = effDepth(), A = repActive();
+  return Array.from({ length:n }, (_, i) => { const a = zE * i / n, b = zE * (i + 1) / n, r = A.filter(d => d.z >= a && (d.z < b || (i === n - 1 && d.z <= b + 1e-6))), q = r.map(d => d.rho), er = r.map(d => ((d.rho - d.pred) / Math.max(1, d.rho)) ** 2);
+    return { a, b, n:r.length, min:r.length ? Math.min(...q) : 0, max:r.length ? Math.max(...q) : 0, avg:r.length ? q.reduce((u, v) => u + v, 0) / r.length : 0, err:r.length ? Math.sqrt(er.reduce((u, v) => u + v, 0) / r.length) * 100 : 0, band:REP_STRATA.map((_, k) => q.filter(v => repBand(v) === k).length) }; });
+}
+function repStrataImg(){
+  return repFig(700, 330, (x, W, H) => {
+    const L = repDepthLevels(), l = 110, w = W - l - 74, h = 36; repTxt(x, 'توزيع أنواع التربة مع العمق (النسبة من قراءات كل مستوى)', W / 2, 18, 13.5, REP.navy);
+    L.forEach((d, i) => { const y = 36 + i * 46; let p = l; repTxt(x, `${d.a.toFixed(1)} – ${d.b.toFixed(1)} m`, l - 9, y + 23, 12, REP.ink, 'right');
+      d.band.forEach((k, j) => { const q = d.n ? k / d.n * w : 0; x.fillStyle = REP_STRATA[j].col; x.fillRect(p, y, q, h); if(q > 34) repTxt(x, Math.round(k / d.n * 100) + '%', p + q / 2, y + 23, 11.5); p += q; });
+      x.strokeStyle = REP.soft; x.lineWidth = 1; x.strokeRect(l, y, w, h); repTxt(x, `${d.n}`, W - 38, y + 23, 12, REP.soft); });
+    repTxt(x, 'عدد القراءات', W - 38, 325, 11, REP.soft);
+  });
+}
 function captureMapGpsSnapshot(){
   try{
-    if(!map) return '';
+    if(!map || MAP_OFF) return '';
     const mc = map.getCanvas();
     const gc = document.getElementById('geoDepthCanvas');
     if(!mc || mc.width <= 0) return '';
@@ -5316,6 +5428,10 @@ function captureMapGpsSnapshot(){
     out.width = mc.width; out.height = mc.height;
     const ctx = out.getContext('2d');
     ctx.drawImage(mc, 0, 0);
+    // A map that has not been drawn yet would print as a black box: leave it out
+    const probe = document.createElement('canvas'); probe.width = probe.height = 16; const px = probe.getContext('2d'); px.drawImage(mc, 0, 0, 16, 16);
+    const pd = px.getImageData(0, 0, 16, 16).data; let lo = 255, hi = 0; for(let i = 0; i < pd.length; i += 4){ const v = pd[i + 3] ? (pd[i] + pd[i+1] + pd[i+2]) / 3 : 0; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    if(hi - lo < 6) return '';
     if(gc && gc.width > 0) ctx.drawImage(gc, 0, 0, out.width, out.height);
     // Draw electrode & target pins directly onto snapshot
     S.electrodes.forEach((e, i) => {
@@ -5329,114 +5445,44 @@ function captureMapGpsSnapshot(){
   }catch(_){ return ''; }
 }
 
-function captureGpsSitePlanImg(targets){
-  try{
-    if(!S.electrodes.length) return '';
-    const W = 760, H = 300;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H);
-    // Subtle metric grid
-    ctx.strokeStyle = 'rgba(56,189,248,0.14)'; ctx.lineWidth = 1;
-    for(let x=0; x<W; x+=38){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-    for(let y=0; y<H; y+=38){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-    const lats = S.electrodes.map(e=>e.lat), lons = S.electrodes.map(e=>e.lon);
-    if(S.gpsLat !== null){ lats.push(S.gpsLat); lons.push(S.gpsLon); }
-    const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLon = Math.min(...lons), maxLon = Math.max(...lons);
-    const padLat = Math.max(0.00018, (maxLat - minLat) * 0.35), padLon = Math.max(0.00018, (maxLon - minLon) * 0.25);
-    const toXY = (lat, lon) => ({
-      x: 52 + ((lon - (minLon - padLon)) / Math.max(1e-6, (maxLon - minLon) + 2*padLon)) * (W - 104),
-      y: H - 40 - ((lat - (minLat - padLat)) / Math.max(1e-6, (maxLat - minLat) + 2*padLat)) * (H - 84)
-    });
-    // Line connecting electrodes
-    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath();
-    S.electrodes.forEach((e, i) => {
-      const p = toXY(e.lat, e.lon);
-      if(i===0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-    });
-    ctx.stroke();
-    // Electrodes
-    S.electrodes.forEach((e, i) => {
-      const p = toXY(e.lat, e.lon);
-      ctx.fillStyle = i===0 ? '#22c55e' : (i===S.electrodes.length-1 ? '#f43f5e' : '#38bdf8');
-      ctx.beginPath(); ctx.arc(p.x, p.y, i===0||i===S.electrodes.length-1 ? 6 : 4, 0, Math.PI*2); ctx.fill();
-      if(i===0 || i===S.electrodes.length-1 || i%4===0){
-        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
-        ctx.fillText(e.id, p.x, p.y - 9);
-      }
-    });
-    // Blue GPS dot
-    if(S.gpsLat !== null){
-      const gp = toXY(S.gpsLat, S.gpsLon);
-      ctx.fillStyle = 'rgba(59,130,246,0.28)'; ctx.beginPath(); ctx.arc(gp.x, gp.y, 14, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(gp.x, gp.y, 6, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 10px sans-serif'; ctx.fillText('GPS', gp.x, gp.y + 18);
-    }
-    // Target Pins on GPS Site Plan
-    (targets||[]).forEach((a, idx) => {
-      const tp = toXY(a.lat, a.lon);
-      ctx.fillStyle = a.kind === 'void' ? '#fde047' : '#38bdf8';
-      ctx.beginPath(); ctx.arc(tp.x, tp.y - 16, 10, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(tp.x, tp.y - 6); ctx.lineTo(tp.x, tp.y); ctx.strokeStyle = '#ffffff'; ctx.stroke();
-      ctx.fillStyle = '#050a14'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`T${idx+1}`, tp.x, tp.y - 13);
-      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9px monospace';
-      ctx.fillText(`${a.lat.toFixed(5)},${a.lon.toFixed(5)}`, tp.x, tp.y + 12);
-    });
-    // Header & North arrow
-    ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(`GPS SITE PLAN • Azimuth ${S.azDeg}° • L=${((S.count-1)*spM()).toFixed(1)}m`, 14, 20);
-    ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'right';
-    ctx.fillText('N ▲', W - 16, 22);
-    return c.toDataURL('image/png');
-  }catch(_){ return ''; }
+function captureGpsSitePlanImg(targets, H0 = 400){
+  if(!S.electrodes.length) return '';
+  return repFig(700, H0, (x, W, H) => {
+    const E = S.electrodes, k = Math.cos(E[0].lat * Math.PI / 180) * 111320, M = p => ({ x:(p.lon - E[0].lon) * k, y:(p.lat - E[0].lat) * 110574 }), Q = E.map(M);
+    if(S.gpsLat !== null){ const g = M({ lat:S.gpsLat, lon:S.gpsLon }), far = Math.max(...Q.map(q => Math.hypot(q.x, q.y))); if(Math.hypot(g.x, g.y) < far * 1.5) Q.push(g); }
+    const xs = Q.map(q => q.x), ys = Q.map(q => q.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const sc = Math.min((W - 110) / Math.max(1e-3, x1 - x0), (H - 150) / Math.max(1e-3, y1 - y0)), T = p => ({ x:W / 2 + (p.x - (x0 + x1) / 2) * sc, y:H / 2 + 6 - (p.y - (y0 + y1) / 2) * sc });
+    let st = 1; for(const v of [.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000]) if(v * sc >= 44){ st = v; break; }
+    x.strokeStyle = REP.grid; x.lineWidth = 1; const o = T(Q[0]); for(let p = o.x % (st * sc); p < W; p += st * sc){ x.beginPath(); x.moveTo(p, 30); x.lineTo(p, H - 34); x.stroke(); } for(let p = 30 + (o.y - 30) % (st * sc); p < H - 34; p += st * sc){ x.beginPath(); x.moveTo(0, p); x.lineTo(W, p); x.stroke(); }
+    x.strokeStyle = '#c28a0a'; x.lineWidth = 4; x.beginPath(); E.forEach((e, i) => { const p = T(M(e)); i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y); }); x.stroke();
+    E.forEach((e, i) => { const p = T(M(e)), end = i === 0 || i === E.length - 1; x.fillStyle = i === 0 ? '#047857' : i === E.length - 1 ? '#be123c' : '#1d4ed8'; x.beginPath(); x.arc(p.x, p.y, end ? 7 : E.length > 64 ? 2.5 : 4.5, 0, 7); x.fill(); if(end || i % Math.max(4, elecLabelStep(E.length)) === 0) repTxt(x, e.id, p.x, p.y + 24, 12, REP.ink); });
+    if(S.gpsLat !== null && Q.length > E.length){ const p = T(Q[E.length]); x.fillStyle = 'rgba(37,99,235,.2)'; x.beginPath(); x.arc(p.x, p.y, 13, 0, 7); x.fill(); x.fillStyle = '#2563eb'; x.beginPath(); x.arc(p.x, p.y, 5.5, 0, 7); x.fill(); repTxt(x, 'موقعي', p.x, p.y + 40, 11.5, '#1d4ed8'); }
+    repPins(x, (targets || []).map(a => ({ ...a })), a => { const p = T(M(a)); return { x:p.x, y:p.y - 26 }; });
+    repTxt(x, `زاوية الخط ${S.azDeg}° — الطول ${((S.count - 1) * spM()).toFixed(1)} m`, W / 2, 18, 13.5, REP.navy);
+    x.fillStyle = REP.navy; x.beginPath(); x.moveTo(W - 34, 40); x.lineTo(W - 43, 62); x.lineTo(W - 34, 56); x.lineTo(W - 25, 62); x.fill(); repTxt(x, 'شمال', W - 34, 78, 12, REP.navy);
+    x.strokeStyle = REP.ink; x.lineWidth = 3; x.beginPath(); x.moveTo(24, H - 14); x.lineTo(24 + st * sc, H - 14); x.stroke(); repTxt(x, `${st} m`, 24 + st * sc / 2, H - 21, 12);
+  });
 }
 
 function captureFourCurvesImg(){
-  try{
-    const W = 880, H = 340;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H);
-    const active = S.readings.slice(0, S.scanIdx || S.readings.length);
-    const byZ = [], byX = [];
-    for(let z=2; z<=effDepth(); z+=Math.max(1, effDepth()/8)){
-      const s = active.filter(d => Math.abs(d.z - z) < effDepth()/8);
-      if(s.length) byZ.push(Math.log10(s.reduce((a,b)=>a+b.rho,0)/s.length));
-    }
-    for(let x=0; x<=(S.count-1)*spM(); x+=Math.max(2, (S.count-1)*spM()/14)){
-      const s = active.filter(d => Math.abs(d.x - x) < spM()*1.4);
-      if(s.length) byX.push(s.reduce((a,b)=>a+b.rho,0)/s.length);
-    }
-    const rmsIter = [14.2, 7.6, 4.1, 2.4, 1.5, 1.1];
-    const ipWave = [100, 100, 100, 32, 18, 9, 4, -100, -100];
-    const boxes = [
-      { title:'1. 1D VES Sounding (Log ρa vs Z)', arr:byZ.length?byZ:[1.8,2.1,2.9,3.5,2.7], col:'#38bdf8', x:12, y:12 },
-      { title:'2. Horizontal ρa Profile (Ω·m)', arr:byX.length?byX:[120,90,45,350,2400,4100,600,140], col:'#34d399', x:446, y:12 },
-      { title:'3. RMS Inversion Convergence (%)', arr:rmsIter, col:'#f472b6', x:12, y:176 },
-      { title:`4. Dual-Pulse & IP Decay (T_on=${S.tonMs}ms)`, arr:ipWave, col:'#fbbf24', x:446, y:176 }
-    ];
-    const bw = 422, bh = 152;
-    boxes.forEach(b => {
-      ctx.fillStyle = '#0b1426'; ctx.fillRect(b.x, b.y, bw, bh);
-      ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.strokeRect(b.x, b.y, bw, bh);
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(b.title, b.x + 10, b.y + 18);
-      const mn = Math.min(...b.arr), mx = Math.max(...b.arr), sp = Math.max(1e-4, mx - mn);
-      ctx.strokeStyle = b.col; ctx.lineWidth = 2.4; ctx.beginPath();
-      b.arr.forEach((v, i) => {
-        const px = b.x + 14 + (i / Math.max(1, b.arr.length - 1)) * (bw - 28);
-        const py = b.y + bh - 16 - ((v - mn) / sp) * (bh - 48);
-        if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      });
-      ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
-      ctx.fillText(`Min:${mn.toFixed(1)} | Max:${mx.toFixed(1)}`, b.x + bw - 10, b.y + 18);
+  return repFig(700, 590, (x, W, H) => {
+    const A = repActive(), zE = effDepth(), Lm = (S.count - 1) * spM(), byX = [];
+    const L = repDepthLevels(8).filter(d => d.n);
+    for(let i = 0; i <= 20; i++){ const m = Lm * i / 20, r = A.filter(d => Math.abs(d.x - m) < spM() * 1.2); if(r.length) byX.push([m, r.reduce((a, b) => a + b.rho, 0) / r.length]); }
+    const on = S.tonMs, ip = Array.from({ length:41 }, (_, i) => { const t = i / 40 * on * 1.5; return [t, t <= on ? 100 : 32 * Math.exp(-(t - on) / (on * .16))]; });
+    [['1. متوسط المقاومة مع العمق (أوم·م)', L.map(d => [(d.a + d.b) / 2, d.avg]), '#1d4ed8', 'العمق (م)'],
+     ['2. متوسط المقاومة على طول الخط (أوم·م)', byX, '#047857', 'المسافة على الخط (م)'],
+     ['3. خطأ المطابقة مع العمق (%)', L.map(d => [(d.a + d.b) / 2, d.err]), '#be185d', 'العمق (م)'],
+     ['4. شكل الحقن والتفريغ (رسم نظري، %)', ip, '#b45309', 'الزمن (م.ث)']].forEach((g, n) => {
+      const ox = 4 + (n % 2) * 350, oy = 4 + (n >> 1) * 296, w = 342, h = 286, l = 52, t = 36, gw = w - l - 14, gh = h - t - 44, D = g[1]; if(!D.length) return;
+      x.strokeStyle = '#94a3b8'; x.lineWidth = 1; x.strokeRect(ox, oy, w, h); repTxt(x, g[0], ox + w / 2, oy + 21, 13, REP.navy);
+      const mx = Math.max(...D.map(d => d[1])) * 1.08 || 1, X0 = D[0][0], X1 = D[D.length - 1][0], X = v => ox + l + (v - X0) / Math.max(1e-9, X1 - X0) * gw, Y = v => oy + t + gh - v / mx * gh;
+      for(let i = 0; i <= 4; i++){ const v = mx * i / 4; x.strokeStyle = REP.grid; x.beginPath(); x.moveTo(ox + l, Y(v)); x.lineTo(ox + l + gw, Y(v)); x.stroke(); repTxt(x, v >= 20 ? Math.round(v) : v.toFixed(1), ox + l - 6, Y(v) + 4, 10.5, REP.soft, 'right'); const u = X0 + (X1 - X0) * i / 4; repTxt(x, u >= 100 ? Math.round(u) : u.toFixed(1), X(u), oy + t + gh + 16, 10.5, REP.soft); }
+      repTxt(x, g[3], ox + l + gw / 2, oy + h - 8, 11.5, REP.navy);
+      x.strokeStyle = g[2]; x.lineWidth = 2.6; x.lineJoin = 'round'; x.beginPath(); D.forEach((d, i) => i ? x.lineTo(X(d[0]), Y(d[1])) : x.moveTo(X(d[0]), Y(d[1]))); x.stroke();
+      if(n < 3){ x.fillStyle = g[2]; D.forEach(d => { x.beginPath(); x.arc(X(d[0]), Y(d[1]), 3, 0, 7); x.fill(); }); }
     });
-    return c.toDataURL('image/png');
-  }catch(_){ return ''; }
+  });
 }
 
 function buildSimulationShareUrl(cm){
@@ -5465,7 +5511,7 @@ function exportClientHtmlReport(){
   const body = L10N.html(buildAiReportHtml(cm, ai));
   const rawName = (cm.clientName || cm.siteName || 'Client').replace(/[\\/:*?"<>|]/g, '_');
   const cp = getCurrentClockParts();
-  const fullDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:16px;background:#050a14;color:#f8fafc;font-family:Segoe UI,Tahoma,sans-serif}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid rgba(148,163,184,.3);padding:6px;text-align:center}th{background:#0f172a;color:#fde047}.mono{font-family:monospace}.ai-report-sheet{max-width:1040px;margin:0 auto;background:#0b1326;border:1.5px solid rgba(251,191,36,.45);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}.ai-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.ai-kpi{background:#0f172a;border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:10px;text-align:center}.ai-kpi .val{font-size:17px;font-weight:900;color:#fde047}.no-print{display:none!important}</style></head><body>${body}</body></html>`;
+  const fullDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss').textContent}</style></head><body>${body}</body></html>`;
   const blob = new Blob([fullDoc], { type:'text/html;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `ERT_Report_${rawName}_${cp.isoDate}.html`; a.click();
@@ -5473,314 +5519,161 @@ function exportClientHtmlReport(){
 
 function generateQrHtml(url){
   try{
-    if(typeof qrcode === 'function'){
-      const qr = qrcode(0, 'M');
-      qr.addData(url);
-      qr.make();
-      return `<div class="qr-frame">${qr.createSvgTag({ cellSize: 3, margin: 2 })}</div>`;
-    }
+    if(typeof qrcode === 'function'){ const qr = qrcode(0, 'L'); qr.addData(url); qr.make(); return `<div class="qr-frame">${qr.createSvgTag({ cellSize:3, margin:2, scalable:true })}</div>`; }
   }catch(_){}
-  return `<div class="qr-frame" style="width:108px;height:108px;font-size:10px;color:#0f172a;text-align:center;font-weight:800">QR<br>LINK</div>`;
+  return ''; // library not loaded (first use without internet): the written link below is enough
 }
 
 function capture3dVolumeImg(){
-  try{
-    const W = 760, H = 300;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H);
-    // Isometric 3D subsurface block
-    const ox = W * 0.5, oy = 70, bw = 240, bd = 105, bh = 125;
-    const iso = (u, v, w) => ({ x: ox + (u - v) * 0.86, y: oy + (u + v) * 0.42 + w });
-    // Top face (ground surface)
-    ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    [iso(0,0,0), iso(bw,0,0), iso(bw,bd,0), iso(0,bd,0)].forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Front face (2D section cut)
-    const grd = ctx.createLinearGradient(ox-100, oy+40, ox+160, oy+bh+80);
-    grd.addColorStop(0, '#10b981'); grd.addColorStop(0.45, '#f59e0b'); grd.addColorStop(0.7, '#ef4444'); grd.addColorStop(1, '#0284c7');
-    ctx.fillStyle = grd; ctx.globalAlpha = 0.82;
-    ctx.beginPath();
-    [iso(0,bd,0), iso(bw,bd,0), iso(bw,bd,bh), iso(0,bd,bh)].forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#7dd3fc'; ctx.stroke();
-    // Side face
-    ctx.fillStyle = 'rgba(14,165,233,0.35)';
-    ctx.beginPath();
-    [iso(bw,0,0), iso(bw,bd,0), iso(bw,bd,bh), iso(bw,0,bh)].forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Highlighted 3D target core
-    const tp = iso(bw*0.58, bd*0.55, bh*0.48);
-    ctx.fillStyle = 'rgba(253,224,71,0.88)'; ctx.beginPath(); ctx.ellipse(tp.x, tp.y, 34, 18, -0.2, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(`3D SUBSURFACE MODEL • 0m → ${effDepth().toFixed(1)}m`, 16, 24);
-    return c.toDataURL('image/png');
-  }catch(_){ return ''; }
+  const keep = {}, view = { rotX:.5, rotY:-.62, volSliceZ:1, isoOnly:false, calOn:false }; Object.keys(view).forEach(k => { keep[k] = S[k]; S[k] = view[k]; });
+  try{ const c = document.createElement('canvas'); c._paper = true; c.getBoundingClientRect = () => ({ width:1050, height:640 }); draw3DVolumeOn(c, true); return c.toDataURL('image/png'); }
+  catch(_){ return ''; } finally{ Object.assign(S, keep); }
 }
 
 function captureContactRcImg(){
-  try{
-    const W = 760, H = 220;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H);
-    const N = S.electrodes.length || 1;
-    const bw = Math.max(2, Math.min(70, (W - 40) / N - (N > 64 ? 1.5 : 3)));
-    S.electrodes.forEach((e, i) => {
-      const h = Math.min(1, (e.rc || 1) / 8) * (H - 52);
-      ctx.fillStyle = e.rc > 5 ? '#ef4444' : (e.rc >= 2 ? '#f59e0b' : '#22c55e');
-      const x = 20 + i * ((W - 40) / N);
-      ctx.fillRect(x, H - 26 - h, bw, h);
-      ctx.fillStyle = '#cbd5e1'; ctx.font = '9px monospace'; ctx.textAlign = 'center';
-      if(i === 0 || (i + 1) % elecLabelStep(N) === 0) ctx.fillText(e.id, x + bw / 2, H - 10);
-    });
-    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ', 16, 18);
-    return c.toDataURL('image/png');
-  }catch(_){ return ''; }
+  return repFig(700, 330, (x, W, H) => {
+    const E = S.electrodes, N = E.length || 1, l = 46, t = 34, gw = W - l - 12, gh = H - t - 44, top = Math.max(8, Math.ceil(Math.max(...E.map(e => e.rc || 0)))), Y = v => t + gh - v / top * gh;
+    repTxt(x, 'مقاومة تلامس الأقطاب (كيلو أوم)', W / 2, 18, 13.5, REP.navy);
+    for(let i = 0; i <= 4; i++){ const v = top * i / 4; x.strokeStyle = REP.grid; x.lineWidth = 1; x.beginPath(); x.moveTo(l, Y(v)); x.lineTo(W - 12, Y(v)); x.stroke(); repTxt(x, v.toFixed(1), l - 7, Y(v) + 4, 11, REP.soft, 'right'); }
+    E.forEach((e, i) => { const w = gw / N, px = l + i * w; x.fillStyle = e.rc > 5 ? '#dc2626' : e.rc >= 2 ? '#f59e0b' : '#16a34a'; x.fillRect(px + w * .13, Y(e.rc || 0), w * .74, t + gh - Y(e.rc || 0)); if(i === 0 || (i + 1) % elecLabelStep(N) === 0) repTxt(x, e.id, px + w / 2, t + gh + 16, 10.5, REP.soft); });
+    [[2, '#b45309'], [5, '#b91c1c']].forEach(q => { x.setLineDash([6, 4]); x.strokeStyle = q[1]; x.lineWidth = 1.5; x.beginPath(); x.moveTo(l, Y(q[0])); x.lineTo(W - 12, Y(q[0])); x.stroke(); }); x.setLineDash([]);
+    [['#16a34a', 'ممتاز: أقل من 2'], ['#f59e0b', 'مقبول: 2 إلى 5'], ['#dc2626', 'يحتاج إصلاحًا: أكثر من 5']].forEach((q, i) => { const px = 200 + i * 215; x.fillStyle = q[0]; x.fillRect(px - 6, H - 17, 12, 12); repTxt(x, q[1], px - 14, H - 7, 12, REP.ink, 'right'); });
+  });
 }
 
 function buildAiReportHtml(cm, ai){
-  const cp = getCurrentClockParts();
-  const s0 = S.electrodes[0], sN = S.electrodes[S.electrodes.length - 1];
+  const cp = getCurrentClockParts(), N = S.electrodes.length, Lm = (S.count - 1) * spM();
+  const s0 = S.electrodes[0], sN = S.electrodes[N - 1], sM = S.electrodes[N >> 1];
   renderAiTargetPinsOnMap(ai.anomalies);
-  let secImg = '';
-  try{ const c = document.getElementById('miniSecCanvas'); if(c && c.width > 0) secImg = c.toDataURL('image/png'); }catch(_){}
-  const mapSnapImg = captureMapGpsSnapshot();
-  const sitePlanImg = captureGpsSitePlanImg(ai.anomalies);
-  const curvesImg = captureFourCurvesImg();
-  const vol3dImg = capture3dVolumeImg();
-  const rcImg = captureContactRcImg();
-  const simUrl = buildSimulationShareUrl(cm);
-  const qrHtml = generateQrHtml(simUrl);
+  const simUrl = buildSimulationShareUrl(cm), qrHtml = generateQrHtml(simUrl);
+  const arrName = S.arr === 'full_matrix' ? 'مصفوفة كاملة' : S.arr;
   const repId = `ERT-${cp.isoDate.replace(/-/g,'')}-${S.count}E`;
-
-  const active = S.readings.slice(0, S.scanIdx || S.readings.length);
-  const totalR = Math.max(1, active.length);
-  const strata = [
-    { rng:'< 45 Ω·m', name:'تربة مشبعة / مياه جوفية / طين موصل', cnt: active.filter(d=>d.rho<45).length, col:'#38bdf8' },
-    { rng:'45 – 150 Ω·m', name:'طمي رطب / تربة زراعية متوسطة التوصيل', cnt: active.filter(d=>d.rho>=45 && d.rho<150).length, col:'#34d399' },
-    { rng:'150 – 500 Ω·m', name:'تربة رسوبية / رمل جاف متماسك', cnt: active.filter(d=>d.rho>=150 && d.rho<500).length, col:'#a3e635' },
-    { rng:'500 – 1200 Ω·m', name:'صخر متماسك / تباين معدني محتمل', cnt: active.filter(d=>d.rho>=500 && d.rho<1200).length, col:'#fbbf24' },
-    { rng:'> 1200 Ω·m', name:'فراغ / تجويف / صخر جاف شديد الصلادة', cnt: active.filter(d=>d.rho>=1200).length, col:'#f87171' }
-  ];
-  const strataRows = strata.map(s => `<tr><td class="mono" style="color:${s.col};font-weight:800">${s.rng}</td><td style="text-align:right">${s.name}</td><td class="mono">${s.cnt}</td><td class="mono"><b>${Math.round((s.cnt/totalR)*100)}%</b></td></tr>`).join('');
-
-  const anRows = ai.anomalies.length
-    ? ai.anomalies.map((a, idx) => `<tr><td><b>📍 T${idx+1}</b></td><td style="font-weight:800;color:${a.badgeColor}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(spM()*1.6).toFixed(1)}×${(Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:10px">${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}</td><td class="mono" style="color:#4ade80;font-weight:800">${a.conf}%</td></tr>`).join('')
-    : `<tr><td colspan="8" style="color:#94a3b8;padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
-
-  const elecRow = e => `<tr><td style="font-weight:800;color:#fde047">${e.id}</td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.rc} kΩ</td></tr>`;
+  const active = repActive(), totalR = Math.max(1, active.length), levels = repDepthLevels();
+  const strata = REP_STRATA.map((b, i) => ({ ...b, cnt:active.filter(d => repBand(d.rho) === i).length }));
+  const mapImg = captureMapGpsSnapshot();
+  let logo = ''; try{ const c = document.getElementById('splashLogoCv'); if(c && c.width > 50) logo = c.toDataURL('image/png'); }catch(_){}
+  const fig = (src, cap) => src ? `<div class="rep-fig">${cap ? `<div class="rep-ttl">${cap}</div>` : ''}<img src="${src}" alt="${cap || ''}"></div>` : '';
+  const dot = c => `<span class="rep-dot" style="background:${c}"></span>`;
+  const kpi = (l, v) => `<div class="ai-kpi"><div class="lbl">${l}</div><div class="val mono">${v}</div></div>`;
+  const pct = n => Math.round(n / totalR * 100);
 
   const regChunks = [];
-  for(let i = 0; i < S.electrodes.length; i += 52) regChunks.push(S.electrodes.slice(i, i + 52));
+  for(let i = 0; i < N; i += 52) regChunks.push(S.electrodes.slice(i, i + 52));
+  if(!regChunks.length) regChunks.push([]);
   const hasGrid = S.grid.on && gridDone() > 1;
-  const totalPages = 11 + Math.max(1, regChunks.length) + (hasGrid ? 1 : 0);
-  const pgHead = (n, title) => `<div class="rep-page-h"><div><b style="color:#fde047">⚡ ERT PRO AI 4000</b> — <span>${title}</span></div><div class="mono" style="font-size:10.5px">${repId} | ${cp.isoDate}</div></div><div class="rep-sim" style="background:#7f1d1d;color:#fff;border:1.5px solid #f87171;border-radius:8px;padding:7px 10px;text-align:center;font-size:12px;font-weight:800;line-height:1.6">⚠️ محاكاة — ليست نتائج ميدانية. القراءات والأهداف والإحداثيات مولّدة من سيناريو برمجي، ولا يجوز الحفر أو الشراء أو التعاقد بناءً عليها.</div>`;
+  const titles = ['الغلاف الرسمي والتعريف بالمشروع', 'الملخص التنفيذي ومؤشرات الأداء (KPIs)', 'منهجية المسح ومعايير الحقن الكهربائي والنبضة الثنائية', 'خريطة الموقع وصور الـ GPS الحي ومخطط الدبابيس', 'المقطع الجيوفيزيائي ثنائي الأبعاد (2D Tomographic Section)', 'التصوير الحجمي ثلاثي الأبعاد وتحليل العمق (3D Subsurface Model)', 'المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)', 'جدول الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي', 'التحليل الطبقي والجيولوجي للتربة (Resistivity Stratigraphy)', 'فحص جودة تلامس الأقطاب وموثوقية البيانات (QC Audit)',
+    ...regChunks.map((_, k) => `السجل الكامل لإحداثيات ومواقع الأقطاب (${N} قطب)${regChunks.length > 1 ? ` — ${k + 1}/${regChunks.length}` : ''}`)];
+  if(hasGrid) titles.push('مسح المربع ثلاثي الأبعاد — دمج الخطوط المتوازية');
+  titles.push('خطة العمل الميدانية والتوصيات الختامية + باركود المحاكاة');
+  const totalPages = titles.length;
+  const pgHead = n => `<div class="rep-page-h"><div><b>⚡ ERT PRO AI 4000</b> — <span>${titles[n - 1]}</span></div><div class="mono">${repId} | ${cp.isoDate}</div></div><div class="rep-sim">⚠️ محاكاة — ليست نتائج ميدانية. القراءات والأهداف والإحداثيات مولّدة من سيناريو برمجي، ولا يجوز الحفر أو الشراء أو التعاقد بناءً عليها.</div>`;
   const pgFoot = n => `<div class="rep-page-f"><span>منظومة ERT PRO AI 4000 • TerraMind AI Report</span><span class="mono">صفحة ${n} من ${totalPages}</span></div>`;
+  const page = (n, body) => `<div class="rep-page">${pgHead(n)}${body}${pgFoot(n)}</div>`;
 
+  const kindCol = a => a.kind === 'water' ? '#0369a1' : '#b91c1c';
+  const anRows = ai.anomalies.length
+    ? ai.anomalies.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(spM()*1.6).toFixed(1)}×${(Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:11px">${a.lat.toFixed(6)}<br>${a.lon.toFixed(6)}</td><td class="mono"><b>${a.conf}%</b></td></tr>`).join('')
+    : `<tr><td colspan="8" style="padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
+  const rcCol = e => e.rc > 5 ? '#b91c1c' : e.rc >= 2 ? '#b45309' : '#15803d';
+  const elecRow = e => `<tr><td><b>${e.id}</b></td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td></tr>`;
   const regHead = '<thead><tr><th>القطب</th><th>خط العرض (Lat)</th><th>خط الطول (Lon)</th><th>المسافة</th><th>الانحناء</th><th>مقاومة التلامس</th></tr></thead>';
   const registryPages = regChunks.map((list, k) => {
-    const cols = list.length > 26 ? [list.slice(0, 26), list.slice(26)] : [list];
-    return `<div class="rep-page">
-      ${pgHead(11 + k, `السجل الكامل لإحداثيات ومواقع الأقطاب (${S.electrodes.length} قطب)${regChunks.length > 1 ? ` — ${k + 1}/${regChunks.length}` : ''}`)}
-      <div style="display:grid;grid-template-columns:${regChunks.length > 1 || cols.length > 1 ? '1fr 1fr' : '1fr'};gap:8px;align-items:start;${S.electrodes.length > 26 ? 'font-size:9px' : ''}">${cols.map(c => `<table style="width:100%;${S.electrodes.length > 26 ? 'font-size:9px;white-space:nowrap;letter-spacing:-.2px' : ''}">${regHead}<tbody>${c.map(elecRow).join('')}</tbody></table>`).join('')}</div>
-      ${pgFoot(11 + k)}
-    </div>`; }).join('');
-
-  const qrFooterBlock = `<div class="qr-box">
-    ${qrHtml}
-    <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px">
-      <div style="font-size:12.5px;font-weight:900;color:#fde047">📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة</div>
-      <div style="font-size:11px;color:#cbd5e1">يفتح هذا الرابط نفس المسح الجيوفيزيائي بإحداثياته ودبابيس الأهداف على الخريطة الحية و 3D:</div>
-      <div class="row" style="gap:6px;flex-wrap:wrap">
-        <input id="simShareUrlInp" type="text" readonly value="${simUrl}" style="flex:1;min-width:190px;font-size:10.5px;direction:ltr" class="mono">
-        <button onclick="copySimShareUrl()" class="btn btn-sky no-print">📋 نسخ اللينك</button>
-        <a href="${simUrl}" target="_blank" class="btn btn-gold no-print" style="text-decoration:none">🌐 فتح المحاكاة</a>
-      </div>
-    </div>
-  </div>`;
+    const half = Math.ceil(list.length / 2), cols = list.length > 24 ? [list.slice(0, half), list.slice(half)] : [list], two = cols.length > 1;
+    return page(11 + k, `<div class="rep-scroll" style="display:grid;grid-template-columns:${two ? '1fr 1fr' : '1fr'};gap:8px;align-items:start">${cols.map(c => `<table class="${two ? 'tight' : list.length > 16 ? 'mid' : 'reg'}">${regHead}<tbody>${c.map(elecRow).join('')}</tbody></table>`).join('')}</div>
+      ${k === 0 && s0 ? `<div class="rep-box"><div class="rep-ttl">ملخص خط الأقطاب</div><div class="rep-info"><div><b>طول الخط:</b> ${Lm.toFixed(1)} m</div><div><b>المسافة بين الأقطاب:</b> ${fmtD(spM())}</div><div><b>زاوية الخط:</b> ${S.azDeg}°</div><div><b>أكبر انحناء:</b> ${Math.max(...S.electrodes.map(e => Math.abs(e.bendM || 0))).toFixed(2)} m</div></div></div>` : ''}`); }).join('');
+  const badE = S.electrodes.filter(e => e.rc >= 2).sort((a, b) => b.rc - a.rc);
+  const gps = (l, e) => e ? `<tr><td><b>${l}</b></td><td>${e.id}</td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(1)} m</td></tr>` : '';
 
   return `<div class="ai-report-sheet" dir="${document.documentElement.dir || 'rtl'}">
-    <!-- PAGE 1: EXECUTIVE COVER -->
-    <div class="rep-page">
-      ${pgHead(1, 'الغلاف الرسمي والتعريف بالمشروع')}
-      <div style="text-align:center;padding:18px 10px;background:rgba(15,23,42,.6);border-radius:14px;border:1px solid rgba(251,191,36,.35)">
-        <div style="font-size:24px;font-weight:900;color:#fde047">⚡ التقرير الجيوفيزيائي الهندسي المتكامل (AI)</div>
-        <div style="font-size:13px;color:#7dd3fc;margin-top:4px">الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000</div>
-        <div class="mono" style="font-size:11.5px;margin-top:8px;color:#cbd5e1">رقم تقرير المحاكاة: <b>${repId}</b> • التاريخ: <b>${cp.isoDate}</b> • الساعة: <b>${cp.isoTime}</b></div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;background:rgba(15,23,42,.55);padding:14px;border-radius:12px;border:1px solid rgba(148,163,184,.3);font-size:12.5px">
+    ${page(1, `<div class="rep-hero">${logo ? `<img src="${logo}" alt="E4">` : ''}<div class="t">التقرير الجيوفيزيائي الهندسي المتكامل</div><div class="s">الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000</div>
+        <div class="mono m">رقم تقرير المحاكاة: <b>${repId}</b> • التاريخ: <b>${cp.isoDate}</b> • الساعة: <b>${cp.isoTime}</b></div></div>
+      <div class="rep-box gold rep-info">
         <div><b>👤 اسم العميل:</b> ${cm.clientName || '— غير محدد —'}</div>
         <div><b>📞 رقم الهاتف:</b> ${cm.clientPhone || '—'}</div>
         <div><b>📍 الموقع / المشروع:</b> ${cm.siteName || 'مسح ميداني'}</div>
         <div><b>👷 المهندس المشرف:</b> ${cm.engineer || '—'}</div>
-        <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب × ${fmtD(spM())} = ${((S.count-1)*spM()).toFixed(1)} m</div>
-        <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM} m • ${S.arr}</div>
+        <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب × ${fmtD(spM())} = ${Lm.toFixed(1)} m</div>
+        <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM} m • ${arrName}</div>
         ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
-        ${s0 && sN ? `<div class="mono" style="grid-column:1 / -1;font-size:11px;color:#93c5fd"><b>GPS START:</b> ${s0.lat.toFixed(6)}, ${s0.lon.toFixed(6)} &nbsp;|&nbsp; <b>GPS END:</b> ${sN.lat.toFixed(6)}, ${sN.lon.toFixed(6)}</div>` : ''}
       </div>
-      <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.8">
-        <b>🧠 خلاصة التقرير:</b> ${ai.summary}
-      </div>
-      ${pgFoot(1)}
-    </div>
+      <div class="rep-box"><b>خلاصة التقرير:</b> ${ai.summary}</div>
+      <div><div class="rep-ttl">محتويات التقرير</div><div class="rep-toc">${titles.map((t, i) => `<div><span>${t}</span><b class="mono">${i + 1}</b></div>`).join('')}</div></div>`)}
 
-    <!-- PAGE 2: EXECUTIVE SUMMARY & KPIs -->
-    <div class="rep-page">
-      ${pgHead(2, 'الملخص التنفيذي ومؤشرات الأداء (KPIs)')}
-      <div class="ai-kpi-grid">
-        <div class="ai-kpi"><div class="lbl">أعلى مقاومة (Max ρa)</div><div class="val mono">${ai.maxRho} Ω·m</div></div>
-        <div class="ai-kpi"><div class="lbl">أقل مقاومة (Min ρa)</div><div class="val mono" style="color:#38bdf8">${ai.minRho} Ω·m</div></div>
-        <div class="ai-kpi"><div class="lbl">متوسط المقاومة</div><div class="val mono" style="color:#cbd5e1">${ai.avgRho} Ω·m</div></div>
-        <div class="ai-kpi"><div class="lbl">جودة الأقطاب / RMS</div><div class="val mono" style="color:#4ade80">${ai.goodElecPct}% • ${ai.rmsPct.toFixed(1)}%</div></div>
-        <div class="ai-kpi"><div class="lbl">الأهداف المكتشفة</div><div class="val mono" style="color:#f472b6">${ai.anomalies.length}</div></div>
-        <div class="ai-kpi"><div class="lbl">العمق الفعلي المحسوب</div><div class="val mono">${effDepth().toFixed(1)} m</div></div>
+    ${page(2, `<div class="ai-kpi-grid">
+        ${kpi('أعلى مقاومة (Max ρa)', `${ai.maxRho} Ω·m`)}${kpi('أقل مقاومة (Min ρa)', `${ai.minRho} Ω·m`)}${kpi('متوسط المقاومة', `${ai.avgRho} Ω·m`)}
+        ${kpi('الأقطاب الممتازة', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ', `${ai.rmsPct.toFixed(1)}%`)}${kpi('الأهداف المكتشفة', ai.anomalies.length)}
       </div>
-      <div style="font-size:12.5px;line-height:1.85;background:rgba(15,23,42,.5);padding:12px;border-radius:10px">
-        <b style="color:#fde047">التفسير التنفيذي للنتائج:</b><br>${ai.summary}
-        <ul style="margin:8px 18px 0 0">${ai.recommendations.map(r=>`<li>${r}</li>`).join('')}</ul>
-      </div>
-      ${pgFoot(2)}
-    </div>
+      <div class="rep-box"><div class="rep-ttl">التفسير التنفيذي للنتائج:</div>${ai.summary}<ul>${ai.recommendations.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+      <div><div class="rep-ttl">توزيع القراءات حسب نوع التربة</div><div class="rep-bar">${strata.filter(b => b.cnt).map(b => `<i style="background:${b.col};width:${b.cnt / totalR * 100}%">${pct(b.cnt) >= 5 ? pct(b.cnt) + '%' : ''}</i>`).join('')}</div>
+        <div class="rep-info" style="font-size:12.5px;gap:2px 18px;margin-top:7px">${strata.map(b => `<div>${dot(b.col)}<span>${b.name}</span></div>`).join('')}</div></div>
+      <div><div class="rep-ttl">أبرز الأهداف</div><table class="roomy"><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الثقة</th></tr></thead><tbody>${ai.anomalies.slice(0, 4).map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">${a.conf}%</td></tr>`).join('') || '<tr><td colspan="5">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>'}</tbody></table></div>`)}
 
-    <!-- PAGE 3: METHODOLOGY & DUAL-PULSE SPECS -->
-    <div class="rep-page">
-      ${pgHead(3, 'منهجية المسح ومعايير الحقن الكهربائي والنبضة الثنائية')}
-      <table>
+    ${page(3, `<div class="rep-scroll"><table class="roomy">
         <thead><tr><th>المعيار الفني</th><th>القيمة المضبوطة</th><th>الدلالة الهندسية</th></tr></thead>
         <tbody>
-          <tr><td>نوع المصفوفة (Array)</td><td class="mono"><b>${S.arr}</b></td><td>توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة</td></tr>
-          <tr><td>عدد الأقطاب والمسافة (a)</td><td class="mono"><b>${S.count} قطب × ${fmtD(spM())}</b></td><td>طول خط المسح الإجمالي ${((S.count-1)*spM()).toFixed(1)} متر</td></tr>
+          <tr><td>نوع المصفوفة (Array)</td><td class="mono"><b>${arrName}</b></td><td>توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة</td></tr>
+          <tr><td>عدد الأقطاب والمسافة (a)</td><td class="mono"><b>${S.count} قطب × ${fmtD(spM())}</b></td><td>طول خط المسح الإجمالي ${Lm.toFixed(1)} متر</td></tr>
           <tr><td>العمق المستهدف / الفعلي</td><td class="mono"><b>${S.targetDepthM}m / ${effDepth().toFixed(1)}m</b></td><td>نطاق الاختراق الجيوفيزيائي الفعال تحت سطح الأرض</td></tr>
           <tr><td>مدة الحقن (T_on) والتكديس</td><td class="mono"><b>${S.tonMs} ms × ${S.stacks}</b></td><td>نبضة ثنائية (+T_on / IP / -T_on) لإلغاء جهد الاستقطاب الذاتي</td></tr>
           <tr><td>زاوية الخط (Azimuth)</td><td class="mono"><b>${S.azDeg}°</b></td><td>اتجاه خط المسح الجيوديسي من نقطة البداية إلى النهاية</td></tr>
           <tr><td>إجمالي نقاط القياس</td><td class="mono"><b>${S.readings.length} قراءة</b></td><td>كثافة بيانات عالية لدقة نموذج العكس (2D/3D Inversion)</td></tr>
-        </tbody>
-      </table>
-      ${pgFoot(3)}
-    </div>
+        </tbody></table></div>
+      ${fig(repPulseImg(), 'شكل نبضة الحقن الثنائية (رسم نظري)')}
+      <div class="rep-box gold">يُحقن التيار في اتجاه موجب ثم يتوقف ثم يُحقن في اتجاه سالب بالمدة نفسها. طرح القياسين يلغي الجهد الطبيعي للتربة، وتكرار القياس ومتوسطه يقللان التشويش.</div>`)}
 
-    <!-- PAGE 4: GPS MAP & GEODESIC SITE PLAN -->
-    <div class="rep-page">
-      ${pgHead(4, 'خريطة الموقع وصور الـ GPS الحي ومخطط الدبابيس')}
-      ${mapSnapImg ? `<div style="background:#050810;border:1px solid rgba(56,189,248,.38);border-radius:10px;padding:8px">
-        <div style="font-size:11.5px;font-weight:800;color:#7dd3fc;margin-bottom:5px">🛰️ صورة خريطة الموقع الحية (Google Maps + GPS + الأقطاب)</div>
-        <img src="${mapSnapImg}" style="width:100%;max-height:240px;object-fit:cover;border-radius:6px;display:block">
-      </div>` : ''}
-      ${sitePlanImg ? `<div style="background:#050810;border:1px solid rgba(251,191,36,.38);border-radius:10px;padding:8px">
-        <div style="font-size:11.5px;font-weight:800;color:#fde047;margin-bottom:5px">📍 مخطط الـ GPS الجيوديسي ودبابيس الأهداف بإحداثياتها (T1..Tn)</div>
-        <img src="${sitePlanImg}" style="width:100%;max-height:240px;object-fit:contain;border-radius:6px;display:block">
-      </div>` : ''}
-      ${pgFoot(4)}
-    </div>
+    ${page(4, `${fig(mapImg, '🛰️ صورة خريطة الموقع الحية (Google Maps + GPS + الأقطاب)').replace('<img ', '<img style="height:300px;object-fit:cover" ')}
+      ${fig(captureGpsSitePlanImg(ai.anomalies, mapImg ? 300 : 470), '📍 مخطط الـ GPS الجيوديسي ودبابيس الأهداف بإحداثياتها (T1..Tn)')}
+      <div class="rep-scroll"><table class="${mapImg ? '' : 'roomy'}"><thead><tr><th>النقطة</th><th>القطب</th><th>خط العرض (Lat)</th><th>خط الطول (Lon)</th><th>المسافة</th></tr></thead><tbody>${gps('بداية الخط', s0)}${gps('منتصف الخط', sM)}${gps('نهاية الخط', sN)}</tbody></table></div>
+      ${mapImg ? '' : '<div class="rep-box">صورة الخريطة الحية غير متاحة في هذا التقرير، والمخطط مرسوم من إحداثيات الأقطاب.</div>'}`)}
 
-    <!-- PAGE 5: 2D TOMOGRAPHIC SECTION -->
-    <div class="rep-page">
-      ${pgHead(5, 'المقطع الجيوفيزيائي ثنائي الأبعاد (2D Tomographic Section)')}
-      ${secImg ? `<div style="background:#050810;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:10px">
-        <img src="${secImg}" style="width:100%;max-height:310px;object-fit:contain;border-radius:6px;display:block">
-      </div>` : ''}
-      <div style="font-size:12px;line-height:1.8;background:rgba(15,23,42,.55);padding:12px;border-radius:10px">
-        <b>توضيح وشرح الخريطة اللونية للمقطع 2D:</b><br>
-        • <span style="color:#38bdf8"><b>النطاق الأزرق (&lt;45 Ω·m):</b></span> يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.<br>
-        • <span style="color:#4ade80"><b>النطاق الأخضر (45–500 Ω·m):</b></span> يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.<br>
-        • <span style="color:#fde047"><b>النطاق الأصفر/الأحمر (&gt;900 Ω·m):</b></span> يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.
-      </div>
-      ${pgFoot(5)}
-    </div>
+    ${page(5, `${fig(repSectionImg(ai.anomalies))}
+      <div class="rep-box"><div class="rep-ttl">توضيح وشرح الخريطة اللونية للمقطع 2D:</div>
+        <ul><li><b>النطاق الأزرق (&lt;45 Ω·m):</b> يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.</li>
+        <li><b>النطاق الأخضر (45–500 Ω·m):</b> يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.</li>
+        <li><b>النطاق الأصفر/الأحمر (&gt;900 Ω·m):</b> يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.</li></ul></div>
+      <div class="rep-box gold">النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.</div>`)}
 
-    <!-- PAGE 6: 3D SUBSURFACE VOLUME -->
-    <div class="rep-page">
-      ${pgHead(6, 'التصوير الحجمي ثلاثي الأبعاد وتحليل العمق (3D Subsurface Model)')}
-      ${vol3dImg ? `<div style="background:#050810;border:1px solid rgba(192,132,252,.4);border-radius:10px;padding:10px">
-        <img src="${vol3dImg}" style="width:100%;max-height:300px;object-fit:contain;border-radius:6px;display:block">
-      </div>` : ''}
-      <div style="font-size:12px;line-height:1.8;background:rgba(15,23,42,.55);padding:12px;border-radius:10px">
-        <b>تحليل العمق والمجسم ثلاثي الأبعاد:</b><br>
-        يعرض المجسم ثلاثي الأبعاد الامتداد الفراغي للأجسام الشاذة حتى عمق <b>${effDepth().toFixed(1)} متر</b> مع إسقاط شريحة العمق المعروضة على الخريطة (<b>${(effDepth()*S.mapSliceFrac).toFixed(1)} m</b>) لتحديد موقع الهدف أفقياً ورأسياً بدقة قبل الحفر.
-      </div>
-      ${pgFoot(6)}
-    </div>
+    ${page(6, `${fig(capture3dVolumeImg())}
+      <div class="rep-box"><div class="rep-ttl">تحليل العمق والمجسم ثلاثي الأبعاد:</div>يعرض المجسم امتداد الأجسام الشاذة داخل النموذج حتى عمق ${effDepth().toFixed(1)} متر. المستوى المتقطع هو شريحة العمق المعروضة على الخريطة عند ${(effDepth()*S.mapSliceFrac).toFixed(1)} متر.</div>
+      <div><div class="rep-ttl">المقاومة في كل مستوى عمق</div><table><thead><tr><th>العمق من → إلى (م)</th><th>عدد القراءات</th><th>الأقل (أوم·م)</th><th>المتوسط (أوم·م)</th><th>الأعلى (أوم·م)</th></tr></thead><tbody>${levels.map(d => `<tr><td class="mono">${d.a.toFixed(1)} – ${d.b.toFixed(1)}</td><td class="mono">${d.n}</td><td class="mono">${d.n ? Math.round(d.min) : '—'}</td><td class="mono"><b>${d.n ? Math.round(d.avg) : '—'}</b></td><td class="mono">${d.n ? Math.round(d.max) : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
 
-    <!-- PAGE 7: 4 SCIENTIFIC CURVES -->
-    <div class="rep-page">
-      ${pgHead(7, 'المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)')}
-      ${curvesImg ? `<div style="background:#050810;border:1px solid rgba(192,132,252,.38);border-radius:10px;padding:10px">
-        <img src="${curvesImg}" style="width:100%;max-height:340px;object-fit:contain;border-radius:6px;display:block">
-      </div>` : ''}
-      <div style="font-size:11.5px;line-height:1.75;background:rgba(15,23,42,.55);padding:10px;border-radius:10px">
-        <b>1. منحنى VES:</b> يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات. &nbsp;|&nbsp;
-        <b>2. البروفيل الأفقي:</b> يرصد القمم والقيعان الحادة على طول المسار. &nbsp;|&nbsp;
-        <b>3. تقارب RMS:</b> يؤكد استقرار الحل العكسي عند ${ai.rmsPct.toFixed(1)}%. &nbsp;|&nbsp;
-        <b>4. موجة الحقن IP:</b> توضح استجابة الشحن والتفريغ عند زمن حقن ${S.tonMs}ms.
-      </div>
-      ${pgFoot(7)}
-    </div>
+    ${page(7, `${fig(captureFourCurvesImg())}
+      <div class="rep-box"><ul><li><b>المنحنى 1:</b> يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات.</li><li><b>المنحنى 2:</b> يرصد القمم والقيعان الحادة على طول المسار.</li><li><b>المنحنى 3:</b> الفرق بين القراءة والقيمة المحسوبة في كل عمق. متوسط الخطأ الكلي ${ai.rmsPct.toFixed(1)}%.</li><li><b>المنحنى 4:</b> رسم نظري لاستجابة الشحن والتفريغ عند زمن حقن ${S.tonMs}ms، وليس قياسًا.</li></ul></div>`)}
 
-    <!-- PAGE 8: AI TARGET DETECTION & SIZING -->
-    <div class="rep-page">
-      ${pgHead(8, 'جدول الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي')}
-      <table><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الأبعاد التقديرية</th><th>المقاومة ρa</th><th>إحداثيات GPS</th><th>الثقة</th></tr></thead><tbody>${anRows}</tbody></table>
-      <div style="font-size:12px;line-height:1.8;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:12px">
-        <b>شرح الأهداف المرصودة:</b> يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.
-      </div>
-      ${pgFoot(8)}
-    </div>
+    ${page(8, `<div class="rep-scroll"><table><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الأبعاد التقديرية</th><th>المقاومة ρa</th><th>إحداثيات GPS</th><th>الثقة</th></tr></thead><tbody>${anRows}</tbody></table></div>
+      ${fig(repTargetsImg(ai.anomalies), 'مواقع الأهداف على الخط وعمقها')}
+      <div class="rep-box"><b>شرح الأهداف المرصودة:</b> يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.</div>${hasGrid ? `<div class="rep-box gold">الصفحات من 2 إلى 10 تخص آخر خط تم مسحه فقط. أهداف المربع كله في الصفحة ${totalPages - 1}.</div>` : ''}`)}
 
-    <!-- PAGE 9: STRATIGRAPHY & LITHOLOGY -->
-    <div class="rep-page">
-      ${pgHead(9, 'التحليل الطبقي والجيولوجي للتربة (Resistivity Stratigraphy)')}
-      <table><thead><tr><th>نطاق المقاومة</th><th>التفسير الجيولوجي</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strataRows}</tbody></table>
-      <div style="font-size:12px;line-height:1.8;background:rgba(15,23,42,.55);padding:12px;border-radius:10px">
-        <b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.
-      </div>
-      ${pgFoot(9)}
-    </div>
+    ${page(9, `<div class="rep-scroll"><table class="roomy"><thead><tr><th>نطاق المقاومة</th><th>التفسير الجيولوجي</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strata.map(b => `<tr><td class="mono">${dot(b.col)}<b>${b.rng}</b></td><td>${b.name}</td><td class="mono">${b.cnt}</td><td class="mono"><b>${pct(b.cnt)}%</b></td></tr>`).join('')}</tbody></table></div>
+      ${fig(repStrataImg())}
+      <div class="rep-box"><b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.</div>`)}
 
-    <!-- PAGE 10: CONTACT RESISTANCE & QC AUDIT -->
-    <div class="rep-page">
-      ${pgHead(10, 'فحص جودة تلامس الأقطاب وموثوقية البيانات (QC Audit)')}
-      ${rcImg ? `<div style="background:#050810;border:1px solid rgba(52,211,153,.38);border-radius:10px;padding:10px">
-        <img src="${rcImg}" style="width:100%;max-height:240px;object-fit:contain;border-radius:6px;display:block">
-      </div>` : ''}
-      <div class="ai-kpi-grid">
-        <div class="ai-kpi"><div class="lbl">نسبة الأقطاب الممتازة (&lt;2kΩ)</div><div class="val mono" style="color:#4ade80">${ai.goodElecPct}%</div></div>
-        <div class="ai-kpi"><div class="lbl">خطأ العكس (RMS Error)</div><div class="val mono" style="color:#38bdf8">${ai.rmsPct.toFixed(2)}%</div></div>
-        <div class="ai-kpi"><div class="lbl">إجمالي القراءات الفعالة</div><div class="val mono">${active.length}</div></div>
-      </div>
-      ${pgFoot(10)}
-    </div>
+    ${page(10, `<div class="ai-kpi-grid">${kpi('نسبة الأقطاب الممتازة (&lt;2kΩ)', `${ai.goodElecPct}%`)}${kpi('خطأ العكس (RMS Error)', `${ai.rmsPct.toFixed(2)}%`)}${kpi('إجمالي القراءات الفعالة', active.length)}</div>
+      ${fig(captureContactRcImg())}
+      <div><div class="rep-ttl">أقطاب تحتاج مراجعة قبل المسح</div>${badE.length ? `<table><thead><tr><th>القطب</th><th>المسافة</th><th>مقاومة التلامس</th><th>الإجراء</th></tr></thead><tbody>${badE.slice(0, 7).map(e => `<tr><td><b>${e.id}</b></td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td><td>${e.rc > 5 ? 'رطّب التربة بماء مملّح وثبّت القطب ثم أعد الفحص' : 'رطّب التربة حول القطب إن أمكن'}</td></tr>`).join('')}</tbody></table>${badE.length > 7 ? `<div>وأقطاب أخرى: ${badE.length - 7}</div>` : ''}` : '<div class="rep-box">كل الأقطاب ضمن الحد الممتاز.</div>'}</div>
+      <div class="rep-box gold">التلامس الجيد يسمح بمرور تيار كافٍ ويقلل التشويش. القطب ذو المقاومة العالية يضعف كل القراءات التي يشارك فيها.</div>`)}
 
-    <!-- PAGE 11+: FULL ELECTRODE GPS REGISTRY (one or more pages) -->
     ${registryPages}
-    ${hasGrid ? gridReportPage(pgHead(totalPages - 1, 'مسح المربع ثلاثي الأبعاد — دمج الخطوط المتوازية'), pgFoot(totalPages - 1)) : ''}
+    ${hasGrid ? gridReportPage(pgHead(totalPages - 1), pgFoot(totalPages - 1)) : ''}
 
-    <!-- PAGE 12: ACTION PLAN, SIGNATURES & QR SIMULATION LINK -->
-    <div class="rep-page">
-      ${pgHead(totalPages, 'خطة العمل الميدانية والتوصيات الختامية + باركود المحاكاة')}
-      <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.85">
-        <div style="font-weight:800;color:#fde047;margin-bottom:4px">🧠 التوصيات الهندسية وخطة التنفيذ الميداني:</div>
-        <ul style="margin:6px 18px 0 0;padding:0">
-          ${ai.recommendations.map(r => `<li>${r}</li>`).join('')}
+    ${page(totalPages, `<div class="rep-box"><div class="rep-ttl">التوصيات الهندسية (تُطبّق بعد مسح ميداني حقيقي ومراجعة مختص)</div>
+        <ul>${ai.recommendations.map(r => `<li>${r}</li>`).join('')}
           <li>توقيع نقاط الأهداف (T1..Tn) على الأرض باستخدام جهاز الـ GPS وفق الإحداثيات المسجلة في الصفحة 8.</li>
-          <li>الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.</li>
-        </ul>
-        ${cm.notes ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.3)"><b>ملاحظات إضافية:</b> ${cm.notes}</div>` : ''}
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;padding:10px;background:rgba(15,23,42,.5);border-radius:10px">
-        <div><b>توقيع المهندس المسؤول:</b> ______________________</div>
-        <div><b>اعتماد العميل / المشرف:</b> ______________________</div>
-      </div>
-      ${qrFooterBlock}
+          <li>الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.</li></ul></div>
+      <div class="rep-box gold" style="min-height:130px"><div class="rep-ttl">ملاحظات إضافية:</div>${cm.notes || ''}</div>
+      <div class="rep-sign"><div>توقيع المهندس المسؤول:</div><div>اعتماد العميل / المشرف:</div></div>
+      <div class="qr-box">${qrHtml}<div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px">
+        <div class="rep-ttl">📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة</div>
+        <div style="font-size:12.5px">يفتح هذا الرابط نفس المسح الجيوفيزيائي بإحداثياته ودبابيس الأهداف على الخريطة الحية و 3D:</div>
+        <a class="rep-link" data-raw href="${simUrl}" target="_blank">${simUrl}</a>
+        <input id="simShareUrlInp" type="hidden" value="${simUrl}">
+        <div class="row no-print" style="gap:6px;flex-wrap:wrap"><button onclick="copySimShareUrl()" class="btn btn-sky">📋 نسخ اللينك</button><a href="${simUrl}" target="_blank" class="btn btn-gold" style="text-decoration:none">🌐 فتح المحاكاة</a></div>
+      </div></div>
       <div class="row no-print" style="gap:8px;flex-wrap:wrap">
         <button onclick="exportAiPdfReport()" class="btn btn-green">📄 حفظ التقرير PDF (${totalPages} صفحة) باسم العميل</button>
         <button onclick="exportClientHtmlReport()" class="btn btn-gold">📥 تصدير ملف تقرير HTML للعميل</button>
         <button onclick="closeModal();renderAiTargetPinsOnMap(runAiInterpretation().anomalies);" class="btn btn-purp">📍 عرض الدبابيس على الخريطة الحية</button>
-      </div>
-      ${pgFoot(totalPages)}
-    </div>
+      </div>`)}
   </div>`;
 }
 
@@ -5942,6 +5835,79 @@ const L10N = (() => {
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","Full Matrix":"مصفوفة كاملة","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
+  // Report pages
+  Object.assign(EN, {
+   "مصفوفة كاملة": "Full matrix",
+   "الصفحات من 2 إلى 10 تخص آخر خط تم مسحه فقط. أهداف المربع كله في الصفحة {}.": "Pages 2 to 10 cover only the last scanned line. Targets for the whole square are on page {}.",
+   "المسافة على الخط (م)": "Distance along the line (m)",
+   "العمق (م)": "Depth (m)",
+   "المقاومة الظاهرية (أوم·م) — مقياس لوغاريتمي": "Apparent resistivity (Ω·m), logarithmic scale",
+   "حقن موجب": "Positive injection",
+   "حقن سالب": "Negative injection",
+   "سكون": "Off",
+   "الزمن (ثانية)": "Time (s)",
+   "الزمن (م.ث)": "Time (ms)",
+   "توزيع أنواع التربة مع العمق (النسبة من قراءات كل مستوى)": "Ground types with depth (share of the readings at each level)",
+   "عدد القراءات": "Readings",
+   "موقعي": "My position",
+   "شمال": "North",
+   "زاوية الخط {}° — الطول {} m": "Line azimuth {}° — length {} m",
+   "1. متوسط المقاومة مع العمق (أوم·م)": "1. Mean resistivity with depth (Ω·m)",
+   "2. متوسط المقاومة على طول الخط (أوم·م)": "2. Mean resistivity along the line (Ω·m)",
+   "3. خطأ المطابقة مع العمق (%)": "3. Misfit with depth (%)",
+   "4. شكل الحقن والتفريغ (رسم نظري، %)": "4. Injection and decay (theoretical, %)",
+   "مقاومة تلامس الأقطاب (كيلو أوم)": "Electrode contact resistance (kΩ)",
+   "ممتاز: أقل من 2": "Excellent: below 2",
+   "مقبول: 2 إلى 5": "Acceptable: 2 to 5",
+   "يحتاج إصلاحًا: أكثر من 5": "Needs fixing: above 5",
+   "ملخص خط الأقطاب": "Electrode line summary",
+   "طول الخط:": "Line length:",
+   "المسافة بين الأقطاب:": "Electrode spacing:",
+   "زاوية الخط:": "Line azimuth:",
+   "أكبر انحناء:": "Largest bend:",
+   "التقرير الجيوفيزيائي الهندسي المتكامل": "Integrated Geophysical Engineering Report",
+   "خلاصة التقرير:": "Report summary:",
+   "محتويات التقرير": "Contents",
+   "الأقطاب الممتازة": "Excellent electrodes",
+   "متوسط الخطأ": "RMS error",
+   "توزيع القراءات حسب نوع التربة": "Readings by ground type",
+   "أبرز الأهداف": "Main targets",
+   "شكل نبضة الحقن الثنائية (رسم نظري)": "Bipolar injection pulse (theoretical drawing)",
+   "يُحقن التيار في اتجاه موجب ثم يتوقف ثم يُحقن في اتجاه سالب بالمدة نفسها. طرح القياسين يلغي الجهد الطبيعي للتربة، وتكرار القياس ومتوسطه يقللان التشويش.": "Current is injected in the positive direction, stopped, then injected in the negative direction for the same time. Subtracting the two measurements removes the natural ground voltage, and averaging repeated measurements reduces noise.",
+   "النقطة": "Point",
+   "القطب": "Electrode",
+   "بداية الخط": "Line start",
+   "منتصف الخط": "Line middle",
+   "نهاية الخط": "Line end",
+   "صورة الخريطة الحية غير متاحة في هذا التقرير، والمخطط مرسوم من إحداثيات الأقطاب.": "The live map picture is not available in this report; the plan is drawn from the electrode coordinates.",
+   "النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.": "Dark dots are reading positions, green triangles are electrodes and numbered pins are the targets listed on page 8. Data become sparser with depth, so the section narrows downward.",
+   "يعرض المجسم امتداد الأجسام الشاذة داخل النموذج حتى عمق {} متر. المستوى المتقطع هو شريحة العمق المعروضة على الخريطة عند {} متر.": "The model shows the extent of the anomalous bodies down to {} m. The dashed plane is the depth slice shown on the map at {} m.",
+   "المقاومة في كل مستوى عمق": "Resistivity at each depth level",
+   "العمق من → إلى (م)": "Depth from → to (m)",
+   "الأقل (أوم·م)": "Lowest (Ω·m)",
+   "المتوسط (أوم·م)": "Mean (Ω·m)",
+   "الأعلى (أوم·م)": "Highest (Ω·m)",
+   "المنحنى 1:": "Curve 1:",
+   "المنحنى 2:": "Curve 2:",
+   "المنحنى 3:": "Curve 3:",
+   "المنحنى 4:": "Curve 4:",
+   "يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات.": "shows how resistivity changes with depth, which marks layer boundaries.",
+   "يرصد القمم والقيعان الحادة على طول المسار.": "finds sharp highs and lows along the line.",
+   "الفرق بين القراءة والقيمة المحسوبة في كل عمق. متوسط الخطأ الكلي {}%.": "difference between reading and computed value at each depth. Overall RMS error {}%.",
+   "رسم نظري لاستجابة الشحن والتفريغ عند زمن حقن {}ms، وليس قياسًا.": "theoretical charge and decay response for an injection time of {} ms, not a measurement.",
+   "مواقع الأهداف على الخط وعمقها": "Target positions along the line and their depth",
+   "أقطاب تحتاج مراجعة قبل المسح": "Electrodes to check before the survey",
+   "الإجراء": "Action",
+   "رطّب التربة بماء مملّح وثبّت القطب ثم أعد الفحص": "Wet the soil with salt water, firm the electrode, then test again",
+   "رطّب التربة حول القطب إن أمكن": "Wet the soil around the electrode if possible",
+   "وأقطاب أخرى: {}": "Other electrodes: {}",
+   "كل الأقطاب ضمن الحد الممتاز.": "All electrodes are within the excellent limit.",
+   "التلامس الجيد يسمح بمرور تيار كافٍ ويقلل التشويش. القطب ذو المقاومة العالية يضعف كل القراءات التي يشارك فيها.": "Good contact lets enough current through and reduces noise. A high-resistance electrode weakens every reading it takes part in.",
+   "التوصيات الهندسية (تُطبّق بعد مسح ميداني حقيقي ومراجعة مختص)": "Engineering recommendations (apply only after a real field survey and specialist review)",
+   "توقيع المهندس المسؤول:": "Responsible engineer's signature:",
+   "اعتماد العميل / المشرف:": "Client / supervisor approval:",
+   "ملاحظات إضافية:": "Additional notes:"
+  });
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k].split('{}') });
     else { plain.set(k, EN[k]); const n = k.replace(num, '#'); if(n !== k && !numbered.has(n)) numbered.set(n, EN[k].replace(num, '#')); }
