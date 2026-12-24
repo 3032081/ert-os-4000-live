@@ -380,6 +380,7 @@
         <div id="offlineWpRow" class="row" style="display:none;font-size:10px">
           <select id="selOfflineWp" onchange="jumpOfflineWaypoint(this.value)" style="flex:1;font-size:10px"></select>
         </div>
+        <button onclick="openModal('elecs')" class="btn btn-purp" style="font-size:10.5px">📍 سجل مواقع الأقطاب (E1..En)</button>
       </div>
 
       <!-- 2. TARGET DEPTH + FULL MATRIX + FIXED 0.25 SPACING + INJECTION PULSE -->
@@ -1637,6 +1638,40 @@ function syncScanBtns(){
   }
   if(typeof syncAllMirrors === 'function') syncAllMirrors();
 }
+function serializeElectrodes(){
+  return S.electrodes.map(e => ({
+    id: e.id, lat: +e.lat.toFixed(7), lon: +e.lon.toFixed(7),
+    distM: +(e.distM||0).toFixed(2), bendM: +(e.bendM||0).toFixed(2), rc: +(e.rc||0).toFixed(2)
+  }));
+}
+function captureElectrodeGps(i){
+  const e = S.electrodes[i]; if(!e) return;
+  if(S.gpsLat === null){
+    activateRealGps();
+    alert('⚠️ جاري التقاط إشارة الـ GPS — اضغط مرة أخرى بعد ظهور الإحداثي.');
+    return;
+  }
+  e.lat = S.gpsLat; e.lon = S.gpsLon;
+  drawAllMapLayers();
+  if(typeof saveLastSession === 'function') saveLastSession();
+  openModal('elecs');
+  setStatus(`📍 تم تسجيل موقع القطب ${e.id} من الـ GPS (${e.lat.toFixed(6)}, ${e.lon.toFixed(6)})`);
+}
+function exportElectrodesCsv(){
+  const hdr = 'Electrode,Latitude,Longitude,Distance_m,Bend_m,Contact_kOhm\n';
+  const rows = S.electrodes.map(e => `${e.id},${e.lat.toFixed(7)},${e.lon.toFixed(7)},${(e.distM||0).toFixed(2)},${(e.bendM||0).toFixed(2)},${e.rc}`).join('\n');
+  const blob = new Blob(['\uFEFF' + hdr + rows], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = stampFileName('Electrodes_GPS') + '.csv'; a.click();
+}
+function exportElectrodesKml(){
+  const pms = S.electrodes.map(e => `<Placemark><name>${e.id}</name><description>Dist: ${(e.distM||0).toFixed(2)}m | Rc: ${e.rc} kOhm</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
+  const coords = S.electrodes.map(e => `${e.lon.toFixed(7)},${e.lat.toFixed(7)},0`).join(' ');
+  const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Electrodes</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pms}</Document></kml>`;
+  const blob = new Blob([kml], { type:'application/vnd.google-earth.kml+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = stampFileName('Electrodes_GPS') + '.kml'; a.click();
+}
 function quickSaveAfterScan(){
   const name = stampFileName(`Scan_${S.targetDepthM}m`);
   const list = getSavedFiles();
@@ -1645,10 +1680,10 @@ function quickSaveAfterScan(){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
-    readingsCount: S.readings.length, scanIdx: S.scanIdx
+    readingsCount: S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
   });
   localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list.slice(0, 30)));
-  setStatus(`💾 تم حفظ التصوير "${name}" في ملفات ${S.currentUser?.user || 'الجهاز'}`);
+  setStatus(`💾 تم حفظ التصوير "${name}" ومواقع ${S.electrodes.length} قطب`);
   openModal('files');
 }
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
@@ -2579,6 +2614,30 @@ function openModal(id){
     requestAnimationFrame(drawTomoCanvas);
     return;
   }
+  if(id === 'elecs'){
+    t.textContent = `📍 سجل مواقع وإحداثيات الأقطاب (${S.electrodes.length} قطب)`;
+    act.style.display = 'inline-block'; act.textContent = '📊 تصدير مواقع الأقطاب (CSV)'; act.onclick = exportElectrodesCsv;
+    const rows = S.electrodes.map((e, i) => `<tr>
+      <td style="font-weight:800;color:#fde047">${e.id}</td>
+      <td class="mono">${e.lat.toFixed(7)}</td>
+      <td class="mono">${e.lon.toFixed(7)}</td>
+      <td class="mono">${(e.distM||0).toFixed(2)} m</td>
+      <td class="mono" style="color:${(e.bendM||0)!==0?'#d8b4fe':'#94a3b8'}">${(e.bendM||0).toFixed(2)} m</td>
+      <td class="mono" style="color:${e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.rc} kΩ</td>
+      <td><button onclick="captureElectrodeGps(${i})" class="btn btn-gps" style="padding:3px 8px;min-height:28px;font-size:10.5px">📡 تسجيل من GPS</button></td>
+    </tr>`).join('');
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;background:#0e172a;padding:8px;border-radius:9px;border:1px solid var(--border)">
+        <span style="font-size:11.5px;color:#cbd5e1">يتم حفظ إحداثيات جميع الأقطاب تلقائياً مع كل مسح، ويمكنك تثبيت أي قطب ميدانياً من الـ GPS الحي.</span>
+        <div class="row" style="gap:6px">
+          <button onclick="exportElectrodesCsv()" class="btn btn-gold">📄 تصدير CSV</button>
+          <button onclick="exportElectrodesKml()" class="btn btn-sky">🌍 تصدير Google Earth (KML)</button>
+        </div>
+      </div>
+      <table><thead><tr><th>القطب</th><th>خط العرض (Lat)</th><th>خط الطول (Lon)</th><th>المسافة</th><th>الانحناء</th><th>المقاومة</th><th>تثبيت GPS</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>`;
+    return;
+  }
   if(id === 'tbl'){
     t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
@@ -3369,11 +3428,11 @@ function saveCurrentSurvey(){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1),
-    readingsCount: S.readings.length, scanIdx: S.scanIdx
+    readingsCount: S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
   });
   localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list.slice(0, 30)));
   openModal('files');
-  setStatus(`💾 تم حفظ الملف "${name}" في ملفات ${S.currentUser?.user || 'الجهاز'}`);
+  setStatus(`💾 تم حفظ الملف "${name}" ومواقع ${S.electrodes.length} قطب في ملفات ${S.currentUser?.user || 'الجهاز'}`);
 }
 function loadSavedSurvey(idx){
   const f = getSavedFiles()[idx]; if(!f) return;
@@ -3384,6 +3443,13 @@ function loadSavedSurvey(idx){
   document.getElementById('selScen').value=f.scen; document.getElementById('inpTargetDepth').value=f.targetDepthM;
   document.getElementById('inpTon').value=f.tonMs; document.getElementById('selStacks').value=f.stacks;
   rebuildSurvey(true);
+  if(Array.isArray(f.electrodes)){
+    f.electrodes.forEach((se, i) => {
+      if(S.electrodes[i] && typeof se.lat === 'number' && typeof se.lon === 'number'){
+        S.electrodes[i].lat = se.lat; S.electrodes[i].lon = se.lon;
+      }
+    });
+  }
   S.scanIdx = Math.min(S.readings.length, f.scanIdx || S.readings.length);
   updateQualityBar(); drawAllMapLayers(); drawMiniSection(); closeModal();
   setStatus(`📂 تم فتح المسح المحفوظ "${f.name}"`);
