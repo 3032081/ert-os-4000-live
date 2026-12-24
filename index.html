@@ -61,6 +61,9 @@
   .btn-gps{background:linear-gradient(135deg,rgba(37,99,235,.58),rgba(2,132,199,.46));color:#ffffff;border-color:#60a5fa}
   .btn-purp{background:linear-gradient(135deg,rgba(168,85,247,.48),rgba(126,34,206,.38));color:#f3e8ff;border-color:#d8b4fe}
   .btn-red{background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);color:#ffffff;border-color:#fca5a5}
+  .btn-green{background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#ffffff;border-color:#4ade80;box-shadow:0 2px 10px rgba(22,163,74,.35)}
+  .btn-yellow{background:linear-gradient(135deg,#fde047 0%,#eab308 100%);color:#0b1120;border-color:#fef08a;box-shadow:0 2px 10px rgba(234,179,8,.35)}
+  .btn-smart{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 48%,#0369a1 100%);color:#fde047;border-color:#fbbf24;box-shadow:0 2px 14px rgba(56,189,248,.35),inset 0 1px 0 rgba(253,224,71,.35)}
   select,input[type=number],input[type=text]{background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.52);border-radius:8px;padding:6px 9px;min-height:36px;font-size:12.5px;font-weight:700;outline:none;min-width:0;max-width:100%}
   input[type=range]{width:100%;accent-color:#fbbf24;cursor:pointer}
 
@@ -79,7 +82,7 @@
   .drawer-resizer{width:7px;background:linear-gradient(180deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));cursor:ew-resize;flex-shrink:0;z-index:910;display:flex;align-items:center;justify-content:center;touch-action:none;transition:.15s}
   .drawer-resizer:hover,.drawer-resizer.active{background:var(--gold);width:9px}
   .drawer-resizer::after{content:"⋮";color:#fef08a;font-size:13px;font-weight:900}
-  .drawer-edge-btn{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:960;width:28px;height:68px;border:1.5px solid #fde047;border-right:none;border-radius:12px 0 0 12px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);color:#fde047;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:-4px 0 16px rgba(0,0,0,.65);transition:right .2s ease,background .15s,transform .15s;user-select:none}
+  .drawer-edge-btn{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:960;width:28px;height:68px;border:1.5px solid #fde047;border-right:none;border-radius:12px 0 0 12px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);color:#fde047;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;box-shadow:-4px 0 16px rgba(0,0,0,.65);transition:right .2s ease,background .15s;user-select:none}
   .drawer-edge-btn:hover{background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);color:#050a14}
   @media(max-width:820px){
     .drawer{position:absolute;top:0;bottom:0;right:0;box-shadow:-6px 0 28px rgba(0,0,0,.65)}
@@ -119,7 +122,8 @@
   .float-bot{position:absolute;bottom:8px;left:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw - 68px);font-size:10.5px;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
-  .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
+  .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
+  .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:13.5px;font-weight:800;border-radius:10px}
   .sec-splitter{height:8px;min-height:8px;padding:0;background:linear-gradient(90deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650;transition:.15s}
   .sec-splitter:hover,.sec-splitter.active{background:var(--gold);height:10px}
   .sec-splitter::after{content:"⋯";color:#fef08a;font-size:15px;font-weight:900;line-height:1}
@@ -544,10 +548,10 @@
           <span data-sync-text="mapSliceDepthTxt" class="mono" style="color:#7dd3fc">13.0 m</span>
         </div>
         <div class="grid2">
-          <button onclick="runContactCheck()" data-i18n="test" class="btn btn-sky">⚡ فحص الأقطاب</button>
-          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
-          <button onclick="startSurveyScan()" data-i18n="run" class="btn btn-gold">▶ تشغيل المسح</button>
-          <button onclick="pauseSurveyScan()" data-i18n="pause" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
+          <button onclick="runContactCheck()" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
+          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
+          <button onclick="startSurveyScan()" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
+          <button onclick="pauseSurveyScan()" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
         </div>
         <div style="font-size:10px;color:#bae6fd">
           <div style="display:flex;justify-content:space-between"><span>🔪 شريحة العمق</span><b data-sync-text="mapSliceDepthTxt" class="mono">13.0 m</b></div>
@@ -591,7 +595,7 @@
 
     </aside>
     <div id="drawerResizer" class="drawer-resizer" title="اسحب لتوسيع أو تضييق القائمة"></div>
-    <button id="drawerEdgeBtn" class="drawer-edge-btn" onclick="toggleDrawer()" title="فتح / إغلاق لوحة التحكم">▶</button>
+    <button id="drawerEdgeBtn" class="drawer-edge-btn" title="اضغط للفتح/الإغلاق أو اسحب لأعلى وأسفل">▶</button>
 
     <!-- MAIN REAL GOOGLE MAPS 3D WEBGL VIEWPORT -->
     <div class="map-wrap">
@@ -669,13 +673,13 @@
 
       <!-- TEST / FIX / RUN / PAUSE ACTION BAR BELOW GOOGLE MAPS -->
       <div id="fieldActionBar" class="field-act-bar">
-        <div class="row" style="gap:5px;flex-wrap:wrap">
-          <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-sky">⚡ فحص الأقطاب</button>
-          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#22c55e;color:#bbf7d0">💧 إصلاح</button>
-          <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-gold">▶ تشغيل المسح</button>
-          <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn" style="border-color:#f59e0b;color:#fde68a">⏸ إيقاف مؤقت</button>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
+          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
+          <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
+          <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
-          <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-purp" style="border-color:#c084fc;font-size:12.5px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼ التحكم</button>
+          <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" style="min-height:42px;padding:6px 18px;font-size:14.5px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼ التحكم</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn" style="display:none;background:#16a34a;border-color:#4ade80;color:#fff">💾 حفظ التصوير</button>
         </div>
         <div class="row" style="gap:6px">
@@ -3827,6 +3831,49 @@ enableDragScroll(document.getElementById('hdrExtra'));
   res.addEventListener('touchstart', e => { if(e.touches[0]) start(e.touches[0].clientX); }, { passive:true });
   window.addEventListener('touchmove', e => { if(active && e.touches[0]) move(e.touches[0].clientX); }, { passive:true });
   window.addEventListener('touchend', stop);
+})();
+
+// Make side drawer edge button (#drawerEdgeBtn) draggable up & down + click to toggle
+(function(){
+  const btn = document.getElementById('drawerEdgeBtn'), work = document.querySelector('.work');
+  if(!btn || !work) return;
+  try{
+    const savedTop = localStorage.getItem('ert_os_edge_btn_top');
+    if(savedTop) btn.style.top = savedTop;
+  }catch(_){}
+  let down = false, moved = false, sy = 0, startTop = 0;
+  const getTopPx = () => {
+    const wr = work.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    return (br.top - wr.top) + br.height / 2;
+  };
+  const start = y => {
+    down = true; moved = false; sy = y;
+    startTop = getTopPx();
+    btn.style.cursor = 'grabbing';
+  };
+  const move = y => {
+    if(!down) return;
+    const dy = y - sy;
+    if(!moved && Math.abs(dy) > 5) moved = true;
+    if(moved){
+      const wh = work.getBoundingClientRect().height || window.innerHeight;
+      const clamped = Math.max(40, Math.min(wh - 40, startTop + dy));
+      btn.style.top = Math.round(clamped) + 'px';
+    }
+  };
+  const end = () => {
+    if(!down) return;
+    down = false;
+    btn.style.cursor = 'grab';
+    if(!moved) toggleDrawer();
+    else { try{ localStorage.setItem('ert_os_edge_btn_top', btn.style.top); }catch(_){} }
+  };
+  btn.addEventListener('mousedown', e => { if(e.button === 0){ e.preventDefault(); start(e.clientY); } });
+  window.addEventListener('mousemove', e => move(e.clientY));
+  window.addEventListener('mouseup', end);
+  btn.addEventListener('touchstart', e => { if(e.touches[0]) start(e.touches[0].clientY); }, { passive:true });
+  window.addEventListener('touchmove', e => { if(down && e.touches[0]) move(e.touches[0].clientY); }, { passive:true });
+  window.addEventListener('touchend', end);
 })();
 
 // Make modal box movable by dragging its header (.modal-h)
