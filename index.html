@@ -18,12 +18,13 @@
 
   /* EXPANDABLE HEADER / TASKBAR */
   header{min-height:48px;padding:6px 10px;display:flex;flex-direction:column;gap:6px;background:#080d18;border-bottom:1px solid var(--border);flex-shrink:0;z-index:1000}
-  .hdr-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
-  .brand{display:flex;align-items:center;gap:8px;min-width:0}
-  .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#f5df94,#b8860b);color:#060910;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .hdr-row1{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+  .hdr-right{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;padding-inline-start:4px}
+  .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f5df94,#b8860b);color:#060910;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 10px rgba(212,175,55,.3)}
   .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand-txt b{color:var(--gold2);font-size:13px}
-  .brand-txt small{display:block;font-size:9.5px;color:var(--mut)}
+  .brand-txt b{color:var(--gold2);font-size:17px;font-weight:900;letter-spacing:.5px;text-shadow:0 1px 10px rgba(212,175,55,.28)}
+  .brand-txt small{display:block;font-size:10px;color:#cbd5e1;margin-top:1px}
   .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(212,175,55,.22)}
   header.expanded .hdr-extra{display:flex}
@@ -258,18 +259,20 @@
   <!-- EXPANDABLE TOP OS TASKBAR -->
   <header id="topHdr">
     <div class="hdr-row1">
-      <div class="brand">
-        <div class="logo">E4</div>
-        <div class="brand-txt">
-          <b>ERT OS 4000</b>
-          <small id="hdrSubTxt" data-i18n="sub">خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
+      <div class="hdr-right">
+        <div id="osClockWidget" class="os-clock" onclick="openModal('settings')" title="إعدادات الوقت والتاريخ والمنطقة الزمنية">
+          <span id="osClockIcon" style="font-size:15px">🕒</span>
+          <div>
+            <div id="osClockTime" class="os-clock-t mono">--:--:--</div>
+            <div class="os-clock-d"><span id="osClockDate">----/--/--</span> <span id="osClockTz" class="os-clock-tz mono">Cairo (UTC+02:00)</span></div>
+          </div>
         </div>
-      </div>
-      <div id="osClockWidget" class="os-clock" onclick="openModal('settings')" title="إعدادات الوقت والتاريخ والمنطقة الزمنية">
-        <span id="osClockIcon" style="font-size:15px">🕒</span>
-        <div>
-          <div id="osClockTime" class="os-clock-t mono">--:--:--</div>
-          <div class="os-clock-d"><span id="osClockDate">----/--/--</span> <span id="osClockTz" class="os-clock-tz mono">Cairo (UTC+02:00)</span></div>
+        <div class="brand">
+          <div class="logo">E4</div>
+          <div class="brand-txt">
+            <b>ERT PRO AI 4000</b>
+            <small id="hdrSubTxt" data-i18n="sub">خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS</small>
+          </div>
         </div>
       </div>
       <div class="hdr-acts">
