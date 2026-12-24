@@ -48,11 +48,14 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name).
 
 ## الحالة الآن / Current state
-- Claude: `claude/report-pdf` is finished and waits for the owner's approval before `main`.
-- Antigravity: map, location and GPS section, on `antigravity/map-tools` started from `origin/main`; not started yet. Its push works since 2026-12-25 (`antigravity/push-test` was an empty test and can be deleted by Antigravity).
-- Next: check the Google map, the sound and the report QR code on a real phone; owner chooses the tagline colour (silver now); other languages if the owner names them.
+- Live: `main` at `eecc27a` (new report merged by Antigravity). The report QR code was read on the live site and holds the right survey.
+- Claude: `claude/report-followup`, picture descriptions follow the chosen language; waits for the owner's approval.
+- Antigravity: map, location and GPS section on `antigravity/map-tools`; not started yet.
+- `origin/claude/report-pdf` is fully merged; Claude's connection cannot delete remote branches, so Antigravity or the owner deletes it.
+- Next: owner checks the Google map and the sound on a real phone; tagline colour (silver now); other languages if the owner names them.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — live report and QR code checked after the merge; `alt` texts now translated by `L10N`. Next: owner's phone test of map and sound.
 - 2026-12-25 — Claude — report redesigned on white paper: one stylesheet (`#repCss`) for preview, PDF and HTML file; figures drawn by `repFig` helpers from the simulated readings; fuller pages, contents list, depth table. Next: owner approval, then QR check on a real phone.
 - 2026-12-25 — Claude — shared workflow (branches per tool, current state, owner's wishes), `CLAUDE.md`; hidden logo label is E4 in Arabic too. Next: see "الحالة الآن".
 - 2026-12-25 — Claude — app now runs without WebGL or the map library (`makeMap` / `mapStandIn`, `MAP_OFF`; square is entered by numbers); phone toolbars are single sliding rows so map and section stay large; loading page and Windows badge in the opening design. Next: check on the real map and a real phone; tagline colour; PDF colours.
