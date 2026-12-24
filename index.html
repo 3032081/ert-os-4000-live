@@ -916,6 +916,7 @@
             <button onclick="setCalEnd()" data-i18n="calEnd" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
             <button onclick="clearCalRange()" class="btn">✕</button>
             <button onclick="openModal('tomo')" data-i18n="fullScr" class="btn btn-gold">⤢ ملء الشاشة</button>
+            <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
           </div>
         </div>
         <canvas id="miniSecCanvas" style="touch-action:none;cursor:crosshair"></canvas>
@@ -2677,6 +2678,7 @@ function openModal(id){
       <div id="aiReportPreviewWrap"></div>
     </div>`;
     refreshAiReportPreview();
+    bg.classList.add('open');
     return;
   }
   if(id === 'elecs'){
@@ -2701,6 +2703,7 @@ function openModal(id){
       </div>
       <table><thead><tr><th>القطب</th><th>خط العرض (Lat)</th><th>خط الطول (Lon)</th><th>المسافة</th><th>الانحناء</th><th>المقاومة</th><th>تثبيت GPS</th></tr></thead><tbody>${rows}</tbody></table>
     </div>`;
+    bg.classList.add('open');
     return;
   }
   if(id === 'tbl'){
@@ -2759,6 +2762,7 @@ function openModal(id){
       <td class="mono">${f.readingsCount}</td>
       <td style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
         <button onclick="loadSavedSurvey(${idx})" class="btn btn-sky" style="padding:3px 7px;font-size:10px">📂 فتح</button>
+        <button onclick="openSavedAiReport(${idx})" class="btn btn-smart" style="padding:3px 7px;font-size:10px">🤖 AI / PDF</button>
         <button onclick="exportSavedCsv(${idx})" class="btn" style="padding:3px 7px;font-size:10px">📊 CSV</button>
         <button onclick="exportSavedKml(${idx})" class="btn" style="padding:3px 7px;font-size:10px">🌍 KML</button>
         <button onclick="deleteSavedSurvey(${idx})" class="btn btn-red" style="padding:3px 7px;font-size:10px">🗑️</button>
@@ -2768,6 +2772,7 @@ function openModal(id){
       <div class="row" style="flex-wrap:wrap;gap:6px;background:#0e172a;padding:8px;border-radius:9px;border:1px solid var(--border)">
         <input id="inpSaveName" type="text" placeholder="اسم المسح (سيُضاف التاريخ والوقت تلقائياً)" value="Survey" style="flex:1;min-width:180px">
         <button onclick="saveCurrentSurvey()" class="btn btn-gold">💾 حفظ المسح الحالي</button>
+        <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
         <button onclick="exportCsv()" class="btn">📊 تصدير CSV</button>
         <button onclick="exportKml()" class="btn">🌍 تصدير KML</button>
       </div>
@@ -3535,6 +3540,7 @@ function deleteSavedSurvey(idx){
 }
 function exportSavedCsv(idx){ loadSavedSurvey(idx); exportCsv(); }
 function exportSavedKml(idx){ loadSavedSurvey(idx); exportKml(); }
+function openSavedAiReport(idx){ loadSavedSurvey(idx); openModal('ai_report'); }
 
 function getLockCfg(){
   try{ return Object.assign({ lockEnabled:false, users:[] }, JSON.parse(localStorage.getItem('ert_os_lock_v1') || '{}')); }
