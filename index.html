@@ -235,7 +235,7 @@
   #sndPanel input[type=checkbox]{width:18px;height:18px;accent-color:#fbbf24;flex-shrink:0}
   #splashScreen .win3d-badge{zoom:.82;margin:0;position:relative;z-index:5}
   #btnCloseSplash{position:fixed;top:14px;right:14px;left:auto;z-index:40;min-width:44px;min-height:44px;padding:6px 13px;font-size:18px;font-weight:800;border-radius:12px}
-  @media(min-width:1200px){#splashScreen .win3d-badge{position:fixed;top:auto;bottom:14px;right:14px;left:auto;margin:0;zoom:.78;padding:8px 12px;gap:8px;z-index:35}}
+  @media(min-width:1200px){#splashScreen .win3d-badge{position:fixed;top:auto;bottom:16px;right:16px;left:auto;margin:0;zoom:.96;padding:8px 14px;gap:10px;z-index:35}}
   #splashScreen .win3d-badge div{white-space:nowrap}
   @media(max-width:480px){#splashScreen .win3d-badge{zoom:.72}}
   .win3d-badge{margin:10px auto 2px;display:inline-flex;align-items:center;gap:14px;padding:10px 22px;border-radius:16px;background:linear-gradient(180deg,rgba(14,165,233,.24) 0%,rgba(15,23,42,.95) 100%);border:1.5px solid rgba(56,189,248,.65);border-bottom:5px solid #0369a1;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 24px rgba(0,164,239,.26),inset 0 1.5px 0 rgba(255,255,255,.32)}
@@ -420,16 +420,16 @@
     </div>
 
     <!-- READY LAUNCH ACTIONS -->
-    <div id="splashActions" style="display:none;flex-direction:column;gap:8px">
-      <div id="spLastBox" style="background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(212,175,55,.08));border:1px solid rgba(56,189,248,.38);border-radius:11px;padding:8px 10px;font-size:11.5px;color:#bae6fd" class="mono">
+    <div id="splashActions" style="display:none;flex-direction:column;gap:9px;margin-top:4px">
+      <div id="spLastBox" style="background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(212,175,55,.08));border:1px solid rgba(56,189,248,.38);border-radius:11px;padding:9px 12px;font-size:11.5px;color:#bae6fd" class="mono">
         آخر استخدام: جاهز للاستكمال
       </div>
       <button onclick="enterApp('resume')" id="spBtnResume" data-i18n="spResume" class="btn btn-gold" style="width:100%;min-height:46px;font-size:14px;box-shadow:0 6px 22px rgba(212,175,55,.35)">▶ استكمال آخر استخدام</button>
-      <div class="grid2" style="gap:8px">
-        <button onclick="enterApp('new_gps')" data-i18n="spNewGps" class="btn" style="min-height:42px;background:linear-gradient(135deg,#1d4ed8,#0284c7);border-color:#60a5fa;color:#fff">🔵 مسح جديد + GPS حي</button>
-        <button onclick="enterApp('files')" data-i18n="files" class="btn" style="min-height:42px;background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff">💾 الملفات المحفوظة</button>
+      <div class="grid2" style="gap:9px">
+        <button onclick="enterApp('new_gps')" data-i18n="spNewGps" class="btn" style="min-height:44px;background:linear-gradient(135deg,#1d4ed8,#0284c7);border-color:#60a5fa;color:#fff">🔵 مسح جديد + GPS حي</button>
+        <button onclick="enterApp('files')" data-i18n="files" class="btn" style="min-height:44px;background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff">💾 الملفات المحفوظة</button>
       </div>
-      <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="width:100%;min-height:40px">⚙️ الإعدادات</button>
+      <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="width:100%;min-height:42px">⚙️ الإعدادات</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;color:#94a3b8;margin-top:2px" class="mono">
       <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#f0f9ff;background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.48);padding:4px 10px;border-radius:99px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.75)"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 9px #34d399"></span>ERT OS 4000 &bull; TerraMind AI</span>
@@ -1241,7 +1241,9 @@ const ErtLogo = (() => {
     const at = (k, f) => { x.save(); x.translate(-Math.sin(yaw)*D*(k-.5), D*.5*(.5-k)); x.scale(1 - .025*yaw*yaw + .012*k, 1); f(); x.restore(); };
     x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = F*.2; x.shadowOffsetY = F*.12; at(0, () => { x.fillStyle = '#2b1500'; x.fillText(text, 0, by); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
     for(let n = 0; n < N; n++){ const k = n/N; at(k, () => { x.fillStyle = x.strokeStyle = `rgb(${74+92*k|0},${38+66*k|0},${4+14*k|0})`; x.lineWidth = F*.03; x.strokeText(text, 0, by); x.fillText(text, 0, by); }); }
-    at(1, () => { x.lineWidth = F*.055; const r = x.createLinearGradient(0, -F*.4, 0, F*.4); r.addColorStop(0, '#fffbe0'); r.addColorStop(.5, '#e9b93c'); r.addColorStop(1, '#fff0a8'); x.strokeStyle = r; x.strokeText(text, 0, by);
+    at(1, () => {
+      x.lineWidth = F*.088; x.strokeStyle = '#421802'; x.strokeText(text, 0, by);
+      x.lineWidth = F*.036; const r = x.createLinearGradient(0, -F*.4, 0, F*.4); r.addColorStop(0, '#fffdf0'); r.addColorStop(.5, '#fde047'); r.addColorStop(1, '#fff3b0'); x.strokeStyle = r; x.strokeText(text, 0, by);
       const g = x.createLinearGradient(0, -F*.37, 0, F*.37), m = .5 + .05*Math.sin(yaw*2); g.addColorStop(0, '#fff6bd'); g.addColorStop(.3, '#ffd84f'); g.addColorStop(m-.02, '#f0a91c'); g.addColorStop(m+.02, '#a8650a'); g.addColorStop(.74, '#e8a522'); g.addColorStop(1, '#ffe88a'); x.fillStyle = g; x.fillText(text, 0, by);
       const p = ((t+2.4)%5)/1.7; if(p < 1){ const c0 = (p-.5)*W*1.15, z = F*.75, l = x.createLinearGradient(c0-z, -F*.3, c0+z, F*.3); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillText(text, 0, by); } });
   }
@@ -4926,16 +4928,18 @@ function openSplash(withBoot=false, forceLock=false){
   const needLock = (lc.lockEnabled && (lc.users||[]).length > 0) && (forceLock || !S.currentUser);
   const d = getLastSession(), box = document.getElementById('spLastBox');
   if(box) box.textContent = d ? `${tr('lastUse','Last Session')} (${d.savedAt}): ${d.count} ${tr('elecsUnit','Electrodes')} • ${d.targetDepthM}m • ${d.scanIdx}/${S.readings.length}` : tr('noSession','Welcome — Ready for New Scan');
-  const bp = document.getElementById('bootPanel'), sa = document.getElementById('splashActions'), sl = document.getElementById('splashLogin');
+  const bp = document.getElementById('bootPanel'), sa = document.getElementById('splashActions'), sl = document.getElementById('splashLogin'), sc = document.getElementById('subCv');
   document.getElementById('splashScreen').classList.remove('hidden');
   const finish = () => {
     if(bp) bp.style.display = 'none';
+    if(sc) sc.style.display = 'none';
     if(needLock){ renderSavedLoginUsers(); applyRememberedLogin(); if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
     else { if(sl) sl.style.display = 'none'; if(sa) sa.style.display = 'flex'; }
     if(typeof SND !== 'undefined' && SND.royalBoot) try{ SND.royalBoot(); }catch(_){}
   };
   if(box && d && d.unsaved && hasWork(d)) box.textContent = `🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • ${box.textContent}${d.grid && d.grid.on ? ` • ▦ ${d.grid.done.length}/${d.grid.n} خطوط` : ''}`;
   if(!withBoot){ finish(); return; }
+  if(sc) sc.style.display = 'block';
   if(bp) bp.style.display = 'flex';
   if(sa) sa.style.display = 'none';
   if(sl) sl.style.display = 'none';
