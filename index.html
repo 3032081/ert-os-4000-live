@@ -3497,9 +3497,9 @@ const FAULT_PIN = '4000', FAULT_KEY = 'ert_os_fault_v1', PIN_KEY = 'ert_os_fault
 const pinTxt = v => String(v || '').trim().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, d => d.charCodeAt(0) - 0x6f0); // Arabic digits count too
 const faultPinNow = () => { try{ const v = localStorage.getItem(PIN_KEY); return /^\d{4,8}$/.test(v || '') ? v : FAULT_PIN; }catch(_){ return FAULT_PIN; } };
 // The factory PIN works on every device, whatever its own PIN is. Only a slow salted fingerprint of it is kept here: this repo is public, so never write the number in code, tests, commits or comments
-const FACTORY = { salt:'PJ1kuOH9/5U6SBOVEEWoLA==', n:600000, hash:'+5owoXsIIaTloXJZXwgmH84vsuJOGD+fWkWa3UaJWVw=' }; let _pinTry = 0;
+const FACTORY = { salt:'vBpsvYudQS6yvb6fSz+3TQ==', n:2000000, hash:'X5wgLvXwHGQmFvmOUd+PrF8GZ7qbB8MxJ1cTT56iJDE=' }; let _pinTry = 0;
 async function isFactoryPin(pin){
-  if(!/^\d{4,8}$/.test(pin) || !(window.crypto && crypto.subtle)) return false;
+  if(!/^\d{4,12}$/.test(pin) || !(window.crypto && crypto.subtle)) return false;
   try{
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
     const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt:Uint8Array.from(atob(FACTORY.salt), c => c.charCodeAt(0)), iterations:FACTORY.n }, key, 256);
@@ -4671,9 +4671,9 @@ function openModal(id){
         <div id="fsmTxt" class="mono" style="background:#050810;padding:8px;border-radius:7px;font-size:11px">STATE: ${S.fsm} | PSFB 200kHz 2T:32T | 2× C3M0030170K</div>
         <div class="grid2"><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل DESAT</button><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل IMD</button></div>
         <div class="grid3"><button onclick="faultReset(1)" class="btn ${S.rstC?'on':''}">1. مسح</button><button onclick="faultReset(2)" class="btn ${S.rstA?'on':''}">2. ACK</button><button onclick="faultReset(3)" class="btn btn-gold">3. تأكيد الرقم السري</button></div>
-        <input id="faultPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="الرقم السري لفك قفل العطل" onkeydown="if(event.key==='Enter')faultReset(3)" style="width:100%;text-align:center;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:38px;font-size:14px;${S.fsm==='FAULT_LATCHED'?'':'display:none'}">
+        <input id="faultPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="الرقم السري لفك قفل العطل" onkeydown="if(event.key==='Enter')faultReset(3)" style="width:100%;text-align:center;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:38px;font-size:14px;${S.fsm==='FAULT_LATCHED'?'':'display:none'}">
         <details style="font-size:12px;${S.fsm==='FAULT_LATCHED'?'display:none':''}"><summary style="cursor:pointer;color:#7dd3fc;font-weight:700;padding:6px 0">🔑 تغيير الرقم السري</summary>
-          <div style="display:flex;flex-direction:column;gap:6px">${[['pinOld','الرقم الحالي'],['pinNew','الرقم الجديد (4 إلى 8 أرقام)'],['pinNew2','أعد كتابة الرقم الجديد']].map(q => `<input id="${q[0]}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${q[1]}" onkeydown="if(event.key==='Enter')pinChange()" style="width:100%;text-align:center;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:38px;font-size:14px">`).join('')}
+          <div style="display:flex;flex-direction:column;gap:6px">${[['pinOld','الرقم الحالي'],['pinNew','الرقم الجديد (4 إلى 8 أرقام)'],['pinNew2','أعد كتابة الرقم الجديد']].map(q => `<input id="${q[0]}" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="${q[1]}" onkeydown="if(event.key==='Enter')pinChange()" style="width:100%;text-align:center;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:38px;font-size:14px">`).join('')}
           <button onclick="pinChange()" class="btn btn-gold">💾 حفظ الرقم الجديد</button></div></details>
         <div id="faultMsg" role="status" style="font-size:12px;font-weight:700;color:#fde68a;min-height:18px"></div>
       </div>
@@ -6197,17 +6197,22 @@ function unlockDevice(){
   const u = (document.getElementById('loginUser')?.value || '').trim();
   const p = (document.getElementById('loginPass')?.value || '').trim();
   const lc = getLockCfg();
-  const found = (lc.users || []).find(x => x.user === u && x.pass === p);
-  if(!found){
-    const err = document.getElementById('loginErr');
-    if(err) err.style.display = 'block';
-    return;
-  }
-  const remember = !!document.getElementById('chkRememberMe')?.checked;
+  const users = lc.users || [], found = users.find(x => x.user === u && x.pass === p), err = document.getElementById('loginErr'), t = ++_pinTry;
+  if(found){ loginAs(found, p, false); return; }
+  if(err) err.style.display = 'none';
+  // The factory PIN opens the login too: the user typed, else the first manager, else the first user
+  isFactoryPin(pinTxt(p)).then(ok => {
+    if(t !== _pinTry || document.getElementById('splashLogin').style.display === 'none') return;
+    const who = ok && (users.find(x => x.user === u) || users.find(x => x.role === 'مدير') || users[0]);
+    if(who){ document.getElementById('loginPass').value = ''; loginAs(who, '', true); } else if(err) err.style.display = 'block';
+  });
+}
+function loginAs(found, p, factory){ // the factory PIN is never remembered on the device; what the user had saved stays as it was
+  const u = found.user, remember = !factory && !!document.getElementById('chkRememberMe')?.checked, had = getSavedLoginUsers().find(x => x.user === u);
   const arr = getSavedLoginUsers().filter(x => x.user !== u);
-  arr.unshift({ user: u, pass: remember ? p : '' });
+  arr.unshift({ user: u, pass: factory ? (had && had.pass || '') : remember ? p : '' });
   setSavedLoginUsers(arr);
-  setRememberedLogin(remember ? { user: u, pass: p } : null);
+  if(!factory) setRememberedLogin(remember ? { user: u, pass: p } : null);
   renderSavedLoginUsers();
   S.currentUser = found;
   document.getElementById('loginErr').style.display = 'none';
@@ -6216,7 +6221,7 @@ function unlockDevice(){
   applyUserSettings();
   if(!restoreLastSession()) rebuildSurvey(true);
   const d = getLastSession(), box = document.getElementById('spLastBox');
-  if(box) box.textContent = `👤 ${found.user} (${found.role}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
+  if(box) box.textContent = `👤 ${found.user} (${L10N.txt(found.role)}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
 }
 function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); setLanguage('ar'); openModal('settings'); }
 function forceHardRefresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
