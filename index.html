@@ -13,6 +13,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
+<script>
+// ================= SCREEN SETTINGS =================
+// Drawing resolution (up to 4K), interface size, motion and picture. A web page cannot change the monitor's own mode, only how finely it draws.
+const SCR = (() => {
+  const KEY = 'ert_os_screen_v1', DEF = { res:'auto', ui:'auto', motion:'mid', bright:100, contrast:100, sat:100 }, SIZE = { hd:[1280,720], fhd:[1920,1080], qhd:[2560,1440], uhd:[3840,2160] };
+  let c = { ...DEF }; try{ Object.assign(c, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(_){}
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v)), root = document.documentElement;
+  const auto = () => { const q = Math.min(innerWidth / 1920, innerHeight / 1080); return q < 1.25 ? 1 : lim(Math.floor(q * 4) / 4, 1, 2.5); };
+  const me = {
+    cfg:() => ({ ...c }), SIZE,
+    // pixels drawn per page pixel; cap is the limit used by the automatic choice
+    k(cap = 2){ const d = devicePixelRatio || 1, t = SIZE[c.res]; return t ? lim(Math.min(t[0] / innerWidth, t[1] / innerHeight), .5, 4) : Math.min(cap, d); },
+    ui(){ if(c.ui === 'auto') return auto(); const wide = innerWidth >= 1000; return lim(+c.ui / 100, .5, Math.max(1, Math.min(innerWidth / (wide ? 1180 : 340), innerHeight / (wide ? 640 : 600)))); },
+    uiSplash:() => auto(),
+    ms:base => c.motion === 'high' ? 15 : c.motion === 'low' ? Math.max(base, 110) : base,
+    zoomOf(e){ const w = e.offsetWidth; return w ? e.getBoundingClientRect().width / w || 1 : 1; },
+    rect(e){ const r = e.getBoundingClientRect(), z = me.zoomOf(e); return { left:r.left, top:r.top, width:r.width / z, height:r.height / z, z }; }, // size in the element's own pixels
+    at(ev, e){ const r = me.rect(e); return [(ev.clientX - r.left) / r.z, (ev.clientY - r.top) / r.z]; },
+    paint(){ root.style.setProperty('--ui', me.ui()); root.style.setProperty('--ui-splash', me.uiSplash()); const w = innerWidth / me.ui(); root.classList.toggle('ui-tight', w >= 1000 && w < 1345); root.style.filter = c.bright === 100 && c.contrast === 100 && c.sat === 100 ? '' : `brightness(${c.bright}%) contrast(${c.contrast}%) saturate(${c.sat}%)`; },
+    set(p){ c = { ...c, ...p }; try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(_){} me.paint(); if('res' in p || 'ui' in p) me.redraw(); },
+    reset(){ me.set(DEF); },
+    redraw(){ if(typeof ErtLogo !== 'undefined') ErtLogo.resize(); dispatchEvent(new Event('resize')); if(typeof screenRedraw === 'function') screenRedraw(); },
+    full(){ const d = document; return d.fullscreenElement ? d.exitFullscreen() : root.requestFullscreen ? root.requestFullscreen() : Promise.reject(); }
+  };
+  me.paint(); addEventListener('resize', me.paint); return me;
+})();
+</script>
 <style>
   :root{
     --bg:#050a14; --panel:#0c162b; --panel2:#14223e;
@@ -21,7 +48,9 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;text-rendering:optimizeLegibility;overflow:hidden}
-  .app{display:flex;flex-direction:column;height:100dvh;width:100vw}
+  .app{display:flex;flex-direction:column;height:calc(100dvh / var(--ui,1));width:calc(100vw / var(--ui,1));zoom:var(--ui,1)}
+  .ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:10.5px!important}.ui-tight .brand-txt b{font-size:16px!important}.ui-tight .hdr-earth-wrap{min-width:92px!important}.ui-tight #selLangWrap{min-width:0}
+  #map,#geoDepthCanvas{zoom:calc(1 / var(--ui,1))} /* the map keeps true screen pixels, so touches and GPS points stay exact */
 
   /* EXPANDABLE HEADER / TASKBAR */
   header{position:relative;min-height:50px;padding:6px 10px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#0c162c 0%,#070e1d 100%);border-bottom:1.5px solid rgba(251,191,36,.48);flex-shrink:0;z-index:1000}
@@ -152,7 +181,7 @@
   /* MODALS (MOVABLE & RESIZABLE) */
   .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
   .modal-bg.open{display:flex}
-  .modal{position:relative;width:960px;max-width:98vw;min-width:300px;min-height:240px;max-height:94dvh;background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 18px 60px rgba(0,0,0,.8)}
+  .modal{position:relative;zoom:var(--ui,1);width:960px;max-width:calc(98vw / var(--ui,1));min-width:300px;min-height:240px;max-height:calc(94dvh / var(--ui,1));background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 18px 60px rgba(0,0,0,.8)}
   .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--gold2);font-size:13.5px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
   .modal-b{padding:10px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab}
   .modal-b.dragging{cursor:grabbing;user-select:none}
@@ -226,8 +255,9 @@
   @media(max-width:380px){.brand-txt b{font-size:8.6px!important}.hdr-earth-wrap{width:46px!important}}
   body.map-off .g-ctrls,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
-  #lineToolsBody{max-height:max(150px,calc(55vh - 190px))!important;padding-inline-start:28px}
+  #lineToolsBody{max-height:max(150px,calc(55vh / var(--ui,1) - 190px))!important;padding-inline-start:28px}
   @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
+  .splash-card{zoom:var(--ui-splash,1)}
   /* Computer screens that are not tall: the same opening card, scaled to be seen whole */
   @media(min-width:701px) and (max-height:860px){.splash-card{zoom:.88}}
   @media(min-width:701px) and (max-height:765px){.splash-card{zoom:.82}}
@@ -329,6 +359,7 @@
   .rep-link{font:11px/1.5 ui-monospace,Consolas,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere;color:#1d4ed8;text-decoration:none;display:block}
   @media(max-width:700px){.rep-page{padding:11px 10px;font-size:13px}.rep-page-h{flex-wrap:wrap}.rep-scroll{overflow-x:auto}.rep-scroll table{min-width:560px}.rep-two{grid-template-columns:1fr!important}}
   @media print{
+    html{filter:none!important}
     @page{size:A4;margin:9mm}
     html,body{height:auto!important;overflow:visible!important;background:#fff!important}
     body{margin:0!important;padding:0!important}
@@ -1215,7 +1246,7 @@ const ErtLogo = (() => {
       const p = (t % 5) / 1.5; if(p < 1){ const c0 = (p * 2 - 1) * R * 1.3, s = x.createLinearGradient(c0 - R * .28, -R * .2, c0 + R * .28, R * .2); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.95)'); s.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillText('E4', 0, by); } });
   }
   function add(id){
-    const c = document.getElementById(id); if(!c) return; const dpr = Math.min(2, window.devicePixelRatio || 1), W = +c.dataset.w * dpr, H = +c.dataset.h * dpr, R = +c.dataset.r * dpr;
+    const c = document.getElementById(id); if(!c) return; const dpr = SCR.k(2) * (id === 'splashLogoCv' ? SCR.uiSplash() : SCR.ui()), W = +c.dataset.w * dpr, H = +c.dataset.h * dpr, R = +c.dataset.r * dpr;
     c.width = W; c.height = H; c.style.width = c.dataset.w + 'px'; c.style.height = c.dataset.h + 'px';
     views.push({ c, x:c.getContext('2d'), W, H, R, S:sphere(R*.68, .12), E:sphere(R*.36, .41), M:sphere(R*.108, .03), Co:[corona(R*.68, 0), corona(R*.68, 9)], last:0 });
   }
@@ -1238,7 +1269,7 @@ const ErtLogo = (() => {
   const NAME = 'ERT PRO AI 4000', OEM_NAME = 'NORTH NAVIGER P'; let tv = null, ov = null;
   function sizeGold(id, text, prev, maxW, hRatio, inline){
     const c = document.getElementById(id), box = c && c.parentElement.clientWidth; if(!box) return prev;
-    const k = Math.min(2, devicePixelRatio || 1), w = Math.min(box + 30, maxW), h = w * hRatio;
+    const k = SCR.k(2) * SCR.uiSplash(), w = Math.min(box + 30, maxW), h = w * hRatio;
     if(prev && prev.w === w && prev.k === k) return prev;
     c.width = Math.round(w*k); c.height = Math.round(h*k); c.style.width = w + 'px'; c.style.maxWidth = 'none';
     if(inline) c.style.marginInline = `calc((100% - ${w}px) / 2)`;
@@ -1264,7 +1295,7 @@ const ErtLogo = (() => {
   const SUB = { silver:['#ffffff','#dfe9f8','#9db4d6','#f2f7ff','#ffffff',[18,32,84],[62,96,184]], green:['#e6ffd0','#6dff8c','#14b85c','#b9ffc4','#efffe8',[2,46,28],[10,122,70]], orange:['#fff0c4','#ffa63d','#f2590c','#ffd08a','#fff3dc',[74,14,2],[176,54,8]], pink:['#ffe6fb','#ff8ae2','#d02fb0','#ffc4f2','#fff0fc',[62,4,66],[150,26,132]] };
   let SC = SUB.silver, sv = null;
   function sizeSub(){
-    const c = document.getElementById('subCv'), e = document.getElementById('spSub'), box = c && c.parentElement.clientWidth; if(!box) return; const s = e.textContent.trim(), k = Math.min(2, devicePixelRatio || 1); if(sv && sv.s === s && sv.box === box && sv.k === k) return;
+    const c = document.getElementById('subCv'), e = document.getElementById('spSub'), box = c && c.parentElement.clientWidth; if(!box) return; const s = e.textContent.trim(), k = SCR.k(2) * SCR.uiSplash(); if(sv && sv.k === k && sv.s === s && sv.box === box && sv.k === k) return;
     const w = Math.min(box + 20, 610), x = c.getContext('2d'), words = s.split(/\s+/), fam = 'Cairo,"Segoe UI",Tahoma,sans-serif'; x.font = `900 100px ${fam}`; const m = t => x.measureText(t).width;
     const lines = s.includes('\n') ? s.split(/\r?\n/).map(t => t.trim()).filter(Boolean) : null;
     let best = lines && lines.length ? { L:lines, z:Math.max(...lines.map(m)) } : null;
@@ -1282,14 +1313,15 @@ const ErtLogo = (() => {
   sizeTitle(); addEventListener('resize', sizeTitle); if(tv || ov) title(reduce ? 0 : .8); sizeSub(); if(sv) sub(.8);
   let first = true;
   function frame(now){
-    if(!tv || !ov) sizeTitle(); if(tv && !reduce && now - tv.last > 38 && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
-    views.forEach(v => { if(!first && (now - v.last < 32 || v.c.offsetParent === null || document.hidden)) return;
+    if(!tv || !ov) sizeTitle(); if(tv && !reduce && now - tv.last > SCR.ms(38) && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
+    views.forEach(v => { if(!first && (now - v.last < SCR.ms(32) || v.c.offsetParent === null || document.hidden)) return;
       if(!first && v.c.id === 'hdrLogoCv' && !document.getElementById('splashScreen').classList.contains('hidden')) return; // header logo rests while the opening page covers it
       v.last = now; draw(v, reduce ? 0 : now / 1000); });
     first = false; if(!reduce) requestAnimationFrame(frame);
   }
   Promise.all(Object.keys(SRC).map(load)).then(() => { if(!tex.earth || !tex.moon || !tex.cloud || !tex.night) return; makeSun(); add('splashLogoCv'); add('hdrLogoCv'); requestAnimationFrame(frame); });
-  return { views, draw, title, sub, SUB, set metal(n){ SC = SUB[n] || SC; }, get sv(){ return sv; }, get tv(){ return tv; } };
+  const resize = () => { if(!views.length) return; views.length = 0; add('splashLogoCv'); add('hdrLogoCv'); first = true; tv = ov = sv = null; sizeTitle(); if(reduce){ frame(0); sizeSub(); if(sv) sub(); if(tv || ov) title(0); } };
+  return { views, draw, resize, title, sub, SUB, set metal(n){ SC = SUB[n] || SC; }, get sv(){ return sv; }, get tv(){ return tv; } };
 })();
 </script>
 <script>
@@ -1313,7 +1345,7 @@ const ErtLogo = (() => {
   const fbm = (v, f, o) => { let s = 0, a = .5, q = 0; for(let i = 0; i < o; i++){ s += a * n3(v[0]*f + 9.1, v[1]*f + 5.7, v[2]*f + 3.3); q += a; f *= 2.07; a *= .55; } return s / q; };
   let W = 0, H = 0, k = 1, base = null, land = null, only = null, S = 0, tw = [], ctw = [];
   function build(){
-    k = Math.min(1.6, devicePixelRatio || 1); W = c.width = Math.round(innerWidth * k); H = c.height = Math.round(innerHeight * k);
+    k = SCR.k(1.6); W = c.width = Math.round(innerWidth * k); H = c.height = Math.round(innerHeight * k);
     const wide = W > H; S = Math.ceil(Math.hypot(W, H) * 1.04); // square large enough to turn under the screen
     // Whole sky, horizon to horizon: looking below the galactic centre, the Milky Way stands as a complete arch
     const F = vec(3, wide ? -50 : -46), up0 = [0, 0, 1], r0 = unit(cross(F, up0)), u0 = cross(r0, F), an = (wide ? 7 : 12) * D, R = r0.map((v, i) => v * Math.cos(an) - u0[i] * Math.sin(an)), U = r0.map((v, i) => v * Math.sin(an) + u0[i] * Math.cos(an));
@@ -1370,7 +1402,7 @@ const ErtLogo = (() => {
   }
   x.fillStyle = '#050a1a'; x.fillRect(0, 0, c.width, c.height);
   setTimeout(() => { build(); draw(performance.now() / 1000); }, 30); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { build(); draw(performance.now() / 1000); }, 180); });
-  let last = -99; (function loop(now){ if(base && !sp.classList.contains('hidden') && !document.hidden && now - last > 45){ last = now; draw(now / 1000); } if(!still) requestAnimationFrame(loop); })(100);
+  let last = -99; (function loop(now){ if(base && !sp.classList.contains('hidden') && !document.hidden && now - last > SCR.ms(45)){ last = now; draw(now / 1000); } if(!still) requestAnimationFrame(loop); })(100);
   window.ErtGalaxy = { build, draw, sun:() => [0, 0], logo:() => [0, 0] };
 })();
 </script>
@@ -1523,7 +1555,7 @@ function syncDrawerEdgeBtn(){
   const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
   btn.innerHTML = `<span style="font-size:17px;line-height:1">${arrow}</span><span>${lbl}</span>`;
   btn.style.right = ''; btn.style.left = '';
-  btn.style.insetInlineStart = closed ? '0px' : (Math.round(drw.getBoundingClientRect().width) + 'px');
+  btn.style.insetInlineStart = closed ? '0px' : (Math.round(drw.offsetWidth) + 'px');
 }
 function toggleDrawer(forceClosed){
   const drw = document.getElementById('drawer');
@@ -1931,7 +1963,7 @@ function drawGridSections(){
   const wide = W >= 620, pad = 34, r = V.W / V.L; let P;
   if(wide){ const pw = W*.5 - pad - 14, w = Math.min(pw, 330 / r), h = w * r, H = Math.max(250, h) ; P = [[pad, 22, w, h], [W*.5 + pad, 22, W*.5 - pad - 12, H/2 - 24], [W*.5 + pad, 22 + H/2 + 14, W*.5 - pad - 12, H/2 - 24]]; c.style.height = H + 44 + 'px'; }
   else { const w = Math.min(W - pad - 12, 300 / r), h = w * r; P = [[pad, 22, w, h], [pad, h + 62, W - pad - 12, 110], [pad, h + 212, W - pad - 12, 110]]; c.style.height = h + 342 + 'px'; }
-  const k = Math.min(2, devicePixelRatio || 1), Hh = c.clientHeight; c.width = W*k; c.height = Hh*k; const x = c.getContext('2d'); x.setTransform(k,0,0,k,0,0); x.fillStyle = '#060c18'; x.fillRect(0,0,W,Hh);
+  const k = SCR.k(2) * SCR.zoomOf(c), Hh = c.clientHeight; c.width = W*k; c.height = Hh*k; const x = c.getContext('2d'); x.setTransform(k,0,0,k,0,0); x.fillStyle = '#060c18'; x.fillRect(0,0,W,Hh);
   const p = g.pt || { x:.5, y:.5, z:.4 }, I = Math.min(V.nx-1, p.x*V.nx|0), J = Math.min(V.ny-1, p.y*V.ny|0), K = Math.min(V.nz-1, p.z*V.nz|0), q = gridPtInfo(p);
   const D = [{ t:`مسقط أفقي X/Y عند Z=${q.z.toFixed(1)}m`, u:'x', v:'y', nu:V.nx, nv:V.ny, U:V.L, Vv:V.W, a:(i,j) => V.at(i,j,K) }, { t:`مقطع X/Z عند Y=${q.y.toFixed(1)}m`, u:'x', v:'z', nu:V.nx, nv:V.nz, U:V.L, Vv:V.D, a:(i,j) => V.at(i,J,j) }, { t:`مقطع Y/Z عند X=${q.x.toFixed(1)}m`, u:'y', v:'z', nu:V.ny, nv:V.nz, U:V.W, Vv:V.D, a:(i,j) => V.at(I,i,j) }];
   c._p = D.map((d, n) => ({ ...d, r:P[n] }));
@@ -1946,8 +1978,8 @@ function drawGridSections(){
   });
 }
 function gridSecPointer(c){
-  let act = null; const mv = e => { const b = c.getBoundingClientRect(), [X, Y, w, h] = act.r, g = S.grid, o = { ...(g.pt || { x:.5, y:.5, z:.4 }) }; o[act.u] = (e.clientX-b.left-X)/w; o[act.v] = (e.clientY-b.top-Y)/h; gridSetPt(o); };
-  c.onpointerdown = e => { e.stopPropagation(); const b = c.getBoundingClientRect(), a = e.clientX-b.left, d = e.clientY-b.top; act = (c._p || []).find(q => a >= q.r[0]-8 && a <= q.r[0]+q.r[2]+8 && d >= q.r[1]-8 && d <= q.r[1]+q.r[3]+8); if(act) mv(e); };
+  let act = null; const mv = e => { const p = SCR.at(e, c), [X, Y, w, h] = act.r, g = S.grid, o = { ...(g.pt || { x:.5, y:.5, z:.4 }) }; o[act.u] = (p[0]-X)/w; o[act.v] = (p[1]-Y)/h; gridSetPt(o); };
+  c.onpointerdown = e => { e.stopPropagation(); const [a, d] = SCR.at(e, c); act = (c._p || []).find(q => a >= q.r[0]-8 && a <= q.r[0]+q.r[2]+8 && d >= q.r[1]-8 && d <= q.r[1]+q.r[3]+8); if(act) mv(e); };
   c.onpointermove = e => { if(act && e.buttons){ e.stopPropagation(); mv(e); } }; c.onpointerup = c.onpointercancel = () => { act = null; };
 }
 function gridFit(){
@@ -2064,7 +2096,7 @@ function drawGrid3D(ctx, W, H, o){
   ctx.fillStyle = '#cbd5e1'; ctx.fillText('10', 10, 29); ctx.textAlign = 'center'; ctx.fillText('316', 10+lw/2, 29); ctx.textAlign = 'right'; ctx.fillText('10k Ω·m', 10+lw, 29); ctx.textAlign = 'left';
 }
 function gridRender(){
-  const c = document.getElementById('gridCanvas'); if(!c) return; const r = c.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
+  const c = document.getElementById('gridCanvas'); if(!c) return; const r = SCR.rect(c), k = SCR.k(2) * r.z;
   if(r.width < 10) return; c.width = r.width*k; c.height = r.height*k; const x = c.getContext('2d'); x.setTransform(k,0,0,k,0,0); drawGrid3D(x, r.width, r.height, S.grid);
   const V = S.grid.vol, T = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v.toFixed(1)+'m'; }; if(V){ T('gX', S.grid.cx*V.L); T('gY', S.grid.cy*V.W); T('gZ', S.grid.cz*V.D); }
 }
@@ -2096,7 +2128,7 @@ function gridModal(t, b){
       <div style="display:flex;flex-wrap:wrap;gap:5px">${Array.from({length:g.n}, (_, i) => `<button onclick="if(S.scanning||gridFinished()){setStatus('⚠️ أكمل الخط الحالي واحفظه أولاً');return}gridGoto(${i});openModal('grid')" class="btn" style="min-height:32px;padding:3px 9px;font-size:11.5px;border-color:${i===g.cur?'#fde047':g.lines[i]?'#22c55e':'#475569'};color:${g.lines[i]?'#86efac':i===g.cur?'#fde047':'#94a3b8'}">${g.lines[i]?'✓ ':''}L${i+1}</button>`).join('')}</div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${done ? `<button onclick="gridSaveAll()" class="btn btn-gold">💾 ${done < g.n ? `احفظ ما تم (${done}/${g.n})` : '3. احفظ المربع كله'}</button>` : ''}${busy ? '<button onclick="gridRestart()" class="btn btn-red">↺ مربع جديد</button>' : ''}${V ? `<button onclick="gridShowOnMap()" class="btn btn-purp">📍 على الخريطة</button><button onclick="gridExportCsv()" class="btn">📊 CSV</button><button onclick="openModal('ai_report')" class="btn btn-smart">📄 التقرير</button>` : ''}</div>
     ${V ? `<div class="row" style="gap:5px;flex-wrap:wrap"><button data-gv="cut" onclick="gridSet('view','cut')" class="btn ${g.view==='cut'?'on':''}">🧊 مكعب مقصوص</button><button data-gv="slices" onclick="gridSet('view','slices')" class="btn ${g.view==='slices'?'on':''}">✚ 3 شرائح</button><button data-gv="targets" onclick="gridSet('view','targets')" class="btn ${g.view==='targets'?'on':''}">💎 الأهداف فقط</button></div>
-    <canvas id="gridCanvas" style="width:100%;height:min(44dvh,440px);display:block;border:1px solid var(--border);border-radius:10px;touch-action:none;cursor:grab"></canvas>
+    <canvas id="gridCanvas" style="width:100%;height:min(calc(44dvh / var(--ui,1)),440px);display:block;border:1px solid var(--border);border-radius:10px;touch-action:none;cursor:grab"></canvas>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;font-size:11px">${[['cx','X','gX',g.cx],['cy','Y','gY',g.cy],['cz','العمق Z','gZ',g.cz]].map(s => `<label><span style="display:flex;justify-content:space-between"><span>قص ${s[1]}</span><b id="${s[2]}" class="mono" style="color:#fde047"></b></span> <input id="gs_${s[0]}" type="range" min="0" max="100" value="${Math.round(s[3]*100)}" oninput="gridSet('${s[0]}',this.value/100)" style="width:100%"></label>`).join('')}</div>
     <div class="card gold"><div class="card-h">🎯 تحديد نقطة X / Y / Z</div><div style="font-size:11.5px;color:#cbd5e1">المس المجسم أو أي مقطع بالأسفل، أو اكتب القيم بالمتر. Z هو العمق من السطح.</div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${['X','Y','Z'].map(k => `<label class="mono" style="font-size:12px;color:#fde047">${k}<input id="gp${k}" type="number" step="0.5" min="0" oninput="gridTypePt()" class="mono" style="width:100%;text-align:center"></label>`).join('')}</div>
@@ -2112,7 +2144,7 @@ function gridModal(t, b){
   let p = null, d0 = null; c.onpointerdown = e => { e.stopPropagation(); d0 = [e.clientX, e.clientY]; p = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => { if(!p) return; e.stopPropagation(); g.ry += (e.clientX-p[0])*.009; g.rx = Math.max(.08, Math.min(1.5, g.rx + (e.clientY-p[1])*.007)); p = [e.clientX, e.clientY]; if(!c._q){ c._q = 1; requestAnimationFrame(() => { c._q = 0; gridRender(); }); } };
   c.onpointercancel = () => { p = null; };
-  c.onpointerup = e => { p = null; if(!d0 || Math.hypot(e.clientX-d0[0], e.clientY-d0[1]) > 6) return; const b = c.getBoundingClientRect(), a = e.clientX-b.left, h = e.clientY-b.top, Q = g._hit || [];
+  c.onpointerup = e => { p = null; if(!d0 || Math.hypot(e.clientX-d0[0], e.clientY-d0[1]) > 6) return; const [a, h] = SCR.at(e, c), Q = g._hit || [];
     for(let i = Q.length-1; i >= 0; i--){ const q = Q[i][1]; let n = 0; for(let k = 0, j = 3; k < 4; j = k++) if((q[k][1] > h) !== (q[j][1] > h) && a < (q[j][0]-q[k][0])*(h-q[k][1])/(q[j][1]-q[k][1])+q[k][0]) n ^= 1; if(n){ gridSetPt({ x:Q[i][4][0], y:Q[i][4][1], z:Q[i][4][2] }); break; } } };
   requestAnimationFrame(() => { gridRender(); drawGridSections(); });
 }
@@ -3035,12 +3067,12 @@ function setMiniHeightPct(pct){
   let drag = null;
   sp.addEventListener('pointerdown', e => {
     if(e.target.tagName === 'BUTTON') return;
-    drag = { y: e.clientY, h: document.getElementById('miniSec').getBoundingClientRect().height };
+    drag = { y: e.clientY, h: document.getElementById('miniSec').offsetHeight };
     sp.setPointerCapture(e.pointerId);
   });
   sp.addEventListener('pointermove', e => {
     if(!drag) return;
-    setMiniHeightPx(drag.h + (drag.y - e.clientY));
+    setMiniHeightPx(drag.h + (drag.y - e.clientY) / SCR.ui());
   });
   const end = () => { drag = null; };
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
@@ -3114,9 +3146,37 @@ function isCellMeasured(xN, zN){
 }
 
 // ================= SHARED HELPERS =================
+function screenRedraw(){
+  if(typeof map !== 'undefined' && map && !MAP_OFF){ if(map.setPixelRatio) map.setPixelRatio(SCR.cfg().res === 'auto' ? devicePixelRatio || 1 : SCR.k()); map.resize(); }
+  syncDrawerEdgeBtn(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+}
+function screenInfo(){
+  const d = devicePixelRatio || 1, k = SCR.k(2), f = (a, b) => `${Math.round(a)}×${Math.round(b)}`;
+  return `الشاشة: ${f(screen.width * d, screen.height * d)} • النافذة: ${f(innerWidth * d, innerHeight * d)} • الرسم: ${f(innerWidth * k, innerHeight * k)} • الواجهة: ${Math.round(SCR.ui() * 100)}%`;
+}
+function screenSet(p){ SCR.set(p); const e = document.getElementById('scrInfo'); if(e) e.textContent = screenInfo(); ['bright','contrast','sat'].forEach(n => { const l = document.getElementById('scr_' + n); if(l) l.textContent = SCR.cfg()[n] + '%'; }); }
+function screenCard(){
+  const c = SCR.cfg(), opt = (n, L) => `<select onchange="screenSet({${n}:this.value})" style="width:100%;margin-top:4px">${L.map(([v, t]) => `<option value="${v}" ${String(c[n]) === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`, lab = (t, h) => `<label style="font-size:11px;color:#cbd5e1">${t}${h}</label>`;
+  const bar = (n, t, a, b) => `<label style="font-size:11px;color:#cbd5e1"><span style="display:flex;justify-content:space-between"><span>${t}</span><b id="scr_${n}" class="mono" style="color:#7dd3fc">${c[n]}%</b></span><input type="range" min="${a}" max="${b}" step="5" value="${c[n]}" oninput="screenSet({${n}:+this.value})" style="width:100%;margin-top:6px;accent-color:#fbbf24"></label>`;
+  return `<div class="card" id="screenCard" style="grid-column:1/-1;border-color:rgba(56,189,248,.6)">
+    <div class="card-h" style="color:#7dd3fc"><span>🖥️ إعدادات الشاشة والجودة</span></div>
+    <div class="grid3" style="gap:8px;align-items:end">
+      ${lab('دقة الرسم:', opt('res', [['auto','تلقائي (حسب الشاشة)'],['hd','موفرة 1280×720'],['fhd','عالية 1920×1080'],['qhd','عالية جدًا 2560×1440'],['uhd','فائقة 3840×2160 (4K)']]))}
+      ${lab('حجم الواجهة:', opt('ui', [['auto','تلقائي (حسب الشاشة)'], ...['80','90','100','110','125','150','175','200','250'].map(v => [v, v + '%'])]))}
+      ${lab('سلاسة الحركة:', opt('motion', [['high','عالية (60 إطارًا)'],['mid','متوازنة'],['low','موفرة للطاقة']]))}
+    </div>
+    <div class="grid3" style="gap:8px;margin-top:6px">${bar('bright', 'السطوع', 60, 140)}${bar('contrast', 'التباين', 70, 140)}${bar('sat', 'تشبع الألوان', 50, 150)}</div>
+    <div id="scrInfo" class="mono" style="font-size:11px;color:#a7f3d0;background:rgba(0,0,0,.35);border-radius:7px;padding:6px 9px;margin-top:6px">${screenInfo()}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+      <button type="button" onclick="SCR.full().catch(() => setStatus('⚠️ ملء الشاشة غير متاح في هذا المتصفح'))" class="btn btn-sky">⛶ ملء الشاشة</button>
+      <button type="button" onclick="SCR.reset();openModal('settings')" class="btn">↺ إعدادات الشاشة الافتراضية</button>
+      <span style="font-size:10.5px;color:#94a3b8;flex:1;min-width:220px">الدقة الأعلى تزيد وضوح الخطوط والمقاطع والمجسمات وتحتاج جهازًا أقوى. دقة الشاشة نفسها تتغير من إعدادات ويندوز.</span>
+    </div>
+  </div>`;
+}
 function prepCanvas(c){
-  const r = c.getBoundingClientRect(); if(!r.width || !r.height) return null;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = SCR.rect(c); if(!r.width || !r.height) return null;
+  const dpr = c._paper ? 2 : SCR.k(2) * r.z;
   c.width = Math.floor(r.width * dpr); c.height = Math.floor(r.height * dpr);
   const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, W: r.width, H: r.height };
@@ -3424,8 +3484,7 @@ function attachSectionPointer(c, getMode, redraw){
   c.style.touchAction = 'none';
   const moveCal = (e) => {
     const P = c._plot; if(!P) return;
-    const r = c.getBoundingClientRect();
-    const lx = e.clientX - r.left, ly = e.clientY - r.top;
+    const [lx, ly] = SCR.at(e, c);
     let xN = Math.max(0, Math.min(1, (lx - P.pl) / P.gw));
     if(S.flipLR) xN = 1 - xN;
     const zN = Math.max(0, Math.min(1, (ly - P.pt) / P.gh));
@@ -3441,8 +3500,7 @@ function attachSectionPointer(c, getMode, redraw){
   c.addEventListener('pointermove', e => {
     if(!drag){
       if(getMode() === '2d' && c._plot){
-        const P = c._plot, r = c.getBoundingClientRect();
-        const lx = e.clientX - r.left, ly = e.clientY - r.top;
+        const P = c._plot, [lx, ly] = SCR.at(e, c);
         if(lx >= P.pl && lx <= P.pl + P.gw && ly >= P.pt && ly <= P.pt + P.gh){
           let xN = Math.max(0, Math.min(1, (lx - P.pl) / P.gw));
           if(S.flipLR) xN = 1 - xN;
@@ -3491,7 +3549,7 @@ function openModal(id){
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'tomo'){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
-    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;height:68dvh">
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
       <div class="row" style="flex-wrap:wrap;gap:5px">
         <button id="tm-3d" onclick="setTomoMode('3d')" class="btn btn-purp ${S.tomoMode==='3d'?'on':''}">🧊 مجسم 3D</button>
         <button id="tm-2d" onclick="setTomoMode('2d')" class="btn ${S.tomoMode==='2d'?'on':''}">📊 مقطع 2D</button>
@@ -3683,6 +3741,7 @@ function openModal(id){
           <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
         </div>
       </div>
+      ${screenCard()}
       <div class="card" style="grid-column:1/-1;border-color:rgba(251,191,36,.48)">
         <div class="card-h" style="color:#fef08a">
           <span>🔊 إعدادات الصوت والنغمات</span>
@@ -3869,7 +3928,7 @@ function drawModalCurves(){
       }
     };
     draw(null);
-    c.onpointermove = e => { const r=c.getBoundingClientRect(); draw(e.clientX - r.left); };
+    c.onpointermove = e => { draw(SCR.at(e, c)[0]); };
     c.onpointerleave = () => draw(null);
   };
   const samp = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).slice(0, 120);
@@ -5148,12 +5207,12 @@ enableDragScroll(document.getElementById('hdrExtra'));
   const res = document.getElementById('drawerResizer'), drw = document.getElementById('drawer');
   if(!res || !drw) return;
   let active = false, sx = 0, sw = 342;
-  const start = x => { active = true; sx = x; sw = drw.getBoundingClientRect().width; res.classList.add('active'); drw.style.transition = 'none'; };
+  const start = x => { active = true; sx = x; sw = drw.offsetWidth; res.classList.add('active'); drw.style.transition = 'none'; };
   const move = x => {
     if(!active) return;
     const isRtl = document.documentElement.dir === 'rtl';
     const dx = isRtl ? (sx - x) : (x - sx);
-    const nw = Math.max(250, Math.min(820, sw + dx));
+    const nw = Math.max(250, Math.min(820, sw + dx / SCR.ui()));
     drw.style.width = nw + 'px';
     drw.classList.toggle('wide', nw >= 490);
     syncDrawerEdgeBtn();
@@ -5179,7 +5238,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
   let down = false, moved = false, sy = 0, startTop = 0;
   const getTopPx = () => {
     const wr = work.getBoundingClientRect(), br = btn.getBoundingClientRect();
-    return (br.top - wr.top) + br.height / 2;
+    return ((br.top - wr.top) + br.height / 2) / SCR.ui();
   };
   const start = y => {
     down = true; moved = false; sy = y;
@@ -5188,10 +5247,10 @@ enableDragScroll(document.getElementById('hdrExtra'));
   };
   const move = y => {
     if(!down) return;
-    const dy = y - sy;
+    const dy = (y - sy) / SCR.ui();
     if(!moved && Math.abs(dy) > 5) moved = true;
     if(moved){
-      const wh = work.getBoundingClientRect().height || window.innerHeight;
+      const wh = work.offsetHeight || window.innerHeight;
       const clamped = Math.max(40, Math.min(wh - 40, startTop + dy));
       btn.style.top = Math.round(clamped) + 'px';
     }
@@ -5222,7 +5281,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
   let down = false, moved = false, sx = 0, startLeft = 0;
   const getLeftPx = () => {
     const hr = hdr.getBoundingClientRect(), br = btn.getBoundingClientRect();
-    return (br.left - hr.left) + br.width / 2;
+    return ((br.left - hr.left) + br.width / 2) / SCR.ui();
   };
   const start = x => {
     down = true; moved = false; sx = x;
@@ -5231,10 +5290,10 @@ enableDragScroll(document.getElementById('hdrExtra'));
   };
   const move = x => {
     if(!down) return;
-    const dx = x - sx;
+    const dx = (x - sx) / SCR.ui();
     if(!moved && Math.abs(dx) > 5) moved = true;
     if(moved){
-      const hw = hdr.getBoundingClientRect().width || window.innerWidth;
+      const hw = hdr.offsetWidth || window.innerWidth;
       const clamped = Math.max(70, Math.min(hw - 70, startLeft + dx));
       btn.style.left = Math.round(clamped) + 'px';
     }
@@ -5261,11 +5320,11 @@ enableDragScroll(document.getElementById('hdrExtra'));
   let down = false, sx = 0, sy = 0, tx = 0, ty = 0;
   hdr.addEventListener('mousedown', e => {
     if(e.button !== 0 || ['BUTTON','INPUT','SELECT'].includes(e.target.tagName)) return;
-    down = true; sx = e.clientX - tx; sy = e.clientY - ty;
+    down = true; sx = e.clientX / SCR.ui() - tx; sy = e.clientY / SCR.ui() - ty;
   });
   window.addEventListener('mousemove', e => {
     if(!down) return;
-    tx = e.clientX - sx; ty = e.clientY - sy;
+    tx = e.clientX / SCR.ui() - sx; ty = e.clientY / SCR.ui() - sy;
     box.style.transform = `translate(${tx}px, ${ty}px)`;
   });
   window.addEventListener('mouseup', () => { down = false; });
@@ -6154,6 +6213,13 @@ const L10N = (() => {
     "🌊 مياه جوفية: مصفوفة شلمبرجير • عمق 30 م • اضغط «مسح جديد» للتطبيق":"🌊 Groundwater: Schlumberger array • depth 30 m • press New Scan to apply",
     "⛏️ التعدين: مصفوفة كاملة • عمق 30 م • اضغط «مسح جديد» للتطبيق":"⛏️ Mining: full matrix • depth 30 m • press New Scan to apply",
     "🌐 ستفتح الخريطة بعرض مائل ثلاثي الأبعاد":"🌐 The map will open in tilted 3D view", "🗺️ ستفتح الخريطة بالعرض المسطح":"🗺️ The map will open in flat view" });
+  // Screen settings
+  Object.assign(EN, {
+    "🖥️ إعدادات الشاشة والجودة":"🖥️ Screen and quality", "دقة الرسم:":"Drawing resolution:", "حجم الواجهة:":"Interface size:", "سلاسة الحركة:":"Motion:", "تلقائي (حسب الشاشة)":"Automatic (fits the screen)",
+    "موفرة 1280×720":"Economy 1280×720", "عالية 1920×1080":"High 1920×1080", "عالية جدًا 2560×1440":"Very high 2560×1440", "فائقة 3840×2160 (4K)":"Ultra 3840×2160 (4K)",
+    "عالية (60 إطارًا)":"High (60 frames)", "متوازنة":"Balanced", "موفرة للطاقة":"Power saving", "السطوع":"Brightness", "التباين":"Contrast", "تشبع الألوان":"Colour saturation",
+    "الشاشة: {} • النافذة: {} • الرسم: {} • الواجهة: {}%":"Screen: {} • Window: {} • Drawing: {} • Interface: {}%", "⛶ ملء الشاشة":"⛶ Full screen", "↺ إعدادات الشاشة الافتراضية":"↺ Default screen settings", "⚠️ ملء الشاشة غير متاح في هذا المتصفح":"⚠️ Full screen is not available in this browser",
+    "الدقة الأعلى تزيد وضوح الخطوط والمقاطع والمجسمات وتحتاج جهازًا أقوى. دقة الشاشة نفسها تتغير من إعدادات ويندوز.":"Higher resolution makes lines, sections and 3D models sharper and needs a stronger computer. The monitor's own resolution is changed in Windows settings." });
   // Sound settings and the control panel
   Object.assign(EN, {
     "تجربة نغمة الفتح":"Play the opening sound", "تجربة نقرة الزر":"Play the button sound", "أصوات الحقن والفحص":"Injection and check sounds", "مربعات (3D)":"Square (3D)",
