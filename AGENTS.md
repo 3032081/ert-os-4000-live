@@ -50,12 +50,13 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 
 ## الحالة الآن / Current state
 - Live: `main`, with `antigravity/map-tools` + `claude/opening-tune` merged (opening page + top language bar + synced search mode buttons). The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
-- Claude: `claude/opening-tune` merged into `main`.
+- Claude: `claude/scan-guard` (from `0607ce1`) is finished and waits for the owner's approval before `main`.
 - Antigravity: `antigravity/map-tools` merged into `main`; next work stays in the map, location and GPS section.
 - `origin/claude/report-pdf`, `origin/claude/report-followup`, `origin/claude/offline-libs` and `origin/claude/opening-tune` are fully merged.
 - Next: other languages if the owner names them; map, location and GPS improvements on `antigravity/map-tools`.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — protection: speciality buttons inside the app are refused while a survey runs, is unfinished, or a square is not saved (`presetBlocked`, `guardNote`); English lines for their messages. Keep `presetBlocked()` first in `applySplashPreset` when editing it. No design change. Next: owner approval.
 - 2026-12-25 — Antigravity — merged `antigravity/map-tools` (`d120374`) into `main`: placed `win3d-badge` outside top-right (`@media(min-width:1200px)` fixed with `20px` clearance), placed `#spLangWrap` inside the top-right corner of `.splash-card`, and made `.splash-card` taller downwards (`padding-bottom:28px; gap:11px`).
 - 2026-12-25 — Antigravity — final splash polish merged into `main`: moved `win3d-badge` outside below `.splash-card` (`z-index: 5`), gave `.sp-pill.active` and `[data-sp-mode].btn.on` a pressed-down look (`translateY` + inset shadow + gold glow), and placed enlarged `NORTH NAVIGER P` (`14px`) on the far left of the top row beside the sound button.
 - 2026-12-25 — Antigravity — merged `origin/claude/opening-tune` into `antigravity/map-tools` and unified the best of both: kept Claude's `cardStars`, still 3D tagline (no archaeology/treasure), `⛏️ التعدين`, larger Windows badge, and safe `_spPreset` (applied on `new_gps` only from splash), combined with Antigravity's `.sp-top-lang` above `.splash-card`, clearer top badges, removal of `#spPresetNote`, and synced inside-app mode buttons (`🥇 ذهب وكوارتز`, `🕳️ فراغات وكهوف`, `🌊 مياه جوفية`, `⛏️ التعدين`). Next: owner review before merging to `main`.
