@@ -763,6 +763,7 @@ const SCR = (() => {
             <option value="gradient">Multi-Gradient (كامل)</option>
             <option value="pole_dipole">Pole-Dipole</option>
             <option value="pole_pole">Pole-Pole</option>
+            <option value="new_pole_pole">New Pole-Pole</option>
             <option value="reciprocal">Reciprocal QC</option>
           </select>
           <select id="selScen" onchange="rebuildSurvey(false)">
@@ -1236,6 +1237,7 @@ const SCR = (() => {
                 <option value="gradient">Multi-Gradient</option>
                 <option value="pole_dipole">Pole-Dipole</option>
                 <option value="pole_pole">Pole-Pole</option>
+            <option value="new_pole_pole">New Pole-Pole</option>
                 <option value="reciprocal">Reciprocal QC</option>
               </select>
               <select data-sync="selScen" onchange="syncFromMirror(this)">
@@ -1754,14 +1756,15 @@ function drawFieldSide(){
     c.textAlign = 'center'; c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(4, y0); c.lineTo(W - 4, y0); c.stroke();
     const use = {};
     if(now){
-      if(now.a > 0) use[now.a - 1] = 'A';
+      const two = now.arrTag === 'NPP', far = two ? now.m : now.b;
+      if(now.a > 0) use[now.a - 1] = two ? '+' : 'A';
       if(now.b > 0) use[now.b - 1] = 'B';
-      if(now.m > 0) use[now.m - 1] = 'M';
+      if(now.m > 0) use[now.m - 1] = two ? '−' : 'M';
       if(now.n > 0) use[now.n - 1] = 'N';
       const xa = X(now.a - 1), room = H - y0 - 16;
       c.setLineDash(ph ? [7, 6] : [3, 7]); c.lineDashOffset = -ph * performance.now() / 28;
-      if(now.b > 0){
-        const xb = X(now.b - 1), mx = (xa + xb) / 2, w = Math.abs(xb - xa) / 2;
+      if(far > 0){
+        const xb = X(far - 1), mx = (xa + xb) / 2, w = Math.abs(xb - xa) / 2;
         for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.ellipse(mx, y0, w, Math.max(2, Math.min(room, w * .9) * k / 3), 0, 0, Math.PI); c.stroke(); }
       } else {
         // Remote infinity return B -> ∞ (Pole-Pole / Pole-Dipole): radial hemispherical current shells around A
@@ -1798,7 +1801,7 @@ function drawFieldSide(){
     R.forEach((q, k) => { c.fillStyle = ertColor(q.rho, 1); c.fillRect(x0 + k * L / M + 1, Y(q.rho), L / M - 2, H - 5 - Y(q.rho)); });
   }
   put('fvPhase', S.checking ? 'فحص الأقطاب...' : !live ? (i >= n && n ? 'اكتمل المسح' : i ? 'متوقف' : 'في انتظار بدء المسح') : ph > 0 ? 'حقن موجب' : ph < 0 ? 'حقن سالب' : 'قياس بعد فصل التيار');
-  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? `A${now.a} B${now.b||'∞'} M${now.m} N${now.n||'∞'}` : '—');
+  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? (now.arrTag === 'NPP' ? quadName(now) : `A${now.a} B${now.b||'∞'} M${now.m} N${now.n||'∞'}`) : '—');
   put('fvRho', last ? last.rho + ' Ω·m' : '—'); put('fvV', last ? last.v + ' mV' : '—'); put('fvZ', last ? fmtD(last.z) : '—'); put('fvCnt', `${i}/${n}`);
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
@@ -3689,6 +3692,7 @@ function arrayQuads(arr, count){
   if(arr === 'pole_dipole') for(let s = 1; 2*s <= L; s *= 2) for(let n = 1; n <= (s === 1 ? 10 : 6) && (n+1)*s <= L; n++) for(let p = 1; p + (n+1)*s <= count; p += s){ const q = p + (n+1)*s, x = (n+.5)*s/2;
     add('PDF', n, p, 0, p+n*s, q, p - 1 + x); add('PDR', n, q, 0, p+s, p, q - 1 - x); }
   if(arr === 'pole_pole') for(let n = 1; n <= L; n++) for(let a = 1; a + n <= count; a++) add('PP', n, a, 0, a+n, 0, a - 1 + n/2); // B and N far away
+  if(arr === 'new_pole_pole') for(let n = 1; n <= L; n++) for(let a = 1; a + n <= count; a++) add('NPP', n, a, 0, a+n, 0, a - 1 + n/2); // the same two electrodes carry the current and the voltage
   // each reading once more with the current and potential pairs exchanged: both must give the same resistance
   if(arr === 'reciprocal') [...arrayQuads('wenner', count), ...arrayQuads('dipole', count).filter(q => q.lvl <= 6)].forEach(q => { add(q.tag, q.lvl, q.a, q.b, q.m, q.n, q.x); add('REC', q.lvl, q.m, q.n, q.a, q.b, q.x); });
   if(!out.length) add('WN', 1, 1, count, 2, 3, L/2);
@@ -3698,6 +3702,7 @@ function arrayQuads(arr, count){
 // Settings are saved, not readings: an older file or session may hold another number of readings for the same settings
 const fitScanIdx = (idx, was) => { const n = S.readings.length, i = idx || 0; return !was || was === n ? Math.min(n, i) : i >= was ? n : Math.round(i / was * n); };
 
+const quadName = d => d.arrTag === 'NPP' ? `+${d.a} −${d.m}` : `${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}`;
 function rebuildSurvey(fitBounds=false){
   const nNew = parseInt(document.getElementById('selCount').value, 10);
   if(S.grid.on && !_restoring && !_gridKeep && nNew !== S.count){ // same square, different number of electrodes
@@ -3738,6 +3743,12 @@ function rebuildSurvey(fitBounds=false){
     const noiseAmp = 0.032 * snrScale;
     const rhoApp = +(rhoT * (1 + Math.sin(seq * 12.7 + (S.grid.on ? S.grid.cur * 7.3 : 0)) * noiseAmp)).toFixed(1);
     const rhoPred = +(rhoT * (1 + Math.cos(seq * 5.3) * (noiseAmp * 0.52))).toFixed(1);
+    if(tag === 'NPP'){ // R of the pair = contact of both electrodes - rho / (pi d): the ground part is small, so its error grows with the distance
+      const d = kFac / 2 / Math.PI, e = 0.1 * snrScale * Math.sin(seq * 12.7), rho = +Math.max(1, rhoT + Math.PI * d * e).toFixed(1), R = Math.max(1, 1000 * (S.electrodes[a-1].rc + S.electrodes[m-1].rc) - rho / (Math.PI * d));
+      S.readings.push({ seq: seq++, arrTag: tag, level: lvl, a, b, m, n: nn, k: +(kFac / 2).toFixed(kFac < 200 ? 3 : 1), x: +xMid.toFixed(2), z: +zP.toFixed(aM < 1 ? 3 : 2), xN: xMid / Math.max(0.01, totalLen), zN: Math.min(1, zP / maxD),
+        v: 24000, i: +(24000 / R).toFixed(1), r2: +R.toFixed(2), rho, pred: +rhoT.toFixed(1), ton: S.tonMs, active: true });
+      return;
+    }
     S.readings.push({
       seq: seq++, arrTag: tag, level: lvl, a, b, m, n: nn,
       k: +kFac.toFixed(kFac < 100 ? 3 : 1), x: +xMid.toFixed(2), z: +zP.toFixed(aM < 1 ? 3 : 2),
@@ -4712,7 +4723,7 @@ function openModal(id){
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
     const rows = S.readings.slice(0, Math.max(40, Math.min(250, S.scanIdx || 60))).map((d,idx)=>{
       const err = (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1);
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${quadName(d)}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
   } else if(id === 'crv'){
@@ -4788,7 +4799,7 @@ function openModal(id){
         <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
         <button onclick="exportCsv()" class="btn">📊 CSV</button>
         <button onclick="exportKml()" class="btn">🌍 KML</button>
-        <button onclick="openModal('csv_read')" class="btn btn-sky">📥 قراءات حقيقية من CSV</button>
+        <button onclick="openModal('csv_read')" class="btn btn-sky">📥 قراءات حقيقية من CSV</button><button onclick="openModal('npp_read')" class="btn">🔌 قراءة جهاز بقطبين</button>
         <button onclick="exportFullBackup()" class="btn btn-purp">🗄️ نسخة احتياطية لكل المسوحات</button>
         <label class="btn" style="cursor:pointer;border-color:#c084fc;color:#e9d5ff">♻️ استعادة نسخة<input type="file" accept=".json" onchange="importFullBackup(this)" style="display:none"></label>
       </div>
@@ -5224,6 +5235,7 @@ function openModal(id){
       }).join('');
     };
     window.filterSavedPinsList();
+  } else if(id === 'npp_read'){ nppModal(t, b);
   } else if(id === 'csv_read'){ csvModal(t, b);
   } else if(id === 'g_account'){
     const prof = getGmailProfile();
@@ -6343,7 +6355,7 @@ setInterval(() => {
       const phTxt = phaseFrac < 0.33 ? `+I ON (${S.tonMs}ms)` : (phaseFrac < 0.50 ? 'IP OFF' : (phaseFrac < 0.83 ? `-I ON (${S.tonMs}ms)` : 'IP OFF'));
       const cur = S.readings[Math.max(0, S.scanIdx - 1)];
       if(cur){
-        document.getElementById('quadTxt').textContent = `${cur.arrTag} A:${cur.a} B:${cur.b||'∞'} M:${cur.m} N:${cur.n||'∞'}`;
+        document.getElementById('quadTxt').textContent = cur.arrTag === 'NPP' ? quadName(cur) : `${cur.arrTag} A:${cur.a} B:${cur.b||'∞'} M:${cur.m} N:${cur.n||'∞'}`;
         document.getElementById('liveRho').textContent = cur.rho;
         document.getElementById('liveZ').textContent = fmtD(cur.z);
         setStatus(`▶ ${S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : ''}مصفوفة كاملة [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
@@ -7394,7 +7406,7 @@ function buildAiReportHtml(cm, ai){
   const s0 = S.electrodes[0], sN = S.electrodes[N - 1], sM = S.electrodes[N >> 1];
   renderAiTargetPinsOnMap(ai.anomalies);
   const simUrl = buildSimulationShareUrl(cm), qrHtml = generateQrHtml(simUrl);
-  const ARR_LABELS = { full_matrix:'مصفوفة كاملة', wenner:'Wenner-Alpha', wenner_beta:'Wenner-Beta', wenner_gamma:'Wenner-Gamma', schlum:'Schlumberger', dipole:'Dipole-Dipole', gradient:'Multi-Gradient', pole_dipole:'Pole-Dipole', pole_pole:'Pole-Pole', reciprocal:'Reciprocal QC' };
+  const ARR_LABELS = { full_matrix:'مصفوفة كاملة', wenner:'Wenner-Alpha', wenner_beta:'Wenner-Beta', wenner_gamma:'Wenner-Gamma', schlum:'Schlumberger', dipole:'Dipole-Dipole', gradient:'Multi-Gradient', pole_dipole:'Pole-Dipole', pole_pole:'Pole-Pole', new_pole_pole:'New Pole-Pole', reciprocal:'Reciprocal QC' };
   const arrName = ARR_LABELS[S.arr] || S.arr;
   const repId = `ERT-${cp.isoDate.replace(/-/g,'')}-${S.count}E`;
   const active = repActive(), totalR = Math.max(1, active.length), levels = repDepthLevels();
@@ -7720,6 +7732,79 @@ function csvDraw(R){
   const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = ertColor(q.rho, 1); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
 }
 
+// ================= NEW POLE-POLE: READER FOR A TWO-ELECTRODE INSTRUMENT =================
+// The instrument puts its battery across two electrodes and prints one resistance per line, in ohm: level 1 (1-2, 2-3 …), level 2 (1-3 …), up to the first and last electrode.
+// R(i,j) = G(i) + G(j) - rho(i,j) / (pi d). G is the earthing resistance of an electrode, rho(i,j) the true pole-pole value. Least squares separates one mean rho from every G.
+// Read only: nothing is ever written to the port.
+const NPP_OPEN = 1000; // the instrument prints this when the current is too small to measure
+let _npp = null, _nppView = 'r', _nppPort = null;
+function nppParse(text){
+  const v = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(l => /^\d+(\.\d+)?$/.test(l)).map(Number), n = Math.round((1 + Math.sqrt(1 + 8 * v.length)) / 2);
+  return v.length >= 6 && n * (n - 1) / 2 === v.length ? { v, n } : v.length > 120 && v.length % 120 === 0 ? { v:v.slice(-120), n:16 } : { err:v.length };
+}
+function nppSolve(v, n, a){
+  const Q = []; let k = 0; for(let j = 1; j < n; j++) for(let i = 0; i + j < n; i++) Q.push({ i, j:i + j, d:j * a, R:v[k++] });
+  const ok = Q.filter(q => q.R > 0 && q.R < NPP_OPEN), use = [...Array(n).keys()].filter(e => ok.filter(q => q.i === e || q.j === e).length > 2), at = new Map(use.map((e, i) => [e, i])), D = ok.filter(q => at.has(q.i) && at.has(q.j)), p = use.length + 1;
+  if(use.length < 4 || D.length <= p) return { Q, open:Q.length - ok.length, bad:true };
+  const row = q => { const r = Array(p).fill(0); r[at.get(q.i)] = r[at.get(q.j)] = 1; r[p-1] = -1 / (Math.PI * q.d) * a; return r; }; // last unknown = rho / a, keeps the numbers alike
+  const M = Array.from({ length:p }, (_, i) => Array(2 * p + 1).fill(0).map((_, j) => j === p + 1 + i ? 1 : 0)); // [AtA | AtR | I]
+  D.forEach(q => { const r = row(q); r.forEach((x, i) => { if(!x) return; r.forEach((y, j) => { M[i][j] += x * y; }); M[i][p] += x * q.R; }); });
+  for(let c = 0; c < p; c++){ let b = c; for(let i = c + 1; i < p; i++) if(Math.abs(M[i][c]) > Math.abs(M[b][c])) b = i; if(Math.abs(M[b][c]) < 1e-10) return { Q, open:Q.length - ok.length, bad:true };
+    [M[c], M[b]] = [M[b], M[c]]; const w = M[c][c]; M[c] = M[c].map(x => x / w); M.forEach((R, i) => { if(i !== c && R[c]){ const f = R[c]; M[i] = R.map((x, j) => x - f * M[c][j]); } }); }
+  const X = M.map(r => r[p]); let ss = 0; D.forEach(q => { q.res = q.R - row(q).reduce((s, x, i) => s + x * X[i], 0); ss += q.res * q.res; });
+  const s2 = ss / (D.length - p), rho = X[p-1] * a, err = 2 * a * Math.sqrt(Math.max(0, s2 * M[p-1][2 * p])), G = Array(n).fill(null); use.forEach((e, i) => { G[e] = X[i]; });
+  const med = [...use.map(e => G[e])].sort((x, y) => x - y)[use.length >> 1];
+  D.forEach(q => { q.rho = rho - Math.PI * q.d * q.res; });
+  return { Q, D, G, rho, err, sure:rho > 0 && err < rho * .5, open:Q.length - ok.length, noise:Math.sqrt(s2), weak:G.map((g, i) => g === null || g > med * 1.8 ? i + 1 : 0).filter(Boolean) };
+}
+function nppTake(text, name, sim){
+  const r = nppParse(text); if(r.err !== undefined){ guardNote(`⚠️ عدد القراءات ${r.err} غير كامل. جهاز 16 قطبًا يرسل 120 قراءة`); return false; }
+  _npp = { v:r.v, n:r.n, name:cleanTxt(name), sim:!!sim, a:_npp ? _npp.a : 1 }; nppKeep(); openModal('npp_read'); return true;
+}
+function nppKeep(){ try{ localStorage.setItem(userKey('ert_os_npp_v1'), JSON.stringify(_npp)); }catch(_){} }
+async function nppFile(inp){ const f = inp.files && inp.files[0]; inp.value = ''; if(f) nppTake(await f.text(), f.name); }
+function nppSample(){ // shows the window without an instrument
+  const n = 16, G = Array.from({ length:n }, (_, i) => 150 + (i * 37 % 60)), o = []; let k = 0;
+  for(let j = 1; j < n; j++) for(let i = 0; i + j < n; i++) o.push((G[i] + G[i+j] - 100 / (Math.PI * j) + .15 * Math.sin(++k * 12.7)).toFixed(2)); nppTake(o.join('\n'), '🧪 مثال محاكاة', true);
+}
+async function nppListen(){
+  const say = t => { const e = document.getElementById('nppLive'); if(e) e.textContent = t; };
+  if(_nppPort){ _nppPort.stop = true; try{ await _nppPort.rd.cancel(); }catch(_){} return; }
+  if(!('serial' in navigator)){ guardNote('⚠️ هذا المتصفح لا يقرأ المنفذ. استخدم Edge أو Chrome على الحاسوب'); return; }
+  let port; try{ port = await navigator.serial.requestPort(); await port.open({ baudRate:9600 }); }catch(_){ guardNote('⚠️ لم يُفتح المنفذ. أغلق أي برنامج آخر يستخدمه'); return; }
+  const me = _nppPort = { port, rd:port.readable.getReader(), stop:false }, dec = new TextDecoder(); let buf = ''; const b = document.getElementById('nppListenBtn'); if(b) b.textContent = '⏹ إيقاف القراءة';
+  const count = () => buf.slice(0, buf.lastIndexOf('\n') + 1).split(/\r?\n/).filter(l => /^\s*\d+(\.\d+)?\s*$/.test(l)).length;
+  say('0 / 120');
+  try{ while(!me.stop){ const { value, done } = await me.rd.read(); if(done) break; buf = (buf + dec.decode(value, { stream:true })).slice(-20000); const c = count(); say(`${c} / 120`); if(c >= 120) break; } }catch(_){}
+  try{ await me.rd.cancel(); }catch(_){} try{ me.rd.releaseLock(); await port.close(); }catch(_){} _nppPort = null;
+  if(count() >= 120) nppTake(buf.slice(0, buf.lastIndexOf('\n')).split(/\r?\n/).filter(l => /^\s*\d+(\.\d+)?\s*$/.test(l)).slice(0, 120).join('\n'), 'USB'); else { const x = document.getElementById('nppListenBtn'); if(x) x.textContent = '🔌 اقرأ من USB'; }
+}
+function nppCsv(){ if(!_npp) return; const r = nppSolve(_npp.v, _npp.n, _npp.a);
+  dl(`${stampFileName('New_Pole_Pole')}.csv`, ['Plus,Minus,Distance_m,R_ohm,Rho_approx_ohm_m,Data_type', ...r.Q.map(q => `${q.i+1},${q.j+1},${+q.d.toFixed(3)},${q.R},${r.sure && q.rho > 0 ? q.rho.toFixed(1) : ''},${_npp.sim ? 'SIMULATION' : 'IMPORTED_NOT_VERIFIED'}`)].join('\n')); }
+function nppModal(t, b){
+  t.textContent = '🔌 قراءة جهاز بقطبين (New Pole-Pole)'; if(!_npp) try{ const v = JSON.parse(localStorage.getItem(userKey('ert_os_npp_v1'))); if(v && Array.isArray(v.v) && v.n * (v.n - 1) / 2 === v.v.length && v.v.every(Number.isFinite) && v.a > 0) _npp = { ...v, name:cleanTxt(String(v.name)) }; }catch(_){}
+  const r = _npp && nppSolve(_npp.v, _npp.n, _npp.a), f1 = v => (+v).toFixed(1);
+  b.innerHTML = `<div class="card sky" style="gap:8px"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:end">
+      <div class="field"><label>المسافة بين الأقطاب (متر):</label><input id="nppA" type="number" min="0.05" step="0.05" value="${_npp ? _npp.a : 1}" onchange="if(_npp && +this.value > 0){ _npp.a = +this.value; nppKeep(); openModal('npp_read'); }" style="width:120px"></div>
+      <button id="nppListenBtn" onclick="nppListen()" class="btn btn-gold">${_nppPort ? '⏹ إيقاف القراءة' : '🔌 اقرأ من USB'}</button><b id="nppLive" class="mono"></b>
+      <label class="btn" style="cursor:pointer">📂 اختر ملف القراءات<input type="file" accept=".txt,.csv,.log" onchange="nppFile(this)" style="display:none"></label>
+      <button onclick="nppSample()" class="btn">🧪 مثال محاكاة</button><button onclick="openModal('manual');ERT_LIBRARY.select('npp')" class="btn">📖 شرح الطريقة</button></div>
+    <div style="font-size:12px;color:#cbd5e1;line-height:1.7">وصل الجهاز ثم اضغط القراءة، وبعدها ابدأ المسح من شاشة الجهاز. البرنامج يقرأ فقط ولا يرسل أي أمر.</div></div>
+    ${r ? `<div class="card" style="gap:8px;margin-top:8px"><div class="card-h"><span>${_npp.name}</span><button onclick="nppCsv()" class="btn">📊 CSV</button></div>
+      <div style="color:#fca5a5;font-size:12.5px;font-weight:800">${_npp.sim ? '⚠️ محاكاة — ليست نتائج ميدانية' : '⚠️ قراءات مستوردة لم يتم التحقق منها'}</div>
+      <div class="fv-n" style="font-size:12.5px"><div>القراءات <b>${_npp.v.length}</b></div><div>دائرة مفتوحة <b>${r.open}</b></div>${r.bad ? '' : `<div>متوسط مقاومة الأرض <b>${r.sure ? `${f1(r.rho)} ± ${f1(r.err)} Ω·m` : '—'}</b></div><div>تذبذب القراءة <b>${r.noise.toFixed(2)} Ω</b></div><div>أقطاب ضعيفة <b>${r.weak.join('، ') || '0'}</b></div>`}</div>
+      ${r.bad || !r.sure ? '<div style="color:#fde047;font-size:12.5px;font-weight:700">لا يمكن فصل مقاومة الأرض عن تلامس الأقطاب في هذه القراءات. قلل المسافة بين الأقطاب أو حسن التلامس.</div>' : ''}
+      <div class="row" style="gap:6px"><button onclick="_nppView='r';openModal('npp_read')" class="btn ${_nppView === 'r' ? 'btn-gold' : ''}">القراءة كما هي (أوم)</button>${r.sure ? `<button onclick="_nppView='rho';openModal('npp_read')" class="btn ${_nppView === 'rho' ? 'btn-gold' : ''}">مقاومة الأرض التقريبية</button>` : ''}</div>
+      <canvas id="nppCv" style="width:100%;height:270px;background:#000;border-radius:8px"></canvas>
+      <div style="font-size:12px;color:#cbd5e1">${_nppView === 'rho' && r.sure ? 'خريطة تقريبية: جزء من تغير الأرض يختفي مع تلامس الأقطاب. لا تحدد بها مكان حفر.' : 'هذه مقاومة القطبين وتلامسهما معًا، وليست مقاومة الأرض في العمق.'}</div></div>` : ''}`;
+  if(r) requestAnimationFrame(() => nppDraw(r));
+}
+function nppDraw(r){
+  const P = prepCanvas(document.getElementById('nppCv') || document.createElement('canvas')); if(!P) return; const { ctx:c, W, H } = P, n = _npp.n, rho = _nppView === 'rho' && r.sure, L = r.Q.filter(q => rho ? q.rho > 0 : true), ok = r.Q.filter(q => q.R < NPP_OPEN).map(q => Math.log(q.R)), lo = Math.min(...ok), hi = Math.max(...ok), l = 44, T = 30, X = v => l + 16 + v / (n - 1) * (W - l - 32), Y = j => T + (j - .5) / (n - 1) * (H - T - 8), w = (W - l - 32) / (n - 1) * .94, h = (H - T - 8) / (n - 1) * .94;
+  c.direction = 'ltr'; c.font = '700 11px system-ui'; c.textAlign = 'center'; c.fillStyle = '#94a3b8'; for(let i = 0; i < n; i++) c.fillText(i + 1, X(i), 16); c.textAlign = 'right'; for(let j = 1; j < n; j += 2) c.fillText(rho ? (.867 * j * _npp.a).toFixed(1) : j, l - 6, Y(j) + 4);
+  L.forEach(q => { const t = hi > lo ? (Math.log(Math.min(q.R, NPP_OPEN)) - lo) / (hi - lo) : .5; c.fillStyle = q.R >= NPP_OPEN ? '#475569' : rho ? ertColor(q.rho, 1) : `hsl(${230 - 230 * Math.max(0, Math.min(1, t))},85%,52%)`; c.fillRect(X((q.i + q.j) / 2) - w / 2, Y(q.j - q.i) - h / 2, w, h); });
+}
+
 // ================= UNIVERSAL ALL-FORMATS BUNDLE (ZIP) + GOOGLE DRIVE =================
 const _crcTbl = (() => {
   const t = new Uint32Array(256);
@@ -7802,7 +7887,7 @@ function _buildRes2dinvDat(title){
     '1',  // x = true horizontal distance
     '0'   // no I.P. data
   ];
-  const _resRow = (E, r) => r.arrTag === 'PP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
+  const _resRow = (E, r) => r.arrTag === 'PP' || r.arrTag === 'NPP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
   const E = resPos('0.000');
   rds.forEach(r => lines.push(_resRow(E, r)));
   lines.push('0', '0', '0', '0', '0', '');
@@ -7811,7 +7896,7 @@ function _buildRes2dinvDat(title){
 
 function _buildRes3dinvDat(title){
   const g = S.grid, a = spM().toFixed(4), rows = [];
-  const _resRow = (E, r) => r.arrTag === 'PP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
+  const _resRow = (E, r) => r.arrTag === 'PP' || r.arrTag === 'NPP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
   packLines().forEach(({ l, y }) => { const E = resPos(y.toFixed(4)); resOk(l).forEach(r => rows.push(_resRow(E, r))); });
   return [
     resTitle(title) + ' (3D) - ' + SIM_MARK,
@@ -9377,7 +9462,7 @@ window.ERT_LIBRARY = (() => {
     end(); return h + (sec ? '</div>' : '');
   }
   const f = (v, d = 2) => Number(v).toLocaleString('en-US', { maximumFractionDigits:d, minimumFractionDigits:d, useGrouping:false });
-  const svg = (pts, top) => { const W = 280, y = 32; return `<svg class="lib-svg" viewBox="0 0 ${W} 56" xmlns="http://www.w3.org/2000/svg"><line x1="10" y1="${y}" x2="${W-10}" y2="${y}" stroke="#64748b" stroke-width="2"/>${pts.map(([x, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="${'AB'.includes(c) ? '#ef4444' : '#38bdf8'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#060b16" font-family="Segoe UI,sans-serif">${c}</text>`).join('')}<text x="${W/2}" y="12" text-anchor="middle" direction="ltr" font-size="10" font-weight="800" fill="#fde047" font-family="Segoe UI,sans-serif">${top}</text></svg>`; };
+  const svg = (pts, top) => { const W = 280, y = 32; return `<svg class="lib-svg" viewBox="0 0 ${W} 56" xmlns="http://www.w3.org/2000/svg"><line x1="10" y1="${y}" x2="${W-10}" y2="${y}" stroke="#64748b" stroke-width="2"/>${pts.map(([x, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="${'AB+'.includes(c) ? '#ef4444' : '#38bdf8'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#060b16" font-family="Segoe UI,sans-serif">${c}</text>`).join('')}<text x="${W/2}" y="12" text-anchor="middle" direction="ltr" font-size="10" font-weight="800" fill="#fde047" font-family="Segoe UI,sans-serif">${top}</text></svg>`; };
 
   // key: names, picture, K for spacing a and level n, order of the electrodes, then [text in Arabic, text in English] for: idea, strong, weak, use
   const ARR = {
@@ -9417,6 +9502,10 @@ window.ERT_LIBRARY = (() => {
       idea:['قطب تيار وقطب جهد على الخط، والقطبان الآخران بعيدان في جهتين متعاكستين.', 'One current and one voltage electrode on the line; the other two are far away on opposite sides.'],
       strong:['أكبر عمق وأوسع تغطية أفقية.', 'Greatest depth and widest sideways cover.'],
       weak:['أقل دقة في فصل الأهداف، ويلتقط تشويش الأرض لأن المسافة بين M وN كبيرة. البعد المطلوب للقطبين نحو عشرين مثل أكبر مسافة ليقل الخطأ عن 5% تقريبًا.', 'Poorest at separating targets, and it picks up ground noise because M and N are far apart. The remote electrodes need about twenty times the greatest spacing to keep the error near 5%.'], use:['مساحة ضيقة وهدف كبير عميق.', 'A tight site with a large deep target.'] },
+    new_pole_pole:{ ar:'القطبين الجديدة', en:'New pole-pole', svg:svg([[70,'+'],[205,'−']], 'n a'), k:'R(i,j) = G(i) + G(j) − ρa / (π n a)', order:'+ −',
+      idea:['قطبان فقط، والتيار والجهد على القطبين نفسيهما. راجع كتيب «طريقة القطبين الجديدة».', 'Two electrodes only, with current and voltage on the same pair. See the booklet “The new pole-pole method”.'],
+      strong:['لا سلك بعيد، ولا أسلاك جهد منفصلة. مناسبة لجهاز بسيط ببطارية.', 'No remote cable and no separate voltage wires. Suits a simple battery instrument.'],
+      weak:['تلامس الأقطاب أكبر كثيرًا من إشارة الأرض، ويزيد الخطأ مع المسافة.', 'Electrode contact is far larger than the ground signal, and the error grows with distance.'], use:['خطوط قصيرة وتربة رطبة، كفحص أولي.', 'Short lines in moist soil, as a first look.'] },
     reciprocal:{ ar:'القياس المتبادل', en:'Reciprocal check', svg:svg([[36,'M'],[105,'A'],[175,'B'],[244,'N']], '(A,B) ↔ (M,N)'), k:'R (AB, MN) = R (MN, AB)', order:'A B ↔ M N',
       idea:['كل قراءة تقاس مرتين مع تبديل زوج التيار وزوج الجهد. النتيجتان يجب أن تتساويا.', 'Each reading is taken twice with the current and voltage pairs exchanged. Both results must agree.'],
       strong:['أفضل قياس حقيقي لخطأ الحقل.', 'The best real measure of field error.'],
@@ -9434,7 +9523,7 @@ window.ERT_LIBRARY = (() => {
   function arrayBooklet(){
     const N = S.count, a = spM(), I = .03, rho = 100;
     const card = k => { const m = ARR[k], q = arrayQuads(k, N), deep = q.reduce((p, c) => c.z > p.z ? c : p), t = arrTerms(deep.a, deep.b, deep.m, deep.n), K = 2 * Math.PI * a / Math.abs(t.reduce((s, [g, r]) => s + g / r, 0));
-      const lv = {}; if(!['full_matrix', 'gradient', 'reciprocal'].includes(k)) q.forEach(c => { const w = Math.min(...[c.a, c.b, c.m, c.n].filter(Boolean).flatMap((x, i, L) => L.slice(i + 1).map(y => Math.abs(x - y)))); if((w === 1 || k.startsWith('wenner') || k === 'pole_pole') && !lv[c.lvl] && c.lvl <= 6) lv[c.lvl] = c.z; });
+      const lv = {}; if(!['full_matrix', 'gradient', 'reciprocal'].includes(k)) q.forEach(c => { const w = Math.min(...[c.a, c.b, c.m, c.n].filter(Boolean).flatMap((x, i, L) => L.slice(i + 1).map(y => Math.abs(x - y)))); if((w === 1 || k.startsWith('wenner') || k.endsWith('pole_pole')) && !lv[c.lvl] && c.lvl <= 6) lv[c.lvl] = c.z; });
       return `## ${m[isAr() ? 'ar' : 'en']}
 @${m.svg}
 = ${m.k}
@@ -9449,8 +9538,9 @@ ${Object.keys(lv).length ? `| ${T('المستوى', 'Level')} n | ${Object.keys(
 | ${T('عدد القراءات الكامل', 'All readings')} | ${q.length}
 | ${T('أقصى عمق متوسط', 'Greatest median depth')} | ${f(q.reach * a, 1)} ${T('م', 'm')}
 | ${T('طول الخط لعمق 30 مترًا', 'Line length for 30 m depth')} | ${f(30 / q.reach * (N - 1), 0)} ${T('م', 'm')}
-| ${T('المعامل K لأعمق قراءة', 'K of the deepest reading')} | ${f(K, 0)} ${T('م', 'm')}
-| ${T('الجهد المتوقع عند 30 مللي أمبير و100 أوم·متر', 'Expected voltage at 30 mA and 100 Ω·m')} | ${f(rho * I / K * 1000, 2)} ${T('مللي فولت', 'mV')}
+${k === 'new_pole_pole' ? `| ${T('جزء الأرض في أقرب قراءة، عند 100 أوم·متر', 'Ground part of the nearest reading, at 100 Ω·m')} | ${f(rho / Math.PI / a, 2)} ${T('أوم', 'Ω')}
+| ${T('جزء الأرض في أبعد قراءة', 'Ground part of the farthest reading')} | ${f(rho / Math.PI / a / (N - 1), 2)} ${T('أوم', 'Ω')}` : `| ${T('المعامل K لأعمق قراءة', 'K of the deepest reading')} | ${f(K, 0)} ${T('م', 'm')}
+| ${T('الجهد المتوقع عند 30 مللي أمبير و100 أوم·متر', 'Expected voltage at 30 mA and 100 Ω·m')} | ${f(rho * I / K * 1000, 2)} ${T('مللي فولت', 'mV')}`}
 
 @<button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.applyArray('${k}')">${T('⚡ استخدم هذه المصفوفة', '⚡ Use this array')}</button>`; };
     const off = k => { const m = OFF[k]; return `## ${m[isAr() ? 'ar' : 'en']} — ${T('شرح فقط', 'explanation only')}
@@ -9697,6 +9787,92 @@ In this version the calculated value comes from the simulation model, so it meas
 ## 15. Temperature correction
 Resistivity falls about 2% per degree:
 = ρ(25) = ρ(T) × (1 + 0.02 (T − 25))`) },
+
+  { id:'npp', icon:'🔋', t:['طريقة القطبين الجديدة', 'The new pole-pole method'], s:['شرح كامل لجهاز بطارية بقطبين', 'Full guide for a two-electrode battery instrument'], body:() => T(`## 1. الفكرة
+الجهاز يضع بطاريته بين قطبين، ويقيس التيار المار بينهما، ثم يحسب المقاومة. بعدها ينتقل إلى زوج آخر.
+= R = (V بطارية − V مقاومة القياس) / I
+في 16 قطبًا عدد الأزواج:
+= N (N − 1) / 2 = 16 × 15 / 2 = 120
+## 2. ترتيب القراءات
+1. المستوى الأول: 1 مع 2، ثم 2 مع 3، حتى 15 مع 16. (15 قراءة)
+2. المستوى الثاني: 1 مع 3، ثم 2 مع 4. (14 قراءة)
+3. هكذا حتى المستوى 15: القطب 1 مع 16. (قراءة واحدة)
+## 3. الفرق عن طريقة قطب وقطب المعروفة
+| البند | قطب وقطب | القطبين الجديدة
+| أقطاب التيار | واحد على الخط وواحد بعيد | القطبان نفساهما
+| أقطاب الجهد | واحد على الخط وواحد بعيد | القطبان نفساهما
+| تلامس الأقطاب | لا يدخل في القراءة تقريبًا | يدخل كله في القراءة
+| سلك بعيد | مطلوب | غير مطلوب
+! القراءة المباشرة هي مقاومة القطبين وما يلامسهما من تربة. لا ترسمها على أنها مقاومة الأرض في العمق.
+## 4. القانون
+G مقاومة تأريض كل قطب، وd المسافة بين القطبين. من جمع جهود القطبين في الأرض ينتج:
+= R(i,j) = G(i) + G(j) − ρa(i,j) / (π d)
+وρa هنا هي نفسها قيمة طريقة قطب وقطب. إذن الأرض موجودة داخل القراءة، لكنها جزء صغير منها.
+**مثال:** تربة 100 أوم·متر، وتأريض كل قطب 228 أوم، والمسافة 1 متر. جزء الأرض 100 / 3.14 = 31.8 أوم من قراءة 424. وعند 15 مترًا يصبح 2.1 أوم فقط من 454.
+## 5. كيف يفصلها البرنامج
+لدينا 120 قراءة، والمجهول 16 تأريضًا ومتوسط واحد لمقاومة الأرض. البرنامج يحلها بطريقة المربعات الصغرى، ثم يحسب مقدار الشك.
+- إذا كان الشك أقل من نصف القيمة يعرض متوسط مقاومة الأرض وخريطة تقريبية.
+- إذا كان أكبر يقول إن الفصل غير ممكن، ولا يعرض رقمًا.
+- الخريطة تفقد جزءًا من تغير الأرض، لأنه يختلط بتأريض الأقطاب. هذا حد في الطريقة نفسها لا في الحساب.
+## 6. الخطأ والمسافة
+= خطأ ρ = π d × خطأ R
+خطأ 0.1 أوم عند 1 متر يعني 0.3 أوم·متر، وعند 150 مترًا يعني 47. لذلك تصلح الطريقة للخطوط القصيرة: مسافة 0.5 إلى 2 متر بين الأقطاب.
+## 7. خطوات العمل
+1. اغرس الأقطاب بعمق متساوٍ، ورطب حول كل قطب بالمقدار نفسه.
+2. شغل اختبار المقاومة في الجهاز، وأصلح القطب المختلف عن غيره.
+3. افتح **الملفات المحفوظة** ثم **قراءة جهاز بقطبين**، واكتب المسافة.
+4. وصل الجهاز واضغط **اقرأ من USB**، ثم ابدأ المسح من شاشة الجهاز. فتح المنفذ قد يعيد تشغيل الجهاز، لذلك افتحه قبل بدء المسح.
+5. بعد 120 قراءة تظهر النتيجة. احفظها بزر CSV.
+6. أعد المسح مرة ثانية وقارن. إذا اختلفت القراءات كثيرًا فالتلامس غير ثابت.
+القيمة 1000 تعني دائرة مفتوحة: التيار أصغر مما يقيسه الجهاز.
+## 8. متى لا تستخدمها
+- الرمل الجاف والصخر: التلامس أكبر من مدى الجهاز.
+- الأهداف العميقة والخطوط الطويلة.
+- أي قرار حفر. أكد بطريقة رباعية مثل فينر أو شلمبرجير.
+## 9. تطوير الجهاز
+إضافة سلكي جهد منفصلين لقطبين آخرين تحوله إلى قياس رباعي، فيخرج تلامس الأقطاب من القراءة. وعكس اتجاه التيار في كل قراءة يلغي الجهد الطبيعي للأرض.`, `## 1. The idea
+The instrument puts its battery across two electrodes, measures the current between them and works out the resistance. Then it moves to another pair.
+= R = (V battery − V shunt) / I
+With 16 electrodes the number of pairs is:
+= N (N − 1) / 2 = 16 × 15 / 2 = 120
+## 2. Order of the readings
+1. Level 1: 1 with 2, then 2 with 3, up to 15 with 16. (15 readings)
+2. Level 2: 1 with 3, then 2 with 4. (14 readings)
+3. And so on to level 15: electrode 1 with 16. (one reading)
+## 3. How it differs from the known pole-pole
+| Item | Pole-pole | New pole-pole
+| Current electrodes | One on the line, one far away | The same two
+| Voltage electrodes | One on the line, one far away | The same two
+| Electrode contact | Hardly enters the reading | Enters it fully
+| Remote cable | Needed | Not needed
+! The direct reading is the resistance of the two electrodes and the soil touching them. Do not draw it as the resistivity of the ground at depth.
+## 4. The law
+G is the earthing resistance of each electrode and d the distance of the pair. Adding the voltages of both electrodes in the ground gives:
+= R(i,j) = G(i) + G(j) − ρa(i,j) / (π d)
+Here ρa is the same value as in the pole-pole method. So the ground is inside the reading, but only a small part of it.
+**Example:** soil 100 Ω·m, earthing 228 Ω for each electrode, distance 1 m. The ground part is 100 / 3.14 = 31.8 Ω of a reading of 424. At 15 m it is only 2.1 Ω of 454.
+## 5. How the program separates it
+There are 120 readings, and the unknowns are 16 earthing values and one mean ground resistivity. The program solves them by least squares and then works out the doubt.
+- If the doubt is below half of the value it shows the mean ground resistivity and an approximate map.
+- If it is larger it says that separation is not possible and gives no number.
+- The map loses part of the change in the ground, as it mixes with the earthing of the electrodes. That is a limit of the method, not of the calculation.
+## 6. Error and distance
+= error of ρ = π d × error of R
+An error of 0.1 Ω means 0.3 Ω·m at 1 m, and 47 at 150 m. So the method suits short lines: 0.5 to 2 m between electrodes.
+## 7. Working steps
+1. Drive all electrodes to the same depth and wet each one equally.
+2. Run the resistance test of the instrument and repair the electrode that differs.
+3. Open **Saved files**, then **Read a two-electrode instrument**, and type the spacing.
+4. Connect it and press **Read from USB**, then start the scan on the instrument’s screen. Opening the port may restart the instrument, so open it before the scan.
+5. The result appears after 120 readings. Save it with the CSV button.
+6. Scan again and compare. If the readings differ much, the contact is not steady.
+The value 1000 means an open circuit: the current is smaller than the instrument can measure.
+## 8. When not to use it
+- Dry sand and rock: contact is beyond the range of the instrument.
+- Deep targets and long lines.
+- Any drilling decision. Confirm with a four-electrode method such as Wenner or Schlumberger.
+## 9. Improving the instrument
+Two separate voltage wires to two other electrodes turn it into a four-electrode instrument, which removes the contact from the reading. Reversing the current in each reading cancels the natural voltage of the ground.`) },
 
   { id:'analysis', icon:'🔬', t:['التحليل والتفسير', 'Analysis and interpretation'], s:['قراءة المقطع والمنحنيات وحدود الثقة', 'Reading sections and curves, and how far to trust them'], body:() => T(`## 1. قيم المقاومة الشائعة
 | المادة | أوم·متر
@@ -10262,6 +10438,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'طريقة القطبين الجديدة: مصفوفة في البرنامج، ونافذة تقرأ جهازًا بقطبين، وكتيب', 'New pole-pole method: an array, a window that reads a two-electrode instrument, and a booklet'],
     ['2026-12-26', 'المكتبة الكاملة، ومصفوفات جديدة: فينر بيتا وجاما، وقطب وثنائي القطب، وقطب وقطب، والقياس المتبادل', 'The full library, and new arrays: Wenner beta and gamma, pole-dipole, pole-pole and the reciprocal check'],
     ['2026-12-26', 'حساب المعامل والعمق في الخط المنحني من مواقع الأقطاب الفعلية', 'Factor and depth on a bent line from the real electrode positions'],
     ['2026-12-26', 'تصحيح عمق كل قراءة وأقصى عمق للخط', 'Corrected depth of every reading and greatest depth of the line'],
@@ -10340,6 +10517,27 @@ const L10N = (() => {
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
   Object.assign(EN, { "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+    "🔌 قراءة جهاز بقطبين":"🔌 Read a two-electrode instrument",
+    "🔌 قراءة جهاز بقطبين (New Pole-Pole)":"🔌 Two-electrode instrument (New Pole-Pole)",
+    "⚠️ عدد القراءات {} غير كامل. جهاز 16 قطبًا يرسل 120 قراءة":"⚠️ {} readings are not a full set. A 16-electrode instrument sends 120 readings",
+    "⚠️ هذا المتصفح لا يقرأ المنفذ. استخدم Edge أو Chrome على الحاسوب":"⚠️ This browser cannot read the port. Use Edge or Chrome on the computer",
+    "⚠️ لم يُفتح المنفذ. أغلق أي برنامج آخر يستخدمه":"⚠️ The port did not open. Close any other program that uses it",
+    "⏹ إيقاف القراءة":"⏹ Stop reading",
+    "🔌 اقرأ من USB":"🔌 Read from USB",
+    "📂 اختر ملف القراءات":"📂 Choose a readings file",
+    "🧪 مثال محاكاة":"🧪 Simulated example",
+    "📖 شرح الطريقة":"📖 About this method",
+    "وصل الجهاز ثم اضغط القراءة، وبعدها ابدأ المسح من شاشة الجهاز. البرنامج يقرأ فقط ولا يرسل أي أمر.":"Connect the instrument, press read, then start the scan on its screen. The program only reads and sends no command.",
+    "⚠️ قراءات مستوردة لم يتم التحقق منها":"⚠️ Imported readings, not verified",
+    "دائرة مفتوحة":"Open circuit",
+    "متوسط مقاومة الأرض":"Mean ground resistivity",
+    "تذبذب القراءة":"Reading scatter",
+    "أقطاب ضعيفة":"Weak electrodes",
+    "لا يمكن فصل مقاومة الأرض عن تلامس الأقطاب في هذه القراءات. قلل المسافة بين الأقطاب أو حسن التلامس.":"Ground resistivity cannot be separated from electrode contact in these readings. Reduce the spacing or improve the contact.",
+    "القراءة كما هي (أوم)":"Reading as it is (Ω)",
+    "مقاومة الأرض التقريبية":"Approximate ground resistivity",
+    "خريطة تقريبية: جزء من تغير الأرض يختفي مع تلامس الأقطاب. لا تحدد بها مكان حفر.":"Approximate map: part of the change in the ground is lost in the electrode contact. Do not choose a drilling point from it.",
+    "هذه مقاومة القطبين وتلامسهما معًا، وليست مقاومة الأرض في العمق.":"This is the resistance of both electrodes and their contact, not the resistivity of the ground at depth.",
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
     "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
@@ -10816,6 +11014,29 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('ru') lists the missing ones.
   const OTHER = { fr:{
+    "🔌 Read a two-electrode instrument": "🔌 Lire un appareil à deux électrodes",
+    "🔌 Two-electrode instrument (New Pole-Pole)": "🔌 Appareil à deux électrodes (New Pole-Pole)",
+    "⚠️ {} readings are not a full set. A 16-electrode instrument sends 120 readings": "⚠️ {} mesures : série incomplète. Un appareil à 16 électrodes envoie 120 mesures",
+    "⚠️ This browser cannot read the port. Use Edge or Chrome on the computer": "⚠️ Ce navigateur ne lit pas le port. Utilisez Edge ou Chrome sur l’ordinateur",
+    "⚠️ The port did not open. Close any other program that uses it": "⚠️ Le port ne s’est pas ouvert. Fermez tout autre programme qui l’utilise",
+    "⏹ Stop reading": "⏹ Arrêter la lecture",
+    "🔌 Read from USB": "🔌 Lire par USB",
+    "📂 Choose a readings file": "📂 Choisir un fichier de mesures",
+    "🧪 Simulated example": "🧪 Exemple simulé",
+    "📖 About this method": "📖 À propos de la méthode",
+    "Connect the instrument, press read, then start the scan on its screen. The program only reads and sends no command.": "Branchez l’appareil, lancez la lecture, puis démarrez la mesure sur son écran. Le programme lit seulement et n’envoie aucune commande.",
+    "⚠️ SIMULATION — NOT FIELD RESULTS": "⚠️ SIMULATION — PAS DES RÉSULTATS DE TERRAIN",
+    "⚠️ Imported readings, not verified": "⚠️ Mesures importées, non vérifiées",
+    "Open circuit": "Circuit ouvert",
+    "Mean ground resistivity": "Résistivité moyenne du sol",
+    "Reading scatter": "Dispersion des mesures",
+    "Weak electrodes": "Électrodes faibles",
+    "Ground resistivity cannot be separated from electrode contact in these readings. Reduce the spacing or improve the contact.": "Ces mesures ne permettent pas de séparer la résistivité du sol du contact des électrodes. Réduisez l’espacement ou améliorez le contact.",
+    "Reading as it is (Ω)": "Mesure brute (Ω)",
+    "Approximate ground resistivity": "Résistivité approchée du sol",
+    "Approximate map: part of the change in the ground is lost in the electrode contact. Do not choose a drilling point from it.": "Carte approchée : une partie des variations du sol se perd dans le contact des électrodes. N’y choisissez pas un point de forage.",
+    "This is the resistance of both electrodes and their contact, not the resistivity of the ground at depth.": "C’est la résistance des deux électrodes et de leur contact, pas la résistivité du sol en profondeur.",
+    "New Pole-Pole": "Pôle-pôle nouveau",
     "📚 Library and manuals": "📚 Bibliothèque et notices",
     "Library and manuals": "Bibliothèque et notices",
     "Operation, maintenance, equations and analysis": "Utilisation, entretien, équations et analyse",
@@ -12315,6 +12536,29 @@ const L10N = (() => {
     "💾 Session and settings saved safely": "💾 Session et paramètres enregistrés en toute sécurité",
     "The browser cannot shut down Windows directly — you can shut down from the Windows menu now": "Le navigateur ne peut pas éteindre Windows directement — vous pouvez éteindre depuis le menu Windows maintenant"
   }, es:{
+    "🔌 Read a two-electrode instrument": "🔌 Leer un equipo de dos electrodos",
+    "🔌 Two-electrode instrument (New Pole-Pole)": "🔌 Equipo de dos electrodos (New Pole-Pole)",
+    "⚠️ {} readings are not a full set. A 16-electrode instrument sends 120 readings": "⚠️ {} lecturas: serie incompleta. Un equipo de 16 electrodos envía 120 lecturas",
+    "⚠️ This browser cannot read the port. Use Edge or Chrome on the computer": "⚠️ Este navegador no lee el puerto. Use Edge o Chrome en el ordenador",
+    "⚠️ The port did not open. Close any other program that uses it": "⚠️ El puerto no se abrió. Cierre cualquier otro programa que lo use",
+    "⏹ Stop reading": "⏹ Detener la lectura",
+    "🔌 Read from USB": "🔌 Leer por USB",
+    "📂 Choose a readings file": "📂 Elegir archivo de lecturas",
+    "🧪 Simulated example": "🧪 Ejemplo simulado",
+    "📖 About this method": "📖 Sobre el método",
+    "Connect the instrument, press read, then start the scan on its screen. The program only reads and sends no command.": "Conecte el equipo, pulse leer y luego inicie la medición en su pantalla. El programa solo lee y no envía ninguna orden.",
+    "⚠️ SIMULATION — NOT FIELD RESULTS": "⚠️ SIMULACIÓN — NO SON RESULTADOS DE CAMPO",
+    "⚠️ Imported readings, not verified": "⚠️ Lecturas importadas, sin verificar",
+    "Open circuit": "Circuito abierto",
+    "Mean ground resistivity": "Resistividad media del suelo",
+    "Reading scatter": "Dispersión de la lectura",
+    "Weak electrodes": "Electrodos débiles",
+    "Ground resistivity cannot be separated from electrode contact in these readings. Reduce the spacing or improve the contact.": "En estas lecturas no se puede separar la resistividad del suelo del contacto de los electrodos. Reduzca el espaciamiento o mejore el contacto.",
+    "Reading as it is (Ω)": "Lectura tal cual (Ω)",
+    "Approximate ground resistivity": "Resistividad aproximada del suelo",
+    "Approximate map: part of the change in the ground is lost in the electrode contact. Do not choose a drilling point from it.": "Mapa aproximado: parte del cambio del suelo se pierde en el contacto de los electrodos. No elija con él un punto de perforación.",
+    "This is the resistance of both electrodes and their contact, not the resistivity of the ground at depth.": "Es la resistencia de los dos electrodos y su contacto, no la resistividad del suelo en profundidad.",
+    "New Pole-Pole": "Polo-Polo nuevo",
     "📚 Library and manuals": "📚 Biblioteca y manuales",
     "Library and manuals": "Biblioteca y manuales",
     "Operation, maintenance, equations and analysis": "Uso, mantenimiento, ecuaciones y análisis",
@@ -13811,6 +14055,29 @@ const L10N = (() => {
     "(UTC+08:00) Beijing, Hong Kong, Singapore": "(UTC+08:00) Pekín, Hong Kong, Singapur",
     "(UTC+09:00) Seoul": "(UTC+09:00) Seúl"
   }, de:{
+    "🔌 Read a two-electrode instrument": "🔌 Zwei-Elektroden-Gerät lesen",
+    "🔌 Two-electrode instrument (New Pole-Pole)": "🔌 Zwei-Elektroden-Gerät (New Pole-Pole)",
+    "⚠️ {} readings are not a full set. A 16-electrode instrument sends 120 readings": "⚠️ {} Messungen sind kein voller Satz. Ein Gerät mit 16 Elektroden sendet 120 Messungen",
+    "⚠️ This browser cannot read the port. Use Edge or Chrome on the computer": "⚠️ Dieser Browser kann den Anschluss nicht lesen. Nutzen Sie Edge oder Chrome am Computer",
+    "⚠️ The port did not open. Close any other program that uses it": "⚠️ Der Anschluss ließ sich nicht öffnen. Schließen Sie andere Programme, die ihn nutzen",
+    "⏹ Stop reading": "⏹ Lesen beenden",
+    "🔌 Read from USB": "🔌 Über USB lesen",
+    "📂 Choose a readings file": "📂 Messdatei wählen",
+    "🧪 Simulated example": "🧪 Simuliertes Beispiel",
+    "📖 About this method": "📖 Zur Methode",
+    "Connect the instrument, press read, then start the scan on its screen. The program only reads and sends no command.": "Gerät anschließen, Lesen drücken, dann die Messung am Gerät starten. Das Programm liest nur und sendet keinen Befehl.",
+    "⚠️ SIMULATION — NOT FIELD RESULTS": "⚠️ SIMULATION — KEINE FELDERGEBNISSE",
+    "⚠️ Imported readings, not verified": "⚠️ Importierte Messungen, nicht geprüft",
+    "Open circuit": "Offener Stromkreis",
+    "Mean ground resistivity": "Mittlerer spezifischer Widerstand des Bodens",
+    "Reading scatter": "Streuung der Messung",
+    "Weak electrodes": "Schwache Elektroden",
+    "Ground resistivity cannot be separated from electrode contact in these readings. Reduce the spacing or improve the contact.": "In diesen Messungen lässt sich der Boden nicht von der Ankopplung der Elektroden trennen. Verringern Sie den Abstand oder verbessern Sie die Ankopplung.",
+    "Reading as it is (Ω)": "Messung unverändert (Ω)",
+    "Approximate ground resistivity": "Ungefährer Widerstand des Bodens",
+    "Approximate map: part of the change in the ground is lost in the electrode contact. Do not choose a drilling point from it.": "Ungefähre Karte: Ein Teil der Bodenänderung geht in der Ankopplung verloren. Wählen Sie damit keinen Bohrpunkt.",
+    "This is the resistance of both electrodes and their contact, not the resistivity of the ground at depth.": "Das ist der Widerstand beider Elektroden samt Ankopplung, nicht der des Bodens in der Tiefe.",
+    "New Pole-Pole": "Pol-Pol neu",
     "📚 Library and manuals": "📚 Bibliothek und Handbücher",
     "Library and manuals": "Bibliothek und Handbücher",
     "Operation, maintenance, equations and analysis": "Bedienung, Wartung, Gleichungen und Auswertung",
@@ -15307,6 +15574,29 @@ const L10N = (() => {
     "(UTC+08:00) Beijing, Hong Kong, Singapore": "(UTC+08:00) Peking, Hongkong, Singapur",
     "(UTC+09:00) Seoul": "(UTC+09:00) Seoul"
   }, tr:{
+    "🔌 Read a two-electrode instrument": "🔌 İki elektrotlu cihazı oku",
+    "🔌 Two-electrode instrument (New Pole-Pole)": "🔌 İki elektrotlu cihaz (New Pole-Pole)",
+    "⚠️ {} readings are not a full set. A 16-electrode instrument sends 120 readings": "⚠️ {} okuma tam bir set değil. 16 elektrotlu cihaz 120 okuma gönderir",
+    "⚠️ This browser cannot read the port. Use Edge or Chrome on the computer": "⚠️ Bu tarayıcı portu okuyamaz. Bilgisayarda Edge veya Chrome kullanın",
+    "⚠️ The port did not open. Close any other program that uses it": "⚠️ Port açılmadı. Onu kullanan diğer programları kapatın",
+    "⏹ Stop reading": "⏹ Okumayı durdur",
+    "🔌 Read from USB": "🔌 USB’den oku",
+    "📂 Choose a readings file": "📂 Okuma dosyası seç",
+    "🧪 Simulated example": "🧪 Simülasyon örneği",
+    "📖 About this method": "📖 Yöntem hakkında",
+    "Connect the instrument, press read, then start the scan on its screen. The program only reads and sends no command.": "Cihazı bağlayın, okumaya basın, sonra taramayı cihazın ekranından başlatın. Program yalnızca okur, komut göndermez.",
+    "⚠️ SIMULATION — NOT FIELD RESULTS": "⚠️ SİMÜLASYON — SAHA SONUCU DEĞİLDİR",
+    "⚠️ Imported readings, not verified": "⚠️ İçe aktarılan okumalar, doğrulanmadı",
+    "Open circuit": "Açık devre",
+    "Mean ground resistivity": "Zeminin ortalama özdirenci",
+    "Reading scatter": "Okuma saçılması",
+    "Weak electrodes": "Zayıf elektrotlar",
+    "Ground resistivity cannot be separated from electrode contact in these readings. Reduce the spacing or improve the contact.": "Bu okumalarda zemin özdirenci elektrot temasından ayrılamıyor. Aralığı azaltın veya teması iyileştirin.",
+    "Reading as it is (Ω)": "Okuma olduğu gibi (Ω)",
+    "Approximate ground resistivity": "Yaklaşık zemin özdirenci",
+    "Approximate map: part of the change in the ground is lost in the electrode contact. Do not choose a drilling point from it.": "Yaklaşık harita: zemindeki değişimin bir kısmı elektrot temasında kaybolur. Sondaj yerini buna göre seçmeyin.",
+    "This is the resistance of both electrodes and their contact, not the resistivity of the ground at depth.": "Bu, iki elektrodun ve temaslarının direncidir; derindeki zeminin özdirenci değildir.",
+    "New Pole-Pole": "Yeni Pol-Pol",
     "📚 Library and manuals": "📚 Kitaplık ve kılavuzlar",
     "Library and manuals": "Kitaplık ve kılavuzlar",
     "Operation, maintenance, equations and analysis": "Kullanım, bakım, denklemler ve analiz",
@@ -16836,7 +17126,7 @@ const L10N = (() => {
     [/ثلاثي الأبعاد \(ERT 3D\)/g, 'ثلاثي الأبعاد'], [/2D\s?\/\s?3D/g, 'ثنائي وثلاثي الأبعاد'], [/(خريطة|شرائح|ستارة|العرض المسطح|الخريطة) 3D/g, '$1 ثلاثية الأبعاد'], [/ستارة 2D/g, 'ستارة ثنائية الأبعاد'], [/360°/g, '360 درجة'], [/\b3D\b/g, 'ثلاثي الأبعاد'], [/\b2D\b/g, 'ثنائي الأبعاد'], [/ثلاثي الأبعاد ثلاثي الأبعاد/g, 'ثلاثي الأبعاد'],
     [/بالـ AI|\bAI\b/g, 'بالذكاء الاصطناعي'], [/START↔END/g, 'البداية والنهاية'], [/البداية START|نقطة البداية START/g, 'البداية'], [/\bSTART\b/g, 'البداية'], [/\bEND\b/g, 'النهاية'],
     [/أمان REV228|الأمان REV228/g, 'نظام الأمان'], [/REV228/g, 'إصدار 228'], [/DESAT/g, 'تشبع الترانزستور'], [/IMD/g, 'مراقب العزل'], [/IEC (\d+-\d+)/g, 'المواصفة $1'], [/WN \+ DP \+ SC \+ GR/g, 'فينر وثنائي القطب وشلمبرجير والتدرج'],
-    [/Wenner-Alpha/g, 'فينر ألفا'], [/Wenner-Beta/g, 'فينر بيتا'], [/Wenner-Gamma/g, 'فينر جاما'], [/Pole-Dipole/g, 'قطب وثنائي القطب'], [/Pole-Pole/g, 'قطب وقطب'], [/Reciprocal QC/g, 'القياس المتبادل'], [/Schlumberger/g, 'شلمبرجير'], [/Dipole-Dipole/g, 'ثنائي القطب'], [/Multi-Gradient/g, 'متعدد التدرج'], [/full_matrix/g, 'مصفوفة كاملة'],
+    [/Wenner-Alpha/g, 'فينر ألفا'], [/Wenner-Beta/g, 'فينر بيتا'], [/Wenner-Gamma/g, 'فينر جاما'], [/Pole-Dipole/g, 'قطب وثنائي القطب'], [/New Pole-Pole/g, 'القطبين الجديدة'], [/Pole-Pole/g, 'قطب وقطب'], [/Reciprocal QC/g, 'القياس المتبادل'], [/Schlumberger/g, 'شلمبرجير'], [/Dipole-Dipole/g, 'ثنائي القطب'], [/Multi-Gradient/g, 'متعدد التدرج'], [/full_matrix/g, 'مصفوفة كاملة'],
     [/ \/ RMS/g, ' / متوسط الخطأ'], [/نسبة الخطأ RMS|خطأ عكس RMS|تقارب RMS/g, m => m.replace(' RMS', '')], [/\bRMS\b/g, 'متوسط الخطأ'], [/منحنى VES/g, 'منحنى السبر الرأسي'], [/\bVES\b/g, 'السبر الرأسي'], [/\+T_on \/ (?:IP|سكون) \/ -T_on/g, 'موجبة ثم سكون ثم سالبة'], [/ ?\(T_on(?: \/ IP)?\)/g, ''], [/FAULT_LATCHED/g, 'عطل'], [/FSM/g, ''], [/T_on\s?=/g, 'المدة = '], [/ ?T_on/g, ''], [/(استقطاب المستحث|الحقن|اضمحلال) \(?(?:ERT \/ )?IP\)?/g, '$1'], [/\bIP\b/g, 'سكون'], [/ERT \/ سكون/g, ''], [/\bRc\b/g, 'المقاومة'], [/ρa?/g, 'المقاومة'], [/المقاومة المقاومة/g, 'المقاومة'],
     [/k ?Ω·m/g, 'ك أوم·م'], [/Ω·m/g, 'أوم·م'], [/kΩ/g, 'ك.أوم'], [/(\d)Ω/g, '$1 أوم'], [/(\d)\s?ms\b/g, '$1 م.ث'], [/\(ms\)/g, '(م.ث)'], [/(\d)\s?s\b/g, '$1 ث'], [/(\d|—)\s?cm\b/g, '$1 سم'], [/(\d)\s?m\b/g, '$1 م'], [/\((m|cm)\)/g, (_, u) => u === 'm' ? '' : ''], [/(\d)V\b/g, '$1 فولت'], [/(\d)mA\b/g, '$1 مللي أمبير'], [/±(\d)/g, '± $1'],
     [/\ba = /g, 'المسافة = '], [/\ba=/g, 'المسافة='], [/\(a\)/g, ''], [/\bL=/g, 'الطول='], [/\bv(\d)/g, '$1'], [/\bE(\d+)\.\.En?/g, 'ق1…'], [/\bT(\d+)\.\.Tn/g, 'هـ1…'], [/\bE(\d+)\b/g, 'ق$1'], [/\bL(\d+)\b/g, 'خ$1'], [/\bT(\d+)\b/g, 'هـ$1'], [/\bP(\d+)\b/g, 'ن$1'], [/\bAlt:/g, 'الارتفاع:'], [/\bWN\b/g, 'فينر'], [/\bDP\b/g, 'ثنائي'], [/\bSC\b/g, 'شلمبرجير'], [/\bGR\b/g, 'تدرج'], [/\+I ON/g, 'حقن موجب'], [/-I ON/g, 'حقن سالب'], [/سكون OFF/g, 'سكون'], [/\bA:(\d+) B:(\d+) M:(\d+) N:(\d+)/g, 'حقن $1-$2 قياس $3-$4'], [/\bRMS=/g, 'متوسط الخطأ='], [/\bCairo\b/g, 'القاهرة'], [/UTC/g, 'غرينتش'], [/  +/g, ' ']

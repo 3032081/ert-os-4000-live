@@ -31,14 +31,23 @@ async def main():
         await pg.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=30000)
         await pg.evaluate("enterApp('new_gps')"); await pg.wait_for_timeout(600)
         for n in ('16', '64'):
-            for arr in ('wenner', 'schlum', 'dipole', 'gradient', 'wenner_beta', 'wenner_gamma', 'pole_dipole', 'pole_pole', 'reciprocal', 'full_matrix'):
+            for arr in ('wenner', 'schlum', 'dipole', 'gradient', 'wenner_beta', 'wenner_gamma', 'pole_dipole', 'pole_pole', 'new_pole_pole', 'reciprocal', 'full_matrix'):
                 R = await pg.evaluate(READ, [n, arr]); r, a, t = R['r'], R['a'], f'{n} electrodes, {arr}: '
                 k = [factor(terms(d, a)) for d in r]; z = [median_depth(terms(d, a)) for d in r]; q = [d['z'] / v for d, v in zip(r, z)]
                 check(t + 'has readings at the asked spacing', len(r) > 0 and a == 10, (len(r), a))
-                check(t + 'K', all(abs(d['k'] / abs(v) - 1) < .005 for d, v in zip(r, k)))
+                check(t + 'K', all(abs(d['k'] * (2 if arr == 'new_pole_pole' else 1) / abs(v) - 1) < .005 for d, v in zip(r, k))) # two electrodes: pi d
                 check(t + 'K is positive for A, B, M, N', all(v > 0 for v in k), f'{sum(v < 0 for v in k)} of {len(k)} negative')
                 check(t + 'depth', all(abs(v - 1) < .02 for v in q), f'shown / true from {min(q):.2f} to {max(q):.2f}, mean {sum(q) / len(q):.2f}')
                 if arr != 'gradient': check(t + 'greatest depth is reachable', R['reach'] <= max(z) * 1.03, f"claims {R['reach']:.1f} m, deepest reading {max(z):.1f} m")
+        # new pole-pole reader: known ground and earthing in, the same out; refuses to guess when it cannot know
+        G = [150 + i * 37 % 90 for i in range(16)]
+        def device(rho, a, e): return [round(G[i] + G[i + j] - rho / (math.pi * j * a) + e * math.sin((i + 17 * j) * 12.7), 2) for j in range(1, 16) for i in range(16 - j)]
+        solve = "([v,a])=>{const r=nppSolve(v,16,a);return {rho:r.rho,err:r.err,sure:r.sure,G:r.G,open:r.open,bad:!!r.bad,weak:r.weak}}"
+        o = await pg.evaluate(solve, [device(100, 1, 0), 1]); check('new pole-pole: finds ground and earthing', o['sure'] and abs(o['rho'] - 100) < 1 and all(abs(x - y) < .1 for x, y in zip(o['G'], G)), o)
+        o = await pg.evaluate(solve, [device(100, 1, .3), 1]); check('new pole-pole: true value inside the stated doubt', abs(o['rho'] - 100) <= o['err'] * 1.5, o)
+        o = await pg.evaluate(solve, [device(100, 10, 5), 10]); check('new pole-pole: gives no number when it cannot separate', not o['sure'], o)
+        v = device(100, 1, 0); v[0] = 1000; o = await pg.evaluate(solve, [v, 1]); check('new pole-pole: open circuit left out', o['open'] == 1 and abs(o['rho'] - 100) < 1, o)
+        o = await pg.evaluate("[nppParse(Array(120).fill('12.50').join('\\r\\n')).n, nppParse('hello\\n1.00\\n2.00').err, nppSolve(Array(120).fill(1000),16,1).bad, nppListen.toString().includes('write')]"); check('new pole-pole: reads 120 lines, refuses a part, all open, never writes', o == [16, 2, True, False], o)
         # library: every array of the menu has its booklet entry, both languages are pure, and it never touches a survey in progress
         L = await pg.evaluate("""async()=>{const o=[...selArray.options].map(x=>x.value),r={menu:o.filter(k=>!ERT_LIBRARY.arrays[k])};
           for(const l of ['ar','en']){setLanguage(l);r[l]=ERT_LIBRARY.docs.map(d=>ERT_LIBRARY.toText(d)).join(' ')} setLanguage('ar');
