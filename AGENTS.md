@@ -63,10 +63,9 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size. — تم على فرع `antigravity/team-sync-fixes` (Antigravity، 2026-12-25، إصلاح تغطية `.float-top` وقص `ERT PRO AI 4000` تحت `.ui-tight` — مدمج في `main`).
 
 ### بانتظار صاحب المشروع / Waiting for the owner
-- `FAULT_PIN` is `4000` for every device and can be read in this public repo: let the owner set a private one on each device?
-- Surfer file: depth is written as a positive number, so a section drawn from it is upside down unless the user turns the axis. Add an `Elevation` column (negative depth) at the end?
-- RES3DINV file for a single line (one Y position): the manual advises at least 4 grid lines. Leave it out of the package unless a square was scanned?
-- Moving, turning or bending the line, or picking new start and end points, during a scan is still possible: lock it too?
+- Publish `claude/speed-128` (free-list item 3; must first join the new `main`).
+- The fault PIN stays `4000` by default until the project is finished (owner, 2026-12-25); before delivery, decide whether every device must get its own.
+- A factory PIN chosen by the owner opens the fault lock on every device (`isFactoryPin`, `checkPin`). Only its fingerprint is in `index.html`; never write the number in code, tests, commits, comments or here. A short number can still be found from the fingerprint by trying all numbers: before delivery, propose a longer one or a private build.
 - New ideas go here with one line of explanation, and are not built before approval. When the free list is empty, the round only reviews; do not invent work.
 
 ## الملفات / Files
@@ -93,14 +92,15 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 - Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- Live: `main` holds `claude/safety-pin` (PIN in the safety window, honest restart and update texts, merge lock) on top of `63fdfec`, merged by Claude with the owner's approval on 2026-12-25.
+- Live: `main` holds `claude/four-fixes` (own and factory PIN, line locked during a scan, Surfer elevation, RES3DINV for two lines or more), merged by Claude with the owner's approval on 2026-12-25.
 - Start new work of both tools from `origin/main`.
 - Look, chosen by the owner's request after comparing both versions: Antigravity's header, operation bar, map side buttons, settings sections and places windows; Claude's black field screen, opening card size, screen settings and control panel fit. Keep these.
 - Google sign-in (`signInWithRealGoogle`) is Antigravity's; it needs the owner's own OAuth Client ID and has not been tried with a real account yet. The access token stays in memory (`_driveToken`), never in storage.
 - Not verified: opening the exported files in RES2DINV / RES3DINV / Surfer, and physical MCU hardware connection on Windows.
-- Open: nothing waiting to be published.
+- Open: `claude/speed-128`.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — `claude/four-fixes`: the fault PIN can be changed in the safety window (`pinChange`, `faultPinNow`, `ert_os_fault_pin_v1`, this device only, not in backups; default stays 4000); the owner's factory PIN works on every device and as the current PIN when the own one is forgotten; the line can no longer be moved, turned, bent or re-picked during a scan (`lineLocked`, more `[data-lockset]` controls); Surfer file has a last column `Elev_rel_surface_m` (negative depth); the package holds a RES3DINV file only when two lines or more have readings. A new control that moves the line must be added to the lock list, or call `lineLocked()` if it is in a window or on the map. Merged to `main` with the owner's approval.
 - 2026-12-25 — Claude — `claude/safety-pin`: the safety window asks for the PIN (`faultReset`, `FAULT_PIN`) and no longer shows it on the button; a latched fault now survives reopening the program (`faultLatch`, `ert_os_fault_v1`), because a reload used to clear it; restart and update say what really happens (the program reloads, not Windows). Raise a fault only through `faultLatch()`. Merge lock rule added. Merged to `main` with the owner's approval.
 - 2026-12-25 — Claude — `claude/ready-2`: reviewed Antigravity's `a16faaa` and `2087ffe` (nothing of Claude's was lost) and joined them with `claude/export-formats`. No code change of its own. Not merged. Next: owner approval.
 - 2026-12-25 — Antigravity — synced `antigravity/map-tools` to `origin/main` (`33b4f51`), claimed & completed Free-list Items 4 & 5 on `antigravity/team-sync-fixes` (keeping 100% of Claude's `READ_ONLY`, `gotRx`/`isLive`, `AGENTS.md` team rules, and Item 1 untouched), and merged `origin/claude/ready` (`cd31a83`: `scanLocked` + `OTHER.fr`): extended `tests/smoke.py` (all 5 sizes + `DOCK` non-overlap, 28 windows AR/EN/FR, `scanLocked`, square line-by-line + `squarePlanDrag`, duplicate-safe save, rename, reload restore, 8-file export bundle, MCU `READ_ONLY`/`isLive`/lifecycle, and `1280×720` @ `125%`/`150%`); fixed Item 5 clipping/cover under `.ui-tight`; fixed P0 `openModal('power')`, `saveClientMeta` wipe, `exportClientHtmlReport` typo, XSS/KML escaping, EN ZIP/share HTML reports, `saveCurrentSurvey`/`squarePlanDrag` guards, `MCU_HUB` lifecycle, `startPickBendZone` `mapNeed()`, `#rcModC` `prepCanvas(c)` + null-guard, `notice: SIM_MARK` in `shareSavedSurveyFile` + `URL.revokeObjectURL` + `_remoteTokenMem` escaping, mobile `DOCK` non-overlap, RTL/zoom CSS, 33 append-only `L10N.EN` keys + French `OTHER.fr` parity, `.gitignore`, and `sw.js` `v6`. **Not merged to `main` — awaiting owner approval.**

@@ -27,7 +27,7 @@ def tried(name, txt, dim, more):
     try: f = read(txt, dim); why = '' if more(f) else {k: v for k, v in f.items() if k != 'rows'} | {'rows': len(f['rows'])}
     except Exception as e: why = repr(e)
     check(name, not why, why)
-FILES = "(()=>{const p=buildAllFormatsPackage().files,g=k=>p.find(f=>f.name.includes(k)).data;return [g('RES2DINV'),g('RES3DINV'),g('Surfer')]})()"
+FILES = "(()=>{const p=buildAllFormatsPackage().files,g=k=>(p.find(f=>f.name.includes(k))||{data:null}).data;return [g('RES2DINV'),g('RES3DINV'),g('Surfer')]})()"
 SCAN = "S.simSpeed=999;S.checking=false;startSurveyScan()"
 DONE = "!S.scanning&&S.scanIdx>=S.readings.length&&S.readings.length>0"
 async def main():
@@ -42,7 +42,7 @@ async def main():
             await pg.evaluate(SCAN); await pg.wait_for_function(DONE, timeout=60000)
             n, k, a = await pg.evaluate("[S.readings.length,S.count,spM()]"); d2, d3, su = await pg.evaluate(FILES)
             tried(t + 'line, RES2DINV', d2, 2, lambda f: MARK in f['title'] and f['dx'] == a and len(f['rows']) == n and max(max(r[1:9:2]) for r in f['rows']) <= (k - 1) * a)
-            tried(t + 'line, RES3DINV', d3, 3, lambda f: MARK in f['title'] and (f['nx'], f['ny']) == (k, 1) and len(f['rows']) == n)
+            check(t + 'line: no RES3DINV file', d3 is None)
             ok = await pg.evaluate("(()=>{const q=S.readings.map(r=>r.rho);S.readings[0].rho=0;const t=_buildRes2dinvDat('موقع تجربة');S.readings[0].rho=q[0];return t})()")
             tried(t + 'missing value left out, plain title', ok, 2, lambda f: len(f['rows']) == n - 1 and f['title'] == 'ERT survey - ' + MARK)
             await pg.evaluate("gridApply('on',true);gridApply('n',3)")
@@ -52,7 +52,7 @@ async def main():
             check(t + 'square: two lines saved, third empty', st['done'] == 2 and st['cur'] == 2 and st['idx'] == 0, st)
             tried(t + 'square, RES2DINV holds the last saved line', d2, 2, lambda f: ' - line 2 - ' in f['title'] and len(f['rows']) == st['n'][1])
             tried(t + 'square, RES3DINV', d3, 3, lambda f: f['ny'] == 3 and abs(f['dy'] - st['gap']) < 1e-3 and len(f['rows']) == sum(st['n']) and sorted({r[2] for r in f['rows']}) == [0, round(st['gap'], 4)])
-            R = [shlex.split(l) for l in su.split('\r\n')]; check(t + 'square, Surfer', len(R) == sum(st['n']) + 1 and all(len(r) == len(R[0]) and [float(v) for v in r[:-1]] and r[-1] == 'SIMULATION' for r in R[1:]), R[:2])
+            R = [shlex.split(l) for l in su.split('\r\n')]; check(t + 'square, Surfer', len(R) == sum(st['n']) + 1 and all(len(r) == len(R[0]) and [float(v) for v in r[:-2]] and r[-2] == 'SIMULATION' and float(r[-1]) == -float(r[2]) for r in R[1:]), R[:2])
             check(t + 'no page errors', not er, er); await c.close()
         await b.close()
 asyncio.run(main())
