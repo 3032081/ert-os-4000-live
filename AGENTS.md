@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — moved `#lineToolsBody` above the action row in `#fieldActionBar` so `#btnLineToolsToggle` (`▲ التحكم`) stays fixed in place and its menu opens above it (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — on `#splashScreen`, removed the `.sp-oem-badge` pill box, placed `NORTH NAVIGER P` (`.sp-oem-logo`) in sun-gold 3D lettering directly above `#splashLogoCv` as part of the E4 Sun/Earth emblem, and moved the `ERT OS 4000 • TerraMind AI` pill directly under `#spLangWrap` (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — reordered `#topHdr` end buttons to `⏻ Windows` → Sound (`🔊`) right before `#selLangWrap` → `#btnCloseApp` (`✕`) at the far-left edge on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — removed `#hdrSubTxt` from `#topHdr`, placed `NORTH NAVIGER P` in sun-gold 3D lettering directly above `#hdrLogoCv` inside `.hdr-earth-wrap`, and kept `.hdr-acts` on the same row beside the logo on desktop (`>=1180px`) on `antigravity/map-tools`. Next: owner review before merging to `main`.
