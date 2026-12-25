@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — fixed `SND.royalBoot()` autoplay/click `ctx.resume().then(...)` execution and added a dedicated Sound Settings section inside `openModal('settings')` (volume, mute, `bootTone`: space/royal/crystal/off, `clickTone`: soft/crystal/tech/classic, and UI/inj/alert toggles) while preserving all existing `🔊` buttons (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — locked `.splash-card` `minHeight` in `finish()` before hiding `#bootPanel`/`#subCv` (with `margin:auto 0` on `#splashActions`) so the card keeps its exact size after loading, and merged to `main` (`antigravity/map-tools`).
 - 2026-12-25 — Antigravity — moved `#btnCloseApp` (`✕`) to the top-right corner of `#topHdr` (start of `.hdr-right`, matching `#btnCloseSplash` on splash) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — redesigned `#btnExpandHdr` (`.taskbar-edge-btn`: `24px` slim × `>=185px` wide flush top tab) and `#drawerEdgeBtn` (`.drawer-edge-btn`: `26px` slim × `148px` tall vertical edge grip with `writing-mode:vertical-rl`) like professional desktop software (`antigravity/map-tools`). Next: owner review before merging to `main`.
