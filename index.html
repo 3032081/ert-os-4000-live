@@ -92,7 +92,9 @@ const SCR = (() => {
   .btn-gold{background:linear-gradient(180deg,#fef08a 0%,#f59e0b 55%,#d97706 100%);color:#090d16;border:1px solid #fde047;border-bottom:3px solid #78350f;font-weight:800;text-shadow:none;box-shadow:0 4px 14px rgba(245,158,11,.38),inset 0 1px 0 rgba(255,255,255,.55)}
   .btn-gold:hover{color:#050a14;box-shadow:0 6px 18px rgba(245,158,11,.5),inset 0 1px 0 rgba(255,255,255,.65)}
   .btn-sky{background:linear-gradient(180deg,#38bdf8 0%,#0284c7 55%,#0369a1 100%);color:#ffffff;border:1px solid #7dd3fc;border-bottom:3px solid #0c4a6e;box-shadow:0 4px 14px rgba(14,165,233,.36),inset 0 1px 0 rgba(255,255,255,.35)}
-  .btn-gps{background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 58%,#1e40af 100%);color:#ffffff;border:1px solid #93c5fd;border-bottom:3px solid #1e3a8a;box-shadow:0 4px 14px rgba(37,99,235,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+  .btn-gps{background:linear-gradient(180deg,#dc2626 0%,#b91c1c 58%,#7f1d1d 100%);color:#ffffff;border:1px solid #fca5a5;border-bottom:3px solid #450a0a;box-shadow:0 4px 14px rgba(220,38,38,.4),inset 0 1px 0 rgba(255,255,255,.32)}
+  .btn-gps.gps-yellow{background:linear-gradient(180deg,#fde047 0%,#eab308 58%,#a16207 100%);color:#0f172a;border-color:#fef08a;border-bottom-color:#713f12;text-shadow:none;box-shadow:0 0 14px rgba(250,204,21,.55)}
+  .btn-gps.gps-green{background:linear-gradient(180deg,#22c55e 0%,#16a34a 58%,#15803d 100%);color:#ffffff;border-color:#86efac;border-bottom-color:#14532d;box-shadow:0 0 14px rgba(34,197,94,.5)}
   .btn-purp{background:linear-gradient(180deg,#a855f7 0%,#7e22ce 58%,#6b21a8 100%);color:#faf5ff;border:1px solid #d8b4fe;border-bottom:3px solid #3b0764;box-shadow:0 4px 14px rgba(168,85,247,.36),inset 0 1px 0 rgba(255,255,255,.3)}
   .btn-red{background:linear-gradient(180deg,#f87171 0%,#dc2626 55%,#b91c1c 100%);color:#ffffff;border:1px solid #fca5a5;border-bottom:3px solid #7f1d1d;box-shadow:0 4px 14px rgba(239,68,68,.4),inset 0 1px 0 rgba(255,255,255,.35)}
   .btn-green{background:linear-gradient(180deg,#4ade80 0%,#16a34a 52%,#15803d 100%);color:#ffffff;border:1px solid #86efac;border-bottom:3px solid #14532d;box-shadow:0 4px 14px rgba(22,163,74,.42),inset 0 1px 0 rgba(255,255,255,.38)}
@@ -179,8 +181,8 @@ const SCR = (() => {
   .g-measure-bar.open{display:flex}
 
   /* FLOATING MAP OVERLAYS */
-  .float-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
-  .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.48);border-radius:10px;padding:4px 6px;pointer-events:auto;flex-wrap:wrap}
+  .float-top{position:absolute;top:6px;left:8px;right:auto;max-width:min(400px,calc(100vw - 24px));display:flex;justify-content:flex-start;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
+  .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(8,14,28,.94);border:1px solid rgba(251,191,36,.48);border-radius:9px;padding:3px 8px;pointer-events:auto;flex-wrap:wrap}
   .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw - 68px);font-size:10.5px;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
@@ -271,12 +273,12 @@ const SCR = (() => {
     .float-top .pill-bar{max-width:100%}
     .taskbar-edge-btn{display:none!important}
     .drawer-edge-btn{top:105px;transform:none;width:24px;min-height:110px;padding:8px 2px;font-size:11px;border-start-end-radius:10px;border-end-end-radius:10px}
-    .g-ctrls{inset-inline-end:8px;bottom:8px;gap:5px}.g-col{gap:4px}.g-btn{width:34px;height:34px;font-size:10.5px}.g-btn-gm{width:34px;height:34px}.g-btn-dir{width:36px;height:36px}.g-zoom-grp .g-btn{height:28px}
-    .g-layers-sheet{inset-inline-end:52px;top:52px;width:calc(100% - 62px)}
+    .g-ctrls{inset-inline-end:6px;bottom:8px;gap:5px}.g-col{gap:4px}.g-btn{width:34px;height:34px;font-size:10.5px}.g-btn-gm{width:34px;height:34px}.g-btn-dir{width:36px;height:36px}.g-zoom-grp .g-btn{height:28px}
+    .g-layers-sheet{inset-inline-end:48px;top:52px;width:calc(100% - 58px)}
     .ft-top>*{flex-shrink:0;white-space:nowrap}
   }
   @media(max-width:700px) and (max-height:720px){#gBtn3D{display:none!important}.mini-sec{height:180px}}
-  @media(min-width:701px){.g-ctrls{inset-inline-end:60px}.g-layers-sheet{inset-inline-end:114px}}
+  @media(min-width:701px){.g-ctrls{inset-inline-end:12px}.g-layers-sheet{inset-inline-end:64px}}
   @media(max-width:380px){.brand-txt b{font-size:8.6px!important}.hdr-earth-wrap{width:46px!important}}
   body.map-off .g-ctrls,body.map-off .g-layers-sheet,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
@@ -296,8 +298,11 @@ const SCR = (() => {
   @media(max-width:600px){.brand-txt b{font-size:clamp(8px,2.45vw,13px)!important}}
   #guardNote{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:2900;width:max-content;max-width:min(88vw,420px);padding:12px 16px;border-radius:12px;background:#3b0d0d;border:2px solid #f87171;color:#fff;font-size:14px;font-weight:800;line-height:1.7;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.7);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
   #guardNote.show{opacity:1;visibility:visible}
-  #mapOff{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;text-align:center;font-size:12.5px;line-height:1.7;color:#cbd5e1;background:radial-gradient(circle at 50% 40%,#12244a,#050a14)}
-  #mapOff b{font-size:15px;color:#ffe680}
+  body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
+  #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
+  body.map-off #mapOff{display:block}
+  #blackGridCanvas{width:100%;height:100%;display:block}
+  .mapoff-bar{position:absolute;top:38px;left:8px;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   #sndPanel{position:fixed;z-index:3600;width:min(270px,calc(100vw - 16px));display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;background:#0c162b;border:1.5px solid rgba(56,189,248,.6);box-shadow:0 18px 50px rgba(0,0,0,.75);font-size:13px;color:#f1f5f9}
   #sndPanel[hidden]{display:none}
   #sndPanel .snd-h,#sndPanel .snd-v{display:flex;justify-content:space-between;align-items:center}
@@ -455,7 +460,7 @@ const SCR = (() => {
       <div id="bootTube" class="boot-bar-bg wait"><div id="bootBar" class="boot-bar-fill"></div></div>
       <div class="boot-steps">
         <div id="bs1" data-i18n="bs1" class="boot-step">⚡ نواة الحقن والمصفوفة</div>
-        <div id="bs2" data-i18n="bs2" class="boot-step">🗺️ تحميل خرائط Google ثلاثية الأبعاد</div>
+        <div id="bs2" onclick="toggleMapEnabled()" style="cursor:pointer" title="اضغط لفتح أو إغلاق الخريطة" data-i18n="bs2" class="boot-step">🗺️ تحميل خرائط Google ثلاثية الأبعاد</div>
         <div id="bs3" data-i18n="bs3" class="boot-step">🔵 تحديد الموقع الحالي</div>
         <div id="bs4" data-i18n="bs4" class="boot-step">🛡️ نظام الأمان</div>
       </div>
@@ -502,6 +507,7 @@ const SCR = (() => {
         <button onclick="enterApp('new_gps')" data-i18n="spNewGps" class="btn" style="min-height:44px;background:linear-gradient(135deg,#1d4ed8,#0284c7);border-color:#60a5fa;color:#fff">🔵 مسح جديد + GPS حي</button>
         <button onclick="enterApp('files')" data-i18n="files" class="btn" style="min-height:44px;background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff">💾 الملفات المحفوظة</button>
       </div>
+      <button onclick="toggleMapEnabled()" id="spBtnMapToggle" class="btn" style="width:100%;min-height:40px;border-color:#38bdf8;color:#bae6fd">🗺️ الخريطة: مفعّلة (اضغط لإغلاقها)</button>
       <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="width:100%;min-height:42px">⚙️ الإعدادات</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;color:#94a3b8;margin-top:2px" class="mono">
@@ -536,7 +542,8 @@ const SCR = (() => {
         </div>
       </div>
       <div class="hdr-acts">
-        <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔵 موقعي</button>
+        <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
+        <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
         <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
         <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
@@ -831,6 +838,14 @@ const SCR = (() => {
       <div id="mapStage" class="map-stage">
         <div id="map"></div>
         <canvas id="geoDepthCanvas"></canvas>
+        <div id="mapOff">
+          <canvas id="blackGridCanvas"></canvas>
+          <div class="mapoff-bar">
+            <button id="blackModeBtn" onclick="toggleBlackDiagramMode()" class="btn btn-purp" style="min-height:28px;padding:3px 9px;font-size:11px">📊 مخطط: تلقائي (2D/3D)</button>
+            <button onclick="openModal('grid')" class="btn btn-gold" style="min-height:28px;padding:3px 9px;font-size:11px">▦ إعدادات المربع</button>
+            <button onclick="toggleMapEnabled()" class="btn btn-sky" style="min-height:28px;padding:3px 9px;font-size:11px">🗺️ تفعيل الخريطة</button>
+          </div>
+        </div>
 
         <!-- REAL GOOGLE MAPS-STYLE FLOATING SIDE CONTROLS (2 NON-OVERLAPPING COLUMNS) -->
         <div class="g-ctrls">
@@ -838,7 +853,7 @@ const SCR = (() => {
             <button id="gBtnLayers" onclick="toggleGMapLayersSheet()" class="g-btn g-btn-gm" style="background:#cbe8f5;color:#0f172a" title="طبقات وتفاصيل الخريطة">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
             </button>
-            <button id="gBtnCompass" onclick="resetNorth()" class="g-btn g-btn-gm" title="الشمال / البوصلة">
+            <button id="gBtnCompass" onclick="toggleCompassMode()" class="g-btn g-btn-gm" title="البوصلة / الشمال الحقيقي">
               <span id="gCompassNeedle">
                 <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12,3 15.5,12 12,11 8.5,12" fill="#dc2626"/><polygon points="12,21 15.5,12 12,13 8.5,12" fill="#cbd5e1" stroke="#64748b" stroke-width=".6"/></svg>
               </span>
@@ -853,7 +868,7 @@ const SCR = (() => {
             <button id="gBtnShare" onclick="shareCurrentLocation()" class="g-btn g-btn-gm sq" title="مشاركة / نسخ رابط الموقع">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </button>
-            <button id="gBtnLoc" onclick="snapStartToGps()" class="g-btn g-btn-gm sq" title="موقعي الحالي (GPS)">
+            <button id="gBtnLoc" onclick="cycleGoogleLocMode()" class="g-btn g-btn-gm sq" title="تثبيت الموقع / متابعة بالبوصلة (خرائط جوجل)">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#0f172a"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
             </button>
             <button id="gBtnDir" onclick="openGoogleDirections()" class="g-btn g-btn-dir" title="الاتجاهات (خرائط جوجل)">
@@ -861,8 +876,9 @@ const SCR = (() => {
             </button>
           </div>
           <div class="g-col">
+            <button id="gBtnAccount" data-raw onclick="openModal('g_account')" class="g-btn g-btn-gm" title="حساب Gmail والخرائط الأوفلاين والمفضلات" style="font-weight:900;font-size:14px;color:#0f766e;border-color:#0f766e">G</button>
             <button id="gBtnFlip" onclick="toggleFlipUnderground()" class="g-btn" title="قلب الخريطة (عرض العمق)" style="border-color:#38bdf8;color:#bae6fd">🔄</button>
-            <button id="gBtn3D" onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
+            <button id="gBtn3D" data-raw onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
             <div class="g-zoom-grp">
               <button onclick="rotateMap3D(-25)" class="g-btn" title="تدوير يسار">↺</button>
               <button onclick="rotateMap3D(25)" class="g-btn" title="تدوير يمين">↻</button>
@@ -1574,16 +1590,261 @@ let curLayerKey = 'y', mapReady = false;
 const gTileUrl = k => ['0','1','2','3'].map(s => `https://mt${s}.google.com/vt/lyrs=${k}&x={x}&y={y}&z={z}`);
 
 // No WebGL, or the map library could not be downloaded: everything except the map keeps working
-let MAP_OFF = false;
+let MAP_OFF = false, MAP_WEBGL_UNAVAILABLE = false;
+try{ S.mapDisabled = localStorage.getItem('ert_os_map_disabled_v1') === '1'; }catch(_){ S.mapDisabled = false; }
 function mapStandIn(){
-  MAP_OFF = true; document.body.classList.add('map-off'); const W = () => document.getElementById('map');
+  MAP_WEBGL_UNAVAILABLE = true; MAP_OFF = true; document.body.classList.add('map-off');
+  const W = () => document.getElementById('map');
   const V = { getContainer:W, getCanvas:() => document.createElement('canvas'), getElement:() => document.createElement('div'), project:() => ({ x:-9999, y:-9999 }), unproject:() => ({ lng:S.startLon, lat:S.startLat }), getCenter:() => ({ lng:S.startLon, lat:S.startLat }), getLngLat:() => ({ lng:S.startLon, lat:S.startLat }), getZoom:() => 18, getPitch:() => 0, getBearing:() => 0, getSource:() => undefined, getLayer:() => undefined, isStyleLoaded:() => false, loaded:() => false };
   const P = new Proxy({}, { get:(t, k) => k === 'then' || typeof k === 'symbol' ? undefined : V[k] || (() => P) });
   class Off { constructor(){ return P; } }
   window.maplibregl = new Proxy({}, { get:() => Off });
-  const m = document.createElement('div'); m.id = 'mapOff';
-  m.innerHTML = '<b>🗺️ الخريطة غير متاحة على هذا الجهاز</b><span>المسح والمقاطع والمجسم والتقرير تعمل كالمعتاد. حدد المربع بكتابة الطول والعرض.</span><button onclick="openModal(\'grid\')" class="btn btn-gold">▦ إعدادات المربع</button>';
-  document.getElementById('mapStage').appendChild(m); return P;
+  return P;
+}
+function applyMapEnabledState(){
+  MAP_OFF = MAP_WEBGL_UNAVAILABLE || !!S.mapDisabled;
+  document.body.classList.toggle('map-off', MAP_OFF);
+  const bMain = document.getElementById('btnToggleMap');
+  if(bMain){
+    bMain.textContent = MAP_OFF ? '⬛ الخريطة: مغلقة' : '🗺️ الخريطة: مفعّلة';
+    bMain.classList.toggle('on', !MAP_OFF);
+  }
+  const bSp = document.getElementById('spBtnMapToggle');
+  if(bSp){
+    bSp.textContent = MAP_OFF ? '⬛ الخريطة: مغلقة — شاشة سوداء (اضغط لتفعيلها)' : '🗺️ الخريطة: مفعّلة (اضغط لإغلاقها)';
+    bSp.classList.toggle('on', !MAP_OFF);
+  }
+  const _bs2 = document.getElementById('bs2');
+  if(_bs2 && S.mapDisabled) _bs2.textContent = '⬛ الخريطة مغلقة (شاشة سوداء مقسمة)';
+  if(MAP_OFF){
+    drawBlackGridCanvas();
+  } else if(map && map.resize){
+    setTimeout(() => { try{ map.resize(); drawAllMapLayers(); drawGeoDepthOverlay(); }catch(_){} }, 60);
+  }
+}
+function toggleMapEnabled(){
+  if(MAP_WEBGL_UNAVAILABLE && S.mapDisabled){
+    S.mapDisabled = false;
+    setStatus('⚠️ WebGL غير متاح على هذا الجهاز — تعمل الشاشة السوداء المقسمة بكامل الأوضاع');
+    applyMapEnabledState();
+    return;
+  }
+  S.mapDisabled = !S.mapDisabled;
+  try{ localStorage.setItem('ert_os_map_disabled_v1', S.mapDisabled ? '1' : '0'); }catch(_){}
+  applyMapEnabledState();
+  setStatus(MAP_OFF ? '⬛ تم إغلاق الخريطة — وضع الشاشة السوداء المقسمة (إلكترودات + حقن + قراءة)' : '🗺️ تم تفعيل الخريطة');
+}
+S.blackDiagramMode = 'auto'; // 'auto' | '2d' | '3d'
+function toggleBlackDiagramMode(){
+  const order = ['auto', '2d', '3d'];
+  S.blackDiagramMode = order[(order.indexOf(S.blackDiagramMode || 'auto') + 1) % order.length];
+  const btn = document.getElementById('blackModeBtn');
+  if(btn){
+    btn.textContent = S.blackDiagramMode === 'auto' ? '📊 مخطط: تلقائي (2D/3D)' : S.blackDiagramMode === '3d' ? '🧊 مخطط: 3D مجسم' : '📊 مخطط: 2D مقطع';
+  }
+  drawBlackGridCanvas();
+}
+function drawBlackGridCanvas(){
+  const cv = document.getElementById('blackGridCanvas');
+  if(!cv) return;
+  const r = cv.parentElement.getBoundingClientRect();
+  const W = Math.max(300, Math.round(r.width)), H = Math.max(240, Math.round(r.height));
+  if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  const x = cv.getContext('2d');
+  x.fillStyle = '#03050a';
+  x.fillRect(0, 0, W, H);
+  // Technical divided grid
+  const step = 32;
+  x.strokeStyle = 'rgba(30, 58, 95, 0.36)'; x.lineWidth = 1;
+  for(let gx = 0; gx < W; gx += step){ x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+  for(let gy = 0; gy < H; gy += step){ x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+  x.strokeStyle = 'rgba(56, 189, 248, 0.14)'; x.lineWidth = 1.2;
+  for(let gx = 0; gx < W; gx += step * 4){ x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+  for(let gy = 0; gy < H; gy += step * 4){ x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+
+  const padL = 52, padR = 44, padT = 68;
+  const g = S.grid, isSquare = !!(g && g.on && g.n > 1);
+  const nE = Math.max(4, S.electrodes.length || S.nElec || 16);
+  const curQ = (S.readings && S.readings[Math.min(S.scanIdx, Math.max(0, S.readings.length - 1))]) || null;
+  const active = S.scanning && curQ ? curQ : (S.scanIdx > 0 && S.readings[S.scanIdx - 1]) || null;
+  const want3d = S.blackDiagramMode === '3d' || (S.blackDiagramMode === 'auto' && isSquare);
+  const usableW = W - padL - padR;
+
+  // 1. TOP ZONE: Electrodes + Injection Arcs (or compact Square Grid above diagram)
+  let diagTop = Math.round(H * 0.37);
+  if(isSquare){
+    const sqH = Math.max(48, Math.round(H * 0.23));
+    const rows = g.n;
+    x.strokeStyle = 'rgba(250, 204, 21, 0.35)'; x.strokeRect(padL, padT, usableW, sqH);
+    for(let li = 0; li < rows; li++){
+      const y = padT + (li / Math.max(1, rows - 1)) * sqH;
+      const isCur = li === g.cur, isDone = !!g.lines[li];
+      x.strokeStyle = isCur ? '#fde047' : isDone ? '#22c55e' : 'rgba(148,163,184,0.38)';
+      x.lineWidth = isCur ? 2.4 : 1.1;
+      x.beginPath(); x.moveTo(padL, y); x.lineTo(padL + usableW, y); x.stroke();
+      x.fillStyle = isCur ? '#fef08a' : isDone ? '#86efac' : '#94a3b8';
+      x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'right';
+      x.fillText(`L${li+1}`, padL - 6, y + 3);
+      if(isCur){
+        for(let ei = 0; ei < nE; ei++){
+          const ex = padL + (ei / Math.max(1, nE - 1)) * usableW;
+          const el = S.electrodes[ei];
+          const col = !el || !el.checked ? '#64748b' : el.rc < 2 ? '#22c55e' : el.rc < 5 ? '#facc15' : '#ef4444';
+          x.beginPath(); x.arc(ex, y, 4.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
+          x.strokeStyle = '#fff'; x.lineWidth = 1; x.stroke();
+        }
+        if(active){
+          const ptX = idx => padL + ((idx - 1) / Math.max(1, nE - 1)) * usableW;
+          const ax = ptX(active.a), bx = ptX(active.b), mx = ptX(active.m), nx = ptX(active.n);
+          x.strokeStyle = '#fbbf24'; x.lineWidth = 2;
+          x.beginPath(); x.moveTo(ax, y); x.quadraticCurveTo((ax + bx) / 2, y - 18, bx, y); x.stroke();
+          x.strokeStyle = '#38bdf8'; x.lineWidth = 1.8;
+          x.beginPath(); x.moveTo(mx, y); x.quadraticCurveTo((mx + nx) / 2, y + 14, nx, y); x.stroke();
+        }
+      }
+    }
+    diagTop = padT + sqH + 18;
+  } else {
+    const lineY = Math.round(H * 0.27);
+    x.strokeStyle = 'rgba(245, 223, 148, 0.78)'; x.lineWidth = 2.4;
+    x.beginPath(); x.moveTo(padL, lineY); x.lineTo(padL + usableW, lineY); x.stroke();
+    for(let i = 0; i < nE; i++){
+      const ex = padL + (i / Math.max(1, nE - 1)) * usableW;
+      const el = S.electrodes[i];
+      let col = '#475569';
+      if(el && el.checked) col = el.rc < 2 ? '#22c55e' : el.rc < 5 ? '#facc15' : '#ef4444';
+      const isChk = S.checking && S.checkIdx === i;
+      const isAB = active && (active.a - 1 === i || active.b - 1 === i);
+      const isMN = active && (active.m - 1 === i || active.n - 1 === i);
+      if(isChk || isAB || isMN){
+        x.beginPath(); x.arc(ex, lineY, 11, 0, Math.PI * 2);
+        x.fillStyle = isAB ? 'rgba(245,158,11,0.35)' : isMN ? 'rgba(56,189,248,0.35)' : 'rgba(34,197,94,0.35)';
+        x.fill();
+      }
+      x.beginPath(); x.arc(ex, lineY, 5.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
+      x.strokeStyle = isAB ? '#fde047' : isMN ? '#7dd3fc' : '#ffffff'; x.lineWidth = 1.4; x.stroke();
+      x.fillStyle = '#e2e8f0'; x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'center';
+      x.fillText(`E${i+1}`, ex, lineY - 10);
+    }
+    if(active){
+      const px = idx => padL + ((idx - 1) / Math.max(1, nE - 1)) * usableW;
+      const ax = px(active.a), bx = px(active.b), mx = px(active.m), nx = px(active.n);
+      x.strokeStyle = '#fbbf24'; x.lineWidth = 2.4;
+      x.beginPath(); x.moveTo(ax, lineY); x.quadraticCurveTo((ax + bx) / 2, lineY - 36, bx, lineY); x.stroke();
+      x.fillStyle = '#fde047'; x.font = '800 10.5px ui-monospace, monospace'; x.textAlign = 'center';
+      x.fillText(`⚡ حقن A:${active.a}→B:${active.b}`, (ax + bx) / 2, lineY - 22);
+      x.strokeStyle = '#38bdf8'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(mx, lineY); x.quadraticCurveTo((mx + nx) / 2, lineY + 26, nx, lineY); x.stroke();
+      x.fillStyle = '#7dd3fc';
+      x.fillText(`📡 قياس M:${active.m}-N:${active.n}`, (mx + nx) / 2, lineY + 36);
+    }
+    diagTop = lineY + 46;
+  }
+
+  // 2. BOTTOM ZONE DIRECTLY UNDER ELECTRODES: 2D or 3D EXTRACTED RESULTS DIAGRAM
+  const diagH = Math.max(60, H - diagTop - 38);
+  const maxZ = Math.max(10, effDepth());
+  const prog = (S.readings && S.readings.length) ? Math.min(1, (S.scanIdx || 0) / S.readings.length) : 0;
+  const doneCnt = S.scanIdx || 0, totCnt = (S.readings && S.readings.length) || 0;
+  const pct = totCnt ? Math.round((doneCnt / totCnt) * 100) : 0;
+
+  if(want3d){
+    // 3D ISOMETRIC SUBSURFACE EXTRACTED RESULTS BLOCK
+    const cx = W / 2, cy = diagTop + diagH * 0.48;
+    const bw = Math.min(usableW * 0.42, diagH * 1.15), bh = bw * 0.42, bz = diagH * 0.46;
+    const proj = (xn, yn, zn) => {
+      const u = xn - 0.5, v = yn - 0.5;
+      return {
+        px: cx + (u - v) * bw,
+        py: cy + (u + v) * bh + zn * bz - bz * 0.35
+      };
+    };
+    // Back/bottom wireframe
+    const c000 = proj(0,0,0), c100 = proj(1,0,0), c110 = proj(1,1,0), c010 = proj(0,1,0);
+    const c001 = proj(0,0,1), c101 = proj(1,0,1), c111 = proj(1,1,1), c011 = proj(0,1,1);
+    x.fillStyle = 'rgba(15, 23, 42, 0.55)';
+    x.beginPath(); x.moveTo(c000.px,c000.py); x.lineTo(c100.px,c100.py); x.lineTo(c110.px,c110.py); x.lineTo(c010.px,c010.py); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(56, 189, 248, 0.48)'; x.lineWidth = 1.2;
+    [[c000,c100],[c100,c110],[c110,c010],[c010,c000],[c001,c101],[c101,c111],[c111,c011],[c011,c001],[c000,c001],[c100,c101],[c110,c111],[c010,c011]].forEach(([a,b]) => {
+      x.beginPath(); x.moveTo(a.px,a.py); x.lineTo(b.px,b.py); x.stroke();
+    });
+    // Plot 3D extracted voxels & anomalies
+    const cols3d = 12, rows3d = isSquare ? Math.min(8, g.n) : 4, deps3d = 6;
+    const pts3d = [];
+    for(let zi = 0; zi < deps3d; zi++){
+      const zN = (zi + 0.5) / deps3d;
+      for(let yi = 0; yi < rows3d; yi++){
+        const yN = (yi + 0.5) / rows3d;
+        for(let xi = 0; xi < cols3d; xi++){
+          const xN = (xi + 0.5) / cols3d;
+          if(prog > 0.02 && xN <= Math.max(0.15, prog * 1.05)){
+            const rho = evalSubsurface(xN, zN);
+            if(rho > 650 || rho < 55 || zi === 2){
+              const pt = proj(xN, yN, zN);
+              pts3d.push({ ...pt, rho, depthKey: xN + yN + zN, big: rho > 900 || rho < 45 });
+            }
+          }
+        }
+      }
+    }
+    pts3d.sort((a, b) => a.depthKey - b.depthKey);
+    pts3d.forEach(p => {
+      x.beginPath(); x.arc(p.px, p.py, p.big ? 6.5 : 3.4, 0, Math.PI * 2);
+      x.fillStyle = ertColor(p.rho, p.big ? 0.92 : 0.45); x.fill();
+    });
+    x.fillStyle = '#c084fc'; x.font = '800 11px ui-monospace, monospace'; x.textAlign = 'left';
+    x.fillText(`🧊 مخطط المستخرجات 3D (${isSquare ? 'شبكة مربعات' : 'خط مسح'}) • العمق 0 → ${maxZ.toFixed(1)}m`, padL, diagTop + 12);
+    x.fillStyle = '#7dd3fc'; x.fillText(`Z=${maxZ.toFixed(0)}m`, c011.px - 40, c011.py + 12);
+  } else {
+    // 2D PROGRESSIVE ERT RESISTIVITY CROSS-SECTION UNDER ELECTRODES
+    const cols = 32, rows = 12;
+    const cw = usableW / cols, ch = diagH / rows;
+    x.fillStyle = 'rgba(10, 16, 30, 0.82)';
+    x.fillRect(padL, diagTop, usableW, diagH);
+    const revCols = prog > 0.01 ? Math.max(1, Math.round(cols * Math.min(1, prog * 1.05))) : 0;
+    for(let ci = 0; ci < revCols; ci++){
+      const xN = (ci + 0.5) / cols;
+      for(let ri = 0; ri < rows; ri++){
+        const zN = (ri + 0.5) / rows;
+        const rho = evalSubsurface(xN, zN);
+        x.fillStyle = ertColor(rho, 0.88);
+        x.fillRect(padL + ci * cw, diagTop + ri * ch, cw + 0.6, ch + 0.6);
+      }
+    }
+    x.strokeStyle = 'rgba(56, 189, 248, 0.45)'; x.lineWidth = 1.2;
+    x.strokeRect(padL, diagTop, usableW, diagH);
+    // Depth ticks on left
+    x.fillStyle = '#94a3b8'; x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'right';
+    [0, 0.5, 1].forEach(f => {
+      const yy = diagTop + f * diagH;
+      x.fillText(`${(f * maxZ).toFixed(0)}m`, padL - 5, yy + 3);
+    });
+    // Overlay AI targets if any readings exist
+    if(prog > 0.05 && typeof runAiInterpretation === 'function'){
+      try{
+        const ai = runAiInterpretation();
+        (ai.targets || []).slice(0, 4).forEach((t, i) => {
+          const tx = padL + (t.xNorm ?? 0.5) * usableW;
+          const ty = diagTop + Math.min(0.92, (t.z || 2) / maxZ) * diagH;
+          x.beginPath(); x.arc(tx, ty, 7, 0, Math.PI * 2);
+          x.strokeStyle = '#fef08a'; x.lineWidth = 2; x.stroke();
+          x.fillStyle = '#fef08a'; x.font = '800 10px ui-monospace, monospace'; x.textAlign = 'center';
+          x.fillText(`T${i+1}`, tx, ty - 10);
+        });
+      }catch(_){}
+    }
+    x.fillStyle = '#7dd3fc'; x.font = '800 10.5px ui-monospace, monospace'; x.textAlign = 'left';
+    x.fillText(`📊 مخطط المستخرجات 2D تحت الأقطاب (0 → ${maxZ.toFixed(1)}m)`, padL + 6, diagTop + 14);
+  }
+
+  // Live reading HUD bar at bottom of black canvas
+  const rhoTxt = active ? `${Math.round(active.rho || 0)} Ω·m` : '—';
+  const zTxt = active ? `${(active.z || 0).toFixed(1)} m` : '—';
+  x.fillStyle = 'rgba(8,14,28,0.9)';
+  x.fillRect(padL, H - 30, usableW, 24);
+  x.strokeStyle = 'rgba(251,191,36,0.45)'; x.strokeRect(padL, H - 30, usableW, 24);
+  x.fillStyle = '#fef08a'; x.font = '800 11px ui-monospace, monospace'; x.textAlign = 'center';
+  x.fillText(`ρa: ${rhoTxt}   |   العمق Z: ${zTxt}   |   القراءات: ${doneCnt}/${totCnt} (${pct}%)   |   ${want3d ? '3D' : '2D'}`, W / 2, H - 14);
 }
 function makeMap(o){ try{ return new window.maplibregl.Map(o); } catch(_){ return mapStandIn(); } }
 const map = makeMap({
@@ -1779,6 +2040,35 @@ function addMeasurePoint(ll){
   if(el) el.textContent = gmMeasurePts.length < 2 ? '📏 اختر النقطة الثانية...' : `📏 المسافة: ${total >= 1000 ? (total/1000).toFixed(3)+' كم' : total.toFixed(1)+' م'} (${gmMeasurePts.length} نقاط)`;
 }
 
+const DEFAULT_PIN_LISTS = [
+  { id:'lst_confirmed', name:'الحدود المؤكدة', icon:'🏴', priv:'خاصة' },
+  { id:'lst_field',     name:'مواقع المسح',     icon:'🌍', priv:'خاصة' },
+  { id:'lst_study',     name:'الدراسة',         icon:'📋', priv:'خاصة' },
+  { id:'lst_fav',       name:'الأماكن المفضلة', icon:'❤️', priv:'خاصة' },
+  { id:'lst_star',      name:'الأماكن المميزة بنجمة', icon:'⭐', priv:'خاصة' }
+];
+const PIN_STYLE_ICONS = ['📍','🟡','💧','🏛️','💎','🏴','🚩','⭐','⛏️','🌿'];
+function getPinLists(){
+  try{
+    const raw = localStorage.getItem(userKey('ert_os_pin_lists_v1'));
+    if(raw){ const arr = JSON.parse(raw); if(Array.isArray(arr) && arr.length) return arr; }
+  }catch(_){}
+  return DEFAULT_PIN_LISTS.map(x => ({...x}));
+}
+function setPinLists(lists){
+  try{ localStorage.setItem(userKey('ert_os_pin_lists_v1'), JSON.stringify(lists)); }catch(_){}
+}
+function createNewPinList(){
+  const name = (prompt('اسم القائمة الجديدة (مثل: حدود منطقة حامد / أهداف 2026):') || '').trim();
+  if(!name) return;
+  const icon = (prompt('رمز القائمة (إيموجي اختياري):', '🚩') || '🚩').trim() || '🚩';
+  const lists = getPinLists();
+  const id = 'lst_' + Date.now();
+  lists.unshift({ id, name, icon, priv:'خاصة' });
+  setPinLists(lists);
+  if(S.openModalId === 'save_pin') openModal('save_pin');
+  else if(S.openModalId === 'saved_pins') openModal('saved_pins');
+}
 function getSavedPins(){
   try{ return JSON.parse(localStorage.getItem(userKey('ert_os_saved_pins_v1')) || '[]'); }catch(_){ return []; }
 }
@@ -1795,9 +2085,10 @@ function renderSavedPinsOnMap(){
   if(!mapReady || MAP_OFF) return;
   list.forEach(pin => {
     const cat = PIN_CATS[pin.cat] || PIN_CATS.survey;
+    const ico = pin.icon || cat.icon;
     const el = document.createElement('div');
     el.className = 'g-saved-marker';
-    el.innerHTML = `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${cat.color};border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:13px">${cat.icon}</span></div><div class="pin-lbl">${pin.name}</div>`;
+    el.innerHTML = `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${cat.color};border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:13px">${ico}</span></div><div class="pin-lbl">${pin.name}</div>`;
     el.onclick = e => { e.stopPropagation(); showPinCard(pin.id); };
     const mk = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([pin.lon, pin.lat]).addTo(map);
     savedPinMarkers.push(mk);
@@ -1815,27 +2106,29 @@ function openSavePinModal(lat, lon, editId){
   const existing = editId ? pins.find(p => p.id === editId) : null;
   const pLat = existing ? existing.lat : (typeof lat === 'number' ? lat : _gmCenter().lat);
   const pLon = existing ? existing.lon : (typeof lon === 'number' ? lon : _gmCenter().lon);
-  window._pinDraft = { id: editId || null, lat: pLat, lon: pLon };
+  window._pinDraft = { id: editId || null, lat: pLat, lon: pLon, icon: existing?.icon || '📍' };
   openModal('save_pin');
 }
 function savePinFromModal(){
   const name = (document.getElementById('pinNameInp')?.value || '').trim();
   if(!name){ alert('اكتب اسماً للدبوس أولاً'); return; }
-  const cat = document.getElementById('pinCatInp')?.value || 'survey';
+  const icon = window._pinDraft?.icon || '📍';
+  const cat = icon==='🟡'||icon==='💎' ? 'target' : icon==='💧' ? 'water' : icon==='🏛️' ? 'arch' : icon==='⭐' ? 'star' : 'survey';
   const note = (document.getElementById('pinNoteInp')?.value || '').trim();
+  const lists = [...document.querySelectorAll('.pin-list-chk:checked')].map(c => c.value);
   const coordsRaw = (document.getElementById('pinCoordsInp')?.value || '').split(/[,\s]+/).map(Number);
   const lat = (!isNaN(coordsRaw[0])) ? coordsRaw[0] : window._pinDraft.lat;
   const lon = (!isNaN(coordsRaw[1])) ? coordsRaw[1] : window._pinDraft.lon;
   const list = getSavedPins();
   if(window._pinDraft.id){
     const idx = list.findIndex(p => p.id === window._pinDraft.id);
-    if(idx >= 0) list[idx] = { ...list[idx], name, cat, note, lat, lon };
+    if(idx >= 0) list[idx] = { ...list[idx], name, icon, cat, note, lists, lat, lon };
   } else {
-    list.unshift({ id: 'pin_' + Date.now(), name, cat, note, lat, lon, ts: new Date().toISOString() });
+    list.unshift({ id: 'pin_' + Date.now(), name, icon, cat, note, lists, lat, lon, ts: new Date().toISOString() });
   }
   setSavedPins(list);
   closeModal();
-  setStatus(`📌 تم حفظ الدبوس "${name}" في قائمة المحفوظات`);
+  setStatus(`📌 تم حفظ المكان "${name}" (${lists.length ? lists.length + ' قائمة' : 'المحفوظات'})`);
 }
 function showPinCard(id){
   const pin = getSavedPins().find(p => p.id === id); if(!pin) return;
@@ -1907,16 +2200,29 @@ function toggleDrawer(forceClosed){
 }
 
 // ================= REAL HARDWARE HTTPS GPS (PULSING BLUE DOT) =================
-function activateRealGps(){
+function setGpsBtnState(state, label){
+  const b = document.getElementById('btnGpsTop');
+  if(!b) return;
+  b.classList.remove('gps-yellow', 'gps-green');
+  if(state === 'yellow') b.classList.add('gps-yellow');
+  else if(state === 'green') b.classList.add('gps-green');
+  if(label) b.textContent = label;
+}
+let _gpsRetryTimer = null, _gpsLocked = false;
+function activateRealGps(silent){
   if(!navigator.geolocation){
-    setStatus('⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً');
+    setGpsBtnState('red', '🔴 GPS غير متاح');
+    if(!silent) setStatus('⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً');
     return;
   }
-  document.getElementById('gpsStatus').textContent = 'جاري الالتقاط...';
-  document.getElementById('btnGpsTop').textContent = '🔵 جاري البحث...';
-  if(S.gpsWatchId !== null) navigator.geolocation.clearWatch(S.gpsWatchId);
+  if(_gpsRetryTimer){ clearTimeout(_gpsRetryTimer); _gpsRetryTimer = null; }
+  document.getElementById('gpsStatus').textContent = 'بحث داخلي...';
+  if(!_gpsLocked) setGpsBtnState('yellow', '🟡 جاري البحث...');
+  if(S.gpsWatchId !== null){ try{ navigator.geolocation.clearWatch(S.gpsWatchId); }catch(_){} }
   let firstFix = true;
   S.gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    _gpsLocked = true;
+    if(_gpsRetryTimer){ clearTimeout(_gpsRetryTimer); _gpsRetryTimer = null; }
     S.gpsLat = pos.coords.latitude;
     S.gpsLon = pos.coords.longitude;
     S.gpsAcc = Math.max(1.5, pos.coords.accuracy || 5);
@@ -1924,7 +2230,7 @@ function activateRealGps(){
     const altEl = document.getElementById('gpsAltTxt');
     if(altEl) altEl.textContent = (typeof alt === 'number' && !isNaN(alt)) ? `Alt: ${alt.toFixed(1)}m` : '🛰️ Satellite Lock';
     document.getElementById('gpsStatus').textContent = navigator.onLine ? 'GPS حقيقي ✓' : 'GPS أوفلاين ✓';
-    document.getElementById('btnGpsTop').textContent = navigator.onLine ? '🔵 GPS متصل ✓' : '🛰️ GPS أوفلاين ✓';
+    setGpsBtnState('green', navigator.onLine ? '🟢 GPS متصل ✓' : '🟢 GPS أوفلاين ✓');
     document.getElementById('gpsCoordsTxt').textContent = `${S.gpsLat.toFixed(6)}°N, ${S.gpsLon.toFixed(6)}°E`;
     document.getElementById('gpsAccTxt').textContent = `±${Math.round(S.gpsAcc)}m`;
     document.getElementById('manualCoords').value = `${S.gpsLat.toFixed(6)}, ${S.gpsLon.toFixed(6)}`;
@@ -1933,27 +2239,34 @@ function activateRealGps(){
     if(firstFix){
       firstFix = false;
       S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0;
-      map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom:19, duration:1100 });
+      if(!MAP_OFF) map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom:19, duration:1100 });
       rebuildSurvey(false);
-      setStatus(`🔵 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر`);
+      setStatus(`🟢 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر`);
     }
   }, err => {
-    // Fallback to last cached GPS fix if offline and waiting for satellite lock
+    _gpsLocked = false;
     let cached = null;
     try{ cached = JSON.parse(localStorage.getItem('ert_os_last_gps_v1') || 'null'); }catch(_){}
     if(cached && typeof cached.lat === 'number'){
       S.gpsLat = cached.lat; S.gpsLon = cached.lon; S.gpsAcc = cached.acc || 10;
-      document.getElementById('gpsStatus').textContent = 'آخر GPS محفوظ';
+      document.getElementById('gpsStatus').textContent = 'بحث داخلي (آخر GPS)';
       document.getElementById('gpsCoordsTxt').textContent = `${S.gpsLat.toFixed(6)}°N, ${S.gpsLon.toFixed(6)}°E`;
       document.getElementById('gpsAccTxt').textContent = `±${Math.round(S.gpsAcc)}m`;
       renderGpsBlueDot();
     } else {
-      document.getElementById('gpsStatus').textContent = 'تعذّر الإذن';
-      document.getElementById('btnGpsTop').textContent = '🔵 تفعيل GPS';
+      document.getElementById('gpsStatus').textContent = err && err.code === 1 ? 'بانتظار الإذن (بحث داخلي)' : 'بحث داخلي GPS...';
     }
-    setStatus('⚠️ يرجى السماح بإذن الموقع (Location) وتفعيل GPS الجهاز (يعمل بالأقمار الصناعية بدون إنترنت)');
+    if(err && err.code === 1) setGpsBtnState('red', '🔴 تفعيل الموقع');
+    else setGpsBtnState('yellow', '🟡 جاري البحث...');
+    if(!silent) setStatus('⚠️ GPS غير متاح حالياً — جاري البحث الداخلي تلقائياً حتى يتم التقاط الإشارة');
+    // Internal background search retry until GPS is acquired
+    const delay = (err && err.code === 1) ? 7000 : 3500;
+    _gpsRetryTimer = setTimeout(() => { if(!_gpsLocked) activateRealGps(true); }, delay);
   }, { enableHighAccuracy:true, maximumAge:1500, timeout:12000 });
 }
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden && !_gpsLocked && navigator.geolocation) activateRealGps(true);
+});
 
 function geoCircleRing(lat, lon, rM, steps=36){
   const ring = [];
@@ -1968,9 +2281,67 @@ function renderGpsBlueDot(){
   }
   if(gpsMarker) gpsMarker.remove();
   const el = document.createElement('div');
-  el.innerHTML = '<div class="gps-dot-wrap"><div class="gps-pulse"></div><div class="gps-core"></div></div>';
+  el.innerHTML = `<div class="gps-dot-wrap"><div id="gpsHeadingCone" style="display:${S.locMode==='compass'?'block':'none'};position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-82%) rotate(${Math.round(S.mapYaw||0)}deg);background:conic-gradient(from -32deg at 50% 85%, rgba(26,115,232,.48) 0deg, rgba(26,115,232,.12) 64deg, transparent 65deg);border-radius:50%;pointer-events:none"></div><div class="gps-pulse"></div><div class="gps-core"></div></div>`;
   el.title = '🔵 موقعك الفعلي (GPS حي)';
   gpsMarker = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat([S.gpsLon, S.gpsLat]).addTo(map);
+  if((S.locMode === 'follow' || S.locMode === 'compass') && !MAP_OFF && map.easeTo){
+    map.easeTo({ center:[S.gpsLon, S.gpsLat], duration:350 });
+  }
+}
+
+S.locMode = 'off'; // 'off' | 'follow' | 'compass'
+function _updateLocBtnUI(){
+  const btn = document.getElementById('gBtnLoc'); if(!btn) return;
+  const m = S.locMode || 'off';
+  btn.classList.toggle('on', m !== 'off');
+  if(m === 'compass'){
+    btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,3 17,20 12,16.5 7,20" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+    btn.title = 'وضع البوصلة الحية مفعّل — اضغط لإلغاء التثبيت';
+  } else if(m === 'follow'){
+    btn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="#1d4ed8"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>`;
+    btn.title = 'مثبّت على موقعك — اضغط مرة أخرى لتشغيل البوصلة';
+  } else {
+    btn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#0f172a"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>`;
+    btn.title = 'تثبيت الموقع / متابعة بالبوصلة (خرائط جوجل)';
+  }
+  const cone = document.getElementById('gpsHeadingCone');
+  if(cone) cone.style.display = m === 'compass' ? 'block' : 'none';
+}
+if(map && map.on){
+  map.on('dragstart', () => {
+    if(S.locMode && S.locMode !== 'off'){
+      S.locMode = 'off';
+      S.compassLive = false;
+      document.getElementById('gBtnCompass')?.classList.remove('on');
+      _updateLocBtnUI();
+    }
+  });
+}
+function cycleGoogleLocMode(){
+  if(S.gpsLat === null){
+    S.locMode = 'follow';
+    _updateLocBtnUI();
+    activateRealGps();
+    return;
+  }
+  if(!S.locMode || S.locMode === 'off'){
+    S.locMode = 'follow';
+    if(!S.scanning){ S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0; buildBentLine(); drawAllMapLayers(); }
+    if(!MAP_OFF) map.easeTo({ center:[S.gpsLon, S.gpsLat], zoom: Math.max(map.getZoom(), 18), duration:550 });
+    _updateLocBtnUI();
+    setStatus('🎯 الخريطة مثبتة على موقعك — اضغط مرة أخرى لتحريك الخريطة حسب البوصلة');
+  } else if(S.locMode === 'follow'){
+    S.locMode = 'compass';
+    if(!MAP_OFF) map.easeTo({ center:[S.gpsLon, S.gpsLat], duration:400 });
+    _updateLocBtnUI();
+    toggleCompassMode(true);
+  } else {
+    S.locMode = 'off';
+    S.compassLive = false;
+    document.getElementById('gBtnCompass')?.classList.remove('on');
+    _updateLocBtnUI();
+    setStatus('🗺️ تم إلغاء تثبيت الخريطة (حركة حرة)');
+  }
 }
 
 function snapStartToGps(){
@@ -1999,7 +2370,103 @@ function latLonToTile(lat, lon, z){
   const y = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
   return { x, y };
 }
-async function precacheAreaTiles(){
+function getGmailProfile(){
+  try{ return JSON.parse(localStorage.getItem(userKey('ert_os_gmail_profile_v1')) || 'null'); }catch(_){ return null; }
+}
+function saveGmailProfile(){
+  const email = (document.getElementById('gmAccEmail')?.value || '').trim().toLowerCase();
+  if(!email || !email.includes('@')){ alert('أدخل بريد Gmail صحيح (مثال: name@gmail.com)'); return; }
+  const name = (document.getElementById('gmAccName')?.value || '').trim() || email.split('@')[0];
+  const prof = { email, name, linkedAt: new Date().toISOString() };
+  try{ localStorage.setItem(userKey('ert_os_gmail_profile_v1'), JSON.stringify(prof)); }catch(_){}
+  updateGmailBtnUI();
+  openModal('g_account');
+  setStatus(`✅ تم ربط حساب الخرائط بالبريد: ${email}`);
+}
+function signOutGmailProfile(){
+  try{ localStorage.removeItem(userKey('ert_os_gmail_profile_v1')); }catch(_){}
+  updateGmailBtnUI();
+  openModal('g_account');
+  setStatus('🚪 تم تسجيل الخروج من حساب Gmail للخرائط');
+}
+function updateGmailBtnUI(){
+  const b = document.getElementById('gBtnAccount'); if(!b) return;
+  const prof = getGmailProfile();
+  if(prof && prof.email){
+    const ch = (prof.name || prof.email)[0].toUpperCase();
+    b.textContent = ch;
+    b.style.background = 'linear-gradient(135deg,#0f766e,#0284c7)';
+    b.style.color = '#ffffff';
+    b.style.borderColor = '#5eead4';
+    b.title = `حساب Gmail: ${prof.email}`;
+  } else {
+    b.textContent = 'G';
+    b.style.background = '#ffffff';
+    b.style.color = '#0f766e';
+    b.style.borderColor = '#0f766e';
+    b.title = 'تسجيل دخول الخرائط بالـ Gmail';
+  }
+}
+function getOfflineMapAreas(){
+  try{ return JSON.parse(localStorage.getItem(userKey('ert_os_offline_areas_v1')) || '[]'); }catch(_){ return []; }
+}
+function saveOfflineMapArea(area){
+  const list = getOfflineMapAreas();
+  list.unshift(area);
+  try{ localStorage.setItem(userKey('ert_os_offline_areas_v1'), JSON.stringify(list.slice(0, 40))); }catch(_){}
+}
+function deleteOfflineMapArea(id){
+  const list = getOfflineMapAreas().filter(a => a.id !== id);
+  try{ localStorage.setItem(userKey('ert_os_offline_areas_v1'), JSON.stringify(list)); }catch(_){}
+  if(S.openModalId === 'g_account') openModal('g_account');
+}
+function flyToOfflineArea(id){
+  const a = getOfflineMapAreas().find(x => x.id === id); if(!a) return;
+  closeModal();
+  if(a.layer && typeof setGoogleLayer === 'function') setGoogleLayer(a.layer);
+  if(!MAP_OFF) map.flyTo({ center:[a.lon, a.lat], zoom: 17, duration: 750 });
+  setStatus(`💾 تم الانتقال إلى الخريطة الأوفلاين: "${a.name}"`);
+}
+function exportAccountBackupJSON(){
+  const data = {
+    gmail: getGmailProfile(),
+    savedPins: getSavedPins(),
+    pinLists: getPinLists(),
+    offlineAreas: getOfflineMapAreas(),
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `ERT_Maps_Account_${(data.gmail?.email || 'local').replace(/[^a-z0-9@._-]/gi,'_')}.json`;
+  a.click();
+}
+function importKmlToSavedPins(input){
+  const file = input?.files?.[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const doc = new DOMParser().parseFromString(String(r.result || ''), 'text/xml');
+      const marks = [...doc.querySelectorAll('Placemark')];
+      const existing = getSavedPins();
+      let added = 0;
+      marks.forEach((pm, i) => {
+        const coordsTxt = pm.querySelector('Point > coordinates')?.textContent?.trim();
+        if(!coordsTxt) return;
+        const [lon, lat] = coordsTxt.split(',').map(Number);
+        if(isNaN(lat) || isNaN(lon)) return;
+        const name = (pm.querySelector('name')?.textContent || `مكان_مستورد_${i+1}`).trim();
+        const note = (pm.querySelector('description')?.textContent || '').trim();
+        existing.unshift({ id:'pin_kml_'+Date.now()+'_'+i, name, icon:'📍', cat:'survey', note, lists:['lst_fav'], lat, lon, ts:new Date().toISOString() });
+        added++;
+      });
+      setSavedPins(existing);
+      if(S.openModalId === 'g_account') openModal('g_account');
+      setStatus(`📥 تم استيراد ${added} مكان من ملف KML إلى حسابك`);
+    }catch(_){ alert('تعذر قراءة ملف KML'); }
+  };
+  r.readAsText(file);
+}
+async function precacheAreaTiles(customName){
   if(!navigator.onLine){
     alert('⚠️ يجب وجود إنترنت أثناء تحميل خريطة المنطقة لأول مرة، وبعدها ستعمل في الصحراء بدون إنترنت.');
     return;
@@ -2025,8 +2492,18 @@ async function precacheAreaTiles(){
     done += batch.length;
     if(btn) btn.textContent = `📥 جاري الحفظ ${done}/${urls.length}`;
   }
+  const prof = getGmailProfile();
+  saveOfflineMapArea({
+    id: 'off_' + Date.now(),
+    name: customName || `منطقة ${lat.toFixed(3)}, ${lon.toFixed(3)}`,
+    lat, lon, layer: ly, tiles: urls.length,
+    mb: +((urls.length * 24) / 1024).toFixed(1),
+    gmail: prof?.email || null,
+    ts: new Date().toISOString()
+  });
   if(btn){ btn.disabled = false; btn.textContent = `✅ تم حفظ ${urls.length} بلاطة`; }
   if(typeof refreshTileStats === 'function') refreshTileStats();
+  if(S.openModalId === 'g_account') openModal('g_account');
   setStatus(`✅ تم حفظ ${urls.length} بلاطة خرائط حول الموقع (${lat.toFixed(4)}, ${lon.toFixed(4)}) للعمل أوفلاين في الصحراء`);
 }
 
@@ -2618,6 +3095,7 @@ function buildBentLine(){
 }
 
 function drawAllMapLayers(){
+  if(MAP_OFF) drawBlackGridCanvas();
   electrodeMarkers.forEach(m => m.remove());
   electrodeMarkers = [];
   if(S.electrodes.length < 2) return;
@@ -3207,9 +3685,78 @@ function rotateMap3D(deg){
   S.mapYaw = nextB;
   map.easeTo({ bearing: nextB, pitch: Math.max(45, map.getPitch()), duration: 400 });
 }
+let _compassGotSensor = false, _compassTimer = null, _compassBound = false;
+function _compassDirName(deg){
+  const dirs = ['شمال N','شمال شرق NE','شرق E','جنوب شرق SE','جنوب S','جنوب غرب SW','غرب W','شمال غرب NW'];
+  return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+}
+function _onDeviceHeading(ev){
+  if(!S.compassLive) return;
+  if(typeof ev.webkitCompassHeading !== 'number' && !ev.alpha && !ev.beta && !ev.gamma) return;
+  let h = null;
+  if(typeof ev.webkitCompassHeading === 'number') h = ev.webkitCompassHeading;
+  else if(ev.absolute === true && typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
+  else if(typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
+  if(h === null || isNaN(h)) return;
+  _compassGotSensor = true;
+  if(_compassTimer){ clearTimeout(_compassTimer); _compassTimer = null; }
+  S.mapYaw = h;
+  const needle = document.getElementById('gCompassNeedle');
+  if(needle) needle.style.transform = `rotate(${-h}deg)`;
+  const cone = document.getElementById('gpsHeadingCone');
+  if(cone) cone.style.transform = `translate(-50%,-82%) rotate(${Math.round(h)}deg)`;
+  if(!MAP_OFF) map.jumpTo({ bearing: h });
+  setStatus(`🧭 البوصلة الحية: ${Math.round(h)}° (${_compassDirName(h)})`);
+}
 function resetNorth(){
+  S.compassLive = false;
   S.mapYaw = 0;
-  map.easeTo({ bearing: 0, duration: 500 });
+  if(S.locMode === 'compass'){ S.locMode = 'follow'; _updateLocBtnUI(); }
+  document.getElementById('gBtnCompass')?.classList.remove('on');
+  if(_compassTimer){ clearTimeout(_compassTimer); _compassTimer = null; }
+  if(!MAP_OFF) map.easeTo({ bearing: 0, duration: 450 });
+  const needle = document.getElementById('gCompassNeedle');
+  if(needle) needle.style.transform = 'rotate(0deg)';
+  setStatus('🧭 تم توجيه الخريطة للشمال الحقيقي (0°)');
+}
+async function toggleCompassMode(forceLive){
+  const b = (!MAP_OFF && map.getBearing) ? Math.abs(map.getBearing()) : 0;
+  if(!forceLive && (S.compassLive || b > 2)){ resetNorth(); return; }
+  S.compassLive = true;
+  _compassGotSensor = false;
+  document.getElementById('gBtnCompass')?.classList.add('on');
+  try{
+    if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      const perm = await DeviceOrientationEvent.requestPermission();
+      if(perm !== 'granted'){
+        S.compassLive = false;
+        if(S.locMode === 'compass'){ S.locMode = 'follow'; _updateLocBtnUI(); }
+        document.getElementById('gBtnCompass')?.classList.remove('on');
+        setStatus('⚠️ لم يتم منح إذن حساس البوصلة');
+        return;
+      }
+    }
+  }catch(_){}
+  if(!_compassBound){
+    _compassBound = true;
+    window.addEventListener('deviceorientationabsolute', _onDeviceHeading, true);
+    window.addEventListener('deviceorientation', _onDeviceHeading, true);
+  }
+  setStatus('🧭 وضع البوصلة الحية مفعّل — الخريطة تتحرك مع اتجاه الجهاز...');
+  if(_compassTimer) clearTimeout(_compassTimer);
+  _compassTimer = setTimeout(() => {
+    if(!S.compassLive || _compassGotSensor) return;
+    S.compassLive = false;
+    const az = ((S.azDeg || 90) % 360 + 360) % 360;
+    const targetB = az > 2 ? az : 45;
+    S.mapYaw = targetB;
+    if(!MAP_OFF) map.easeTo({ bearing: targetB, duration: 500 });
+    const needle = document.getElementById('gCompassNeedle');
+    if(needle) needle.style.transform = `rotate(${-targetB}deg)`;
+    const cone = document.getElementById('gpsHeadingCone');
+    if(cone) cone.style.transform = `translate(-50%,-82%) rotate(${Math.round(targetB)}deg)`;
+    setStatus(`🧭 الخريطة مثبتة ومتجهة مع خط المسح (${Math.round(targetB)}° ${_compassDirName(targetB)})`);
+  }, 600);
 }
 function setUndergroundStyle(m){
   S.ugStyle = m;
@@ -3237,6 +3784,7 @@ function toggleFlipUnderground(){
 
 // ================= GEO-LOCKED UNDERGROUND 2D/3D OVERLAY ON GOOGLE MAPS =================
 function drawGeoDepthOverlay(){
+  if(MAP_OFF){ drawBlackGridCanvas(); return; }
   const c = document.getElementById('geoDepthCanvas');
   if(!c) return;
   const P = prepCanvas(c); if(!P) return;
@@ -3933,9 +4481,15 @@ function openModal(id){
         </div>
         <input id="repExtraInfo" type="text" placeholder="بيانات إضافية (نوع التربة / رقم القطعة / عمق الحفر المستهدف...)" value="${cm.extraInfo}">
         <textarea id="repNotes" rows="2" placeholder="ملاحظات ميدانية إضافية أو توصيات خاصة..." style="background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.45);border-radius:8px;padding:6px 9px;font-size:12px;width:100%">${cm.notes}</textarea>
-        <div class="row" style="gap:8px;flex-wrap:wrap">
+        <div class="row" style="gap:6px;flex-wrap:wrap">
           <button onclick="saveClientMeta();refreshAiReportPreview();" class="btn btn-smart">🤖 تشغيل التحليل الذكي وتحديث التقرير</button>
-          <button onclick="exportAiPdfReport()" class="btn btn-green">📄 حفظ التقرير PDF باسم العميل</button>
+          <button onclick="exportAiPdfReport()" class="btn btn-green">🖨️ طباعة مباشرة / PDF</button>
+          <button onclick="shareAiReportSocial('native')" class="btn btn-sky">📤 مشاركة الملف</button>
+          <button onclick="shareAiReportSocial('whatsapp')" class="btn" style="background:#16a34a;border-color:#4ade80;color:#fff">💬 واتساب</button>
+          <button onclick="shareAiReportSocial('telegram')" class="btn" style="background:#0284c7;border-color:#38bdf8;color:#fff">✈️ تيليجرام</button>
+          <button onclick="exportAllFormatsBundle()" class="btn btn-gold">📦 تصدير كل الصيغ (ZIP)</button>
+          <button onclick="uploadBundleToGoogleDrive()" class="btn" style="background:#0f766e;border-color:#2dd4bf;color:#fff">☁️ Google Drive</button>
+          <button onclick="shareAiReportSocial('email')" class="btn btn-purp">📧 إيميل</button>
         </div>
       </div>
       <div id="aiReportPreviewWrap"></div>
@@ -4026,6 +4580,10 @@ function openModal(id){
       <td style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
         <button onclick="loadSavedSurvey(${idx})" class="btn btn-sky" style="padding:3px 7px;font-size:10px">📂 فتح</button>
         <button onclick="openSavedAiReport(${idx})" class="btn btn-smart" style="padding:3px 7px;font-size:10px">🤖 AI / PDF</button>
+        <button onclick="printSavedSurvey(${idx})" class="btn btn-green" style="padding:3px 7px;font-size:10px">🖨️ طباعة</button>
+        <button onclick="shareSavedSurveyFile(${idx})" class="btn btn-gold" style="padding:3px 7px;font-size:10px">📤 مشاركة</button>
+        <button onclick="exportAllFormatsBundle(${idx})" class="btn" style="padding:3px 7px;font-size:10px;border-color:#fbbf24;color:#fef08a">📦 الكل ZIP</button>
+        <button onclick="uploadBundleToGoogleDrive(${idx})" class="btn" style="padding:3px 7px;font-size:10px;border-color:#2dd4bf;color:#99f6e4">☁️ Drive</button>
         <button onclick="exportSavedCsv(${idx})" class="btn" style="padding:3px 7px;font-size:10px">📊 CSV</button>
         <button onclick="exportSavedKml(${idx})" class="btn" style="padding:3px 7px;font-size:10px">🌍 KML</button>
         <button onclick="deleteSavedSurvey(${idx})" class="btn btn-red" style="padding:3px 7px;font-size:10px">🗑️</button>
@@ -4035,9 +4593,11 @@ function openModal(id){
       <div class="row" style="flex-wrap:wrap;gap:6px;background:#0e172a;padding:8px;border-radius:9px;border:1px solid var(--border)">
         <input id="inpSaveName" type="text" placeholder="اسم المسح (سيُضاف التاريخ والوقت تلقائياً)" value="Survey" style="flex:1;min-width:180px">
         <button onclick="saveCurrentSurvey()" class="btn btn-gold">💾 حفظ المسح الحالي</button>
+        <button onclick="exportAllFormatsBundle()" class="btn btn-green">📦 تصدير كل الصيغ (ZIP: RES2D/3D/Surfer/KML/TXT/HTML)</button>
+        <button onclick="uploadBundleToGoogleDrive()" class="btn" style="background:#0f766e;border-color:#2dd4bf;color:#fff">☁️ حفظ في Google Drive</button>
         <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
-        <button onclick="exportCsv()" class="btn">📊 تصدير CSV</button>
-        <button onclick="exportKml()" class="btn">🌍 تصدير KML</button>
+        <button onclick="exportCsv()" class="btn">📊 CSV</button>
+        <button onclick="exportKml()" class="btn">🌍 KML</button>
       </div>
       <table><thead><tr><th>اسم الملف</th><th>التاريخ</th><th>الخط</th><th>العمق</th><th>القراءات</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table>
     </div>`;
@@ -4083,7 +4643,7 @@ function openModal(id){
         </div>
       </div>
       ${screenCard()}
-      <div class="card" style="grid-column:1/-1;border-color:rgba(251,191,36,.48)">
+      <div id="cfgSoundCard" class="card" style="grid-column:1/-1;border-color:rgba(251,191,36,.48)">
         <div class="card-h" style="color:#fef08a">
           <span>🔊 إعدادات الصوت والنغمات</span>
           <span id="cfgSndVolLbl" class="mono" style="font-size:11px;color:#7dd3fc">${typeof SND!=='undefined'?(SND.getCfg().mute?'🔇 مكتوم':SND.getCfg().vol+'%'):'80%'}</span>
@@ -4254,57 +4814,83 @@ function openModal(id){
       </div>
     </div>`;
   } else if(id === 'save_pin'){
-    const d = window._pinDraft || { id:null, lat:_gmCenter().lat, lon:_gmCenter().lon };
-    const existing = d.id ? getSavedPins().find(p => p.id === d.id) : null;
-    t.textContent = existing ? '✏️ تعديل الدبوس المحفوظ' : '📌 حفظ دبوس باسم على الخريطة';
-    b.innerHTML = `<div class="card gold" style="gap:9px">
-      <div class="field"><label>اسم الدبوس / الموقع:</label>
-        <input id="pinNameInp" type="text" value="${existing ? existing.name.replace(/"/g,'&quot;') : ('موقع_' + (getSavedPins().length + 1))}" placeholder="مثال: بئر الشمال / هدف 1">
+    const d = window._pinDraft || { id:null, lat:_gmCenter().lat, lon:_gmCenter().lon, icon:'📍' };
+    const pins = getSavedPins(), lists = getPinLists();
+    const existing = d.id ? pins.find(p => p.id === d.id) : null;
+    const selLists = new Set(existing && Array.isArray(existing.lists) ? existing.lists : ['lst_field']);
+    t.textContent = existing ? '🔖 تعديل المكان المحفوظ' : '🔖 حفظ المكان';
+    b.innerHTML = `<div class="card" style="gap:10px;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1">
+      <div style="font-weight:800;font-size:13px;color:#334155">ضبط نمط الدبوس</div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0">
+        ${PIN_STYLE_ICONS.map(ic => `<button type="button" onclick="window._pinDraft.icon='${ic}';document.querySelectorAll('.pin-ico-pick').forEach(e=>e.style.border=e.dataset.ic==='${ic}'?'2.5px solid #0f766e':'1.5px solid #cbd5e1')" class="pin-ico-pick" data-ic="${ic}" style="width:42px;height:42px;flex-shrink:0;border-radius:50%;background:#f8fafc;border:${(d.icon||'📍')===ic?'2.5px solid #0f766e':'1.5px solid #cbd5e1'};font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.08)">${ic}</button>`).join('')}
       </div>
-      <div class="grid2" style="gap:8px">
-        <div class="field"><label>التصنيف:</label>
-          <select id="pinCatInp">
-            ${Object.entries(PIN_CATS).map(([k,v]) => `<option value="${k}" ${(existing?existing.cat:'survey')===k?'selected':''}>${v.icon} ${v.label}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field"><label>الإحداثيات (Lat, Lon):</label>
-          <input id="pinCoordsInp" class="mono" type="text" value="${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}">
-        </div>
+      <input id="pinNameInp" type="text" value="${existing ? existing.name.replace(/"/g,'&quot;') : ('موقع_' + (pins.length + 1))}" placeholder="اسم المكان / الدبوس" style="background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1">
+      <input id="pinNoteInp" type="text" value="${existing && existing.note ? existing.note.replace(/"/g,'&quot;') : ''}" placeholder="إضافة ملاحظة؟" style="background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1">
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="pinCoordsInp" class="mono" type="text" value="${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}" style="flex:1;background:#f8fafc;color:#334155;border:1px solid #cbd5e1;font-size:11.5px">
+        <button type="button" onclick="if(S.gpsLat!==null)document.getElementById('pinCoordsInp').value=S.gpsLat.toFixed(6)+', '+S.gpsLon.toFixed(6)" class="btn btn-sky" style="min-height:36px;font-size:11px">⌖ GPS</button>
       </div>
-      <div class="field"><label>ملاحظات ميدانية (اختياري):</label>
-        <input id="pinNoteInp" type="text" value="${existing && existing.note ? existing.note.replace(/"/g,'&quot;') : ''}" placeholder="عمق متوقع، وصف التربة، علامة أرضية...">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid #e2e8f0">
+        <b style="font-size:13.5px;color:#0f172a">الإضافة إلى القائمة</b>
+        <button type="button" onclick="createNewPinList()" style="background:transparent;border:none;color:#0f766e;font-weight:800;font-size:13px;cursor:pointer">+ قائمة جديدة</button>
       </div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">
-        <button onclick="savePinFromModal()" class="btn btn-gold">💾 حفظ الدبوس</button>
-        <button onclick="if(S.gpsLat!==null)document.getElementById('pinCoordsInp').value=S.gpsLat.toFixed(6)+', '+S.gpsLon.toFixed(6)" class="btn btn-sky">⌖ استخدام GPS الحالي</button>
-        <button onclick="closeModal()" class="btn">إلغاء</button>
+      <div style="display:flex;flex-direction:column;gap:4px;max-height:210px;overflow-y:auto">
+        ${lists.map(l => {
+          const cnt = pins.filter(p => Array.isArray(p.lists) && p.lists.includes(l.id)).length;
+          return `<label style="display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border-radius:10px;cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0">
+            <span style="display:flex;align-items:center;gap:9px">
+              <span style="font-size:18px">${l.icon}</span>
+              <span><b style="display:block;font-size:13px;color:#0f172a">${l.name}</b><small style="color:#64748b;font-size:11px">${l.priv||'خاصة'} • ${cnt} مكاناً</small></span>
+            </span>
+            <input class="pin-list-chk" type="checkbox" value="${l.id}" ${selLists.has(l.id)?'checked':''} style="width:18px;height:18px;accent-color:#0f766e;cursor:pointer">
+          </label>`;
+        }).join('')}
+      </div>
+      <div class="grid2" style="gap:8px;padding-top:4px">
+        <button onclick="savePinFromModal()" class="btn" style="background:#0f766e;color:#fff;border-color:#0d9488;border-radius:99px;min-height:40px;font-size:14px">تم</button>
+        <button onclick="closeModal()" class="btn" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;border-radius:99px;min-height:40px;font-size:13px">إلغاء الحفظ</button>
       </div>
     </div>`;
   } else if(id === 'saved_pins'){
-    const pins = getSavedPins();
-    t.textContent = `🔖 قائمة المحفوظات (${pins.length} دبوس)`;
+    const pins = getSavedPins(), lists = getPinLists();
+    window._savedListFilter = window._savedListFilter || 'all';
+    t.textContent = `🔖 قائمة المحفوظات (${pins.length} مكان)`;
     b.innerHTML = `<div class="card sky" style="gap:9px">
       <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:space-between">
         <input id="savedPinSearch" type="text" oninput="filterSavedPinsList()" placeholder="🔍 ابحث بالاسم أو الملاحظة..." style="flex:1 1 180px">
-        <button onclick="openSavePinModal()" class="btn btn-gold">➕ حفظ دبوس جديد</button>
-        ${pins.length ? `<button onclick="exportSavedPinsKML()" class="btn btn-purp">🌍 تصدير KML</button><button onclick="exportSavedPinsCSV()" class="btn">📊 CSV</button>` : ''}
+        <button onclick="openSavePinModal()" class="btn btn-gold">➕ حفظ مكان</button>
+        <button onclick="createNewPinList()" class="btn" style="border-color:#5eead4;color:#99f6e4">+ قائمة جديدة</button>
+        ${pins.length ? `<button onclick="exportSavedPinsKML()" class="btn btn-purp">🌍 KML</button><button onclick="exportSavedPinsCSV()" class="btn">📊 CSV</button>` : ''}
       </div>
-      <div id="savedPinsListBody" style="display:flex;flex-direction:column;gap:7px;max-height:calc(54vh / var(--ui,1));overflow-y:auto"></div>
+      <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:2px">
+        <button onclick="window._savedListFilter='all';filterSavedPinsList()" class="btn" style="min-height:30px;padding:3px 10px;font-size:11.5px;flex-shrink:0">الكل (${pins.length})</button>
+        ${lists.map(l => {
+          const cnt = pins.filter(p => Array.isArray(p.lists) && p.lists.includes(l.id)).length;
+          return `<button onclick="window._savedListFilter='${l.id}';filterSavedPinsList()" class="btn" style="min-height:30px;padding:3px 10px;font-size:11.5px;flex-shrink:0">${l.icon} ${l.name} (${cnt})</button>`;
+        }).join('')}
+      </div>
+      <div id="savedPinsListBody" style="display:flex;flex-direction:column;gap:7px;max-height:calc(50vh / var(--ui,1));overflow-y:auto"></div>
     </div>`;
     window.filterSavedPinsList = () => {
       const q = (document.getElementById('savedPinSearch')?.value || '').trim().toLowerCase();
+      const lf = window._savedListFilter || 'all';
       const box = document.getElementById('savedPinsListBody'); if(!box) return;
-      const items = getSavedPins().filter(p => !q || (p.name||'').toLowerCase().includes(q) || (p.note||'').toLowerCase().includes(q));
+      const items = getSavedPins().filter(p => {
+        const matchQ = !q || (p.name||'').toLowerCase().includes(q) || (p.note||'').toLowerCase().includes(q);
+        const matchL = lf === 'all' || (Array.isArray(p.lists) && p.lists.includes(lf));
+        return matchQ && matchL;
+      });
       if(!items.length){
-        box.innerHTML = `<div style="text-align:center;padding:18px;color:#94a3b8;font-size:12.5px">لا توجد دبابيس محفوظة بعد — اضغط <b>➕ حفظ دبوس جديد</b> أو اضغط زر الدبوس 📍 على الخريطة.</div>`;
+        box.innerHTML = `<div style="text-align:center;padding:18px;color:#94a3b8;font-size:12.5px">لا توجد أماكن محفوظة في هذه القائمة — اضغط <b>➕ حفظ مكان</b> أو زر الدبوس 📍 على الخريطة.</div>`;
         return;
       }
       box.innerHTML = items.map(p => {
         const cat = PIN_CATS[p.cat] || PIN_CATS.survey;
+        const ico = p.icon || cat.icon;
         const dist = S.gpsLat !== null ? ` • ${Math.round(distanceLL({lat:S.gpsLat, lon:S.gpsLon}, p))} م` : '';
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#091224;border:1px solid rgba(56,189,248,.3);border-radius:10px;flex-wrap:wrap">
           <div onclick="flyToSavedPin('${p.id}')" style="cursor:pointer;flex:1 1 200px;min-width:0">
-            <div style="font-weight:800;font-size:13px;color:#fef08a">${cat.icon} ${p.name}</div>
+            <div style="font-weight:800;font-size:13px;color:#fef08a">${ico} ${p.name}</div>
             <div class="mono" style="font-size:10.5px;color:#7dd3fc">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}${dist}</div>
             ${p.note ? `<div style="font-size:11px;color:#cbd5e1;margin-top:2px">${p.note}</div>` : ''}
           </div>
@@ -4317,6 +4903,96 @@ function openModal(id){
       }).join('');
     };
     window.filterSavedPinsList();
+  } else if(id === 'g_account'){
+    const prof = getGmailProfile();
+    const pins = getSavedPins();
+    const favs = pins.filter(p => Array.isArray(p.lists) && (p.lists.includes('lst_fav') || p.lists.includes('lst_star')));
+    const areas = getOfflineMapAreas();
+    const totalMb = areas.reduce((s, a) => s + (a.mb || 0), 0).toFixed(1);
+    const layerNames = { y:'هجين', s:'قمر صناعي', p:'تضاريس', m:'تلقائي' };
+    t.textContent = '👤 حساب الخرائط (Gmail) والخرائط الأوفلاين والمفضلات';
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card gold" style="gap:9px">
+        <div class="card-h"><span>📧 ربط حساب Gmail وخصائص الحساب</span><span style="color:${prof?'#4ade80':'#fca5a5'}">${prof?'● مربوط بالخرائط':'○ غير مربوط'}</span></div>
+        ${prof ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#091224;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,.3)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid #5eead4">${(prof.name||prof.email)[0].toUpperCase()}</div>
+              <div>
+                <div style="font-weight:900;font-size:14px;color:#fef08a">${prof.name}</div>
+                <div class="mono" style="font-size:11.5px;color:#7dd3fc">${prof.email}</div>
+              </div>
+            </div>
+            <button onclick="signOutGmailProfile()" class="btn btn-red" style="min-height:32px;padding:4px 10px;font-size:11.5px">🚪 تسجيل الخروج</button>
+          </div>
+        ` : `
+          <div class="grid2" style="gap:8px">
+            <input id="gmAccEmail" type="email" placeholder="بريد Gmail (مثال: name@gmail.com)" style="background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.5);border-radius:8px;padding:6px 9px;min-height:36px">
+            <input id="gmAccName" type="text" placeholder="الاسم الظاهر (اختياري)">
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <button onclick="saveGmailProfile()" class="btn btn-gold">🔗 تسجيل دخول وربط بحساب Gmail</button>
+          </div>
+        `}
+        <div class="mono" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;background:#081020;padding:7px;border-radius:9px;font-size:11px;border:1px solid rgba(255,255,255,.1)">
+          <div><div style="color:#94a3b8;font-size:9.5px">الأماكن</div><b style="color:#fef08a">${pins.length}</b></div>
+          <div><div style="color:#94a3b8;font-size:9.5px">المفضلات</div><b style="color:#f472b6">${favs.length}</b></div>
+          <div><div style="color:#94a3b8;font-size:9.5px">خرائط أوفلاين</div><b style="color:#4ade80">${areas.length}</b></div>
+          <div><div style="color:#94a3b8;font-size:9.5px">المساحة</div><b style="color:#7dd3fc">${totalMb} MB</b></div>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button onclick="exportAccountBackupJSON()" class="btn btn-sky" style="min-height:34px;font-size:11.5px">💾 نسخ احتياطي للحساب (JSON)</button>
+          <label class="btn btn-purp" style="min-height:34px;font-size:11.5px;cursor:pointer">📥 استيراد KML من Google Maps<input type="file" accept=".kml,.xml" onchange="importKmlToSavedPins(this)" style="display:none"></label>
+          <button onclick="uploadBundleToGoogleDrive()" class="btn btn-green" style="min-height:34px;font-size:11.5px">☁️ رفع الحزمة الشاملة إلى Google Drive</button>
+        </div>
+        <div style="background:#091224;border:1px solid rgba(45,212,191,.3);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:12px;font-weight:800;color:#5eead4">☁️ ربط مجلد Google Drive لحفظ الملفات والتقارير</div>
+          <div class="grid2" style="gap:6px">
+            <input id="gmDriveFolderInp" type="text" placeholder="رابط مجلد Google Drive (اختياري)" value="${(getDriveConfig().folderUrl||'').replace(/"/g,'&quot;')}">
+            <input id="gmDriveTokenInp" type="password" placeholder="رمز OAuth Token للرفع التلقائي (اختياري)" value="${(getDriveConfig().token||'').replace(/"/g,'&quot;')}" style="background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.45);border-radius:8px;padding:6px 9px;min-height:36px">
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <button onclick="saveDriveConfig()" class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;border-color:#2dd4bf;color:#99f6e4">💾 حفظ ربط Drive</button>
+            <button onclick="window.open(getDriveConfig().folderUrl||'https://drive.google.com/drive/my-drive','_blank','noopener')" class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px">📂 فتح Google Drive</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card sky" style="gap:8px">
+        <div class="card-h">
+          <span>💾 الخرائط المحفوظة أوفلاين على الحساب (${areas.length})</span>
+          <button onclick="const n=prompt('اسم المنطقة للحفظ أوفلاين:','منطقة مسح '+(getOfflineMapAreas().length+1));if(n)precacheAreaTiles(n)" class="btn btn-gold" style="min-height:30px;padding:3px 9px;font-size:11px">➕ حفظ المنطقة الحالية أوفلاين</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto">
+          ${areas.length ? areas.map(a => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#091224;border-radius:9px;border:1px solid rgba(56,189,248,.28);flex-wrap:wrap">
+            <div onclick="flyToOfflineArea('${a.id}')" style="cursor:pointer;flex:1 1 180px">
+              <div style="font-weight:800;font-size:12.5px;color:#86efac">🗺️ ${a.name}</div>
+              <div class="mono" style="font-size:10.5px;color:#cbd5e1">${a.lat.toFixed(4)}, ${a.lon.toFixed(4)} • ${layerNames[a.layer]||'هجين'} • ${a.tiles} بلاطة (${a.mb} MB)${a.gmail?' • '+a.gmail:''}</div>
+            </div>
+            <div class="row" style="gap:4px">
+              <button onclick="flyToOfflineArea('${a.id}')" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:11px">عرض</button>
+              <button onclick="deleteOfflineMapArea('${a.id}')" class="btn btn-red" style="min-height:28px;padding:2px 8px;font-size:11px">🗑️</button>
+            </div>
+          </div>`).join('') : '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px">لا توجد خرائط أوفلاين محفوظة بعد — اضغط <b>➕ حفظ المنطقة الحالية أوفلاين</b>.</div>'}
+        </div>
+      </div>
+
+      <div class="card purp" style="gap:8px">
+        <div class="card-h">
+          <span>❤️ المفضلات والأماكن المميزة بنجمة (${favs.length})</span>
+          <button onclick="openSavedPinsModal()" class="btn" style="min-height:28px;padding:2px 9px;font-size:11px">كل المحفوظات</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto">
+          ${favs.length ? favs.map(p => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#091224;border-radius:9px;border:1px solid rgba(244,114,182,.3);flex-wrap:wrap">
+            <div onclick="flyToSavedPin('${p.id}')" style="cursor:pointer;flex:1 1 180px">
+              <div style="font-weight:800;font-size:12.5px;color:#fef08a">${p.icon||'❤️'} ${p.name}</div>
+              <div class="mono" style="font-size:10.5px;color:#f9a8d4">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</div>
+            </div>
+            <button onclick="flyToSavedPin('${p.id}')" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:11px">🗺️ عرض</button>
+          </div>`).join('') : '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px">لا توجد أماكن مفضلة بعد — احفظ مكاناً واختر <b>❤️ الأماكن المفضلة</b> أو <b>⭐ المميزة بنجمة</b>.</div>'}
+        </div>
+      </div>
+    </div>`;
   }
   bg.classList.add('open');
 }
@@ -5567,6 +6243,8 @@ function applySplashPreset(mode, btn, insideApp){
 function enterApp(mode){
   document.getElementById('splashScreen').classList.add('hidden');
   setTimeout(() => {
+    applyMapEnabledState();
+    updateGmailBtnUI();
     map.resize(); drawGeoDepthOverlay(); drawMiniSection();
     if(_spWantMap3D){
       map.easeTo({ pitch:62, bearing:S.mapYaw || 0, duration:750 });
@@ -6434,6 +7112,322 @@ function exportAiPdfReport(){
     setTimeout(() => { document.title = prevTitle; }, 600);
   }, 150);
 }
+
+function _buildReportShareSummary(cm, ai){
+  const lat = S.startLat, lon = S.startLon;
+  const targets = (ai && ai.targets ? ai.targets.slice(0, 5) : []).map((t, i) => `• هدف ${i+1}: عمق ${t.z?.toFixed(1)||'?'}م | مقاومة ${Math.round(t.rho||0)} Ω·m`).join('\n');
+  return [
+    `📊 تقرير ERT PRO AI 4000 — ${cm.clientName || cm.siteName || 'مسح ميداني'}`,
+    cm.siteName ? `📍 الموقع: ${cm.siteName}` : '',
+    `🧭 الإحداثيات: ${lat.toFixed(6)}, ${lon.toFixed(6)}`,
+    `🗺️ خرائط جوجل: https://maps.google.com/?q=${lat.toFixed(6)},${lon.toFixed(6)}`,
+    `📏 العمق: ${effDepth().toFixed(1)}م | الأقطاب: ${S.electrodes.length}`,
+    targets ? `🎯 أبرز الأهداف:\n${targets}` : ''
+  ].filter(Boolean).join('\n');
+}
+
+async function shareAiReportSocial(channel){
+  const cm = saveClientMeta();
+  const ai = runAiInterpretation();
+  const summary = _buildReportShareSummary(cm, ai);
+  const rawName = (cm.clientName || cm.siteName || 'Client').replace(/[\\/:*?"<>|]/g, '_');
+  const mapUrl = `https://maps.google.com/?q=${S.startLat.toFixed(6)},${S.startLon.toFixed(6)}`;
+  if(channel === 'whatsapp'){
+    const phone = (cm.clientPhone || '').replace(/[^\d]/g, '');
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
+    return;
+  }
+  if(channel === 'telegram'){
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(mapUrl)}&text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
+    return;
+  }
+  if(channel === 'email'){
+    window.open(`mailto:?subject=${encodeURIComponent('تقرير ERT PRO AI 4000 - ' + rawName)}&body=${encodeURIComponent(summary)}`, '_self');
+    return;
+  }
+  // Native device share with HTML report file attachment
+  try{
+    const body = buildAiReportHtml(cm, ai);
+    const fullDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss')?.textContent||''}</style></head><body>${body}</body></html>`;
+    const file = new File([fullDoc], `ERT_Report_${rawName}.html`, { type:'text/html' });
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      await navigator.share({ title:`ERT Report - ${rawName}`, text:summary, files:[file] });
+      setStatus('📤 تمت مشاركة ملف التقرير بنجاح');
+      return;
+    }
+    if(navigator.share){
+      await navigator.share({ title:`ERT Report - ${rawName}`, text:summary, url:mapUrl });
+      return;
+    }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  // Desktop fallback: download HTML report + copy summary
+  if(typeof exportAiReportHtml === 'function') exportAiReportHtml();
+  try{ await navigator.clipboard.writeText(summary); }catch(_){}
+  setStatus('📥 تم تنزيل ملف التقرير ونسخ الملخص للمشاركة');
+}
+
+function printSavedSurvey(idx){
+  loadSavedSurvey(idx);
+  exportAiPdfReport();
+}
+
+async function shareSavedSurveyFile(idx){
+  const list = getSavedFiles(), f = list[idx];
+  if(!f) return;
+  const safeName = (f.name || 'Survey').replace(/[\\/:*?"<>|]/g, '_');
+  const summary = `💾 ملف مسح ERT PRO AI 4000: ${f.name}\n📅 التاريخ: ${f.date}\n📏 الأقطاب: ${f.count} | الطول: ${f.lenM}m | العمق: ${f.targetDepthM}m | القراءات: ${f.readingsCount}`;
+  try{
+    const file = new File([JSON.stringify(f, null, 2)], `${safeName}.ert.json`, { type:'application/json' });
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      await navigator.share({ title: f.name, text: summary, files:[file] });
+      setStatus(`📤 تمت مشاركة الملف "${f.name}"`);
+      return;
+    }
+    if(navigator.share){
+      await navigator.share({ title: f.name, text: summary });
+      return;
+    }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  // Fallback: download JSON + offer WhatsApp share of summary
+  const blob = new Blob([JSON.stringify(f, null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${safeName}.ert.json`; a.click();
+  try{ await navigator.clipboard.writeText(summary); }catch(_){}
+  if(confirm('تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟')){
+    window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
+  }
+}
+
+// ================= UNIVERSAL ALL-FORMATS BUNDLE (ZIP) + GOOGLE DRIVE =================
+const _crcTbl = (() => {
+  const t = new Uint32Array(256);
+  for(let i = 0; i < 256; i++){
+    let c = i;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function _crc32(u8){
+  let c = 0xffffffff;
+  for(let i = 0; i < u8.length; i++) c = _crcTbl[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(entries){
+  const enc = new TextEncoder(), locals = [], centrals = [];
+  let offset = 0;
+  entries.forEach(({ name, data }) => {
+    const nb = enc.encode(name), db = data instanceof Uint8Array ? data : enc.encode(String(data));
+    const crc = _crc32(db);
+    const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true);
+    lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+    locals.push(lh, db);
+    const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
+    centrals.push(ch);
+    offset += lh.length + db.length;
+  });
+  const cSize = centrals.reduce((s, a) => s + a.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, eocd], { type:'application/zip' });
+}
+
+function _buildRes2dinvDat(title){
+  const a = spM(), rds = S.readings || [];
+  const lines = [
+    title,
+    a.toFixed(3),
+    '11', // General Array (supports Wenner + Dipole + Schlumberger + Gradient)
+    '0',
+    'Type of measurement (0=app.res,1=res)',
+    '0',
+    String(rds.length),
+    '1',
+    '0'
+  ];
+  rds.forEach(r => {
+    const x = idx => ((idx - 1) * a).toFixed(3);
+    lines.push(`4  ${x(r.a)} 0.000  ${x(r.b)} 0.000  ${x(r.m)} 0.000  ${x(r.n)} 0.000  ${(r.rho || 100).toFixed(3)}`);
+  });
+  lines.push('0', '0', '0', '0');
+  return lines.join('\r\n');
+}
+
+function _buildRes3dinvDat(title){
+  const a = spM(), g = S.grid;
+  const hasGrid = g && g.on && g.lines && g.lines.some(Boolean);
+  const nx = S.electrodes.length || S.nElec || 16;
+  const ny = hasGrid ? g.n : 1;
+  const dy = hasGrid ? (g.space || a) : a;
+  const allRows = [];
+  if(hasGrid){
+    g.lines.forEach((ln, li) => {
+      const y = (li * dy).toFixed(3);
+      (ln || []).forEach(r => allRows.push({ r, y }));
+    });
+  } else {
+    (S.readings || []).forEach(r => allRows.push({ r, y:'0.000' }));
+  }
+  const out = [
+    title + ' (3D)',
+    String(nx), String(ny), a.toFixed(3), dy.toFixed(3),
+    '11', '0',
+    String(allRows.length)
+  ];
+  allRows.forEach(({ r, y }) => {
+    const x = idx => ((idx - 1) * a).toFixed(3);
+    out.push(`4  ${x(r.a)} ${y}  ${x(r.b)} ${y}  ${x(r.m)} ${y}  ${x(r.n)} ${y}  ${(r.rho || 100).toFixed(3)}`);
+  });
+  out.push('0', '0', '0', '0');
+  return out.join('\r\n');
+}
+
+function _buildSurferDat(){
+  const a = spM(), L = Math.max(a, (S.electrodes.length - 1) * a);
+  const g = S.grid, hasGrid = g && g.on && g.lines && g.lines.some(Boolean);
+  const dy = hasGrid ? (g.space || a) : a;
+  const lines = ['"X_m" "Y_m" "Depth_Z_m" "Rho_Ohm_m" "Lat" "Lon"'];
+  const pushRow = (r, yVal) => {
+    const xm = ((r.xNorm ?? 0.5) * L);
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, xm);
+    lines.push(`${xm.toFixed(3)} ${yVal.toFixed(3)} ${(r.z || 0).toFixed(3)} ${(r.rho || 0).toFixed(3)} ${ll.lat.toFixed(6)} ${ll.lon.toFixed(6)}`);
+  };
+  if(hasGrid) g.lines.forEach((ln, li) => (ln || []).forEach(r => pushRow(r, li * dy)));
+  else (S.readings || []).forEach(r => pushRow(r, 0));
+  return lines.join('\r\n');
+}
+
+function _buildUniversalTxt(cm, ai){
+  const a = spM(), L = Math.max(a, (S.electrodes.length - 1) * a);
+  const head = [
+    '====================================================================',
+    'ERT PRO AI 4000 - UNIVERSAL GEOPHYSICAL ANALYSIS DATA FILE',
+    '====================================================================',
+    `Client / Project : ${cm.clientName || cm.siteName || 'Field Survey'}`,
+    `Site / Location  : ${cm.siteName || '-'}`,
+    `GPS Start (Lat,Lon): ${S.startLat.toFixed(6)}, ${S.startLon.toFixed(6)}`,
+    `Azimuth (deg)    : ${S.azDeg || 90}`,
+    `Electrodes       : ${S.electrodes.length} | Spacing a = ${a.toFixed(3)} m | Length = ${L.toFixed(2)} m`,
+    `Target Depth (m) : ${effDepth().toFixed(2)}`,
+    `Total Readings   : ${(S.readings || []).length}`,
+    '',
+    'Line\tIdx\tA\tB\tM\tN\tX_m\tY_m\tDepth_Z_m\tRho_Ohm_m\tLat\tLon'
+  ];
+  const g = S.grid, hasGrid = g && g.on && g.lines && g.lines.some(Boolean);
+  const dy = hasGrid ? (g.space || a) : a;
+  let idx = 1;
+  const addRow = (r, li, yVal) => {
+    const xm = (r.xNorm ?? 0.5) * L;
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, xm);
+    head.push(`${li}\t${idx++}\t${r.a}\t${r.b}\t${r.m}\t${r.n}\t${xm.toFixed(3)}\t${yVal.toFixed(3)}\t${(r.z||0).toFixed(3)}\t${(r.rho||0).toFixed(3)}\t${ll.lat.toFixed(6)}\t${ll.lon.toFixed(6)}`);
+  };
+  if(hasGrid) g.lines.forEach((ln, li) => (ln || []).forEach(r => addRow(r, li + 1, li * dy)));
+  else (S.readings || []).forEach(r => addRow(r, 1, 0));
+  if(ai && ai.targets && ai.targets.length){
+    head.push('', '--- AI TARGETS ---');
+    ai.targets.forEach((t, i) => head.push(`T${i+1}\t${t.kind||'-'}\tX=${(t.xM||0).toFixed(2)}m\tDepth=${(t.z||0).toFixed(2)}m\tRho=${Math.round(t.rho||0)} Ohm.m`));
+  }
+  return head.join('\r\n');
+}
+
+function _buildSurveyKmlStr(title, ai){
+  const pts = (S.electrodes || []).map(e => `${e.lon.toFixed(6)},${e.lat.toFixed(6)},0`).join(' ');
+  const eMarks = (S.electrodes || []).map(e => `<Placemark><name>E${e.id} (${(e.rc||0).toFixed(1)}k)</name><Point><coordinates>${e.lon.toFixed(6)},${e.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('');
+  const tMarks = (ai && ai.targets ? ai.targets : []).map((t, i) => {
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, t.xM || 0);
+    return `<Placemark><name>T${i+1}: ${t.kind||'Target'} (${(t.z||0).toFixed(1)}m)</name><Point><coordinates>${ll.lon.toFixed(6)},${ll.lat.toFixed(6)},0</coordinates></Point></Placemark>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${title}</name><Placemark><name>Survey Line</name><LineString><coordinates>${pts}</coordinates></LineString></Placemark>${eMarks}${tMarks}</Document></kml>`;
+}
+
+function _buildSurveyCsvStr(){
+  const a = spM(), L = Math.max(a, (S.electrodes.length - 1) * a);
+  const rows = ['Index,A,B,M,N,X_m,Depth_Z_m,Rho_Ohm_m,Lat,Lon'];
+  (S.readings || []).forEach((r, i) => {
+    const xm = (r.xNorm ?? 0.5) * L;
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, xm);
+    rows.push(`${i+1},${r.a},${r.b},${r.m},${r.n},${xm.toFixed(3)},${(r.z||0).toFixed(3)},${(r.rho||0).toFixed(3)},${ll.lat.toFixed(6)},${ll.lon.toFixed(6)}`);
+  });
+  return '\uFEFF' + rows.join('\r\n');
+}
+
+function buildAllFormatsPackage(idx){
+  if(typeof idx === 'number') loadSavedSurvey(idx);
+  const cm = saveClientMeta(), ai = runAiInterpretation();
+  const rawName = (cm.clientName || cm.siteName || 'Survey').replace(/[\\/:*?"<>|]/g, '_');
+  const body = buildAiReportHtml(cm, ai);
+  const htmlDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss')?.textContent||''}</style></head><body>${body}</body></html>`;
+  const projJson = JSON.stringify({ name:rawName, client:cm, state:{ startLat:S.startLat, startLon:S.startLon, azDeg:S.azDeg, spacingVal:S.spacingVal, unit:S.unit, targetDepthM:S.targetDepthM, electrodes:S.electrodes, readings:S.readings, grid:S.grid }, ai }, null, 2);
+  const files = [
+    { name: `01_Report_${rawName}.html`, data: htmlDoc },
+    { name: `02_RES2DINV_${rawName}.dat`, data: _buildRes2dinvDat(rawName) },
+    { name: `03_RES3DINV_${rawName}.dat`, data: _buildRes3dinvDat(rawName) },
+    { name: `04_Surfer_${rawName}.dat`, data: _buildSurferDat() },
+    { name: `05_GoogleMaps_Earth_${rawName}.kml`, data: _buildSurveyKmlStr(rawName, ai) },
+    { name: `06_Universal_Analysis_${rawName}.txt`, data: _buildUniversalTxt(cm, ai) },
+    { name: `07_Excel_Data_${rawName}.csv`, data: _buildSurveyCsvStr() },
+    { name: `08_Project_Backup_${rawName}.ert.json`, data: projJson }
+  ];
+  return { rawName, zipName: `ERT_All_Formats_${rawName}.zip`, blob: buildZipBlob(files), files };
+}
+
+function exportAllFormatsBundle(idx){
+  const pkg = buildAllFormatsPackage(idx);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(pkg.blob);
+  a.download = pkg.zipName;
+  a.click();
+  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)`);
+}
+
+function getDriveConfig(){
+  try{ return JSON.parse(localStorage.getItem(userKey('ert_os_gdrive_cfg_v1')) || '{}'); }catch(_){ return {}; }
+}
+function saveDriveConfig(){
+  const folderUrl = (document.getElementById('gmDriveFolderInp')?.value || '').trim();
+  const token = (document.getElementById('gmDriveTokenInp')?.value || '').trim();
+  const cfg = { folderUrl, token, updatedAt: new Date().toISOString() };
+  try{ localStorage.setItem(userKey('ert_os_gdrive_cfg_v1'), JSON.stringify(cfg)); }catch(_){}
+  setStatus('✅ تم حفظ إعدادات Google Drive على حسابك');
+  if(S.openModalId === 'g_account') openModal('g_account');
+}
+async function uploadBundleToGoogleDrive(idx){
+  const pkg = buildAllFormatsPackage(idx);
+  const cfg = getDriveConfig();
+  if(cfg.token){
+    try{
+      setStatus('☁️ جاري رفع الحزمة الشاملة إلى Google Drive...');
+      const meta = { name: pkg.zipName, mimeType: 'application/zip' };
+      const m = (cfg.folderUrl || '').match(/folders\/([a-zA-Z0-9_-]+)/);
+      if(m) meta.parents = [m[1]];
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(meta)], { type:'application/json' }));
+      form.append('file', pkg.blob, pkg.zipName);
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + cfg.token },
+        body: form
+      });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      setStatus(`✅ تم رفع "${pkg.zipName}" إلى Google Drive بنجاح (ID: ${j.id})`);
+      return;
+    }catch(err){
+      setStatus('⚠️ تعذر الرفع المباشر بالتوكن (' + err.message + ') — سيتم تنزيل الحزمة وفتح Drive');
+    }
+  }
+  // Download the ZIP bundle and open the user's Google Drive folder
+  const a = document.createElement('a'); a.href = URL.createObjectURL(pkg.blob); a.download = pkg.zipName; a.click();
+  const drvUrl = cfg.folderUrl && cfg.folderUrl.startsWith('http') ? cfg.folderUrl : 'https://drive.google.com/drive/my-drive';
+  window.open(drvUrl, '_blank', 'noopener');
+  setStatus(`☁️ تم تجهيز وتنزيل "${pkg.zipName}" وفتح Google Drive لحفظها على حسابك`);
+}
 </script>
 <script>
 // ================= SOUND ENGINE (Web Audio — generated live, no files, works offline) =================
@@ -6709,11 +7703,17 @@ const SND = (() => {
       <input id="sndVol" type="range" min="0" max="100" step="5" aria-label="${L.v}">
       ${chk('ui', L.ui)}${chk('inj', L.inj)}${chk('alert', L.al)}
       <div id="sndState" style="font-size:11.5px;line-height:1.6"></div>
-      <div class="grid2"><button type="button" class="btn btn-gold" id="sndMute"></button><button type="button" class="btn btn-sky" id="sndTest">${L.test}</button></div>`;
+      <div class="grid2"><button type="button" class="btn btn-gold" id="sndMute"></button><button type="button" class="btn btn-sky" id="sndTest">⚙️ إعدادات الصوت</button></div>`;
     p.hidden = false; paintUi();
     p.querySelector('#sndX').onclick = () => { p.hidden = true; };
     p.querySelector('#sndMute').onclick = () => { cfg.mute = !cfg.mute; if(!cfg.mute && cfg.vol < 5) cfg.vol = 40; save(); setTimeout(fx.ok, 60); };
-    p.querySelector('#sndTest').onclick = () => { fx.royalBoot(); setTimeout(() => { fx.pulse(1); setTimeout(() => fx.pulse(-1), 240); }, 1100); };
+    p.querySelector('#sndTest').onclick = () => {
+      p.hidden = true;
+      const sp = document.getElementById('splashScreen');
+      if(sp && !sp.classList.contains('hidden') && typeof enterApp === 'function') enterApp('settings');
+      else if(typeof openModal === 'function') openModal('settings');
+      setTimeout(() => document.getElementById('cfgSoundCard')?.scrollIntoView({ behavior:'smooth', block:'center' }), 90);
+    };
     p.querySelector('#sndVol').oninput = e => { cfg.vol = +e.target.value; cfg.mute = false; save(); };
     p.querySelector('#sndVol').onchange = () => fx.click();
     p.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { cfg[c.dataset.k] = c.checked; save(); });
