@@ -12,7 +12,7 @@
 <title>ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
   :root{
     --bg:#050a14; --panel:#0c162b; --panel2:#14223e;
@@ -1283,9 +1283,14 @@ const ErtLogo = (() => {
   window.ErtGalaxy = { build, draw, sun:() => [0, 0], logo:() => [0, 0] };
 })();
 </script>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<!-- Map and QR libraries live in vendor/, so the app needs no outside server. The CDN is only for a copy of this file opened without that folder. -->
+<link rel="stylesheet" href="vendor/maplibre-gl-4.7.1/maplibre-gl.css"/>
+<script src="vendor/maplibre-gl-4.7.1/maplibre-gl.js"></script>
+<script src="vendor/qrcode-generator-2.0.4/qrcode.js"></script>
+<script>
+if(!window.maplibregl) document.write('<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/><script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');
+if(!window.qrcode) document.write('<script src="https://unpkg.com/qrcode-generator@2.0.4/dist/qrcode.js"><\/script>');
+</script>
 <script>
 // ================= STATE =================
 const DEFAULT_ELECTRODES = 16; // selectable: 4 … 128
@@ -5189,11 +5194,20 @@ async function clearOfflineTiles(){
   refreshTileStats();
   alert('🗑️ تم مسح كاش بلاطات الخرائط المخزنة محلياً.');
 }
-function downloadStandaloneOfflineHtml(){
+// One file that opens anywhere: the page as published, with the libraries written inside it
+async function standaloneHtml(){
+  try{
+    const get = async u => { const r = await fetch(u); if(!r.ok) throw new Error(u); return r.text(); };
+    let h = await get('./index.html');
+    for(const m of [...h.matchAll(/<script src="(vendor\/[^"]+)"><\/script>/g)]){ const t = (await get(m[1])).replace(/<\/script/gi, '<\\/script'); h = h.replace(m[0], () => '<script>' + t + '</' + 'script>'); }
+    for(const m of [...h.matchAll(/<link rel="stylesheet" href="(vendor\/[^"]+)"\/>/g)]){ const t = await get(m[1]); h = h.replace(m[0], () => '<style>' + t + '</style>'); }
+    return h;
+  }catch(_){ return '<!DOCTYPE html>\n' + document.documentElement.outerHTML; } // opened from a file: it already holds everything
+}
+async function downloadStandaloneOfflineHtml(){
   try{
     saveLastSession();
-    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const blob = new Blob([await standaloneHtml()], { type: 'text/html;charset=utf-8' });
     const a = document.createElement('a');
     const cp = getCurrentClockParts();
     a.href = URL.createObjectURL(blob);
