@@ -46,7 +46,7 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 
 ### قائمة العمل الحرة / Free list (no approval needed on a branch)
 1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones. — French: تم (`claude/lang-fr`, 2026-12-25). Left: es, de, tr, ru, zh, ja, ko, pt, it, fa, ur, hi, id, nl, pl, el, uk, vi, th. How: add a table beside `fr` in `OTHER` inside `L10N` (key = the English phrase, same order of `{}` and numbers) and the missing keys of that language in `I18N`; `L10N.missing('es')` lists what is left; add the language to the loop in `tests/smoke.py`. To confirm by a French-speaking geophysicist: Sommation (stack), Matrice complète (full matrix), Écart (misfit), SEV (VES), Rideau 2D (2D curtain); IP is kept as IP.
-2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences.
+2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences. — محجوز: Claude (`claude/export-formats`, 2026-12-25).
 3. Speed and memory with 128 electrodes and a full square; correct what is slow without changing the look.
 4. Extend `tests/smoke.py`: square survey line by line, save, rename, restore after closing, export bundle, microcontroller read-only list. — محجوز: Antigravity (tests/smoke.py + verified P0/P1/P2 & EN L10N fixes, `antigravity/team-sync-fixes`, 2026-12-25).
 5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size. — محجوز: Antigravity (1280×720 at 125%/150% UI size check & fixes, `antigravity/team-sync-fixes`, 2026-12-25).
