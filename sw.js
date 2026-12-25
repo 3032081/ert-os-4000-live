@@ -1,4 +1,4 @@
-const APP_CACHE = 'ert-os-4000-app-v5';
+const APP_CACHE = 'ert-os-4000-app-v6';
 const ASSET_CACHE = 'ert-os-4000-assets-v1';
 const TILE_CACHE = 'ert-os-4000-tiles-v1';
 const MAX_TILES = 1600;
