@@ -319,6 +319,8 @@ const SCR = (() => {
   @media(max-width:600px){.brand-txt b{font-size:clamp(8px,2.45vw,13px)!important}}
   #guardNote{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:2900;width:max-content;max-width:min(88vw,420px);padding:12px 16px;border-radius:12px;background:#3b0d0d;border:2px solid #f87171;color:#fff;font-size:14px;font-weight:800;line-height:1.7;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.7);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
   #guardNote.show{opacity:1;visibility:visible}
+  /* survey running or paused: these controls would restart it from zero */
+  .scan-lock [data-lockset]{opacity:.5;cursor:not-allowed}
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
   body.map-off #mapOff{display:grid;grid-template:minmax(0,.8fr) minmax(0,1.2fr)/repeat(2,minmax(0,1fr));gap:1px;background:#334155;padding-top:42px}
@@ -3376,6 +3378,7 @@ function syncGridModeBtn(){
   if(b2){ b2.innerHTML = on ? `${SVG_SQ_ICON}<span>${trTxt('مربعات')} (3D)</span>` : `${SVG_LINE_ICON}<span>${trTxt('خط')}</span>`; b2.classList.toggle('on', on); }
 }
 function syncScanBtns(){
+  syncScanLock();
   gridBar(); syncGridModeBtn();
   const bp = document.getElementById('btnPauseBelow'), br = document.getElementById('btnRunBelow'), bs = document.getElementById('btnSaveAfterScan');
   if(bp){
@@ -3649,6 +3652,7 @@ function rebuildSurvey(fitBounds=false){
 
 // ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
 function updateQualityBar(){
+  syncScanLock();
   const pct = S.readings.length ? Math.round((S.scanIdx / S.readings.length) * 100) : 0;
   document.getElementById('livePct').textContent = pct + '%';
   document.getElementById('secStats').textContent = `${S.scanIdx} / ${S.readings.length} (${S.tonMs}ms × ${S.stacks})`;
@@ -5812,8 +5816,10 @@ function applyUserSettings(){
   const spL = document.getElementById('spLang'); if(spL) spL.value = cfg.lang || 'ar';
   setGoogleLayer(cfg.layer || 'y');
   setMapOpacity(cfg.mapOp ?? 100);
-  document.getElementById('selUnit').value = cfg.unit || 'm'; S.unit = cfg.unit || 'm';
-  document.getElementById('inpTargetDepth').value = cfg.depth || 30; S.targetDepthM = cfg.depth || 30;
+  if(!scanLocked()){ // a running survey keeps its own unit and depth
+    document.getElementById('selUnit').value = cfg.unit || 'm'; S.unit = cfg.unit || 'm';
+    document.getElementById('inpTargetDepth').value = cfg.depth || 30; S.targetDepthM = cfg.depth || 30;
+  }
   setQuickTon(cfg.ton || 1000);
 }
 const WIN_TIMEZONES = [
@@ -5966,10 +5972,12 @@ function saveAppSettings(){
     lc.lockEnabled = !!lockEl.checked && (lc.users || []).length > 0;
     saveLockCfg(lc);
   }
+  const locked = !!scanLocked();
   applyUserSettings();
-  rebuildSurvey(false);
+  if(!locked) rebuildSurvey(false); // it would restart a running survey
   closeModal();
   setStatus(`⚙️ تم حفظ إعدادات ${S.currentUser?.user || 'الجهاز'}`);
+  if(locked && (cfg.depth !== S.targetDepthM || cfg.unit !== S.unit)) guardNote('⚙️ تم حفظ الإعدادات — لم يتغير عمق المسح الحالي ولا وحدته');
 }
 function toggleLockSetting(on){
   const lc = getLockCfg();
@@ -6422,6 +6430,27 @@ function presetBlocked(){
 }
 // Shown on its own for four seconds: the running survey rewrites the status line several times a second
 let _guardT = 0;
+// Depth, electrodes, array and spacing also rebuild the survey from zero: locked from the first reading until it is complete or reset
+function scanLocked(){
+  if(S.scanning) return '🔒 المسح يعمل الآن — العمق والأقطاب والمصفوفة والمسافة مقفولة حتى يكتمل';
+  if(S.scanIdx > 0 && S.scanIdx < S.readings.length) return '🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة) لتغيير العمق والأقطاب والمصفوفة والمسافة';
+  if(S.grid.on && gridDone() > 0 && S.unsaved) return '🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D) لتغيير العمق والأقطاب والمصفوفة والمسافة';
+  return '';
+}
+const LOCK_VAL = { inpTargetDepth:() => S.targetDepthM, selCount:() => S.count, selUnit:() => S.unit, inpSpacing:() => S.spacingVal.toFixed(2), selArray:() => S.arr, selScen:() => S.scen };
+function syncScanLock(){ document.body.classList.toggle('scan-lock', !!scanLocked()); }
+(() => {
+  const ids = Object.keys(LOCK_VAL);
+  document.querySelectorAll([...ids.map(i => `#${i},[data-sync="${i}"]`), '[onclick^="setQuickDepth("]', '[onclick^="autoFitMatrixToDepth("]', '[onclick^="stepSpacing("]', '[data-sp-mode][onclick$=",true)"]'].join()).forEach(e => e.setAttribute('data-lockset', ''));
+  const stop = e => {
+    const el = e.target.closest && e.target.closest('[data-lockset]'); if(!el || (e.type === 'keydown' && /^(Tab|Escape|Shift)$/.test(e.key))) return;
+    const why = scanLocked(); if(!why) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(e.type === 'input' || e.type === 'change') ids.forEach(i => document.querySelectorAll(`#${i},[data-sync="${i}"]`).forEach(x => { x.value = LOCK_VAL[i](); }));
+    guardNote(why);
+  };
+  ['mousedown', 'keydown', 'click', 'input', 'change'].forEach(t => document.addEventListener(t, stop, true)); // before the control's own handler
+})();
 function guardNote(t){
   let e = document.getElementById('guardNote'); if(!e){ e = document.createElement('div'); e.id = 'guardNote'; e.setAttribute('role', 'alert'); document.body.appendChild(e); }
   e.textContent = t; e.classList.add('show'); clearTimeout(_guardT); _guardT = setTimeout(() => e.classList.remove('show'), 4000);
@@ -9458,6 +9487,10 @@ const L10N = (() => {
     "🔒 المسح يعمل الآن — انتظر حتى يكتمل، ثم غيّر التخصص":"🔒 A survey is running — finish it first, then change the speciality",
     "🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة)، ثم غيّر التخصص":"🔒 The survey is not finished — complete it or press (↺ Reset), then change the speciality",
     "🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D)، ثم غيّر التخصص":"🔒 A square is in progress — save it or turn it off in (▦ 3D square), then change the speciality",
+    "🔒 المسح يعمل الآن — العمق والأقطاب والمصفوفة والمسافة مقفولة حتى يكتمل":"🔒 A survey is running — depth, electrodes, array and spacing are locked until it is complete",
+    "🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة) لتغيير العمق والأقطاب والمصفوفة والمسافة":"🔒 The survey is not finished — complete it or press (↺ Reset) to change depth, electrodes, array and spacing",
+    "🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D) لتغيير العمق والأقطاب والمصفوفة والمسافة":"🔒 A square is in progress — save it or turn it off in (▦ 3D square) to change depth, electrodes, array and spacing",
+    "⚙️ تم حفظ الإعدادات — لم يتغير عمق المسح الحالي ولا وحدته":"⚙️ Settings saved — the current survey keeps its depth and unit",
     "🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m":"🥇 Gold and quartz veins: full matrix • depth 12 m", "🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m":"🕳️ Voids and caves: full matrix • depth 15 m",
     "🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m":"🌊 Groundwater: Schlumberger array • depth 30 m", "⛏️ وضع التعدين: مصفوفة كاملة • عمق 30m":"⛏️ Mining: full matrix • depth 30 m" });
   // Report pages

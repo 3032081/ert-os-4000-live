@@ -52,7 +52,8 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size.
 
 ### بانتظار صاحب المشروع / Waiting for the owner
-- Stop changes to depth, electrode count and array during a scan.
+- `claude/scan-lock` (built with the owner's approval, waiting for approval to publish): depth, electrodes, array, spacing, unit, ground type locked during a scan.
+- Moving, turning or bending the line, or picking new start and end points, during a scan is still possible: lock it too?
 - New ideas go here with one line of explanation, and are not built before approval. When the free list is empty, the round only reviews; do not invent work.
 
 ## الملفات / Files
@@ -84,9 +85,10 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 - Look, chosen by the owner's request after comparing both versions: Antigravity's header, operation bar, map side buttons, settings sections and places windows; Claude's black field screen, opening card size, screen settings and control panel fit. Keep these.
 - Google sign-in (`signInWithRealGoogle`) is Antigravity's; it needs the owner's own OAuth Client ID and has not been tried with a real account yet. The access token stays in memory (`_driveToken`), never in storage.
 - Not verified: opening the exported files in RES2DINV / RES3DINV / Surfer, and physical MCU hardware connection on Windows.
-- Next (proposed, not approved yet): the same protection for depth, electrode count and array during a scan.
+- Open: `claude/scan-lock`, waiting for the owner's approval to publish.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — `claude/scan-lock`: while a survey runs, is paused, or a square is not saved, the controls that rebuild it are dimmed and refused with a message (`scanLocked`, `LOCK_VAL`, `[data-lockset]`); saving settings no longer restarts a running survey. Any new control that calls `rebuildSurvey` must be added to the list beside `LOCK_VAL`. Check added to `tests/smoke.py`. Not merged. Next: owner approval.
 - 2026-12-25 — Claude — team roles, free work list and `tests/smoke.py` (opens at 4 sizes, scan, all windows in Arabic and English, simulation notice) on `claude/team`. No change to the app. Merged to `main` with the owner's approval. Next: hourly rounds take the list one item at a time.
 - 2026-12-25 — Claude — reviewed `e805336` and joined it on `claude/joint-review`: kept unique names for stamped files, the whole-metre and zero guards in the square plan, and the wide microcontroller window; left out the second microcontroller card and the repeated English lines (all already on `main`). Added the joint-work system and Issue #1. Merged to `main` with the owner's approval.
 - 2026-12-25 — Antigravity — synced `antigravity/map-tools` with Claude's `origin/main` (`c1cf7df`, preserving 100% of `DOCK`, `.hub`, `squarePlan`, `saveNameModal`/`renameSavedSurvey`, `sw.js v4`, `!MAP_OFF`), integrated `MCU_HUB` (11-mode Universal Microcontroller Communications & Auto-Driver Self-Installer: USB/RS232/RS485/CAN/Fiber/BLE/WiFi/ETH/Remote/Extra + 5-step auto-driver + Windows `.bat` installer + 1200V safety interlock) cleanly into `.hub` and `.modal.wide`, applied 3 review fixes (`finalSaveName` uniqueness when stamped, `squarePlan`/`squarePlanDrag` zero-guard & whole-metre clamp), and opened shared Team Coordination Issue #1 (https://github.com/3032081/ert-os-4000-live/issues/1). **Not merged to `main`** — awaiting owner approval.
