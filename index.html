@@ -2160,17 +2160,21 @@ function setGpsBtnState(state, label){
   else if(state === 'green') b.classList.add('gps-green');
   if(label) b.textContent = label;
 }
-function activateRealGps(){
+let _gpsRetryTimer = null, _gpsLocked = false;
+function activateRealGps(silent){
   if(!navigator.geolocation){
     setGpsBtnState('red', '🔴 GPS غير متاح');
-    setStatus('⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً');
+    if(!silent) setStatus('⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً');
     return;
   }
-  document.getElementById('gpsStatus').textContent = 'جاري الالتقاط...';
-  setGpsBtnState('yellow', '🟡 جاري البحث...');
-  if(S.gpsWatchId !== null) navigator.geolocation.clearWatch(S.gpsWatchId);
+  if(_gpsRetryTimer){ clearTimeout(_gpsRetryTimer); _gpsRetryTimer = null; }
+  document.getElementById('gpsStatus').textContent = 'بحث داخلي...';
+  if(!_gpsLocked) setGpsBtnState('yellow', '🟡 جاري البحث...');
+  if(S.gpsWatchId !== null){ try{ navigator.geolocation.clearWatch(S.gpsWatchId); }catch(_){} }
   let firstFix = true;
   S.gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    _gpsLocked = true;
+    if(_gpsRetryTimer){ clearTimeout(_gpsRetryTimer); _gpsRetryTimer = null; }
     S.gpsLat = pos.coords.latitude;
     S.gpsLon = pos.coords.longitude;
     S.gpsAcc = Math.max(1.5, pos.coords.accuracy || 5);
@@ -2192,23 +2196,29 @@ function activateRealGps(){
       setStatus(`🟢 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر`);
     }
   }, err => {
-    // Fallback to last cached GPS fix if offline and waiting for satellite lock
+    _gpsLocked = false;
     let cached = null;
     try{ cached = JSON.parse(localStorage.getItem('ert_os_last_gps_v1') || 'null'); }catch(_){}
     if(cached && typeof cached.lat === 'number'){
       S.gpsLat = cached.lat; S.gpsLon = cached.lon; S.gpsAcc = cached.acc || 10;
-      document.getElementById('gpsStatus').textContent = 'آخر GPS محفوظ';
-      setGpsBtnState('red', '🔴 GPS غير متاح');
+      document.getElementById('gpsStatus').textContent = 'بحث داخلي (آخر GPS)';
       document.getElementById('gpsCoordsTxt').textContent = `${S.gpsLat.toFixed(6)}°N, ${S.gpsLon.toFixed(6)}°E`;
       document.getElementById('gpsAccTxt').textContent = `±${Math.round(S.gpsAcc)}m`;
       renderGpsBlueDot();
     } else {
-      document.getElementById('gpsStatus').textContent = 'تعذّر الإذن';
-      setGpsBtnState('red', '🔴 تفعيل الموقع');
+      document.getElementById('gpsStatus').textContent = err && err.code === 1 ? 'بانتظار الإذن (بحث داخلي)' : 'بحث داخلي GPS...';
     }
-    setStatus('⚠️ يرجى السماح بإذن الموقع (Location) وتفعيل GPS الجهاز (يعمل بالأقمار الصناعية بدون إنترنت)');
+    if(err && err.code === 1) setGpsBtnState('red', '🔴 تفعيل الموقع');
+    else setGpsBtnState('yellow', '🟡 جاري البحث...');
+    if(!silent) setStatus('⚠️ GPS غير متاح حالياً — جاري البحث الداخلي تلقائياً حتى يتم التقاط الإشارة');
+    // Internal background search retry until GPS is acquired
+    const delay = (err && err.code === 1) ? 7000 : 3500;
+    _gpsRetryTimer = setTimeout(() => { if(!_gpsLocked) activateRealGps(true); }, delay);
   }, { enableHighAccuracy:true, maximumAge:1500, timeout:12000 });
 }
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden && !_gpsLocked && navigator.geolocation) activateRealGps(true);
+});
 
 function geoCircleRing(lat, lon, rM, steps=36){
   const ring = [];
