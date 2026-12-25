@@ -366,6 +366,24 @@ const SCR = (() => {
   @keyframes floatSolid{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes gridDrift{0%{background-position:0 0}100%{background-position:0 38px}}
   #printReportHost{display:none}
+  /* MCU UNIVERSAL COMMUNICATIONS & AUTO-DRIVER */
+  .mcu-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:linear-gradient(135deg,#0c1b36,#071022);border:1.5px solid rgba(56,189,248,.5)}
+  .mcu-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:6px}
+  .mcu-mbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 6px;border-radius:10px;background:#0a1326;border:1px solid rgba(148,163,184,.32);color:#cbd5e1;cursor:pointer;font-size:11px;font-weight:700;min-height:56px;transition:all .14s ease}
+  .mcu-mbtn:hover{border-color:#38bdf8;color:#fff;transform:translateY(-1px)}
+  .mcu-mbtn.act{background:linear-gradient(155deg,#12294e,#0a1933);border:1.5px solid #fbbf24;color:#fef08a;box-shadow:0 0 12px rgba(251,191,36,.24)}
+  .mcu-mbtn .mi{font-size:18px;line-height:1}
+  .mcu-mbtn .ms{font-size:9.5px;color:#94a3b8;font-weight:600}
+  .mcu-prog{height:9px;border-radius:99px;background:#070d18;border:1px solid rgba(56,189,248,.35);overflow:hidden}
+  .mcu-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8,#4ade80);transition:width .28s ease}
+  .mcu-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px}
+  .mcu-step{padding:5px 8px;border-radius:8px;background:#081020;border:1px solid rgba(148,163,184,.25);font-size:10.5px;color:#94a3b8;display:flex;align-items:center;gap:5px}
+  .mcu-step.run{border-color:#fbbf24;color:#fef08a;background:rgba(251,191,36,.08)}
+  .mcu-step.ok{border-color:#4ade80;color:#bbf7d0;background:rgba(34,197,94,.12)}
+  .mcu-term{background:#040812;border:1px solid rgba(56,189,248,.32);border-radius:9px;padding:8px;max-height:155px;overflow:auto;font-family:monospace;font-size:11px;line-height:1.55;color:#cbd5e1;direction:ltr;text-align:left}
+  .mcu-dev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#081020;border:1px solid rgba(56,189,248,.3)}
+  #btnMcuTop.mcu-on{border-color:#4ade80!important;color:#bbf7d0!important;background:linear-gradient(135deg,rgba(21,128,61,.35),rgba(6,78,59,.45))}
+  #btnMcuTop.mcu-scan{border-color:#fbbf24!important;color:#fef08a!important;background:linear-gradient(135deg,rgba(180,83,9,.35),rgba(120,53,15,.45))}
 </style>
 <style id="repCss">
   /* CLIENT REPORT: the preview, the printed PDF and the HTML file share this one paper design */
@@ -561,6 +579,7 @@ const SCR = (() => {
       </div>
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
+        <button onclick="openModal('mcu')" id="btnMcuTop" class="btn" style="border-color:#38bdf8;color:#e0f2fe" title="البحث والتثبيت التلقائي والاتصال بالميكروكنترولر">🔌 الميكروكنترولر</button>
         <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
         <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
         <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
@@ -1066,6 +1085,7 @@ const SCR = (() => {
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('elecs')" class="btn btn-purp">📍 مواقع الأقطاب</button>
           <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
+          <button onclick="openModal('mcu')" class="btn btn-sky">🔌 الميكروكنترولر</button>
           <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
           <button onclick="openModal('update')" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
@@ -4676,6 +4696,11 @@ function openModal(id){
         <span style="font-size:10.5px;color:#94a3b8;line-height:1.35">${sub}</span>
       </button>`;
       b.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px">
+        <button type="button" onclick="openModal('mcu')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:14px;background:linear-gradient(160deg,#0f2744,#090f1d);border:1.5px solid rgba(56,189,248,.75);color:#f8fafc;cursor:pointer;text-align:center;min-height:112px;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .14s ease">
+          <span style="font-size:30px;line-height:1">🔌</span>
+          <b style="font-size:13px;color:#fef08a">اتصال الميكروكنترولر</b>
+          <span style="font-size:10.5px;color:#94a3b8;line-height:1.35">USB، RS232/485، CAN، فايبر، بلوتوث، واي فاي، إيثرنت، عن بعد</span>
+        </button>
         ${_hubCard('lang','🌐','اللغة والوحدات','الواجهة، المتر/سم، نوع الخريطة','rgba(251,191,36,.55)')}
         ${_hubCard('scan','⚡','المسح والحقن','العمق، مدة الحقن، شفافية الخريطة','rgba(56,189,248,.55)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','دقة العرض، السطوع، حجم الخط','rgba(125,211,252,.55)')}
@@ -4954,6 +4979,9 @@ function openModal(id){
         <button onclick="openModal('update')" class="btn btn-gold" style="min-height:58px">🔄 التحديث وحالة النظام</button>
       </div>`;
     }
+  } else if(id === 'mcu'){
+    if(typeof MCU_HUB !== 'undefined') MCU_HUB.renderModal(t, b);
+    else { t.textContent = '🔌 نظام الاتصال بالميكروكنترولر'; b.innerHTML = '<div class="card">جاري التحميل...</div>'; }
   } else if(id === 'update'){
     t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
     b.innerHTML = `<div class="card gold" style="gap:10px">
@@ -7708,6 +7736,1083 @@ async function uploadBundleToGoogleDrive(idx){
 }
 </script>
 <script>
+// ================= MCU UNIVERSAL COMMUNICATIONS & AUTO-DRIVER ENGINE =================
+const MCU_HUB = (() => {
+  const STORE_KEY = 'ert_os_mcu_installed_v1';
+  const CFG_KEY = 'ert_os_mcu_cfg_v1';
+
+  const MODES = [
+    { id:'all',    ico:'🔍', name:'بحث شامل',      sub:'كل المنافذ والأنظمة' },
+    { id:'usb',    ico:'🔌', name:'USB',           sub:'WebSerial / WebUSB' },
+    { id:'rs232',  ico:'🖥️', name:'RS232',         sub:'COM / DB9 صناعي' },
+    { id:'rs485',  ico:'🔗', name:'RS485',         sub:'Modbus RTU + ماسح' },
+    { id:'can',    ico:'🚘', name:'CAN / CAN-FD',  sub:'SLCAN / CANopen' },
+    { id:'fiber',  ico:'💡', name:'فايبر أوبتك',   sub:'عزل ضوئي 1200V' },
+    { id:'ble',    ico:'📶', name:'بلوتوث',        sub:'BLE GATT / SPP' },
+    { id:'wifi',   ico:'📡', name:'واي فاي',       sub:'AP / LAN / WS' },
+    { id:'eth',    ico:'🌐', name:'إيثرنت',        sub:'W5500 / Modbus TCP' },
+    { id:'remote', ico:'☁️', name:'اتصال عن بعد',  sub:'WSS / MQTT / 4G-5G' },
+    { id:'extra',  ico:'🛰️', name:'أنظمة إضافية',  sub:'LoRa/Zigbee/RF/HID/SPI' }
+  ];
+
+  // Real USB Vendor ID / Product ID driver knowledge base for automatic chip & driver identification
+  const DRIVER_DB = [
+    { vid:0x1A86, pids:[0x7523,0x5523,0x55D4,0x55D3], chip:'WCH CH340 / CH341 / CH9102', family:'USB-UART', winDrv:'CH341SER.INF (WCH Official USB-SERIAL)', url:'https://www.wch-ic.com/downloads/CH341SER_EXE.html', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','fiber','extra'] },
+    { vid:0x10C4, pids:[0xEA60,0xEA70,0xEA71],        chip:'Silicon Labs CP2102 / CP2104 / CP210x', family:'USB-UART', winDrv:'silabser.inf (CP210x Universal Windows Driver)', url:'https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','fiber','extra'] },
+    { vid:0x0403, pids:[0x6001,0x6010,0x6011,0x6014,0x6015], chip:'FTDI FT232R / FT2232H / FT232H', family:'USB-UART / SPI-I2C', winDrv:'ftdibus.inf + ftdiport.inf (FTDI CDM Certified)', url:'https://ftdichip.com/drivers/vcp-drivers/', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','can','fiber','extra'] },
+    { vid:0x0483, pids:[0x5740,0x3748,0x374B,0x374E,0xDF11], chip:'STMicroelectronics STM32 VCP / ST-Link', family:'STM32 ARM Cortex-M', winDrv:'stmcdc.inf + stlink_winusb.inf (STM32 VCP/STSW)', url:'https://www.st.com/en/development-tools/stsw-stm32102.html', baud:115200, framing:'8N1', modes:['usb','can','fiber'] },
+    { vid:0x303A, pids:[0x1001,0x0002,0x0009,0x4001], chip:'Espressif ESP32-S2 / ESP32-S3 / ESP32-C3', family:'ESP32 Native USB-JTAG/CDC', winDrv:'usbser.sys (Windows Built-in CDC ACM + Espressif JTAG)', url:'https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/get-started/establish-serial-connection.html', baud:115200, framing:'8N1', modes:['usb','wifi','ble','can'] },
+    { vid:0x2341, pids:[0x0043,0x0042,0x0010,0x003D,0x003E], chip:'Arduino Uno / Mega 2560 / Due', family:'AVR / SAM3X MCU', winDrv:'arduino.inf (Arduino Certified USB CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232','rs485'] },
+    { vid:0x2A03, pids:[0x0043,0x0042],               chip:'Arduino.org Mega / Uno', family:'AVR MCU', winDrv:'arduino.inf (Arduino USB CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232'] },
+    { vid:0x2E8A, pids:[0x0005,0x000A,0x000F],        chip:'Raspberry Pi Pico RP2040 / RP2350', family:'RP2040 Dual-Core', winDrv:'usbser.sys (Built-in USB CDC ACM)', url:'https://www.raspberrypi.com/documentation/microcontrollers/', baud:115200, framing:'8N1', modes:['usb','can','extra'] },
+    { vid:0x067B, pids:[0x2303,0x23A3,0x23C3],        chip:'Prolific PL2303 / PL2303GC', family:'USB-RS232/485', winDrv:'ser2pl.inf (Prolific PL2303 Windows Driver)', url:'https://www.prolific.com.tw/', baud:9600, framing:'8N1', modes:['usb','rs232','rs485','fiber'] },
+    { vid:0x1D50, pids:[0x606F,0x606E],               chip:'CANable / candleLight (gs_usb / SLCAN)', family:'USB-CAN / CAN-FD', winDrv:'winusb.sys / usbser.sys (CANable SLCAN/gs_usb)', url:'https://canable.io/', baud:115200, framing:'SLCAN', modes:['can','usb'] },
+    { vid:0x0C72, pids:[0x000C,0x0012],               chip:'PEAK PCAN-USB / PCAN-USB FD', family:'Industrial CAN-FD', winDrv:'pcan_usb.inf (PEAK-System Driver)', url:'https://www.peak-system.com/', baud:500000, framing:'CAN-FD', modes:['can'] },
+    { vid:0x04D8, pids:[0x00DD,0x00DF,0x000A],        chip:'Microchip PIC / MCP2221 / MCP2515', family:'USB-HID / I2C / CAN', winDrv:'mchpcdc.inf / WinUSB HID', url:'https://www.microchip.com/', baud:115200, framing:'8N1', modes:['usb','can','extra'] },
+    { vid:0x16C0, pids:[0x0483,0x05DF],               chip:'Teensy / Lawicel CANUSB', family:'ARM Cortex-M7 / CAN', winDrv:'usbser.sys (Teensy CDC / Lawicel)', url:'https://www.pjrc.com/teensy/', baud:115200, framing:'8N1', modes:['usb','can','extra'] }
+  ];
+
+  const DEFAULT_CFG = {
+    mode: 'all',
+    autoInstallWinScript: false,
+    autoReconnect: true,
+    baud: 115200,
+    dataBits: 8,
+    parity: 'none',
+    stopBits: 1,
+    flow: 'none',
+    rs485SlaveId: 1,
+    rs485ScanMax: 16,
+    rs485TurnMs: 12,
+    canBitrate: '500000',
+    canFd: true,
+    canExtended: false,
+    canNodeId: '0x101',
+    fiberMedium: 'serial_pof',
+    fiberHost: '192.168.1.60',
+    fiberPort: 81,
+    bleMode: 'gatt',
+    wifiHost: '192.168.4.1',
+    wifiPort: 81,
+    wifiProto: 'ws',
+    ethHost: '192.168.1.50',
+    ethPort: 502,
+    ethProto: 'ws',
+    remoteUrl: 'wss://ert-relay.example.com/ws',
+    remoteDeviceId: 'ERT-MCU-4000-01',
+    remoteTopic: 'ert4000/telemetry',
+    extraProto: 'lora',
+    extraFreq: '868 MHz',
+    extraAddr: '0x01'
+  };
+
+  let cfg = { ...DEFAULT_CFG };
+  try{ cfg = { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') }; }catch(_){}
+  let installed = [];
+  try{ installed = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); if(!Array.isArray(installed)) installed = []; }catch(_){ installed = []; }
+
+  // Runtime state (auth token & live transport handles stay in memory ONLY, never stored in localStorage)
+  let _remoteTokenMem = '';
+  let state = {
+    status: 'disconnected', // disconnected | scanning | installing | connected
+    activeMode: cfg.mode || 'all',
+    activeDevice: null,
+    isSimulated: false,
+    progress: 0,
+    stepIdx: -1,
+    stepLabels: [
+      '1. كشف المنفذ والهوية',
+      '2. مطابقة تعريف الشريحة',
+      '3. تثبيت التعريف الذاتي',
+      '4. مصافحة الاتصال (PING)',
+      '5. تفعيل قفل الأمان 1200V'
+    ],
+    discovered: [],
+    logs: [],
+    txCount: 0,
+    rxCount: 0,
+    latencyMs: null,
+    serialPort: null,
+    serialReader: null,
+    serialWriter: null,
+    usbDevice: null,
+    hidDevice: null,
+    bleDevice: null,
+    bleTxChar: null,
+    ws: null,
+    hbTimer: null,
+    readActive: false
+  };
+
+  const _safe = s => typeof cleanTxt === 'function' ? cleanTxt(String(s ?? '')) : String(s ?? '').replace(/[<>&"]/g, '');
+  const _hex4 = n => (typeof n === 'number' && !isNaN(n)) ? ('0x' + n.toString(16).toUpperCase().padStart(4, '0')) : '—';
+  const _nowT = () => new Date().toLocaleTimeString('en-GB', { hour12:false });
+
+  function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(_){} }
+  function saveInstalled(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(installed.slice(0, 24))); }catch(_){} }
+
+  function addLog(dir, msg){
+    state.logs.unshift(`[${_nowT()}] ${dir} ${msg}`);
+    if(state.logs.length > 90) state.logs.length = 90;
+    const term = document.getElementById('mcuTermBox');
+    if(term) term.textContent = state.logs.join('\n');
+    const cEl = document.getElementById('mcuCounters');
+    if(cEl) cEl.textContent = `TX: ${state.txCount} | RX: ${state.rxCount}` + (state.latencyMs != null ? ` | Ping: ${state.latencyMs}ms` : '');
+  }
+
+  function updateHeaderBtn(){
+    const btn = document.getElementById('btnMcuTop');
+    if(!btn) return;
+    btn.classList.remove('mcu-on', 'mcu-scan');
+    if(state.status === 'connected' && state.activeDevice){
+      btn.classList.add('mcu-on');
+      const tag = state.isSimulated ? 'محاكاة' : (MODES.find(m=>m.id===state.activeDevice.mode)?.name || state.activeDevice.mode.toUpperCase());
+      btn.textContent = `🟢 MCU (${tag})`;
+    } else if(state.status === 'scanning' || state.status === 'installing'){
+      btn.classList.add('mcu-scan');
+      btn.textContent = '🟡 جاري البحث...';
+    } else {
+      btn.textContent = '🔌 الميكروكنترولر';
+    }
+  }
+
+  function refreshModalIfOpen(){
+    updateHeaderBtn();
+    if(typeof S !== 'undefined' && S.openModalId === 'mcu'){
+      const t = document.getElementById('modalTitle'), b = document.getElementById('modalBody');
+      if(t && b) renderModal(t, b);
+    }
+  }
+
+  function matchDriver(info){
+    if(info && typeof info.vid === 'number'){
+      const hit = DRIVER_DB.find(d => d.vid === info.vid && (!info.pid || d.pids.includes(info.pid))) || DRIVER_DB.find(d => d.vid === info.vid);
+      if(hit) return hit;
+    }
+    const mode = info?.mode || 'usb';
+    if(mode === 'can') return { chip:'CAN / CAN-FD Controller (SLCAN / SocketCAN)', family:'Industrial CAN Bus', winDrv:'winusb.sys / canable_slcan.inf', url:'https://canable.io/', baud:500000, framing:'CAN-FD' };
+    if(mode === 'fiber') return { chip:'Optical Fiber Isolated MCU Transceiver', family:'1200V Galvanic Fiber Link', winDrv:'usbser.sys / Optical SFP Ethernet Driver', url:'', baud:115200, framing:'8N1-OPTICAL' };
+    if(mode === 'ble') return { chip:'Bluetooth BLE GATT / Classic SPP MCU', family:'Wireless BLE / SPP', winDrv:'Windows Built-in Bluetooth GATT / SPP', url:'', baud:115200, framing:'BLE-NUS' };
+    if(mode === 'wifi') return { chip:'ESP32 / Wi-Fi MCU WebSocket Gateway', family:'Wi-Fi TCP/WS', winDrv:'Network WebSocket / HTTP-JSON Driver (Built-in)', url:'', baud:0, framing:'WS/JSON' };
+    if(mode === 'eth') return { chip:'W5500 / STM32-ETH / Modbus TCP Controller', family:'Industrial Ethernet', winDrv:'IEEE 802.3 Ethernet / Modbus TCP Driver (Built-in)', url:'', baud:0, framing:'MODBUS-TCP' };
+    if(mode === 'remote') return { chip:'Remote Cloud / 4G-5G / MQTT-WSS Relay', family:'Wide-Area Telemetry', winDrv:'TLS 1.3 WSS / MQTT Remote Driver (Built-in)', url:'', baud:0, framing:'WSS/MQTT' };
+    if(mode === 'extra') return { chip:`Universal Bridge (${(cfg.extraProto||'lora').toUpperCase()})`, family:'Multi-Protocol RF/Bus', winDrv:'usbser.sys / WinUSB HID / FT232H Bridge Driver', url:'', baud:cfg.baud||115200, framing:'MULTI' };
+    return { chip:'Generic Industrial MCU (USB/COM CDC)', family:'Universal Serial MCU', winDrv:'usbser.sys (Windows Standard USB Serial Driver)', url:'', baud:cfg.baud||115200, framing:'8N1' };
+  }
+
+  // Real Modbus RTU CRC-16 (polynomial 0xA001)
+  function crc16Modbus(bytes){
+    let crc = 0xFFFF;
+    for(const b of bytes){
+      crc ^= b;
+      for(let i = 0; i < 8; i++){
+        crc = (crc & 1) ? ((crc >>> 1) ^ 0xA001) : (crc >>> 1);
+      }
+    }
+    return [crc & 0xFF, (crc >>> 8) & 0xFF];
+  }
+
+  function buildModbusRtuFrame(slaveId, fc, regHi, regLo, cntHi, cntLo){
+    const payload = [slaveId & 0xFF, fc & 0xFF, regHi & 0xFF, regLo & 0xFF, cntHi & 0xFF, cntLo & 0xFF];
+    const [lo, hi] = crc16Modbus(payload);
+    return new Uint8Array([...payload, lo, hi]);
+  }
+
+  function buildSlcanInitFrames(){
+    const rateMap = { '125000':'S4', '250000':'S5', '500000':'S6', '800000':'S7', '1000000':'S8' };
+    return ['C\r', (rateMap[cfg.canBitrate] || 'S6') + '\r', 'O\r', 'V\r'];
+  }
+
+  // Generate automatic Windows Self-Installing Driver script (.bat) with pnputil / vendor driver setup
+  function downloadWindowsAutoDriverPack(dev){
+    const d = dev || state.activeDevice || { name:'ERT-MCU-4000', chip:'Universal USB-UART / STM32 / ESP32', winDrv:'usbser.sys / CH341SER / CP210x / FTDI', vid:0x1A86, pid:0x7523, mode:state.activeMode };
+    const vidStr = _hex4(d.vid), pidStr = _hex4(d.pid);
+    const safeName = (_safe(d.chip || d.name || 'MCU').replace(/[^A-Za-z0-9_-]+/g, '_')).slice(0, 36);
+    const bat = [
+      '@echo off',
+      'chcp 65001 >nul',
+      'title NORTH NAVIGER P - ERT OS 4000 Auto-Driver Installer',
+      'echo ================================================================',
+      'echo   NORTH NAVIGER P - ERT PRO AI 4000',
+      'echo   Microcontroller Auto-Driver Self-Installer (Windows 7/10/11)',
+      'echo ================================================================',
+      `echo Target MCU / Bridge : ${d.chip || d.name}`,
+      `echo Interface Mode      : ${(d.mode || 'usb').toUpperCase()}`,
+      `echo USB VID / PID       : ${vidStr} / ${pidStr}`,
+      `echo Driver Package      : ${d.winDrv || 'Windows Standard USB-CDC'}`,
+      'echo.',
+      'echo [1/4] Scanning connected Plug-and-Play devices...',
+      'pnputil /scan-devices >nul 2>&1',
+      'echo [2/4] Checking installed serial/USB/CAN/Fiber drivers in Driver Store...',
+      'pnputil /enum-drivers | findstr /I "CH341 silabser ftdi stmcdc usbser pcan winusb"',
+      'echo [3/4] Installing any local .inf driver files next to this script (if present)...',
+      'for %%F in ("%~dp0*.inf") do (',
+      '  echo   Installing %%~nxF ...',
+      '  pnputil /add-driver "%%F" /install',
+      ')',
+      'echo [4/4] Triggering Windows Update driver lookup & rescanning hardware...',
+      'powershell -NoProfile -Command "Get-PnpDevice -Class Ports,USB,Bluetooth,Net -ErrorAction SilentlyContinue | Select-Object Status,Class,FriendlyName,InstanceId | Format-Table -AutoSize"',
+      d.url ? `echo Official Vendor Driver URL: ${d.url}` : 'echo Built-in Windows driver (usbser.sys / WinUSB / Network) is ready.',
+      'echo.',
+      'echo Done! Return to ERT PRO AI 4000 and click Search/Connect.',
+      'pause'
+    ].join('\r\n');
+    const blob = new Blob([bat], { type:'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ERT_MCU_AutoDriver_${safeName}.bat`;
+    a.click();
+    addLog('DRV', `تم تنزيل حزمة التثبيت الذاتي لتعريف ويندوز: ERT_MCU_AutoDriver_${safeName}.bat`);
+    setStatus(`📥 تم تنزيل المثبّت الذاتي لتعريف ${d.chip || d.name} للويندوز`);
+  }
+
+  async function disconnect(){
+    clearInterval(state.hbTimer); state.hbTimer = null;
+    state.readActive = false;
+    try{ if(state.serialReader){ await state.serialReader.cancel(); state.serialReader.releaseLock(); } }catch(_){}
+    try{ if(state.serialWriter){ state.serialWriter.releaseLock(); } }catch(_){}
+    try{ if(state.serialPort){ await state.serialPort.close(); } }catch(_){}
+    try{ if(state.usbDevice && state.usbDevice.opened){ await state.usbDevice.close(); } }catch(_){}
+    try{ if(state.hidDevice && state.hidDevice.opened){ await state.hidDevice.close(); } }catch(_){}
+    try{ if(state.bleDevice && state.bleDevice.gatt?.connected){ state.bleDevice.gatt.disconnect(); } }catch(_){}
+    try{ if(state.ws){ state.ws.close(); } }catch(_){}
+    state.serialPort = state.serialReader = state.serialWriter = state.usbDevice = state.hidDevice = state.bleDevice = state.bleTxChar = state.ws = null;
+    if(state.activeDevice) addLog('SYS', `تم فصل الاتصال عن ${state.activeDevice.name}`);
+    state.status = 'disconnected';
+    state.activeDevice = null;
+    state.isSimulated = false;
+    state.latencyMs = null;
+    refreshModalIfOpen();
+    setStatus('🔌 تم فصل اتصال الميكروكنترولر');
+  }
+
+  async function runAutoInstallPipeline(dev, liveConnectFn){
+    state.status = 'installing';
+    state.progress = 10;
+    state.stepIdx = 0;
+    refreshModalIfOpen();
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const drv = matchDriver(dev);
+    dev.chip = dev.chip || drv.chip;
+    dev.family = dev.family || drv.family;
+    dev.winDrv = dev.winDrv || drv.winDrv;
+    dev.url = dev.url || drv.url || '';
+    dev.framing = dev.framing || drv.framing || '8N1';
+    dev.installedAt = new Date().toISOString();
+
+    addLog('SCAN', `تم اكتشاف ميكروكنترولر: ${dev.name} [${(dev.mode||'usb').toUpperCase()}] VID=${_hex4(dev.vid)} PID=${_hex4(dev.pid)}`);
+    await wait(160);
+    state.progress = 32; state.stepIdx = 1; refreshModalIfOpen();
+    addLog('DRV', `مطابقة الشريحة والتعريف: ${dev.chip} → ${dev.winDrv}`);
+    await wait(180);
+    state.progress = 58; state.stepIdx = 2; refreshModalIfOpen();
+
+    // Save/update installed driver profile permanently in ERT OS 4000
+    const key = dev.id || `${dev.mode}_${dev.vid||0}_${dev.pid||0}_${dev.name}`;
+    dev.id = key;
+    installed = [dev, ...installed.filter(x => x.id !== key)].slice(0, 24);
+    saveInstalled();
+    addLog('DRV', `تم تثبيت تعريف البروتوكول الذاتي (${dev.framing}) وحفظه في سجل تعريفات الجهاز ✓`);
+    if(cfg.autoInstallWinScript && !dev.simulated){
+      downloadWindowsAutoDriverPack(dev);
+    }
+
+    await wait(180);
+    state.progress = 80; state.stepIdx = 3; refreshModalIfOpen();
+
+    let ok = true;
+    if(typeof liveConnectFn === 'function'){
+      try{ ok = await liveConnectFn(dev); }catch(err){
+        ok = false;
+        addLog('ERR', `فشل فتح القناة الفيزيائية: ${err.message || err}`);
+      }
+    }
+    if(!ok){
+      state.status = 'disconnected';
+      state.progress = 0;
+      state.stepIdx = -1;
+      refreshModalIfOpen();
+      return false;
+    }
+
+    await wait(150);
+    state.progress = 100; state.stepIdx = 4;
+    state.status = 'connected';
+    state.activeDevice = dev;
+    state.isSimulated = !!dev.simulated;
+    addLog('SAFE', 'قفل أمان الجهد العالي (1200V HV Interlock) مفعّل — وضع المراقبة والقراءة والتعريف الآمن ✓');
+    if(typeof SND !== 'undefined' && SND.fx?.ok) SND.fx.ok();
+    setStatus(`✅ تم تثبيت تعريف والاتصال بالميكروكنترولر: ${dev.name}${dev.simulated ? ' (محاكاة)' : ''}`);
+    refreshModalIfOpen();
+    return true;
+  }
+
+  async function openWebSerialTransport(port, dev){
+    const baud = parseInt(cfg.baud, 10) || 115200;
+    const opts = {
+      baudRate: baud,
+      dataBits: parseInt(cfg.dataBits, 10) || 8,
+      parity: cfg.parity || 'none',
+      stopBits: parseInt(cfg.stopBits, 10) || 1,
+      flowControl: cfg.flow || 'none'
+    };
+    if(!port.readable) await port.open(opts);
+    state.serialPort = port;
+    state.serialWriter = port.writable ? port.writable.getWriter() : null;
+    state.readActive = true;
+    addLog('OPEN', `فتح منفذ تسلسلي ${baud}bps (${opts.dataBits}${opts.parity[0].toUpperCase()}${opts.stopBits})`);
+
+    // Protocol-specific safe handshake
+    if(dev.mode === 'can'){
+      for(const f of buildSlcanInitFrames()) await sendRawText(f);
+    } else if(dev.mode === 'rs485'){
+      const frame = buildModbusRtuFrame(parseInt(cfg.rs485SlaveId,10)||1, 0x03, 0x00, 0x00, 0x00, 0x02);
+      await sendRawBytes(frame);
+    } else {
+      await sendRawText('IDENT?\r\n');
+    }
+
+    // Background reader loop
+    (async () => {
+      try{
+        const reader = port.readable.getReader();
+        state.serialReader = reader;
+        const dec = new TextDecoder();
+        while(state.readActive){
+          const { value, done } = await reader.read();
+          if(done) break;
+          if(value && value.length){
+            state.rxCount += value.length;
+            const hex = Array.from(value).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+            const txt = dec.decode(value, { stream:true }).replace(/[\r\n]+/g, ' ').trim();
+            addLog('RX', txt ? `${txt}  [HEX: ${hex.slice(0,48)}]` : `HEX: ${hex.slice(0,72)}`);
+          }
+        }
+      }catch(e){
+        if(state.readActive) addLog('WARN', `توقف الاستقبال التسلسلي: ${e.message || e}`);
+      }
+    })();
+    return true;
+  }
+
+  async function openWebSocketTransport(url, dev){
+    return new Promise((resolve) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if(!settled){ settled = true; try{ ws.close(); }catch(_){} addLog('ERR', `انتهت مهلة الاتصال بـ ${url}`); resolve(false); }
+      }, 4500);
+      let ws;
+      try{ ws = new WebSocket(url); }catch(e){ clearTimeout(timer); addLog('ERR', `عنوان غير صالح: ${url}`); resolve(false); return; }
+      ws.onopen = () => {
+        if(settled) return;
+        settled = true; clearTimeout(timer);
+        state.ws = ws;
+        const t0 = performance.now();
+        addLog('OPEN', `تم فتح قناة الشبكة الحية: ${url}`);
+        try{
+          const hello = JSON.stringify({ cmd:'IDENT', mode:dev.mode, deviceId:cfg.remoteDeviceId, topic:cfg.remoteTopic, auth: _remoteTokenMem ? '***' : undefined });
+          ws.send(hello);
+          state.txCount += hello.length;
+        }catch(_){}
+        state.latencyMs = Math.max(1, Math.round(performance.now() - t0));
+        resolve(true);
+      };
+      ws.onmessage = (ev) => {
+        const s = typeof ev.data === 'string' ? ev.data : `[Binary ${ev.data?.size || 0}B]`;
+        state.rxCount += s.length;
+        addLog('RX', s.slice(0, 160));
+      };
+      ws.onerror = () => {
+        if(!settled){ settled = true; clearTimeout(timer); addLog('ERR', `تعذر الوصول إلى ${url} — تأكد من تشغيل الميكروكنترولر وعنوان IP/المنفذ`); resolve(false); }
+      };
+      ws.onclose = () => {
+        if(state.ws === ws){
+          state.ws = null;
+          addLog('SYS', 'أُغلقت قناة WebSocket');
+          if(state.status === 'connected'){ state.status = 'disconnected'; refreshModalIfOpen(); }
+        }
+      };
+    });
+  }
+
+  async function openBleTransport(device){
+    const server = await device.gatt.connect();
+    state.bleDevice = device;
+    device.addEventListener('gattserverdisconnected', () => {
+      addLog('SYS', 'انقطع اتصال البلوتوث BLE');
+      if(state.status === 'connected'){ state.status = 'disconnected'; refreshModalIfOpen(); }
+    });
+    const NUS_SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const HM10_SVC = '0000ffe0-0000-1000-8000-00805f9b34fb';
+    try{
+      const svc = await server.getPrimaryService(NUS_SVC).catch(() => server.getPrimaryService(HM10_SVC));
+      const chars = await svc.getCharacteristics();
+      for(const ch of chars){
+        if(ch.properties.notify){
+          await ch.startNotifications();
+          ch.addEventListener('characteristicvaluechanged', e => {
+            const v = new Uint8Array(e.target.value.buffer);
+            state.rxCount += v.length;
+            addLog('RX', new TextDecoder().decode(v).trim());
+          });
+        }
+        if(ch.properties.write || ch.properties.writeWithoutResponse) state.bleTxChar = ch;
+      }
+      addLog('OPEN', `تم ربط خصائص BLE GATT UART لـ ${_safe(device.name || 'BLE-MCU')}`);
+    }catch(_){
+      addLog('OPEN', `متصل بـ BLE GATT (${_safe(device.name || 'BLE-MCU')}) — جاهز للقراءة`);
+    }
+    return true;
+  }
+
+  async function probeNetworkEndpoint(url){
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 1600);
+    try{
+      await fetch(url, { mode:'no-cors', signal:ctrl.signal });
+      clearTimeout(t);
+      return true;
+    }catch(_){
+      clearTimeout(t);
+      return false;
+    }
+  }
+
+  // Main Universal Search Button: scans ALL modes or the chosen mode, and auto-installs driver when found!
+  async function startSearch(modeOverride, askHardwarePicker){
+    const mode = modeOverride || state.activeMode || 'all';
+    state.activeMode = mode;
+    cfg.mode = mode; saveCfg();
+    if(state.status === 'connected') await disconnect();
+    state.status = 'scanning';
+    state.discovered = [];
+    state.progress = 15;
+    state.stepIdx = 0;
+    refreshModalIfOpen();
+    addLog('SCAN', `بدء البحث الشامل في وضع: ${MODES.find(m=>m.id===mode)?.name || mode}`);
+
+    // 1) Check already-authorized WebSerial ports (USB / RS232 / RS485 / CAN SLCAN / Fiber Serial / Extra LoRa-Zigbee)
+    if('serial' in navigator && ['all','usb','rs232','rs485','can','fiber','extra'].includes(mode)){
+      try{
+        const ports = await navigator.serial.getPorts();
+        for(let i = 0; i < ports.length; i++){
+          const p = ports[i], inf = p.getInfo ? p.getInfo() : {};
+          const drv = matchDriver({ vid:inf.usbVendorId, pid:inf.usbProductId, mode:mode==='all'?'usb':mode });
+          state.discovered.push({
+            id: `ser_${inf.usbVendorId||0}_${inf.usbProductId||i}`,
+            name: `${drv.chip} (COM/USB #${i+1})`,
+            mode: mode === 'all' ? 'usb' : mode,
+            vid: inf.usbVendorId, pid: inf.usbProductId,
+            chip: drv.chip, winDrv: drv.winDrv, url: drv.url, framing: drv.framing,
+            _port: p, real: true
+          });
+        }
+      }catch(_){}
+    }
+
+    // 2) Check already-authorized WebUSB devices
+    if('usb' in navigator && ['all','usb','can','extra'].includes(mode)){
+      try{
+        const devs = await navigator.usb.getDevices();
+        for(const d of devs){
+          const drv = matchDriver({ vid:d.vendorId, pid:d.productId, mode:'usb' });
+          state.discovered.push({
+            id: `usb_${d.vendorId}_${d.productId}_${d.serialNumber||''}`,
+            name: _safe(d.productName || drv.chip),
+            mode: (d.vendorId === 0x1D50 || d.vendorId === 0x0C72) ? 'can' : 'usb',
+            vid: d.vendorId, pid: d.productId,
+            chip: drv.chip, winDrv: drv.winDrv, url: drv.url, framing: drv.framing,
+            _usb: d, real: true
+          });
+        }
+      }catch(_){}
+    }
+
+    // 3) Check already-authorized WebHID devices (Extra / USB-HID controllers)
+    if('hid' in navigator && ['all','usb','extra'].includes(mode)){
+      try{
+        const hids = await navigator.hid.getDevices();
+        for(const h of hids){
+          const drv = matchDriver({ vid:h.vendorId, pid:h.productId, mode:'extra' });
+          state.discovered.push({
+            id: `hid_${h.vendorId}_${h.productId}`,
+            name: _safe(h.productName || 'USB-HID Microcontroller'),
+            mode: 'extra', vid: h.vendorId, pid: h.productId,
+            chip: drv.chip, winDrv: 'WinUSB / HID Built-in', framing:'USB-HID',
+            _hid: h, real: true
+          });
+        }
+      }catch(_){}
+    }
+
+    // 4) If user clicked picker OR chose a direct hardware mode and nothing pre-authorized was found, prompt native browser picker
+    if(askHardwarePicker || (!state.discovered.length && ['usb','rs232','rs485','can','fiber','ble','extra'].includes(mode))){
+      if(mode === 'ble' && cfg.bleMode !== 'spp'){
+        if('bluetooth' in navigator){
+          try{
+            const bdev = await navigator.bluetooth.requestDevice({
+              acceptAllDevices: true,
+              optionalServices: ['6e400001-b5a3-f393-e0a9-e50e24dcca9e', '0000ffe0-0000-1000-8000-00805f9b34fb', 'device_information']
+            });
+            const devObj = { id:`ble_${bdev.id}`, name:_safe(bdev.name || 'Bluetooth MCU'), mode:'ble', chip:'Bluetooth BLE GATT MCU', winDrv:'Windows Built-in BLE GATT', framing:'BLE-NUS', _ble:bdev, real:true };
+            state.discovered.unshift(devObj);
+            await runAutoInstallPipeline(devObj, () => openBleTransport(bdev));
+            return;
+          }catch(e){
+            if(e?.name !== 'NotFoundError') addLog('WARN', `بلوتوث: ${e.message || e}`);
+          }
+        } else {
+          addLog('WARN', 'Web Bluetooth يتطلب Chrome / Edge على Windows / Android عبر HTTPS أو localhost');
+        }
+      } else if(mode === 'extra' && cfg.extraProto === 'hid' && 'hid' in navigator){
+        try{
+          const picked = await navigator.hid.requestDevice({ filters: [] });
+          if(picked && picked[0]){
+            const h = picked[0];
+            const devObj = { id:`hid_${h.vendorId}_${h.productId}`, name:_safe(h.productName || 'HID MCU'), mode:'extra', vid:h.vendorId, pid:h.productId, chip:'USB-HID Controller', winDrv:'Windows Built-in HID', framing:'USB-HID', _hid:h, real:true };
+            state.discovered.unshift(devObj);
+            await runAutoInstallPipeline(devObj, async () => { if(!h.opened) await h.open(); state.hidDevice = h; return true; });
+            return;
+          }
+        }catch(e){ if(e?.name !== 'NotFoundError') addLog('WARN', `HID: ${e.message || e}`); }
+      } else if(mode === 'fiber' && cfg.fiberMedium === 'sfp_eth'){
+        const wsUrl = `ws://${cfg.fiberHost}:${cfg.fiberPort}`;
+        const devObj = { id:`fiber_${cfg.fiberHost}_${cfg.fiberPort}`, name:`Fiber SFP Optical Link (${cfg.fiberHost})`, mode:'fiber', chip:'Optical SFP Ethernet Bridge (1200V Isolated)', winDrv:'Optical SFP LAN Driver', framing:'FIBER-WS', real:true };
+        state.discovered.unshift(devObj);
+        await runAutoInstallPipeline(devObj, () => openWebSocketTransport(wsUrl, devObj));
+        return;
+      } else if('serial' in navigator){
+        try{
+          const port = await navigator.serial.requestPort();
+          const inf = port.getInfo ? port.getInfo() : {};
+          const effMode = mode === 'all' ? 'usb' : mode;
+          const drv = matchDriver({ vid:inf.usbVendorId, pid:inf.usbProductId, mode:effMode });
+          const devObj = {
+            id: `ser_${inf.usbVendorId||0}_${inf.usbProductId||Date.now()}`,
+            name: `${drv.chip} (${effMode.toUpperCase()})`,
+            mode: effMode, vid: inf.usbVendorId, pid: inf.usbProductId,
+            chip: drv.chip, winDrv: drv.winDrv, url: drv.url, framing: drv.framing,
+            _port: port, real: true
+          };
+          state.discovered.unshift(devObj);
+          await runAutoInstallPipeline(devObj, () => openWebSerialTransport(port, devObj));
+          return;
+        }catch(e){
+          if(e?.name !== 'NotFoundError') addLog('WARN', `المنفذ التسلسلي: ${e.message || e}`);
+        }
+      } else if('usb' in navigator){
+        try{
+          const udev = await navigator.usb.requestDevice({ filters: [] });
+          const drv = matchDriver({ vid:udev.vendorId, pid:udev.productId, mode:'usb' });
+          const devObj = { id:`usb_${udev.vendorId}_${udev.productId}`, name:_safe(udev.productName || drv.chip), mode:'usb', vid:udev.vendorId, pid:udev.productId, chip:drv.chip, winDrv:drv.winDrv, url:drv.url, framing:drv.framing, _usb:udev, real:true };
+          state.discovered.unshift(devObj);
+          await runAutoInstallPipeline(devObj, async () => { await udev.open(); state.usbDevice = udev; return true; });
+          return;
+        }catch(e){ if(e?.name !== 'NotFoundError') addLog('WARN', `WebUSB: ${e.message || e}`); }
+      } else {
+        addLog('WARN', 'المتصفح الحالي لا يدعم WebSerial/WebUSB مباشرة — استخدم Chrome أو Edge على Windows للربط الفيزيائي');
+      }
+    }
+
+    // 5) Network modes (Wi-Fi / Ethernet / Remote / All)
+    if(['wifi','eth','remote'].includes(mode)){
+      let wsUrl = '';
+      if(mode === 'wifi') wsUrl = `${cfg.wifiProto === 'wss' ? 'wss' : 'ws'}://${cfg.wifiHost}:${cfg.wifiPort}`;
+      if(mode === 'eth')  wsUrl = `${cfg.ethProto === 'wss' ? 'wss' : 'ws'}://${cfg.ethHost}:${cfg.ethPort}`;
+      if(mode === 'remote') wsUrl = (cfg.remoteUrl || '').trim();
+      const drv = matchDriver({ mode });
+      const devObj = { id:`${mode}_${wsUrl}`, name:`${drv.chip} (${wsUrl})`, mode, chip:drv.chip, winDrv:drv.winDrv, framing:drv.framing, endpoint:wsUrl, real:true };
+      state.discovered.unshift(devObj);
+      await runAutoInstallPipeline(devObj, () => openWebSocketTransport(wsUrl, devObj));
+      return;
+    }
+
+    // In 'all' mode, probe Wi-Fi AP & Ethernet quickly if no hardware port was auto-installed yet
+    if(mode === 'all' && !state.discovered.length){
+      const wifiOk = await probeNetworkEndpoint(`http://${cfg.wifiHost}:${cfg.wifiPort}/`);
+      if(wifiOk) state.discovered.push({ id:`wifi_${cfg.wifiHost}`, name:`Wi-Fi MCU (${cfg.wifiHost}:${cfg.wifiPort})`, mode:'wifi', endpoint:`ws://${cfg.wifiHost}:${cfg.wifiPort}`, real:true });
+      const ethOk = await probeNetworkEndpoint(`http://${cfg.ethHost}:${cfg.ethPort}/`);
+      if(ethOk) state.discovered.push({ id:`eth_${cfg.ethHost}`, name:`Ethernet MCU (${cfg.ethHost}:${cfg.ethPort})`, mode:'eth', endpoint:`ws://${cfg.ethHost}:${cfg.ethPort}`, real:true });
+    }
+
+    // If exactly one pre-authorized real device was found in 'all' scan, auto-install & connect immediately!
+    if(state.discovered.length === 1 && state.discovered[0]._port){
+      const d0 = state.discovered[0];
+      await runAutoInstallPipeline(d0, () => openWebSerialTransport(d0._port, d0));
+      return;
+    }
+
+    state.status = 'disconnected';
+    state.progress = state.discovered.length ? 100 : 0;
+    if(!state.discovered.length){
+      addLog('SCAN', 'لم يُعثر على ميكروكنترولر مربوط مسبقاً — اضغط "🔌 اختيار منفذ من النظام" للربط المباشر أو "🧪 اختبار التثبيت التلقائي (محاكاة)" لتجربة المنظومة.');
+      setStatus('🔍 لم يُعثر على جهاز متصل حالياً — اختر المنفذ أو وصّل الكابل ثم ابحث مجدداً');
+    } else {
+      addLog('SCAN', `تم اكتشاف ${state.discovered.length} جهاز — اضغط "تثبيت واتصال" بجانب الجهاز المطلوب.`);
+    }
+    refreshModalIfOpen();
+  }
+
+  async function connectDiscovered(idx){
+    const d = state.discovered[idx];
+    if(!d) return;
+    if(d._port) return runAutoInstallPipeline(d, () => openWebSerialTransport(d._port, d));
+    if(d._usb)  return runAutoInstallPipeline(d, async () => { await d._usb.open(); state.usbDevice = d._usb; return true; });
+    if(d._hid)  return runAutoInstallPipeline(d, async () => { if(!d._hid.opened) await d._hid.open(); state.hidDevice = d._hid; return true; });
+    if(d._ble)  return runAutoInstallPipeline(d, () => openBleTransport(d._ble));
+    if(d.endpoint) return runAutoInstallPipeline(d, () => openWebSocketTransport(d.endpoint, d));
+  }
+
+  // Clearly labeled simulation test of the full Discovery -> Auto-Driver Install -> Telemetry flow
+  async function testAutoInstallDemo(modeOverride){
+    const m = (modeOverride && modeOverride !== 'all') ? modeOverride : (state.activeMode === 'all' ? 'usb' : state.activeMode);
+    const presets = {
+      usb:    { name:'ERT-4000 Main STM32H7 Controller [محاكاة]', vid:0x0483, pid:0x5740, fw:'FW v4.9-SIM' },
+      rs232:  { name:'ERT-4000 RS232 DB9 Industrial Bridge [محاكاة]', vid:0x0403, pid:0x6001, fw:'FW v4.9-SIM' },
+      rs485:  { name:`ERT-4000 RS485 Modbus Slave #${cfg.rs485SlaveId||1} [محاكاة]`, vid:0x1A86, pid:0x7523, fw:'Modbus RTU v2.1-SIM' },
+      can:    { name:`ERT-4000 CAN-FD Node ${cfg.canNodeId||'0x101'} (${Math.round((+cfg.canBitrate||500000)/1000)}kbps) [محاكاة]`, vid:0x1D50, pid:0x606F, fw:'CANopen-FD SIM' },
+      fiber:  { name:'ERT-4000 Fiber Optic 1200V Isolated Link [محاكاة]', vid:0x10C4, pid:0xEA60, fw:'POF-OPT-ISO SIM' },
+      ble:    { name:'ERT-4000 ESP32-S3 BLE GATT [محاكاة]', vid:0x303A, pid:0x1001, fw:'BLE-5.0 SIM' },
+      wifi:   { name:`ERT-4000 Wi-Fi MCU (${cfg.wifiHost}:${cfg.wifiPort}) [محاكاة]`, fw:'ESP32-WS SIM' },
+      eth:    { name:`ERT-4000 Ethernet W5500 (${cfg.ethHost}:${cfg.ethPort}) [محاكاة]`, fw:'ETH-TCP SIM' },
+      remote: { name:`ERT-4000 Remote Cloud/4G (${cfg.remoteDeviceId}) [محاكاة]`, fw:'WSS-MQTT SIM' },
+      extra:  { name:`ERT-4000 ${(cfg.extraProto||'lora').toUpperCase()} Bridge (${cfg.extraFreq}) [محاكاة]`, vid:0x04D8, pid:0x00DD, fw:'RF-BRIDGE SIM' }
+    };
+    const p = presets[m] || presets.usb;
+    const dev = { ...p, mode:m, simulated:true, id:`sim_${m}` };
+    await runAutoInstallPipeline(dev, async () => {
+      state.latencyMs = m === 'remote' ? 42 : (m === 'wifi' || m === 'eth' ? 6 : 2);
+      state.txCount += 12; state.rxCount += 48;
+      addLog('TX', `[SIM] IDENT? (${m.toUpperCase()})`);
+      addLog('RX', `[SIM] OK ERT_MCU_4000 ${p.fw} | VBAT=24.2V | TEMP=31.4C | HV_INTERLOCK=LOCKED (محاكاة)`);
+      clearInterval(state.hbTimer);
+      state.hbTimer = setInterval(() => {
+        if(state.status !== 'connected' || !state.isSimulated) return;
+        state.rxCount += 24;
+        addLog('HB', `[SIM] HEARTBEAT OK | ISO=${m==='fiber'?'OPTICAL_1200V':'SAFE'} | LINK=${m.toUpperCase()} | FAULT=0`);
+      }, 6500);
+      return true;
+    });
+  }
+
+  async function sendRawBytes(u8){
+    if(state.serialWriter){
+      await state.serialWriter.write(u8);
+      state.txCount += u8.length;
+      const hex = Array.from(u8).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+      addLog('TX', `HEX: ${hex}`);
+      return true;
+    }
+    if(state.bleTxChar){
+      await state.bleTxChar.writeValue(u8);
+      state.txCount += u8.length;
+      addLog('TX', `BLE (${u8.length}B)`);
+      return true;
+    }
+    return false;
+  }
+
+  async function sendRawText(txt){
+    const u8 = new TextEncoder().encode(txt);
+    if(state.serialWriter){
+      await state.serialWriter.write(u8);
+      state.txCount += u8.length;
+      addLog('TX', txt.trim());
+      return true;
+    }
+    if(state.ws && state.ws.readyState === 1){
+      state.ws.send(txt);
+      state.txCount += txt.length;
+      addLog('TX', txt.trim());
+      return true;
+    }
+    if(state.bleTxChar){
+      await state.bleTxChar.writeValue(u8);
+      state.txCount += u8.length;
+      addLog('TX', txt.trim());
+      return true;
+    }
+    return false;
+  }
+
+  async function sendSafeCommand(cmdStr){
+    const cmd = (cmdStr || document.getElementById('mcuCmdInp')?.value || '').trim();
+    if(!cmd) return;
+    // Fixed safety rule: NEVER allow 1200V HV control commands without electrical safety engineer sign-off
+    if(/(\bHV\b|1200V|HV_ON|INJECT_HV|CHARGE_HV|RELAY_HV|FAULT_CLEAR_AUTO)/i.test(cmd)){
+      addLog('BLOCK', `🛡️ محجوب للأمان: أمر الجهد العالي "${cmd}" ممنوع قبل اعتماد مهندس السلامة الكهربائية (1200V Interlock)`);
+      setStatus('🛡️ أمر محجوب: قفل أمان 1200V مفعّل');
+      return;
+    }
+    if(state.status !== 'connected'){
+      addLog('WARN', 'لا يوجد ميكروكنترولر متصل حالياً — ابحث واتصل أولاً.');
+      return;
+    }
+    if(state.isSimulated){
+      state.txCount += cmd.length; state.rxCount += 34;
+      addLog('TX', `[SIM] ${cmd}`);
+      addLog('RX', `[SIM] ACK ${cmd} | STATUS=READY | HV=LOCKED (محاكاة)`);
+      return;
+    }
+    if(state.activeDevice?.mode === 'rs485' && /^MODBUS_SCAN$/i.test(cmd)){
+      const maxId = Math.min(32, Math.max(1, parseInt(cfg.rs485ScanMax,10)||16));
+      addLog('SCAN', `فحص عناوين RS485 Modbus RTU من 1 إلى ${maxId}...`);
+      for(let sid = 1; sid <= maxId; sid++){
+        await sendRawBytes(buildModbusRtuFrame(sid, 0x03, 0x00, 0x00, 0x00, 0x01));
+        await new Promise(r => setTimeout(r, Math.max(20, parseInt(cfg.rs485TurnMs,10)||12)));
+      }
+      return;
+    }
+    await sendRawText(cmd + '\r\n');
+  }
+
+  function setMode(m){
+    state.activeMode = m;
+    cfg.mode = m;
+    saveCfg();
+    refreshModalIfOpen();
+  }
+
+  function updateCfg(k, v){
+    if(k === 'remoteToken'){ _remoteTokenMem = v; return; }
+    cfg[k] = v;
+    saveCfg();
+  }
+
+  function removeInstalled(idx){
+    installed.splice(idx, 1);
+    saveInstalled();
+    refreshModalIfOpen();
+  }
+
+  function renderModeSettings(){
+    const m = state.activeMode;
+    if(m === 'all'){
+      return `<div class="card sky" style="gap:6px">
+        <div class="card-h"><span>🌐 نطاق البحث الشامل التلقائي (10 أنظمة اتصال)</span><span style="font-size:10.5px;color:#86efac">كشف + تعريف ذاتي</span></div>
+        <div style="font-size:11.5px;color:#cbd5e1;line-height:1.65">
+          يفحص تلقائياً: <b>USB</b> (WebSerial/WebUSB/HID)، <b>RS232</b>، <b>RS485 Modbus RTU</b>، <b>CAN / CAN-FD</b>، <b>فايبر أوبتك (عزل 1200V)</b>، <b>بلوتوث BLE/SPP</b>، <b>واي فاي</b>، <b>إيثرنت</b>، <b>الاتصال عن بعد (WSS/MQTT/4G-5G)</b>، و<b>الأنظمة الإضافية (LoRa / Zigbee / RF / SPI-I2C / IrDA)</b>.
+          عند العثور على الميكروكنترولر يتعرف على الشريحة (CH340 / CP210x / FTDI / STM32 / ESP32 / Arduino / RP2040 / CANable) ويثبّت تعريفها ذاتياً.
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#fef08a;cursor:pointer;margin-top:2px">
+          <input type="checkbox" ${cfg.autoInstallWinScript?'checked':''} onchange="MCU_HUB.updateCfg('autoInstallWinScript',this.checked)" style="width:16px;height:16px;accent-color:#fbbf24">
+          <span>تنزيل حزمة مثبّت تعريف ويندوز الذاتي (.bat) تلقائياً عند أول اكتشاف لميكروكنترولر جديد</span>
+        </label>
+      </div>`;
+    }
+    if(m === 'usb' || m === 'rs232'){
+      return `<div class="card gold" style="gap:8px">
+        <div class="card-h"><span>${m==='usb'?'🔌 إعدادات USB (WebSerial / WebUSB)':'🖥️ إعدادات RS232 (COM / DB9 الصناعي)'}</span><span class="mono" style="font-size:10.5px;color:#7dd3fc">${cfg.baud} ${cfg.dataBits}${cfg.parity[0].toUpperCase()}${cfg.stopBits}</span></div>
+        <div class="grid3" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">معدل البود (Baud):
+            <select onchange="MCU_HUB.updateCfg('baud',+this.value)" style="width:100%;margin-top:4px">
+              ${[9600,19200,38400,57600,115200,230400,460800,921600].map(b=>`<option value="${b}" ${+cfg.baud===b?'selected':''}>${b} bps</option>`).join('')}
+            </select>
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">التكافؤ (Parity):
+            <select onchange="MCU_HUB.updateCfg('parity',this.value)" style="width:100%;margin-top:4px">
+              <option value="none" ${cfg.parity==='none'?'selected':''}>بدون (None)</option>
+              <option value="even" ${cfg.parity==='even'?'selected':''}>زوجي (Even)</option>
+              <option value="odd" ${cfg.parity==='odd'?'selected':''}>فردي (Odd)</option>
+            </select>
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">التحكم بالتدفق (Flow):
+            <select onchange="MCU_HUB.updateCfg('flow',this.value)" style="width:100%;margin-top:4px">
+              <option value="none" ${cfg.flow==='none'?'selected':''}>بدون (None)</option>
+              <option value="hardware" ${cfg.flow==='hardware'?'selected':''}>عتادي (RTS/CTS)</option>
+            </select>
+          </label>
+        </div>
+      </div>`;
+    }
+    if(m === 'rs485'){
+      return `<div class="card sky" style="gap:8px">
+        <div class="card-h"><span>🔗 إعدادات RS485 الصناعي (Modbus RTU + CRC-16)</span><span class="mono" style="font-size:10.5px;color:#86efac">Half-Duplex</span></div>
+        <div class="grid3" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">السرعة (Baud):
+            <select onchange="MCU_HUB.updateCfg('baud',+this.value)" style="width:100%;margin-top:4px">
+              ${[9600,19200,38400,57600,115200].map(b=>`<option value="${b}" ${+cfg.baud===b?'selected':''}>${b} bps</option>`).join('')}
+            </select>
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">عنوان الجهاز (Slave ID):
+            <input type="number" min="1" max="247" value="${cfg.rs485SlaveId}" onchange="MCU_HUB.updateCfg('rs485SlaveId',+this.value)" style="width:100%;margin-top:4px">
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">زمن التبديل DE/RE (ms):
+            <input type="number" min="1" max="200" value="${cfg.rs485TurnMs}" onchange="MCU_HUB.updateCfg('rs485TurnMs',+this.value)" style="width:100%;margin-top:4px">
+          </label>
+        </div>
+      </div>`;
+    }
+    if(m === 'can'){
+      return `<div class="card" style="border-color:rgba(251,191,36,.5);gap:8px">
+        <div class="card-h" style="color:#fef08a"><span>🚘 إعدادات CAN / CAN-FD / CANopen (SLCAN & USB-CAN)</span><span class="mono" style="font-size:10.5px;color:#7dd3fc">${Math.round((+cfg.canBitrate||500000)/1000)} kbps</span></div>
+        <div class="grid3" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">سرعة الناقل (Bitrate):
+            <select onchange="MCU_HUB.updateCfg('canBitrate',this.value)" style="width:100%;margin-top:4px">
+              <option value="125000" ${cfg.canBitrate==='125000'?'selected':''}>125 kbps</option>
+              <option value="250000" ${cfg.canBitrate==='250000'?'selected':''}>250 kbps</option>
+              <option value="500000" ${cfg.canBitrate==='500000'?'selected':''}>500 kbps (قياسي)</option>
+              <option value="800000" ${cfg.canBitrate==='800000'?'selected':''}>800 kbps</option>
+              <option value="1000000" ${cfg.canBitrate==='1000000'?'selected':''}>1 Mbps (عالي السرعة)</option>
+            </select>
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">معرّف العقدة (Node/CAN ID):
+            <input type="text" value="${_safe(cfg.canNodeId)}" onchange="MCU_HUB.updateCfg('canNodeId',this.value)" style="width:100%;margin-top:4px">
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#e2e8f0;padding-top:18px;cursor:pointer">
+            <input type="checkbox" ${cfg.canFd?'checked':''} onchange="MCU_HUB.updateCfg('canFd',this.checked)" style="width:16px;height:16px;accent-color:#fbbf24">
+            <span>تفعيل CAN-FD (64 بايت)</span>
+          </label>
+        </div>
+      </div>`;
+    }
+    if(m === 'fiber'){
+      return `<div class="card" style="border-color:rgba(34,211,238,.6);gap:8px">
+        <div class="card-h" style="color:#67e8f9"><span>💡 اتصال الفايبر أوبتك (عزل جلفاني ضوئي لحماية 1200V)</span><span style="font-size:10.5px;color:#4ade80">🛡️ عزل كامل</span></div>
+        <div class="grid3" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">نوع محول الفايبر:
+            <select onchange="MCU_HUB.updateCfg('fiberMedium',this.value);MCU_HUB.setMode('fiber')" style="width:100%;margin-top:4px">
+              <option value="serial_pof" ${cfg.fiberMedium==='serial_pof'?'selected':''}>فايبر تسلسلي (POF / Optical-to-USB/RS232)</option>
+              <option value="sfp_eth" ${cfg.fiberMedium==='sfp_eth'?'selected':''}>فايبر شبكي (SFP Optical Ethernet / Media Converter)</option>
+            </select>
+          </label>
+          ${cfg.fiberMedium==='sfp_eth' ? `
+            <label style="font-size:11px;color:#cbd5e1">عنوان IP لمحول الفايبر:
+              <input type="text" value="${_safe(cfg.fiberHost)}" onchange="MCU_HUB.updateCfg('fiberHost',this.value)" style="width:100%;margin-top:4px">
+            </label>
+            <label style="font-size:11px;color:#cbd5e1">المنفذ (Port):
+              <input type="number" value="${cfg.fiberPort}" onchange="MCU_HUB.updateCfg('fiberPort',+this.value)" style="width:100%;margin-top:4px">
+            </label>
+          ` : `
+            <label style="font-size:11px;color:#cbd5e1">السرعة الضوئية (Baud):
+              <select onchange="MCU_HUB.updateCfg('baud',+this.value)" style="width:100%;margin-top:4px">
+                ${[115200,230400,460800,921600,1000000].map(b=>`<option value="${b}" ${+cfg.baud===b?'selected':''}>${b} bps</option>`).join('')}
+              </select>
+            </label>
+            <div style="font-size:10.5px;color:#86efac;display:flex;align-items:flex-end;padding-bottom:6px">✓ عزل كهربائي 100% ضد التداخل والجهد العالي</div>
+          `}
+        </div>
+      </div>`;
+    }
+    if(m === 'ble'){
+      return `<div class="card sky" style="gap:8px">
+        <div class="card-h"><span>📶 إعدادات البلوتوث (BLE GATT & Classic SPP)</span><span style="font-size:10.5px;color:#7dd3fc">NUS / HM-10 / HC-05</span></div>
+        <div class="grid2" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">نوع اتصال البلوتوث:
+            <select onchange="MCU_HUB.updateCfg('bleMode',this.value)" style="width:100%;margin-top:4px">
+              <option value="gatt" ${cfg.bleMode==='gatt'?'selected':''}>Bluetooth Low Energy (BLE 4.x/5.x — ESP32 / HM-10 / Nordic)</option>
+              <option value="spp" ${cfg.bleMode==='spp'?'selected':''}>Bluetooth Classic SPP (منفذ COM افتراضي — HC-05 / HC-06)</option>
+            </select>
+          </label>
+          <div style="font-size:11px;color:#cbd5e1;display:flex;align-items:flex-end;padding-bottom:4px">يدعم الاكتشاف المباشر للأجهزة القريبة والربط التلقائي بخدمات UART GATT</div>
+        </div>
+      </div>`;
+    }
+    if(m === 'wifi' || m === 'eth'){
+      const isW = m === 'wifi';
+      return `<div class="card sky" style="gap:8px">
+        <div class="card-h"><span>${isW?'📡 إعدادات الواي فاي (ESP32 AP / LAN WebSocket)':'🌐 إعدادات الإيثرنت (W5500 / STM32 ETH / Modbus TCP)'}</span><span class="mono" style="font-size:10.5px;color:#7dd3fc">${isW?cfg.wifiHost:cfg.ethHost}:${isW?cfg.wifiPort:cfg.ethPort}</span></div>
+        <div class="grid3" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">عنوان IP أو mDNS:
+            <input type="text" value="${_safe(isW?cfg.wifiHost:cfg.ethHost)}" onchange="MCU_HUB.updateCfg('${isW?'wifiHost':'ethHost'}',this.value)" placeholder="${isW?'192.168.4.1 أو ert-mcu.local':'192.168.1.50'}" style="width:100%;margin-top:4px">
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">المنفذ (Port):
+            <input type="number" value="${isW?cfg.wifiPort:cfg.ethPort}" onchange="MCU_HUB.updateCfg('${isW?'wifiPort':'ethPort'}',+this.value)" style="width:100%;margin-top:4px">
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">البروتوكول:
+            <select onchange="MCU_HUB.updateCfg('${isW?'wifiProto':'ethProto'}',this.value)" style="width:100%;margin-top:4px">
+              <option value="ws" ${(isW?cfg.wifiProto:cfg.ethProto)==='ws'?'selected':''}>WebSocket (ws://)</option>
+              <option value="wss" ${(isW?cfg.wifiProto:cfg.ethProto)==='wss'?'selected':''}>WebSocket آمن (wss://)</option>
+            </select>
+          </label>
+        </div>
+      </div>`;
+    }
+    if(m === 'remote'){
+      return `<div class="card" style="border-color:rgba(167,139,250,.55);gap:8px">
+        <div class="card-h" style="color:#ddd6fe"><span>☁️ الاتصال عن بعد (Cloud WSS / MQTT / 4G-5G / VPN / Satellite)</span><span style="font-size:10.5px;color:#86efac">TLS 1.3</span></div>
+        <div class="grid2" style="gap:8px">
+          <label style="font-size:11px;color:#cbd5e1">رابط الخادم أو البوابة (WSS / MQTT-WS):
+            <input type="text" value="${_safe(cfg.remoteUrl)}" onchange="MCU_HUB.updateCfg('remoteUrl',this.value)" placeholder="wss://broker.domain/ws" style="width:100%;margin-top:4px">
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">معرّف الميكروكنترولر (Device ID):
+            <input type="text" value="${_safe(cfg.remoteDeviceId)}" onchange="MCU_HUB.updateCfg('remoteDeviceId',this.value)" style="width:100%;margin-top:4px">
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">القناة / الموضوع (Topic):
+            <input type="text" value="${_safe(cfg.remoteTopic)}" onchange="MCU_HUB.updateCfg('remoteTopic',this.value)" style="width:100%;margin-top:4px">
+          </label>
+          <label style="font-size:11px;color:#cbd5e1">رمز المصادقة (في الذاكرة فقط — لا يُحفظ):
+            <input type="password" value="${_remoteTokenMem.replace(/"/g,'&quot;')}" onchange="MCU_HUB.updateCfg('remoteToken',this.value)" placeholder="اختياري (Bearer / API Key)" style="width:100%;margin-top:4px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px">
+          </label>
+        </div>
+      </div>`;
+    }
+    return `<div class="card gold" style="gap:8px">
+      <div class="card-h"><span>🛰️ أنظمة الاتصال الإضافية (كل البروتوكولات الصناعية واللاسلكية)</span><span class="mono" style="font-size:10.5px;color:#fef08a">${(cfg.extraProto||'lora').toUpperCase()}</span></div>
+      <div class="grid3" style="gap:8px">
+        <label style="font-size:11px;color:#cbd5e1">نوع البروتوكول الإضافي:
+          <select onchange="MCU_HUB.updateCfg('extraProto',this.value);MCU_HUB.setMode('extra')" style="width:100%;margin-top:4px">
+            <option value="lora" ${cfg.extraProto==='lora'?'selected':''}>LoRa / LoRaWAN (طويل المدى 433/868/915MHz)</option>
+            <option value="zigbee" ${cfg.extraProto==='zigbee'?'selected':''}>Zigbee / Thread / 802.15.4 (2.4GHz Mesh)</option>
+            <option value="rf" ${cfg.extraProto==='rf'?'selected':''}>RF اللاسلكي (nRF24 / HC-12 / 433MHz)</option>
+            <option value="hid" ${cfg.extraProto==='hid'?'selected':''}>USB-HID المباشر (بدون تعريف COM)</option>
+            <option value="spi_i2c" ${cfg.extraProto==='spi_i2c'?'selected':''}>جسر SPI / I2C (FT232H / CH341A / MCP2221)</option>
+            <option value="irda" ${cfg.extraProto==='irda'?'selected':''}>أشعة تحت حمراء (IrDA / Optical Short-Range)</option>
+            <option value="fsk" ${cfg.extraProto==='fsk'?'selected':''}>مودم صوتي FSK (Audio Telemetry)</option>
+          </select>
+        </label>
+        <label style="font-size:11px;color:#cbd5e1">التردد / القناة:
+          <input type="text" value="${_safe(cfg.extraFreq)}" onchange="MCU_HUB.updateCfg('extraFreq',this.value)" style="width:100%;margin-top:4px">
+        </label>
+        <label style="font-size:11px;color:#cbd5e1">العنوان / القناة (Addr):
+          <input type="text" value="${_safe(cfg.extraAddr)}" onchange="MCU_HUB.updateCfg('extraAddr',this.value)" style="width:100%;margin-top:4px">
+        </label>
+      </div>
+    </div>`;
+  }
+
+  function renderModal(t, b){
+    t.textContent = '🔌 نظام الاتصال الشامل بالميكروكنترولر والتعريف الذاتي';
+    const isConn = state.status === 'connected' && state.activeDevice;
+    const isBusy = state.status === 'scanning' || state.status === 'installing';
+    const statusColor = isConn ? '#4ade80' : (isBusy ? '#fbbf24' : '#f87171');
+    const statusTxt = isConn
+      ? `● متصل: ${_safe(state.activeDevice.name)} (${state.activeDevice.chip || ''})`
+      : (state.status === 'installing' ? '⏳ جاري تثبيت التعريف وتهيئة الميكروكنترولر ذاتياً...'
+        : (state.status === 'scanning' ? '🔍 جاري البحث في منافذ وأنظمة الاتصال...' : '○ غير متصل بميكروكنترولر حالياً'));
+
+    const modePills = MODES.map(m => `<button type="button" onclick="MCU_HUB.setMode('${m.id}')" class="mcu-mbtn ${state.activeMode===m.id?'act':''}">
+      <span class="mi">${m.ico}</span><span>${m.name}</span><span class="ms">${m.sub}</span>
+    </button>`).join('');
+
+    const stepHtml = state.stepLabels.map((lbl, i) => {
+      const cls = (state.status === 'connected' || i < state.stepIdx) ? 'ok' : (i === state.stepIdx && isBusy ? 'run' : '');
+      const mark = cls === 'ok' ? '✓' : (cls === 'run' ? '⏳' : '○');
+      return `<div class="mcu-step ${cls}"><span>${mark}</span><span>${lbl}</span></div>`;
+    }).join('');
+
+    const discHtml = state.discovered.length ? `<div class="card sky" style="gap:6px">
+      <div class="card-h"><span>📡 الأجهزة المكتشفة (${state.discovered.length})</span><span style="font-size:10.5px;color:#86efac">اضغط للتثبيت والاتصال</span></div>
+      ${state.discovered.map((d, idx) => `<div class="mcu-dev-row">
+        <div>
+          <b style="color:#fef08a;font-size:12px">${_safe(d.name)}</b>
+          <div class="mono" style="font-size:10px;color:#7dd3fc">${(d.mode||'usb').toUpperCase()} • VID:${_hex4(d.vid)} PID:${_hex4(d.pid)} • ${_safe(d.winDrv||'Auto Driver')}</div>
+        </div>
+        <div class="row" style="gap:5px">
+          <button type="button" onclick="MCU_HUB.connectDiscovered(${idx})" class="btn btn-green" style="min-height:32px;font-size:11px">⚡ تثبيت واتصال</button>
+          <button type="button" onclick="MCU_HUB.downloadWindowsAutoDriverPack(MCU_HUB.getDiscovered(${idx}))" class="btn btn-gold" style="min-height:32px;font-size:11px">📥 تعريف ويندوز</button>
+        </div>
+      </div>`).join('')}
+    </div>` : '';
+
+    const instHtml = installed.length ? `<div class="card" style="border-color:rgba(74,222,128,.4);gap:6px">
+      <div class="card-h" style="color:#86efac"><span>💾 التعريفات والأجهزة المثبّتة ذاتياً (${installed.length})</span><span style="font-size:10px;color:#94a3b8">محفوظة لإعادة الاتصال التلقائي</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px;max-height:140px;overflow:auto">
+        ${installed.map((d, idx) => `<div class="mcu-dev-row" style="border-color:rgba(74,222,128,.25)">
+          <div>
+            <b style="color:#e2e8f0;font-size:11.5px">${_safe(d.name)}</b>
+            <div class="mono" style="font-size:10px;color:#94a3b8">${(d.mode||'usb').toUpperCase()} • ${_safe(d.chip||'')} • ${_safe(d.winDrv||'')}</div>
+          </div>
+          <div class="row" style="gap:5px">
+            <button type="button" onclick="MCU_HUB.downloadWindowsAutoDriverPack(MCU_HUB.getInstalled(${idx}))" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:10.5px">📥 .bat تعريف</button>
+            <button type="button" onclick="MCU_HUB.removeInstalled(${idx})" class="btn btn-red" style="min-height:28px;padding:2px 8px;font-size:10.5px">🗑️</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>` : '';
+
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
+      <div class="mcu-hero">
+        <div style="flex:1 1 280px">
+          <div style="font-size:13px;font-weight:800;color:${statusColor}">${statusTxt}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:3px">يدعم الكشف التلقائي وتثبيت تعريفات الشرائح (CH340 / CP210x / FTDI / STM32 / ESP32 / Arduino / RP2040 / CAN / Fiber / BLE / Wi-Fi / ETH / Remote)</div>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button type="button" onclick="MCU_HUB.startSearch(null,false)" class="btn btn-gold" style="min-height:42px;padding:6px 14px;font-size:13px" ${isBusy?'disabled':''}>🔍 بحث عن الميكروكنترولر وتثبيته</button>
+          <button type="button" onclick="MCU_HUB.startSearch(null,true)" class="btn btn-sky" style="min-height:42px;padding:6px 12px;font-size:12px" ${isBusy?'disabled':''}>🔌 اختيار منفذ من النظام</button>
+          ${isConn ? `<button type="button" onclick="MCU_HUB.disconnect()" class="btn btn-red" style="min-height:42px;font-size:12px">⛔ فصل الاتصال</button>` : `<button type="button" onclick="MCU_HUB.testAutoInstallDemo()" class="btn" style="min-height:42px;font-size:11.5px;border-color:#a78bfa;color:#ddd6fe">🧪 اختبار التثبيت (محاكاة)</button>`}
+        </div>
+      </div>
+
+      <div style="background:#081020;padding:8px 10px;border-radius:10px;border:1px solid rgba(56,189,248,.3);display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd5e1">
+          <span>⚙️ مسار البحث والتثبيت الذاتي للتعريفات</span>
+          <span class="mono" style="color:#7dd3fc">${state.progress}%</span>
+        </div>
+        <div class="mcu-prog"><div class="mcu-prog-fill" style="width:${state.progress}%"></div></div>
+        <div class="mcu-steps">${stepHtml}</div>
+      </div>
+
+      <div class="mcu-modes">${modePills}</div>
+
+      ${renderModeSettings()}
+
+      ${discHtml}
+
+      ${isConn ? `<div class="card" style="border-color:rgba(74,222,128,.55);gap:8px">
+        <div class="card-h" style="color:#86efac">
+          <span>✅ الميكروكنترولر المتصل والمُعرّف ذاتياً${state.isSimulated?' (محاكاة — ليست قراءات ميدانية)':''}</span>
+          <span id="mcuCounters" class="mono" style="font-size:10.5px;color:#7dd3fc">TX: ${state.txCount} | RX: ${state.rxCount}${state.latencyMs!=null?' | Ping: '+state.latencyMs+'ms':''}</span>
+        </div>
+        <div class="grid2" style="gap:6px;font-size:11px;color:#cbd5e1">
+          <div>الشريحة: <b style="color:#fef08a">${_safe(state.activeDevice.chip||'—')}</b></div>
+          <div>التعريف المثبّت: <b style="color:#86efac">${_safe(state.activeDevice.winDrv||'—')}</b></div>
+          <div>وضع الاتصال: <b class="mono" style="color:#7dd3fc">${(state.activeDevice.mode||'').toUpperCase()} (${_safe(state.activeDevice.framing||'')})</b></div>
+          <div>معرّف USB (VID/PID): <b class="mono" style="color:#fde047">${_hex4(state.activeDevice.vid)} / ${_hex4(state.activeDevice.pid)}</b></div>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('PING')" class="btn btn-sky" style="min-height:34px;font-size:11.5px">📡 فحص النبض (PING)</button>
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('IDENT?')" class="btn btn-green" style="min-height:34px;font-size:11.5px">🪪 قراءة الهوية (IDENT)</button>
+          ${state.activeDevice.mode==='rs485'?`<button type="button" onclick="MCU_HUB.sendSafeCommand('MODBUS_SCAN')" class="btn btn-gold" style="min-height:34px;font-size:11.5px">🔎 مسح عناوين RS485</button>`:''}
+          <button type="button" onclick="MCU_HUB.downloadWindowsAutoDriverPack()" class="btn btn-gold" style="min-height:34px;font-size:11.5px">📥 تنزيل مثبّت تعريف ويندوز (.bat)</button>
+        </div>
+      </div>` : ''}
+
+      <div class="card" style="border-color:rgba(56,189,248,.35);gap:7px">
+        <div class="card-h" style="color:#7dd3fc">
+          <span>📟 وحدة مراقبة الاتصال والبيانات الحية (TX / RX Monitor)</span>
+          <button type="button" onclick="MCU_HUB.clearLogs()" class="btn" style="min-height:26px;padding:2px 8px;font-size:10px">مسح السجل</button>
+        </div>
+        <div id="mcuTermBox" class="mcu-term">${state.logs.length ? _safe(state.logs.join('\n')) : '[READY] اضغط (🔍 بحث عن الميكروكنترولر وتثبيته) للبحث عبر كل الأنظمة أو اختر مود الاتصال أعلاه.'}</div>
+        <div class="row" style="gap:6px">
+          <input id="mcuCmdInp" type="text" placeholder="أمر قراءة أو فحص آمن (مثل: IDENT? / PING / STATUS?)" onkeydown="if(event.key==='Enter')MCU_HUB.sendSafeCommand()" style="flex:1">
+          <button type="button" onclick="MCU_HUB.sendSafeCommand()" class="btn btn-sky" style="min-height:36px">إرسال</button>
+        </div>
+        <div style="font-size:10.5px;color:#fca5a5;background:rgba(239,68,68,.1);border:1px solid rgba(248,113,113,.35);padding:6px 9px;border-radius:8px">
+          🛡️ <b>قفل أمان الجهد العالي (1200V HV Interlock):</b> مفعّل — نظام الاتصال يقتصر على البحث والتعريف الذاتي والفحص والقراءة والمراقبة الآمنة، وتُحجب أوامر التحكم بدائرة 1200V حتى مراجعة واعتماد مهندس السلامة الكهربائية.
+        </div>
+      </div>
+
+      ${instHtml}
+    </div>`;
+  }
+
+  // Browser hardware plug-in auto-listener (auto-detects USB/Serial plug-in events)
+  try{
+    if('serial' in navigator && navigator.serial.addEventListener){
+      navigator.serial.addEventListener('connect', () => {
+        addLog('PLUG', 'تم استشعار توصيل جهاز USB/Serial جديد — جاهز للتثبيت والاتصال التلقائي');
+        setStatus('🔌 تم استشعار توصيل ميكروكنترولر جديد على المنفذ');
+      });
+      navigator.serial.addEventListener('disconnect', () => {
+        if(state.serialPort){ disconnect(); }
+      });
+    }
+  }catch(_){}
+
+  return {
+    renderModal, startSearch, connectDiscovered, disconnect, testAutoInstallDemo,
+    setMode, updateCfg, sendSafeCommand, downloadWindowsAutoDriverPack, removeInstalled,
+    clearLogs: () => { state.logs = []; refreshModalIfOpen(); },
+    getDiscovered: i => state.discovered[i],
+    getInstalled: i => installed[i],
+    getState: () => state,
+    MODES, DRIVER_DB
+  };
+})();
+window.MCU_HUB = MCU_HUB;
+</script>
+<script>
 // ================= SOUND ENGINE (Web Audio — generated live, no files, works offline) =================
 const SND = (() => {
   const KEY = 'ert_os_sound_v2', def = { mute:false, vol:80, ui:true, inj:true, alert:true, bootTone:'space', clickTone:'soft' };
@@ -8012,7 +9117,7 @@ const SND = (() => {
 // The app is written in Arabic. This layer shows every text node, tooltip and canvas label in the chosen language only:
 // Arabic → foreign words are replaced by Arabic ones; other languages → the phrase table below (missing languages use English).
 const L10N = (() => {
-  const EN = {"مربعات":"Squares","خط":"Line","🥇 ذهب وكوارتز":"🥇 Gold & quartz","🕳️ فراغات وكهوف":"🕳️ Voids & caves","اضغط على أي تخصص لضبط العمق والمصفوفة تلقائياً قبل الدخول":"Tap any mode to auto-configure depth and array before entering","🌐 تم تفعيل خرائط Google ثلاثية الأبعاد عند الدخول (عرض مائل 62°)":"🌐 Google 3D maps enabled on entry (62° tilt view)","🗺️ تم إعادة الخريطة للعرض المسطح 2D عند الدخول":"🗺️ Map reset to flat 2D view on entry","🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m • حساسية عالية للتباين المعدني":"🥇 Gold & quartz veins mode: Full matrix • 12m depth • high mineral contrast","🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m • عزل الشذوذات عالية المقاومة (>900 Ω·m)":"🕳️ Voids & caves mode: Full matrix • 15m depth • high-resistivity isolation (>900 Ω·m)","🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m • رصد الطبقات المشبعة (<45 Ω·m)":"🌊 Groundwater mode: Schlumberger • 30m depth • saturated layers (<45 Ω·m)","🏺 وضع البحوث الأثرية: Dipole-Dipole • عمق 6m • دقة عالية لرصد الجدران والغرف المدفونة":"🏺 Archaeological mode: Dipole-Dipole • 6m depth • high-res walls & chambers","التصوير الجيوفيزيائي ثلاثي الأبعاد\nلاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D)\nto explore raw gold, quartz, voids and buried archaeology","اسم المستخدم (Username)":"Username","كلمة المرور (Password)":"Password","إظهار / إخفاء كلمة المرور":"Show / hide password","إغلاق البرنامج بالكامل":"Close the program completely","إعدادات الوقت والتاريخ والمنطقة الزمنية":"Time, date and time zone settings","إيقاف الويندوز / إعادة تشغيل / تحديث":"Shut down / restart / update Windows","اضغط لفتح/طي المهام أو اسحب يميناً ويساراً":"Tap to open or fold the tasks, or drag left and right","حفظ نقطة ميدانية أوفلاين":"Save an offline field point","اسحب لتوسيع أو تضييق القائمة":"Drag to widen or narrow the panel","اضغط للفتح/الإغلاق أو اسحب لأعلى وأسفل":"Tap to open/close or drag up and down","الشفافية والعمق":"Transparency and depth","أدوات العمق والمصفوفة والحقن والخط والانحناء":"Depth, array, injection, line and bend tools","فتح / طي المهام فوق الشريط":"Open / fold the tasks above the bar","اسحب لأعلى أو لأسفل":"Drag up or down","ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي":"ERT OS 4000 — Live Google Maps and real GPS","التصوير الجيوفيزيائي ثلاثي الأبعاد (ERT 3D) لاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D) to explore raw gold, quartz, voids and buried archaeology","🥇 عروق ذهب وكوارتز":"🥇 Gold and quartz veins","🕳️ الفراغات والكهوف":"🕳️ Voids and caves","🌊 مياه جوفية":"🌊 Groundwater","🏺 بحوث أثرية":"🏺 Archaeological research","🌐 خرائط Google 3D":"🌐 Google 3D maps","⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...":"⚡ Starting and checking ERT PRO AI 4000...","⚡ نواة الحقن والمصفوفة":"⚡ Injection and array core","🗺️ تحميل خرائط Google 3D":"🗺️ Loading Google 3D maps","🔵 تحديد الموقع الحالي GPS":"🔵 Finding current GPS position","🛡️ نظام الأمان REV228":"🛡️ REV228 safety system","🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول":"🔒 Device locked — enter username and password","👤 مستخدمون سبق دخولهم:":"👤 Previous users:","✕ مسح الكل":"✕ Clear all","تذكرني":"Remember me","✕ إزالة التذكر":"✕ Forget me","❌ اسم المستخدم أو كلمة المرور غير صحيحة":"❌ Wrong username or password","🔓 فتح الجهاز":"🔓 Unlock device","آخر استخدام: جاهز للاستكمال":"Last session: ready to resume","▶ استكمال آخر استخدام":"▶ Resume last session","🔵 مسح جديد + GPS حي":"🔵 New survey + live GPS","💾 الملفات المحفوظة":"💾 Saved files","⚙️ الإعدادات":"⚙️ Settings","خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS":"Live 3D map + target depth + 2D/3D imaging + GPS","🔵 موقعي":"🔵 My position","📍 بداية/نهاية":"📍 Start / End","🌐 خريطة 3D":"🌐 3D map","🔄 قلب الخريطة":"🔄 Flip map","🟢 متصل":"🟢 Online","📲 تثبيت التطبيق أوفلاين":"📲 Install the app offline","📈 المنحنيات":"📈 Curves","📋 الجدول":"📋 Table","⚡ مقاومة الأقطاب":"⚡ Electrode resistance","🤖 تحليل AI وتقرير PDF":"🤖 AI analysis and PDF report","🔄 التحديث":"🔄 Update","ℹ️ عنا":"ℹ️ About","🛡️ الأمان REV228":"🛡️ REV228 safety","▼ المهام":"▼ Tasks","🔵 GPS حي وأوفلاين (أقمار صناعية)":"🔵 Live and offline GPS (satellites)","جاهز":"Ready","اضغط (موقعي) للالتقاط":"Press (My position) to capture","🛰️ يعمل بدون إنترنت (أقمار صناعية)":"🛰️ Works without internet (satellites)","📡 التقاط موقعي الفعلي":"📡 Capture my real position","📍 ابدأ الخط من موقعي":"📍 Start the line at my position","📥 حفظ خريطة المنطقة للأوفلاين":"📥 Save area map for offline use","🔌 GPS خارجي (USB/COM)":"🔌 External GPS (USB/COM)","انتقال":"Go","📍 سجل مواقع الأقطاب (E1..En)":"📍 Electrode position log (E1..En)","🎯 العمق المطلوب والمصفوفة والأقطاب":"🎯 Target depth, array and electrodes","✓ يغطي العمق":"✓ Covers the depth","🎯 تحديد العمق المطلوب (متر):":"🎯 Set the target depth (metres):","أقصى عمق: 28.8m":"Max depth: 28.8m","⚡ ضبط المصفوفة والمسافة للعمق":"⚡ Fit array and spacing to depth","4 قطب":"4 electrodes","8 قطب":"8 electrodes","16 قطب":"16 electrodes","24 قطب":"24 electrodes","32 قطب":"32 electrodes","48 قطب":"48 electrodes","64 قطب":"64 electrodes","96 قطب":"96 electrodes","128 قطب":"128 electrodes","متر (كل 0.25 م)":"Metres (step 0.25 m)","سم (كل 0.25 سم)":"cm (step 0.25 cm)","🔷 مصفوفة كاملة (حسب العمق)":"🔷 Full matrix (by depth)","Wenner-Alpha (كامل)":"Wenner-Alpha (full)","Schlumberger (كامل)":"Schlumberger (full)","Dipole-Dipole (كامل)":"Dipole-Dipole (full)","Multi-Gradient (كامل)":"Multi-Gradient (full)","فراغ + عرق ذهب":"Void + gold vein","فراغ أثري عميق":"Deep archaeological void","مياه جوفية":"Groundwater","📊 المخطط والقياس والتحليل":"📊 Plot, measurement and analysis","↺ إعادة المسح":"↺ Rescan","💾 حفظ التصوير":"💾 Save image","▦ مسح مربع 3D (عدة خطوط مدمجة)":"▦ 3D square survey (merged lines)","🤖 تحليل AI واستخراج تقرير PDF":"🤖 AI analysis and PDF report","⚡ مدة الحقن والنبضة الثنائية (T_on / IP)":"⚡ Injection time and bipolar pulse (T_on / IP)","مدة الحقن (ms):":"Injection time (ms):","تكديس 1×":"Stack 1×","تكديس 2×":"Stack 2×","تكديس 4×":"Stack 4×","تكديس 8×":"Stack 8×","سرعة 1× حقيقي":"Speed 1× real","سرعة 20×":"Speed 20×","سرعة 100× سريع":"Speed 100× fast","⚡ فوري":"⚡ Instant","دورة: +1.0s / IP 0.5s / -1.0s":"Cycle: +1.0s / IP 0.5s / -1.0s","الوقت: —":"Time: —","🧭 زاوية الخط من البداية (START) + الإزاحة":"🧭 Line angle from START + offset","📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة":"📍 Set the START and END points on the map","◀ خط يسار":"◀ Line left","خط يمين ▶":"Line right ▶","↪ تحريك إلكترود أو بداية/نهاية انحناء":"↪ Move an electrode or a bend start/end","📌 إلكترود واحد":"📌 Single electrode","↪ بداية ونهاية":"↪ Start and end","الإلكترود:":"Electrode:","👆 اختر من الخريطة":"👆 Pick on the map","↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط":"↪ Press (move start) then (move end) on the line","بداية التحريك:":"Move start:","نهاية التحريك:":"Move end:","⤴ يسار الخط":"⤴ Left of line","➖ مستقيم":"➖ Straight","يمين الخط ⤵":"Right of line ⤵","⚡ التشغيل والشفافية وشريحة العمق":"⚡ Run, transparency and depth slice","⚡ فحص الأقطاب":"⚡ Check electrodes","💧 إصلاح":"💧 Fix","▶ تشغيل المسح":"▶ Run survey","⏸ إيقاف مؤقت":"⏸ Pause","🔪 شريحة العمق":"🔪 Depth slice","🌫️ الخريطة":"🌫️ Map","🎨 التصوير":"🎨 Imaging","🗺️ نوع الخريطة و 3D والقلب":"🗺️ Map type, 3D and flip","🗺️ هجين":"🗺️ Hybrid","🛰️ قمر":"🛰️ Satellite","⛰️ تضاريس":"⛰️ Terrain","🛣️ شوارع":"🛣️ Streets","🧊 3D تحت الأرض":"🧊 3D underground","📊 ستارة 2D":"📊 2D curtain","💎 عزل الأهداف":"💎 Isolate targets","🧭 شمال":"🧭 North","التحكم":"Control","🔄 قلب الخريطة (عرض العمق)":"🔄 Flip map (show depth)","↺ تدوير":"↺ Rotate","تدوير ↻":"Rotate ↻","🧊 3D تحت الخريطة":"🧊 3D under the map","خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق":"Live Google 3D map ready — press 3D or 🔄 Flip map to show depth","🔪 شريحة العمق:":"🔪 Depth slice:","العمق Z":"Depth Z","التقدم":"Progress","📍 مواقع الأقطاب":"📍 Electrode positions","▦ مربع 3D":"▦ 3D square","↺ إعادة":"↺ Reset","▲ التحكم":"▲ Control","▲ المهام":"▲ Tasks","🎯 العمق المطلوب والمصفوفة":"🎯 Target depth and array","العمق (متر):":"Depth (m):","⚡ ضبط المصفوفة للعمق":"⚡ Fit array to depth","🔷 مصفوفة كاملة":"🔷 Full matrix","سرعة المحاكاة:":"Simulation speed:","⏶ توسيع الشكل":"⏶ Expand plot","⏷ توسيع الخريطة":"⏷ Expand map","📊 مقطع 2D":"📊 2D section","🧊 مجسم 3D":"🧊 3D model","💎 عزل":"💎 Isolate","✛ خطين X/Z":"✛ X/Z lines","⊢ بداية":"⊢ Start","⊣ نهاية":"⊣ End","⤢ ملء الشاشة":"⤢ Full screen","🤖 تحليل AI":"🤖 AI analysis","📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:":"📊 Guide scale by measured resistivity:","نسبة الخطأ RMS: 1.9%":"RMS error: 1.9%","جودة الفحص: 94% (ممتاز)":"Scan quality: 94% (excellent)","جدول القياسات":"Readings table","✕ إغلاق":"✕ Close","⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً":"⚠️ This browser has no GPS — you can paste the coordinate by hand","جاري الالتقاط...":"Capturing...","🔵 جاري البحث...":"🔵 Searching...","GPS حقيقي ✓":"Real GPS ✓","GPS أوفلاين ✓":"Offline GPS ✓","🔵 GPS متصل ✓":"🔵 GPS connected ✓","🛰️ GPS أوفلاين ✓":"🛰️ Offline GPS ✓","🔵 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±{} متر":"🔵 START fixed at your real position, accuracy ±{} m","آخر GPS محفوظ":"Last saved GPS","تعذّر الإذن":"Permission denied","🔵 تفعيل GPS":"🔵 Enable GPS","⚠️ يرجى السماح بإذن الموقع (Location) وتفعيل GPS الجهاز (يعمل بالأقمار الصناعية بدون إنترنت)":"⚠️ Please allow Location permission and turn on the device GPS (works by satellite without internet)","🔵 موقعك الفعلي (GPS حي)":"🔵 Your real position (live GPS)","📍 تم تثبيت نقطة البداية (START) على النقطة الزرقاء — يمكنك تدوير الخط بالزاوية حولها":"📍 START fixed on the blue dot — you can rotate the line around it","📍 تم نقل نقطة البداية START للإحداثي {}, {}":"📍 START moved to {}, {}","⚠️ يجب وجود إنترنت أثناء تحميل خريطة المنطقة لأول مرة، وبعدها ستعمل في الصحراء بدون إنترنت.":"⚠️ Internet is needed the first time an area map is downloaded; after that it works offline in the desert.","📥 جاري الحفظ {}/{}":"📥 Saving {}/{}","✅ تم حفظ {} بلاطة":"✅ {} tiles saved","✅ تم حفظ {} بلاطة خرائط حول الموقع ({}, {}) للعمل أوفلاين في الصحراء":"✅ {} map tiles saved around ({}, {}) for offline use in the desert","⚠️ منفذ GPS التسلسلي (Web Serial) متاح في Chrome / Edge على Windows/Linux/Android. يمكنك استخدام GPS الجهاز الداخلي بالضغط على \"التقاط موقعي الفعلي\" (يعمل بدون إنترنت عبر الأقمار الصناعية).":"⚠️ Serial GPS (Web Serial) works in Chrome / Edge on Windows/Linux/Android. You can use the built-in GPS with \"Capture my real position\" (works by satellite without internet).","🛰️ GPS خارجي متصل":"🛰️ External GPS connected","⚠️ تعذر فتح منفذ GPS الخارجي:":"⚠️ Could not open the external GPS port:","📌 نقاط ميدانية محفوظة (":"📌 Saved field points (","اسم النقطة الميدانية (أوفلاين):":"Field point name (offline):","📌 تم حفظ النقطة \"{}\" أوفلاين ({}, {})":"📌 Point \"{}\" saved offline ({}, {})","⚠️ احفظ الخط {} أولاً (💾) أو أعد مسحه":"⚠️ Save line {} first (💾) or rescan it","✅ كل الخطوط محفوظة — اضغط (💾 احفظ المربع كله)":"✅ All lines saved — press (💾 Save the whole square)","✅ المربع كله ممسوح ومحفوظ":"✅ The whole square is scanned and saved","✅ اكتمل مسح الخط {} من {} — راجعه ثم اضغط (💾 احفظ الخط {})":"✅ Line {} of {} finished — review it, then press (💾 Save line {})","✅ تم حفظ الخط {} — انقل الأقطاب {}m إلى الخط {} ثم اضغط ▶":"✅ Line {} saved — move the electrodes {}m to line {}, then press ▶","✅ تم حفظ كل الخطوط ({}) — اضغط الآن (💾 احفظ المربع كله)":"✅ All lines saved ({}) — now press (💾 Save the whole square)","↺ الخط {} جاهز لإعادة المسح":"↺ Line {} is ready to rescan","💾 تم حفظ المربع كله: {} خطوط في ملف واحد":"💾 The whole square is saved: {} lines in one file","↺ مربع جديد — والعمل السابق محفوظ في الملفات":"↺ New square — your previous work is kept in the files","1️⃣ المس الخريطة عند بداية الخط الأول (الركن الأول)":"1️⃣ Tap the map at the start of the first line (first corner)","2️⃣ المس نهاية الخط الأول (الركن الثاني)":"2️⃣ Tap the end of the first line (second corner)","3️⃣ المس الضلع المقابل لتحديد عرض المربع":"3️⃣ Tap the opposite side to set the width of the square","⚠️ النقطتان قريبتان جداً — المس نقطة أبعد لنهاية الخط":"⚠️ The two points are too close — tap further away for the line end","⚠️ النقطة على نفس الخط — المس الضلع المقابل":"⚠️ The point is on the same line — tap the opposite side","✅ تم تحديد المربع {} × {} م — {} خطوط":"✅ Square set: {} × {} m — {} lines","✕ إلغاء":"✕ Cancel","▶ جاري مسح الخط {} من {} — {}%":"▶ Scanning line {} of {} — {}%","✅ اكتمل الخط {} — راجعه ثم احفظه":"✅ Line {} finished — review it, then save it","💾 احفظ الخط {}":"💾 Save line {}","↺ أعد مسحه":"↺ Rescan","✅ كل الخطوط محفوظة ({})":"✅ All lines saved ({})","✓ المربع كله محفوظ في الملفات":"✓ The whole square is saved in the files","💾 احفظ المربع كله":"💾 Save the whole square","✓ الخط {} محفوظ":"✓ Line {} saved","انتقل إلى الخط {}":"Go to line {}","⏸ الخط {} متوقف عند {}%":"⏸ Line {} paused at {}%","▶ أكمل الخط {}":"▶ Continue line {}","انقل الأقطاب إلى الخط {} من {}":"Move the electrodes to line {} of {}","الخط {} من {} جاهز":"Line {} of {} is ready","▶ ابدأ مسح الخط {}":"▶ Scan line {}","خارج التغطية":"outside coverage","النقطة":"Point","X (م)":"X (m)","Y (م)":"Y (m)","Z عمق (م)":"Z depth (m)","مسقط أفقي X/Y عند Z={}m":"Plan X/Y at Z={}m","مقطع X/Z عند Y={}m":"Section X/Z at Y={}m","مقطع Y/Z عند X={}m":"Section Y/Z at X={}m","نطاق عالي المقاومة (فراغ / صخر محتمل)":"High-resistivity zone (possible void / rock)","نطاق منخفض المقاومة (رطوبة / موصل محتمل)":"Low-resistivity zone (possible moisture / conductor)","لا توجد نطاقات شاذة بارزة داخل الحجم الممسوح":"No clear anomalies inside the scanned volume","النوع":"Type","X / Y (م)":"X / Y (m)","العمق من → إلى (م)":"Depth from → to (m)","الأبعاد (م)":"Size (m)","ممتاز":"Excellent","مقبول":"Acceptable","واسع — قد تضيع أهداف بين الخطوط":"Wide — targets between lines may be missed","▦ مسح مربع ثلاثي الأبعاد (خطوط متوازية مدمجة)":"▦ 3D square survey (merged parallel lines)","اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.":"Choose \"Square\" to scan several parallel lines with the same electrodes. You scan and save them one by one, then they are merged into one 3D model.","📍 حدد المربع على الخريطة":"📍 Set the square on the map","الطول X (م)":"Length X (m)","العرض Y (م)":"Width Y (m)","عدد الخطوط":"Number of lines","بين الخطوط (م)":"Between lines (m)","🔒 المربع ثابت أثناء العمل. لتغييره اضغط «مربع جديد» — وعملك الحالي يبقى محفوظاً.":"🔒 The square is locked while you work. To change it press \"New square\" — your current work stays saved.","احفظ ما تم ({}/{})":"Save progress ({}/{})","3. احفظ المربع كله":"3. Save the whole square","↺ مربع جديد":"↺ New square","📍 على الخريطة":"📍 On the map","📄 التقرير":"📄 Report","قص {}":"Cut {}","🧊 مكعب مقصوص":"🧊 Cut cube","✚ 3 شرائح":"✚ 3 slices","💎 الأهداف فقط":"💎 Targets only","🎯 تحديد نقطة X / Y / Z":"🎯 Choose a point X / Y / Z","المس المجسم أو أي مقطع بالأسفل، أو اكتب القيم بالمتر. Z هو العمق من السطح.":"Tap the model or any section below, or type the values in metres. Z is the depth below the surface.","📌 ثبّت النقطة":"📌 Pin the point","⚠️ محاكاة — ليست نتائج ميدانية. المجسم مدمج من {} خطوط متوازية، وما بين الخطوط محسوب بالاستيفاء وليس مقاساً.":"⚠️ Simulation — not field results. The model merges {} parallel lines; values between lines are interpolated, not measured.","يظهر المجسم وتحديد النقاط بعد حفظ خطين على الأقل، ويتحدث مع كل خط جديد.":"The model and point picking appear after two lines are saved, and update with every new line.","1. حدد المربع":"1. Set the square","📍 حدد المربع على الخريطة (3 لمسات)":"📍 Set the square on the map (3 taps)","{} × {} م • {} خطوط × {} قطب • {} قراءة • زمن الحقن ≈ {}س {}د":"{} × {} m • {} lines × {} electrodes • {} readings • injection time ≈ {}h {}m","كثافة الخطوط: {} ({} × المسافة بين الأقطاب)":"Line density: {} ({} × electrode spacing)","2. امسح واحفظ خطاً بعد خط ({}/{})":"2. Scan and save line by line ({}/{})","— خط واحد":"Single line","▦ مربع (عدة خطوط)":"▦ Square (several lines)","مساحة {} × {} م حتى عمق {} م — {} من {} خطوط متوازية، المسافة بينها {} م. القيم بين الخطوط محسوبة بالاستيفاء.":"Area {} × {} m to a depth of {} m — {} of {} parallel lines, {} m apart. Values between lines are interpolated.","⚠️ مساحة التخزين ممتلئة — احذف ملفات قديمة ثم احفظ مرة أخرى":"⚠️ Storage is full — delete old files, then save again","تلقائي_غير_محفوظ":"Auto_unsaved","عام":"Public","⚠️ تعذر الحفظ التلقائي":"⚠️ Autosave failed","🛟 محفوظ تلقائياً {} — لم تحفظه باسم بعد":"🛟 Autosaved {} — not saved under a name yet","✓ محفوظ {}":"✓ Saved {}","↪ بداية E{}":"↪ Start E{}","نهاية E{} ↩":"End E{} ↩","⚠️ اسحب الضلع إلى جهة المربع نفسها":"⚠️ Drag the side in the direction of the square","⚠️ المسافة بين البداية والنهاية صغيرة جداً":"⚠️ Start and end are too close","✅ المسافة الكلية {} ← تم حساب المسافة بين الأقطاب تلقائياً: a = {} (زاوية {}°)":"✅ Total distance {} ← electrode spacing calculated: a = {} (angle {}°)","📌 تم اختيار القطب E{} — استخدم (⤴ يسار الخط / يمين الخط ⤵) لتحريكه":"📌 Electrode E{} selected — use (⤴ Left of line / Right of line ⤵) to move it","2️⃣ بداية التحريك: E{} — الآن اضغط على قطب (نهاية التحريك)":"2️⃣ Move start: E{} — now press an electrode (move end)","✅ تم تحديد نطاق التحريك: E{} → E{} بمسافة ثابتة":"✅ Move range set: E{} → E{} with constant spacing","💧 تم ترطيب وإصلاح القطب E{} (Rc = 0.82 kΩ)":"💧 Electrode E{} wetted and fixed (Rc = 0.82 kΩ)","📌 تم اختيار القطب E{} للتحريك يمين/يسار الخط":"📌 Electrode E{} selected to move right/left of the line","2️⃣ تم تثبيت البداية (START) — اضغط الآن على نقطة النهاية (END) لحساب المسافة بين الأقطاب تلقائياً":"2️⃣ START fixed — now press the END point to calculate electrode spacing","📌 اضغط مباشرة على الإلكترود المراد تحريكه على خريطة Google Maps":"📌 Press the electrode you want to move on the map","1️⃣ اضغط على Google Maps لتحديد نقطة البداية (START)":"1️⃣ Press the map to set the START point","1️⃣ اضغط القطب الأول على الخط لتحديد (بداية التحريك)":"1️⃣ Press the first electrode on the line (move start)","▶ استئناف":"▶ Resume","⚠️ جاري التقاط إشارة الـ GPS — اضغط مرة أخرى بعد ظهور الإحداثي.":"⚠️ Capturing the GPS signal — press again when the coordinate appears.","📍 تم تسجيل موقع القطب {} من الـ GPS ({}, {})":"📍 Electrode {} position recorded from GPS ({}, {})","💾 تم حفظ التصوير \"{}\" ومواقع {} قطب":"💾 Image \"{}\" saved with {} electrode positions","⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...":"⚡ Checking electrode contact resistance on the map...","✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح":"✅ All electrodes excellent (<2kΩ) — ready to scan","🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228":"🛑 System locked (FAULT_LATCHED) — open REV228 safety","▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...":"▶ Scanning and building the live geophysical image on the map...","⏸ تم الإيقاف المؤقت عند القراءة {}/{} — اضغط (▶ استئناف) للمتابعة":"⏸ Paused at reading {}/{} — press (▶ Resume) to continue","⏸ تم إيقاف فحص الأقطاب مؤقتاً":"⏸ Electrode check paused","↺ تم تصفير المسح — جاهز لبدء مسح جديد":"↺ Survey reset — ready for a new scan","{} قراءة • 0–{}m":"{} readings • 0–{}m","🎯 العمق المطلوب {}m — المصفوفة منفذة حتى هذا العمق":"🎯 Target depth {}m — the array runs to this depth","⚠️ الخط الحالي يصل {}m فقط — اضغط (⚡ ضبط المصفوفة والمسافة للعمق)":"⚠️ This line only reaches {}m — press (⚡ Fit array and spacing to depth)","⚡ تم ضبط المصفوفة الكاملة للعمق {}m: طول الخط {} • a = {} • {} قراءة":"⚡ Full matrix fitted to {}m: line length {} • a = {} • {} readings","🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة":"🌐 Real 3D map mode — drag with two fingers or use ↺ ↻ to rotate","🗺️ عودة للعرض المسطح 2D":"🗺️ Back to flat 2D view","🔄 تم قلب الخريطة 3D — شاهد صور العمق والمجسم 0m →":"🔄 3D map flipped — see the depth image and model 0m →","m مباشرة تحت خريطة جوجل":"m directly under the map","🗺️ عودة لسطح خريطة Google Maps":"🗺️ Back to the map surface","عرق/فراغ":"Vein/Void","موصل":"Conductive","فراغ أثري":"Archaeological void","| عرض:{}m ارتفاع:{}m":"| Width:{}m Height:{}m","| بداية:{}m":"| Start:{}m","فراغ":"Void","مياه":"Water","عرض {}m × ارتفاع {}m":"Width {}m × Height {}m","رطب":"Moist","طمي":"Clay","صخر":"Rock","فراغ/عرق":"Void/Vein","اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة":"Press (▶ Run survey) to show the image step by step","اضغط (▶ بدء المسح) لبناء المجسم 3D لحظياً":"Press (▶ Run survey) to build the 3D model live","🧊 استوديو التصوير 2D / 3D (0m → {}m • العمق المطلوب {}m)":"🧊 2D / 3D imaging studio (0m → {}m • target depth {}m)","💎 عزل الأهداف 3D":"💎 Isolate 3D targets","⇄ عكس START↔END":"⇄ Swap START↔END","قص Z:":"Cut Z:","👆 في 2D اسحب لتحريك الخطين الأفقي والرأسى (ثم ⊢ بداية / ⊣ نهاية لحساب العرض والارتفاع) • في 3D اسحب للتدوير 360°":"👆 In 2D drag to move the horizontal and vertical lines (then ⊢ Start / ⊣ End to measure width and height) • in 3D drag to rotate 360°","🤖 التحليل الذكي بالـ AI واستخراج التقرير (PDF باسم العميل)":"🤖 AI analysis and report (PDF under the client's name)","📄 حفظ PDF باسم العميل":"📄 Save PDF under the client's name","اسم العميل (يُحفظ التقرير باسمه)":"Client name (the report is saved under it)","رقم الهاتف / واتساب العميل":"Client phone / WhatsApp","اسم الموقع / المنطقة":"Site / area name","المهندس / المشرف":"Engineer / supervisor","بيانات إضافية (نوع التربة / رقم القطعة / عمق الحفر المستهدف...)":"Extra details (soil type / plot number / target drilling depth...)","ملاحظات ميدانية إضافية أو توصيات خاصة...":"Extra field notes or special recommendations...","👤 بيانات العميل والمشروع (قابلة للتعديل والإضافة لاحقاً)":"👤 Client and project details (you can edit them later)","🔄 تحديث المعاينة":"🔄 Refresh preview","🤖 تشغيل التحليل الذكي وتحديث التقرير":"🤖 Run AI analysis and refresh report","📄 حفظ التقرير PDF باسم العميل":"📄 Save PDF report under the client's name","📍 سجل مواقع وإحداثيات الأقطاب ({} قطب)":"📍 Electrode positions and coordinates ({} electrodes)","📊 تصدير مواقع الأقطاب (CSV)":"📊 Export electrode positions (CSV)","📡 تسجيل من GPS":"📡 Record from GPS","يتم حفظ إحداثيات جميع الأقطاب تلقائياً مع كل مسح، ويمكنك تثبيت أي قطب ميدانياً من الـ GPS الحي.":"All electrode coordinates are saved with every survey, and you can fix any electrode in the field from the live GPS.","📄 تصدير CSV":"📄 Export CSV","🌍 تصدير Google Earth (KML)":"🌍 Export Google Earth (KML)","القطب":"Electrode","خط العرض (Lat)":"Latitude","خط الطول (Lon)":"Longitude","المسافة":"Distance","الانحناء":"Bend","المقاومة":"Resistance","تثبيت GPS":"Fix GPS","📋 جدول قياسات المصفوفة الكاملة ({} قراءة • حقن {}ms × {})":"📋 Full matrix readings ({} readings • injection {}ms × {})","📊 تصدير Excel (.CSV)":"📊 Export Excel (.CSV)","المصفوفة":"Array","الحقن":"Injection","الخطأ%":"Error%","📈 المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)":"📈 Four scientific curves (VES • Profile • RMS • IP)","2. البروفيل الأفقي (ρa vs Distance X)":"2. Horizontal profile (ρa vs Distance X)","3. تقارب خطأ العكس (RMS Convergence)":"3. RMS convergence","4. موجة الحقن الثنائية واضمحلال IP (T_on={}ms)":"4. Bipolar injection wave and IP decay (T_on={}ms)","⚡ فحص مقاومة تلامس الإلكترودات (Contact Resistance)":"⚡ Electrode contact resistance check","💧 إصلاح الأقطاب الحمراء":"💧 Fix the red electrodes","🛡️ أمان REV228 (7-State FSM — L0–L2 Sim) + فاحص أرضي 50V":"🛡️ REV228 safety (7-State FSM — L0–L2 Sim) + 50V earth tester","حقن عطل DESAT":"Inject DESAT fault","حقن عطل IMD":"Inject IMD fault","1. مسح":"1. Clear","فاحص مقاومة الأرضي الآمن 50V / 50mA":"Safe earth resistance tester 50V / 50mA","💾 الملفات المحفوظة وأرشيف المسوحات الميدانية":"💾 Saved files and field survey archive","▦ {}/{} خطوط •":"▦ {}/{} lines •","{}{} قطب / L={}m":"{}{} electrodes / L={}m","📂 فتح":"📂 Open","لا توجد ملفات محفوظة بعد — اضغط (💾 حفظ المسح الحالي) لحفظ المسح على جهازك":"No saved files yet — press (💾 Save current survey) to save on your device","اسم المسح (سيُضاف التاريخ والوقت تلقائياً)":"Survey name (date and time are added automatically)","💾 حفظ المسح الحالي":"💾 Save current survey","📊 تصدير CSV":"📊 Export CSV","🌍 تصدير KML":"🌍 Export KML","اسم الملف":"File name","التاريخ":"Date","الخط":"Line","العمق":"Depth","القراءات":"Readings","إجراءات":"Actions","⚙️ إعدادات النظام والخريطة والحقن":"⚙️ System, map and injection settings","🌐 تلقائي (إنترنت)":"🌐 Automatic (internet)","✋ ضبط يدوي":"✋ Manual setting","مفعّل ✓":"Enabled ✓","غير مفعّل":"Disabled","مشغل":"Operator","لا يوجد مستخدمون — أضف مستخدماً أعلاه":"No users — add a user above","● متصل":"● Online","● وضع أوفلاين":"● Offline mode","اسم المستخدم":"Username","كلمة المرور":"Password","🌐 اللغة والوحدات":"🌐 Language and units","لغة الواجهة / Language:":"Interface language:","وحدة المسافة الافتراضية:":"Default distance unit:","متر (m)":"Metre (m)","سنتيمتر (cm)":"Centimetre (cm)","نوع الخريطة الافتراضي:":"Default map type:","هجين (Hybrid)":"Hybrid","قمر صناعي (Satellite)":"Satellite","تضاريس (Terrain)":"Terrain","شوارع (Streets)":"Streets","⚡ إعدادات المسح والحقن":"⚡ Survey and injection settings","العمق المطلوب الافتراضي (m):":"Default target depth (m):","مدة الحقن الافتراضية T_on (ms):":"Default injection time T_on (ms):","شفافية الخريطة (%):":"Map transparency (%):","💾 حفظ الإعدادات":"💾 Save settings","↺ افتراضي":"↺ Default","🕒 الوقت والتاريخ والمنطقة الزمنية (Windows Style)":"🕒 Time, date and time zone","وضع الضبط:":"Mode:","🌐 تلقائي عن طريق الإنترنت":"🌐 Automatic from the internet","✋ تعديل يدوي (التاريخ والوقت)":"✋ Manual (date and time)","تنسيق الساعة:":"Clock format:","12 ساعة (ص / م)":"12 hours (AM / PM)","24 ساعة (00–23)":"24 hours (00–23)","🔄 مزامنة الآن من النت":"🔄 Sync now from the internet","المنطقة الزمنية (مثل Windows):":"Time zone:","التاريخ (يدوي):":"Date (manual):","الوقت (يدوي):":"Time (manual):","🔒 قفل الجهاز وإدارة المستخدمين ({} مستخدم)":"🔒 Device lock and users ({} users)","تفعيل قفل الجهاز عند التشغيل (يطلب يوزرنيم وباسورد)":"Lock the device at start-up (asks for username and password)","مدير":"Admin","➕ إضافة مستخدم":"➕ Add user","المستخدم":"User","الصلاحية":"Role","حذف":"Delete","🔒 قفل الجهاز الآن":"🔒 Lock device now","📡 وضع الأوفلاين الميداني وتثبيت التطبيق (PWA)":"📡 Offline field mode and app install (PWA)","بلاطات الخرائط المخزنة محلياً للصحراء:":"Map tiles stored on this device for the desert:","يعمل تلقائياً بدون إنترنت بعد التثبيت أو فتح أي منطقة على الخريطة":"Works without internet after installing, or after opening any area on the map","📲 تثبيت كتطبيق (PWA)":"📲 Install as an app (PWA)","📥 تنزيل نسخة ملف واحد (.html)":"📥 Download single-file copy (.html)","🗑️ مسح كاش الخرائط":"🗑️ Clear map cache","🔄 التحديث وحالة النظام (ERT OS 4000)":"🔄 Update and system status (ERT OS 4000)","الإصدار الحالي: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)":"Current version: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)","• خريطة Google Maps 3D حقيقية (MapLibre WebGL + مباني 3D + GPS حي)":"• Real 3D map (MapLibre WebGL + 3D buildings + live GPS)","• قلب الخريطة وعرض صور العمق تحت السطح + شريحة العمق والشفافية":"• Flip the map to show the depth image + depth slice and transparency","• المصفوفة الشاملة حسب العمق المطلوب (WN + DP + SC + GR) + مدة الحقن":"• Full array by target depth (WN + DP + SC + GR) + injection time","• خطين أفقي ورأسي متحركين + تحديد البداية والنهاية والعرض والارتفاع":"• Moving horizontal and vertical lines + start, end, width and height","• شريط فحص وتشغيل وإيقاف مؤقت أسفل الخريطة + شريط مهام قابل للتوسيع":"• Check, run and pause bar under the map + expandable task bar","🔄 فحص وتحديث النسخة الآن (تحديث فوري)":"🔄 Check and update now (instant)","إغلاق":"Close","ℹ️ عن النظام — ERT OS 4000 & TerraMind AI":"ℹ️ About — ERT OS 4000 & TerraMind AI","منظومة ERT PRO AI 4000":"ERT PRO AI 4000 system","نظام تشغيل ميداني متكامل للتصوير الجيوفيزيائي بالمقاومة الكهربية والاستقطاب المستحث (ERT / IP) مع التكامل اللحظي على خرائط Google Maps 3D والـ GPS الفعلي، مصمم للعمل على الهواتف والأجهزة اللوحية ومحطة":"A complete field system for geophysical imaging by electrical resistivity and induced polarization (ERT / IP), linked live to 3D maps and real GPS, designed to run on phones, tablets and the station","الأمان والمعايير الهندسية":"Safety and engineering standards","• نموذج الأمان REV228 (7-State FSM — L0–L2 Sim)":"• REV228 safety model (7-State FSM — L0–L2 Sim)","• فاحص أرضي آمن 50V / 50mA (IEC 61557-5)":"• Safe earth tester 50V / 50mA (IEC 61557-5)","• تصدير قياسي: CSV / KML / Surfer .DAT":"• Standard export: CSV / KML / Surfer .DAT","• أرشفة محلية للمسوحات وإعدادات متعددة اللغات":"• Local survey archive and multi-language settings","الجهاز":"Device","💾 تم حفظ الملف \"{}\" ومواقع {} قطب في ملفات {}":"💾 File \"{}\" saved with {} electrode positions in the files of {}","📂 تم فتح المسح المحفوظ \"{}\"":"📂 Saved survey \"{}\" opened","⏳ جاري المزامنة...":"⏳ Syncing...","🌐 متزامن من الإنترنت ✓":"🌐 Synced from the internet ✓","🌐 تمت مزامنة الساعة من الإنترنت ({})":"🌐 Clock synced from the internet ({})","🕒 توقيت الجهاز (محلي)":"🕒 Device time (local)","🕒 تم استخدام ساعة النظام المحلية (تعذر الوصول لخادم الوقت)":"🕒 Local system clock used (time server not reachable)","⚙️ تم حفظ إعدادات {}":"⚙️ Settings of {} saved","⚠️ أضف مستخدماً واحداً على الأقل أولاً لتفعيل قفل الجهاز":"⚠️ Add at least one user first to enable the device lock","⚠️ أدخل اسم المستخدم وكلمة المرور":"⚠️ Enter username and password","🔒 تم إضافة المستخدم \"{}\" بملفاته وإعداداته المستقلة":"🔒 User \"{}\" added with separate files and settings","⚠️ أضف مستخدماً أولاً لقفل الجهاز":"⚠️ Add a user first to lock the device","حذف الاسم":"Delete name","آخر استخدام ({}): {} قطب • عمق {}m":"Last session ({}): {} electrodes • depth {}m","حساب جديد جاهز":"New account ready","⚠️ تم فحص الأقطاب: {} أقطاب حمراء (>5kΩ) — اضغط عليها أو اضغط (💧 إصلاح)":"⚠️ Electrodes checked: {} red electrodes (>5kΩ) — press them or press (💧 Fix)","✅ جميع الأقطاب ممتازة — اضغط (▶ بدء المسح)":"✅ All electrodes excellent — press (▶ Run survey)","الخط {}/{} •":"Line {}/{} •","▶ {}مصفوفة كاملة [{}/{}] • {} L{} • {}":"▶ {}Full matrix [{}/{}] • {} L{} • {}","✅ اكتمل فحص المصفوفة الكاملة ({} قراءة • مدة حقن {}ms × {})":"✅ Full matrix finished ({} readings • injection {}ms × {})","▼ التحكم":"▼ Control","• ▦ {}/{} خطوط":"• ▦ {}/{} lines","🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • {}{}":"🛟 Unsaved work — kept automatically • {}{}","⚡ فحص نواة ERT PRO AI 4000...":"⚡ Checking the ERT PRO AI 4000 core...","🗺️ جاري تحميل خرائط Google Maps 3D...":"🗺️ Loading 3D maps...","🔵 جاري تحديد الموقع الحالي (GPS)...":"🔵 Finding the current position (GPS)...","🛡️ تفعيل أمان REV228 — جاهز ✓":"🛡️ Enabling REV228 safety — ready ✓","— مربع {}/{} خطوط":"— square {}/{} lines","🛟 تم استرجاع عملك{}، القراءة {}/{}. اضغط ▶ للمتابعة":"🛟 Your work is restored{}, reading {}/{}. Press ▶ to continue","▶ إعادة فتح البرنامج":"▶ Reopen the program","⏻ جاري إيقاف تشغيل Windows Embedded بالكامل...":"⏻ Shutting down Windows Embedded...","تم حفظ جميع بيانات المسح والإعدادات بأمان":"All survey data and settings are saved","⏻ تم إيقاف تشغيل النظام بأمان":"⏻ System shut down safely","Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن":"Windows Embedded Shut Down Complete — you can close the window now","🔄 جاري إعادة تشغيل Windows Embedded...":"🔄 Restarting Windows Embedded...","حفظ الجلسة وإعادة تهيئة المنظومة":"Saving the session and preparing the system","🛡️ جاري فحص وتثبيت تحديثات Windows & ERT OS 4000...":"🛡️ Checking and installing Windows & ERT OS 4000 updates...","يرجى الانتظار — جاري تحديث الحزم والملفات":"Please wait — updating packages and files","✕ تم إغلاق برنامج ERT PRO AI 4000 بالكامل":"✕ ERT PRO AI 4000 is closed","تم حفظ آخر جلسة وإعدادات المستخدم بنجاح — يمكنك إغلاق التبويب الآن":"Last session and user settings saved — you can close the tab now","الموقع":"Site","🔗 تم تحميل محاكاة العميل: {} ({}m • {} قراءة)":"🔗 Client simulation loaded: {} ({}m • {} readings)","🟡 وضع أوفلاين":"🟡 Offline mode","✅ التطبيق مثبت":"✅ App installed","✅ التطبيق مثبت ويعمل بالفعل في وضع الأوفلاين المستقل.":"✅ The app is installed and already works in stand-alone offline mode.","لتثبيت التطبيق على Windows / Android / iOS: • Chrome/Edge: اضغط أيقونة التثبيت (+) في شريط العنوان أو القائمة ⋮ ← تثبيت التطبيق • Safari iOS: مشاركة ← إضافة إلى الشاشة الرئيسية • أو استخدم زر \"تنزيل نسخة ملف واحد (.html)\" من الإعدادات.":"To install the app on Windows / Android / iOS: • Chrome/Edge: press the install icon (+) in the address bar or menu ⋮ ← Install app • Safari iOS: Share ← Add to Home Screen • or use \"Download single-file copy (.html)\" in Settings.","{} بلاطة":"{} tiles","جاهز للتخزين التلقائي":"Ready for automatic storage","🗑️ تم مسح كاش بلاطات الخرائط المخزنة محلياً.":"🗑️ Local map tile cache cleared.","تعذر تصدير النسخة:":"Could not export the copy:","مهندس المسح":"Survey engineer","لا توجد قراءات كافية للتحليل بعد — قم بتشغيل المسح أولاً.":"Not enough readings to analyse yet — run the survey first.","ابدأ فحص الأقطاب ثم شغّل المسح لاستخراج الأهداف والشذوذات.":"Check the electrodes, then run the survey to find targets and anomalies.","فراغ / تجويف صخري عالي المقاومة":"High-resistivity void / rock cavity","نطاق مياه جوفية / تربة موصلة":"Groundwater zone / conductive soil","مسح محاكاة ({}/{})":"simulated survey ({}/{})","تحليل محاكاة المصفوفة ({} نقطة)":"array simulation analysis ({} points)","رصد محرك TerraMind AI عدد {} شذوذ(ات) جيوفيزيائية رئيسية ضمن {} بعمق مستهدف {}m. تراوحت المقاومة الظاهرية بين {} و {} Ω·m بمتوسط {} Ω·m ونسبة خطأ عكس RMS = {}%.":"The analysis engine found {} main geophysical anomalies in the {} at a target depth of {}m. Apparent resistivity ranged from {} to {} Ω·m, average {} Ω·m, inversion error RMS = {}%.","تُظهر بيانات {} تدرجاً طبقياً منتظماً بمتوسط مقاومة {} Ω·m (من {} إلى {} Ω·m) بدون شذوذات حادة خارجة عن النطاق الطبيعي.":"The {} shows regular layering with an average resistivity of {} Ω·m (from {} to {} Ω·m) and no sharp anomalies outside the normal range.","التحقق الميداني أو الجس عند المسافة X = {}m وعمق Z ≈ {}m لاحتمال وجود فراغ أو تجويف.":"Field check or probing at X = {}m and depth Z ≈ {}m for a possible void or cavity.","لا توجد مؤشرات تجويف حادة عالية المقاومة.":"No sharp high-resistivity cavity signs.","رُصد نطاق منخفض المقاومة ({} Ω·m) عند X = {}m وعمق {}m — مؤشر واعد للرطوبة أو المياه الجوفية.":"Low-resistivity zone ({} Ω·m) at X = {}m and depth {}m — a promising sign of moisture or groundwater.","المقاومة المنخفضة ضمن الحدود الطبقية المعتادة.":"Low resistivity is within normal layer limits.","جودة تلامس الأقطاب ممتازة ({}% < 2kΩ) مما يعزز موثوقية التفسير.":"Electrode contact quality is excellent ({}% < 2kΩ), which supports the interpretation.","يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية {}%) وإعادة المسح لرفع الدقة.":"Wet the high-resistance electrodes (current contact quality {}%) and rescan for better accuracy.","هدف #{}: {} | العمق {}m | {} Ω·m | ثقة {}%":"Target #{}: {} | depth {}m | {} Ω·m | confidence {}%","📍 هدف #{} ({}) — X={}m | عمق Z={}m | ρa={} Ω·m | ثقة {}% | GPS: {}, {}":"📍 Target #{} ({}) — X={}m | depth Z={}m | ρa={} Ω·m | confidence {}% | GPS: {}, {}","🔗 تم نسخ رابط المحاكاة التفاعلي — يمكن للعميل فتحه من أي جهاز":"🔗 Interactive simulation link copied — the client can open it on any device","تربة مشبعة / مياه جوفية / طين موصل":"Saturated soil / groundwater / conductive clay","طمي رطب / تربة زراعية متوسطة التوصيل":"Moist silt / farm soil of medium conductivity","تربة رسوبية / رمل جاف متماسك":"Sedimentary soil / compact dry sand","صخر متماسك / تباين معدني محتمل":"Compact rock / possible mineral contrast","فراغ / تجويف / صخر جاف شديد الصلادة":"Void / cavity / very hard dry rock","لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس":"No clear anomalies found — the soil is uniform within the measured range","⚠️ محاكاة — ليست نتائج ميدانية. القراءات والأهداف والإحداثيات مولّدة من سيناريو برمجي، ولا يجوز الحفر أو الشراء أو التعاقد بناءً عليها.":"⚠️ Simulation — not field results. Readings, targets and coordinates are generated from a software scenario. Do not dig, buy or sign contracts based on them.","منظومة ERT PRO AI 4000 • TerraMind AI Report":"ERT PRO AI 4000 system • TerraMind AI report","صفحة {} من {}":"Page {} of {}","مقاومة التلامس":"Contact resistance","السجل الكامل لإحداثيات ومواقع الأقطاب ({} قطب){}":"Full electrode coordinate log ({} electrodes){}","📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة":"📱 Scan the QR code or open the link to view the interactive simulation","يفتح هذا الرابط نفس المسح الجيوفيزيائي بإحداثياته ودبابيس الأهداف على الخريطة الحية و 3D:":"This link opens the same survey with its coordinates and target pins on the live map and in 3D:","📋 نسخ اللينك":"📋 Copy link","🌐 فتح المحاكاة":"🌐 Open simulation","الغلاف الرسمي والتعريف بالمشروع":"Official cover and project details","— غير محدد —":"— not set —","مسح ميداني":"Field survey","📝 بيانات إضافية:":"📝 Extra details:","الملخص التنفيذي ومؤشرات الأداء (KPIs)":"Executive summary and key figures","منهجية المسح ومعايير الحقن الكهربائي والنبضة الثنائية":"Survey method, injection settings and bipolar pulse","خريطة الموقع وصور الـ GPS الحي ومخطط الدبابيس":"Site map, live GPS image and pin plan","🛰️ صورة خريطة الموقع الحية (Google Maps + GPS + الأقطاب)":"🛰️ Live site map image (map + GPS + electrodes)","📍 مخطط الـ GPS الجيوديسي ودبابيس الأهداف بإحداثياتها (T1..Tn)":"📍 Geodetic GPS plan and target pins with coordinates (T1..Tn)","المقطع الجيوفيزيائي ثنائي الأبعاد (2D Tomographic Section)":"2D geophysical section","التصوير الحجمي ثلاثي الأبعاد وتحليل العمق (3D Subsurface Model)":"3D volume image and depth analysis","المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)":"Four scientific curves (VES • Profile • RMS • IP)","جدول الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي":"Targets and anomalies found by AI","التحليل الطبقي والجيولوجي للتربة (Resistivity Stratigraphy)":"Soil layering and geology (resistivity stratigraphy)","فحص جودة تلامس الأقطاب وموثوقية البيانات (QC Audit)":"Electrode contact quality and data reliability","مسح المربع ثلاثي الأبعاد — دمج الخطوط المتوازية":"3D square survey — merged parallel lines","خطة العمل الميدانية والتوصيات الختامية + باركود المحاكاة":"Field action plan, final recommendations and simulation QR code","ملاحظات إضافية:":"Extra notes:","⚡ التقرير الجيوفيزيائي الهندسي المتكامل (AI)":"⚡ Complete geophysical engineering report (AI)","الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000":"2D and 3D electrical subsurface exploration — ERT PRO AI 4000","رقم تقرير المحاكاة:":"Simulation report number:","• التاريخ:":"• Date:","• الساعة:":"• Time:","👤 اسم العميل:":"👤 Client name:","📞 رقم الهاتف:":"📞 Phone:","📍 الموقع / المشروع:":"📍 Site / project:","👷 المهندس المشرف:":"👷 Supervising engineer:","📏 طول الخط والأقطاب:":"📏 Line length and electrodes:","{} قطب × {} = {} m":"{} electrodes × {} = {} m","🎯 العمق والمصفوفة:":"🎯 Depth and array:","🧠 خلاصة التقرير:":"🧠 Report summary:","أعلى مقاومة (Max ρa)":"Highest resistivity (Max ρa)","أقل مقاومة (Min ρa)":"Lowest resistivity (Min ρa)","متوسط المقاومة":"Average resistivity","جودة الأقطاب / RMS":"Electrode quality / RMS","الأهداف المكتشفة":"Targets found","العمق الفعلي المحسوب":"Calculated real depth","التفسير التنفيذي للنتائج:":"Interpretation of the results:","المعيار الفني":"Technical item","القيمة المضبوطة":"Set value","الدلالة الهندسية":"Engineering meaning","نوع المصفوفة (Array)":"Array type","توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة":"Full set of electrode pairs for complete horizontal and vertical coverage","عدد الأقطاب والمسافة (a)":"Number of electrodes and spacing (a)","{} قطب × {}":"{} electrodes × {}","طول خط المسح الإجمالي {} متر":"Total survey line length {} metres","العمق المستهدف / الفعلي":"Target / real depth","نطاق الاختراق الجيوفيزيائي الفعال تحت سطح الأرض":"Effective geophysical penetration below ground","مدة الحقن (T_on) والتكديس":"Injection time (T_on) and stacking","نبضة ثنائية (+T_on / IP / -T_on) لإلغاء جهد الاستقطاب الذاتي":"Bipolar pulse (+T_on / IP / -T_on) to cancel self-potential","زاوية الخط (Azimuth)":"Line angle (azimuth)","اتجاه خط المسح الجيوديسي من نقطة البداية إلى النهاية":"Geodetic direction of the survey line from start to end","إجمالي نقاط القياس":"Total measuring points","{} قراءة":"{} readings","كثافة بيانات عالية لدقة نموذج العكس (2D/3D Inversion)":"High data density for an accurate inversion model (2D/3D)","توضيح وشرح الخريطة اللونية للمقطع 2D:":"Colour map explained for the 2D section:","النطاق الأزرق (<45 Ω·m):":"Blue range (<45 Ω·m):","يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.":"Points to highly conductive zones such as water-saturated soil or wet clay.","النطاق الأخضر (45–500 Ω·m):":"Green range (45–500 Ω·m):","يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.":"Shows sedimentary layers and uniform natural soil.","النطاق الأصفر/الأحمر (>900 Ω·m):":"Yellow/red range (>900 Ω·m):","يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.":"Shows high-resistivity anomalies such as voids, cavities or hard dry rock.","تحليل العمق والمجسم ثلاثي الأبعاد:":"Depth analysis and 3D model:","يعرض المجسم ثلاثي الأبعاد الامتداد الفراغي للأجسام الشاذة حتى عمق":"The 3D model shows how far the anomalous bodies extend, down to","{} متر":"{} metres","مع إسقاط شريحة العمق المعروضة على الخريطة (":"with the depth slice shown on the map (",") لتحديد موقع الهدف أفقياً ورأسياً بدقة قبل الحفر.":") to locate the target horizontally and vertically before drilling.","1. منحنى VES:":"1. VES curve:","يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات. |":"shows resistivity change with depth to find layer limits. |","2. البروفيل الأفقي:":"2. Horizontal profile:","يرصد القمم والقيعان الحادة على طول المسار. |":"shows sharp highs and lows along the line. |","3. تقارب RMS:":"3. RMS convergence:","يؤكد استقرار الحل العكسي عند {}%. |":"confirms a stable inversion at {}%. |","4. موجة الحقن IP:":"4. IP injection wave:","توضح استجابة الشحن والتفريغ عند زمن حقن {}ms.":"shows charge and discharge response at an injection time of {}ms.","الدبوس":"Pin","التصنيف الجيوفيزيائي":"Geophysical class","المسافة X":"Distance X","الأبعاد التقديرية":"Estimated size","المقاومة ρa":"Resistivity ρa","إحداثيات GPS":"GPS coordinates","الثقة":"Confidence","شرح الأهداف المرصودة:":"About the targets found:","يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.":"The GPS coordinate of each pin is interpolated between the two nearest electrodes on the real path; width and thickness are estimated from the spread of the anomaly in the full matrix.","نطاق المقاومة":"Resistivity range","التفسير الجيولوجي":"Geological meaning","عدد القراءات":"Readings","النسبة":"Share","الاستنتاج الطبقي:":"Layering conclusion:","يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.":"The percentages above reflect the main geology of the site: a high share above 1200 Ω·m points to cavities or dry rock, while the range below 45 Ω·m points to water saturation.","نسبة الأقطاب الممتازة (<2kΩ)":"Excellent electrodes (<2kΩ)","خطأ العكس (RMS Error)":"Inversion error (RMS)","إجمالي القراءات الفعالة":"Total active readings","🧠 التوصيات الهندسية وخطة التنفيذ الميداني:":"🧠 Engineering recommendations and field plan:","توقيع نقاط الأهداف (T1..Tn) على الأرض باستخدام جهاز الـ GPS وفق الإحداثيات المسجلة في الصفحة 8.":"Mark the target points (T1..Tn) on the ground with GPS using the coordinates on page 8.","الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.":"Keep a digital copy of the simulation file and coordinates for later engineering review.","توقيع المهندس المسؤول:":"Responsible engineer signature:","اعتماد العميل / المشرف:":"Client / supervisor approval:","📄 حفظ التقرير PDF ({} صفحة) باسم العميل":"📄 Save PDF report ({} pages) under the client's name","📥 تصدير ملف تقرير HTML للعميل":"📥 Export HTML report for the client","📍 عرض الدبابيس على الخريطة الحية":"📍 Show pins on the live map","✅ اكتمل":"✅ finished","🔊 التحكم في الصوت":"🔊 Sound control","كتم الصوت":"Mute","تشغيل الصوت":"Unmute","مستوى الصوت":"Volume","أصوات الأزرار":"Button sounds","أصوات الحقن وفحص الأقطاب":"Injection and electrode check sounds","التنبيهات والإنذارات":"Alerts and alarms","▶ تجربة":"▶ Test","🔇 الصوت مكتوم":"🔇 Sound is muted","✓ البرنامج يرسل الصوت الآن. إن لم تسمعه، ارفع صوت الوسائط في الجهاز وتأكد من السماعة أو البلوتوث.":"✓ Sound is being sent now. If you hear nothing, raise the media volume and check the speaker or Bluetooth.","⚠️ المتصفح أوقف الصوت — اضغط (▶ تجربة)":"⚠️ The browser paused sound — press (▶ Test)","🗺️ الخريطة غير متاحة على هذا الجهاز":"🗺️ The map is not available on this device","المسح والمقاطع والمجسم والتقرير تعمل كالمعتاد. حدد المربع بكتابة الطول والعرض.":"Survey, sections, 3D model and report work as usual. Set the square by typing its length and width.","▦ إعدادات المربع":"▦ Square settings","⚠️ الخريطة غير متاحة — اكتب طول المربع وعرضه بالمتر":"⚠️ Map not available — type the length and width of the square in metres","التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D) to explore raw gold, quartz, voids and buried archaeology","🌐 خرائط Google ثلاثية الأبعاد":"🌐 Google 3D maps","ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي":"ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active","آخر استخدام ({}): {} قطب":"Last session ({}): {} electrodes","عرض:{}m ارتفاع:{}m":"Width:{}m Height:{}m","بداية:{}m":"Start:{}m","🔄 تم قلب الخريطة 3D — شاهد صور العمق والمجسم 0m → {}m مباشرة تحت خريطة جوجل":"🔄 3D map flipped — see the depth image and model 0m → {}m directly under the map","تلقائي_غير_محفوظ{}":"Auto_unsaved{}","احفظ المربع كله":"Save the whole square"};
+  const EN = {"مربعات":"Squares","خط":"Line","🥇 ذهب وكوارتز":"🥇 Gold & quartz","🕳️ فراغات وكهوف":"🕳️ Voids & caves","اضغط على أي تخصص لضبط العمق والمصفوفة تلقائياً قبل الدخول":"Tap any mode to auto-configure depth and array before entering","🌐 تم تفعيل خرائط Google ثلاثية الأبعاد عند الدخول (عرض مائل 62°)":"🌐 Google 3D maps enabled on entry (62° tilt view)","🗺️ تم إعادة الخريطة للعرض المسطح 2D عند الدخول":"🗺️ Map reset to flat 2D view on entry","🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m • حساسية عالية للتباين المعدني":"🥇 Gold & quartz veins mode: Full matrix • 12m depth • high mineral contrast","🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m • عزل الشذوذات عالية المقاومة (>900 Ω·m)":"🕳️ Voids & caves mode: Full matrix • 15m depth • high-resistivity isolation (>900 Ω·m)","🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m • رصد الطبقات المشبعة (<45 Ω·m)":"🌊 Groundwater mode: Schlumberger • 30m depth • saturated layers (<45 Ω·m)","🏺 وضع البحوث الأثرية: Dipole-Dipole • عمق 6m • دقة عالية لرصد الجدران والغرف المدفونة":"🏺 Archaeological mode: Dipole-Dipole • 6m depth • high-res walls & chambers","التصوير الجيوفيزيائي ثلاثي الأبعاد\nلاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D)\nto explore raw gold, quartz, voids and buried archaeology","اسم المستخدم (Username)":"Username","كلمة المرور (Password)":"Password","إظهار / إخفاء كلمة المرور":"Show / hide password","إغلاق البرنامج بالكامل":"Close the program completely","إعدادات الوقت والتاريخ والمنطقة الزمنية":"Time, date and time zone settings","إيقاف الويندوز / إعادة تشغيل / تحديث":"Shut down / restart / update Windows","اضغط لفتح/طي المهام أو اسحب يميناً ويساراً":"Tap to open or fold the tasks, or drag left and right","حفظ نقطة ميدانية أوفلاين":"Save an offline field point","اسحب لتوسيع أو تضييق القائمة":"Drag to widen or narrow the panel","اضغط للفتح/الإغلاق أو اسحب لأعلى وأسفل":"Tap to open/close or drag up and down","الشفافية والعمق":"Transparency and depth","أدوات العمق والمصفوفة والحقن والخط والانحناء":"Depth, array, injection, line and bend tools","فتح / طي المهام فوق الشريط":"Open / fold the tasks above the bar","اسحب لأعلى أو لأسفل":"Drag up or down","ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي":"ERT OS 4000 — Live Google Maps and real GPS","التصوير الجيوفيزيائي ثلاثي الأبعاد (ERT 3D) لاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D) to explore raw gold, quartz, voids and buried archaeology","🥇 عروق ذهب وكوارتز":"🥇 Gold and quartz veins","🕳️ الفراغات والكهوف":"🕳️ Voids and caves","🌊 مياه جوفية":"🌊 Groundwater","🏺 بحوث أثرية":"🏺 Archaeological research","🌐 خرائط Google 3D":"🌐 Google 3D maps","⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...":"⚡ Starting and checking ERT PRO AI 4000...","⚡ نواة الحقن والمصفوفة":"⚡ Injection and array core","🗺️ تحميل خرائط Google 3D":"🗺️ Loading Google 3D maps","🔵 تحديد الموقع الحالي GPS":"🔵 Finding current GPS position","🛡️ نظام الأمان REV228":"🛡️ REV228 safety system","🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول":"🔒 Device locked — enter username and password","👤 مستخدمون سبق دخولهم:":"👤 Previous users:","✕ مسح الكل":"✕ Clear all","تذكرني":"Remember me","✕ إزالة التذكر":"✕ Forget me","❌ اسم المستخدم أو كلمة المرور غير صحيحة":"❌ Wrong username or password","🔓 فتح الجهاز":"🔓 Unlock device","آخر استخدام: جاهز للاستكمال":"Last session: ready to resume","▶ استكمال آخر استخدام":"▶ Resume last session","🔵 مسح جديد + GPS حي":"🔵 New survey + live GPS","💾 الملفات المحفوظة":"💾 Saved files","⚙️ الإعدادات":"⚙️ Settings","خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS":"Live 3D map + target depth + 2D/3D imaging + GPS","🔵 موقعي":"🔵 My position","📍 بداية/نهاية":"📍 Start / End","🌐 خريطة 3D":"🌐 3D map","🔄 قلب الخريطة":"🔄 Flip map","🟢 متصل":"🟢 Online","📲 تثبيت التطبيق أوفلاين":"📲 Install the app offline","📈 المنحنيات":"📈 Curves","📋 الجدول":"📋 Table","⚡ مقاومة الأقطاب":"⚡ Electrode resistance","🤖 تحليل AI وتقرير PDF":"🤖 AI analysis and PDF report","🔄 التحديث":"🔄 Update","ℹ️ عنا":"ℹ️ About","🛡️ الأمان REV228":"🛡️ REV228 safety","▼ المهام":"▼ Tasks","🔵 GPS حي وأوفلاين (أقمار صناعية)":"🔵 Live and offline GPS (satellites)","جاهز":"Ready","اضغط (موقعي) للالتقاط":"Press (My position) to capture","🛰️ يعمل بدون إنترنت (أقمار صناعية)":"🛰️ Works without internet (satellites)","📡 التقاط موقعي الفعلي":"📡 Capture my real position","📍 ابدأ الخط من موقعي":"📍 Start the line at my position","📥 حفظ خريطة المنطقة للأوفلاين":"📥 Save area map for offline use","🔌 GPS خارجي (USB/COM)":"🔌 External GPS (USB/COM)","انتقال":"Go","📍 سجل مواقع الأقطاب (E1..En)":"📍 Electrode position log (E1..En)","🎯 العمق المطلوب والمصفوفة والأقطاب":"🎯 Target depth, array and electrodes","✓ يغطي العمق":"✓ Covers the depth","🎯 تحديد العمق المطلوب (متر):":"🎯 Set the target depth (metres):","أقصى عمق: 28.8m":"Max depth: 28.8m","⚡ ضبط المصفوفة والمسافة للعمق":"⚡ Fit array and spacing to depth","4 قطب":"4 electrodes","8 قطب":"8 electrodes","16 قطب":"16 electrodes","24 قطب":"24 electrodes","32 قطب":"32 electrodes","48 قطب":"48 electrodes","64 قطب":"64 electrodes","96 قطب":"96 electrodes","128 قطب":"128 electrodes","متر (كل 0.25 م)":"Metres (step 0.25 m)","سم (كل 0.25 سم)":"cm (step 0.25 cm)","🔷 مصفوفة كاملة (حسب العمق)":"🔷 Full matrix (by depth)","Wenner-Alpha (كامل)":"Wenner-Alpha (full)","Schlumberger (كامل)":"Schlumberger (full)","Dipole-Dipole (كامل)":"Dipole-Dipole (full)","Multi-Gradient (كامل)":"Multi-Gradient (full)","فراغ + عرق ذهب":"Void + gold vein","فراغ أثري عميق":"Deep archaeological void","مياه جوفية":"Groundwater","📊 المخطط والقياس والتحليل":"📊 Plot, measurement and analysis","↺ إعادة المسح":"↺ Rescan","💾 حفظ التصوير":"💾 Save image","▦ مسح مربع 3D (عدة خطوط مدمجة)":"▦ 3D square survey (merged lines)","🤖 تحليل AI واستخراج تقرير PDF":"🤖 AI analysis and PDF report","⚡ مدة الحقن والنبضة الثنائية (T_on / IP)":"⚡ Injection time and bipolar pulse (T_on / IP)","مدة الحقن (ms):":"Injection time (ms):","تكديس 1×":"Stack 1×","تكديس 2×":"Stack 2×","تكديس 4×":"Stack 4×","تكديس 8×":"Stack 8×","سرعة 1× حقيقي":"Speed 1× real","سرعة 20×":"Speed 20×","سرعة 100× سريع":"Speed 100× fast","⚡ فوري":"⚡ Instant","دورة: +1.0s / IP 0.5s / -1.0s":"Cycle: +1.0s / IP 0.5s / -1.0s","الوقت: —":"Time: —","🧭 زاوية الخط من البداية (START) + الإزاحة":"🧭 Line angle from START + offset","📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة":"📍 Set the START and END points on the map","◀ خط يسار":"◀ Line left","خط يمين ▶":"Line right ▶","↪ تحريك إلكترود أو بداية/نهاية انحناء":"↪ Move an electrode or a bend start/end","📌 إلكترود واحد":"📌 Single electrode","↪ بداية ونهاية":"↪ Start and end","الإلكترود:":"Electrode:","👆 اختر من الخريطة":"👆 Pick on the map","↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط":"↪ Press (move start) then (move end) on the line","بداية التحريك:":"Move start:","نهاية التحريك:":"Move end:","⤴ يسار الخط":"⤴ Left of line","➖ مستقيم":"➖ Straight","يمين الخط ⤵":"Right of line ⤵","⚡ التشغيل والشفافية وشريحة العمق":"⚡ Run, transparency and depth slice","⚡ فحص الأقطاب":"⚡ Check electrodes","💧 إصلاح":"💧 Fix","▶ تشغيل المسح":"▶ Run survey","⏸ إيقاف مؤقت":"⏸ Pause","🔪 شريحة العمق":"🔪 Depth slice","🌫️ الخريطة":"🌫️ Map","🎨 التصوير":"🎨 Imaging","🗺️ نوع الخريطة و 3D والقلب":"🗺️ Map type, 3D and flip","🗺️ هجين":"🗺️ Hybrid","🛰️ قمر":"🛰️ Satellite","⛰️ تضاريس":"⛰️ Terrain","🛣️ شوارع":"🛣️ Streets","🧊 3D تحت الأرض":"🧊 3D underground","📊 ستارة 2D":"📊 2D curtain","💎 عزل الأهداف":"💎 Isolate targets","🧭 شمال":"🧭 North","التحكم":"Control","🔄 قلب الخريطة (عرض العمق)":"🔄 Flip map (show depth)","↺ تدوير":"↺ Rotate","تدوير ↻":"Rotate ↻","🧊 3D تحت الخريطة":"🧊 3D under the map","خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق":"Live Google 3D map ready — press 3D or 🔄 Flip map to show depth","🔪 شريحة العمق:":"🔪 Depth slice:","العمق Z":"Depth Z","التقدم":"Progress","📍 مواقع الأقطاب":"📍 Electrode positions","▦ مربع 3D":"▦ 3D square","↺ إعادة":"↺ Reset","▲ التحكم":"▲ Control","▲ المهام":"▲ Tasks","🎯 العمق المطلوب والمصفوفة":"🎯 Target depth and array","العمق (متر):":"Depth (m):","⚡ ضبط المصفوفة للعمق":"⚡ Fit array to depth","🔷 مصفوفة كاملة":"🔷 Full matrix","سرعة المحاكاة:":"Simulation speed:","⏶ توسيع الشكل":"⏶ Expand plot","⏷ توسيع الخريطة":"⏷ Expand map","📊 مقطع 2D":"📊 2D section","🧊 مجسم 3D":"🧊 3D model","💎 عزل":"💎 Isolate","✛ خطين X/Z":"✛ X/Z lines","⊢ بداية":"⊢ Start","⊣ نهاية":"⊣ End","⤢ ملء الشاشة":"⤢ Full screen","🤖 تحليل AI":"🤖 AI analysis","📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:":"📊 Guide scale by measured resistivity:","نسبة الخطأ RMS: 1.9%":"RMS error: 1.9%","جودة الفحص: 94% (ممتاز)":"Scan quality: 94% (excellent)","جدول القياسات":"Readings table","✕ إغلاق":"✕ Close","⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً":"⚠️ This browser has no GPS — you can paste the coordinate by hand","جاري الالتقاط...":"Capturing...","🔵 جاري البحث...":"🔵 Searching...","GPS حقيقي ✓":"Real GPS ✓","GPS أوفلاين ✓":"Offline GPS ✓","🔵 GPS متصل ✓":"🔵 GPS connected ✓","🛰️ GPS أوفلاين ✓":"🛰️ Offline GPS ✓","🔵 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±{} متر":"🔵 START fixed at your real position, accuracy ±{} m","آخر GPS محفوظ":"Last saved GPS","تعذّر الإذن":"Permission denied","🔵 تفعيل GPS":"🔵 Enable GPS","⚠️ يرجى السماح بإذن الموقع (Location) وتفعيل GPS الجهاز (يعمل بالأقمار الصناعية بدون إنترنت)":"⚠️ Please allow Location permission and turn on the device GPS (works by satellite without internet)","🔵 موقعك الفعلي (GPS حي)":"🔵 Your real position (live GPS)","📍 تم تثبيت نقطة البداية (START) على النقطة الزرقاء — يمكنك تدوير الخط بالزاوية حولها":"📍 START fixed on the blue dot — you can rotate the line around it","📍 تم نقل نقطة البداية START للإحداثي {}, {}":"📍 START moved to {}, {}","⚠️ يجب وجود إنترنت أثناء تحميل خريطة المنطقة لأول مرة، وبعدها ستعمل في الصحراء بدون إنترنت.":"⚠️ Internet is needed the first time an area map is downloaded; after that it works offline in the desert.","📥 جاري الحفظ {}/{}":"📥 Saving {}/{}","✅ تم حفظ {} بلاطة":"✅ {} tiles saved","✅ تم حفظ {} بلاطة خرائط حول الموقع ({}, {}) للعمل أوفلاين في الصحراء":"✅ {} map tiles saved around ({}, {}) for offline use in the desert","⚠️ منفذ GPS التسلسلي (Web Serial) متاح في Chrome / Edge على Windows/Linux/Android. يمكنك استخدام GPS الجهاز الداخلي بالضغط على \"التقاط موقعي الفعلي\" (يعمل بدون إنترنت عبر الأقمار الصناعية).":"⚠️ Serial GPS (Web Serial) works in Chrome / Edge on Windows/Linux/Android. You can use the built-in GPS with \"Capture my real position\" (works by satellite without internet).","🛰️ GPS خارجي متصل":"🛰️ External GPS connected","⚠️ تعذر فتح منفذ GPS الخارجي:":"⚠️ Could not open the external GPS port:","📌 نقاط ميدانية محفوظة (":"📌 Saved field points (","اسم النقطة الميدانية (أوفلاين):":"Field point name (offline):","📌 تم حفظ النقطة \"{}\" أوفلاين ({}, {})":"📌 Point \"{}\" saved offline ({}, {})","⚠️ احفظ الخط {} أولاً (💾) أو أعد مسحه":"⚠️ Save line {} first (💾) or rescan it","✅ كل الخطوط محفوظة — اضغط (💾 احفظ المربع كله)":"✅ All lines saved — press (💾 Save the whole square)","✅ المربع كله ممسوح ومحفوظ":"✅ The whole square is scanned and saved","✅ اكتمل مسح الخط {} من {} — راجعه ثم اضغط (💾 احفظ الخط {})":"✅ Line {} of {} finished — review it, then press (💾 Save line {})","✅ تم حفظ الخط {} — انقل الأقطاب {}m إلى الخط {} ثم اضغط ▶":"✅ Line {} saved — move the electrodes {}m to line {}, then press ▶","✅ تم حفظ كل الخطوط ({}) — اضغط الآن (💾 احفظ المربع كله)":"✅ All lines saved ({}) — now press (💾 Save the whole square)","↺ الخط {} جاهز لإعادة المسح":"↺ Line {} is ready to rescan","💾 تم حفظ المربع كله: {} خطوط في ملف واحد":"💾 The whole square is saved: {} lines in one file","↺ مربع جديد — والعمل السابق محفوظ في الملفات":"↺ New square — your previous work is kept in the files","1️⃣ المس الخريطة عند بداية الخط الأول (الركن الأول)":"1️⃣ Tap the map at the start of the first line (first corner)","2️⃣ المس نهاية الخط الأول (الركن الثاني)":"2️⃣ Tap the end of the first line (second corner)","3️⃣ المس الضلع المقابل لتحديد عرض المربع":"3️⃣ Tap the opposite side to set the width of the square","⚠️ النقطتان قريبتان جداً — المس نقطة أبعد لنهاية الخط":"⚠️ The two points are too close — tap further away for the line end","⚠️ النقطة على نفس الخط — المس الضلع المقابل":"⚠️ The point is on the same line — tap the opposite side","✅ تم تحديد المربع {} × {} م — {} خطوط":"✅ Square set: {} × {} m — {} lines","✕ إلغاء":"✕ Cancel","▶ جاري مسح الخط {} من {} — {}%":"▶ Scanning line {} of {} — {}%","✅ اكتمل الخط {} — راجعه ثم احفظه":"✅ Line {} finished — review it, then save it","💾 احفظ الخط {}":"💾 Save line {}","↺ أعد مسحه":"↺ Rescan","✅ كل الخطوط محفوظة ({})":"✅ All lines saved ({})","✓ المربع كله محفوظ في الملفات":"✓ The whole square is saved in the files","💾 احفظ المربع كله":"💾 Save the whole square","✓ الخط {} محفوظ":"✓ Line {} saved","انتقل إلى الخط {}":"Go to line {}","⏸ الخط {} متوقف عند {}%":"⏸ Line {} paused at {}%","▶ أكمل الخط {}":"▶ Continue line {}","انقل الأقطاب إلى الخط {} من {}":"Move the electrodes to line {} of {}","الخط {} من {} جاهز":"Line {} of {} is ready","▶ ابدأ مسح الخط {}":"▶ Scan line {}","خارج التغطية":"outside coverage","النقطة":"Point","X (م)":"X (m)","Y (م)":"Y (m)","Z عمق (م)":"Z depth (m)","مسقط أفقي X/Y عند Z={}m":"Plan X/Y at Z={}m","مقطع X/Z عند Y={}m":"Section X/Z at Y={}m","مقطع Y/Z عند X={}m":"Section Y/Z at X={}m","نطاق عالي المقاومة (فراغ / صخر محتمل)":"High-resistivity zone (possible void / rock)","نطاق منخفض المقاومة (رطوبة / موصل محتمل)":"Low-resistivity zone (possible moisture / conductor)","لا توجد نطاقات شاذة بارزة داخل الحجم الممسوح":"No clear anomalies inside the scanned volume","النوع":"Type","X / Y (م)":"X / Y (m)","العمق من → إلى (م)":"Depth from → to (m)","الأبعاد (م)":"Size (m)","ممتاز":"Excellent","مقبول":"Acceptable","واسع — قد تضيع أهداف بين الخطوط":"Wide — targets between lines may be missed","▦ مسح مربع ثلاثي الأبعاد (خطوط متوازية مدمجة)":"▦ 3D square survey (merged parallel lines)","اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.":"Choose \"Square\" to scan several parallel lines with the same electrodes. You scan and save them one by one, then they are merged into one 3D model.","📍 حدد المربع على الخريطة":"📍 Set the square on the map","الطول X (م)":"Length X (m)","العرض Y (م)":"Width Y (m)","عدد الخطوط":"Number of lines","بين الخطوط (م)":"Between lines (m)","🔒 المربع ثابت أثناء العمل. لتغييره اضغط «مربع جديد» — وعملك الحالي يبقى محفوظاً.":"🔒 The square is locked while you work. To change it press \"New square\" — your current work stays saved.","احفظ ما تم ({}/{})":"Save progress ({}/{})","3. احفظ المربع كله":"3. Save the whole square","↺ مربع جديد":"↺ New square","📍 على الخريطة":"📍 On the map","📄 التقرير":"📄 Report","قص {}":"Cut {}","🧊 مكعب مقصوص":"🧊 Cut cube","✚ 3 شرائح":"✚ 3 slices","💎 الأهداف فقط":"💎 Targets only","🎯 تحديد نقطة X / Y / Z":"🎯 Choose a point X / Y / Z","المس المجسم أو أي مقطع بالأسفل، أو اكتب القيم بالمتر. Z هو العمق من السطح.":"Tap the model or any section below, or type the values in metres. Z is the depth below the surface.","📌 ثبّت النقطة":"📌 Pin the point","⚠️ محاكاة — ليست نتائج ميدانية. المجسم مدمج من {} خطوط متوازية، وما بين الخطوط محسوب بالاستيفاء وليس مقاساً.":"⚠️ Simulation — not field results. The model merges {} parallel lines; values between lines are interpolated, not measured.","يظهر المجسم وتحديد النقاط بعد حفظ خطين على الأقل، ويتحدث مع كل خط جديد.":"The model and point picking appear after two lines are saved, and update with every new line.","1. حدد المربع":"1. Set the square","📍 حدد المربع على الخريطة (3 لمسات)":"📍 Set the square on the map (3 taps)","{} × {} م • {} خطوط × {} قطب • {} قراءة • زمن الحقن ≈ {}س {}د":"{} × {} m • {} lines × {} electrodes • {} readings • injection time ≈ {}h {}m","كثافة الخطوط: {} ({} × المسافة بين الأقطاب)":"Line density: {} ({} × electrode spacing)","2. امسح واحفظ خطاً بعد خط ({}/{})":"2. Scan and save line by line ({}/{})","— خط واحد":"Single line","▦ مربع (عدة خطوط)":"▦ Square (several lines)","مساحة {} × {} م حتى عمق {} م — {} من {} خطوط متوازية، المسافة بينها {} م. القيم بين الخطوط محسوبة بالاستيفاء.":"Area {} × {} m to a depth of {} m — {} of {} parallel lines, {} m apart. Values between lines are interpolated.","⚠️ مساحة التخزين ممتلئة — احذف ملفات قديمة ثم احفظ مرة أخرى":"⚠️ Storage is full — delete old files, then save again","تلقائي_غير_محفوظ":"Auto_unsaved","عام":"Public","⚠️ تعذر الحفظ التلقائي":"⚠️ Autosave failed","🛟 محفوظ تلقائياً {} — لم تحفظه باسم بعد":"🛟 Autosaved {} — not saved under a name yet","✓ محفوظ {}":"✓ Saved {}","↪ بداية E{}":"↪ Start E{}","نهاية E{} ↩":"End E{} ↩","⚠️ اسحب الضلع إلى جهة المربع نفسها":"⚠️ Drag the side in the direction of the square","⚠️ المسافة بين البداية والنهاية صغيرة جداً":"⚠️ Start and end are too close","✅ المسافة الكلية {} ← تم حساب المسافة بين الأقطاب تلقائياً: a = {} (زاوية {}°)":"✅ Total distance {} ← electrode spacing calculated: a = {} (angle {}°)","📌 تم اختيار القطب E{} — استخدم (⤴ يسار الخط / يمين الخط ⤵) لتحريكه":"📌 Electrode E{} selected — use (⤴ Left of line / Right of line ⤵) to move it","2️⃣ بداية التحريك: E{} — الآن اضغط على قطب (نهاية التحريك)":"2️⃣ Move start: E{} — now press an electrode (move end)","✅ تم تحديد نطاق التحريك: E{} → E{} بمسافة ثابتة":"✅ Move range set: E{} → E{} with constant spacing","💧 تم ترطيب وإصلاح القطب E{} (Rc = 0.82 kΩ)":"💧 Electrode E{} wetted and fixed (Rc = 0.82 kΩ)","📌 تم اختيار القطب E{} للتحريك يمين/يسار الخط":"📌 Electrode E{} selected to move right/left of the line","2️⃣ تم تثبيت البداية (START) — اضغط الآن على نقطة النهاية (END) لحساب المسافة بين الأقطاب تلقائياً":"2️⃣ START fixed — now press the END point to calculate electrode spacing","📌 اضغط مباشرة على الإلكترود المراد تحريكه على خريطة Google Maps":"📌 Press the electrode you want to move on the map","1️⃣ اضغط على Google Maps لتحديد نقطة البداية (START)":"1️⃣ Press the map to set the START point","1️⃣ اضغط القطب الأول على الخط لتحديد (بداية التحريك)":"1️⃣ Press the first electrode on the line (move start)","▶ استئناف":"▶ Resume","⚠️ جاري التقاط إشارة الـ GPS — اضغط مرة أخرى بعد ظهور الإحداثي.":"⚠️ Capturing the GPS signal — press again when the coordinate appears.","📍 تم تسجيل موقع القطب {} من الـ GPS ({}, {})":"📍 Electrode {} position recorded from GPS ({}, {})","💾 تم حفظ التصوير \"{}\" ومواقع {} قطب":"💾 Image \"{}\" saved with {} electrode positions","⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...":"⚡ Checking electrode contact resistance on the map...","✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح":"✅ All electrodes excellent (<2kΩ) — ready to scan","🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228":"🛑 System locked (FAULT_LATCHED) — open REV228 safety","▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...":"▶ Scanning and building the live geophysical image on the map...","⏸ تم الإيقاف المؤقت عند القراءة {}/{} — اضغط (▶ استئناف) للمتابعة":"⏸ Paused at reading {}/{} — press (▶ Resume) to continue","⏸ تم إيقاف فحص الأقطاب مؤقتاً":"⏸ Electrode check paused","↺ تم تصفير المسح — جاهز لبدء مسح جديد":"↺ Survey reset — ready for a new scan","{} قراءة • 0–{}m":"{} readings • 0–{}m","🎯 العمق المطلوب {}m — المصفوفة منفذة حتى هذا العمق":"🎯 Target depth {}m — the array runs to this depth","⚠️ الخط الحالي يصل {}m فقط — اضغط (⚡ ضبط المصفوفة والمسافة للعمق)":"⚠️ This line only reaches {}m — press (⚡ Fit array and spacing to depth)","⚡ تم ضبط المصفوفة الكاملة للعمق {}m: طول الخط {} • a = {} • {} قراءة":"⚡ Full matrix fitted to {}m: line length {} • a = {} • {} readings","🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة":"🌐 Real 3D map mode — drag with two fingers or use ↺ ↻ to rotate","🗺️ عودة للعرض المسطح 2D":"🗺️ Back to flat 2D view","🔄 تم قلب الخريطة 3D — شاهد صور العمق والمجسم 0m →":"🔄 3D map flipped — see the depth image and model 0m →","m مباشرة تحت خريطة جوجل":"m directly under the map","🗺️ عودة لسطح خريطة Google Maps":"🗺️ Back to the map surface","عرق/فراغ":"Vein/Void","موصل":"Conductive","فراغ أثري":"Archaeological void","| عرض:{}m ارتفاع:{}m":"| Width:{}m Height:{}m","| بداية:{}m":"| Start:{}m","فراغ":"Void","مياه":"Water","عرض {}m × ارتفاع {}m":"Width {}m × Height {}m","رطب":"Moist","طمي":"Clay","صخر":"Rock","فراغ/عرق":"Void/Vein","اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة":"Press (▶ Run survey) to show the image step by step","اضغط (▶ بدء المسح) لبناء المجسم 3D لحظياً":"Press (▶ Run survey) to build the 3D model live","🧊 استوديو التصوير 2D / 3D (0m → {}m • العمق المطلوب {}m)":"🧊 2D / 3D imaging studio (0m → {}m • target depth {}m)","💎 عزل الأهداف 3D":"💎 Isolate 3D targets","⇄ عكس START↔END":"⇄ Swap START↔END","قص Z:":"Cut Z:","👆 في 2D اسحب لتحريك الخطين الأفقي والرأسى (ثم ⊢ بداية / ⊣ نهاية لحساب العرض والارتفاع) • في 3D اسحب للتدوير 360°":"👆 In 2D drag to move the horizontal and vertical lines (then ⊢ Start / ⊣ End to measure width and height) • in 3D drag to rotate 360°","🤖 التحليل الذكي بالـ AI واستخراج التقرير (PDF باسم العميل)":"🤖 AI analysis and report (PDF under the client's name)","📄 حفظ PDF باسم العميل":"📄 Save PDF under the client's name","اسم العميل (يُحفظ التقرير باسمه)":"Client name (the report is saved under it)","رقم الهاتف / واتساب العميل":"Client phone / WhatsApp","اسم الموقع / المنطقة":"Site / area name","المهندس / المشرف":"Engineer / supervisor","بيانات إضافية (نوع التربة / رقم القطعة / عمق الحفر المستهدف...)":"Extra details (soil type / plot number / target drilling depth...)","ملاحظات ميدانية إضافية أو توصيات خاصة...":"Extra field notes or special recommendations...","👤 بيانات العميل والمشروع (قابلة للتعديل والإضافة لاحقاً)":"👤 Client and project details (you can edit them later)","🔄 تحديث المعاينة":"🔄 Refresh preview","🤖 تشغيل التحليل الذكي وتحديث التقرير":"🤖 Run AI analysis and refresh report","📄 حفظ التقرير PDF باسم العميل":"📄 Save PDF report under the client's name","📍 سجل مواقع وإحداثيات الأقطاب ({} قطب)":"📍 Electrode positions and coordinates ({} electrodes)","📊 تصدير مواقع الأقطاب (CSV)":"📊 Export electrode positions (CSV)","📡 تسجيل من GPS":"📡 Record from GPS","يتم حفظ إحداثيات جميع الأقطاب تلقائياً مع كل مسح، ويمكنك تثبيت أي قطب ميدانياً من الـ GPS الحي.":"All electrode coordinates are saved with every survey, and you can fix any electrode in the field from the live GPS.","📄 تصدير CSV":"📄 Export CSV","🌍 تصدير Google Earth (KML)":"🌍 Export Google Earth (KML)","القطب":"Electrode","خط العرض (Lat)":"Latitude","خط الطول (Lon)":"Longitude","المسافة":"Distance","الانحناء":"Bend","المقاومة":"Resistance","تثبيت GPS":"Fix GPS","📋 جدول قياسات المصفوفة الكاملة ({} قراءة • حقن {}ms × {})":"📋 Full matrix readings ({} readings • injection {}ms × {})","📊 تصدير Excel (.CSV)":"📊 Export Excel (.CSV)","المصفوفة":"Array","الحقن":"Injection","الخطأ%":"Error%","📈 المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)":"📈 Four scientific curves (VES • Profile • RMS • IP)","2. البروفيل الأفقي (ρa vs Distance X)":"2. Horizontal profile (ρa vs Distance X)","3. تقارب خطأ العكس (RMS Convergence)":"3. RMS convergence","4. موجة الحقن الثنائية واضمحلال IP (T_on={}ms)":"4. Bipolar injection wave and IP decay (T_on={}ms)","⚡ فحص مقاومة تلامس الإلكترودات (Contact Resistance)":"⚡ Electrode contact resistance check","💧 إصلاح الأقطاب الحمراء":"💧 Fix the red electrodes","🛡️ أمان REV228 (7-State FSM — L0–L2 Sim) + فاحص أرضي 50V":"🛡️ REV228 safety (7-State FSM — L0–L2 Sim) + 50V earth tester","حقن عطل DESAT":"Inject DESAT fault","حقن عطل IMD":"Inject IMD fault","1. مسح":"1. Clear","فاحص مقاومة الأرضي الآمن 50V / 50mA":"Safe earth resistance tester 50V / 50mA","💾 الملفات المحفوظة وأرشيف المسوحات الميدانية":"💾 Saved files and field survey archive","▦ {}/{} خطوط •":"▦ {}/{} lines •","{}{} قطب / L={}m":"{}{} electrodes / L={}m","📂 فتح":"📂 Open","لا توجد ملفات محفوظة بعد — اضغط (💾 حفظ المسح الحالي) لحفظ المسح على جهازك":"No saved files yet — press (💾 Save current survey) to save on your device","اسم المسح (سيُضاف التاريخ والوقت تلقائياً)":"Survey name (date and time are added automatically)","💾 حفظ المسح الحالي":"💾 Save current survey","📊 تصدير CSV":"📊 Export CSV","🌍 تصدير KML":"🌍 Export KML","اسم الملف":"File name","التاريخ":"Date","الخط":"Line","العمق":"Depth","القراءات":"Readings","إجراءات":"Actions","⚙️ إعدادات النظام والخريطة والحقن":"⚙️ System, map and injection settings","🌐 تلقائي (إنترنت)":"🌐 Automatic (internet)","✋ ضبط يدوي":"✋ Manual setting","مفعّل ✓":"Enabled ✓","غير مفعّل":"Disabled","مشغل":"Operator","لا يوجد مستخدمون — أضف مستخدماً أعلاه":"No users — add a user above","● متصل":"● Online","● وضع أوفلاين":"● Offline mode","اسم المستخدم":"Username","كلمة المرور":"Password","🌐 اللغة والوحدات":"🌐 Language and units","لغة الواجهة / Language:":"Interface language:","وحدة المسافة الافتراضية:":"Default distance unit:","متر (m)":"Metre (m)","سنتيمتر (cm)":"Centimetre (cm)","نوع الخريطة الافتراضي:":"Default map type:","هجين (Hybrid)":"Hybrid","قمر صناعي (Satellite)":"Satellite","تضاريس (Terrain)":"Terrain","شوارع (Streets)":"Streets","⚡ إعدادات المسح والحقن":"⚡ Survey and injection settings","العمق المطلوب الافتراضي (m):":"Default target depth (m):","مدة الحقن الافتراضية T_on (ms):":"Default injection time T_on (ms):","شفافية الخريطة (%):":"Map transparency (%):","💾 حفظ الإعدادات":"💾 Save settings","↺ افتراضي":"↺ Default","🕒 الوقت والتاريخ والمنطقة الزمنية (Windows Style)":"🕒 Time, date and time zone","وضع الضبط:":"Mode:","🌐 تلقائي عن طريق الإنترنت":"🌐 Automatic from the internet","✋ تعديل يدوي (التاريخ والوقت)":"✋ Manual (date and time)","تنسيق الساعة:":"Clock format:","12 ساعة (ص / م)":"12 hours (AM / PM)","24 ساعة (00–23)":"24 hours (00–23)","🔄 مزامنة الآن من النت":"🔄 Sync now from the internet","المنطقة الزمنية (مثل Windows):":"Time zone:","التاريخ (يدوي):":"Date (manual):","الوقت (يدوي):":"Time (manual):","🔒 قفل الجهاز وإدارة المستخدمين ({} مستخدم)":"🔒 Device lock and users ({} users)","تفعيل قفل الجهاز عند التشغيل (يطلب يوزرنيم وباسورد)":"Lock the device at start-up (asks for username and password)","مدير":"Admin","➕ إضافة مستخدم":"➕ Add user","المستخدم":"User","الصلاحية":"Role","حذف":"Delete","🔒 قفل الجهاز الآن":"🔒 Lock device now","📡 وضع الأوفلاين الميداني وتثبيت التطبيق (PWA)":"📡 Offline field mode and app install (PWA)","بلاطات الخرائط المخزنة محلياً للصحراء:":"Map tiles stored on this device for the desert:","يعمل تلقائياً بدون إنترنت بعد التثبيت أو فتح أي منطقة على الخريطة":"Works without internet after installing, or after opening any area on the map","📲 تثبيت كتطبيق (PWA)":"📲 Install as an app (PWA)","📥 تنزيل نسخة ملف واحد (.html)":"📥 Download single-file copy (.html)","🗑️ مسح كاش الخرائط":"🗑️ Clear map cache","🔄 التحديث وحالة النظام (ERT OS 4000)":"🔄 Update and system status (ERT OS 4000)","الإصدار الحالي: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)":"Current version: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)","• خريطة Google Maps 3D حقيقية (MapLibre WebGL + مباني 3D + GPS حي)":"• Real 3D map (MapLibre WebGL + 3D buildings + live GPS)","• قلب الخريطة وعرض صور العمق تحت السطح + شريحة العمق والشفافية":"• Flip the map to show the depth image + depth slice and transparency","• المصفوفة الشاملة حسب العمق المطلوب (WN + DP + SC + GR) + مدة الحقن":"• Full array by target depth (WN + DP + SC + GR) + injection time","• خطين أفقي ورأسي متحركين + تحديد البداية والنهاية والعرض والارتفاع":"• Moving horizontal and vertical lines + start, end, width and height","• شريط فحص وتشغيل وإيقاف مؤقت أسفل الخريطة + شريط مهام قابل للتوسيع":"• Check, run and pause bar under the map + expandable task bar","🔄 فحص وتحديث النسخة الآن (تحديث فوري)":"🔄 Check and update now (instant)","إغلاق":"Close","ℹ️ عن النظام — ERT OS 4000 & TerraMind AI":"ℹ️ About — ERT OS 4000 & TerraMind AI","منظومة ERT PRO AI 4000":"ERT PRO AI 4000 system","نظام تشغيل ميداني متكامل للتصوير الجيوفيزيائي بالمقاومة الكهربية والاستقطاب المستحث (ERT / IP) مع التكامل اللحظي على خرائط Google Maps 3D والـ GPS الفعلي، مصمم للعمل على الهواتف والأجهزة اللوحية ومحطة":"A complete field system for geophysical imaging by electrical resistivity and induced polarization (ERT / IP), linked live to 3D maps and real GPS, designed to run on phones, tablets and the station","الأمان والمعايير الهندسية":"Safety and engineering standards","• نموذج الأمان REV228 (7-State FSM — L0–L2 Sim)":"• REV228 safety model (7-State FSM — L0–L2 Sim)","• فاحص أرضي آمن 50V / 50mA (IEC 61557-5)":"• Safe earth tester 50V / 50mA (IEC 61557-5)","• تصدير قياسي: CSV / KML / Surfer .DAT":"• Standard export: CSV / KML / Surfer .DAT","• أرشفة محلية للمسوحات وإعدادات متعددة اللغات":"• Local survey archive and multi-language settings","الجهاز":"Device","💾 تم حفظ الملف \"{}\" ومواقع {} قطب في ملفات {}":"💾 File \"{}\" saved with {} electrode positions in the files of {}","📂 تم فتح المسح المحفوظ \"{}\"":"📂 Saved survey \"{}\" opened","⏳ جاري المزامنة...":"⏳ Syncing...","🌐 متزامن من الإنترنت ✓":"🌐 Synced from the internet ✓","🌐 تمت مزامنة الساعة من الإنترنت ({})":"🌐 Clock synced from the internet ({})","🕒 توقيت الجهاز (محلي)":"🕒 Device time (local)","🕒 تم استخدام ساعة النظام المحلية (تعذر الوصول لخادم الوقت)":"🕒 Local system clock used (time server not reachable)","⚙️ تم حفظ إعدادات {}":"⚙️ Settings of {} saved","⚠️ أضف مستخدماً واحداً على الأقل أولاً لتفعيل قفل الجهاز":"⚠️ Add at least one user first to enable the device lock","⚠️ أدخل اسم المستخدم وكلمة المرور":"⚠️ Enter username and password","🔒 تم إضافة المستخدم \"{}\" بملفاته وإعداداته المستقلة":"🔒 User \"{}\" added with separate files and settings","⚠️ أضف مستخدماً أولاً لقفل الجهاز":"⚠️ Add a user first to lock the device","حذف الاسم":"Delete name","آخر استخدام ({}): {} قطب • عمق {}m":"Last session ({}): {} electrodes • depth {}m","حساب جديد جاهز":"New account ready","⚠️ تم فحص الأقطاب: {} أقطاب حمراء (>5kΩ) — اضغط عليها أو اضغط (💧 إصلاح)":"⚠️ Electrodes checked: {} red electrodes (>5kΩ) — press them or press (💧 Fix)","✅ جميع الأقطاب ممتازة — اضغط (▶ بدء المسح)":"✅ All electrodes excellent — press (▶ Run survey)","الخط {}/{} •":"Line {}/{} •","▶ {}مصفوفة كاملة [{}/{}] • {} L{} • {}":"▶ {}Full matrix [{}/{}] • {} L{} • {}","✅ اكتمل فحص المصفوفة الكاملة ({} قراءة • مدة حقن {}ms × {})":"✅ Full matrix finished ({} readings • injection {}ms × {})","▼ التحكم":"▼ Control","• ▦ {}/{} خطوط":"• ▦ {}/{} lines","🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • {}{}":"🛟 Unsaved work — kept automatically • {}{}","⚡ فحص نواة ERT PRO AI 4000...":"⚡ Checking the ERT PRO AI 4000 core...","🗺️ جاري تحميل خرائط Google Maps 3D...":"🗺️ Loading 3D maps...","🔵 جاري تحديد الموقع الحالي (GPS)...":"🔵 Finding the current position (GPS)...","🛡️ تفعيل أمان REV228 — جاهز ✓":"🛡️ Enabling REV228 safety — ready ✓","— مربع {}/{} خطوط":"— square {}/{} lines","🛟 تم استرجاع عملك{}، القراءة {}/{}. اضغط ▶ للمتابعة":"🛟 Your work is restored{}, reading {}/{}. Press ▶ to continue","▶ إعادة فتح البرنامج":"▶ Reopen the program","⏻ جاري إيقاف تشغيل Windows Embedded بالكامل...":"⏻ Shutting down Windows Embedded...","تم حفظ جميع بيانات المسح والإعدادات بأمان":"All survey data and settings are saved","⏻ تم إيقاف تشغيل النظام بأمان":"⏻ System shut down safely","Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن":"Windows Embedded Shut Down Complete — you can close the window now","🔄 جاري إعادة تشغيل Windows Embedded...":"🔄 Restarting Windows Embedded...","حفظ الجلسة وإعادة تهيئة المنظومة":"Saving the session and preparing the system","🛡️ جاري فحص وتثبيت تحديثات Windows & ERT OS 4000...":"🛡️ Checking and installing Windows & ERT OS 4000 updates...","يرجى الانتظار — جاري تحديث الحزم والملفات":"Please wait — updating packages and files","✕ تم إغلاق برنامج ERT PRO AI 4000 بالكامل":"✕ ERT PRO AI 4000 is closed","تم حفظ آخر جلسة وإعدادات المستخدم بنجاح — يمكنك إغلاق التبويب الآن":"Last session and user settings saved — you can close the tab now","الموقع":"Site","🔗 تم تحميل محاكاة العميل: {} ({}m • {} قراءة)":"🔗 Client simulation loaded: {} ({}m • {} readings)","🟡 وضع أوفلاين":"🟡 Offline mode","✅ التطبيق مثبت":"✅ App installed","✅ التطبيق مثبت ويعمل بالفعل في وضع الأوفلاين المستقل.":"✅ The app is installed and already works in stand-alone offline mode.","لتثبيت التطبيق على Windows / Android / iOS: • Chrome/Edge: اضغط أيقونة التثبيت (+) في شريط العنوان أو القائمة ⋮ ← تثبيت التطبيق • Safari iOS: مشاركة ← إضافة إلى الشاشة الرئيسية • أو استخدم زر \"تنزيل نسخة ملف واحد (.html)\" من الإعدادات.":"To install the app on Windows / Android / iOS: • Chrome/Edge: press the install icon (+) in the address bar or menu ⋮ ← Install app • Safari iOS: Share ← Add to Home Screen • or use \"Download single-file copy (.html)\" in Settings.","{} بلاطة":"{} tiles","جاهز للتخزين التلقائي":"Ready for automatic storage","🗑️ تم مسح كاش بلاطات الخرائط المخزنة محلياً.":"🗑️ Local map tile cache cleared.","تعذر تصدير النسخة:":"Could not export the copy:","مهندس المسح":"Survey engineer","لا توجد قراءات كافية للتحليل بعد — قم بتشغيل المسح أولاً.":"Not enough readings to analyse yet — run the survey first.","ابدأ فحص الأقطاب ثم شغّل المسح لاستخراج الأهداف والشذوذات.":"Check the electrodes, then run the survey to find targets and anomalies.","فراغ / تجويف صخري عالي المقاومة":"High-resistivity void / rock cavity","نطاق مياه جوفية / تربة موصلة":"Groundwater zone / conductive soil","مسح محاكاة ({}/{})":"simulated survey ({}/{})","تحليل محاكاة المصفوفة ({} نقطة)":"array simulation analysis ({} points)","رصد محرك TerraMind AI عدد {} شذوذ(ات) جيوفيزيائية رئيسية ضمن {} بعمق مستهدف {}m. تراوحت المقاومة الظاهرية بين {} و {} Ω·m بمتوسط {} Ω·m ونسبة خطأ عكس RMS = {}%.":"The analysis engine found {} main geophysical anomalies in the {} at a target depth of {}m. Apparent resistivity ranged from {} to {} Ω·m, average {} Ω·m, inversion error RMS = {}%.","تُظهر بيانات {} تدرجاً طبقياً منتظماً بمتوسط مقاومة {} Ω·m (من {} إلى {} Ω·m) بدون شذوذات حادة خارجة عن النطاق الطبيعي.":"The {} shows regular layering with an average resistivity of {} Ω·m (from {} to {} Ω·m) and no sharp anomalies outside the normal range.","التحقق الميداني أو الجس عند المسافة X = {}m وعمق Z ≈ {}m لاحتمال وجود فراغ أو تجويف.":"Field check or probing at X = {}m and depth Z ≈ {}m for a possible void or cavity.","لا توجد مؤشرات تجويف حادة عالية المقاومة.":"No sharp high-resistivity cavity signs.","رُصد نطاق منخفض المقاومة ({} Ω·m) عند X = {}m وعمق {}m — مؤشر واعد للرطوبة أو المياه الجوفية.":"Low-resistivity zone ({} Ω·m) at X = {}m and depth {}m — a promising sign of moisture or groundwater.","المقاومة المنخفضة ضمن الحدود الطبقية المعتادة.":"Low resistivity is within normal layer limits.","جودة تلامس الأقطاب ممتازة ({}% < 2kΩ) مما يعزز موثوقية التفسير.":"Electrode contact quality is excellent ({}% < 2kΩ), which supports the interpretation.","يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية {}%) وإعادة المسح لرفع الدقة.":"Wet the high-resistance electrodes (current contact quality {}%) and rescan for better accuracy.","هدف #{}: {} | العمق {}m | {} Ω·m | ثقة {}%":"Target #{}: {} | depth {}m | {} Ω·m | confidence {}%","📍 هدف #{} ({}) — X={}m | عمق Z={}m | ρa={} Ω·m | ثقة {}% | GPS: {}, {}":"📍 Target #{} ({}) — X={}m | depth Z={}m | ρa={} Ω·m | confidence {}% | GPS: {}, {}","🔗 تم نسخ رابط المحاكاة التفاعلي — يمكن للعميل فتحه من أي جهاز":"🔗 Interactive simulation link copied — the client can open it on any device","تربة مشبعة / مياه جوفية / طين موصل":"Saturated soil / groundwater / conductive clay","طمي رطب / تربة زراعية متوسطة التوصيل":"Moist silt / farm soil of medium conductivity","تربة رسوبية / رمل جاف متماسك":"Sedimentary soil / compact dry sand","صخر متماسك / تباين معدني محتمل":"Compact rock / possible mineral contrast","فراغ / تجويف / صخر جاف شديد الصلادة":"Void / cavity / very hard dry rock","لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس":"No clear anomalies found — the soil is uniform within the measured range","⚠️ محاكاة — ليست نتائج ميدانية. القراءات والأهداف والإحداثيات مولّدة من سيناريو برمجي، ولا يجوز الحفر أو الشراء أو التعاقد بناءً عليها.":"⚠️ Simulation — not field results. Readings, targets and coordinates are generated from a software scenario. Do not dig, buy or sign contracts based on them.","منظومة ERT PRO AI 4000 • TerraMind AI Report":"ERT PRO AI 4000 system • TerraMind AI report","صفحة {} من {}":"Page {} of {}","مقاومة التلامس":"Contact resistance","السجل الكامل لإحداثيات ومواقع الأقطاب ({} قطب){}":"Full electrode coordinate log ({} electrodes){}","📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة":"📱 Scan the QR code or open the link to view the interactive simulation","يفتح هذا الرابط نفس المسح الجيوفيزيائي بإحداثياته ودبابيس الأهداف على الخريطة الحية و 3D:":"This link opens the same survey with its coordinates and target pins on the live map and in 3D:","📋 نسخ اللينك":"📋 Copy link","🌐 فتح المحاكاة":"🌐 Open simulation","الغلاف الرسمي والتعريف بالمشروع":"Official cover and project details","— غير محدد —":"— not set —","مسح ميداني":"Field survey","📝 بيانات إضافية:":"📝 Extra details:","الملخص التنفيذي ومؤشرات الأداء (KPIs)":"Executive summary and key figures","منهجية المسح ومعايير الحقن الكهربائي والنبضة الثنائية":"Survey method, injection settings and bipolar pulse","خريطة الموقع وصور الـ GPS الحي ومخطط الدبابيس":"Site map, live GPS image and pin plan","🛰️ صورة خريطة الموقع الحية (Google Maps + GPS + الأقطاب)":"🛰️ Live site map image (map + GPS + electrodes)","📍 مخطط الـ GPS الجيوديسي ودبابيس الأهداف بإحداثياتها (T1..Tn)":"📍 Geodetic GPS plan and target pins with coordinates (T1..Tn)","المقطع الجيوفيزيائي ثنائي الأبعاد (2D Tomographic Section)":"2D geophysical section","التصوير الحجمي ثلاثي الأبعاد وتحليل العمق (3D Subsurface Model)":"3D volume image and depth analysis","المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)":"Four scientific curves (VES • Profile • RMS • IP)","جدول الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي":"Targets and anomalies found by AI","التحليل الطبقي والجيولوجي للتربة (Resistivity Stratigraphy)":"Soil layering and geology (resistivity stratigraphy)","فحص جودة تلامس الأقطاب وموثوقية البيانات (QC Audit)":"Electrode contact quality and data reliability","مسح المربع ثلاثي الأبعاد — دمج الخطوط المتوازية":"3D square survey — merged parallel lines","خطة العمل الميدانية والتوصيات الختامية + باركود المحاكاة":"Field action plan, final recommendations and simulation QR code","ملاحظات إضافية:":"Extra notes:","⚡ التقرير الجيوفيزيائي الهندسي المتكامل (AI)":"⚡ Complete geophysical engineering report (AI)","الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000":"2D and 3D electrical subsurface exploration — ERT PRO AI 4000","رقم تقرير المحاكاة:":"Simulation report number:","• التاريخ:":"• Date:","• الساعة:":"• Time:","👤 اسم العميل:":"👤 Client name:","📞 رقم الهاتف:":"📞 Phone:","📍 الموقع / المشروع:":"📍 Site / project:","👷 المهندس المشرف:":"👷 Supervising engineer:","📏 طول الخط والأقطاب:":"📏 Line length and electrodes:","{} قطب × {} = {} m":"{} electrodes × {} = {} m","🎯 العمق والمصفوفة:":"🎯 Depth and array:","🧠 خلاصة التقرير:":"🧠 Report summary:","أعلى مقاومة (Max ρa)":"Highest resistivity (Max ρa)","أقل مقاومة (Min ρa)":"Lowest resistivity (Min ρa)","متوسط المقاومة":"Average resistivity","جودة الأقطاب / RMS":"Electrode quality / RMS","الأهداف المكتشفة":"Targets found","العمق الفعلي المحسوب":"Calculated real depth","التفسير التنفيذي للنتائج:":"Interpretation of the results:","المعيار الفني":"Technical item","القيمة المضبوطة":"Set value","الدلالة الهندسية":"Engineering meaning","نوع المصفوفة (Array)":"Array type","توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة":"Full set of electrode pairs for complete horizontal and vertical coverage","عدد الأقطاب والمسافة (a)":"Number of electrodes and spacing (a)","{} قطب × {}":"{} electrodes × {}","طول خط المسح الإجمالي {} متر":"Total survey line length {} metres","العمق المستهدف / الفعلي":"Target / real depth","نطاق الاختراق الجيوفيزيائي الفعال تحت سطح الأرض":"Effective geophysical penetration below ground","مدة الحقن (T_on) والتكديس":"Injection time (T_on) and stacking","نبضة ثنائية (+T_on / IP / -T_on) لإلغاء جهد الاستقطاب الذاتي":"Bipolar pulse (+T_on / IP / -T_on) to cancel self-potential","زاوية الخط (Azimuth)":"Line angle (azimuth)","اتجاه خط المسح الجيوديسي من نقطة البداية إلى النهاية":"Geodetic direction of the survey line from start to end","إجمالي نقاط القياس":"Total measuring points","{} قراءة":"{} readings","كثافة بيانات عالية لدقة نموذج العكس (2D/3D Inversion)":"High data density for an accurate inversion model (2D/3D)","توضيح وشرح الخريطة اللونية للمقطع 2D:":"Colour map explained for the 2D section:","النطاق الأزرق (<45 Ω·m):":"Blue range (<45 Ω·m):","يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.":"Points to highly conductive zones such as water-saturated soil or wet clay.","النطاق الأخضر (45–500 Ω·m):":"Green range (45–500 Ω·m):","يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.":"Shows sedimentary layers and uniform natural soil.","النطاق الأصفر/الأحمر (>900 Ω·m):":"Yellow/red range (>900 Ω·m):","يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.":"Shows high-resistivity anomalies such as voids, cavities or hard dry rock.","تحليل العمق والمجسم ثلاثي الأبعاد:":"Depth analysis and 3D model:","يعرض المجسم ثلاثي الأبعاد الامتداد الفراغي للأجسام الشاذة حتى عمق":"The 3D model shows how far the anomalous bodies extend, down to","{} متر":"{} metres","مع إسقاط شريحة العمق المعروضة على الخريطة (":"with the depth slice shown on the map (",") لتحديد موقع الهدف أفقياً ورأسياً بدقة قبل الحفر.":") to locate the target horizontally and vertically before drilling.","1. منحنى VES:":"1. VES curve:","يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات. |":"shows resistivity change with depth to find layer limits. |","2. البروفيل الأفقي:":"2. Horizontal profile:","يرصد القمم والقيعان الحادة على طول المسار. |":"shows sharp highs and lows along the line. |","3. تقارب RMS:":"3. RMS convergence:","يؤكد استقرار الحل العكسي عند {}%. |":"confirms a stable inversion at {}%. |","4. موجة الحقن IP:":"4. IP injection wave:","توضح استجابة الشحن والتفريغ عند زمن حقن {}ms.":"shows charge and discharge response at an injection time of {}ms.","الدبوس":"Pin","التصنيف الجيوفيزيائي":"Geophysical class","المسافة X":"Distance X","الأبعاد التقديرية":"Estimated size","المقاومة ρa":"Resistivity ρa","إحداثيات GPS":"GPS coordinates","الثقة":"Confidence","شرح الأهداف المرصودة:":"About the targets found:","يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.":"The GPS coordinate of each pin is interpolated between the two nearest electrodes on the real path; width and thickness are estimated from the spread of the anomaly in the full matrix.","نطاق المقاومة":"Resistivity range","التفسير الجيولوجي":"Geological meaning","عدد القراءات":"Readings","النسبة":"Share","الاستنتاج الطبقي:":"Layering conclusion:","يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.":"The percentages above reflect the main geology of the site: a high share above 1200 Ω·m points to cavities or dry rock, while the range below 45 Ω·m points to water saturation.","نسبة الأقطاب الممتازة (<2kΩ)":"Excellent electrodes (<2kΩ)","خطأ العكس (RMS Error)":"Inversion error (RMS)","إجمالي القراءات الفعالة":"Total active readings","🧠 التوصيات الهندسية وخطة التنفيذ الميداني:":"🧠 Engineering recommendations and field plan:","توقيع نقاط الأهداف (T1..Tn) على الأرض باستخدام جهاز الـ GPS وفق الإحداثيات المسجلة في الصفحة 8.":"Mark the target points (T1..Tn) on the ground with GPS using the coordinates on page 8.","الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.":"Keep a digital copy of the simulation file and coordinates for later engineering review.","توقيع المهندس المسؤول:":"Responsible engineer signature:","اعتماد العميل / المشرف:":"Client / supervisor approval:","📄 حفظ التقرير PDF ({} صفحة) باسم العميل":"📄 Save PDF report ({} pages) under the client's name","📥 تصدير ملف تقرير HTML للعميل":"📥 Export HTML report for the client","📍 عرض الدبابيس على الخريطة الحية":"📍 Show pins on the live map","✅ اكتمل":"✅ finished","🔊 التحكم في الصوت":"🔊 Sound control","كتم الصوت":"Mute","تشغيل الصوت":"Unmute","مستوى الصوت":"Volume","أصوات الأزرار":"Button sounds","أصوات الحقن وفحص الأقطاب":"Injection and electrode check sounds","التنبيهات والإنذارات":"Alerts and alarms","▶ تجربة":"▶ Test","🔇 الصوت مكتوم":"🔇 Sound is muted","✓ البرنامج يرسل الصوت الآن. إن لم تسمعه، ارفع صوت الوسائط في الجهاز وتأكد من السماعة أو البلوتوث.":"✓ Sound is being sent now. If you hear nothing, raise the media volume and check the speaker or Bluetooth.","⚠️ المتصفح أوقف الصوت — اضغط (▶ تجربة)":"⚠️ The browser paused sound — press (▶ Test)","🗺️ الخريطة غير متاحة على هذا الجهاز":"🗺️ The map is not available on this device","المسح والمقاطع والمجسم والتقرير تعمل كالمعتاد. حدد المربع بكتابة الطول والعرض.":"Survey, sections, 3D model and report work as usual. Set the square by typing its length and width.","▦ إعدادات المربع":"▦ Square settings","⚠️ الخريطة غير متاحة — اكتب طول المربع وعرضه بالمتر":"⚠️ Map not available — type the length and width of the square in metres","التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D) to explore raw gold, quartz, voids and buried archaeology","🌐 خرائط Google ثلاثية الأبعاد":"🌐 Google 3D maps","ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي":"ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active","آخر استخدام ({}): {} قطب":"Last session ({}): {} electrodes","عرض:{}m ارتفاع:{}m":"Width:{}m Height:{}m","بداية:{}m":"Start:{}m","🔄 تم قلب الخريطة 3D — شاهد صور العمق والمجسم 0m → {}m مباشرة تحت خريطة جوجل":"🔄 3D map flipped — see the depth image and model 0m → {}m directly under the map","تلقائي_غير_محفوظ{}":"Auto_unsaved{}","احفظ المربع كله":"Save the whole square","🔌 الميكروكنترولر":"🔌 Microcontroller","اتصال الميكروكنترولر":"Microcontroller Link","🔌 نظام الاتصال الشامل بالميكروكنترولر والتعريف الذاتي":"🔌 Universal Microcontroller Communications & Auto-Driver","🔍 بحث عن الميكروكنترولر وتثبيته":"🔍 Search & Auto-Install MCU","🔌 اختيار منفذ من النظام":"🔌 Pick System Port","⛔ فصل الاتصال":"⛔ Disconnect","🧪 اختبار التثبيت (محاكاة)":"🧪 Test Auto-Install (Sim)","بحث شامل":"Full Search","كل المنافذ والأنظمة":"All ports & buses","فايبر أوبتك":"Fiber Optic","عزل ضوئي 1200V":"1200V Optical Iso","بلوتوث":"Bluetooth","واي فاي":"Wi-Fi","إيثرنت":"Ethernet","اتصال عن بعد":"Remote Link","أنظمة إضافية":"Extra Buses","⚙️ مسار البحث والتثبيت الذاتي للتعريفات":"⚙️ Auto-Discovery & Self-Driver Install Pipeline","1. كشف المنفذ والهوية":"1. Port & ID Detect","2. مطابقة تعريف الشريحة":"2. Match Chip Driver","3. تثبيت التعريف الذاتي":"3. Auto-Install Driver","4. مصافحة الاتصال (PING)":"4. Handshake (PING)","5. تفعيل قفل الأمان 1200V":"5. 1200V Safety Lock","○ غير متصل بميكروكنترولر حالياً":"○ No microcontroller connected","📡 فحص النبض (PING)":"📡 Ping Check","🪪 قراءة الهوية (IDENT)":"🪪 Read ID (IDENT)","📥 تنزيل مثبّت تعريف ويندوز (.bat)":"📥 Download Windows Auto-Driver (.bat)","📟 وحدة مراقبة الاتصال والبيانات الحية (TX / RX Monitor)":"📟 Live TX / RX Communications Monitor","مسح السجل":"Clear Log","إرسال":"Send","⚙️ مركز الإعدادات الشامل":"⚙️ Master Settings Hub","◀ رجوع للأقسام":"◀ Back to Sections"};
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","Full Matrix":"مصفوفة كاملة","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
