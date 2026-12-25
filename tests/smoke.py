@@ -308,6 +308,10 @@ async def main():
           return st1 && st2 && st3 && st4 && st5 && pin === '4000,4000,4000,2580,4000' && S.fsm === 'READY' && S.rstC === false && S.rstA === false;
         })()""")
         check('safety: FAULT_LATCHED manual 3-step reset needs the right PIN (which can be changed) & clears rstC/rstA', safe_ok)
+        await pg.evaluate("localStorage.setItem('ert_os_lock_v1',JSON.stringify({lockEnabled:true,users:[{user:'Ali',pass:'secret',role:'مدير'}]}));lockDeviceNow();loginUser.value='Ali';loginPass.value='1111';unlockDevice()")
+        await pg.wait_for_function("loginErr.style.display==='block'", timeout=20000)
+        shut = await pg.evaluate("splashActions.style.display==='none'&&!S.currentUser"); await pg.evaluate("loginPass.value='secret';unlockDevice()")
+        check('login: a wrong password is refused, the right one opens', shut and await pg.evaluate("splashActions.style.display==='flex'&&S.currentUser.user==='Ali'"))
         check('mcu/guards/safety: no page errors', not pg.er, pg.er)
         await pg.context.close()
 

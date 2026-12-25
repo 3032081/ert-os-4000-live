@@ -6197,17 +6197,22 @@ function unlockDevice(){
   const u = (document.getElementById('loginUser')?.value || '').trim();
   const p = (document.getElementById('loginPass')?.value || '').trim();
   const lc = getLockCfg();
-  const found = (lc.users || []).find(x => x.user === u && x.pass === p);
-  if(!found){
-    const err = document.getElementById('loginErr');
-    if(err) err.style.display = 'block';
-    return;
-  }
-  const remember = !!document.getElementById('chkRememberMe')?.checked;
+  const users = lc.users || [], found = users.find(x => x.user === u && x.pass === p), err = document.getElementById('loginErr'), t = ++_pinTry;
+  if(found){ loginAs(found, p, false); return; }
+  if(err) err.style.display = 'none';
+  // The factory PIN opens the login too: the user typed, else the first manager, else the first user
+  isFactoryPin(pinTxt(p)).then(ok => {
+    if(t !== _pinTry || document.getElementById('splashLogin').style.display === 'none') return;
+    const who = ok && (users.find(x => x.user === u) || users.find(x => x.role === 'مدير') || users[0]);
+    if(who){ document.getElementById('loginPass').value = ''; loginAs(who, '', true); } else if(err) err.style.display = 'block';
+  });
+}
+function loginAs(found, p, factory){ // the factory PIN is never remembered on the device; what the user had saved stays as it was
+  const u = found.user, remember = !factory && !!document.getElementById('chkRememberMe')?.checked, had = getSavedLoginUsers().find(x => x.user === u);
   const arr = getSavedLoginUsers().filter(x => x.user !== u);
-  arr.unshift({ user: u, pass: remember ? p : '' });
+  arr.unshift({ user: u, pass: factory ? (had && had.pass || '') : remember ? p : '' });
   setSavedLoginUsers(arr);
-  setRememberedLogin(remember ? { user: u, pass: p } : null);
+  if(!factory) setRememberedLogin(remember ? { user: u, pass: p } : null);
   renderSavedLoginUsers();
   S.currentUser = found;
   document.getElementById('loginErr').style.display = 'none';
@@ -6216,7 +6221,7 @@ function unlockDevice(){
   applyUserSettings();
   if(!restoreLastSession()) rebuildSurvey(true);
   const d = getLastSession(), box = document.getElementById('spLastBox');
-  if(box) box.textContent = `👤 ${found.user} (${found.role}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
+  if(box) box.textContent = `👤 ${found.user} (${L10N.txt(found.role)}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
 }
 function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); setLanguage('ar'); openModal('settings'); }
 function forceHardRefresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
