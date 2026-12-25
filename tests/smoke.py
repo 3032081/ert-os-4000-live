@@ -10,7 +10,8 @@ MAP = r"""(()=>{const V={getContainer:()=>document.getElementById('map'),getCanv
 class C{constructor(){return P}} const P=new Proxy({},{get:(t,k)=>k==='then'||typeof k==='symbol'?undefined:(V[k]||(()=>P))});window.maplibregl=new Proxy({},{get:()=>C});})();window.qrcode=()=>({addData(){},make(){},createSvgTag:()=>'',createImgTag:()=>''});"""
 GEO = """Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(a,b){window._ok=()=>a({coords:{latitude:30.05,longitude:31.23,accuracy:4}});return 1}}})"""
 SER = """window.sent=[];Object.defineProperty(navigator,'serial',{value:{getPorts:()=>Promise.resolve([]),requestPort:()=>Promise.resolve({readable:{getReader:()=>({read:()=>new Promise(()=>{}),cancel(){},releaseLock(){}})},writable:{getWriter:()=>({write(u){sent.push(new TextDecoder().decode(u));return Promise.resolve()},releaseLock(){}})},open(){return Promise.resolve()},close(){return Promise.resolve()},getInfo:()=>({usbVendorId:0x9999,usbProductId:1})})}});"""
-LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}const r=document.querySelector('.modal').getBoundingClientRect();return [a,r.top<0||r.bottom>innerHeight+1]})()"""
+LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}document.querySelectorAll('.modal input').forEach(i=>{if(/[\u0600-\u06ff]/.test(i.value+i.placeholder)&&i.offsetParent)a.push(i.value||i.placeholder)});const r=document.querySelector('.modal').getBoundingClientRect();return [a,r.top<0||r.bottom>innerHeight+1]})()"""
+MAIN = r"""(()=>{const a=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const e=w.currentNode,p=e.parentElement;if(/[\u0600-\u06ff]/.test(e.data)&&!p.closest('script,style,[data-raw],.lang-pick,.lang-menu')&&p.getClientRects().length)a.push(e.data.trim())}return a})()"""
 bad = []
 def check(name, ok, info=''):
     print('ok  ' if ok else 'FAIL', name, '' if ok else info)
@@ -29,17 +30,21 @@ async def main():
                 else: await r.abort()
             await pg.route('**/*', route); await pg.goto(APP)
             await pg.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=30000)
-            if lang == 'en': await pg.evaluate("setLanguage('en')")
+            if lang != 'ar': await pg.evaluate(f"setLanguage('{lang}')")
             await pg.evaluate("enterApp('new_gps')"); await pg.wait_for_timeout(1200); await pg.evaluate("_ok()"); return pg
         for w, h in SIZES:
             pg = await page(w, h, 'ar'); check(f'opens at {w}x{h}', not pg.er, pg.er); await pg.context.close()
-        for lang in ('ar', 'en'):
+        for lang in ('ar', 'en', 'fr'):
             pg = await page(1366, 768, lang)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()"); await pg.wait_for_timeout(900)
             check(f'{lang}: scan finishes', await pg.evaluate("S.readings.length>0&&!S.scanning"))
+            if lang != 'ar': left = await pg.evaluate(MAIN); check(f'{lang}: main screen has no Arabic', not left, left[:8])
+            if lang not in ('ar', 'en'):
+                miss = await pg.evaluate(f"L10N.missing('{lang}')")
+                if miss: print(f'note {lang}: {len(miss)} phrases still show in English', miss[:5])
             for m in WINDOWS:
                 await pg.evaluate(f"S.settingsPage='{m[2:]}';openModal('settings')" if m[:2] == 'S:' else f"openModal('{m}')"); await pg.wait_for_timeout(300)
-                left, out = await pg.evaluate(LEFT); check(f'{lang}: window {m}', not out and not (lang == 'en' and left), (left[:5], 'outside the screen' if out else ''))
+                left, out = await pg.evaluate(LEFT); check(f'{lang}: window {m}', not out and not (lang != 'ar' and left), (left[:5], 'outside the screen' if out else ''))
             check(f'{lang}: no page errors', not pg.er, pg.er); await pg.context.close()
         pg = await page(1366, 768, 'ar'); html = await pg.evaluate("buildAiReportHtml(getClientMeta(),runAiInterpretation())") if await pg.evaluate("buildAiReportHtml.length>=2") else await pg.evaluate("String(buildAiReportHtml())")
         check('report keeps the simulation notice', 'محاكاة' in html and 'ليست نتائج ميدانية' in html); await pg.context.close()
