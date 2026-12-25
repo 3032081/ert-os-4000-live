@@ -3488,6 +3488,26 @@ function quickSaveNow(name){
 }
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
 function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
+// A latched fault survives closing and reopening the program; only the three manual steps with the PIN clear it
+const FAULT_PIN = '4000', FAULT_KEY = 'ert_os_fault_v1';
+try{ if(localStorage.getItem(FAULT_KEY)) S.fsm = 'FAULT_LATCHED'; }catch(_){}
+function faultLatch(){
+  S.fsm = 'FAULT_LATCHED'; S.scanning = false; S.rstC = S.rstA = false;
+  try{ localStorage.setItem(FAULT_KEY, '1'); }catch(_){}
+  syncScanBtns();
+}
+function faultReset(step){
+  const say = t => { const e = document.getElementById('faultMsg'); if(e) e.textContent = t; setStatus(t); };
+  if(S.fsm !== 'FAULT_LATCHED'){ say('✅ لا يوجد عطل مقفول'); return; }
+  if(step === 1){ S.rstC = true; S.rstA = false; openModal('safe'); say('تمت الخطوة 1: مسح العطل'); return; }
+  if(!S.rstC){ say('⚠️ ابدأ بالخطوة 1'); return; }
+  if(step === 2){ S.rstA = true; openModal('safe'); say('تمت الخطوة 2: تأكيد العطل'); document.getElementById('faultPin').focus(); return; }
+  if(!S.rstA){ say('⚠️ أكمل الخطوة 2 أولاً'); return; }
+  const inp = document.getElementById('faultPin'), pin = inp ? inp.value.trim() : '';
+  if(pin !== FAULT_PIN){ if(inp){ inp.value = ''; inp.focus(); } say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); return; }
+  S.fsm = 'READY'; S.rstC = S.rstA = false; try{ localStorage.removeItem(FAULT_KEY); }catch(_){}
+  openModal('safe'); say('✅ تم فك قفل العطل');
+}
 function startSurveyScan(){
   if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
   if(S.grid.on && !gridPrepareStart()) return;
@@ -4614,8 +4634,10 @@ function openModal(id){
       <div class="card" style="border-color:#ef4444">
         <div class="card-h" style="color:#fca5a5">7-State Safety FSM (REV228)</div>
         <div id="fsmTxt" class="mono" style="background:#050810;padding:8px;border-radius:7px;font-size:11px">STATE: ${S.fsm} | PSFB 200kHz 2T:32T | 2× C3M0030170K</div>
-        <div class="grid2"><button onclick="S.fsm='FAULT_LATCHED';S.scanning=false;S.rstC=false;S.rstA=false;openModal('safe');" class="btn btn-red">حقن عطل DESAT</button><button onclick="S.fsm='FAULT_LATCHED';S.scanning=false;S.rstC=false;S.rstA=false;openModal('safe');" class="btn btn-red">حقن عطل IMD</button></div>
-        <div class="grid3"><button onclick="S.rstC=true;setStatus('تمت الخطوة 1: مسح العطل');" class="btn">1. مسح</button><button onclick="if(S.rstC){S.rstA=true;setStatus('تمت الخطوة 2: تأكيد العطل');}" class="btn">2. ACK</button><button onclick="if(S.rstC&&S.rstA){S.fsm='READY';S.rstC=false;S.rstA=false;openModal('safe');}" class="btn btn-gold">3. PIN 4000</button></div>
+        <div class="grid2"><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل DESAT</button><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل IMD</button></div>
+        <div class="grid3"><button onclick="faultReset(1)" class="btn ${S.rstC?'on':''}">1. مسح</button><button onclick="faultReset(2)" class="btn ${S.rstA?'on':''}">2. ACK</button><button onclick="faultReset(3)" class="btn btn-gold">3. تأكيد الرقم السري</button></div>
+        <input id="faultPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="الرقم السري لفك قفل العطل" onkeydown="if(event.key==='Enter')faultReset(3)" style="width:100%;text-align:center;letter-spacing:4px;${S.fsm==='FAULT_LATCHED'?'':'display:none'}">
+        <div id="faultMsg" role="status" style="font-size:12px;font-weight:700;color:#fde68a;min-height:18px"></div>
       </div>
       <div class="card" style="border-color:#22c55e">
         <div class="card-h" style="color:#86efac">فاحص مقاومة الأرضي الآمن 50V / 50mA</div>
@@ -5193,9 +5215,9 @@ function openModal(id){
         <div style="font-size:12px;color:#cbd5e1;line-height:1.6">يتم حفظ آخر جلسة مسح وإعداداتك تلقائياً قبل إغلاق البرنامج أو إعادة تشغيل أو إيقاف الجهاز.</div>
       </div>
       <div class="grid2" style="gap:10px">
-        <button onclick="winPowerAction('restart')" class="btn btn-gold" style="min-height:48px;font-size:13.5px">🔄 إعادة تشغيل الجهاز</button>
+        <button onclick="winPowerAction('restart')" class="btn btn-gold" style="min-height:48px;font-size:13.5px">🔄 إعادة تشغيل البرنامج</button>
         <button onclick="winPowerAction('shutdown')" class="btn btn-red" style="min-height:48px;font-size:13.5px">⏻ إيقاف تشغيل الجهاز</button>
-        <button onclick="winPowerAction('update')" class="btn btn-sky" style="min-height:48px;font-size:13.5px">🛡️ فحص وتحديث النظام</button>
+        <button onclick="winPowerAction('update')" class="btn btn-sky" style="min-height:48px;font-size:13.5px">⬇️ تحديث البرنامج</button>
         <button onclick="closeEntireApp()" class="btn" style="min-height:48px;font-size:13.5px;border-color:rgba(248,113,113,.6);color:#fecaca">✕ إغلاق البرنامج فقط</button>
       </div>
     </div>`;
@@ -6756,14 +6778,10 @@ function winPowerAction(mode){
     }).catch(() => {
       showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن', 100, true);
     });
-  } else if(mode === 'restart'){
-    showPowerScreen('🔄 جاري إعادة تشغيل Windows Embedded...', 'حفظ الجلسة وإعادة تهيئة المنظومة', 60, false);
-    try{ fetch('/api/system/restart', { method:'POST' }).catch(()=>{}); }catch(_){}
-    setTimeout(() => location.reload(), 1500);
-  } else if(mode === 'update'){
-    showPowerScreen('🛡️ جاري فحص وتثبيت تحديثات Windows & ERT OS 4000...', 'يرجى الانتظار — جاري تحديث الحزم والملفات', 75, false);
-    try{ fetch('/api/system/update', { method:'POST' }).catch(()=>{}); }catch(_){}
-    setTimeout(() => forceHardRefresh(), 1500);
+  } else { // the browser can only reload the program; the device itself needs a reply from a local server
+    const up = mode === 'update', go = up ? forceHardRefresh : () => location.reload();
+    showPowerScreen(up ? '🔄 جاري تحديث البرنامج...' : '🔄 جاري إعادة تشغيل البرنامج...', up ? 'يتم تحميل أحدث نسخة من البرنامج. تحديثات Windows من إعدادات Windows نفسها' : 'تم حفظ الجلسة. إعادة تشغيل الجهاز نفسه من قائمة Windows', 60, false);
+    setTimeout(go, 1500);
   }
 }
 function closeEntireApp(){
@@ -9634,6 +9652,20 @@ const L10N = (() => {
    "🛡️ فحص وتحديث النظام": "🛡️ Check & update system",
    "✕ إغلاق البرنامج فقط": "✕ Close app only",
    "⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...": "⏻ Sending shutdown request and saving session...",
+   "3. تأكيد الرقم السري": "3. Confirm PIN",
+   "الرقم السري لفك قفل العطل": "PIN to release the fault lock",
+   "✅ لا يوجد عطل مقفول": "✅ No latched fault",
+   "⚠️ ابدأ بالخطوة 1": "⚠️ Start with step 1",
+   "⚠️ أكمل الخطوة 2 أولاً": "⚠️ Complete step 2 first",
+   "🔑 اكتب الرقم السري أولاً": "🔑 Type the PIN first",
+   "⛔ الرقم السري غير صحيح — القفل باقٍ": "⛔ Wrong PIN — the lock stays",
+   "✅ تم فك قفل العطل": "✅ Fault lock released",
+   "🔄 جاري تحديث البرنامج...": "🔄 Updating the program...",
+   "🔄 جاري إعادة تشغيل البرنامج...": "🔄 Restarting the program...",
+   "يتم تحميل أحدث نسخة من البرنامج. تحديثات Windows من إعدادات Windows نفسها": "The latest version of the program is loading. Windows updates are in the Windows settings",
+   "تم حفظ الجلسة. إعادة تشغيل الجهاز نفسه من قائمة Windows": "Session saved. Restart the device itself from the Windows menu",
+   "🔄 إعادة تشغيل البرنامج": "🔄 Restart program",
+   "⬇️ تحديث البرنامج": "⬇️ Update program",
    "💾 تم حفظ الجلسة والإعدادات بأمان": "💾 Session and settings saved safely",
    "المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن": "The browser cannot shut down Windows directly — you can shut down from the Windows menu now"
   });
@@ -11092,6 +11124,20 @@ const L10N = (() => {
     "🛡️ Check & update system": "🛡️ Vérifier et mettre à jour le système",
     "✕ Close app only": "✕ Fermer l’application uniquement",
     "⏻ Sending shutdown request and saving session...": "⏻ Envoi de la demande d’arrêt et sauvegarde de la session...",
+    "3. Confirm PIN": "3. Confirmer le code PIN",
+    "PIN to release the fault lock": "Code PIN pour déverrouiller le défaut",
+    "✅ No latched fault": "✅ Aucun défaut verrouillé",
+    "⚠️ Start with step 1": "⚠️ Commencez par l’étape 1",
+    "⚠️ Complete step 2 first": "⚠️ Terminez d’abord l’étape 2",
+    "🔑 Type the PIN first": "🔑 Saisissez d’abord le code PIN",
+    "⛔ Wrong PIN — the lock stays": "⛔ Code PIN incorrect — le verrouillage est maintenu",
+    "✅ Fault lock released": "✅ Défaut déverrouillé",
+    "🔄 Updating the program...": "🔄 Mise à jour du programme...",
+    "🔄 Restarting the program...": "🔄 Redémarrage du programme...",
+    "The latest version of the program is loading. Windows updates are in the Windows settings": "La dernière version du programme se charge. Les mises à jour de Windows se font dans ses paramètres",
+    "Session saved. Restart the device itself from the Windows menu": "Session enregistrée. Redémarrez l’appareil lui-même depuis le menu Windows",
+    "🔄 Restart program": "🔄 Redémarrer le programme",
+    "⬇️ Update program": "⬇️ Mettre à jour le programme",
     "💾 Session and settings saved safely": "💾 Session et paramètres enregistrés en toute sécurité",
     "The browser cannot shut down Windows directly — you can shut down from the Windows menu now": "Le navigateur ne peut pas éteindre Windows directement — vous pouvez éteindre depuis le menu Windows maintenant"
   } };
