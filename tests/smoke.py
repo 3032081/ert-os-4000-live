@@ -27,6 +27,7 @@ const pb=document.querySelector('.float-top .pill-bar');
 if(pb&&pb.offsetParent){const pr=pb.getBoundingClientRect();for(const [nm,gr] of [['g1',g1],['g2',g2]]){if(Math.min(gr.right,pr.right)-Math.max(gr.left,pr.left)>2&&Math.min(gr.bottom,pr.bottom)-Math.max(gr.top,pr.top)>2)issues.push('dock-covers-pill:'+nm)}}
 const ft=document.querySelector('footer');if(ft&&ft.offsetParent&&ft.getBoundingClientRect().bottom>H+2)issues.push('footer-cut');
 return issues})()"""
+SPLASH_OUT = r"""(()=>{const c=document.querySelector('.splash-card').getBoundingClientRect();return [...document.querySelectorAll('.splash-card *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&e.tagName!=='CANVAS'&&(r.right>c.right-2||r.left<c.left+2)}).map(e=>e.textContent.trim().slice(0,40))})()"""
 bad = []
 
 
@@ -66,6 +67,8 @@ async def main():
             )
             if lang != 'ar':
                 await pg.evaluate(f"setLanguage('{lang}')")
+                await pg.wait_for_timeout(300)
+            pg.splash_out = await pg.evaluate(SPLASH_OUT)
             await pg.evaluate("enterApp('new_gps')")
             await pg.wait_for_timeout(800)
             await pg.evaluate("_ok()")
@@ -78,9 +81,10 @@ async def main():
             check(f'opens at {w}x{h} (no errors, DOCK non-overlap)', not pg.er and not ov, (pg.er, f'dock_overlap={ov}'))
             await pg.context.close()
 
-        # 2. Full scan + all 28 windows sweep in AR, EN & FR (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr'):
+        # 2. Full scan + all 28 windows sweep in AR, EN, FR & ES (including distinct non-empty #modalTitle & scanLocked)
+        for lang in ('ar', 'en', 'fr', 'es'):
             pg = await new_page(1366, 768, lang)
+            check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
             await pg.wait_for_timeout(900)
             check(f'{lang}: scan finishes', await pg.evaluate("S.readings.length>0&&!S.scanning"))
