@@ -284,6 +284,7 @@ const SCR = (() => {
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
   #lineToolsBody{max-height:max(150px,calc(55vh / var(--ui,1) - 190px))!important;padding-inline-start:28px}
   @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
+  #lineToolsBody .btn{white-space:normal;min-width:0;line-height:1.25;padding-inline:5px} #lineToolsBody :is(input,select){min-width:0}
   /* Map buttons shrink with a short map instead of leaving its edge */
   .map-stage{container-type:size}
   @container (max-height:345px){.g-ctrls{zoom:.84}}
@@ -4666,6 +4667,7 @@ function openModal(id){
       <div style="display:flex;gap:6px;flex-wrap:wrap;background:#081020;padding:7px;border-radius:11px;border:1px solid rgba(251,191,36,.38)">
         <button type="button" onclick="document.getElementById('cfgSecLang')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-gold" style="min-height:34px;padding:4px 10px;font-size:11.5px">🌐 اللغة والوحدات</button>
         <button type="button" onclick="document.getElementById('cfgSecScan')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-sky" style="min-height:34px;padding:4px 10px;font-size:11.5px">⚡ المسح والحقن</button>
+        <button type="button" onclick="document.getElementById('screenCard')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn" style="min-height:34px;padding:4px 10px;font-size:11.5px;border-color:#7dd3fc;color:#e0f2fe">🖥️ الشاشة والجودة</button>
         <button type="button" onclick="document.getElementById('cfgSoundCard')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn" style="min-height:34px;padding:4px 10px;font-size:11.5px;border-color:#fbbf24;color:#fef08a">🔊 الصوت والنغمات</button>
         <button type="button" onclick="document.getElementById('cfgSecGoogle')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-green" style="min-height:34px;padding:4px 10px;font-size:11.5px">📧 جوجل و Drive</button>
         <button type="button" onclick="document.getElementById('cfgSecTime')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-purp" style="min-height:34px;padding:4px 10px;font-size:11.5px">🕒 الوقت والتاريخ</button>
@@ -6369,6 +6371,7 @@ function enterApp(mode){
   setTimeout(() => {
     applyMapEnabledState();
     updateGmailBtnUI();
+    getDriveConfig(); // removes an access token stored by an earlier version
     map.resize(); drawGeoDepthOverlay(); drawMiniSection();
     if(_spWantMap3D){
       map.easeTo({ pitch:62, bearing:S.mapYaw || 0, duration:750 });
@@ -8175,6 +8178,7 @@ const L10N = (() => {
   // Google sign-in and settings sections
   Object.assign(EN, {"🔐 تسجيل دخول فعلي بحساب Google": "🔐 Sign in with Google", "تسجيل دخول فعلي بحساب Google / Gmail": "Sign in with Google / Gmail", "📧 تسجيل الدخول الفعلي بحساب Google (Gmail & Drive)": "📧 Google sign-in (Gmail & Drive)", "○ غير مسجل": "○ Not signed in", "● موثق من Google ✓": "● Verified by Google ✓", "● مربوط محلياً": "● Saved on this computer", "● موثق من Google ✓: {}": "● Verified by Google ✓: {}", "● مربوط محلياً: {}": "● Saved on this computer: {}", "📧 حساب Google (Gmail) وخصائص الحساب": "📧 Google account (Gmail)", "🗺️ الخرائط الأوفلاين والمفضلات": "🗺️ Offline maps and favourites", "🗺️ الخرائط والمفضلات": "🗺️ Maps and favourites", "🚪 خروج": "🚪 Sign out", "🚪 تسجيل الخروج": "🚪 Sign out", "Google OAuth Client ID (مثال: 123456.apps.googleusercontent.com)": "Google OAuth Client ID (example: 123456.apps.googleusercontent.com)", "📖 خطوات تفعيل الدخول الفعلي من Google (مرة واحدة فقط)": "📖 How to turn on Google sign-in (once only)", "1. افتح": "1. Open", "وأنشئ": "and create an", "2. أضف في": "2. Add to", "3. الصق الـ Client ID هنا واضغط": "3. Paste the Client ID here and press", "(يفتح نافذة Google الرسمية ويجلب بريدك وصورتك ويربط Drive تلقائياً).": "(opens Google's own window, reads your email and picture, and links Drive).", "أو ربط محلي بالبريد بدون إنترنت": "Or save an email on this computer only", "ربط محلي": "Save here", "الاسم": "Name", "رابط مجلد Google Drive لحفظ الملفات (اختياري)": "Google Drive folder link for files (optional)", "☁️ رفع الحزمة إلى Drive": "☁️ Upload package to Drive", "🌐 اللغة والوحدات": "🌐 Language and units", "⚡ المسح والحقن": "⚡ Scan and injection", "🔊 الصوت والنغمات": "🔊 Sound", "📧 جوجل و Drive": "📧 Google and Drive", "🕒 الوقت والتاريخ": "🕒 Time and date", "🔐 القفل والأمان": "🔐 Lock and security", "⚠️ تسجيل الدخول الفعلي بحساب Google يتطلب اتصالاً بالإنترنت": "⚠️ Google sign-in needs an internet connection", "أدخل Google OAuth Client ID أولاً (ينتهي بـ .apps.googleusercontent.com).\nيمكنك اتباع الخطوات الثلاث أسفل الزر للحصول عليه مجاناً لموقعك.": "Enter the Google OAuth Client ID first (it ends with .apps.googleusercontent.com).\nThe three steps under the button show how to get it free for your site.", "🔐 جاري فتح نافذة تسجيل الدخول الفعلي من Google...": "🔐 Opening the Google sign-in window...", "⚠️ لم يكتمل تسجيل الدخول: {}": "⚠️ Sign-in was not completed: {}", "⚠️ تم التوثيق لكن تعذر جلب بيانات الحساب: {}": "⚠️ Signed in, but the account details could not be read: {}", "✅ تم تسجيل الدخول الفعلي بحساب Google: {} (وربط Drive تلقائياً)": "✅ Signed in with Google: {} (Drive linked)", "⚠️ تعذر تحميل مكتبة تسجيل دخول Google (تأكد من الاتصال بالإنترنت)": "⚠️ Google sign-in could not be loaded (check the internet connection)", "⚠️ تعذر تسجيل الدخول بـ Google": "⚠️ Google sign-in failed", "✅ تم ربط حساب الخرائط بالبريد: {}": "✅ Email saved: {}", "🚪 تم تسجيل الخروج من حساب Gmail للخرائط": "🚪 Signed out", "حساب Google: {}": "Google account: {}", "حساب Google: {} (موثق ✓)": "Google account: {} (verified ✓)", "انتهت مدة الدخول — سجّل الدخول من جديد": "Sign-in expired — sign in again", "أدوات العمق والمصفوفة والحقن والخط والانحناء": "Depth, array, injection, line and bend tools", "فتح / طي المهام": "Open / close tasks"});
   Object.assign(EN, {"⚡ الأقطاب":"⚡ Electrodes","🎯 المستخرجات":"🎯 Results","الخط {}/{} • {} قطب • المسافة {}m":"Line {}/{} • {} electrodes • spacing {}m","{} قطب • المسافة {}m":"{} electrodes • spacing {}m"});
+  Object.assign(EN, {"🖥️ الشاشة والجودة":"🖥️ Screen and quality"});
   // Map layers, saved pins and more sounds
   Object.assign(EN, {
     "الاتجاهات (خرائط جوجل)": "Directions (Google Maps)",
