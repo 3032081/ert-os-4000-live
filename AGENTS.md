@@ -51,11 +51,12 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 ## الحالة الآن / Current state
 - Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays.
 - Claude: nothing unfinished.
-- Antigravity: map, location and GPS section on `antigravity/map-tools`; not started yet.
+- Antigravity: moved `#spLangWrap` to top of `.splash-card` (downward dropdown), moved `.sp-pills` directly under `titleCv` (above `.win3d-badge`) and made them interactive preset buttons (`applySplashPreset`) for Gold/Quartz, Voids/Caves, Groundwater, Archaeology, and 3D Map, and split `#spSub`/`#subCv` into 2 explicit lines on `antigravity/map-tools`; awaiting owner review before merging to `main`.
 - `origin/claude/report-pdf`, `origin/claude/report-followup` and `origin/claude/offline-libs` are fully merged; Claude's connection cannot delete remote branches, so Antigravity or the owner deletes them.
-- Next: owner's flight-mode test on the phone; tagline colour (silver now); other languages if the owner names them.
+- Next: owner's flight-mode test on the phone; owner review of `antigravity/map-tools`; tagline colour (silver now); other languages if the owner names them.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — splash UI update on `antigravity/map-tools`: moved `#spLangWrap` to the very top of `.splash-card` (downward `.lang-menu`), moved `.sp-pills` directly under `#titleCv` above `.win3d-badge` and turned them into interactive preset buttons (`applySplashPreset`), and split `#spSub` / `#subCv` into 2 explicit lines with `L10N.EN` translations. Next: owner review before merging to `main`.
 - 2026-12-25 — Claude — map and QR libraries stored in `vendor/` and cached on first open; "offline copy" download is now one complete file (`standaloneHtml`); Cairo font can be cached. Tested with the server switched off. Next: owner approval.
 - 2026-12-25 — Claude — live report and QR code checked after the merge; `alt` texts now translated by `L10N`. Next: owner's phone test of map and sound.
 - 2026-12-25 — Claude — report redesigned on white paper: one stylesheet (`#repCss`) for preview, PDF and HTML file; figures drawn by `repFig` helpers from the simulated readings; fuller pages, contents list, depth table. Next: owner approval, then QR check on a real phone.
