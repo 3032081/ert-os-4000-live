@@ -5912,18 +5912,62 @@ const SND = (() => {
       wake();
       if(!ctx || ctx.state !== 'running'){ pendingBoot = true; return; }
       pendingBoot = false;
-      // Signature Royal Chime: ERT PRO AI 4000 • NORTH NAVIGER P (D Major 9th fanfare + crystal halo)
-      tone(146.83, 2.05, { at:0,   g:.19, type:'triangle', a:.09 });
-      tone(220.00, 1.95, { at:.06, g:.13, type:'sine',     a:.10 });
-      tone(293.66, .52,  { at:0,   g:.21, type:'triangle', a:.025 });
-      tone(587.33, .46,  { at:0,   g:.09, type:'sine',     a:.02 });
-      tone(440.00, .48,  { at:.17, g:.20, type:'triangle', a:.02 });
-      tone(739.99, .54,  { at:.35, g:.22, type:'triangle', a:.02 });
-      tone(659.25, .44,  { at:.56, g:.18, type:'sine',     a:.02 });
-      tone(880.00, 1.75, { at:.78, g:.24, type:'triangle', a:.025 });
-      tone(587.33, 1.75, { at:.78, g:.15, type:'sine',     a:.04 });
-      tone(1174.66,1.60, { at:.82, g:.08, type:'sine',     a:.03 });
-      tone(1760.00,1.20, { at:.88, g:.04, type:'sine',     a:.04 });
+      const now = ctx.currentTime + 0.02;
+      // Studio Hall Reverb (cached impulse buffer) + Dry/Wet bus into master
+      if(!fx._rev){
+        const sr = ctx.sampleRate, len = Math.floor(sr * 1.9), buf = ctx.createBuffer(2, len, sr);
+        for(let ch = 0; ch < 2; ch++){
+          const d = buf.getChannelData(ch);
+          for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7);
+        }
+        const conv = ctx.createConvolver(); conv.buffer = buf;
+        const wet = ctx.createGain(); wet.gain.value = 0.36;
+        const dry = ctx.createGain(); dry.gain.value = 0.85;
+        conv.connect(wet); wet.connect(master); dry.connect(master);
+        fx._rev = { conv, dry };
+      }
+      const send = (node) => { node.connect(fx._rev.dry); node.connect(fx._rev.conv); };
+      // 1. Warm Detuned Analog Pad (Eb3 + Bb3 + F4 + G4) through sweeping lowpass
+      const padF = ctx.createBiquadFilter(); padF.type = 'lowpass';
+      padF.frequency.setValueAtTime(340, now); padF.frequency.exponentialRampToValueAtTime(1450, now + 0.85);
+      padF.frequency.exponentialRampToValueAtTime(520, now + 2.7);
+      const padG = ctx.createGain(); padG.gain.setValueAtTime(0.0001, now);
+      padG.gain.linearRampToValueAtTime(0.14, now + 0.28);
+      padG.gain.exponentialRampToValueAtTime(0.0001, now + 2.85);
+      padF.connect(padG); send(padG);
+      [155.56, 233.08, 349.23, 392.00].forEach(freq => {
+        [-7, 7].forEach(det => {
+          const o = ctx.createOscillator(); o.type = 'sawtooth';
+          o.frequency.setValueAtTime(freq, now); o.detune.setValueAtTime(det, now);
+          o.connect(padF); o.start(now); o.stop(now + 2.9);
+        });
+      });
+      // 2. Deep Sub-Bass Anchor (Eb2)
+      const sub = ctx.createOscillator(), subG = ctx.createGain();
+      sub.type = 'sine'; sub.frequency.setValueAtTime(77.78, now);
+      subG.gain.setValueAtTime(0.0001, now); subG.gain.linearRampToValueAtTime(0.22, now + 0.14);
+      subG.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+      sub.connect(subG); subG.connect(fx._rev.dry); sub.start(now); sub.stop(now + 2.65);
+      // 3. Crystal Electric-Piano / Glass Bell Signature Motif (Eb4 -> Bb4 -> G5 -> F5 -> Bb5/Eb6)
+      const bell = (f, at, dur, amp) => {
+        const t = now + at, g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        send(g);
+        [[1, 1.0], [2, 0.32], [3, 0.11]].forEach(([mul, w]) => {
+          const o = ctx.createOscillator(), og = ctx.createGain();
+          o.type = mul === 1 ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f * mul, t);
+          og.gain.setValueAtTime(w, t); if(mul > 1) og.gain.exponentialRampToValueAtTime(0.01, t + dur * 0.45);
+          o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.05);
+        });
+      };
+      bell(311.13, 0.00, 0.95, 0.22); // Eb4
+      bell(466.16, 0.19, 0.95, 0.21); // Bb4
+      bell(783.99, 0.39, 1.15, 0.23); // G5
+      bell(698.46, 0.62, 0.90, 0.19); // F5
+      bell(932.33, 0.86, 2.15, 0.25); // Bb5 (royal resolve)
+      bell(622.25, 0.86, 2.05, 0.15); // Eb5
+      bell(1244.51,0.90, 1.90, 0.09); // Eb6 crystal halo
     },
     welcome(){ fx.royalBoot(); }
   };
