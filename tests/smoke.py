@@ -297,10 +297,12 @@ async def main():
           const st1 = S.fsm === 'FAULT_LATCHED' && S.rstC === true && S.rstA === false;
           btns[1].click();
           const st2 = S.fsm === 'FAULT_LATCHED' && S.rstA === true;
-          btns[2].click();
-          return st1 && st2 && S.fsm === 'READY' && S.rstC === false && S.rstA === false;
+          btns[2].click(); const st3 = S.fsm === 'FAULT_LATCHED';
+          faultPin.value = '1234'; btns[2].click(); const st4 = S.fsm === 'FAULT_LATCHED';
+          faultPin.value = '4000'; btns[2].click();
+          return st1 && st2 && st3 && st4 && S.fsm === 'READY' && S.rstC === false && S.rstA === false;
         })()""")
-        check('safety: FAULT_LATCHED manual 3-step reset works & clears rstC/rstA', safe_ok)
+        check('safety: FAULT_LATCHED manual 3-step reset needs the right PIN & clears rstC/rstA', safe_ok)
         check('mcu/guards/safety: no page errors', not pg.er, pg.er)
         await pg.context.close()
 
