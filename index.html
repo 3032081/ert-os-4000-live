@@ -172,7 +172,9 @@
   .flag-lbl{background:rgba(6,10,18,.92);border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.7)}
 
   /* EXTRAORDINARY 3D PERSPECTIVE BOOT, OPENING & LOGIN CONSOLE (#splashScreen) */
-  #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 18% 12%,rgba(14,165,233,.28) 0%,transparent 48%),radial-gradient(ellipse at 84% 18%,rgba(251,191,36,.24) 0%,transparent 46%),radial-gradient(ellipse at 50% 88%,rgba(139,92,246,.22) 0%,transparent 52%),linear-gradient(165deg,#020612 0%,#071127 55%,#02050d 100%);display:flex;align-items:safe center;justify-content:center;padding:14px;overflow-y:auto}
+  #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 18% 12%,rgba(14,165,233,.28) 0%,transparent 48%),radial-gradient(ellipse at 84% 18%,rgba(251,191,36,.24) 0%,transparent 46%),radial-gradient(ellipse at 50% 88%,rgba(139,92,246,.22) 0%,transparent 52%),linear-gradient(165deg,#020612 0%,#071127 55%,#02050d 100%);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:12px 14px;overflow-y:auto}
+  .sp-top-lang{width:100%;max-width:670px;display:flex;justify-content:flex-start;align-items:center;position:relative;z-index:30}
+  .sp-top-lang #spLangWrap{min-width:195px;max-width:270px;width:auto}
   #galaxyCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #splashScreen::before{display:none;content:"";position:absolute;inset:-20% -10%;background-image:linear-gradient(rgba(56,189,248,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.09) 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(60deg) translateY(18%);mask-image:radial-gradient(ellipse at center,black 28%,transparent 82%);pointer-events:none;animation:gridDrift 14s linear infinite}
   #splashScreen.hidden{display:none}
@@ -319,11 +321,13 @@
 <body>
 <!-- EXTRAORDINARY LUXURY BOOT & OPENING PAGE (ERT PRO AI 4000) -->
 <div id="splashScreen">
+  <div class="sp-top-lang">
+    <div id="spLangWrap" class="lang-pick"></div>
+  </div>
   <div class="splash-card">
-    <div id="spLangWrap" class="lang-pick" style="width:100%"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7dd3fc" class="mono">
-      <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399"></span>ERT OS 4000 &bull; TerraMind AI</span>
-      <span style="color:#fef08a;background:rgba(212,175,55,.14);border:1px solid rgba(245,223,148,.45);padding:2px 9px;border-radius:99px;font-weight:800">NORTH NAVIGER P</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:#f0f9ff" class="mono">
+      <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(14,165,233,.18);border:1px solid rgba(56,189,248,.5);padding:4px 11px;border-radius:99px;text-shadow:0 1px 3px rgba(0,0,0,.75)"><span style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399"></span>ERT OS 4000 &bull; TerraMind AI</span>
+      <span style="font-size:12px;color:#fef08a;background:rgba(212,175,55,.2);border:1.5px solid rgba(253,224,71,.65);padding:4px 12px;border-radius:99px;font-weight:900;letter-spacing:.4px;box-shadow:0 0 12px rgba(251,191,36,.22);text-shadow:0 1px 3px rgba(0,0,0,.8)">NORTH NAVIGER P</span>
       <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn">🔊</button>
     </div>
 
