@@ -46,16 +46,17 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 ## رغبات صاحب المشروع / Owner's wishes
 - Improve the project as it is; no rebuild. Show visual changes before publishing.
 - Square survey: the user marks the square, scans line by line, saves each line before the next, then saves all. Work must survive the device being closed.
-- Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name).
+- Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays.
-- Claude: nothing unfinished.
+- Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
+- Claude: `claude/opening-tune` is finished and waits for the owner's approval before `main`.
 - Antigravity: map, location and GPS section on `antigravity/map-tools`; not started yet.
 - `origin/claude/report-pdf`, `origin/claude/report-followup` and `origin/claude/offline-libs` are fully merged; Claude's connection cannot delete remote branches, so Antigravity or the owner deletes them.
-- Next: owner's flight-mode test on the phone; tagline colour (silver now); other languages if the owner names them.
+- Next: other languages if the owner names them.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — opening page: tagline stands still and no longer mentions treasure, mining replaces archaeological research, larger Windows badge, card slightly clearer with star glints (`cardStars`). Next: owner approval.
 - 2026-12-25 — Claude — map and QR libraries stored in `vendor/` and cached on first open; "offline copy" download is now one complete file (`standaloneHtml`); Cairo font can be cached. Tested with the server switched off. Next: owner approval.
 - 2026-12-25 — Claude — live report and QR code checked after the merge; `alt` texts now translated by `L10N`. Next: owner's phone test of map and sound.
 - 2026-12-25 — Claude — report redesigned on white paper: one stylesheet (`#repCss`) for preview, PDF and HTML file; figures drawn by `repFig` helpers from the simulated readings; fuller pages, contents list, depth table. Next: owner approval, then QR check on a real phone.

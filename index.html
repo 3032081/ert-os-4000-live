@@ -176,7 +176,8 @@
   #galaxyCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #splashScreen::before{display:none;content:"";position:absolute;inset:-20% -10%;background-image:linear-gradient(rgba(56,189,248,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.09) 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(60deg) translateY(18%);mask-image:radial-gradient(ellipse at center,black 28%,transparent 82%);pointer-events:none;animation:gridDrift 14s linear infinite}
   #splashScreen.hidden{display:none}
-  .splash-card{position:relative;width:100%;max-width:670px;transform-style:preserve-3d;background:linear-gradient(165deg,rgba(15,27,54,.91) 0%,rgba(8,14,31,.93) 60%,rgba(4,8,19,.95) 100%);border:1.5px solid rgba(253,224,71,.62);border-bottom:6px solid #78350f;border-radius:26px;padding:16px 24px 14px;box-shadow:0 0 34px rgba(14,165,233,.2),inset 0 1.5px 0 rgba(255,255,255,.22);display:flex;flex-direction:column;gap:9px;text-align:center;overflow:visible}
+  .splash-card{position:relative;width:100%;max-width:670px;transform-style:preserve-3d;background:linear-gradient(165deg,rgba(15,27,54,.88) 0%,rgba(8,14,31,.9) 60%,rgba(4,8,19,.92) 100%);border:1.5px solid rgba(253,224,71,.62);border-bottom:6px solid #78350f;border-radius:26px;padding:16px 24px 14px;box-shadow:0 0 34px rgba(14,165,233,.2),inset 0 1.5px 0 rgba(255,255,255,.22);display:flex;flex-direction:column;gap:7px;text-align:center;overflow:visible}
+  #cardStars{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:24px;pointer-events:none}
   .splash-card::before{content:"";position:absolute;top:-1px;left:12%;right:12%;height:2.5px;background:linear-gradient(90deg,transparent,#38bdf8,#fef08a,#f59e0b,transparent);border-radius:99px;box-shadow:0 0 16px rgba(253,224,71,.65)}
   .splash-orbit{width:392px;height:252px;max-width:100%;margin:-34px auto -26px;display:flex;align-items:center;justify-content:center}
   .splash-orbit canvas,.hdr-earth-wrap canvas{display:block;flex-shrink:0}
@@ -224,7 +225,9 @@
   #sndPanel .snd-row{display:flex;align-items:center;gap:9px;min-height:30px;cursor:pointer}
   #sndPanel input[type=range]{width:100%;accent-color:#fbbf24}
   #sndPanel input[type=checkbox]{width:18px;height:18px;accent-color:#fbbf24;flex-shrink:0}
-  #splashScreen .win3d-badge{zoom:.74;margin:3px auto 4px}
+  #splashScreen .win3d-badge{zoom:.87;margin:3px auto 4px}
+  #splashScreen .win3d-badge div{white-space:nowrap}
+  @media(max-width:380px){#splashScreen .win3d-badge{zoom:.8}}
   .win3d-badge{margin:10px auto 2px;display:inline-flex;align-items:center;gap:14px;padding:10px 22px;border-radius:16px;background:linear-gradient(180deg,rgba(14,165,233,.24) 0%,rgba(15,23,42,.95) 100%);border:1.5px solid rgba(56,189,248,.65);border-bottom:5px solid #0369a1;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 24px rgba(0,164,239,.26),inset 0 1.5px 0 rgba(255,255,255,.32)}
   .splash-title{margin:0;line-height:0}
   #titleCv{display:block;width:100%;height:auto;margin:0 auto}
@@ -316,6 +319,7 @@
 <!-- EXTRAORDINARY LUXURY BOOT & OPENING PAGE (ERT PRO AI 4000) -->
 <div id="splashScreen">
   <div class="splash-card">
+    <canvas id="cardStars" aria-hidden="true"></canvas>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7dd3fc" class="mono">
       <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399"></span>ERT OS 4000 &bull; TerraMind AI</span>
       <span style="color:#fef08a;background:rgba(212,175,55,.14);border:1px solid rgba(245,223,148,.45);padding:2px 9px;border-radius:99px;font-weight:800">NORTH NAVIGER P</span>
@@ -346,13 +350,13 @@
           <div style="font-size:9.5px;color:#7dd3fc;letter-spacing:.7px;text-transform:uppercase;margin-top:2px;font-weight:700">Standard 3D &bull; Custom Geophysical OEM</div>
         </div>
       </div>
-      <div id="spSub">التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية</div>
+      <div id="spSub">التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات</div>
       <canvas id="subCv" aria-hidden="true"></canvas>
       <div class="sp-pills">
         <span class="sp-pill" style="border-color:rgba(253,224,71,.6);color:#ffe94d;text-shadow:0 1px 0 #a87508,0 2px 0 #5e3d02,0 3px 5px rgba(0,0,0,.8)">🥇 عروق ذهب وكوارتز</span>
         <span class="sp-pill" style="border-color:rgba(249,115,22,.55);color:#ffab4a;text-shadow:0 1px 0 #a8520a,0 2px 0 #5c2903,0 3px 5px rgba(0,0,0,.8)">🕳️ الفراغات والكهوف</span>
         <span class="sp-pill" style="border-color:rgba(52,211,153,.55);color:#4dffb0;text-shadow:0 1px 0 #0c8a58,0 2px 0 #054a30,0 3px 5px rgba(0,0,0,.8)">🌊 مياه جوفية</span>
-        <span class="sp-pill" style="border-color:rgba(192,132,252,.55);color:#e2b4ff;text-shadow:0 1px 0 #7a38ad,0 2px 0 #43186a,0 3px 5px rgba(0,0,0,.8)">🏺 بحوث أثرية</span>
+        <span class="sp-pill" style="border-color:rgba(192,132,252,.55);color:#e2b4ff;text-shadow:0 1px 0 #7a38ad,0 2px 0 #43186a,0 3px 5px rgba(0,0,0,.8)">⛏️ التعدين</span>
         <span class="sp-pill" style="border-color:rgba(56,189,248,.6);color:#62d2ff;text-shadow:0 1px 0 #1175ad,0 2px 0 #083f63,0 3px 5px rgba(0,0,0,.8)">🌐 خرائط Google ثلاثية الأبعاد</span>
       </div>
     </div>
@@ -1188,19 +1192,18 @@ const ErtLogo = (() => {
     for(let i = 1; i < words.length; i++){ const L = [words.slice(0, i).join(' '), words.slice(i).join(' ')], z = Math.max(m(L[0]), m(L[1])); if(!best || z < best.z) best = { L, z }; } if(!best) best = { L:[s], z:m(s) };
     const f = Math.min(w * .95 / best.z * 100, 27), lh = f * 1.52; c.width = Math.round(w*k); c.height = Math.round((lh * best.L.length + f * .5)*k); c.style.width = w + 'px'; c.style.height = c.height / k + 'px'; c.style.marginInline = `calc((100% - ${w}px) / 2)`; sv = { c, x, s, box, k, L:best.L, F:f*k, lh:lh*k, fam };
   }
-  function sub(t, C = SC){
-    const { x, c, L, F, lh, fam } = sv, yaw = Math.sin(t*.7+.6)*.6, D = F*.34, N = Math.max(7, Math.round(D*1.2)), rtl = /[\u0600-\u06ff]/.test(L[0]); x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, c.width, c.height); x.translate(c.width/2, lh*.9); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = rtl ? 'rtl' : 'ltr'; x.lineJoin = 'round'; x.font = `900 ${F}px ${fam}`;
+  function sub(_, C = SC){ // stands still: drawn once per text, size or colour
+    const { x, c, L, F, lh, fam } = sv, yaw = .32, D = F*.4, N = Math.max(7, Math.round(D*1.2)), rtl = /[\u0600-\u06ff]/.test(L[0]); x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, c.width, c.height); x.translate(c.width/2, lh*.9); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = rtl ? 'rtl' : 'ltr'; x.lineJoin = 'round'; x.font = `900 ${F}px ${fam}`;
     const at = (k, f) => { x.save(); x.translate(-Math.sin(yaw)*D*(k-.5), D*.6*(.5-k)); L.forEach((s, i) => f(s, i*lh)); x.restore(); }, mix = (k, i) => C[5][i] + (C[6][i]-C[5][i])*k | 0;
     x.shadowColor = 'rgba(0,0,0,.9)'; x.shadowBlur = F*.25; x.shadowOffsetY = F*.12; at(0, (s, y) => { x.fillStyle = `rgb(${C[5]})`; x.fillText(s, 0, y); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
     for(let n = 0; n < N; n++){ const k = n/N; x.fillStyle = `rgb(${mix(k,0)},${mix(k,1)},${mix(k,2)})`; at(k, (s, y) => x.fillText(s, 0, y)); }
-    at(1, (s, y) => { const g = x.createLinearGradient(0, y-F*.85, 0, y+F*.3); g.addColorStop(0, C[0]); g.addColorStop(.42, C[1]); g.addColorStop(.62, C[2]); g.addColorStop(1, C[3]); x.lineWidth = F*.028; x.strokeStyle = C[4]; x.strokeText(s, 0, y); x.fillStyle = g; x.fillText(s, 0, y);
-      const p = ((t+1.6)%5)/1.8; if(p < 1){ const c0 = (rtl ? .5-p : p-.5)*c.width*1.2, z = F*1.4, l = x.createLinearGradient(c0-z, y-F*.5, c0+z, y+F*.2); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillText(s, 0, y); } });
+    at(1, (s, y) => { const g = x.createLinearGradient(0, y-F*.85, 0, y+F*.3); g.addColorStop(0, C[0]); g.addColorStop(.42, C[1]); g.addColorStop(.62, C[2]); g.addColorStop(1, C[3]); x.lineWidth = F*.028; x.strokeStyle = C[4]; x.strokeText(s, 0, y); x.fillStyle = g; x.fillText(s, 0, y);});
   }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sv = null; });
   sizeTitle(); addEventListener('resize', sizeTitle); if(tv) title(reduce ? 0 : .8); sizeSub(); if(sv) sub(.8);
   let first = true;
   function frame(now){
-    if(!tv) sizeTitle(); if(tv && !reduce && now - tv.last > 38 && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv) sub(now/1000); }
+    if(!tv) sizeTitle(); if(tv && !reduce && now - tv.last > 38 && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
     views.forEach(v => { if(!first && (now - v.last < 32 || v.c.offsetParent === null || document.hidden)) return;
       if(!first && v.c.id === 'hdrLogoCv' && !document.getElementById('splashScreen').classList.contains('hidden')) return; // header logo rests while the opening page covers it
       v.last = now; draw(v, reduce ? 0 : now / 1000); });
@@ -1229,7 +1232,7 @@ const ErtLogo = (() => {
   const NEB = [[6.1,-1.3,2.6,'255,92,132',.5],[17,.8,1.7,'255,96,120',.36],[15.1,-.7,1.4,'255,120,130',.34],[7,-.3,1.1,'150,170,255',.3],[353.1,.7,2.1,'255,88,118',.34],[351.2,.6,1.7,'255,96,110',.3],[353.2,16.9,5.5,'255,176,96',.24],[353.6,17.7,3.2,'120,160,255',.32],[85,-.7,3.4,'255,92,112',.34],[80.5,1.5,6.5,'255,92,110',.17],[287.6,-.9,2.8,'255,96,130',.5],[336.5,-1.5,2.2,'255,96,120',.28],[343.5,1.2,2.4,'255,100,120',.24],[25,-1,2.4,'255,120,120',.16],[49,-.4,1.6,'255,110,120',.2],[209,-19.4,2.6,'255,120,160',.5],[206.3,-2.1,3,'255,90,110',.3],[160.5,-12.4,4,'255,90,100',.22],[280.5,-32.9,7,'190,205,255',.3],[302.8,-44.3,3.6,'190,205,255',.26],[121.2,-21.6,2.6,'235,225,255',.3],[166.6,-23.5,2,'140,175,255',.3]];
   const G = new Float32Array(32768).map(rnd), n3 = (a, b, c) => { const i = Math.floor(a), j = Math.floor(b), k = Math.floor(c); let u = a-i, v = b-j, w = c-k; u = u*u*(3-2*u); v = v*v*(3-2*v); w = w*w*(3-2*w); const g = (p, q, r) => G[(((i+p) & 31) << 10) | (((j+q) & 31) << 5) | ((k+r) & 31)], L = (p, q, t) => p + (q-p)*t; return L(L(L(g(0,0,0),g(1,0,0),u), L(g(0,1,0),g(1,1,0),u), v), L(L(g(0,0,1),g(1,0,1),u), L(g(0,1,1),g(1,1,1),u), v), w); };
   const fbm = (v, f, o) => { let s = 0, a = .5, q = 0; for(let i = 0; i < o; i++){ s += a * n3(v[0]*f + 9.1, v[1]*f + 5.7, v[2]*f + 3.3); q += a; f *= 2.07; a *= .55; } return s / q; };
-  let W = 0, H = 0, k = 1, base = null, land = null, S = 0, tw = [];
+  let W = 0, H = 0, k = 1, base = null, land = null, only = null, S = 0, tw = [], ctw = [];
   function build(){
     k = Math.min(1.6, devicePixelRatio || 1); W = c.width = Math.round(innerWidth * k); H = c.height = Math.round(innerHeight * k);
     const wide = W > H; S = Math.ceil(Math.hypot(W, H) * 1.04); // square large enough to turn under the screen
@@ -1257,6 +1260,8 @@ const ErtLogo = (() => {
     tw = []; STAR.forEach(s => { const p = proj(s.v); if(!p || p[0] < -20 || p[1] < -20 || p[0] > S + 20 || p[1] > S + 20) return; const f = Math.pow(10, -.15 * (s.m - 1)), r = Math.max(.75, 1.9 * f) * k; // real magnitudes, compressed for a screen
       e.fillStyle = `rgba(${s.c},${Math.min(1, .42 + f * .85)})`; e.beginPath(); e.arc(p[0], p[1], r * .72, 0, 7); e.fill(); if(s.m < 4.2) glow(e, p[0], p[1], r * 5, s.c, Math.min(.85, f * .7)); if(s.m < 2.6) tw.push([p[0], p[1], r, s.c, rnd() * 6.28, 1.2 + rnd() * 2]); });
     e.globalCompositeOperation = 'source-over';
+    ctw = []; only = document.createElement('canvas'); only.width = only.height = S; const o = only.getContext('2d');
+    STAR.forEach(s => { if(s.m > 5.2) return; const p = proj(s.v); if(!p || p[0] < 0 || p[1] < 0 || p[0] > S || p[1] > S) return; const f = Math.pow(10, -.15 * (s.m - 1)), r = Math.max(.7, 1.6 * f) * k; o.fillStyle = `rgba(${s.c},${Math.min(1, .4 + f * .7)})`; o.beginPath(); o.arc(p[0], p[1], r * .7, 0, 7); o.fill(); if(s.m < 3.4) glow(o, p[0], p[1], r * 4, s.c, Math.min(.6, f * .5)); if(s.m < 3.6) ctw.push([p[0], p[1], Math.max(r, 1.1 * k), s.c, rnd() * 6.28, .7 + rnd() * 1.4]); });
     // The horizon itself: faint air-glow and distant hills across the full width
     land = document.createElement('canvas'); land.width = W; land.height = H; const q = land.getContext('2d'), hy = H * .93, a = q.createLinearGradient(0, hy - H * .2, 0, hy + H * .02); a.addColorStop(0, 'rgba(60,110,130,0)'); a.addColorStop(.65, 'rgba(70,120,135,.13)'); a.addColorStop(1, 'rgba(190,150,105,.3)'); q.fillStyle = a; q.fillRect(0, hy - H * .2, W, H);
     [[.022, 2.3, '#0c1626', 0], [.034, 1.3, '#070d19', .014], [.03, .7, '#03060d', .036]].forEach(([h, f, col, dy], n) => { q.fillStyle = col; q.beginPath(); q.moveTo(0, H); for(let X = 0; X <= W + 4; X += 4){ const u = X / H * 3 * f + n * 17; let v = 0, am = 1; for(let o = 0, w2 = 1; o < 5; o++){ v += am * n3(u * w2, n * 3.7, .5); am *= .5; w2 *= 2.1; } q.lineTo(X, hy + H * dy - (v - .75) * H * h * 1.5); } q.lineTo(W, H); q.fill(); });
@@ -1273,8 +1278,15 @@ const ErtLogo = (() => {
     x.save(); x.globalCompositeOperation = 'screen'; CL.forEach(([u, v, w, h, a]) => { const cx = (u * W + t * k * 1.1) % (W * 1.3) - W * .15, cy = hy - H * v, d = Math.min(1, Math.abs(cx - X) / (W * .5)), al = a * g * (1 - d) * (1 - d); if(al < .01) return; x.setTransform(1, 0, 0, h / w, cx, cy); const s = x.createRadialGradient(0, 0, 0, 0, 0, w * H); s.addColorStop(0, `rgba(255,${176 - 80 * d | 0},${110 + 20 * d | 0},${al})`); s.addColorStop(.55, `rgba(232,96,84,${al * .45})`); s.addColorStop(1, 'rgba(160,60,90,0)'); x.fillStyle = s; x.fillRect(-w * H, -w * H, w * H * 2, w * H * 2); }); x.restore();
   }
   const CL = Array.from({ length:26 }, () => [rnd() * 1.3, .03 + Math.pow(rnd(), 1.4) * .19, .07 + rnd() * .17, .0035 + rnd() * .006, .25 + rnd() * .45]);
+  const cs = document.getElementById('cardStars'), cx2 = cs && cs.getContext('2d');
+  function cardStars(t, a){
+    if(!cx2 || !only) return; const b = cs.getBoundingClientRect(), z = c.getBoundingClientRect(), w = Math.round(b.width * k), h = Math.round(b.height * k); if(!w || !h) return; if(cs.width !== w || cs.height !== h){ cs.width = w; cs.height = h; }
+    const q = cx2; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h); q.translate(W / 2 - (b.left - z.left) * k, H / 2 - (b.top - z.top) * k); q.rotate(a); q.globalAlpha = .5; q.drawImage(only, -S / 2, -S / 2);
+    q.globalCompositeOperation = 'lighter'; ctw.forEach(s => { const g = Math.pow(.5 + .5 * Math.sin(t * s[5] + s[4]), 6); if(g < .02) return; const r = s[2] * (2.2 + 2.6 * g); q.globalAlpha = .6 * g; q.setTransform(1, 0, 0, 1, 0, 0); q.translate(W / 2 - (b.left - z.left) * k, H / 2 - (b.top - z.top) * k); q.rotate(a); q.translate(s[0] - S/2, s[1] - S/2);
+      const f = q.createRadialGradient(0, 0, 0, 0, 0, r); f.addColorStop(0, `rgba(${s[3]},1)`); f.addColorStop(.25, `rgba(${s[3]},.35)`); f.addColorStop(1, `rgba(${s[3]},0)`); q.fillStyle = f; q.fillRect(-r, -r, r * 2, r * 2); }); q.globalCompositeOperation = 'source-over';
+  }
   function draw(t){
-    if(!base) return; const a = still ? 0 : Math.sin(t * .006) * .11; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.translate(W / 2, H / 2); x.rotate(a); x.drawImage(base, -S / 2, -S / 2);
+    if(!base) return; const a = still ? 0 : Math.sin(t * .006) * .11; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.translate(W / 2, H / 2); x.rotate(a); x.drawImage(base, -S / 2, -S / 2); cardStars(t, a);
     x.globalCompositeOperation = 'lighter'; tw.forEach(s => { const q = .5 + .5 * Math.sin(t * s[5] + s[4]), X = s[0] - S/2, Y = s[1] - S/2, r = s[2] * (3.5 + 3 * q); x.globalAlpha = .1 + .3 * q; x.fillStyle = `rgb(${s[3]})`; x.fillRect(X - r, Y - .35 * k, r * 2, .7 * k); x.fillRect(X - .35 * k, Y - r, .7 * k, r * 2); }); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0); if(land){ horizon(t); x.drawImage(land, 0, 0); }
   }
   x.fillStyle = '#050a1a'; x.fillRect(0, 0, c.width, c.height);
@@ -5849,6 +5861,8 @@ const L10N = (() => {
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","Full Matrix":"مصفوفة كاملة","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
+  // Opening page
+  Object.assign(EN, { "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining" });
   // Report pages
   Object.assign(EN, {
    "مصفوفة كاملة": "Full matrix",
