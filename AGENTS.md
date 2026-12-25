@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — styled `.drawer-edge-btn` (`#drawerEdgeBtn`) and `.taskbar-edge-btn` (`#btnExpandHdr`) to match the bottom `.btn-smart` buttons (`min-height:42px;padding:6px 18px;font-size:14.5px;border-radius:10px`, horizontal pill) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — added synced GPS, Offline Map cache, External USB/COM GPS, Manual Coordinates, Electrode Log, and AI Report quick controls into `#lineToolsBody` (with `max-height:55vh;overflow-y:auto`) above `#btnLineToolsToggle` (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — moved `#lineToolsBody` above the action row in `#fieldActionBar` so `#btnLineToolsToggle` (`▲ التحكم`) stays fixed in place and its menu opens above it (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — on `#splashScreen`, removed the `.sp-oem-badge` pill box, placed `NORTH NAVIGER P` (`.sp-oem-logo`) in sun-gold 3D lettering directly above `#splashLogoCv` as part of the E4 Sun/Earth emblem, and moved the `ERT OS 4000 • TerraMind AI` pill directly under `#spLangWrap` (`antigravity/map-tools`). Next: owner review before merging to `main`.
