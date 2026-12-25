@@ -48,8 +48,8 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones.
 2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences.
 3. Speed and memory with 128 electrodes and a full square; correct what is slow without changing the look.
-4. Extend `tests/smoke.py`: square survey line by line, save, rename, restore after closing, export bundle, microcontroller read-only list.
-5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size.
+4. Extend `tests/smoke.py`: square survey line by line, save, rename, restore after closing, export bundle, microcontroller read-only list. — محجوز: Antigravity (tests/smoke.py + verified P0/P1/P2 & EN L10N fixes, `antigravity/team-sync-fixes`, 2026-12-25).
+5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size. — محجوز: Antigravity (1280×720 at 125%/150% UI size check & fixes, `antigravity/team-sync-fixes`, 2026-12-25).
 
 ### بانتظار صاحب المشروع / Waiting for the owner
 - Stop changes to depth, electrode count and array during a scan.
