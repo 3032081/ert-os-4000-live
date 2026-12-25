@@ -1742,7 +1742,7 @@ if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackG
 function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
 // The square seen from above, drawn from its sizes only: no map is needed
 function squarePlan(cv, fill = .94, len = gridLen(), wid = gridWid()){
-  const P = cv && prepCanvas(cv); if(!P) return null; const { ctx:c, W, H } = P, g = S.grid, N = S.count, padX = 50, padY = 17, k = Math.min((W - 2 * padX) / gridLen(), (H - 2 * padY) / gridWid()) * fill, w = len * k, h = wid * k, x0 = (W - (fill > .9 ? w : gridLen() * k)) / 2, y0 = fill > .9 ? (H - h) / 2 : padY;
+  const P = cv && prepCanvas(cv); if(!P) return null; const { ctx:c, W, H } = P, g = S.grid, N = S.count, padX = 50, padY = 17, gL = Math.max(0.1, gridLen()), gW = Math.max(0.1, gridWid()), k = Math.min((W - 2 * padX) / gL, (H - 2 * padY) / gW) * fill, w = len * k, h = wid * k, x0 = (W - (fill > .9 ? w : gL * k)) / 2, y0 = fill > .9 ? (H - h) / 2 : padY;
   c.fillStyle = 'rgba(56,189,248,.07)'; c.fillRect(x0, y0, w, h); c.strokeStyle = '#38bdf8'; c.lineWidth = 1.2; c.strokeRect(x0, y0, w, h);
   const q = S.readings.length && (S.scanning || S.scanIdx) ? S.readings[Math.min(S.readings.length - 1, S.scanIdx)] : null, dot = Math.min(3.4, w / N * .3, h / g.n * .4), lab = Math.max(1, Math.ceil(13 / (h / (g.n - 1))));
   for(let i = 0; i < g.n; i++){
@@ -1759,7 +1759,7 @@ function squarePlanDrag(cv){
   const fill = .72, draw = (l, w) => { const r = squarePlan(cv, fill, l, w); if(r && !gridBusy()){ r.c.fillStyle = '#fde047'; r.c.beginPath(); r.c.arc(r.x, r.y, 8, 0, 7); r.c.fill(); r.c.strokeStyle = '#050a14'; r.c.lineWidth = 2; r.c.stroke(); } return r; };
   const r = draw(); let on = false, L = 0, W = 0; if(!r || gridBusy()) return;
   cv.onpointerdown = e => { const [x, y] = SCR.at(e, cv); if(Math.hypot(x - r.x, y - r.y) > 26) return; on = true; L = gridLen(); W = gridWid(); cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove = e => { const [x, y] = SCR.at(e, cv); cv.style.cursor = Math.hypot(x - r.x, y - r.y) < 26 || on ? 'nwse-resize' : ''; if(!on) return; L = Math.max(r.k ? 24 / r.k : 1, Math.round((x - r.x0) / r.k)); W = Math.max(r.k ? 24 / r.k : 1, Math.round((y - r.y0) / r.k)); draw(L, W); };
+  cv.onpointermove = e => { const [x, y] = SCR.at(e, cv); cv.style.cursor = Math.hypot(x - r.x, y - r.y) < 26 || on ? 'nwse-resize' : ''; if(!on) return; const minM = r.k ? Math.max(1, Math.ceil(24 / r.k)) : 1; L = Math.max(minM, Math.round((x - r.x0) / r.k)); W = Math.max(minM, Math.round((y - r.y0) / r.k)); draw(L, W); };
   cv.onpointerup = () => { if(!on) return; on = false; gridApply('len', L); gridApply('w', W); openModal('grid'); }; cv.onpointercancel = () => { on = false; draw(); };
 }
 function makeMap(o){ try{ return new window.maplibregl.Map(o); } catch(_){ return mapStandIn(); } }
@@ -3456,7 +3456,8 @@ function renameSavedSurvey(idx, btn){
   ok.onclick = save; no.onclick = () => openModal('files'); i.onkeydown = e => { if(e.key === 'Enter') save(); if(e.key === 'Escape'){ e.stopPropagation(); openModal('files'); } };
 }
 function finalSaveName(raw, stamp){
-  const base = cleanFileName(raw) || cleanFileName(suggestSaveName()); if(stamp) return stampFileName(base);
+  const rawBase = cleanFileName(raw) || cleanFileName(suggestSaveName());
+  const base = stamp ? stampFileName(rawBase) : rawBase;
   const used = new Set(getSavedFiles().map(f => f.name)); let n = base; for(let k = 2; used.has(n); k++) n = `${base} (${k})`; return n; // never two files with one name
 }
 function confirmSaveName(){
@@ -4484,7 +4485,7 @@ function drawTomoCanvas(){
 function openModal(id){
   S.openModalId = id;
   const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
-  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings');
+  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu');
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
