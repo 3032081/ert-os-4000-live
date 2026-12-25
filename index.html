@@ -3166,6 +3166,7 @@ function _compassDirName(deg){
 }
 function _onDeviceHeading(ev){
   if(!S.compassLive) return;
+  if(typeof ev.webkitCompassHeading !== 'number' && !ev.alpha && !ev.beta && !ev.gamma) return;
   let h = null;
   if(typeof ev.webkitCompassHeading === 'number') h = ev.webkitCompassHeading;
   else if(ev.absolute === true && typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
