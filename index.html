@@ -61,12 +61,14 @@ const SCR = (() => {
   .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand-txt b{color:#fef08a;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:1.1;display:block}
   .brand-oem{display:block;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.5px;color:#fef08a;text-shadow:0 1px 0 #c98a12,0 2px 0 #9a6208,0 3px 0 #6b3f04,0 4px 6px rgba(0,0,0,.65);line-height:1.1;margin-bottom:-3px;white-space:nowrap;text-align:center}
-  .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:4px}.hdr-acts .btn{padding:5px 8px;font-size:11.5px}}
+  .hdr-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:12.5px}
+  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:5px}.hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:12.5px}}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
   header.expanded .hdr-extra{display:flex}
-  .taskbar-edge-btn{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);z-index:1010;height:24px;min-height:24px;min-width:185px;padding:0 28px;border:1.5px solid #fbbf24;border-top:none;border-bottom:2.5px solid #b45309;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:12px;font-weight:800;letter-spacing:.4px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;box-shadow:0 4px 12px rgba(56,189,248,.32),inset 0 1px 0 rgba(253,224,71,.35);transition:background .15s;user-select:none;white-space:nowrap}
-  .taskbar-edge-btn:hover{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
+  .top-center-tabs{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);z-index:1010;display:inline-flex;align-items:center;gap:5px;padding:2px 8px;background:linear-gradient(180deg,#0f172a,#082f49);border:1.5px solid #fbbf24;border-top:none;border-bottom:2.5px solid #b45309;border-radius:0 0 13px 13px;box-shadow:0 5px 14px rgba(56,189,248,.32)}
+  .top-center-tabs .btn{min-height:24px;height:24px;padding:0 14px;font-size:12px;font-weight:800;border-radius:8px;white-space:nowrap}
+  .top-dropdown-panel{position:fixed;left:50%;transform:translateX(-50%);top:88px;width:min(1080px,calc(100vw - 20px));max-height:70vh;overflow-y:auto;background:linear-gradient(180deg,#0c162b 0%,#060c18 100%);border:1.5px solid rgba(251,191,36,.72);border-radius:14px;padding:10px 12px;z-index:2200;box-shadow:0 22px 55px rgba(0,0,0,.86)}
   .os-clock{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(15,27,52,.96),rgba(23,37,68,.9));border:1.5px solid rgba(56,189,248,.55);box-shadow:0 2px 12px rgba(14,165,233,.22);cursor:pointer;transition:.15s;flex-shrink:0}
   .os-clock:hover{border-color:#fef08a;box-shadow:0 0 14px rgba(251,191,36,.35)}
   .os-clock-t{font-size:14.5px;font-weight:700;color:#fef08a;letter-spacing:.3px}
@@ -540,7 +542,7 @@ const SCR = (() => {
     <div class="hdr-row1">
       <div class="hdr-right">
         <button onclick="closeEntireApp()" id="btnCloseApp" class="btn btn-red" style="min-width:36px;min-height:36px;padding:5px 10px;font-size:15px;font-weight:700" title="إغلاق البرنامج بالكامل">✕</button>
-        <div id="osClockWidget" class="os-clock" onclick="openModal('settings')" title="إعدادات الوقت والتاريخ والمنطقة الزمنية">
+        <div id="osClockWidget" class="os-clock" onclick="S.settingsPage='time';openModal('settings')" title="إعدادات الوقت والتاريخ والمنطقة الزمنية">
           <span id="osClockIcon" style="font-size:15px">🕒</span>
           <div>
             <div id="osClockTime" class="os-clock-t mono">--:--:--</div>
@@ -559,9 +561,8 @@ const SCR = (() => {
       </div>
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
-        <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▲ التحكم</button>
-        <button id="btnTaskbarBelow" onclick="toggleBottomTaskbar()" class="btn btn-smart" title="فتح / طي المهام">▲ المهام</button>
-        <button onclick="openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
+        <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
+        <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
         <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
         <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn">🔊</button>
@@ -577,12 +578,15 @@ const SCR = (() => {
       <button onclick="openModal('rc')" id="btnRcTop" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
       <button onclick="openModal('ai_report')" id="btnAiRepTop" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
       <span style="width:1px;height:24px;background:rgba(212,175,55,.28);margin:0 2px"></span>
-      <button onclick="openModal('settings')" id="btnSetTop" data-i18n="set" class="btn">⚙️ الإعدادات</button>
+      <button onclick="S.settingsPage='home';openModal('settings')" id="btnSetTop" data-i18n="set" class="btn">⚙️ الإعدادات</button>
       <button onclick="openModal('update')" id="btnUpdTop" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
-      <button onclick="openModal('about')" id="btnAboutTop" data-i18n="about" class="btn">ℹ️ عنا</button>
+      <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
       <button onclick="openModal('safe')" id="btnSafeTop" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
     </div>
-    <button id="btnExpandHdr" data-i18n="expandHdr" class="taskbar-edge-btn" title="اضغط لفتح/طي المهام أو اسحب يميناً ويساراً">▼ المهام</button>
+    <div class="top-center-tabs">
+      <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼ التحكم</button>
+      <button id="btnTaskbarBelow" onclick="toggleBottomTaskbar()" class="btn btn-smart" title="فتح / طي المهام">▼ المهام</button>
+    </div>
   </header>
 
   <!-- WORKSPACE -->
@@ -1054,7 +1058,7 @@ const SCR = (() => {
       <!-- TEST / FIX / RUN / PAUSE ACTION BAR BELOW GOOGLE MAPS -->
       <div id="fieldActionBar" class="field-act-bar">
         <div id="gridBar" style="display:none;width:100%;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 9px;border:1.5px solid rgba(251,191,36,.6);border-radius:11px;background:#14223e"></div>
-        <div id="botTaskbarBody" style="display:none;width:100%;flex-wrap:wrap;align-items:center;gap:6px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid rgba(251,191,36,.35)">
+        <div id="botTaskbarBody" class="top-dropdown-panel" style="display:none;flex-wrap:wrap;align-items:center;gap:6px">
           <button onclick="installPwaApp()" class="btn btn-sky">📲 تثبيت التطبيق أوفلاين</button>
           <button onclick="openModal('files')" data-i18n="files" class="btn btn-gold">💾 الملفات المحفوظة</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
@@ -1062,12 +1066,12 @@ const SCR = (() => {
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('elecs')" class="btn btn-purp">📍 مواقع الأقطاب</button>
           <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
-          <button onclick="openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
+          <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
           <button onclick="openModal('update')" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
         </div>
-        <div id="lineToolsBody" style="display:none;width:100%;max-height:55vh;overflow-y:auto;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid rgba(251,191,36,.35)">
+        <div id="lineToolsBody" class="top-dropdown-panel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px">
           <!-- GPS, OFFLINE MAP & IMPORTANT QUICK CONTROLS -->
           <div class="card sky">
             <div class="card-h" style="color:#7dd3fc">
@@ -1265,18 +1269,15 @@ const SCR = (() => {
           <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
           <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
           <button id="btnGridMode" onclick="openModal('grid')" class="btn btn-purp">▦ مربع 3D</button>
+          <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
+          <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
-          <div style="margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
-            <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-            <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
+          <div style="margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11.5px;font-weight:800">0 / 0</span>
+            <span id="autosaveTxt" style="font-size:11.5px"></span>
           </div>
-        </div>
-        <div class="row" style="gap:10px;width:100%;justify-content:center;text-align:center">
-          <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11px;font-weight:700">0 / 0</span>
-          <span id="autosaveTxt" style="font-size:11px"></span>
         </div>
       </div>
 
@@ -4659,34 +4660,47 @@ function openModal(id){
       <table><thead><tr><th>اسم الملف</th><th>التاريخ</th><th>الخط</th><th>العمق</th><th>القراءات</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table>
     </div>`;
   } else if(id === 'settings'){
-    t.textContent = '⚙️ إعدادات النظام والخريطة والحقن';
+    const spg = S.settingsPage || 'home';
     const cfg = getAppSettings();
     const _prof = typeof getGmailProfile==='function' ? getGmailProfile() : null;
     const _drv = typeof getDriveConfig==='function' ? getDriveConfig() : {};
-    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;background:#081020;padding:7px;border-radius:11px;border:1px solid rgba(251,191,36,.38)">
-        <button type="button" onclick="document.getElementById('cfgSecLang')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-gold" style="min-height:34px;padding:4px 10px;font-size:11.5px">🌐 اللغة والوحدات</button>
-        <button type="button" onclick="document.getElementById('cfgSecScan')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-sky" style="min-height:34px;padding:4px 10px;font-size:11.5px">⚡ المسح والحقن</button>
-        <button type="button" onclick="document.getElementById('screenCard')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn" style="min-height:34px;padding:4px 10px;font-size:11.5px;border-color:#7dd3fc;color:#e0f2fe">🖥️ الشاشة والجودة</button>
-        <button type="button" onclick="document.getElementById('cfgSoundCard')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn" style="min-height:34px;padding:4px 10px;font-size:11.5px;border-color:#fbbf24;color:#fef08a">🔊 الصوت والنغمات</button>
-        <button type="button" onclick="document.getElementById('cfgSecGoogle')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-green" style="min-height:34px;padding:4px 10px;font-size:11.5px">📧 جوجل و Drive</button>
-        <button type="button" onclick="document.getElementById('cfgSecTime')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-purp" style="min-height:34px;padding:4px 10px;font-size:11.5px">🕒 الوقت والتاريخ</button>
-        <button type="button" onclick="document.getElementById('cfgSecLock')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-red" style="min-height:34px;padding:4px 10px;font-size:11.5px">🔐 القفل والأمان</button>
-      </div>
-      <div class="grid2" style="gap:10px">
-      <div id="cfgSecLang" class="card gold">
-        <div class="card-h">🌐 اللغة والوحدات</div>
-        <label style="font-size:11px;color:#cbd5e1">لغة الواجهة / Language:
+    const _backBar = (titleTxt) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#081020;padding:8px 10px;border-radius:11px;border:1px solid rgba(56,189,248,.35);margin-bottom:10px">
+      <button type="button" onclick="S.settingsPage='home';openModal('settings')" class="btn btn-sky" style="min-height:36px;padding:5px 12px;font-size:12px">◀ رجوع للأقسام</button>
+      <b style="color:#fef08a;font-size:13px">${titleTxt}</b>
+    </div>`;
+    if(spg === 'home'){
+      t.textContent = '⚙️ مركز الإعدادات الشامل';
+      const _hubCard = (key, ico, ttl, sub, col) => `<button type="button" onclick="S.settingsPage='${key}';openModal('settings')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:14px;background:linear-gradient(160deg,#0f172a,#090f1d);border:1.5px solid ${col};color:#f8fafc;cursor:pointer;text-align:center;min-height:112px;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .14s ease">
+        <span style="font-size:30px;line-height:1">${ico}</span>
+        <b style="font-size:13px;color:#fef08a">${ttl}</b>
+        <span style="font-size:10.5px;color:#94a3b8;line-height:1.35">${sub}</span>
+      </button>`;
+      b.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px">
+        ${_hubCard('lang','🌐','اللغة والوحدات','الواجهة، المتر/سم، نوع الخريطة','rgba(251,191,36,.55)')}
+        ${_hubCard('scan','⚡','المسح والحقن','العمق، مدة الحقن، شفافية الخريطة','rgba(56,189,248,.55)')}
+        ${_hubCard('screen','🖥️','الشاشة والجودة','دقة العرض، السطوع، حجم الخط','rgba(125,211,252,.55)')}
+        ${_hubCard('maps','🗺️','الخرائط والـ GPS','تفعيل الخريطة، GPS، الطبقات، الكاش','rgba(34,211,238,.55)')}
+        ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت، نغمة الفتح، نقرات الويندوز','rgba(250,204,21,.55)')}
+        ${_hubCard('google','📧','حساب Google و Drive','الدخول بـ Gmail، المفضلات، رفع Drive','rgba(74,222,128,.55)')}
+        ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة التلقائية، المنطقة الزمنية، 12/24','rgba(167,139,250,.55)')}
+        ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز، إضافة مستخدمين وصلاحيات','rgba(248,113,113,.55)')}
+        ${_hubCard('offline','📡','الأوفلاين وتثبيت التطبيق','تثبيت PWA، نسخة ملف واحد، الكاش','rgba(14,165,233,.55)')}
+        ${_hubCard('tools','🧰','المهام والتقارير والأدوات','الملفات، التقارير، الجدول، المنحنيات، التحديث','rgba(245,158,11,.55)')}
+      </div>`;
+    } else if(spg === 'lang'){
+      t.textContent = '🌐 اللغة والوحدات';
+      b.innerHTML = `${_backBar('🌐 اللغة والوحدات ونوع الخريطة')}<div id="cfgSecLang" class="card gold" style="gap:10px">
+        <label style="font-size:11.5px;color:#cbd5e1">لغة الواجهة / Language:
           <input type="hidden" id="cfgLang" value="${cfg.lang || 'ar'}">
           <div id="cfgLangWrap" class="lang-pick" style="width:100%;margin-top:4px"></div>
         </label>
-        <label style="font-size:11px;color:#cbd5e1">وحدة المسافة الافتراضية:
+        <label style="font-size:11.5px;color:#cbd5e1">وحدة المسافة الافتراضية:
           <select id="cfgUnit" style="width:100%;margin-top:4px">
             <option value="m" ${cfg.unit==='m'?'selected':''}>متر (m)</option>
             <option value="cm" ${cfg.unit==='cm'?'selected':''}>سنتيمتر (cm)</option>
           </select>
         </label>
-        <label style="font-size:11px;color:#cbd5e1">نوع الخريطة الافتراضي:
+        <label style="font-size:11.5px;color:#cbd5e1">نوع الخريطة الافتراضي:
           <select id="cfgLayer" style="width:100%;margin-top:4px">
             <option value="y" ${cfg.layer==='y'?'selected':''}>هجين (Hybrid)</option>
             <option value="s" ${cfg.layer==='s'?'selected':''}>قمر صناعي (Satellite)</option>
@@ -4694,27 +4708,58 @@ function openModal(id){
             <option value="m" ${cfg.layer==='m'?'selected':''}>شوارع (Streets)</option>
           </select>
         </label>
-      </div>
-      <div id="cfgSecScan" class="card sky">
-        <div class="card-h">⚡ إعدادات المسح والحقن</div>
-        <label style="font-size:11px;color:#cbd5e1">العمق المطلوب الافتراضي (m):
+        <div class="grid2" style="margin-top:6px">
+          <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
+          <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
+        </div>
+      </div>`;
+      renderLangPicker('cfgLangWrap', cfg.lang || 'ar', code => {
+        const h = document.getElementById('cfgLang'); if(h) h.value = code;
+        setLanguage(code);
+      });
+    } else if(spg === 'scan'){
+      t.textContent = '⚡ إعدادات المسح والحقن';
+      b.innerHTML = `${_backBar('⚡ إعدادات المسح والحقن')}<div id="cfgSecScan" class="card sky" style="gap:10px">
+        <label style="font-size:11.5px;color:#cbd5e1">العمق المطلوب الافتراضي (m):
           <input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px">
         </label>
-        <label style="font-size:11px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):
+        <label style="font-size:11.5px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):
           <input id="cfgTon" type="number" min="100" max="10000" step="50" value="${cfg.ton}" style="width:100%;margin-top:4px">
         </label>
-        <label style="font-size:11px;color:#cbd5e1">شفافية الخريطة (%):
+        <label style="font-size:11.5px;color:#cbd5e1">شفافية الخريطة (%):
           <input id="cfgMapOp" type="number" min="0" max="100" value="${cfg.mapOp}" style="width:100%;margin-top:4px">
         </label>
         <div class="grid2" style="margin-top:6px">
           <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
           <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
         </div>
-      </div>
-      ${screenCard()}
-      <div id="cfgSoundCard" class="card" style="grid-column:1/-1;border-color:rgba(251,191,36,.48)">
+      </div>`;
+    } else if(spg === 'screen'){
+      t.textContent = '🖥️ الشاشة والجودة';
+      b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
+    } else if(spg === 'maps'){
+      t.textContent = '🗺️ إعدادات الخرائط والـ GPS';
+      b.innerHTML = `${_backBar('🗺️ الخرائط والملاحة والـ GPS')}<div class="card sky" style="gap:10px">
+        <div class="grid2" style="gap:8px">
+          <button type="button" onclick="toggleMapEnabled();openModal('settings')" class="btn ${S.mapEnabled!==false?'btn-green':'btn-red'}">${S.mapEnabled!==false?'🗺️ الخريطة: مفعّلة ✓':'🚫 الخريطة: معطّلة'}</button>
+          <button type="button" onclick="activateRealGps()" class="btn btn-sky">📡 تشغيل GPS الحي</button>
+          <button type="button" onclick="snapStartToGps()" class="btn btn-gold">📍 تثبيت البداية على GPS</button>
+          <button type="button" onclick="precacheAreaTiles()" class="btn btn-purp">⬇️ حفظ المنطقة أوفلاين</button>
+        </div>
+        <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px">طبقة الخريطة الحالية:</div>
+        <div class="grid2" style="gap:8px">
+          <button type="button" onclick="setGoogleLayer('y')" class="btn btn-gold">🛰️ هجين (Hybrid)</button>
+          <button type="button" onclick="setGoogleLayer('s')" class="btn btn-sky">🌍 قمر صناعي (Sat)</button>
+          <button type="button" onclick="setGoogleLayer('p')" class="btn btn-green">⛰️ تضاريس (Terrain)</button>
+          <button type="button" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع (Streets)</button>
+        </div>
+        <button type="button" onclick="openModal('g_account')" class="btn btn-gold" style="margin-top:4px">⭐ المحفوظات والمفضلات والخرائط الأوفلاين</button>
+      </div>`;
+    } else if(spg === 'sound'){
+      t.textContent = '🔊 إعدادات الصوت والنغمات';
+      b.innerHTML = `${_backBar('🔊 الصوت والنغمات')}<div id="cfgSoundCard" class="card" style="border-color:rgba(251,191,36,.48);gap:10px">
         <div class="card-h" style="color:#fef08a">
-          <span>🔊 إعدادات الصوت والنغمات</span>
+          <span>🔊 التحكم في الصوت</span>
           <span id="cfgSndVolLbl" class="mono" style="font-size:11px;color:#7dd3fc">${typeof SND!=='undefined'?(SND.getCfg().mute?'🔇 مكتوم':SND.getCfg().vol+'%'):'80%'}</span>
         </div>
         <div class="grid2" style="gap:8px;align-items:end">
@@ -4768,10 +4813,12 @@ function openModal(id){
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${typeof SND==='undefined'||SND.getCfg().inj?'checked':''} onchange="SND.setCfg({inj:this.checked})" style="width:16px;height:16px;accent-color:#fbbf24"><span>أصوات الحقن والفحص</span></label>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${typeof SND==='undefined'||SND.getCfg().alert?'checked':''} onchange="SND.setCfg({alert:this.checked})" style="width:16px;height:16px;accent-color:#fbbf24"><span>التنبيهات والإنذارات</span></label>
         </div>
-      </div>
-      <div id="cfgSecGoogle" class="card" style="grid-column:1/-1;border-color:rgba(74,222,128,.48)">
+      </div>`;
+    } else if(spg === 'google'){
+      t.textContent = '📧 حساب Google و Drive';
+      b.innerHTML = `${_backBar('📧 تسجيل الدخول الفعلي بحساب Google و Drive')}<div id="cfgSecGoogle" class="card" style="border-color:rgba(74,222,128,.48);gap:10px">
         <div class="card-h" style="color:#86efac">
-          <span>📧 تسجيل الدخول الفعلي بحساب Google (Gmail & Drive)</span>
+          <span>📧 حالة الحساب</span>
           <span class="mono" style="font-size:11px;color:${_prof?'#4ade80':'#fca5a5'}">${_prof?(_prof.oauth?'● موثق من Google ✓: ':'● مربوط محلياً: ')+_prof.email:'○ غير مسجل'}</span>
         </div>
         ${_prof ? `
@@ -4796,7 +4843,7 @@ function openModal(id){
             <div style="margin-top:5px;line-height:1.7">
               1. افتح <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:#fde047">Google Cloud Credentials</a> وأنشئ <b>OAuth 2.0 Client ID (Web application)</b>.<br>
               2. أضف في <b>Authorized JavaScript origins</b>: <code class="mono" style="color:#86efac">https://3032081.github.io</code><br>
-              3. الصق الـ Client ID هنا واضغط <b>🔐 تسجيل دخول فعلي بحساب Google</b> (يفتح نافذة Google الرسمية ويجلب بريدك وصورتك ويربط Drive تلقائياً).
+              3. الصق الـ Client ID هنا واضغط <b>🔐 تسجيل دخول فعلي بحساب Google</b>.
             </div>
           </details>
           <details style="font-size:11px;color:#94a3b8">
@@ -4814,10 +4861,12 @@ function openModal(id){
           <button type="button" onclick="saveDriveConfig()" class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;border-color:#2dd4bf;color:#99f6e4">💾 حفظ ربط Drive</button>
           <button type="button" onclick="uploadBundleToGoogleDrive()" class="btn btn-green" style="min-height:32px;padding:4px 10px;font-size:11.5px">☁️ رفع الحزمة إلى Drive</button>
         </div>
-      </div>
-      <div id="cfgSecTime" class="card" style="grid-column:1/-1;border-color:rgba(56,189,248,.48)">
+      </div>`;
+    } else if(spg === 'time'){
+      t.textContent = '🕒 الوقت والتاريخ والمنطقة الزمنية';
+      b.innerHTML = `${_backBar('🕒 الوقت والتاريخ (Windows Style)')}<div id="cfgSecTime" class="card" style="border-color:rgba(56,189,248,.48);gap:10px">
         <div class="card-h" style="color:#7dd3fc">
-          <span>🕒 الوقت والتاريخ والمنطقة الزمنية (Windows Style)</span>
+          <span>🕒 ضبط الساعة</span>
           <span id="cfgClockSyncLbl" class="mono" style="font-size:10px;color:#86efac">${getClockCfg().mode==='auto'?'🌐 تلقائي (إنترنت)':'✋ ضبط يدوي'}</span>
         </div>
         <div class="grid3" style="gap:8px">
@@ -4850,9 +4899,12 @@ function openModal(id){
             <input id="cfgManualTime" type="time" step="1" value="${getCurrentClockParts().isoTime}" style="width:100%;margin-top:4px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px;font-size:12px;font-weight:700">
           </label>
         </div>
-      </div>
-      <div id="cfgSecLock" class="card" style="grid-column:1/-1;border-color:rgba(248,113,113,.5)">
-        <div class="card-h" style="color:#fca5a5"><span>🔒 قفل الجهاز وإدارة المستخدمين (${(cfg.users||[]).length} مستخدم)</span><span style="font-size:10px;color:${cfg.lockEnabled?'#4ade80':'#94a3b8'}">${cfg.lockEnabled?'مفعّل ✓':'غير مفعّل'}</span></div>
+        <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الوقت والتاريخ</button>
+      </div>`;
+    } else if(spg === 'lock'){
+      t.textContent = '🔐 قفل الجهاز وإدارة المستخدمين';
+      b.innerHTML = `${_backBar('🔐 القفل والأمان والمستخدمون')}<div id="cfgSecLock" class="card" style="border-color:rgba(248,113,113,.5);gap:10px">
+        <div class="card-h" style="color:#fca5a5"><span>🔒 المستخدمون (${(cfg.users||[]).length})</span><span style="font-size:10px;color:${cfg.lockEnabled?'#4ade80':'#94a3b8'}">${cfg.lockEnabled?'مفعّل ✓':'غير مفعّل'}</span></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0;cursor:pointer">
           <input id="cfgLockOn" type="checkbox" ${cfg.lockEnabled?'checked':''} onchange="toggleLockSetting(this.checked)" style="width:16px;height:16px;accent-color:#d4af37">
           <span>تفعيل قفل الجهاز عند التشغيل (يطلب يوزرنيم وباسورد)</span>
@@ -4866,7 +4918,7 @@ function openModal(id){
           <select id="cfgNewRole"><option value="مدير">مدير</option><option value="مشغل">مشغل</option></select>
           <button onclick="addLockUser()" class="btn btn-sky">➕ إضافة مستخدم</button>
         </div>
-        <div style="max-height:130px;overflow:auto">
+        <div style="max-height:150px;overflow:auto">
           <table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>حذف</th></tr></thead>
           <tbody>${(cfg.users||[]).length ? cfg.users.map((u,i)=>`<tr><td style="font-weight:800;color:#f5df94">${u.user}</td><td>${u.role||'مشغل'}</td><td><button onclick="deleteLockUser(${i})" class="btn btn-red" style="padding:2px 8px;min-height:26px;font-size:10px">🗑️</button></td></tr>`).join('') : '<tr><td colspan="3" style="color:#94a3b8">لا يوجد مستخدمون — أضف مستخدماً أعلاه</td></tr>'}</tbody></table>
         </div>
@@ -4874,25 +4926,34 @@ function openModal(id){
           <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
           <button onclick="lockDeviceNow()" class="btn btn-red">🔒 قفل الجهاز الآن</button>
         </div>
-      </div>
-      <div class="card" style="gap:8px;border-color:#0284c7">
-        <div class="card-h"><span>📡 وضع الأوفلاين الميداني وتثبيت التطبيق (PWA)</span><span id="cfgNetBadge" style="color:${navigator.onLine?'#4ade80':'#fbbf24'}">${navigator.onLine?'● متصل':'● وضع أوفلاين'}</span></div>
-        <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;color:#cbd5e1">
+      </div>`;
+    } else if(spg === 'offline'){
+      t.textContent = '📡 الأوفلاين وتثبيت التطبيق';
+      b.innerHTML = `${_backBar('📡 وضع الأوفلاين الميداني وتثبيت التطبيق (PWA)')}<div class="card" style="gap:10px;border-color:#0284c7">
+        <div class="card-h"><span>📡 حالة الاتصال والكاش</span><span id="cfgNetBadge" style="color:${navigator.onLine?'#4ade80':'#fbbf24'}">${navigator.onLine?'● متصل':'● وضع أوفلاين'}</span></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11.5px;color:#cbd5e1">
           <span>بلاطات الخرائط المخزنة محلياً للصحراء: <b id="cfgTileCount" style="color:#38bdf8">—</b></span>
           <span>يعمل تلقائياً بدون إنترنت بعد التثبيت أو فتح أي منطقة على الخريطة</span>
         </div>
-        <div class="row" style="gap:6px;flex-wrap:wrap">
+        <div class="grid2" style="gap:8px;margin-top:4px">
           <button onclick="installPwaApp()" class="btn btn-sky">📲 تثبيت كتطبيق (PWA)</button>
           <button onclick="downloadStandaloneOfflineHtml()" class="btn btn-gold">📥 تنزيل نسخة ملف واحد (.html)</button>
-          <button onclick="clearOfflineTiles()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
+          <button onclick="clearOfflineTiles()" class="btn btn-red" style="grid-column:1/-1">🗑️ مسح كاش الخرائط</button>
         </div>
-      </div>
-    </div></div>`;
-    renderLangPicker('cfgLangWrap', cfg.lang || 'ar', code => {
-      const h = document.getElementById('cfgLang'); if(h) h.value = code;
-      setLanguage(code);
-    });
-    refreshTileStats();
+      </div>`;
+      refreshTileStats();
+    } else if(spg === 'tools'){
+      t.textContent = '🧰 المهام والتقارير والأدوات';
+      b.innerHTML = `${_backBar('🧰 المهام والتقارير وأدوات المسح')}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+        <button onclick="openModal('files')" class="btn btn-gold" style="min-height:58px">📂 الملفات والحفظ</button>
+        <button onclick="openModal('ai_report')" class="btn btn-purp" style="min-height:58px">🤖 التقرير الذكي والمشاركة</button>
+        <button onclick="openModal('crv')" class="btn btn-sky" style="min-height:58px">📈 المنحنيات</button>
+        <button onclick="openModal('tbl')" class="btn btn-sky" style="min-height:58px">📊 جدول القراءات</button>
+        <button onclick="openModal('elecs')" class="btn btn-green" style="min-height:58px">🔌 حالة الأقطاب</button>
+        <button onclick="openModal('safe')" class="btn btn-red" style="min-height:58px">🛡️ الأمان والمعايرة</button>
+        <button onclick="openModal('update')" class="btn btn-gold" style="min-height:58px">🔄 التحديث وحالة النظام</button>
+      </div>`;
+    }
   } else if(id === 'update'){
     t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
     b.innerHTML = `<div class="card gold" style="gap:10px">
@@ -5170,10 +5231,13 @@ function toggleBottomTaskbar(forceOpen){
   const body = document.getElementById('botTaskbarBody'), btn = document.getElementById('btnTaskbarBelow');
   if(!body || !btn) return;
   const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
+  if(open && typeof toggleLineTools === 'function') toggleLineTools(false);
+  const hdr = document.getElementById('topHdr');
+  if(open && hdr) body.style.top = (Math.round(hdr.getBoundingClientRect().bottom) + 4) + 'px';
   body.style.display = open ? 'flex' : 'none';
   const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('المهام') : 'المهام';
-  btn.textContent = (open ? '▼ ' : '▲ ') + lbl;
-  setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
+  btn.textContent = (open ? '▲ ' : '▼ ') + lbl;
+  btn.classList.toggle('on', open);
 }
 
 const I18N = {
@@ -5638,11 +5702,11 @@ function setLanguage(lang){
   const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr'), bExp2 = document.getElementById('btnTaskbarBelow'), botBody = document.getElementById('botTaskbarBody');
   if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
   const _tbLbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('المهام') : 'المهام';
-  if(bExp2 && botBody) bExp2.textContent = (botBody.style.display === 'flex' ? '▼ ' : '▲ ') + _tbLbl;
+  if(bExp2 && botBody) bExp2.textContent = (botBody.style.display === 'flex' ? '▲ ' : '▼ ') + _tbLbl;
   const ltBody = document.getElementById('lineToolsBody'), ltBtn = document.getElementById('btnLineToolsToggle');
   if(ltBody && ltBtn){
     const _ltLbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
-    ltBtn.textContent = (ltBody.style.display === 'grid' ? '▼ ' : '▲ ') + _ltLbl;
+    ltBtn.textContent = (ltBody.style.display === 'grid' ? '▲ ' : '▼ ') + _ltLbl;
   }
   // Translate dropdown options so no Arabic leaks into other languages
   const sc = document.getElementById('selCount');
@@ -5882,13 +5946,14 @@ function onClockModeChange(val){
   if(lbl) lbl.textContent = val === 'manual' ? '✋ ضبط يدوي' : (_netSynced ? '🌐 متزامن من الإنترنت ✓' : '🌐 تلقائي (إنترنت)');
 }
 function saveAppSettings(){
+  const prev = getAppSettings();
   const cfg = {
-    lang: document.getElementById('cfgLang').value,
-    unit: document.getElementById('cfgUnit').value,
-    layer: document.getElementById('cfgLayer').value,
-    depth: parseFloat(document.getElementById('cfgDepth').value) || 30,
-    ton: parseInt(document.getElementById('cfgTon').value, 10) || 1000,
-    mapOp: parseInt(document.getElementById('cfgMapOp').value, 10) || 100
+    lang: document.getElementById('cfgLang')?.value ?? prev.lang,
+    unit: document.getElementById('cfgUnit')?.value ?? prev.unit,
+    layer: document.getElementById('cfgLayer')?.value ?? prev.layer,
+    depth: parseFloat(document.getElementById('cfgDepth')?.value) || prev.depth || 30,
+    ton: parseInt(document.getElementById('cfgTon')?.value, 10) || prev.ton || 1000,
+    mapOp: document.getElementById('cfgMapOp') ? (parseInt(document.getElementById('cfgMapOp').value, 10) || 100) : (prev.mapOp ?? 100)
   };
   localStorage.setItem(userKey('ert_os_settings_v1'), JSON.stringify(cfg));
   if(document.getElementById('cfgTz')){
@@ -5906,9 +5971,12 @@ function saveAppSettings(){
     if(mode === 'auto') syncInternetTime(false);
     updateOsClock();
   }
-  const lc = getLockCfg();
-  lc.lockEnabled = !!document.getElementById('cfgLockOn')?.checked && (lc.users || []).length > 0;
-  saveLockCfg(lc);
+  const lockEl = document.getElementById('cfgLockOn');
+  if(lockEl){
+    const lc = getLockCfg();
+    lc.lockEnabled = !!lockEl.checked && (lc.users || []).length > 0;
+    saveLockCfg(lc);
+  }
   applyUserSettings();
   rebuildSurvey(false);
   closeModal();
@@ -6145,11 +6213,21 @@ function toggleLineTools(forceOpen){
   const body = document.getElementById('lineToolsBody'), btn = document.getElementById('btnLineToolsToggle');
   if(!body || !btn) return;
   const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
-  body.style.display = open ? 'grid' : 'none'; document.body.classList.toggle('tools-open', open);
+  if(open && typeof toggleBottomTaskbar === 'function') toggleBottomTaskbar(false);
+  const hdr = document.getElementById('topHdr');
+  if(open && hdr) body.style.top = (Math.round(hdr.getBoundingClientRect().bottom) + 4) + 'px';
+  body.style.display = open ? 'grid' : 'none';
+  document.body.classList.toggle('tools-open', open);
   const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
-  btn.textContent = (open ? '▼ ' : '▲ ') + lbl;
-  setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
+  btn.textContent = (open ? '▲ ' : '▼ ') + lbl;
+  btn.classList.toggle('on', open);
 }
+document.addEventListener('pointerdown', e => {
+  if(e.target.closest('#lineToolsBody,#botTaskbarBody,#btnLineToolsToggle,#btnTaskbarBelow')) return;
+  const lt = document.getElementById('lineToolsBody'), bt = document.getElementById('botTaskbarBody');
+  if(lt && lt.style.display !== 'none') toggleLineTools(false);
+  if(bt && bt.style.display !== 'none') toggleBottomTaskbar(false);
+});
 
 function syncFromMirror(el){
   const id = el && el.getAttribute('data-sync');
@@ -7909,10 +7987,10 @@ const SND = (() => {
     p.querySelector('#sndMute').onclick = () => { cfg.mute = !cfg.mute; if(!cfg.mute && cfg.vol < 5) cfg.vol = 40; save(); setTimeout(fx.ok, 60); };
     p.querySelector('#sndTest').onclick = () => {
       p.hidden = true;
+      S.settingsPage = 'sound';
       const sp = document.getElementById('splashScreen');
       if(sp && !sp.classList.contains('hidden') && typeof enterApp === 'function') enterApp('settings');
       else if(typeof openModal === 'function') openModal('settings');
-      setTimeout(() => document.getElementById('cfgSoundCard')?.scrollIntoView({ behavior:'smooth', block:'center' }), 90);
     };
     p.querySelector('#sndVol').oninput = e => { cfg.vol = +e.target.value; cfg.mute = false; save(); };
     p.querySelector('#sndVol').onchange = () => fx.click();
