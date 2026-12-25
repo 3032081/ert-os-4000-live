@@ -5912,62 +5912,70 @@ const SND = (() => {
       wake();
       if(!ctx || ctx.state !== 'running'){ pendingBoot = true; return; }
       pendingBoot = false;
-      const now = ctx.currentTime + 0.02;
-      // Studio Hall Reverb (cached impulse buffer) + Dry/Wet bus into master
-      if(!fx._rev){
-        const sr = ctx.sampleRate, len = Math.floor(sr * 1.9), buf = ctx.createBuffer(2, len, sr);
+      const now = ctx.currentTime + 0.03;
+      // Deep-Space Lush Reverb (3.2s smooth cosmic tail)
+      if(!fx._spaceRev){
+        const sr = ctx.sampleRate, len = Math.floor(sr * 3.2), buf = ctx.createBuffer(2, len, sr);
         for(let ch = 0; ch < 2; ch++){
           const d = buf.getChannelData(ch);
-          for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7);
+          for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
         }
         const conv = ctx.createConvolver(); conv.buffer = buf;
-        const wet = ctx.createGain(); wet.gain.value = 0.36;
-        const dry = ctx.createGain(); dry.gain.value = 0.85;
+        const wet = ctx.createGain(); wet.gain.value = 0.58;
+        const dry = ctx.createGain(); dry.gain.value = 0.45;
         conv.connect(wet); wet.connect(master); dry.connect(master);
-        fx._rev = { conv, dry };
+        fx._spaceRev = { conv, dry };
       }
-      const send = (node) => { node.connect(fx._rev.dry); node.connect(fx._rev.conv); };
-      // 1. Warm Detuned Analog Pad (Eb3 + Bb3 + F4 + G4) through sweeping lowpass
-      const padF = ctx.createBiquadFilter(); padF.type = 'lowpass';
-      padF.frequency.setValueAtTime(340, now); padF.frequency.exponentialRampToValueAtTime(1450, now + 0.85);
-      padF.frequency.exponentialRampToValueAtTime(520, now + 2.7);
+      const send = (node) => { node.connect(fx._spaceRev.dry); node.connect(fx._spaceRev.conv); };
+      // 1. Soft Cosmic Murmur / Starlight Breeze (gentle sweeping bandpass noise)
+      if(!fx._breezeBuf){
+        const sr = ctx.sampleRate, len = Math.floor(sr * 4.2), b = ctx.createBuffer(2, len, sr);
+        for(let ch = 0; ch < 2; ch++){
+          const d = b.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+          for(let i = 0; i < len; i++){
+            const w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048;
+            d[i] = (b0 + b1 + b2) * 0.45;
+          }
+        }
+        fx._breezeBuf = b;
+      }
+      const nSrc = ctx.createBufferSource(); nSrc.buffer = fx._breezeBuf;
+      const nFlt = ctx.createBiquadFilter(); nFlt.type = 'bandpass'; nFlt.Q.value = 1.6;
+      nFlt.frequency.setValueAtTime(220, now);
+      nFlt.frequency.exponentialRampToValueAtTime(420, now + 1.8);
+      nFlt.frequency.exponentialRampToValueAtTime(180, now + 4.0);
+      const nG = ctx.createGain(); nG.gain.setValueAtTime(0.0001, now);
+      nG.gain.linearRampToValueAtTime(0.055, now + 1.1);
+      nG.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+      nSrc.connect(nFlt); nFlt.connect(nG); send(nG);
+      nSrc.start(now); nSrc.stop(now + 4.15);
+      // 2. Serene Deep-Space Warm Pad (soft pure sines, slow swell, zero harshness)
       const padG = ctx.createGain(); padG.gain.setValueAtTime(0.0001, now);
-      padG.gain.linearRampToValueAtTime(0.14, now + 0.28);
-      padG.gain.exponentialRampToValueAtTime(0.0001, now + 2.85);
-      padF.connect(padG); send(padG);
-      [155.56, 233.08, 349.23, 392.00].forEach(freq => {
-        [-7, 7].forEach(det => {
-          const o = ctx.createOscillator(); o.type = 'sawtooth';
-          o.frequency.setValueAtTime(freq, now); o.detune.setValueAtTime(det, now);
-          o.connect(padF); o.start(now); o.stop(now + 2.9);
-        });
+      padG.gain.linearRampToValueAtTime(0.075, now + 0.9);
+      padG.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+      send(padG);
+      [77.78, 155.56, 233.08, 349.23, 392.00].forEach((freq, idx) => {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+        o.detune.setValueAtTime(idx % 2 ? 4 : -4, now);
+        og.gain.value = idx === 0 ? 0.45 : 0.28;
+        o.connect(og); og.connect(padG); o.start(now); o.stop(now + 4.25);
       });
-      // 2. Deep Sub-Bass Anchor (Eb2)
-      const sub = ctx.createOscillator(), subG = ctx.createGain();
-      sub.type = 'sine'; sub.frequency.setValueAtTime(77.78, now);
-      subG.gain.setValueAtTime(0.0001, now); subG.gain.linearRampToValueAtTime(0.22, now + 0.14);
-      subG.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-      sub.connect(subG); subG.connect(fx._rev.dry); sub.start(now); sub.stop(now + 2.65);
-      // 3. Crystal Electric-Piano / Glass Bell Signature Motif (Eb4 -> Bb4 -> G5 -> F5 -> Bb5/Eb6)
-      const bell = (f, at, dur, amp) => {
-        const t = now + at, g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.014);
+      // 3. Distant Starlight Whisper Notes (ultra-soft slow-attack pure sines)
+      const star = (f, at, dur, amp) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.28);
         g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        send(g);
-        [[1, 1.0], [2, 0.32], [3, 0.11]].forEach(([mul, w]) => {
-          const o = ctx.createOscillator(), og = ctx.createGain();
-          o.type = mul === 1 ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f * mul, t);
-          og.gain.setValueAtTime(w, t); if(mul > 1) og.gain.exponentialRampToValueAtTime(0.01, t + dur * 0.45);
-          o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.05);
-        });
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + 0.05);
       };
-      bell(311.13, 0.00, 0.95, 0.22); // Eb4
-      bell(466.16, 0.19, 0.95, 0.21); // Bb4
-      bell(783.99, 0.39, 1.15, 0.23); // G5
-      bell(698.46, 0.62, 0.90, 0.19); // F5
-      bell(932.33, 0.86, 2.15, 0.25); // Bb5 (royal resolve)
-      bell(622.25, 0.86, 2.05, 0.15); // Eb5
-      bell(1244.51,0.90, 1.90, 0.09); // Eb6 crystal halo
+      star(311.13, 0.25, 2.2, 0.055); // Eb4
+      star(466.16, 0.65, 2.2, 0.050); // Bb4
+      star(783.99, 1.10, 2.4, 0.045); // G5
+      star(698.46, 1.55, 2.5, 0.040); // F5
+      star(932.33, 2.00, 2.6, 0.042); // Bb5
     },
     welcome(){ fx.royalBoot(); }
   };
