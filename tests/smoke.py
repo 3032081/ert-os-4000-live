@@ -16,7 +16,8 @@ MAP = r"""(()=>{const V={getContainer:()=>document.getElementById('map'),getCanv
 class C{constructor(){return P}} const P=new Proxy({},{get:(t,k)=>k==='then'||typeof k==='symbol'?undefined:(V[k]||(()=>P))});window.maplibregl=new Proxy({},{get:()=>C});})();window.qrcode=()=>({addData(){},make(){},createSvgTag:()=>'',createImgTag:()=>''});"""
 GEO = """Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(a,b){window._ok=()=>a({coords:{latitude:30.05,longitude:31.23,accuracy:4}});return 1}}})"""
 SER = """window.sent=[];Object.defineProperty(navigator,'serial',{value:{getPorts:()=>Promise.resolve([]),requestPort:()=>Promise.resolve({readable:{getReader:()=>({read:()=>new Promise(()=>{}),cancel(){},releaseLock(){}})},writable:{getWriter:()=>({write(u){sent.push(new TextDecoder().decode(u));return Promise.resolve()},releaseLock(){}})},open(){return Promise.resolve()},close(){return Promise.resolve()},getInfo:()=>({usbVendorId:0x9999,usbProductId:1})})}});"""
-LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}const m=document.querySelector('.modal'),r=m.getBoundingClientRect(),mb=document.getElementById('modalBody');const ttl=(document.getElementById('modalTitle')?.textContent||'').trim();return [a,r.top<-1||r.bottom>innerHeight+1||r.left<-1||r.right>innerWidth+1,mb.scrollWidth>mb.clientWidth+4,ttl]})()"""
+LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}document.querySelectorAll('.modal input').forEach(i=>{if(/[\u0600-\u06ff]/.test(i.value+i.placeholder)&&i.offsetParent)a.push(i.value||i.placeholder)});const m=document.querySelector('.modal'),r=m.getBoundingClientRect(),mb=document.getElementById('modalBody');const ttl=(document.getElementById('modalTitle')?.textContent||'').trim();return [a,r.top<-1||r.bottom>innerHeight+1||r.left<-1||r.right>innerWidth+1,mb.scrollWidth>mb.clientWidth+4,ttl]})()"""
+MAIN = r"""(()=>{const a=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const e=w.currentNode,p=e.parentElement;if(/[\u0600-\u06ff]/.test(e.data)&&!p.closest('script,style,[data-raw],.lang-pick,.lang-menu')&&p.getClientRects().length)a.push(e.data.trim())}return a})()"""
 DOCK_OVERLAP = r"""(()=>{const g1=document.getElementById('btnLineToolsToggle').getBoundingClientRect(),g2=document.getElementById('btnTaskbarBelow').getBoundingClientRect();return !(g1.right<=g2.left+0.5||g2.right<=g1.left+0.5||g1.bottom<=g2.top+0.5||g2.bottom<=g1.top+0.5)})()"""
 UI_SCALE_CHECK = r"""(()=>{const issues=[],W=innerWidth,H=innerHeight,hdr=document.getElementById('topHdr'),hr=hdr.getBoundingClientRect();
 for(const el of hdr.querySelectorAll('button,.brand-txt b,.os-clock,.lang-btn')){if(!el.offsetParent)continue;const r=el.getBoundingClientRect();if(r.right>W+1||r.left<-1||r.bottom>hr.bottom+2)issues.push('hdr-out:'+(el.id||el.className));if(el.scrollWidth>el.clientWidth+2)issues.push('hdr-clip:'+(el.id||el.className))}
@@ -26,7 +27,6 @@ const pb=document.querySelector('.float-top .pill-bar');
 if(pb&&pb.offsetParent){const pr=pb.getBoundingClientRect();for(const [nm,gr] of [['g1',g1],['g2',g2]]){if(Math.min(gr.right,pr.right)-Math.max(gr.left,pr.left)>2&&Math.min(gr.bottom,pr.bottom)-Math.max(gr.top,pr.top)>2)issues.push('dock-covers-pill:'+nm)}}
 const ft=document.querySelector('footer');if(ft&&ft.offsetParent&&ft.getBoundingClientRect().bottom>H+2)issues.push('footer-cut');
 return issues})()"""
-
 bad = []
 
 
@@ -64,8 +64,8 @@ async def main():
                 "getComputedStyle(document.getElementById('splashActions')).display!='none'",
                 timeout=30000,
             )
-            if lang == 'en':
-                await pg.evaluate("setLanguage('en')")
+            if lang != 'ar':
+                await pg.evaluate(f"setLanguage('{lang}')")
             await pg.evaluate("enterApp('new_gps')")
             await pg.wait_for_timeout(800)
             await pg.evaluate("_ok()")
@@ -78,12 +78,26 @@ async def main():
             check(f'opens at {w}x{h} (no errors, DOCK non-overlap)', not pg.er and not ov, (pg.er, f'dock_overlap={ov}'))
             await pg.context.close()
 
-        # 2. Full scan + all 28 windows sweep in AR & EN (including distinct non-empty #modalTitle)
-        for lang in ('ar', 'en'):
+        # 2. Full scan + all 28 windows sweep in AR, EN & FR (including distinct non-empty #modalTitle & scanLocked)
+        for lang in ('ar', 'en', 'fr'):
             pg = await new_page(1366, 768, lang)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
             await pg.wait_for_timeout(900)
             check(f'{lang}: scan finishes', await pg.evaluate("S.readings.length>0&&!S.scanning"))
+            if lang != 'ar':
+                left_main = await pg.evaluate(MAIN)
+                check(f'{lang}: main screen has no Arabic', not left_main, left_main[:8])
+            check(f'{lang}: product name is not cut in the header', await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('.brand-txt'))"))
+            if lang not in ('ar', 'en'):
+                miss = await pg.evaluate(f"L10N.missing('{lang}')")
+                if miss:
+                    print(f'note {lang}: {len(miss)} phrases still show in English', miss[:5])
+            await pg.evaluate("S.simSpeed=1;startSurveyScan();S.scanIdx=20")
+            before = await pg.evaluate("[S.targetDepthM,S.count,S.arr,S.spacingVal]")
+            await pg.evaluate("document.querySelector('[onclick^=setQuickDepth]').click();selCount.value='64';selCount.dispatchEvent(new Event('change',{bubbles:true}))")
+            check(f'{lang}: depth and electrodes locked in a scan', before == await pg.evaluate("[S.targetDepthM,S.count,S.arr,S.spacingVal]") and await pg.evaluate("S.scanIdx>=20&&selCount.value==String(S.count)"))
+            await pg.evaluate("S.simSpeed=999")
+            await pg.wait_for_timeout(700)
             prev_title = ''
             for m in WINDOWS:
                 await pg.evaluate(
@@ -92,7 +106,7 @@ async def main():
                 await pg.wait_for_timeout(200)
                 left, out, xov, ttl = await pg.evaluate(LEFT)
                 distinct = bool(ttl) and (ttl != prev_title)
-                ok = (not out) and (not xov) and distinct and (not (lang == 'en' and left))
+                ok = (not out) and (not xov) and distinct and (not (lang != 'ar' and left))
                 check(
                     f'{lang}: window {m}',
                     ok,
