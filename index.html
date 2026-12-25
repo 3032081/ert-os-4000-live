@@ -4558,7 +4558,7 @@ function openModal(id){
           <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
         </div>
       </div>
-      <div class="card" style="grid-column:1/-1;border-color:rgba(251,191,36,.48)">
+      <div id="cfgSoundCard" class="card" style="grid-column:1/-1;border-color:rgba(251,191,36,.48)">
         <div class="card-h" style="color:#fef08a">
           <span>🔊 إعدادات الصوت والنغمات</span>
           <span id="cfgSndVolLbl" class="mono" style="font-size:11px;color:#7dd3fc">${typeof SND!=='undefined'?(SND.getCfg().mute?'🔇 مكتوم':SND.getCfg().vol+'%'):'80%'}</span>
@@ -7604,11 +7604,17 @@ const SND = (() => {
       <input id="sndVol" type="range" min="0" max="100" step="5" aria-label="${L.v}">
       ${chk('ui', L.ui)}${chk('inj', L.inj)}${chk('alert', L.al)}
       <div id="sndState" style="font-size:11.5px;line-height:1.6"></div>
-      <div class="grid2"><button type="button" class="btn btn-gold" id="sndMute"></button><button type="button" class="btn btn-sky" id="sndTest">${L.test}</button></div>`;
+      <div class="grid2"><button type="button" class="btn btn-gold" id="sndMute"></button><button type="button" class="btn btn-sky" id="sndTest">⚙️ إعدادات الصوت</button></div>`;
     p.hidden = false; paintUi();
     p.querySelector('#sndX').onclick = () => { p.hidden = true; };
     p.querySelector('#sndMute').onclick = () => { cfg.mute = !cfg.mute; if(!cfg.mute && cfg.vol < 5) cfg.vol = 40; save(); setTimeout(fx.ok, 60); };
-    p.querySelector('#sndTest').onclick = () => { fx.royalBoot(); setTimeout(() => { fx.pulse(1); setTimeout(() => fx.pulse(-1), 240); }, 1100); };
+    p.querySelector('#sndTest').onclick = () => {
+      p.hidden = true;
+      const sp = document.getElementById('splashScreen');
+      if(sp && !sp.classList.contains('hidden') && typeof enterApp === 'function') enterApp('settings');
+      else if(typeof openModal === 'function') openModal('settings');
+      setTimeout(() => document.getElementById('cfgSoundCard')?.scrollIntoView({ behavior:'smooth', block:'center' }), 90);
+    };
     p.querySelector('#sndVol').oninput = e => { cfg.vol = +e.target.value; cfg.mute = false; save(); };
     p.querySelector('#sndVol').onchange = () => fx.click();
     p.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { cfg[c.dataset.k] = c.checked; save(); });
