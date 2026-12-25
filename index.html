@@ -73,14 +73,16 @@ const SCR = (() => {
   .dock-grip[data-side="top"]{border-top:none;border-radius:0 0 12px 12px} .dock-grip[data-side="bottom"]{border-bottom:none;border-radius:12px 12px 0 0}
   .dock-grip:is([data-side="left"],[data-side="right"]){width:26px;height:148px;flex-direction:column} .dock-grip:is([data-side="left"],[data-side="right"]) span{writing-mode:vertical-rl}
   .dock-grip[data-side="left"]{border-left:none;border-radius:0 12px 12px 0} .dock-grip[data-side="right"]{border-right:none;border-radius:12px 0 0 12px}
-  .dock-panel{position:absolute;top:var(--dk-top,80px);left:0;right:0;bottom:0;z-index:1400;overflow:auto;align-content:start;padding:38px 42px;background:linear-gradient(180deg,#0c162b,#060c18);animation:dkTop .2s ease-out}
-  .dock-panel[data-side="bottom"]{animation-name:dkBot} .dock-panel[data-side="left"]{animation-name:dkLeft} .dock-panel[data-side="right"]{animation-name:dkRight}
-  @keyframes dkTop{from{transform:translateY(-100%)}} @keyframes dkBot{from{transform:translateY(100%)}} @keyframes dkLeft{from{transform:translateX(-100%)}} @keyframes dkRight{from{transform:translateX(100%)}}
-  .dock-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800;color:#fde047}
+  .dock-panel{position:absolute;top:calc(var(--dk-top,80px) + 6px);left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(1080px,calc(100% - 24px));max-height:calc(100% - var(--dk-top,80px) - 20px);z-index:1400;overflow:auto;align-content:start;padding:16px 20px;border-radius:14px;border:1.5px solid rgba(251,191,36,.55);background:linear-gradient(180deg,rgba(12,22,43,.97),rgba(6,12,24,.97));box-shadow:0 18px 48px rgba(0,0,0,.78);animation:dkTop .18s ease-out}
+  .dock-panel[data-side="bottom"]{top:auto;bottom:32px;left:50%;right:auto;transform:translateX(-50%);animation-name:dkBot}
+  .dock-panel[data-side="left"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:32px;right:auto;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkLeft}
+  .dock-panel[data-side="right"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:auto;right:32px;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkRight}
+  @keyframes dkTop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkBot{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}} @keyframes dkRight{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+  .dock-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800;color:#fde047;padding-bottom:6px;border-bottom:1px solid rgba(251,191,36,.22)}
   .dock-h>span:first-child{margin-inline-end:auto}
-  #botTaskbarBody.dock-panel{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px} #botTaskbarBody.dock-panel>.btn{min-height:84px;font-size:15px;white-space:normal}
-  #lineToolsBody.dock-panel{grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13px}
-  @media(max-width:700px){.dock-panel{padding:34px 30px}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:12.5px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
+  #botTaskbarBody.dock-panel{width:min(920px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px} #botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:13.5px;white-space:normal}
+  #lineToolsBody.dock-panel{width:min(1240px,calc(100% - 24px));grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13px}
+  @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:12.5px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
   @media(min-width:1000px){.modal.wide #modalBody{zoom:1.14}}
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
@@ -3645,6 +3647,23 @@ function rebuildSurvey(fitBounds=false){
     });
   };
 
+  // Exact 4-electrode half-space geometric factor using actual electrode coordinates (handles both straight & bent lines)
+  const geomFactor = (a, b, m, nn) => {
+    const eA = S.electrodes[a-1], eB = S.electrodes[b-1], eM = S.electrodes[m-1], eN = S.electrodes[nn-1];
+    if(eA && eB && eM && eN && typeof distLL === 'function'){
+      const rAM = Math.max(0.05, distLL(eA, eM)), rBM = Math.max(0.05, distLL(eB, eM));
+      const rAN = Math.max(0.05, distLL(eA, eN)), rBN = Math.max(0.05, distLL(eB, eN));
+      const gInv = (1/rAM - 1/rBM - 1/rAN + 1/rBN);
+      if(Math.abs(gInv) > 1e-6) return (2 * Math.PI) / Math.abs(gInv);
+    }
+    const rAM = Math.max(0.05, Math.abs(m - a) * aM), rBM = Math.max(0.05, Math.abs(b - m) * aM);
+    const rAN = Math.max(0.05, Math.abs(nn - a) * aM), rBN = Math.max(0.05, Math.abs(b - nn) * aM);
+    const gInv = (1/rAM - 1/rBM - 1/rAN + 1/rBN);
+    return Math.abs(gInv) > 1e-6 ? (2 * Math.PI) / Math.abs(gInv) : 100;
+  };
+  // Edwards (1977) Dipole-Dipole median depth of investigation Ze / a for n = 1..8
+  const DP_EDWARDS = [0, 0.416, 0.697, 0.962, 1.220, 1.476, 1.730, 1.983, 2.236];
+
   const modesToGen = (S.arr === 'full_matrix') ? ['wenner', 'dipole', 'schlum', 'gradient'] : [S.arr];
   const maxWenN = Math.max(1, Math.floor((S.count - 1) / 3));
   const maxDipN = Math.min(10, Math.max(1, S.count - 3));
@@ -3655,21 +3674,23 @@ function rebuildSurvey(fitBounds=false){
       for(let n = 1; n <= maxWenN; n++){
         for(let i = 0; i < S.count; i++){
           const a=i+1, m=a+n, nn=a+2*n, b=a+3*n; if(b > S.count) break;
-          pushQuad('WN', n, a, b, m, nn, ((a+b-2)/2)*aM, 0.519*n*aM, 2*Math.PI*n*aM);
+          pushQuad('WN', n, a, b, m, nn, ((a+b-2)/2)*aM, 0.519*n*aM, geomFactor(a, b, m, nn));
         }
       }
     } else if(mode === 'dipole'){
       for(let n = 1; n <= maxDipN; n++){
+        const dpZe = (n < DP_EDWARDS.length ? DP_EDWARDS[n] : (0.254 * n + 0.205)) * aM;
         for(let i = 0; i < S.count; i++){
           const a=i+1, b=i+2, m=b+n, nn=m+1; if(nn > S.count) break;
-          pushQuad('DP', n, a, b, m, nn, ((a+nn-2)/2)*aM, 0.416*(n+1)*aM, Math.PI*n*(n+1)*(n+2)*aM);
+          pushQuad('DP', n, a, b, m, nn, ((a+nn-2)/2)*aM, dpZe, geomFactor(a, b, m, nn));
         }
       }
     } else if(mode === 'schlum'){
       for(let n = 1; n <= maxSchN; n++){
+        const scCoeff = n === 1 ? 0.173 : (n === 2 ? 0.186 : 0.190);
         for(let i = 0; i < S.count; i++){
           const a=i+1, m=a+n, nn=m+1, b=nn+n; if(b > S.count) break;
-          pushQuad('SC', n, a, b, m, nn, ((m+nn-2)/2)*aM, 0.38*(b-a)*aM, Math.PI*n*(n+1)*aM);
+          pushQuad('SC', n, a, b, m, nn, ((m+nn-2)/2)*aM, scCoeff*(b-a)*aM, geomFactor(a, b, m, nn));
         }
       }
     } else if(mode === 'gradient'){
@@ -3680,10 +3701,7 @@ function rebuildSurvey(fitBounds=false){
           const b = a + sp;
           for(let m = a + 1; m + 1 < b; m++){
             const nn = m + 1;
-            const rAM = (m-a)*aM, rBM = (b-m)*aM, rAN = (nn-a)*aM, rBN = (b-nn)*aM;
-            const gInv = (1/rAM - 1/rBM - 1/rAN + 1/rBN);
-            const kFac = Math.abs(gInv) > 1e-6 ? (2*Math.PI / Math.abs(gInv)) : 100;
-            pushQuad('GR', si+1, a, b, m, nn, ((m+nn-2)/2)*aM, 0.19*sp*aM, kFac);
+            pushQuad('GR', si+1, a, b, m, nn, ((m+nn-2)/2)*aM, 0.19*sp*aM, geomFactor(a, b, m, nn));
           }
         }
       });
@@ -3713,14 +3731,15 @@ function updateQualityBar(){
   document.getElementById('livePct').textContent = pct + '%';
   document.getElementById('secStats').textContent = `${S.scanIdx} / ${S.readings.length} (${S.tonMs}ms × ${S.stacks})`;
   const sample = S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx).filter(d=>d.active) : S.readings.filter(d=>d.active);
-  let errSum=0, rMin=1e9, rMax=0; const bins=[0,0,0,0,0];
+  let errSqSum=0, rMin=1e9, rMax=0; const bins=[0,0,0,0,0];
   sample.forEach(d => {
-    errSum += Math.abs(d.rho - d.pred) / Math.max(1, d.rho) * 100;
+    const relPct = (d.rho - d.pred) / Math.max(1, d.rho) * 100;
+    errSqSum += relPct * relPct;
     rMin = Math.min(rMin, d.rho); rMax = Math.max(rMax, d.rho);
     if(d.rho < 40) bins[0]++; else if(d.rho < 150) bins[1]++; else if(d.rho < 500) bins[2]++; else if(d.rho < 1500) bins[3]++; else bins[4]++;
   });
   const snrBonus = Math.min(0.65, Math.log2(Math.max(1, (S.tonMs/500) * S.stacks)) * 0.18);
-  const rms = Math.max(0.7, (sample.length ? errSum / sample.length : 1.9) - snrBonus);
+  const rms = Math.max(0.7, (sample.length ? Math.sqrt(errSqSum / sample.length) : 1.9) - snrBonus);
   const poor = S.electrodes.filter(e=>e.rc>5).length / Math.max(1, S.electrodes.length);
   const matrixBonus = (S.arr === 'full_matrix') ? 2 : 0;
   const qual = Math.max(45, Math.min(99, Math.round(98 + matrixBonus - rms*2.6 - poor*35)));
@@ -6356,7 +6375,7 @@ function dockSync(){
 document.addEventListener('pointerdown', e => {
   if(e.target.closest('.dock-panel,.dock-grip')) return;
   Object.keys(DOCK).forEach(k => { if(dockEl(k).style.display !== 'none') dockOpen(k, false); });
-});
+}, true);
 
 function syncFromMirror(el){
   const id = el && el.getAttribute('data-sync');
