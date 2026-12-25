@@ -46,17 +46,18 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 ## رغبات صاحب المشروع / Owner's wishes
 - Improve the project as it is; no rebuild. Show visual changes before publishing.
 - Square survey: the user marks the square, scans line by line, saves each line before the next, then saves all. Work must survive the device being closed.
-- Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name).
+- Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays.
-- Claude: nothing unfinished.
-- Antigravity: placed `#spLangWrap` in `.sp-top-lang` above `.splash-card` (downward dropdown), enhanced top status badges (`ERT OS 4000 • TerraMind AI` and `NORTH NAVIGER P`), moved `.sp-pills` under `titleCv` (above `.win3d-badge`) as interactive preset buttons (`applySplashPreset`) and mirrored those 4 search mode buttons inside both the sidebar and bottom control bar (`antigravity/map-tools`); awaiting owner review before merging to `main`.
+- Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
+- Claude: `claude/opening-tune` merged into `antigravity/map-tools`.
+- Antigravity: combined the best of `claude/opening-tune` (still 3D tagline without treasure/archaeology, `⛏️ التعدين`, `cardStars`, larger Windows badge, safe `_spPreset` applied only on `new_gps`) with `antigravity/map-tools` (`.sp-top-lang` above `.splash-card`, larger/clearer top status badges, no helper note, and synced 1-tap mode buttons inside the sidebar & bottom bar). Ready for owner review before merging to `main`.
 - `origin/claude/report-pdf`, `origin/claude/report-followup` and `origin/claude/offline-libs` are fully merged; Claude's connection cannot delete remote branches, so Antigravity or the owner deletes them.
-- Next: owner's flight-mode test on the phone; owner review of `antigravity/map-tools`; tagline colour (silver now); other languages if the owner names them.
+- Next: owner approval to merge `antigravity/map-tools` into `main`; other languages if the owner names them.
 
 ## سجل التسليم / Handoff log
-- 2026-12-25 — Antigravity — added one-tap search mode preset buttons (`🥇 ذهب وكوارتز`, `🕳️ فراغات وكهوف`, `🌊 مياه جوفية`, `🏺 بحوث أثرية`) inside both the sidebar and bottom control mirror synced with `applySplashPreset` and `syncAllMirrors` on `antigravity/map-tools`. Next: owner review before merging to `main`.
+- 2026-12-25 — Antigravity — merged `origin/claude/opening-tune` into `antigravity/map-tools` and unified the best of both: kept Claude's `cardStars`, still 3D tagline (no archaeology/treasure), `⛏️ التعدين`, larger Windows badge, and safe `_spPreset` (applied on `new_gps` only from splash), combined with Antigravity's `.sp-top-lang` above `.splash-card`, clearer top badges, removal of `#spPresetNote`, and synced inside-app mode buttons (`🥇 ذهب وكوارتز`, `🕳️ فراغات وكهوف`, `🌊 مياه جوفية`, `⛏️ التعدين`). Next: owner review before merging to `main`.
+- 2026-12-25 — Claude — opening page: tagline stands still and no longer mentions treasure, mining replaces archaeological research, larger Windows badge, card slightly clearer with star glints (`cardStars`); joined with Antigravity's language bar on top and speciality buttons. Specialities are now remembered in `_spPreset` and applied only by «مسح جديد» (`SP_PRESETS`), which fixes the `L10N.txt` error, the array being reset to full matrix, and a touch replacing the session waiting to be resumed. Next: owner approval.
 - 2026-12-25 — Claude — map and QR libraries stored in `vendor/` and cached on first open; "offline copy" download is now one complete file (`standaloneHtml`); Cairo font can be cached. Tested with the server switched off. Next: owner approval.
 - 2026-12-25 — Claude — live report and QR code checked after the merge; `alt` texts now translated by `L10N`. Next: owner's phone test of map and sound.
 - 2026-12-25 — Claude — report redesigned on white paper: one stylesheet (`#repCss`) for preview, PDF and HTML file; figures drawn by `repFig` helpers from the simulated readings; fuller pages, contents list, depth table. Next: owner approval, then QR check on a real phone.
