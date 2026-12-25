@@ -20,7 +20,7 @@ def read(txt, dim):
     n = int(next(it))
     if dim == 2: assert next(it) == '1' and next(it) == '0', 'x-location and I.P. flags'
     f['rows'] = [[float(v) for v in next(it).split()] for _ in range(n)]
-    assert all(len(r) == 10 and r[0] == 4 and r[9] > 0 for r in f['rows']), 'data row'
+    assert all(r[0] in (2, 3, 4) and len(r) == 2 * r[0] + 2 and r[-1] > 0 for r in f['rows']), 'data row'
     rest = [v for v in it if v]; assert rest == ['0'] * 5, 'closing zeros'
     return f
 def tried(name, txt, dim, more):
@@ -45,6 +45,9 @@ async def main():
             check(t + 'line: no RES3DINV file', d3 is None)
             ok = await pg.evaluate("(()=>{const q=S.readings.map(r=>r.rho);S.readings[0].rho=0;const t=_buildRes2dinvDat('موقع تجربة');S.readings[0].rho=q[0];return t})()")
             tried(t + 'missing value left out, plain title', ok, 2, lambda f: len(f['rows']) == n - 1 and f['title'] == 'ERT survey - ' + MARK)
+            for arr, e in (('pole_dipole', 3), ('pole_pole', 2)): # remote electrodes are left out of the row
+                far = await pg.evaluate(f"(()=>{{const o=S.arr;selArray.value='{arr}';rebuildSurvey(false);S.scanIdx=S.readings.length;const t=[_buildRes2dinvDat('x'),S.readings.length];selArray.value=o;rebuildSurvey(false);return t}})()")
+                tried(t + arr + ', RES2DINV', far[0], 2, lambda f: len(f['rows']) == far[1] and all(r[0] == e for r in f['rows']))
             await pg.evaluate("gridApply('on',true);gridApply('n',3)")
             for i in range(2): # two of three lines, then stand on the empty third one
                 await pg.evaluate(SCAN); await pg.wait_for_function(DONE, timeout=60000); await pg.evaluate("gridSaveLine()"); await pg.wait_for_timeout(100)
