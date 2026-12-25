@@ -81,8 +81,8 @@ async def main():
             check(f'opens at {w}x{h} (no errors, DOCK non-overlap)', not pg.er and not ov, (pg.er, f'dock_overlap={ov}'))
             await pg.context.close()
 
-        # 2. Full scan + all 28 windows sweep in AR, EN, FR & ES (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es'):
+        # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES & DE (including distinct non-empty #modalTitle & scanLocked)
+        for lang in ('ar', 'en', 'fr', 'es', 'de'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
