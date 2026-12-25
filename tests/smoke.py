@@ -91,6 +91,9 @@ async def main():
             if lang != 'ar':
                 left_main = await pg.evaluate(MAIN)
                 check(f'{lang}: main screen has no Arabic', not left_main, left_main[:8])
+            if lang == 'ru':
+                lat = await pg.evaluate(r"document.body.innerText.match(/\d ?(?:m|ms|cm|mA|mV)\b|Ω/g)||[]")
+                check('ru: units are written in Cyrillic', not lat, lat[:8])
             check(f'{lang}: product name is not cut in the header', await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('.brand-txt'))"))
             if lang not in ('ar', 'en'):
                 miss = await pg.evaluate(f"L10N.missing('{lang}')")
