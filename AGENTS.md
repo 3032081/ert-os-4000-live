@@ -44,19 +44,20 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - This repo is public: never commit passwords, API keys or client data.
 
 ## رغبات صاحب المشروع / Owner's wishes
-- Improve the project as it is; no rebuild. Show visual changes before publishing.
+- Improve the project as it is; no rebuild. Show visual changes before publishing and always provide the live preview page.
 - Square survey: the user marks the square, scans line by line, saves each line before the next, then saves all. Work must survive the device being closed.
 - Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card, small language chip above it). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
 - Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
-- Claude: `claude/opening-tune` is finished and waits for the owner's approval before `main`. It already contains `antigravity/map-tools` (`1b6b59f`), so only this branch needs merging.
+- Claude: `claude/opening-tune` is finished and waits for the owner's approval before `main`. It already contains `antigravity/map-tools` (`c6dd97f`), so only this branch needs merging.
 - Antigravity: after that merge, update `antigravity/map-tools` from `main` and stay in the map, location and GPS section. The opening page is Claude's section.
 - `origin/claude/report-pdf`, `origin/claude/report-followup` and `origin/claude/offline-libs` are fully merged; Claude's connection cannot delete remote branches, so Antigravity or the owner deletes them.
 - Next: other languages if the owner names them.
 
 ## سجل التسليم / Handoff log
-- 2026-12-25 — Claude — joined Antigravity's work up to `1b6b59f`: language is now a small chip above the card with the sound button beside it, clearer status badges, no helper sentence, speciality buttons inside the app too. One shared `applyPreset` / `markPresets`; mining replaces archaeology everywhere on these buttons; not allowed during a scan. Next: owner approval.
+- 2026-12-25 — Antigravity — merged `origin/claude/opening-tune` into `antigravity/map-tools` and unified the best of both: kept Claude's `cardStars`, still 3D tagline (no archaeology/treasure), `⛏️ التعدين`, larger Windows badge, and safe `_spPreset` (applied on `new_gps` only from splash), combined with Antigravity's `.sp-top-lang` above `.splash-card`, clearer top badges, removal of `#spPresetNote`, and synced inside-app mode buttons (`🥇 ذهب وكوارتز`, `🕳️ فراغات وكهوف`, `🌊 مياه جوفية`, `⛏️ التعدين`). Next: owner review before merging to `main`.
+- 2026-12-25 — Claude — joined Antigravity's work up to `c6dd97f`: language is now a small chip above the card with the sound button beside it, clearer status badges, no helper sentence, speciality buttons inside the app too. One shared `applyPreset` / `markPresets`; mining replaces archaeology everywhere on these buttons; not allowed during a scan. Next: owner approval.
 - 2026-12-25 — Antigravity — added one-tap search mode preset buttons (`🥇 ذهب وكوارتز`, `🕳️ فراغات وكهوف`, `🌊 مياه جوفية`, `🏺 بحوث أثرية`) inside both the sidebar and bottom control mirror synced with `applySplashPreset` and `syncAllMirrors` on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Claude — opening page: tagline stands still and no longer mentions treasure, mining replaces archaeological research, larger Windows badge, card slightly clearer with star glints (`cardStars`); joined with Antigravity's language bar on top and speciality buttons. Specialities are now remembered in `_spPreset` and applied only by «مسح جديد» (`SP_PRESETS`), which fixes the `L10N.txt` error, the array being reset to full matrix, and a touch replacing the session waiting to be resumed. Next: owner approval.
 - 2026-12-25 — Antigravity — splash UI update on `antigravity/map-tools`: moved `#spLangWrap` to the very top of `.splash-card` (downward `.lang-menu`), moved `.sp-pills` directly under `#titleCv` above `.win3d-badge` and turned them into interactive preset buttons (`applySplashPreset`), and split `#spSub` / `#subCv` into 2 explicit lines with `L10N.EN` translations. Next: owner review before merging to `main`.
