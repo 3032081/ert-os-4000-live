@@ -4310,6 +4310,8 @@ function openModal(id){
           <button onclick="shareAiReportSocial('native')" class="btn btn-sky">📤 مشاركة الملف</button>
           <button onclick="shareAiReportSocial('whatsapp')" class="btn" style="background:#16a34a;border-color:#4ade80;color:#fff">💬 واتساب</button>
           <button onclick="shareAiReportSocial('telegram')" class="btn" style="background:#0284c7;border-color:#38bdf8;color:#fff">✈️ تيليجرام</button>
+          <button onclick="exportAllFormatsBundle()" class="btn btn-gold">📦 تصدير كل الصيغ (ZIP)</button>
+          <button onclick="uploadBundleToGoogleDrive()" class="btn" style="background:#0f766e;border-color:#2dd4bf;color:#fff">☁️ Google Drive</button>
           <button onclick="shareAiReportSocial('email')" class="btn btn-purp">📧 إيميل</button>
         </div>
       </div>
@@ -4403,6 +4405,8 @@ function openModal(id){
         <button onclick="openSavedAiReport(${idx})" class="btn btn-smart" style="padding:3px 7px;font-size:10px">🤖 AI / PDF</button>
         <button onclick="printSavedSurvey(${idx})" class="btn btn-green" style="padding:3px 7px;font-size:10px">🖨️ طباعة</button>
         <button onclick="shareSavedSurveyFile(${idx})" class="btn btn-gold" style="padding:3px 7px;font-size:10px">📤 مشاركة</button>
+        <button onclick="exportAllFormatsBundle(${idx})" class="btn" style="padding:3px 7px;font-size:10px;border-color:#fbbf24;color:#fef08a">📦 الكل ZIP</button>
+        <button onclick="uploadBundleToGoogleDrive(${idx})" class="btn" style="padding:3px 7px;font-size:10px;border-color:#2dd4bf;color:#99f6e4">☁️ Drive</button>
         <button onclick="exportSavedCsv(${idx})" class="btn" style="padding:3px 7px;font-size:10px">📊 CSV</button>
         <button onclick="exportSavedKml(${idx})" class="btn" style="padding:3px 7px;font-size:10px">🌍 KML</button>
         <button onclick="deleteSavedSurvey(${idx})" class="btn btn-red" style="padding:3px 7px;font-size:10px">🗑️</button>
@@ -4412,9 +4416,11 @@ function openModal(id){
       <div class="row" style="flex-wrap:wrap;gap:6px;background:#0e172a;padding:8px;border-radius:9px;border:1px solid var(--border)">
         <input id="inpSaveName" type="text" placeholder="اسم المسح (سيُضاف التاريخ والوقت تلقائياً)" value="Survey" style="flex:1;min-width:180px">
         <button onclick="saveCurrentSurvey()" class="btn btn-gold">💾 حفظ المسح الحالي</button>
+        <button onclick="exportAllFormatsBundle()" class="btn btn-green">📦 تصدير كل الصيغ (ZIP: RES2D/3D/Surfer/KML/TXT/HTML)</button>
+        <button onclick="uploadBundleToGoogleDrive()" class="btn" style="background:#0f766e;border-color:#2dd4bf;color:#fff">☁️ حفظ في Google Drive</button>
         <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
-        <button onclick="exportCsv()" class="btn">📊 تصدير CSV</button>
-        <button onclick="exportKml()" class="btn">🌍 تصدير KML</button>
+        <button onclick="exportCsv()" class="btn">📊 CSV</button>
+        <button onclick="exportKml()" class="btn">🌍 KML</button>
       </div>
       <table><thead><tr><th>اسم الملف</th><th>التاريخ</th><th>الخط</th><th>العمق</th><th>القراءات</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table>
     </div>`;
@@ -4759,6 +4765,18 @@ function openModal(id){
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button onclick="exportAccountBackupJSON()" class="btn btn-sky" style="min-height:34px;font-size:11.5px">💾 نسخ احتياطي للحساب (JSON)</button>
           <label class="btn btn-purp" style="min-height:34px;font-size:11.5px;cursor:pointer">📥 استيراد KML من Google Maps<input type="file" accept=".kml,.xml" onchange="importKmlToSavedPins(this)" style="display:none"></label>
+          <button onclick="uploadBundleToGoogleDrive()" class="btn btn-green" style="min-height:34px;font-size:11.5px">☁️ رفع الحزمة الشاملة إلى Google Drive</button>
+        </div>
+        <div style="background:#091224;border:1px solid rgba(45,212,191,.3);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:12px;font-weight:800;color:#5eead4">☁️ ربط مجلد Google Drive لحفظ الملفات والتقارير</div>
+          <div class="grid2" style="gap:6px">
+            <input id="gmDriveFolderInp" type="text" placeholder="رابط مجلد Google Drive (اختياري)" value="${(getDriveConfig().folderUrl||'').replace(/"/g,'&quot;')}">
+            <input id="gmDriveTokenInp" type="password" placeholder="رمز OAuth Token للرفع التلقائي (اختياري)" value="${(getDriveConfig().token||'').replace(/"/g,'&quot;')}" style="background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.45);border-radius:8px;padding:6px 9px;min-height:36px">
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <button onclick="saveDriveConfig()" class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;border-color:#2dd4bf;color:#99f6e4">💾 حفظ ربط Drive</button>
+            <button onclick="window.open(getDriveConfig().folderUrl||'https://drive.google.com/drive/my-drive','_blank','noopener')" class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px">📂 فتح Google Drive</button>
+          </div>
         </div>
       </div>
 
@@ -6985,6 +7003,238 @@ async function shareSavedSurveyFile(idx){
   if(confirm('تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟')){
     window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
   }
+}
+
+// ================= UNIVERSAL ALL-FORMATS BUNDLE (ZIP) + GOOGLE DRIVE =================
+const _crcTbl = (() => {
+  const t = new Uint32Array(256);
+  for(let i = 0; i < 256; i++){
+    let c = i;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function _crc32(u8){
+  let c = 0xffffffff;
+  for(let i = 0; i < u8.length; i++) c = _crcTbl[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(entries){
+  const enc = new TextEncoder(), locals = [], centrals = [];
+  let offset = 0;
+  entries.forEach(({ name, data }) => {
+    const nb = enc.encode(name), db = data instanceof Uint8Array ? data : enc.encode(String(data));
+    const crc = _crc32(db);
+    const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true);
+    lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+    locals.push(lh, db);
+    const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
+    centrals.push(ch);
+    offset += lh.length + db.length;
+  });
+  const cSize = centrals.reduce((s, a) => s + a.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, eocd], { type:'application/zip' });
+}
+
+function _buildRes2dinvDat(title){
+  const a = spM(), rds = S.readings || [];
+  const lines = [
+    title,
+    a.toFixed(3),
+    '11', // General Array (supports Wenner + Dipole + Schlumberger + Gradient)
+    '0',
+    'Type of measurement (0=app.res,1=res)',
+    '0',
+    String(rds.length),
+    '1',
+    '0'
+  ];
+  rds.forEach(r => {
+    const x = idx => ((idx - 1) * a).toFixed(3);
+    lines.push(`4  ${x(r.a)} 0.000  ${x(r.b)} 0.000  ${x(r.m)} 0.000  ${x(r.n)} 0.000  ${(r.rho || 100).toFixed(3)}`);
+  });
+  lines.push('0', '0', '0', '0');
+  return lines.join('\r\n');
+}
+
+function _buildRes3dinvDat(title){
+  const a = spM(), g = S.grid;
+  const hasGrid = g && g.on && g.lines && g.lines.some(Boolean);
+  const nx = S.electrodes.length || S.nElec || 16;
+  const ny = hasGrid ? g.n : 1;
+  const dy = hasGrid ? (g.space || a) : a;
+  const allRows = [];
+  if(hasGrid){
+    g.lines.forEach((ln, li) => {
+      const y = (li * dy).toFixed(3);
+      (ln || []).forEach(r => allRows.push({ r, y }));
+    });
+  } else {
+    (S.readings || []).forEach(r => allRows.push({ r, y:'0.000' }));
+  }
+  const out = [
+    title + ' (3D)',
+    String(nx), String(ny), a.toFixed(3), dy.toFixed(3),
+    '11', '0',
+    String(allRows.length)
+  ];
+  allRows.forEach(({ r, y }) => {
+    const x = idx => ((idx - 1) * a).toFixed(3);
+    out.push(`4  ${x(r.a)} ${y}  ${x(r.b)} ${y}  ${x(r.m)} ${y}  ${x(r.n)} ${y}  ${(r.rho || 100).toFixed(3)}`);
+  });
+  out.push('0', '0', '0', '0');
+  return out.join('\r\n');
+}
+
+function _buildSurferDat(){
+  const a = spM(), L = Math.max(a, (S.electrodes.length - 1) * a);
+  const g = S.grid, hasGrid = g && g.on && g.lines && g.lines.some(Boolean);
+  const dy = hasGrid ? (g.space || a) : a;
+  const lines = ['"X_m" "Y_m" "Depth_Z_m" "Rho_Ohm_m" "Lat" "Lon"'];
+  const pushRow = (r, yVal) => {
+    const xm = ((r.xNorm ?? 0.5) * L);
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, xm);
+    lines.push(`${xm.toFixed(3)} ${yVal.toFixed(3)} ${(r.z || 0).toFixed(3)} ${(r.rho || 0).toFixed(3)} ${ll.lat.toFixed(6)} ${ll.lon.toFixed(6)}`);
+  };
+  if(hasGrid) g.lines.forEach((ln, li) => (ln || []).forEach(r => pushRow(r, li * dy)));
+  else (S.readings || []).forEach(r => pushRow(r, 0));
+  return lines.join('\r\n');
+}
+
+function _buildUniversalTxt(cm, ai){
+  const a = spM(), L = Math.max(a, (S.electrodes.length - 1) * a);
+  const head = [
+    '====================================================================',
+    'ERT PRO AI 4000 - UNIVERSAL GEOPHYSICAL ANALYSIS DATA FILE',
+    '====================================================================',
+    `Client / Project : ${cm.clientName || cm.siteName || 'Field Survey'}`,
+    `Site / Location  : ${cm.siteName || '-'}`,
+    `GPS Start (Lat,Lon): ${S.startLat.toFixed(6)}, ${S.startLon.toFixed(6)}`,
+    `Azimuth (deg)    : ${S.azDeg || 90}`,
+    `Electrodes       : ${S.electrodes.length} | Spacing a = ${a.toFixed(3)} m | Length = ${L.toFixed(2)} m`,
+    `Target Depth (m) : ${effDepth().toFixed(2)}`,
+    `Total Readings   : ${(S.readings || []).length}`,
+    '',
+    'Line\tIdx\tA\tB\tM\tN\tX_m\tY_m\tDepth_Z_m\tRho_Ohm_m\tLat\tLon'
+  ];
+  const g = S.grid, hasGrid = g && g.on && g.lines && g.lines.some(Boolean);
+  const dy = hasGrid ? (g.space || a) : a;
+  let idx = 1;
+  const addRow = (r, li, yVal) => {
+    const xm = (r.xNorm ?? 0.5) * L;
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, xm);
+    head.push(`${li}\t${idx++}\t${r.a}\t${r.b}\t${r.m}\t${r.n}\t${xm.toFixed(3)}\t${yVal.toFixed(3)}\t${(r.z||0).toFixed(3)}\t${(r.rho||0).toFixed(3)}\t${ll.lat.toFixed(6)}\t${ll.lon.toFixed(6)}`);
+  };
+  if(hasGrid) g.lines.forEach((ln, li) => (ln || []).forEach(r => addRow(r, li + 1, li * dy)));
+  else (S.readings || []).forEach(r => addRow(r, 1, 0));
+  if(ai && ai.targets && ai.targets.length){
+    head.push('', '--- AI TARGETS ---');
+    ai.targets.forEach((t, i) => head.push(`T${i+1}\t${t.kind||'-'}\tX=${(t.xM||0).toFixed(2)}m\tDepth=${(t.z||0).toFixed(2)}m\tRho=${Math.round(t.rho||0)} Ohm.m`));
+  }
+  return head.join('\r\n');
+}
+
+function _buildSurveyKmlStr(title, ai){
+  const pts = (S.electrodes || []).map(e => `${e.lon.toFixed(6)},${e.lat.toFixed(6)},0`).join(' ');
+  const eMarks = (S.electrodes || []).map(e => `<Placemark><name>E${e.id} (${(e.rc||0).toFixed(1)}k)</name><Point><coordinates>${e.lon.toFixed(6)},${e.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('');
+  const tMarks = (ai && ai.targets ? ai.targets : []).map((t, i) => {
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, t.xM || 0);
+    return `<Placemark><name>T${i+1}: ${t.kind||'Target'} (${(t.z||0).toFixed(1)}m)</name><Point><coordinates>${ll.lon.toFixed(6)},${ll.lat.toFixed(6)},0</coordinates></Point></Placemark>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${title}</name><Placemark><name>Survey Line</name><LineString><coordinates>${pts}</coordinates></LineString></Placemark>${eMarks}${tMarks}</Document></kml>`;
+}
+
+function _buildSurveyCsvStr(){
+  const a = spM(), L = Math.max(a, (S.electrodes.length - 1) * a);
+  const rows = ['Index,A,B,M,N,X_m,Depth_Z_m,Rho_Ohm_m,Lat,Lon'];
+  (S.readings || []).forEach((r, i) => {
+    const xm = (r.xNorm ?? 0.5) * L;
+    const ll = offsetLL(S.startLat, S.startLon, S.azDeg || 90, xm);
+    rows.push(`${i+1},${r.a},${r.b},${r.m},${r.n},${xm.toFixed(3)},${(r.z||0).toFixed(3)},${(r.rho||0).toFixed(3)},${ll.lat.toFixed(6)},${ll.lon.toFixed(6)}`);
+  });
+  return '\uFEFF' + rows.join('\r\n');
+}
+
+function buildAllFormatsPackage(idx){
+  if(typeof idx === 'number') loadSavedSurvey(idx);
+  const cm = saveClientMeta(), ai = runAiInterpretation();
+  const rawName = (cm.clientName || cm.siteName || 'Survey').replace(/[\\/:*?"<>|]/g, '_');
+  const body = buildAiReportHtml(cm, ai);
+  const htmlDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss')?.textContent||''}</style></head><body>${body}</body></html>`;
+  const projJson = JSON.stringify({ name:rawName, client:cm, state:{ startLat:S.startLat, startLon:S.startLon, azDeg:S.azDeg, spacingVal:S.spacingVal, unit:S.unit, targetDepthM:S.targetDepthM, electrodes:S.electrodes, readings:S.readings, grid:S.grid }, ai }, null, 2);
+  const files = [
+    { name: `01_Report_${rawName}.html`, data: htmlDoc },
+    { name: `02_RES2DINV_${rawName}.dat`, data: _buildRes2dinvDat(rawName) },
+    { name: `03_RES3DINV_${rawName}.dat`, data: _buildRes3dinvDat(rawName) },
+    { name: `04_Surfer_${rawName}.dat`, data: _buildSurferDat() },
+    { name: `05_GoogleMaps_Earth_${rawName}.kml`, data: _buildSurveyKmlStr(rawName, ai) },
+    { name: `06_Universal_Analysis_${rawName}.txt`, data: _buildUniversalTxt(cm, ai) },
+    { name: `07_Excel_Data_${rawName}.csv`, data: _buildSurveyCsvStr() },
+    { name: `08_Project_Backup_${rawName}.ert.json`, data: projJson }
+  ];
+  return { rawName, zipName: `ERT_All_Formats_${rawName}.zip`, blob: buildZipBlob(files), files };
+}
+
+function exportAllFormatsBundle(idx){
+  const pkg = buildAllFormatsPackage(idx);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(pkg.blob);
+  a.download = pkg.zipName;
+  a.click();
+  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)`);
+}
+
+function getDriveConfig(){
+  try{ return JSON.parse(localStorage.getItem(userKey('ert_os_gdrive_cfg_v1')) || '{}'); }catch(_){ return {}; }
+}
+function saveDriveConfig(){
+  const folderUrl = (document.getElementById('gmDriveFolderInp')?.value || '').trim();
+  const token = (document.getElementById('gmDriveTokenInp')?.value || '').trim();
+  const cfg = { folderUrl, token, updatedAt: new Date().toISOString() };
+  try{ localStorage.setItem(userKey('ert_os_gdrive_cfg_v1'), JSON.stringify(cfg)); }catch(_){}
+  setStatus('✅ تم حفظ إعدادات Google Drive على حسابك');
+  if(S.openModalId === 'g_account') openModal('g_account');
+}
+async function uploadBundleToGoogleDrive(idx){
+  const pkg = buildAllFormatsPackage(idx);
+  const cfg = getDriveConfig();
+  if(cfg.token){
+    try{
+      setStatus('☁️ جاري رفع الحزمة الشاملة إلى Google Drive...');
+      const meta = { name: pkg.zipName, mimeType: 'application/zip' };
+      const m = (cfg.folderUrl || '').match(/folders\/([a-zA-Z0-9_-]+)/);
+      if(m) meta.parents = [m[1]];
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(meta)], { type:'application/json' }));
+      form.append('file', pkg.blob, pkg.zipName);
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + cfg.token },
+        body: form
+      });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      setStatus(`✅ تم رفع "${pkg.zipName}" إلى Google Drive بنجاح (ID: ${j.id})`);
+      return;
+    }catch(err){
+      setStatus('⚠️ تعذر الرفع المباشر بالتوكن (' + err.message + ') — سيتم تنزيل الحزمة وفتح Drive');
+    }
+  }
+  // Download the ZIP bundle and open the user's Google Drive folder
+  const a = document.createElement('a'); a.href = URL.createObjectURL(pkg.blob); a.download = pkg.zipName; a.click();
+  const drvUrl = cfg.folderUrl && cfg.folderUrl.startsWith('http') ? cfg.folderUrl : 'https://drive.google.com/drive/my-drive';
+  window.open(drvUrl, '_blank', 'noopener');
+  setStatus(`☁️ تم تجهيز وتنزيل "${pkg.zipName}" وفتح Google Drive لحفظها على حسابك`);
 }
 </script>
 <script>
