@@ -11,9 +11,9 @@ const CORE_URLS = [
 ];
 
 const VENDOR_URLS = [
-  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',
-  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js',
-  'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'
+  './vendor/maplibre-gl-4.7.1/maplibre-gl.css',
+  './vendor/maplibre-gl-4.7.1/maplibre-gl.js',
+  './vendor/qrcode-generator-2.0.4/qrcode.js'
 ];
 
 self.addEventListener('install', event => {
@@ -74,11 +74,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 2. Vendor CDN assets (MapLibre, Fonts): Cache-first / stale-while-revalidate
-  if (url.hostname.includes('unpkg.com') || url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com')) {
+  // 2. Libraries in vendor/ (the version is in the folder name) and fonts: Cache-first
+  if ((url.origin === self.location.origin && url.pathname.includes('/vendor/')) || url.hostname.includes('unpkg.com') || url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com')) {
     event.respondWith((async () => {
       const cache = await caches.open(ASSET_CACHE);
-      const cached = await cache.match(req);
+      const cached = await cache.match(req, { ignoreVary: true });
       if (cached) return cached;
       try {
         const res = await fetch(req);
