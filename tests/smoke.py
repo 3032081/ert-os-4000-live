@@ -3,46 +3,316 @@ Needs Python Playwright with Chromium. The map library, network and serial port 
 so it does not prove real map tiles, GPS, Google sign-in or a real microcontroller. Exit code 1 = something failed."""
 import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
+
 APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
-SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800)]
-WINDOWS = ['S:home','S:lang','S:scan','S:screen','S:maps','S:sound','S:google','S:time','S:lock','S:offline','S:tools','mcu','g_account','saved_pins','save_pin','files','ai_report','csv_read','grid','rc','tbl','crv','about','safe','update','power']
+SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
+WINDOWS = [
+    'S:home', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:google',
+    'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'g_account', 'saved_pins',
+    'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
+    'about', 'safe', 'update', 'power', 'tomo', 'save_name',
+]
 MAP = r"""(()=>{const V={getContainer:()=>document.getElementById('map'),getCanvas:()=>document.createElement('canvas'),getElement:()=>document.createElement('div'),project:()=>({x:100,y:100}),unproject:()=>({lng:31,lat:31}),getZoom:()=>15,getPitch:()=>0,getBearing:()=>0,getLngLat:()=>({lng:31,lat:31}),getCenter:()=>({lng:31,lat:31}),getSource:()=>undefined,getLayer:()=>undefined};
 class C{constructor(){return P}} const P=new Proxy({},{get:(t,k)=>k==='then'||typeof k==='symbol'?undefined:(V[k]||(()=>P))});window.maplibregl=new Proxy({},{get:()=>C});})();window.qrcode=()=>({addData(){},make(){},createSvgTag:()=>'',createImgTag:()=>''});"""
 GEO = """Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(a,b){window._ok=()=>a({coords:{latitude:30.05,longitude:31.23,accuracy:4}});return 1}}})"""
 SER = """window.sent=[];Object.defineProperty(navigator,'serial',{value:{getPorts:()=>Promise.resolve([]),requestPort:()=>Promise.resolve({readable:{getReader:()=>({read:()=>new Promise(()=>{}),cancel(){},releaseLock(){}})},writable:{getWriter:()=>({write(u){sent.push(new TextDecoder().decode(u));return Promise.resolve()},releaseLock(){}})},open(){return Promise.resolve()},close(){return Promise.resolve()},getInfo:()=>({usbVendorId:0x9999,usbProductId:1})})}});"""
-LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}const r=document.querySelector('.modal').getBoundingClientRect();return [a,r.top<0||r.bottom>innerHeight+1]})()"""
+LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}const m=document.querySelector('.modal'),r=m.getBoundingClientRect(),mb=document.getElementById('modalBody');const ttl=(document.getElementById('modalTitle')?.textContent||'').trim();return [a,r.top<-1||r.bottom>innerHeight+1||r.left<-1||r.right>innerWidth+1,mb.scrollWidth>mb.clientWidth+4,ttl]})()"""
+DOCK_OVERLAP = r"""(()=>{const g1=document.getElementById('btnLineToolsToggle').getBoundingClientRect(),g2=document.getElementById('btnTaskbarBelow').getBoundingClientRect();return !(g1.right<=g2.left+0.5||g2.right<=g1.left+0.5||g1.bottom<=g2.top+0.5||g2.bottom<=g1.top+0.5)})()"""
+UI_SCALE_CHECK = r"""(()=>{const issues=[],W=innerWidth,H=innerHeight,hdr=document.getElementById('topHdr'),hr=hdr.getBoundingClientRect();
+for(const el of hdr.querySelectorAll('button,.brand-txt b,.os-clock,.lang-btn')){if(!el.offsetParent)continue;const r=el.getBoundingClientRect();if(r.right>W+1||r.left<-1||r.bottom>hr.bottom+2)issues.push('hdr-out:'+(el.id||el.className));if(el.scrollWidth>el.clientWidth+2)issues.push('hdr-clip:'+(el.id||el.className))}
+const g1=document.getElementById('btnLineToolsToggle').getBoundingClientRect(),g2=document.getElementById('btnTaskbarBelow').getBoundingClientRect();
+if(!(g1.right<=g2.left+0.5||g2.right<=g1.left+0.5||g1.bottom<=g2.top+0.5||g2.bottom<=g1.top+0.5))issues.push('dock-overlap');
+const pb=document.querySelector('.float-top .pill-bar');
+if(pb&&pb.offsetParent){const pr=pb.getBoundingClientRect();for(const [nm,gr] of [['g1',g1],['g2',g2]]){if(Math.min(gr.right,pr.right)-Math.max(gr.left,pr.left)>2&&Math.min(gr.bottom,pr.bottom)-Math.max(gr.top,pr.top)>2)issues.push('dock-covers-pill:'+nm)}}
+const ft=document.querySelector('footer');if(ft&&ft.offsetParent&&ft.getBoundingClientRect().bottom>H+2)issues.push('footer-cut');
+return issues})()"""
+
 bad = []
+
+
 def check(name, ok, info=''):
-    print('ok  ' if ok else 'FAIL', name, '' if ok else info)
-    if not ok: bad.append(name)
+    print('ok  ' if ok else 'FAIL', name, '' if ok else info, flush=True)
+    if not ok:
+        bad.append(name)
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        async def page(w, h, lang):
-            c = await b.new_context(viewport={'width': w, 'height': h}); pg = await c.new_page(); pg.er = []
-            pg.on('pageerror', lambda e: pg.er.append(str(e)[:200])); pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
-            await pg.add_init_script(GEO); await pg.add_init_script(SER)
+
+        async def new_page(w, h, lang):
+            c = await b.new_context(viewport={'width': w, 'height': h})
+            pg = await c.new_page()
+            pg.er = []
+            pg.on('pageerror', lambda e: pg.er.append(str(e)[:200]))
+            pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
+            await pg.add_init_script(GEO)
+            await pg.add_init_script(SER)
+
             async def route(r):
                 u = r.request.url
-                if 'maplibre-gl.js' in u: await r.fulfill(body=MAP, content_type='text/javascript')
-                elif u.startswith(('file:', 'data:', 'blob:')): await r.continue_()
-                else: await r.abort()
-            await pg.route('**/*', route); await pg.goto(APP)
-            await pg.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=30000)
-            if lang == 'en': await pg.evaluate("setLanguage('en')")
-            await pg.evaluate("enterApp('new_gps')"); await pg.wait_for_timeout(1200); await pg.evaluate("_ok()"); return pg
+                if 'maplibre-gl.js' in u:
+                    await r.fulfill(body=MAP, content_type='text/javascript')
+                elif u.startswith(('file:', 'data:', 'blob:')):
+                    await r.continue_()
+                else:
+                    await r.abort()
+
+            await pg.route('**/*', route)
+            await pg.goto(APP)
+            await pg.wait_for_function(
+                "getComputedStyle(document.getElementById('splashActions')).display!='none'",
+                timeout=30000,
+            )
+            if lang == 'en':
+                await pg.evaluate("setLanguage('en')")
+            await pg.evaluate("enterApp('new_gps')")
+            await pg.wait_for_timeout(800)
+            await pg.evaluate("_ok()")
+            return pg
+
+        # 1. Boot & DOCK grip non-overlap across all 5 desktop + phone sizes
         for w, h in SIZES:
-            pg = await page(w, h, 'ar'); check(f'opens at {w}x{h}', not pg.er, pg.er); await pg.context.close()
+            pg = await new_page(w, h, 'ar')
+            ov = await pg.evaluate(DOCK_OVERLAP)
+            check(f'opens at {w}x{h} (no errors, DOCK non-overlap)', not pg.er and not ov, (pg.er, f'dock_overlap={ov}'))
+            await pg.context.close()
+
+        # 2. Full scan + all 28 windows sweep in AR & EN (including distinct non-empty #modalTitle)
         for lang in ('ar', 'en'):
-            pg = await page(1366, 768, lang)
-            await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()"); await pg.wait_for_timeout(900)
+            pg = await new_page(1366, 768, lang)
+            await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
+            await pg.wait_for_timeout(900)
             check(f'{lang}: scan finishes', await pg.evaluate("S.readings.length>0&&!S.scanning"))
+            prev_title = ''
             for m in WINDOWS:
-                await pg.evaluate(f"S.settingsPage='{m[2:]}';openModal('settings')" if m[:2] == 'S:' else f"openModal('{m}')"); await pg.wait_for_timeout(300)
-                left, out = await pg.evaluate(LEFT); check(f'{lang}: window {m}', not out and not (lang == 'en' and left), (left[:5], 'outside the screen' if out else ''))
-            check(f'{lang}: no page errors', not pg.er, pg.er); await pg.context.close()
-        pg = await page(1366, 768, 'ar'); html = await pg.evaluate("buildAiReportHtml(getClientMeta(),runAiInterpretation())") if await pg.evaluate("buildAiReportHtml.length>=2") else await pg.evaluate("String(buildAiReportHtml())")
-        check('report keeps the simulation notice', 'محاكاة' in html and 'ليست نتائج ميدانية' in html); await pg.context.close()
+                await pg.evaluate(
+                    f"S.settingsPage='{m[2:]}';openModal('settings')" if m[:2] == 'S:' else f"openModal('{m}')"
+                )
+                await pg.wait_for_timeout(200)
+                left, out, xov, ttl = await pg.evaluate(LEFT)
+                distinct = bool(ttl) and (ttl != prev_title)
+                ok = (not out) and (not xov) and distinct and (not (lang == 'en' and left))
+                check(
+                    f'{lang}: window {m}',
+                    ok,
+                    (left[:5], 'out' if out else '', 'xov' if xov else '', f'title={ttl!r} prev={prev_title!r}'),
+                )
+                prev_title = ttl
+            # Verify power modal has 4 real action buttons
+            await pg.evaluate("openModal('power')")
+            await pg.wait_for_timeout(120)
+            pwr_cnt = await pg.evaluate("document.querySelectorAll('#modalBody button').length")
+            check(f'{lang}: power modal renders 4 action buttons', pwr_cnt == 4, f'got {pwr_cnt}')
+            check(f'{lang}: no page errors', not pg.er, pg.er)
+            await pg.context.close()
+
+        # 3. Item 4 — Square survey line-by-line, squarePlanDrag, save/dedup, rename, restore after reload
+        pg = await new_page(1366, 768, 'ar')
+        await pg.evaluate("gridConfig('on', true)")
+        await pg.wait_for_timeout(200)
+        sq_info = await pg.evaluate("""(()=>{
+          const c = document.getElementById('sqPlan');
+          const r = squarePlan(c, .72);
+          return { on: S.grid.on, n: S.grid.n, w: c?.width || 0, h: c?.height || 0, k: r?.k || 0, len: gridLen(), wid: gridWid(), x: r?.x || 0, y: r?.y || 0, x0: r?.x0 || 0, y0: r?.y0 || 0 };
+        })()""")
+        check('square: gridConfig(on,true) & #sqPlan renders', sq_info['on'] and sq_info['w'] > 0 and sq_info['h'] > 0 and sq_info['k'] > 0, sq_info)
+        # Drag yellow corner handle on #sqPlan to small size -> verify integer whole-metre clamp (B6)
+        drag_res = await pg.evaluate("""(()=>{
+          const c = document.getElementById('sqPlan');
+          const cr = c.getBoundingClientRect(), z = SCR.zoomOf(c);
+          const r = squarePlan(c, .72);
+          const sx = cr.left + r.x * z, sy = cr.top + r.y * z;
+          const ex = cr.left + (r.x0 + 10) * z, ey = cr.top + (r.y0 + 10) * z;
+          c.dispatchEvent(new PointerEvent('pointerdown', { clientX: sx, clientY: sy, pointerId: 1, bubbles: true }));
+          c.dispatchEvent(new PointerEvent('pointermove', { clientX: ex, clientY: ey, pointerId: 1, bubbles: true }));
+          c.dispatchEvent(new PointerEvent('pointerup', { clientX: ex, clientY: ey, pointerId: 1, bubbles: true }));
+          return { len: gridLen(), wid: gridWid() };
+        })()""")
+        check(
+            'square: squarePlanDrag clamps to positive whole metres (B6)',
+            drag_res['len'] >= 1 and drag_res['wid'] >= 1 and abs(drag_res['wid'] - round(drag_res['wid'])) < 1e-6 and abs(drag_res['len'] - round(drag_res['len'])) < 0.15,
+            drag_res,
+        )
+        # Scan line 1 & save, then scan line 2 & save
+        await pg.evaluate("closeModal();S.simSpeed=999;S.checking=false;startSurveyScan()")
+        await pg.wait_for_timeout(900)
+        await pg.evaluate("gridSaveLine()")
+        await pg.wait_for_timeout(200)
+        await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
+        await pg.wait_for_timeout(900)
+        await pg.evaluate("gridSaveLine()")
+        await pg.wait_for_timeout(200)
+        done_lines = await pg.evaluate("gridDone()")
+        check('square: line-by-line scan & save progresses (>=2 lines)', done_lines >= 2, f'done={done_lines}')
+        # Save whole square twice rapidly with same base name -> verify (2) deduplication (finalSaveName & saveCurrentSurvey)
+        await pg.evaluate("quickSaveNow(finalSaveName('SquareSmoke', true)); quickSaveNow(finalSaveName('SquareSmoke', true));")
+        names_after_save = await pg.evaluate("getSavedFiles().map(f => f.name)")
+        check(
+            'save: rapid duplicate timestamped names deduplicated with (2)',
+            len(names_after_save) >= 2 and names_after_save[0] != names_after_save[1] and '(2)' in names_after_save[0],
+            names_after_save[:3],
+        )
+        # Rename saved survey & verify persistence
+        await pg.evaluate("openModal('files')")
+        await pg.wait_for_timeout(150)
+        renamed = await pg.evaluate("""(()=>{
+          const btn = document.querySelector('#modalBody button[onclick*="renameSavedSurvey(0"]');
+          if(!btn) return { ok:false, why:'no rename btn' };
+          const box = btn.parentElement;
+          renameSavedSurvey(0, btn);
+          const inp = box.querySelector('input[type="text"]');
+          const okBtn = box.querySelector('button.btn-green');
+          if(!inp || !okBtn) return { ok:false, why:'no rename input' };
+          inp.value = 'Renamed Square Alpha';
+          okBtn.click();
+          const list = getSavedFiles();
+          return { ok: list[0]?.name === 'Renamed Square Alpha', first: list[0]?.name };
+        })()""")
+        check('rename: renameSavedSurvey persists new name', renamed.get('ok'), renamed)
+        # Restore after closing / page reload
+        await pg.evaluate("saveLastSession()")
+        await pg.reload()
+        await pg.wait_for_function(
+            "getComputedStyle(document.getElementById('splashActions')).display!='none'",
+            timeout=30000,
+        )
+        await pg.evaluate("enterApp('resume')")
+        await pg.wait_for_timeout(500)
+        restored = await pg.evaluate("({ gridOn: S.grid.on, done: gridDone(), savedCount: getSavedFiles().length, firstSaved: getSavedFiles()[0]?.name || '' })")
+        check(
+            'restore: session & saved files survive reload',
+            restored['gridOn'] and restored['done'] >= 2 and restored['savedCount'] >= 2 and restored['firstSaved'] == 'Renamed Square Alpha',
+            restored,
+        )
+        check('square/save/rename/restore: no page errors', not pg.er, pg.er)
+        await pg.context.close()
+
+        # 4. Item 4 — Export bundle (8 files, SIM_MARK, B1 client meta guard, B2, B3 XSS/KML escaping, B4 EN HTML)
+        pg = await new_page(1366, 768, 'ar')
+        await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
+        await pg.wait_for_timeout(900)
+        await pg.evaluate("""(()=>{
+          openModal('ai_report');
+          document.getElementById('repClientName').value = 'Alpha & <script>x</script> Co';
+          document.getElementById('repSiteName').value = 'Site <A&B>';
+          document.getElementById('repNotes').value = 'Note <b>ok</b>';
+          saveClientMeta();
+          closeModal();
+          openModal('files');
+        })()""")
+        pkg_ar = await pg.evaluate("""(()=>{
+          const pkg = buildAllFormatsPackage();
+          const cm = getClientMeta();
+          const byIdx = Object.fromEntries(pkg.files.map(f => [f.name.slice(0,2), f.data]));
+          return {
+            count: pkg.files.length,
+            clientKept: cm.clientName.includes('Alpha') && !cm.clientName.includes('<script>'),
+            notesClean: !cm.notes.includes('<b>'),
+            hasSimHtml: byIdx['01'].includes('محاكاة') && byIdx['01'].includes('ليست نتائج ميدانية'),
+            hasSimRes2: byIdx['02'].includes('SIMULATION'),
+            hasSimRes3: byIdx['03'].includes('SIMULATION'),
+            hasSimSurf: byIdx['04'].includes('SIMULATION'),
+            hasSimKml: byIdx['05'].includes('SIMULATION') && byIdx['05'].includes('&amp;') && !byIdx['05'].includes('<script>'),
+            hasSimTxt: byIdx['06'].includes('SIMULATION'),
+            hasSimCsv: byIdx['07'].includes('SIMULATION'),
+            hasSimJson: byIdx['08'].includes('SIMULATION'),
+            hasExportFn: typeof exportClientHtmlReport === 'function',
+          };
+        })()""")
+        check('export bundle: all 8 files + SIM_MARK + B1/B2/B3 checks', all([
+            pkg_ar['count'] == 8, pkg_ar['clientKept'], pkg_ar['notesClean'],
+            pkg_ar['hasSimHtml'], pkg_ar['hasSimRes2'], pkg_ar['hasSimRes3'],
+            pkg_ar['hasSimSurf'], pkg_ar['hasSimKml'], pkg_ar['hasSimTxt'],
+            pkg_ar['hasSimCsv'], pkg_ar['hasSimJson'], pkg_ar['hasExportFn'],
+        ]), pkg_ar)
+        # Switch to EN and confirm 01_Report_*.html inside ZIP is translated to English (B4)
+        await pg.evaluate("setLanguage('en')")
+        await pg.wait_for_timeout(200)
+        en_rep_ok = await pg.evaluate("""(()=>{
+          const pkg = buildAllFormatsPackage();
+          const h = pkg.files[0].data;
+          return h.includes('lang="en"') && h.includes('Integrated Geophysical Engineering Report') && !h.includes('التقرير الجيوفيزيائي الهندسي المتكامل');
+        })()""")
+        check('export bundle: EN mode translates 01_Report HTML (B4)', en_rep_ok)
+        await pg.context.close()
+
+        # 5. Item 4 — Microcontroller READ_ONLY allowlist, isLive(), failed connect lifecycle (B7), B8, B9, safe reset
+        pg = await new_page(1366, 768, 'ar')
+        await pg.evaluate("openModal('mcu')")
+        await pg.wait_for_timeout(150)
+        mcu_wide = await pg.evaluate("document.querySelector('.modal').classList.contains('wide')")
+        await pg.evaluate("MCU_HUB.startSearch('usb')")
+        await pg.wait_for_timeout(900)
+        mcu_res = await pg.evaluate("""(async ()=>{
+          const beforeSent = window.sent.length;
+          await MCU_HUB.sendSafeCommand('INJECT 450');
+          await MCU_HUB.sendSafeCommand('RELAY ON');
+          await MCU_HUB.sendSafeCommand('HV_ON');
+          const afterBlocked = window.sent.length;
+          const st = MCU_HUB.getState();
+          const blockLogs = st.logs.filter(l => l.includes('BLOCK')).length;
+          await MCU_HUB.disconnect();
+          const instBefore = (JSON.parse(localStorage.getItem('ert_os_mcu_installed_v1') || '[]')).length;
+          MCU_HUB.updateCfg('wifiHost', '127.0.0.1');
+          MCU_HUB.updateCfg('wifiPort', 1);
+          await MCU_HUB.startSearch('wifi');
+          const instAfter = (JSON.parse(localStorage.getItem('ert_os_mcu_installed_v1') || '[]')).length;
+          return { beforeSent, afterBlocked, live: st.live, blockLogs, instBefore, instAfter };
+        })()""")
+        check(
+            'mcu: .modal.wide + READ_ONLY blocks HV/relay + isLive=false without RX + failed connect not persisted',
+            mcu_wide and mcu_res['afterBlocked'] == mcu_res['beforeSent'] and mcu_res['blockLogs'] >= 3 and (not mcu_res['live']) and mcu_res['instAfter'] == mcu_res['instBefore'],
+            (mcu_wide, mcu_res),
+        )
+        # B8: startPickBendZone invokes mapNeed() when map is off (auto-enables map when WebGL is available)
+        b8_ok = await pg.evaluate("(()=>{ if(!MAP_OFF) toggleMapEnabled(); S.pickMode=null; startPickBendZone(); return !MAP_OFF && S.pickMode === 'bend1'; })()")
+        check('map guard: startPickBendZone calls mapNeed() when map is off (B8)', b8_ok)
+        # B9: openModal('rc') closes cleanly without error and renders crisply at 125% zoom
+        await pg.evaluate("SCR.set({ui:'125'}); openModal('rc'); closeModal(); openModal('rc');")
+        await pg.wait_for_timeout(150)
+        rc_ok = await pg.evaluate("(()=>{ const c=document.getElementById('rcModC'); return !!c && c.width > 0 && c.height > 0; })()")
+        check('rc modal: null-safe early close + prepCanvas sizing at 125% zoom (B9)', rc_ok and not pg.er, pg.er)
+        # Safe modal: FAULT_LATCHED never auto-clears; manual 3-step PIN 4000 clears & resets rstC/rstA
+        safe_ok = await pg.evaluate("""(()=>{
+          S.fsm = 'FAULT_LATCHED'; S.rstC = false; S.rstA = false;
+          openModal('safe');
+          const btns = [...document.querySelectorAll('#modalBody .grid3 button')];
+          if(btns.length !== 3) return false;
+          btns[0].click();
+          const st1 = S.fsm === 'FAULT_LATCHED' && S.rstC === true && S.rstA === false;
+          btns[1].click();
+          const st2 = S.fsm === 'FAULT_LATCHED' && S.rstA === true;
+          btns[2].click();
+          return st1 && st2 && S.fsm === 'READY' && S.rstC === false && S.rstA === false;
+        })()""")
+        check('safety: FAULT_LATCHED manual 3-step reset works & clears rstC/rstA', safe_ok)
+        check('mcu/guards/safety: no page errors', not pg.er, pg.er)
+        await pg.context.close()
+
+        # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR & EN, Map On + Map Off)
+        for lang in ('ar', 'en'):
+            pg = await new_page(1280, 720, lang)
+            for ui_val in ('125', '150'):
+                await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
+                await pg.wait_for_timeout(250)
+                iss_on = await pg.evaluate(UI_SCALE_CHECK)
+                await pg.evaluate("if(!MAP_OFF) toggleMapEnabled()")
+                await pg.wait_for_timeout(200)
+                iss_off = await pg.evaluate(UI_SCALE_CHECK)
+                check(
+                    f'1280x720 {lang} ui={ui_val}%: no clipped/covered header, DOCK or status text',
+                    not iss_on and not iss_off and not pg.er,
+                    (iss_on, iss_off, pg.er),
+                )
+            if lang == 'ar':
+                html = await pg.evaluate("buildAiReportHtml(getClientMeta(),runAiInterpretation())")
+                check('report keeps the simulation notice', 'محاكاة' in html and 'ليست نتائج ميدانية' in html)
+            await pg.context.close()
+
         await b.close()
+
+
 asyncio.run(main())
-print('\nfailed:', bad or 'none'); sys.exit(1 if bad else 0)
+print('\nfailed:', bad or 'none', flush=True)
+sys.exit(1 if bad else 0)

@@ -49,7 +49,7 @@ const SCR = (() => {
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;text-rendering:optimizeLegibility;overflow:hidden}
   .app{display:flex;flex-direction:column;height:calc(100dvh / var(--ui,1));width:calc(100vw / var(--ui,1));zoom:var(--ui,1)}
-  .ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:10.5px!important}.ui-tight .brand-txt b{font-size:16px!important}.ui-tight .hdr-earth-wrap{min-width:92px!important}.ui-tight #selLangWrap{min-width:0}
+  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:10.5px!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:90px!important}.ui-tight #selLangWrap{min-width:0}.ui-tight .float-top{max-width:min(344px,calc(100vw / var(--ui,1) - 24px))}
   #map,#geoDepthCanvas{zoom:calc(1 / var(--ui,1))} /* the map keeps true screen pixels, so touches and GPS points stay exact */
 
   /* EXPANDABLE HEADER / TASKBAR */
@@ -202,9 +202,9 @@ const SCR = (() => {
   .g-measure-bar.open{display:flex}
 
   /* FLOATING MAP OVERLAYS */
-  .float-top{position:absolute;top:6px;left:8px;right:auto;max-width:min(400px,calc(100vw - 24px));display:flex;justify-content:flex-start;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
+  .float-top{position:absolute;top:6px;left:8px;right:auto;max-width:min(400px,calc(100vw / var(--ui,1) - 24px));display:flex;justify-content:flex-start;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
   .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(8,14,28,.94);border:1px solid rgba(251,191,36,.48);border-radius:9px;padding:3px 8px;pointer-events:auto;flex-wrap:wrap}
-  .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw - 68px);font-size:10.5px;transition:.18s}
+  .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:10.5px;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
   .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
@@ -1111,7 +1111,7 @@ const SCR = (() => {
           <!-- GPS, OFFLINE MAP & IMPORTANT QUICK CONTROLS -->
           <div class="card sky">
             <div class="card-h" style="color:#7dd3fc">
-              <span data-i18n="cardGps">🔵 الموقع الفعلي (GPS حي)</span>
+              <span data-i18n="cardGps">🔵 الموقع الفعلي الحي</span>
               <span data-sync-text="gpsStatus" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
             </div>
             <div class="mono" style="font-size:10px;background:rgba(0,0,0,.35);padding:4px 6px;border-radius:6px;display:flex;justify-content:space-between">
@@ -1759,7 +1759,7 @@ function squarePlanDrag(cv){
   const fill = .72, draw = (l, w) => { const r = squarePlan(cv, fill, l, w); if(r && !gridBusy()){ r.c.fillStyle = '#fde047'; r.c.beginPath(); r.c.arc(r.x, r.y, 8, 0, 7); r.c.fill(); r.c.strokeStyle = '#050a14'; r.c.lineWidth = 2; r.c.stroke(); } return r; };
   const r = draw(); let on = false, L = 0, W = 0; if(!r || gridBusy()) return;
   cv.onpointerdown = e => { const [x, y] = SCR.at(e, cv); if(Math.hypot(x - r.x, y - r.y) > 26) return; on = true; L = gridLen(); W = gridWid(); cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove = e => { const [x, y] = SCR.at(e, cv); cv.style.cursor = Math.hypot(x - r.x, y - r.y) < 26 || on ? 'nwse-resize' : ''; if(!on) return; const minM = r.k ? Math.max(1, Math.ceil(24 / r.k)) : 1; L = Math.max(minM, Math.round((x - r.x0) / r.k)); W = Math.max(minM, Math.round((y - r.y0) / r.k)); draw(L, W); };
+  cv.onpointermove = e => { const [x, y] = SCR.at(e, cv); cv.style.cursor = Math.hypot(x - r.x, y - r.y) < 26 || on ? 'nwse-resize' : ''; if(!on) return; if(!(r.k > 0)) return; const minM = Math.max(1, Math.ceil(24 / r.k)); L = Math.max(minM, Math.round((x - r.x0) / r.k)); W = Math.max(minM, Math.round((y - r.y0) / r.k)); draw(L, W); };
   cv.onpointerup = () => { if(!on) return; on = false; gridApply('len', L); gridApply('w', W); openModal('grid'); }; cv.onpointercancel = () => { on = false; draw(); };
 }
 function makeMap(o){ try{ return new window.maplibregl.Map(o); } catch(_){ return mapStandIn(); } }
@@ -3347,6 +3347,7 @@ function startPickStartDir(){
   setStatus('1️⃣ اضغط على Google Maps لتحديد نقطة البداية (START)');
 }
 function startPickBendZone(){
+  if(!mapNeed()) return;
   S.bendMode='range'; S.pickMode='bend1';
   document.getElementById('btnPickBend').classList.add('on');
   if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed');
@@ -4499,7 +4500,7 @@ function openModal(id){
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
         <button onclick="clearCalRange()" class="btn">✕</button>
         <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
-        <span style="font-size:10.5px;color:var(--gold2);margin-right:auto">قص Z:</span>
+        <span style="font-size:10.5px;color:var(--gold2);margin-inline-start:auto">قص Z:</span>
         <input type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;drawTomoCanvas();" style="width:95px">
       </div>
       <div style="flex:1;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'grab'}"></canvas></div>
@@ -4597,8 +4598,9 @@ function openModal(id){
     act.style.display = 'inline-block'; act.textContent = '💧 إصلاح الأقطاب الحمراء'; act.onclick = ()=>{ fixPoorStakes(); openModal('rc'); };
     b.innerHTML = `<div style="height:260px"><canvas id="rcModC" style="width:100%;height:100%"></canvas></div>`;
     setTimeout(()=>{
-      const c=document.getElementById('rcModC'), r=c.getBoundingClientRect(); c.width=r.width; c.height=r.height;
-      const ctx=c.getContext('2d'), W=c.width, H=c.height; ctx.fillStyle='#060b14'; ctx.fillRect(0,0,W,H);
+      const c=document.getElementById('rcModC'); if(!c) return;
+      const P=prepCanvas(c); if(!P) return;
+      const {ctx,W,H}=P; ctx.fillStyle='#060b14'; ctx.fillRect(0,0,W,H);
       const bw=Math.max(1.5,Math.min(60,(W-24)/S.electrodes.length-(S.count>64?.8:2)));
       S.electrodes.forEach((e,i)=>{ const h=Math.min(1,e.rc/10)*(H-28); ctx.fillStyle=e.rc>5?'#ef4444':(e.rc>=2?'#f59e0b':'#22c55e'); ctx.fillRect(12+i*((W-24)/S.electrodes.length), H-18-h, bw, h); ctx.fillStyle='#94a3b8'; ctx.font='9px monospace'; ctx.textAlign='center'; if(i===0||(i+1)%elecLabelStep(S.count)===0) ctx.fillText(e.id, 12+i*((W-24)/S.electrodes.length)+bw/2, H-5); });
     }, 40);
@@ -4609,7 +4611,7 @@ function openModal(id){
         <div class="card-h" style="color:#fca5a5">7-State Safety FSM (REV228)</div>
         <div id="fsmTxt" class="mono" style="background:#050810;padding:8px;border-radius:7px;font-size:11px">STATE: ${S.fsm} | PSFB 200kHz 2T:32T | 2× C3M0030170K</div>
         <div class="grid2"><button onclick="S.fsm='FAULT_LATCHED';S.scanning=false;S.rstC=false;S.rstA=false;openModal('safe');" class="btn btn-red">حقن عطل DESAT</button><button onclick="S.fsm='FAULT_LATCHED';S.scanning=false;S.rstC=false;S.rstA=false;openModal('safe');" class="btn btn-red">حقن عطل IMD</button></div>
-        <div class="grid3"><button onclick="S.rstC=true;setStatus('Step 1 Clear OK');" class="btn">1. مسح</button><button onclick="if(S.rstC){S.rstA=true;setStatus('Step 2 ACK OK');}" class="btn">2. ACK</button><button onclick="if(S.rstC&&S.rstA){S.fsm='READY';openModal('safe');}" class="btn btn-gold">3. PIN 4000</button></div>
+        <div class="grid3"><button onclick="S.rstC=true;setStatus('تمت الخطوة 1: مسح العطل');" class="btn">1. مسح</button><button onclick="if(S.rstC){S.rstA=true;setStatus('تمت الخطوة 2: تأكيد العطل');}" class="btn">2. ACK</button><button onclick="if(S.rstC&&S.rstA){S.fsm='READY';S.rstC=false;S.rstA=false;openModal('safe');}" class="btn btn-gold">3. PIN 4000</button></div>
       </div>
       <div class="card" style="border-color:#22c55e">
         <div class="card-h" style="color:#86efac">فاحص مقاومة الأرضي الآمن 50V / 50mA</div>
@@ -5179,6 +5181,20 @@ function openModal(id){
         </div>
       </div>
     </div>`;
+  } else if(id === 'power'){
+    t.textContent = '⏻ الإيقاف والتشغيل (Windows)';
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card sky" style="gap:6px">
+        <div class="card-h" style="color:#7dd3fc"><span>🛡️ الحفظ التلقائي قبل أي إجراء طاقة</span></div>
+        <div style="font-size:12px;color:#cbd5e1;line-height:1.6">يتم حفظ آخر جلسة مسح وإعداداتك تلقائياً قبل إغلاق البرنامج أو إعادة تشغيل أو إيقاف الجهاز.</div>
+      </div>
+      <div class="grid2" style="gap:10px">
+        <button onclick="winPowerAction('restart')" class="btn btn-gold" style="min-height:48px;font-size:13.5px">🔄 إعادة تشغيل الجهاز</button>
+        <button onclick="winPowerAction('shutdown')" class="btn btn-red" style="min-height:48px;font-size:13.5px">⏻ إيقاف تشغيل الجهاز</button>
+        <button onclick="winPowerAction('update')" class="btn btn-sky" style="min-height:48px;font-size:13.5px">🛡️ فحص وتحديث النظام</button>
+        <button onclick="closeEntireApp()" class="btn" style="min-height:48px;font-size:13.5px;border-color:rgba(248,113,113,.6);color:#fecaca">✕ إغلاق البرنامج فقط</button>
+      </div>
+    </div>`;
   }
   bg.classList.add('open');
 }
@@ -5242,7 +5258,7 @@ const I18N = {
     spResume:'▶ استكمال آخر استخدام', spNewGps:'🔵 مسح جديد + GPS حي',
     sub:'خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS', gps:'🔵 موقعي', pick:'📍 بداية/نهاية', m3d:'🌐 خريطة 3D', flip:'🔄 قلب الخريطة', tomo:'🧊 2D / 3D', expandHdr:'▼ المهام', collapseHdr:'▲ المهام', ctrl:'⚙️ التحكم', home:'🏠 صفحة الفتح',
     files:'💾 الملفات المحفوظة', crv:'📈 المنحنيات', tbl:'📋 الجدول', rc:'⚡ مقاومة الأقطاب', set:'⚙️ الإعدادات', upd:'🔄 التحديث', about:'ℹ️ عنا', safe:'🛡️ الأمان REV228',
-    cardGps:'🔵 الموقع الفعلي (GPS حي)', btnCapGps:'📡 التقاط موقعي الفعلي', btnSnapGps:'📍 ابدأ الخط من موقعي', btnGo:'انتقال',
+    cardGps:'🔵 الموقع الفعلي الحي', btnCapGps:'📡 التقاط موقعي الفعلي', btnSnapGps:'📍 ابدأ الخط من موقعي', btnGo:'انتقال',
     cardDepth:'🎯 العمق المطلوب والمصفوفة والأقطاب', lblTargetDepth:'🎯 تحديد العمق المطلوب (متر):', btnAutoFit:'⚡ ضبط المصفوفة والمسافة للعمق',
     cardBend:'↪ تحريك إلكترود أو بداية/نهاية انحناء', bmSingle:'📌 إلكترود واحد', bmRange:'↪ بداية ونهاية', lblElec:'الإلكترود:', pickMap:'👆 اختر من الخريطة', pickBend:'↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط', bendStart:'بداية التحريك:', bendEnd:'نهاية التحريك:', bendL:'⤴ يسار الخط', bendZero:'➖ مستقيم', bendR:'يمين الخط ⤵',
     cardAz:'🧭 زاوية الخط من البداية (START) + الإزاحة', shiftL:'◀ خط يسار', shiftR:'خط يمين ▶',
@@ -5750,7 +5766,7 @@ function stampFileName(base){
 function saveCurrentSurvey(){
   gridCommit();
   const raw = (document.getElementById('inpSaveName')?.value || 'Survey').trim();
-  const name = stampFileName(raw);
+  const name = finalSaveName(raw, true);
   const list = getSavedFiles();
   list.unshift({
     name, date: `${getCurrentClockParts().isoDate} ${getCurrentClockParts().isoTime}`, owner: S.currentUser?.user || 'عام',
@@ -6038,7 +6054,7 @@ function renderSavedLoginUsers(){
   wrap.style.display = 'flex';
   list.innerHTML = arr.map((x, idx) => `
     <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(30,41,59,.92);border:1px solid rgba(212,175,55,.4);border-radius:999px;padding:3px 6px;font-size:11px">
-      <button type="button" onclick="selectSavedLoginUser(${idx})" style="background:transparent;border:none;color:#fde68a;font-weight:800;cursor:pointer;padding:0 3px;font-size:11px">👤 ${x.user}${x.pass?' 🔑':''}</button>
+      <button type="button" onclick="selectSavedLoginUser(${idx})" style="background:transparent;border:none;color:#fde68a;font-weight:800;cursor:pointer;padding:0 3px;font-size:11px">👤 ${cleanTxt(x.user)}${x.pass?' 🔑':''}</button>
       <button type="button" onclick="removeSavedLoginUser(${idx})" title="حذف الاسم" style="background:rgba(239,68,68,.22);border:none;color:#fca5a5;border-radius:50%;width:17px;height:17px;line-height:15px;font-size:10px;cursor:pointer;padding:0">✕</button>
     </div>
   `).join('');
@@ -6214,12 +6230,27 @@ function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
   if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){ const a = SCR.rect(app), r = dr.getBoundingClientRect(); used.push({ side:(r.left - a.left) / a.z > W / 2 ? 'right' : 'left', c:(r.top + r.height / 2 - a.top) / a.z }); }
-  const hit = (sd, c) => used.some(u => u.side === sd && Math.abs(u.c - c) < DOCK_LEN + 6);
-  Object.entries(DOCK).forEach(([id, d]) => {
-    const b = dockEl(d.btn), flat = d.side === 'top' || d.side === 'bottom', lo = (flat ? 0 : T) + DOCK_LEN / 2, hi = (flat ? W : H) - DOCK_LEN / 2, want = Math.max(lo, Math.min(hi, (flat ? 0 : T) + d.at * ((flat ? W : H - T))));
+  const entries = Object.entries(DOCK), pairOverride = {};
+  if(W < DOCK_LEN * 3 + 24 && entries.length === 2){
+    const [[id1, d1], [id2, d2]] = entries;
+    if(d1.side === d2.side && (d1.side === 'top' || d1.side === 'bottom')){
+      const len = Math.min(DOCK_LEN, Math.max(96, Math.floor((W - 14) / 2))), sep = len + 8, lo = len / 2, hi = W - len / 2;
+      const w1 = Math.max(lo, Math.min(hi, d1.at * W)), w2 = Math.max(lo, Math.min(hi, d2.at * W));
+      if(Math.abs(w1 - w2) < len + 6){
+        const mid = Math.max(lo + sep / 2, Math.min(hi - sep / 2, (w1 + w2) / 2));
+        pairOverride[id1] = { c: mid - sep / 2, len };
+        pairOverride[id2] = { c: mid + sep / 2, len };
+      }
+    }
+  }
+  const hit = (sd, c, len) => used.some(u => u.side === sd && Math.abs(u.c - c) < ((u.len || DOCK_LEN) + len) / 2 + 6);
+  entries.forEach(([id, d]) => {
+    const b = dockEl(d.btn), flat = d.side === 'top' || d.side === 'bottom', ov = pairOverride[id], len = ov ? ov.len : DOCK_LEN;
+    const lo = (flat ? 0 : T) + len / 2, hi = (flat ? W : H) - len / 2, want = ov ? ov.c : Math.max(lo, Math.min(hi, (flat ? 0 : T) + d.at * ((flat ? W : H - T))));
     // the nearest free place on this side
-    let c = want; for(let k = 0; k < 400 && hit(d.side, c); k++){ const st = Math.ceil((k + 1) / 2) * 4 * (k % 2 ? -1 : 1), t = want + st; if(t >= lo && t <= hi) c = t; }
-    used.push({ side:d.side, c }); b.dataset.side = d.side; const L = c - DOCK_LEN / 2;
+    let c = want; if(!ov) for(let k = 0; k < 400 && hit(d.side, c, len); k++){ const st = Math.ceil((k + 1) / 2) * 4 * (k % 2 ? -1 : 1), t = want + st; if(t >= lo && t <= hi) c = t; }
+    used.push({ side:d.side, c, len }); b.dataset.side = d.side; const L = c - len / 2;
+    b.style.width = flat && len < DOCK_LEN ? len + 'px' : '';
     b.style.left = (flat ? L : d.side === 'left' ? 0 : W - DOCK_THICK) + 'px'; b.style.top = (!flat ? L : d.side === 'top' ? T : H - DOCK_THICK) + 'px';
     const open = dockEl(id).style.display !== 'none', ar = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' }[d.side][+open], h = `<i style="font-style:normal">${ar}</i><span>${typeof L10N === 'undefined' ? d.lbl : L10N.txt(d.lbl)}</span>`;
     if(b._h !== h){ b._h = h; b.innerHTML = h; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = d.side;
@@ -6852,24 +6883,25 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 // ================= AI GEOPHYSICAL ANALYZER & CLIENT PDF REPORT BUILDER =================
 function getClientMeta(){
   try{
-    return Object.assign({
+    return cleanTxt(Object.assign({
       clientName: '', clientPhone: '', siteName: '',
       engineer: (S.currentUser && S.currentUser.user) ? S.currentUser.user : 'مهندس المسح',
       extraInfo: '', notes: ''
-    }, JSON.parse(localStorage.getItem(userKey('ert_os_client_meta_v1')) || '{}'));
+    }, JSON.parse(localStorage.getItem(userKey('ert_os_client_meta_v1')) || '{}')));
   }catch(_){
     return { clientName:'', clientPhone:'', siteName:'', engineer:'مهندس المسح', extraInfo:'', notes:'' };
   }
 }
 function saveClientMeta(){
-  const meta = {
+  if(!document.getElementById('repClientName')) return getClientMeta();
+  const meta = cleanTxt({
     clientName: (document.getElementById('repClientName')?.value || '').trim(),
     clientPhone: (document.getElementById('repClientPhone')?.value || '').trim(),
     siteName: (document.getElementById('repSiteName')?.value || '').trim(),
     engineer: (document.getElementById('repEngineer')?.value || '').trim(),
     extraInfo: (document.getElementById('repExtraInfo')?.value || '').trim(),
     notes: (document.getElementById('repNotes')?.value || '').trim()
-  };
+  });
   try{ localStorage.setItem(userKey('ert_os_client_meta_v1'), JSON.stringify(meta)); }catch(_){}
   return meta;
 }
@@ -7374,7 +7406,7 @@ async function shareAiReportSocial(channel){
   }
   // Native device share with HTML report file attachment
   try{
-    const body = buildAiReportHtml(cm, ai);
+    const body = L10N.html(buildAiReportHtml(cm, ai));
     const fullDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss')?.textContent||''}</style></head><body>${body}</body></html>`;
     const file = new File([fullDoc], `ERT_Report_${rawName}.html`, { type:'text/html' });
     if(navigator.canShare && navigator.canShare({ files:[file] })){
@@ -7388,7 +7420,7 @@ async function shareAiReportSocial(channel){
     }
   }catch(e){ if(e && e.name === 'AbortError') return; }
   // Desktop fallback: download HTML report + copy summary
-  if(typeof exportAiReportHtml === 'function') exportAiReportHtml();
+  if(typeof exportClientHtmlReport === 'function') exportClientHtmlReport();
   try{ await navigator.clipboard.writeText(summary); }catch(_){}
   setStatus('📥 تم تنزيل ملف التقرير ونسخ الملخص للمشاركة');
 }
@@ -7403,8 +7435,9 @@ async function shareSavedSurveyFile(idx){
   if(!f) return;
   const safeName = (f.name || 'Survey').replace(/[\\/:*?"<>|]/g, '_');
   const summary = `💾 ملف مسح ERT PRO AI 4000: ${f.name}\n📅 التاريخ: ${f.date}\n📏 الأقطاب: ${f.count} - الطول: ${f.lenM}m - العمق: ${f.targetDepthM}m - القراءات: ${f.readingsCount}`.split('\n').concat('⚠️ محاكاة — ليست نتائج ميدانية').map(l => L10N.txt(l)).join('\n');
+  const payload = JSON.stringify({ ...f, notice: SIM_MARK }, null, 2);
   try{
-    const file = new File([JSON.stringify(f, null, 2)], `${safeName}.ert.json`, { type:'application/json' });
+    const file = new File([payload], `${safeName}.ert.json`, { type:'application/json' });
     if(navigator.canShare && navigator.canShare({ files:[file] })){
       await navigator.share({ title: f.name, text: summary, files:[file] });
       setStatus(`📤 تمت مشاركة الملف "${f.name}"`);
@@ -7416,8 +7449,9 @@ async function shareSavedSurveyFile(idx){
     }
   }catch(e){ if(e && e.name === 'AbortError') return; }
   // Fallback: download JSON + offer WhatsApp share of summary
-  const blob = new Blob([JSON.stringify(f, null, 2)], { type:'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${safeName}.ert.json`; a.click();
+  const blob = new Blob([payload], { type:'application/json' });
+  const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `${safeName}.ert.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
   try{ await navigator.clipboard.writeText(summary); }catch(_){}
   if(confirm('تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟')){
     window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
@@ -7634,10 +7668,11 @@ function _buildUniversalTxt(cm, ai){
 }
 
 function _buildSurveyKmlStr(title, ai){
+  const x = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
   const pts = (S.electrodes || []).map(e => `${e.lon.toFixed(6)},${e.lat.toFixed(6)},0`).join(' ');
-  const eMarks = (S.electrodes || []).map(e => `<Placemark><name>E${e.id} (${(e.rc||0).toFixed(1)}k)</name><Point><coordinates>${e.lon.toFixed(6)},${e.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('');
-  const tMarks = packTargets(ai).map((t, i) => `<Placemark><name>T${i+1}: ${t.kind || 'Target'} (${t.z.toFixed(1)}m) - SIMULATION</name><Point><coordinates>${t.lon.toFixed(7)},${t.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${title} - ${SIM_MARK}</name><description>${SIM_MARK}</description><Placemark><name>Survey Line</name><LineString><coordinates>${pts}</coordinates></LineString></Placemark>${eMarks}${tMarks}</Document></kml>`;
+  const eMarks = (S.electrodes || []).map(e => `<Placemark><name>E${x(e.id)} (${(e.rc||0).toFixed(1)}k)</name><Point><coordinates>${e.lon.toFixed(6)},${e.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('');
+  const tMarks = packTargets(ai).map((t, i) => `<Placemark><name>T${i+1}: ${x(t.kind || 'Target')} (${t.z.toFixed(1)}m) - SIMULATION</name><Point><coordinates>${t.lon.toFixed(7)},${t.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(title)} - ${x(SIM_MARK)}</name><description>${x(SIM_MARK)}</description><Placemark><name>Survey Line</name><LineString><coordinates>${pts}</coordinates></LineString></Placemark>${eMarks}${tMarks}</Document></kml>`;
 }
 
 function _buildSurveyCsvStr(){
@@ -7650,7 +7685,7 @@ function buildAllFormatsPackage(idx){
   if(typeof idx === 'number') loadSavedSurvey(idx);
   const cm = saveClientMeta(), ai = runAiInterpretation();
   const rawName = (cm.clientName || cm.siteName || 'Survey').replace(/[\\/:*?"<>|]/g, '_');
-  const body = buildAiReportHtml(cm, ai);
+  const body = L10N.html(buildAiReportHtml(cm, ai));
   const htmlDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss')?.textContent||''}</style></head><body>${body}</body></html>`;
   const projJson = JSON.stringify({ notice:SIM_MARK, name:rawName, client:cm, state:{ startLat:S.startLat, startLon:S.startLon, azDeg:S.azDeg, spacingVal:S.spacingVal, unit:S.unit, targetDepthM:S.targetDepthM, electrodes:S.electrodes, readings:S.readings, grid:S.grid }, ai }, null, 2);
   const files = [
@@ -7671,9 +7706,11 @@ function exportAllFormatsBundle(idx){
   if(packEmpty(idx)) return;
   const pkg = buildAllFormatsPackage(idx);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(pkg.blob);
+  const u = URL.createObjectURL(pkg.blob);
+  a.href = u;
   a.download = pkg.zipName;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
   setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)`);
 }
 
@@ -7960,9 +7997,11 @@ const MCU_HUB = (() => {
     ].join('\r\n');
     const blob = new Blob([bat], { type:'text/plain;charset=utf-8' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    const u = URL.createObjectURL(blob);
+    a.href = u;
     a.download = `ERT_Driver_Helper_${safeName}.bat`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
     addLog('DRV', 'تم تنزيل ملف مساعد تعريف ويندوز');
     setStatus('📥 تم تنزيل ملف مساعد تعريف ويندوز');
   }
@@ -7988,6 +8027,9 @@ const MCU_HUB = (() => {
   }
 
   async function runAutoInstallPipeline(dev, liveConnectFn){
+    if(state.status === 'connected' || state.serialPort || state.ws || state.hbTimer || state.usbDevice || state.hidDevice || state.bleDevice){
+      await disconnect();
+    }
     state.status = 'installing'; state.replied = false; state.tTx = 0; state.latencyMs = null; state.txCount = state.rxCount = 0;
     state.progress = 10;
     state.stepIdx = 0;
@@ -8008,16 +8050,6 @@ const MCU_HUB = (() => {
     await wait(180);
     state.progress = 58; state.stepIdx = 2; refreshModalIfOpen();
 
-    // Save/update installed driver profile permanently in ERT OS 4000
-    const key = dev.id || `${dev.mode}_${dev.vid||0}_${dev.pid||0}_${dev.name}`;
-    dev.id = key;
-    installed = [dev, ...installed.filter(x => x.id !== key)].slice(0, 24);
-    saveInstalled();
-    addLog('DRV', `تم حفظ بيانات الجهاز في البرنامج (${dev.framing}). تعريف ويندوز لا يتغير من هنا`);
-    if(cfg.autoInstallWinScript && !dev.simulated){
-      downloadWindowsAutoDriverPack(dev);
-    }
-
     await wait(180);
     state.progress = 80; state.stepIdx = 3; refreshModalIfOpen();
 
@@ -8034,6 +8066,16 @@ const MCU_HUB = (() => {
       state.stepIdx = -1;
       refreshModalIfOpen();
       return false;
+    }
+
+    // Save/update installed driver profile only after connection succeeds
+    const key = dev.id || `${dev.mode}_${dev.vid||0}_${dev.pid||0}_${dev.name}`;
+    dev.id = key;
+    installed = [dev, ...installed.filter(x => x.id !== key)].slice(0, 24);
+    saveInstalled();
+    addLog('DRV', `تم حفظ بيانات الجهاز في البرنامج (${dev.framing}). تعريف ويندوز لا يتغير من هنا`);
+    if(cfg.autoInstallWinScript && !dev.simulated){
+      downloadWindowsAutoDriverPack(dev);
     }
 
     await wait(150);
@@ -8144,7 +8186,7 @@ const MCU_HUB = (() => {
     device.addEventListener('gattserverdisconnected', () => {
       addLog('SYS', 'انقطع اتصال البلوتوث BLE');
       if(state.status === 'connected'){ state.status = 'disconnected'; refreshModalIfOpen(); }
-    });
+    }, { once: true });
     const NUS_SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
     const HM10_SVC = '0000ffe0-0000-1000-8000-00805f9b34fb';
     try{
@@ -8650,7 +8692,7 @@ const MCU_HUB = (() => {
             <input type="text" value="${_safe(cfg.remoteTopic)}" onchange="MCU_HUB.updateCfg('remoteTopic',this.value)" style="width:100%;margin-top:4px">
           </label>
           <label style="font-size:11px;color:#cbd5e1">رمز المصادقة (في الذاكرة فقط — لا يُحفظ):
-            <input type="password" value="${_remoteTokenMem.replace(/"/g,'&quot;')}" onchange="MCU_HUB.updateCfg('remoteToken',this.value)" placeholder="اختياري" style="width:100%;margin-top:4px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px">
+            <input type="password" value="${_remoteTokenMem.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}" onchange="MCU_HUB.updateCfg('remoteToken',this.value)" placeholder="اختياري" style="width:100%;margin-top:4px;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:35px">
           </label>
         </div>
       </div>`;
@@ -9531,7 +9573,40 @@ const L10N = (() => {
    "التوصيات الهندسية (تُطبّق بعد مسح ميداني حقيقي ومراجعة مختص)": "Engineering recommendations (apply only after a real field survey and specialist review)",
    "توقيع المهندس المسؤول:": "Responsible engineer's signature:",
    "اعتماد العميل / المشرف:": "Client / supervisor approval:",
-   "ملاحظات إضافية:": "Additional notes:"
+   "ملاحظات إضافية:": "Additional notes:",
+   "المهام": "Tasks",
+   "الإعدادات": "Settings",
+   "عنا": "About",
+   "🗺️ تحميل خرائط Google ثلاثية الأبعاد": "🗺️ Loading Google 3D Maps",
+   "🔵 تحديد الموقع الحالي": "🔵 Detecting current location",
+   "🛡️ نظام الأمان": "🛡️ Safety system",
+   "🔎 مسح عناوين RS485": "🔎 Scan RS485 addresses",
+   "192.168.4.1 أو ert-mcu.local": "192.168.4.1 or ert-mcu.local",
+   "▦ {}/{} خطوط": "▦ {}/{} lines",
+   "مسح عمق {}م": "Survey depth {}m",
+   "⚠️ أكمل الخط الحالي واحفظه أولاً": "⚠️ Finish and save the current line first",
+   "🔇 مكتوم": "🔇 Muted",
+   "🛟 تم استرجاع عملك": "🛟 Your work has been restored",
+   "🛟 تم استرجاع عملك، القراءة {}/{}. اضغط ▶ للمتابعة": "🛟 Your work has been restored, reading {}/{}. Press ▶ to continue",
+   "🛟 تم استرجاع عملك — مربع {}/{} خطوط، القراءة {}/{}. اضغط ▶ للمتابعة": "🛟 Your work has been restored — square {}/{} lines, reading {}/{}. Press ▶ to continue",
+   "🛟 تم استرجاع عملك (مربع: {}/{} خطوط)": "🛟 Your work has been restored (square: {}/{} lines)",
+   "خريطة Google 3D الحية جاهزة — استخدم الشريط الجانبي للطبقات والـ 3D والدبابيس": "Live Google 3D map ready — use the side bar for layers, 3D and pins",
+   "🔵 الموقع الفعلي (GPS حي)": "🔵 Real location (live GPS)",
+   "🔵 الموقع الفعلي الحي": "🔵 Live real location",
+   "🔌 نظام الاتصال بالميكروكنترولر": "🔌 Microcontroller communications",
+   "جاري التحميل...": "Loading...",
+   "أدخل Google OAuth Client ID أولاً (ينتهي بـ .apps.googleusercontent.com). يمكنك اتباع الخطوات الثلاث أسفل الزر للحصول عليه مجاناً لموقعك.": "Enter your Google OAuth Client ID first (ends with .apps.googleusercontent.com). Follow the 3 steps below the button to get one free for your site.",
+   "⚠️ منفذ GPS التسلسلي (Web Serial) متاح في Chrome / Edge على Windows/Linux/Android. يمكنك استخدام GPS الجهاز الداخلي بالضغط على \"التقاط موقعي الفعلي\" (يعمل بدون إنترنت عبر الأقمار الصناعية).": "⚠️ Serial GPS (Web Serial) is available in Chrome / Edge on Windows/Linux/Android. You can use the device's built-in GPS via \"Capture My GPS\" (works offline via satellites).",
+   "تم تنزيل ملف المسح (.ert.json) ونسخ الملخص. هل تريد فتح واتساب لإرسال الملخص الآن؟": "Survey file (.ert.json) downloaded and summary copied. Open WhatsApp to send the summary now?",
+   "تمت الخطوة 1: مسح العطل": "Step 1 complete: fault cleared",
+   "تمت الخطوة 2: تأكيد العطل": "Step 2 complete: fault acknowledged",
+   "⏻ الإيقاف والتشغيل (Windows)": "⏻ Power & Windows",
+   "🛡️ الحفظ التلقائي قبل أي إجراء طاقة": "🛡️ Auto-save before any power action",
+   "يتم حفظ آخر جلسة مسح وإعداداتك تلقائياً قبل إغلاق البرنامج أو إعادة تشغيل أو إيقاف الجهاز.": "Your latest survey session and settings are saved automatically before closing the app, restarting, or shutting down the device.",
+   "🔄 إعادة تشغيل الجهاز": "🔄 Restart device",
+   "⏻ إيقاف تشغيل الجهاز": "⏻ Shut down device",
+   "🛡️ فحص وتحديث النظام": "🛡️ Check & update system",
+   "✕ إغلاق البرنامج فقط": "✕ Close app only"
   });
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k].split('{}') });
