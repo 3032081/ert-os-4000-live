@@ -3159,9 +3159,71 @@ function rotateMap3D(deg){
   S.mapYaw = nextB;
   map.easeTo({ bearing: nextB, pitch: Math.max(45, map.getPitch()), duration: 400 });
 }
+let _compassGotSensor = false, _compassTimer = null, _compassBound = false;
+function _compassDirName(deg){
+  const dirs = ['شمال N','شمال شرق NE','شرق E','جنوب شرق SE','جنوب S','جنوب غرب SW','غرب W','شمال غرب NW'];
+  return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+}
+function _onDeviceHeading(ev){
+  if(!S.compassLive) return;
+  let h = null;
+  if(typeof ev.webkitCompassHeading === 'number') h = ev.webkitCompassHeading;
+  else if(ev.absolute === true && typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
+  else if(typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
+  if(h === null || isNaN(h)) return;
+  _compassGotSensor = true;
+  if(_compassTimer){ clearTimeout(_compassTimer); _compassTimer = null; }
+  S.mapYaw = h;
+  const needle = document.getElementById('gCompassNeedle');
+  if(needle) needle.style.transform = `rotate(${-h}deg)`;
+  if(!MAP_OFF) map.jumpTo({ bearing: h });
+  setStatus(`🧭 البوصلة الحية: ${Math.round(h)}° (${_compassDirName(h)})`);
+}
 function resetNorth(){
+  S.compassLive = false;
   S.mapYaw = 0;
-  map.easeTo({ bearing: 0, duration: 500 });
+  document.getElementById('gBtnCompass')?.classList.remove('on');
+  if(_compassTimer){ clearTimeout(_compassTimer); _compassTimer = null; }
+  if(!MAP_OFF) map.easeTo({ bearing: 0, duration: 450 });
+  const needle = document.getElementById('gCompassNeedle');
+  if(needle) needle.style.transform = 'rotate(0deg)';
+  setStatus('🧭 تم توجيه الخريطة للشمال الحقيقي (0°)');
+}
+async function toggleCompassMode(){
+  const b = (!MAP_OFF && map.getBearing) ? Math.abs(map.getBearing()) : 0;
+  if(S.compassLive || b > 2){ resetNorth(); return; }
+  S.compassLive = true;
+  _compassGotSensor = false;
+  document.getElementById('gBtnCompass')?.classList.add('on');
+  try{
+    if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      const perm = await DeviceOrientationEvent.requestPermission();
+      if(perm !== 'granted'){
+        S.compassLive = false;
+        document.getElementById('gBtnCompass')?.classList.remove('on');
+        setStatus('⚠️ لم يتم منح إذن حساس البوصلة');
+        return;
+      }
+    }
+  }catch(_){}
+  if(!_compassBound){
+    _compassBound = true;
+    window.addEventListener('deviceorientationabsolute', _onDeviceHeading, true);
+    window.addEventListener('deviceorientation', _onDeviceHeading, true);
+  }
+  setStatus('🧭 جاري قراءة البوصلة الحية...');
+  if(_compassTimer) clearTimeout(_compassTimer);
+  _compassTimer = setTimeout(() => {
+    if(!S.compassLive || _compassGotSensor) return;
+    S.compassLive = false;
+    const az = ((S.azDeg || 90) % 360 + 360) % 360;
+    const targetB = az > 2 ? az : 45;
+    S.mapYaw = targetB;
+    if(!MAP_OFF) map.easeTo({ bearing: targetB, duration: 500 });
+    const needle = document.getElementById('gCompassNeedle');
+    if(needle) needle.style.transform = `rotate(${-targetB}deg)`;
+    setStatus(`🧭 توجيه مع خط المسح (${Math.round(targetB)}° ${_compassDirName(targetB)}) — اضغط مرة أخرى للشمال 0°`);
+  }, 600);
 }
 function setUndergroundStyle(m){
   S.ugStyle = m;
