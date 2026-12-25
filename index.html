@@ -47,9 +47,9 @@ const SCR = (() => {
     --txt:#ffffff; --mut:#cbd5e1; --sky:#38bdf8; --ok:#22c55e; --err:#f87171;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;text-rendering:optimizeLegibility;overflow:hidden}
+  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;font-size:14px;font-weight:700;text-rendering:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
   .app{display:flex;flex-direction:column;height:calc(100dvh / var(--ui,1));width:calc(100vw / var(--ui,1));zoom:var(--ui,1)}
-  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:10.5px!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:90px!important}.ui-tight #selLangWrap{min-width:0}.ui-tight .float-top{max-width:min(344px,calc(100vw / var(--ui,1) - 24px))}
+  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:11.5px!important;font-weight:800!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:90px!important}.ui-tight #selLangWrap{min-width:0}.ui-tight .float-top{max-width:min(344px,calc(100vw / var(--ui,1) - 24px))}
   #map,#geoDepthCanvas{zoom:calc(1 / var(--ui,1))} /* the map keeps true screen pixels, so touches and GPS points stay exact */
 
   /* EXPANDABLE HEADER / TASKBAR */
@@ -62,13 +62,13 @@ const SCR = (() => {
   .brand-txt b{color:#fef08a;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:1.1;display:block}
   .brand-oem{display:block;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.5px;color:#fef08a;text-shadow:0 1px 0 #c98a12,0 2px 0 #9a6208,0 3px 0 #6b3f04,0 4px 6px rgba(0,0,0,.65);line-height:1.1;margin-bottom:-3px;white-space:nowrap;text-align:center}
   .hdr-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:12.5px}
-  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:5px}.hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:12.5px}}
+  .hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:13px;font-weight:800}
+  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:5px}.hdr-acts .btn{min-height:40px;padding:6px 11px;font-size:13px;font-weight:800}}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
   header.expanded .hdr-extra{display:flex}
   /* Two grips the user can move to any side; each opens a full screen from its own side */
   .app{position:relative}
-  .dock-grip{position:absolute;z-index:1500;width:148px;height:26px;padding:0;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:12px;font-weight:800;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 4px 12px rgba(56,189,248,.32)}
+  .dock-grip{position:absolute;z-index:1500;width:148px;height:26px;padding:0;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:13px;font-weight:900;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 4px 12px rgba(56,189,248,.32)}
   .dock-grip:hover,.dock-grip.on{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
   .dock-grip[data-side="top"]{border-top:none;border-radius:0 0 12px 12px} .dock-grip[data-side="bottom"]{border-bottom:none;border-radius:12px 12px 0 0}
   .dock-grip:is([data-side="left"],[data-side="right"]){width:26px;height:148px;flex-direction:column} .dock-grip:is([data-side="left"],[data-side="right"]) span{writing-mode:vertical-rl}
@@ -78,11 +78,11 @@ const SCR = (() => {
   .dock-panel[data-side="left"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:32px;right:auto;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkLeft}
   .dock-panel[data-side="right"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:auto;right:32px;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkRight}
   @keyframes dkTop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkBot{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}} @keyframes dkRight{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
-  .dock-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800;color:#fde047;padding-bottom:6px;border-bottom:1px solid rgba(251,191,36,.22)}
+  .dock-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:17px;font-weight:900;color:#fde047;padding-bottom:6px;border-bottom:1px solid rgba(251,191,36,.22)}
   .dock-h>span:first-child{margin-inline-end:auto}
-  #botTaskbarBody.dock-panel{width:min(920px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px} #botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:13.5px;white-space:normal}
-  #lineToolsBody.dock-panel{width:min(1240px,calc(100% - 24px));grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13px}
-  @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:12.5px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
+  #botTaskbarBody.dock-panel{width:min(920px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px} #botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:14.5px;font-weight:800;white-space:normal}
+  #lineToolsBody.dock-panel{width:min(1240px,calc(100% - 24px));grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13.5px;font-weight:800}
+  @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:13px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
   @media(min-width:1000px){.modal.wide #modalBody{zoom:1.14}}
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
@@ -108,7 +108,7 @@ const SCR = (() => {
   .lang-opt:hover,.lang-opt.active{background:rgba(251,191,36,.22);color:#fef08a}
 
   /* BUTTONS & INPUTS (MODERN 3D TACTILE FUNCTION-CODED DESIGN) */
-  .btn{padding:6px 12px;min-height:36px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:1.25;border:1px solid rgba(251,191,36,.42);border-bottom:3px solid #091020;background:linear-gradient(180deg,#233559 0%,#14213d 55%,#0c1528 100%);color:#f8fafc;cursor:pointer;white-space:nowrap;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease,border-color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);min-width:0;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+  .btn{padding:6px 12px;min-height:36px;border-radius:10px;font-size:13.5px;font-weight:800;line-height:1.25;border:1px solid rgba(251,191,36,.42);border-bottom:3px solid #091020;background:linear-gradient(180deg,#233559 0%,#14213d 55%,#0c1528 100%);color:#f8fafc;cursor:pointer;white-space:nowrap;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease,border-color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);min-width:0;text-shadow:none}
   .btn:hover{border-color:#fef08a;color:#fef08a;filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.24)}
   .btn:active{transform:translateY(2px);border-bottom-width:1px;box-shadow:0 1px 4px rgba(0,0,0,.6) inset}
   .btn.on{background:linear-gradient(180deg,rgba(251,191,36,.42) 0%,rgba(217,119,6,.32) 100%);border-color:#fde047;border-bottom:3px solid #92400e;color:#fef9c3;box-shadow:0 0 14px rgba(251,191,36,.32),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -124,7 +124,7 @@ const SCR = (() => {
   .btn-yellow{background:linear-gradient(180deg,#fef08a 0%,#facc15 55%,#ca8a04 100%);color:#0b1120;border:1px solid #fef9c3;border-bottom:3px solid #713f12;text-shadow:none;box-shadow:0 4px 14px rgba(234,179,8,.4),inset 0 1px 0 rgba(255,255,255,.6)}
   .btn-yellow:hover{color:#050a14}
   .btn-smart{background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;border:1.5px solid #fbbf24;border-bottom:3px solid #b45309;box-shadow:0 5px 16px rgba(56,189,248,.38),0 0 10px rgba(251,191,36,.22),inset 0 1px 0 rgba(253,224,71,.42)}
-  select,input[type=number],input[type=text]{background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.52);border-radius:8px;padding:6px 9px;min-height:36px;font-size:12.5px;font-weight:700;outline:none;min-width:0;max-width:100%}
+  select,input[type=number],input[type=text]{background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.52);border-radius:8px;padding:6px 9px;min-height:36px;font-size:13.5px;font-weight:800;outline:none;min-width:0;max-width:100%}
   input[type=range]{width:100%;accent-color:#fbbf24;cursor:pointer}
 
   /* WORKSPACE */
@@ -154,7 +154,7 @@ const SCR = (() => {
   .card.gold{border-color:rgba(251,191,36,.58);box-shadow:0 2px 12px rgba(251,191,36,.08)}
   .card.sky{border-color:rgba(56,189,248,.62);background:linear-gradient(160deg,#0f2140 0%,#0b172e 100%)}
   .card.purp{border-color:rgba(192,132,252,.62);background:linear-gradient(160deg,#1a1638 0%,#10142a 100%)}
-  .card-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#fef08a;gap:6px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:800;color:#fef08a;gap:6px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;min-width:0}
   .grid2>*,.grid3>*{min-width:0}
@@ -206,41 +206,77 @@ const SCR = (() => {
   /* FLOATING MAP OVERLAYS */
   .float-top{position:absolute;top:6px;left:8px;right:auto;max-width:min(400px,calc(100vw / var(--ui,1) - 24px));display:flex;justify-content:flex-start;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
   .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(8,14,28,.94);border:1px solid rgba(251,191,36,.48);border-radius:9px;padding:3px 8px;pointer-events:auto;flex-wrap:wrap}
-  .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:10.5px;transition:.18s}
+  .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11.5px;font-weight:700;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
   .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
-  .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:13.5px;font-weight:800;border-radius:10px}
+  .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:14px;font-weight:800;border-radius:10px}
   .sec-splitter{height:8px;min-height:8px;padding:0;background:linear-gradient(90deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650;transition:.15s}
   .sec-splitter:hover,.sec-splitter.active{background:var(--gold);height:10px}
   .sec-splitter::after{content:"⋯";color:#fef08a;font-size:15px;font-weight:900;line-height:1}
   .mini-sec{height:165px;min-height:86px;max-height:76%;background:#060c17;display:flex;flex-direction:column;flex-shrink:0;z-index:600}
-  .mini-sec-h{padding:5px 8px;background:#0e182c;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;border-bottom:1px solid rgba(255,255,255,.12);gap:6px;flex-wrap:wrap}
+  .mini-sec-h{padding:5px 8px;background:#0e182c;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.12);gap:6px;flex-wrap:wrap}
   .mini-sec canvas{width:100%;flex:1;min-height:0;display:block}
 
   /* FOOTER SEGMENTED RESISTIVITY BAR */
   footer{padding:5px 10px 7px;background:#080f1e;border-top:1.5px solid rgba(251,191,36,.52);display:flex;flex-direction:column;gap:4px;flex-shrink:0;z-index:1000}
-  .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;flex-wrap:wrap}
-  .badge{padding:2px 8px;border-radius:6px;font-weight:700;font-size:11px}
+  .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;flex-wrap:wrap}
+  .badge{padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px}
   .b-err{background:rgba(239,68,68,.28);border:1px solid rgba(248,113,113,.65);color:#fee2e2}
   .b-qual{background:rgba(34,197,94,.28);border:1px solid rgba(74,222,128,.65);color:#dcfce7}
-  .seg-bar{height:22px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:700}
+  .seg-bar{height:24px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:11.5px;font-weight:800}
   .seg-z{display:flex;align-items:center;justify-content:center;padding:0 3px;border-left:1px solid rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* MODALS (MOVABLE & RESIZABLE) */
   .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
   .modal-bg.open{display:flex}
   .modal{position:relative;zoom:var(--ui,1);width:960px;max-width:calc(98vw / var(--ui,1));min-width:300px;min-height:240px;max-height:calc(94dvh / var(--ui,1));background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 18px 60px rgba(0,0,0,.8)}
-  .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--gold2);font-size:13.5px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
-  .modal-b{padding:10px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab}
+  .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--gold2);font-size:15px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
+  .modal-b{padding:10px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;font-size:14px;font-weight:600;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab}
   .modal-b.dragging{cursor:grabbing;user-select:none}
-  table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
   th{position:sticky;top:0;background:#142038;color:var(--gold2);padding:6px 5px;border-bottom:1px solid var(--border);text-align:center}
   td{padding:5px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
   .curves-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:460px}
   @media(max-width:700px){.curves-grid{grid-template-columns:1fr;height:auto}}
   .curve-box{background:#060b14;border:1px solid var(--border);border-radius:10px;padding:7px;display:flex;flex-direction:column;min-height:175px}
   .curve-box canvas{width:100%;flex:1;display:block}
+  @media(min-width:900px) and (max-width:1340px){.mini-sec-h .btn{font-size:12px;padding:5px 9px}}
+  /* ENGINEERING LIBRARY & MANUALS (.lib-*) */
+  .lib-shell{display:grid;grid-template-columns:258px minmax(0,1fr);gap:12px;height:calc(74dvh / var(--ui,1));min-height:420px}
+  .lib-nav{display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#0c172b,#070e1c);border:1px solid rgba(251,191,36,.32);border-radius:12px;padding:9px;overflow-y:auto}
+  .lib-nav-item{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(15,26,48,.72);color:#e2e8f0;cursor:pointer;text-align:start;transition:all .14s ease;width:100%}
+  .lib-nav-item:hover{border-color:rgba(251,191,36,.65);background:rgba(30,48,84,.9);color:#fff}
+  .lib-nav-item.act{border-color:#fde047;background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(14,165,233,.16));color:#fef9c3;box-shadow:0 4px 14px rgba(251,191,36,.18)}
+  .lib-nav-ico{font-size:20px;line-height:1.1;flex-shrink:0}
+  .lib-nav-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .lib-nav-txt b{font-size:13px;font-weight:800;line-height:1.25}
+  .lib-nav-txt small{font-size:11px;font-weight:600;color:#94a3b8;line-height:1.25}
+  .lib-nav-item.act small{color:#fde68a}
+  .lib-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+  .lib-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:12px;background:linear-gradient(180deg,#12203b,#0a1326);border:1px solid rgba(56,189,248,.3)}
+  .lib-search{flex:1;min-width:190px;padding:7px 12px;border-radius:9px;border:1px solid rgba(251,191,36,.4);background:#060c18;color:#fff;font-size:13px;font-weight:700}
+  .lib-doc{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;border-radius:12px;background:linear-gradient(180deg,#091224,#060b16);border:1px solid rgba(251,191,36,.28);line-height:1.75;color:#eef2ff;font-size:14px;font-weight:600}
+  .lib-hero{padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(56,189,248,.12) 60%,rgba(124,58,237,.14));border:1px solid rgba(251,191,36,.45);margin-bottom:14px}
+  .lib-hero h2{margin:0 0 5px;font-size:19px;font-weight:900;color:#fef08a}
+  .lib-hero p{margin:0;font-size:13.5px;color:#cbd5e1} .lib-hero .lib-sim{color:#fca5a5;font-weight:800}
+  .lib-sec{margin:0 0 14px;padding:13px 15px;border-radius:11px;background:rgba(15,26,48,.78);border:1px solid rgba(148,163,184,.22)}
+  .lib-sec h3{margin:0 0 8px;font-size:15.5px;font-weight:900;color:#7dd3fc;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .lib-sec ul,.lib-sec ol{margin:6px 0 0;padding-inline-start:20px}
+  .lib-sec li{margin-bottom:5px}
+  .lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",ui-monospace,monospace;font-size:14.5px;font-weight:800;color:#fef08a;background:#050a14;border:1px solid rgba(251,191,36,.45);border-radius:9px;padding:9px 12px;margin:8px 0;letter-spacing:.3px;overflow-x:auto}
+  .lib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+  .lib-card{padding:11px 13px;border-radius:10px;background:#071020;border:1px solid rgba(56,189,248,.28);display:flex;flex-direction:column;gap:6px}
+  .lib-card-h{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .lib-card-h b{color:#fde047;font-size:14px}
+  .lib-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);direction:ltr}
+  .lib-svg{width:100%;height:56px;background:#040812;border:1px solid rgba(148,163,184,.2);border-radius:8px;display:block}
+  .lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}
+  .lib-tbl th{background:#122240;color:#fef08a;padding:7px 8px;border:1px solid rgba(251,191,36,.28);position:static}
+  .lib-tbl td{padding:7px 8px;border:1px solid rgba(148,163,184,.2);text-align:start}
+  .lib-warn{padding:10px 12px;border-radius:9px;background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.55);color:#fecaca;margin:8px 0;font-size:13px}
+  .lib-tip{padding:10px 12px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.45);color:#a7f3d0;margin:8px 0;font-size:13px}
+  @media(max-width:860px){.lib-shell{grid-template-columns:1fr;height:auto}.lib-nav{flex-direction:row;overflow-x:auto;overflow-y:hidden}.lib-nav-item{min-width:190px;flex-shrink:0}}
 
   /* PULSING GOOGLE-STYLE LIVE GPS BLUE DOT */
   .gps-dot-wrap{position:relative;width:24px;height:24px;pointer-events:none}
@@ -623,6 +659,7 @@ const SCR = (() => {
       <span style="width:1px;height:24px;background:rgba(212,175,55,.28);margin:0 2px"></span>
       <button onclick="S.settingsPage='home';openModal('settings')" id="btnSetTop" data-i18n="set" class="btn">⚙️ الإعدادات</button>
       <button onclick="openModal('update')" id="btnUpdTop" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+      <button onclick="openModal('manual')" id="btnManualTop" class="btn btn-gold">📚 المكتبة والتعليمات</button>
       <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
       <button onclick="openModal('safe')" id="btnSafeTop" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
     </div>
@@ -719,9 +756,14 @@ const SCR = (() => {
           <select id="selArray" onchange="rebuildSurvey(false)">
             <option value="full_matrix" selected>🔷 مصفوفة كاملة (حسب العمق)</option>
             <option value="wenner">Wenner-Alpha (كامل)</option>
+            <option value="wenner_beta">Wenner-Beta</option>
+            <option value="wenner_gamma">Wenner-Gamma</option>
             <option value="schlum">Schlumberger (كامل)</option>
             <option value="dipole">Dipole-Dipole (كامل)</option>
             <option value="gradient">Multi-Gradient (كامل)</option>
+            <option value="pole_dipole">Pole-Dipole</option>
+            <option value="pole_pole">Pole-Pole</option>
+            <option value="reciprocal">Reciprocal QC</option>
           </select>
           <select id="selScen" onchange="rebuildSurvey(false)">
             <option value="gold_void">فراغ + عرق ذهب</option>
@@ -1108,6 +1150,7 @@ const SCR = (() => {
           <button onclick="openModal('mcu')" class="btn btn-sky">🔌 الميكروكنترولر</button>
           <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
           <button onclick="openModal('update')" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+          <button onclick="openModal('manual')" class="btn btn-gold">📚 المكتبة والتعليمات</button>
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
         </div>
@@ -1186,9 +1229,14 @@ const SCR = (() => {
               <select data-sync="selArray" onchange="syncFromMirror(this)">
                 <option value="full_matrix" selected>🔷 مصفوفة كاملة</option>
                 <option value="wenner">Wenner-Alpha</option>
+                <option value="wenner_beta">Wenner-Beta</option>
+                <option value="wenner_gamma">Wenner-Gamma</option>
                 <option value="schlum">Schlumberger</option>
                 <option value="dipole">Dipole-Dipole</option>
                 <option value="gradient">Multi-Gradient</option>
+                <option value="pole_dipole">Pole-Dipole</option>
+                <option value="pole_pole">Pole-Pole</option>
+                <option value="reciprocal">Reciprocal QC</option>
               </select>
               <select data-sync="selScen" onchange="syncFromMirror(this)">
                 <option value="gold_void">فراغ + عرق ذهب</option>
@@ -1704,11 +1752,22 @@ function drawFieldSide(){
   if(P){
     const { ctx:c, W, H } = P, pad = 24, y0 = Math.max(Math.min(H * .42, 52), H * .3), X = k => pad + k / (N - 1) * (W - 2 * pad), r = Math.max(2.5, Math.min(9, (W - 2 * pad) / N * .3, H * .08)), step = Math.max(1, Math.ceil(N * 30 / (W - 2 * pad)));
     c.textAlign = 'center'; c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(4, y0); c.lineTo(W - 4, y0); c.stroke();
-    const use = now ? { [now.a - 1]:'A', [now.b - 1]:'B', [now.m - 1]:'M', [now.n - 1]:'N' } : {};
+    const use = {};
     if(now){
-      const xa = X(now.a - 1), xb = X(now.b - 1), mx = (xa + xb) / 2, w = Math.abs(xb - xa) / 2, room = H - y0 - 16;
+      if(now.a > 0) use[now.a - 1] = 'A';
+      if(now.b > 0) use[now.b - 1] = 'B';
+      if(now.m > 0) use[now.m - 1] = 'M';
+      if(now.n > 0) use[now.n - 1] = 'N';
+      const xa = X(now.a - 1), room = H - y0 - 16;
       c.setLineDash(ph ? [7, 6] : [3, 7]); c.lineDashOffset = -ph * performance.now() / 28;
-      for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.ellipse(mx, y0, w, Math.max(2, Math.min(room, w * .9) * k / 3), 0, 0, Math.PI); c.stroke(); }
+      if(now.b > 0){
+        const xb = X(now.b - 1), mx = (xa + xb) / 2, w = Math.abs(xb - xa) / 2;
+        for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.ellipse(mx, y0, w, Math.max(2, Math.min(room, w * .9) * k / 3), 0, 0, Math.PI); c.stroke(); }
+      } else {
+        // Remote infinity return B -> ∞ (Pole-Pole / Pole-Dipole): radial hemispherical current shells around A
+        const maxR = Math.max(12, Math.min(room, (W - 2 * pad) * 0.28));
+        for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.arc(xa, y0, maxR * k / 3, 0, Math.PI); c.stroke(); }
+      }
       c.setLineDash([]);
     }
     E.forEach((e, k) => {
@@ -1739,7 +1798,7 @@ function drawFieldSide(){
     R.forEach((q, k) => { c.fillStyle = ertColor(q.rho, 1); c.fillRect(x0 + k * L / M + 1, Y(q.rho), L / M - 2, H - 5 - Y(q.rho)); });
   }
   put('fvPhase', S.checking ? 'فحص الأقطاب...' : !live ? (i >= n && n ? 'اكتمل المسح' : i ? 'متوقف' : 'في انتظار بدء المسح') : ph > 0 ? 'حقن موجب' : ph < 0 ? 'حقن سالب' : 'قياس بعد فصل التيار');
-  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? `A${now.a} B${now.b} M${now.m} N${now.n}` : '—');
+  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? `A${now.a} B${now.b||'∞'} M${now.m} N${now.n||'∞'}` : '—');
   put('fvRho', last ? last.rho + ' Ω·m' : '—'); put('fvV', last ? last.v + ' mV' : '—'); put('fvZ', last ? fmtD(last.z) : '—'); put('fvCnt', `${i}/${n}`);
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
@@ -3083,9 +3142,9 @@ function buildBentLine(){
   for(let k=1; k<N; k++){
     let acc = 0;
     while(acc < aM){
-      const nx = cx + fine, ny = perpAt(nx);
-      acc += Math.hypot(nx - cx, ny - cy);
-      cx = nx; cy = ny;
+      let nx = cx + fine, ny = perpAt(nx), st = Math.hypot(nx - cx, ny - cy);
+      if(acc + st >= aM - 1e-9){ const u = (aM - acc) / st; nx = cx + fine * u; ny = cy + (ny - cy) * u; st = aM - acc + 1e-9; } // stop exactly on the electrode
+      acc += st; cx = nx; cy = ny;
     }
     pts.push({x:cx, y:cy});
   }
@@ -3600,8 +3659,11 @@ function updateTiming(){
 
 // ================= ELECTRODE ARRAYS =================
 // Median depth of investigation (Edwards 1977): half of the signal of uniform ground comes from above it. Positions in electrode spacings.
-function medianDepth(a, b, m, n){
-  const T = [[1, Math.abs(a-m)], [-1, Math.abs(b-m)], [-1, Math.abs(a-n)], [1, Math.abs(b-n)]], tot = T.reduce((s, [g, r]) => s + g / r, 0);
+// An electrode number 0 is a remote electrode (at infinity): its terms are zero
+const arrTerms = (a, b, m, n) => [[1, a, m], [-1, b, m], [-1, a, n], [1, b, n]].filter(t => t[1] && t[2]).map(([g, p, q]) => [g, Math.abs(p - q)]);
+const medianDepth = (a, b, m, n) => medianOf(arrTerms(a, b, m, n));
+function medianOf(T){ // T: sign and distance of every current-potential pair
+  const tot = T.reduce((s, [g, r]) => s + g / r, 0);
   let lo = 0, hi = 3 * Math.max(...T.map(t => t[1]));
   for(let i = 0; i < 40; i++){ const z = (lo + hi) / 2; if(T.reduce((s, [g, r]) => s + g * (1/r - 1/Math.sqrt(r*r + 4*z*z)), 0) / tot < .5) lo = z; else hi = z; }
   return (lo + hi) / 2;
@@ -3614,13 +3676,21 @@ function arrayQuads(arr, count){
   const add = (tag, lvl, a, b, m, n, x) => {
     if(Math.max(a, b, m, n) > count) return;
     const k = `${a}-${b}-${m}-${n}`; if(seen[k]) return; seen[k] = 1;
-    const g = `${b-a}/${m-a}/${n-a}`; out.push({ tag, lvl, a, b, m, n, x, z: zOf[g] || (zOf[g] = medianDepth(a, b, m, n)) });
+    const g = `${b && b-a}/${m-a}/${n && n-a}`; out.push({ tag, lvl, a, b, m, n, x, z: zOf[g] || (zOf[g] = medianDepth(a, b, m, n)) });
   };
   if(all || arr === 'wenner') for(let n = 1; 3*n <= L; n++) for(let a = 1; a + 3*n <= count; a++) add('WN', n, a, a+3*n, a+n, a+2*n, a - 1 + 1.5*n);
   // s = electrodes between A and B, and between M and N: wider ones reach deeper. A is the inner one, so that K is positive
   if(all || arr === 'dipole') for(let s = 1; 3*s <= L; s *= 2) for(let n = 1; n <= (s === 1 ? 10 : 6) && (n+2)*s <= L; n++) for(let b = 1; b + (n+2)*s <= count; b += s) add('DP', n, b+s, b, b+(n+1)*s, b+(n+2)*s, b - 1 + (n+2)*s/2);
   if(all || arr === 'schlum') for(let s = 1; 3*s <= L; s *= 2) for(let n = 1; n <= 10 && (2*n+1)*s <= L; n++) for(let a = 1; a + (2*n+1)*s <= count; a += s) add('SC', n, a, a+(2*n+1)*s, a+n*s, a+(n+1)*s, a - 1 + (2*n+1)*s/2);
   if(all || arr === 'gradient') [Math.min(L, 12), Math.min(L, 18), L].forEach((sp, i) => { if(sp >= 4) for(let a = 1; a + sp <= count; a += Math.max(2, Math.floor(sp/3))) for(let m = a+1; m+1 < a+sp; m++) add('GR', i+1, a, a+sp, m, m+1, m - .5); });
+  if(arr === 'wenner_beta') for(let n = 1; 3*n <= L; n++) for(let b = 1; b + 3*n <= count; b++) add('WB', n, b+n, b, b+2*n, b+3*n, b - 1 + 1.5*n);
+  if(arr === 'wenner_gamma') for(let n = 1; 3*n <= L; n++) for(let a = 1; a + 3*n <= count; a++) add('WG', n, a, a+2*n, a+n, a+3*n, a - 1 + 1.5*n);
+  // B far away: forward with A before M-N, reverse with A after it
+  if(arr === 'pole_dipole') for(let s = 1; 2*s <= L; s *= 2) for(let n = 1; n <= (s === 1 ? 10 : 6) && (n+1)*s <= L; n++) for(let p = 1; p + (n+1)*s <= count; p += s){ const q = p + (n+1)*s, x = (n+.5)*s/2;
+    add('PDF', n, p, 0, p+n*s, q, p - 1 + x); add('PDR', n, q, 0, p+s, p, q - 1 - x); }
+  if(arr === 'pole_pole') for(let n = 1; n <= L; n++) for(let a = 1; a + n <= count; a++) add('PP', n, a, 0, a+n, 0, a - 1 + n/2); // B and N far away
+  // each reading once more with the current and potential pairs exchanged: both must give the same resistance
+  if(arr === 'reciprocal') [...arrayQuads('wenner', count), ...arrayQuads('dipole', count).filter(q => q.lvl <= 6)].forEach(q => { add(q.tag, q.lvl, q.a, q.b, q.m, q.n, q.x); add('REC', q.lvl, q.m, q.n, q.a, q.b, q.x); });
   if(!out.length) add('WN', 1, 1, count, 2, 3, L/2);
   out.reach = out.reduce((z, q) => Math.max(z, q.z), 0);
   return _quads[key] = out;
@@ -3659,7 +3729,7 @@ function rebuildSurvey(fitBounds=false){
   const snrScale = 1 / Math.sqrt(Math.max(0.25, (S.tonMs / 1000) * S.stacks));
 
   const pushQuad = (tag, lvl, a, b, m, nn, xMid, zP, kFac) => {
-    if(a<1||b<1||m<1||nn<1||a>S.count||b>S.count||m>S.count||nn>S.count) return;
+    if([a, b, m, nn].some(e => e < 0 || e > S.count) || !a || !m) return; // 0 = remote electrode
     if(zP > depthLimit) return; // matrix executed strictly down to the requested target depth
     const key = `${a}-${b}-${m}-${nn}`;
     if(seen.has(key)) return;
@@ -3677,21 +3747,14 @@ function rebuildSurvey(fitBounds=false){
     });
   };
 
-  // Exact 4-electrode half-space geometric factor using actual electrode coordinates (handles both straight & bent lines)
-  const geomFactor = (a, b, m, nn) => {
-    const eA = S.electrodes[a-1], eB = S.electrodes[b-1], eM = S.electrodes[m-1], eN = S.electrodes[nn-1];
-    if(eA && eB && eM && eN && typeof distLL === 'function'){
-      const rAM = Math.max(0.05, distLL(eA, eM)), rBM = Math.max(0.05, distLL(eB, eM));
-      const rAN = Math.max(0.05, distLL(eA, eN)), rBN = Math.max(0.05, distLL(eB, eN));
-      const gInv = (1/rAM - 1/rBM - 1/rAN + 1/rBN);
-      if(Math.abs(gInv) > 1e-6) return (2 * Math.PI) / Math.abs(gInv);
-    }
-    const rAM = Math.max(0.05, Math.abs(m - a) * aM), rBM = Math.max(0.05, Math.abs(b - m) * aM);
-    const rAN = Math.max(0.05, Math.abs(nn - a) * aM), rBN = Math.max(0.05, Math.abs(b - nn) * aM);
-    const gInv = (1/rAM - 1/rBM - 1/rAN + 1/rBN);
-    return Math.abs(gInv) > 1e-6 ? (2 * Math.PI) / Math.abs(gInv) : 100;
-  };
-  arrayQuads(S.arr, S.count).forEach(q => pushQuad(q.tag, q.lvl, q.a, q.b, q.m, q.n, q.x * aM, q.z * aM, geomFactor(q.a, q.b, q.m, q.n)));
+  // Straight line: exact spacings. Bent line: K and depth of each reading from the real electrode positions
+  const bent = S.electrodes.some(e => Math.abs(e.bendM) > .001), el = S.electrodes;
+  const terms = q => arrTerms(q.a, q.b, q.m, q.n).map(([g, r]) => [g, r * aM]);
+  const termsBent = q => [[1, q.a, q.m], [-1, q.b, q.m], [-1, q.a, q.n], [1, q.b, q.n]].filter(t => t[1] && t[2]).map(([g, p, r]) => [g, Math.max(.05, distanceLL(el[p-1], el[r-1]))]);
+  arrayQuads(S.arr, S.count).forEach(q => {
+    const T = bent ? termsBent(q) : terms(q), g = Math.abs(T.reduce((s, [sg, r]) => s + sg / r, 0));
+    pushQuad(q.tag, q.lvl, q.a, q.b, q.m, q.n, q.x * aM, bent ? medianOf(T) : q.z * aM, g > 1e-9 ? 2 * Math.PI / g : 1e9);
+  });
 
   // Sort by depth level so scan builds cleanly from surface downward across the full matrix!
   S.readings.sort((p, q) => (p.z - q.z) || (p.x - q.x));
@@ -4349,8 +4412,13 @@ function draw2DSectionOn(c, detailed){
   }
 
   if(empty){
-    ctx.fillStyle = 'rgba(226,232,240,0.8)'; ctx.textAlign = 'center'; ctx.font = 'bold ' + (compact ? 10 : 12) + 'px system-ui';
-    ctx.fillText('اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة', pl + gw/2, pt + gh/2 + 4);
+    const msg = 'اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة';
+    ctx.font = 'bold ' + (compact ? 11 : 13) + 'px "Cairo","Segoe UI",Tahoma,sans-serif';
+    const mw = ctx.measureText(msg).width + 20, mh = compact ? 20 : 24;
+    ctx.fillStyle = 'rgba(6,10,18,0.9)'; ctx.fillRect(pl + gw/2 - mw/2, pt + gh/2 - mh/2, mw, mh);
+    ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(pl + gw/2 - mw/2, pt + gh/2 - mh/2, mw, mh);
+    ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+    ctx.fillText(msg, pl + gw/2, pt + gh/2 + (compact ? 4 : 5));
   }
 }
 
@@ -4548,7 +4616,8 @@ function drawTomoCanvas(){
 function openModal(id){
   S.openModalId = id;
   const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
-  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu');
+  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu' || id === 'manual');
+  if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
@@ -4643,7 +4712,7 @@ function openModal(id){
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
     const rows = S.readings.slice(0, Math.max(40, Math.min(250, S.scanIdx || 60))).map((d,idx)=>{
       const err = (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1);
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b}-${d.m}-${d.n}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
   } else if(id === 'crv'){
@@ -4752,6 +4821,7 @@ function openModal(id){
         ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.55)')}
         ${_hubCard('tools','🧰','الملفات والتقارير والأدوات','الملفات والتقرير والجدول والمنحنيات','rgba(245,158,11,.55)')}
         ${_hubCard("openModal('power')",'⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله','rgba(96,165,250,.55)')}
+        ${_hubCard("openModal('manual')",'📚','المكتبة والتعليمات','كتالوجات التشغيل والصيانة والمعادلات والتحليل','rgba(251,191,36,.85)')}
         ${_hubCard("openModal('about')",'ℹ️','عن البرنامج','الإصدار والشركة والمواصفات','rgba(148,163,184,.55)')}
       </div>`;
     } else if(spg === 'lang'){
@@ -5441,7 +5511,7 @@ const I18N = {
     spResume:'▶ Продолжить сеанс', spNewGps:'🔵 Новая съёмка + GPS',
     sub:'Живая 3D-карта Google + целевая глубина + 2D/3D + GPS', gps:'🔵 Моё место', pick:'📍 Начало/Конец', m3d:'🌐 3D-карта', flip:'🔄 Перевернуть', tomo:'🧊 2D / 3D', expandHdr:'⏷ Панель', collapseHdr:'⏶ Свернуть', ctrl:'⚙️ Управление', home:'🏠 Стартовая',
     files:'💾 Файлы', crv:'📈 Кривые', tbl:'📋 Таблица', rc:'⚡ Контакт R', set:'⚙️ Настройки', upd:'🔄 Обновить', about:'ℹ️ О программе', safe:'🛡️ Защита',
-    cardGps:'🔵 Живой GPS', btnCapGps:'📡 Определить место', btnSnapGps:'📍 Начать линию с GPS', btnGo:'Перейти',
+    cardGps:'🔵 Живой GPS', btnCapGps:'📡 Определить место', btnSnapGps:'📍 Начать с GPS', btnGo:'Перейти',
     cardDepth:'🎯 Целевая глубина, установка и электроды', lblTargetDepth:'🎯 Целевая глубина (м):', btnAutoFit:'⚡ Подобрать установку',
     cardBend:'↪ Сдвиг электрода / изгиб', bmSingle:'📌 1 электрод', bmRange:'↪ Начало/конец', lblElec:'Электрод:', pickMap:'👆 Выбрать на карте', pickBend:'↪ Выберите начало и конец', bendStart:'Начало:', bendEnd:'Конец:', bendL:'⤴ Влево', bendZero:'➖ Прямо', bendR:'Вправо ⤵',
     cardAz:'🧭 Угол линии + сдвиг', shiftL:'◀ Влево', shiftR:'Вправо ▶',
@@ -6274,7 +6344,7 @@ setInterval(() => {
       const phTxt = phaseFrac < 0.33 ? `+I ON (${S.tonMs}ms)` : (phaseFrac < 0.50 ? 'IP OFF' : (phaseFrac < 0.83 ? `-I ON (${S.tonMs}ms)` : 'IP OFF'));
       const cur = S.readings[Math.max(0, S.scanIdx - 1)];
       if(cur){
-        document.getElementById('quadTxt').textContent = `${cur.arrTag} A:${cur.a} B:${cur.b} M:${cur.m} N:${cur.n}`;
+        document.getElementById('quadTxt').textContent = `${cur.arrTag} A:${cur.a} B:${cur.b||'∞'} M:${cur.m} N:${cur.n||'∞'}`;
         document.getElementById('liveRho').textContent = cur.rho;
         document.getElementById('liveZ').textContent = fmtD(cur.z);
         setStatus(`▶ ${S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : ''}مصفوفة كاملة [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
@@ -7325,7 +7395,8 @@ function buildAiReportHtml(cm, ai){
   const s0 = S.electrodes[0], sN = S.electrodes[N - 1], sM = S.electrodes[N >> 1];
   renderAiTargetPinsOnMap(ai.anomalies);
   const simUrl = buildSimulationShareUrl(cm), qrHtml = generateQrHtml(simUrl);
-  const arrName = S.arr === 'full_matrix' ? 'مصفوفة كاملة' : S.arr;
+  const ARR_LABELS = { full_matrix:'مصفوفة كاملة', wenner:'Wenner-Alpha', wenner_beta:'Wenner-Beta', wenner_gamma:'Wenner-Gamma', schlum:'Schlumberger', dipole:'Dipole-Dipole', gradient:'Multi-Gradient', pole_dipole:'Pole-Dipole', pole_pole:'Pole-Pole', reciprocal:'Reciprocal QC' };
+  const arrName = ARR_LABELS[S.arr] || S.arr;
   const repId = `ERT-${cp.isoDate.replace(/-/g,'')}-${S.count}E`;
   const active = repActive(), totalR = Math.max(1, active.length), levels = repDepthLevels();
   const strata = REP_STRATA.map((b, i) => ({ ...b, cnt:active.filter(d => repBand(d.rho) === i).length }));
@@ -7732,15 +7803,17 @@ function _buildRes2dinvDat(title){
     '1',  // x = true horizontal distance
     '0'   // no I.P. data
   ];
+  const _resRow = (E, r) => r.arrTag === 'PP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
   const E = resPos('0.000');
-  rds.forEach(r => lines.push(`4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`));
+  rds.forEach(r => lines.push(_resRow(E, r)));
   lines.push('0', '0', '0', '0', '0', '');
   return lines.join('\r\n');
 }
 
 function _buildRes3dinvDat(title){
   const g = S.grid, a = spM().toFixed(4), rows = [];
-  packLines().forEach(({ l, y }) => { const E = resPos(y.toFixed(4)); resOk(l).forEach(r => rows.push(`4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`)); });
+  const _resRow = (E, r) => r.arrTag === 'PP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
+  packLines().forEach(({ l, y }) => { const E = resPos(y.toFixed(4)); resOk(l).forEach(r => rows.push(_resRow(E, r))); });
   return [
     resTitle(title) + ' (3D) - ' + SIM_MARK,
     String(S.electrodes.length || S.count), String(g.on ? g.n : 1), a, g.on ? g.gap.toFixed(4) : a,
@@ -9276,6 +9349,986 @@ const SND = (() => {
   paintUi();
   return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
+
+// ================= ENGINEERING LIBRARY, MANUALS & MAINTENANCE CATALOGS =================
+// Page design by Antigravity. Each booklet is written in Arabic and in English; other languages read the English text for now.
+// Markup of a booklet, one item per line: "## " heading, "- " list, "1. " numbered list, "= " equation, "! " warning, "? " tip, "| a | b" table row (first row = head), else a paragraph. **bold**
+// Keep it up to date: a new array needs an entry in ARR (tests/arrays.py checks it), a new tool or change needs a line in LOG and in its booklet.
+window.ERT_LIBRARY = (() => {
+  let activeId = 'operation', searchQ = '';
+  const isAr = () => (document.documentElement.lang || 'ar').startsWith('ar'), T = (a, e) => isAr() ? a : e;
+  const NOTE = { fr:'Cette notice existe pour l’instant en arabe et en anglais.', es:'Por ahora este manual está en árabe y en inglés.', de:'Dieses Handbuch gibt es vorerst auf Arabisch und Englisch.', tr:'Bu kılavuz şimdilik Arapça ve İngilizcedir.' };
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  function md(txt){
+    let h = '', list = '', tbl = null, sec = false;
+    const end = () => { if(list){ h += `</${list}>`; list = ''; } if(tbl){ h += `<table class="lib-tbl"><thead><tr>${tbl[0].map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${tbl.slice(1).map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; tbl = null; } };
+    txt.trim().split('\n').forEach(l => {
+      l = l.trim(); if(!l){ end(); return; } let m;
+      if(l.startsWith('| ')){ if(!tbl) end(); (tbl = tbl || []).push(l.slice(2).split(' | ')); return; }
+      if((m = l.match(/^(- |\d+\. )(.*)/))){ const k = m[1] === '- ' ? 'ul' : 'ol'; if(list !== k){ end(); h += `<${k}>`; list = k; } h += `<li>${inl(m[2])}</li>`; return; }
+      end();
+      if(l.startsWith('## ')){ h += `${sec ? '</div>' : ''}<div class="lib-sec"><h3>${inl(l.slice(3))}</h3>`; sec = true; }
+      else if(l.startsWith('= ')) h += `<div class="lib-eq">${inl(l.slice(2))}</div>`;
+      else if(l.startsWith('! ')) h += `<div class="lib-warn">⚠️ ${inl(l.slice(2))}</div>`;
+      else if(l.startsWith('? ')) h += `<div class="lib-tip">💡 ${inl(l.slice(2))}</div>`;
+      else if(l.startsWith('@')) h += l.slice(1); // ready markup of this file, never text from outside
+      else h += `<p>${inl(l)}</p>`;
+    });
+    end(); return h + (sec ? '</div>' : '');
+  }
+  const f = (v, d = 2) => Number(v).toLocaleString('en-US', { maximumFractionDigits:d, minimumFractionDigits:d, useGrouping:false });
+  const svg = (pts, top) => { const W = 280, y = 32; return `<svg class="lib-svg" viewBox="0 0 ${W} 56" xmlns="http://www.w3.org/2000/svg"><line x1="10" y1="${y}" x2="${W-10}" y2="${y}" stroke="#64748b" stroke-width="2"/>${pts.map(([x, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="${'AB'.includes(c) ? '#ef4444' : '#38bdf8'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#060b16" font-family="Segoe UI,sans-serif">${c}</text>`).join('')}<text x="${W/2}" y="12" text-anchor="middle" direction="ltr" font-size="10" font-weight="800" fill="#fde047" font-family="Segoe UI,sans-serif">${top}</text></svg>`; };
+
+  // key: names, picture, K for spacing a and level n, order of the electrodes, then [text in Arabic, text in English] for: idea, strong, weak, use
+  const ARR = {
+    full_matrix:{ ar:'المصفوفة الكاملة', en:'Full matrix', svg:svg([[36,'A'],[105,'M'],[175,'N'],[244,'B']], 'WN + DP + SC + GR'), k:'K = 2π / |1/AM − 1/BM − 1/AN + 1/BN|',
+      idea:['تقيس أربع مصفوفات معًا: فينر ألفا وثنائي القطب وشلمبرجير ومتعدد التدرج، دون تكرار قراءة بالأقطاب نفسها.', 'Measures four arrays together: Wenner alpha, dipole-dipole, Schlumberger and multi-gradient, never repeating a reading on the same electrodes.'],
+      strong:['أكثف تغطية، وتجمع دقة الطبقات الأفقية مع دقة الأهداف الرأسية.', 'Densest cover; joins good detail for flat layers with good detail for vertical targets.'],
+      weak:['أطول وقتًا في الحقل من أي مصفوفة وحدها.', 'Takes longer in the field than any single array.'], use:['الاختيار المعتاد إذا كان الهدف غير معروف.', 'The usual choice when the target is unknown.'] },
+    wenner:{ ar:'فينر ألفا', en:'Wenner alpha', svg:svg([[36,'A'],[105,'M'],[175,'N'],[244,'B']], 'na – na – na'), k:'K = 2π n a', order:'A M N B',
+      idea:['أربعة أقطاب بمسافات متساوية، والجهد يقاس في الوسط بين قطبي التيار. لزيادة العمق تكبر المسافات كلها معًا.', 'Four equally spaced electrodes with the voltage measured in the middle, between the current electrodes. To go deeper all spacings grow together.'],
+      strong:['أصغر معامل هندسي، أي أقوى إشارة. ممتازة للطبقات الأفقية ومنسوب المياه.', 'Smallest geometric factor, so the strongest signal. Excellent for flat layers and the water table.'],
+      weak:['ضعيفة في تحديد الحدود الرأسية، وتغطيتها الأفقية تضيق بسرعة مع العمق.', 'Weak on vertical boundaries, and its sideways cover shrinks quickly with depth.'], use:['المياه الجوفية، وسُمك الطبقات، والمواقع كثيرة التشويش.', 'Groundwater, layer thickness and noisy sites.'] },
+    wenner_beta:{ ar:'فينر بيتا', en:'Wenner beta', svg:svg([[36,'B'],[105,'A'],[175,'M'],[244,'N']], 'na – na – na'), k:'K = 6π n a', order:'B A M N',
+      idea:['المسافات نفسها، لكن قطبي التيار في جهة وقطبي الجهد في الجهة الأخرى. هي ثنائي القطب عند المستوى الأول.', 'The same spacings, but the current pair is on one side and the voltage pair on the other. It is a dipole-dipole at level 1.'],
+      strong:['أفضل من ألفا في رؤية التغير الأفقي.', 'Sees sideways changes better than alpha.'],
+      weak:['إشارتها ثلث إشارة ألفا، وعمقها أقل.', 'One third of the alpha signal, and shallower.'], use:['للمقارنة مع ألفا على الخط نفسه.', 'For comparison with alpha on the same line.'] },
+    wenner_gamma:{ ar:'فينر جاما', en:'Wenner gamma', svg:svg([[36,'A'],[105,'M'],[175,'B'],[244,'N']], 'na – na – na'), k:'K = 3π n a', order:'A M B N',
+      idea:['أقطاب التيار والجهد متبادلة المواقع: تيار ثم جهد ثم تيار ثم جهد.', 'Current and voltage electrodes alternate along the line.'],
+      strong:['أعمق قليلًا من ألفا على الطول نفسه.', 'Slightly deeper than alpha for the same length.'],
+      weak:['صورتها أصعب في التفسير، وقليلة الاستخدام وحدها.', 'Its picture is harder to read, and it is seldom used alone.'], use:['مع ألفا وبيتا لكشف التغير الجانبي حول المركز.', 'With alpha and beta, to reveal lateral change around the centre.'] },
+    schlum:{ ar:'شلمبرجير', en:'Wenner-Schlumberger', svg:svg([[26,'A'],[122,'M'],[158,'N'],[254,'B']], 'na – a – na'), k:'K = π n (n+1) a', order:'A M N B',
+      idea:['قطبا الجهد متقاربان وثابتان في الوسط، وقطبا التيار يبتعدان بالتدريج.', 'The voltage pair stays close together in the middle while the current electrodes move outwards.'],
+      strong:['توازن جيد بين دقة الطبقات ودقة الأهداف، وأعمق من فينر ألفا على الطول نفسه.', 'Good balance between layers and targets, and deeper than Wenner alpha for the same length.'],
+      weak:['الإشارة تضعف مع مربع المسافة تقريبًا.', 'The signal falls roughly with the square of the spacing.'], use:['السبر الرأسي، والمياه الجوفية، والمسح العام.', 'Vertical soundings, groundwater and general surveys.'] },
+    dipole:{ ar:'ثنائي القطب', en:'Dipole-dipole', svg:svg([[32,'B'],[70,'A'],[210,'M'],[248,'N']], 'a – na – a'), k:'K = π n (n+1) (n+2) a', order:'B A M N',
+      idea:['زوج للتيار وزوج للجهد، تفصلهما مسافة تكبر مع المستوى.', 'One pair for current and one for voltage, with a gap that grows with the level.'],
+      strong:['أفضل دقة أفقية: يحدد جوانب الفراغات والجدران والعروق الرأسية.', 'Best sideways detail: it outlines the sides of voids, walls and vertical veins.'],
+      weak:['أضعف إشارة، لأن المعامل يكبر مع مكعب المستوى. يحتاج تلامسًا جيدًا وتكرارًا أكثر.', 'The weakest signal, as the factor grows with the cube of the level. Needs good contact and more stacking.'], use:['الفراغات والكهوف القريبة، والعروق الرأسية.', 'Shallow voids and caves, vertical veins.'] },
+    gradient:{ ar:'متعدد التدرج', en:'Multi-gradient', svg:svg([[22,'A'],[95,'M'],[127,'N'],[258,'B']], 'A – M N – B'), k:'K = 2π / |1/AM − 1/BM − 1/AN + 1/BN|', order:'A M N B',
+      idea:['قطبا التيار ثابتان ومتباعدان، وزوج الجهد يتحرك بينهما خطوة خطوة.', 'The current electrodes stay wide apart while the voltage pair walks between them.'],
+      strong:['سريع جدًا مع جهاز متعدد القنوات، وإشارته أقوى من ثنائي القطب.', 'Very fast with a multi-channel instrument, and stronger than dipole-dipole.'],
+      weak:['العمق يتغير مع مكان زوج الجهد: أكبره في الوسط، ويقل كثيرًا قرب أقطاب التيار. البرنامج يحسبه لكل قراءة.', 'Depth changes with the place of the voltage pair: greatest in the middle, much less near the current electrodes. The program works it out for each reading.'], use:['الخطوط الطويلة والمسح السريع.', 'Long lines and fast surveys.'] },
+    pole_dipole:{ ar:'قطب وثنائي القطب', en:'Pole-dipole', svg:svg([[42,'A'],[190,'M'],[228,'N']], 'na – a   (B → ∞)'), k:'K = 2π n (n+1) a', order:'A M N', remote:1,
+      idea:['قطب التيار الثاني بعيد جدًا عن الخط. يقاس الخط مرتين: مرة أماميًا ومرة عكسيًا، حتى يلغى عدم التماثل.', 'The second current electrode is very far from the line. The line is measured forward and in reverse, which cancels the asymmetry.'],
+      strong:['أعمق من المصفوفات الرباعية، وإشارته أقوى من ثنائي القطب.', 'Deeper than four-electrode arrays, and stronger than dipole-dipole.'],
+      weak:['يحتاج سلكًا طويلًا للقطب البعيد: خمسة أمثال أكبر مسافة بين A وM على الأقل، ويفضل عموديًا على الخط.', 'Needs a long cable for the remote electrode: at least five times the greatest A–M distance, best at right angles to the line.'], use:['الأهداف العميقة عندما يكون طول الخط محدودًا.', 'Deep targets when the line length is limited.'] },
+    pole_pole:{ ar:'قطب وقطب', en:'Pole-pole', svg:svg([[70,'A'],[205,'M']], 'na   (B, N → ∞)'), k:'K = 2π n a', order:'A M', remote:2,
+      idea:['قطب تيار وقطب جهد على الخط، والقطبان الآخران بعيدان في جهتين متعاكستين.', 'One current and one voltage electrode on the line; the other two are far away on opposite sides.'],
+      strong:['أكبر عمق وأوسع تغطية أفقية.', 'Greatest depth and widest sideways cover.'],
+      weak:['أقل دقة في فصل الأهداف، ويلتقط تشويش الأرض لأن المسافة بين M وN كبيرة. البعد المطلوب للقطبين نحو عشرين مثل أكبر مسافة ليقل الخطأ عن 5% تقريبًا.', 'Poorest at separating targets, and it picks up ground noise because M and N are far apart. The remote electrodes need about twenty times the greatest spacing to keep the error near 5%.'], use:['مساحة ضيقة وهدف كبير عميق.', 'A tight site with a large deep target.'] },
+    reciprocal:{ ar:'القياس المتبادل', en:'Reciprocal check', svg:svg([[36,'M'],[105,'A'],[175,'B'],[244,'N']], '(A,B) ↔ (M,N)'), k:'R (AB, MN) = R (MN, AB)', order:'A B ↔ M N',
+      idea:['كل قراءة تقاس مرتين مع تبديل زوج التيار وزوج الجهد. النتيجتان يجب أن تتساويا.', 'Each reading is taken twice with the current and voltage pairs exchanged. Both results must agree.'],
+      strong:['أفضل قياس حقيقي لخطأ الحقل.', 'The best real measure of field error.'],
+      weak:['يضاعف وقت المسح.', 'Doubles the survey time.'], use:['قبل المسح المهم، أو إذا شككت في التلامس أو الكابلات.', 'Before an important survey, or when contacts or cables are in doubt.'] }
+  };
+  // explained only: their electrodes do not stand on one straight line, so the program does not offer them for a scan
+  const OFF = {
+    equatorial:{ ar:'ثنائي القطب الاستوائي', en:'Equatorial dipole-dipole', k:'K = π R √(R²+a²) / (√(R²+a²) − R)', d:n => [[1,n],[-1,Math.hypot(n,1)],[-1,Math.hypot(n,1)],[1,n]],
+      t:['زوج التيار على خط، وزوج الجهد على خط موازٍ يبعد المسافة R. يناسب المسح بين خطين متوازيين.', 'The current pair stands on one line and the voltage pair on a parallel line at distance R. Suited to work between two parallel lines.'] },
+    square_array:{ ar:'المصفوفة المربعة', en:'Square array', k:'K = 2π s / (2 − √2)', d:n => [[1,n],[-1,n*Math.SQRT2],[-1,n*Math.SQRT2],[1,n]],
+      t:['الأقطاب الأربعة على أركان مربع ضلعه s. بتدوير المربع تُعرف جهة الشقوق، لأن المقاومة تختلف مع الاتجاه.', 'The four electrodes stand on the corners of a square of side s. Turning the square shows the direction of fractures, as resistivity changes with direction.'] }
+  };
+  const nameOf = k => (ARR[k] || OFF[k] || {})[isAr() ? 'ar' : 'en'] || k;
+
+  function arrayBooklet(){
+    const N = S.count, a = spM(), I = .03, rho = 100;
+    const card = k => { const m = ARR[k], q = arrayQuads(k, N), deep = q.reduce((p, c) => c.z > p.z ? c : p), t = arrTerms(deep.a, deep.b, deep.m, deep.n), K = 2 * Math.PI * a / Math.abs(t.reduce((s, [g, r]) => s + g / r, 0));
+      const lv = {}; if(!['full_matrix', 'gradient', 'reciprocal'].includes(k)) q.forEach(c => { const w = Math.min(...[c.a, c.b, c.m, c.n].filter(Boolean).flatMap((x, i, L) => L.slice(i + 1).map(y => Math.abs(x - y)))); if((w === 1 || k.startsWith('wenner') || k === 'pole_pole') && !lv[c.lvl] && c.lvl <= 6) lv[c.lvl] = c.z; });
+      return `## ${m[isAr() ? 'ar' : 'en']}
+@${m.svg}
+= ${m.k}
+${m.order ? T('ترتيب الأقطاب على الخط: ', 'Order along the line: ') + '**' + m.order + '**' : ''}
+${m.idea[isAr() ? 0 : 1]}
+- **${T('القوة', 'Strong point')}:** ${m.strong[isAr() ? 0 : 1]}
+- **${T('الضعف', 'Weak point')}:** ${m.weak[isAr() ? 0 : 1]}
+- **${T('متى تستخدم', 'When to use')}:** ${m.use[isAr() ? 0 : 1]}
+${Object.keys(lv).length ? `| ${T('المستوى', 'Level')} n | ${Object.keys(lv).join(' | ')}\n| ${T('العمق المتوسط ÷ a', 'Median depth ÷ a')} | ${Object.values(lv).map(v => f(v, 3)).join(' | ')}` : ''}
+
+| ${T('بإعداداتك الحالية', 'With your present settings')} | ${T('القيمة', 'Value')}
+| ${T('عدد القراءات الكامل', 'All readings')} | ${q.length}
+| ${T('أقصى عمق متوسط', 'Greatest median depth')} | ${f(q.reach * a, 1)} ${T('م', 'm')}
+| ${T('طول الخط لعمق 30 مترًا', 'Line length for 30 m depth')} | ${f(30 / q.reach * (N - 1), 0)} ${T('م', 'm')}
+| ${T('المعامل K لأعمق قراءة', 'K of the deepest reading')} | ${f(K, 0)} ${T('م', 'm')}
+| ${T('الجهد المتوقع عند 30 مللي أمبير و100 أوم·متر', 'Expected voltage at 30 mA and 100 Ω·m')} | ${f(rho * I / K * 1000, 2)} ${T('مللي فولت', 'mV')}
+
+@<button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.applyArray('${k}')">${T('⚡ استخدم هذه المصفوفة', '⚡ Use this array')}</button>`; };
+    const off = k => { const m = OFF[k]; return `## ${m[isAr() ? 'ar' : 'en']} — ${T('شرح فقط', 'explanation only')}
+= ${m.k}
+${m.t[isAr() ? 0 : 1]}
+| n | 1 | 2 | 3 | 4
+| ${T('العمق المتوسط ÷ ', 'Median depth ÷ ')}${k === 'square_array' ? 's' : 'a'} | ${[1,2,3,4].map(n => f(medianOf(m.d(n)) / (k === 'square_array' ? n : 1), 3)).join(' | ')}
+
+! ${T('أقطابها ليست على خط واحد، لذلك لا يقيسها البرنامج على خط مستقيم.', 'Its electrodes are not on one line, so the program does not measure it on a straight line.')}`; };
+    return T(`## كيف تقرأ هذا الكتيب
+لكل مصفوفة: رسم الأقطاب، والمعادلة، والقوة والضعف، ثم جدول محسوب الآن من إعداداتك الحالية (${N} قطبًا، والمسافة ${f(a)} م). إذا غيّرت الإعدادات تغيّر الجدول.
+- **A وB:** قطبا حقن التيار. **M وN:** قطبا قياس الجهد.
+- **a:** أصغر مسافة بين قطبين. **n:** المستوى، أي عدد مرات المسافة.
+- **K:** المعامل الهندسي بالمتر. كلما كبر ضعفت الإشارة.
+- **العمق المتوسط:** نصف الإشارة يأتي من فوقه ونصفها من تحته، في أرض متجانسة. ليس حدًا تنتهي عنده الرؤية.
+## اختيار سريع
+| الهدف | المصفوفة المقترحة | السبب
+| مياه جوفية وطبقات أفقية | شلمبرجير أو فينر ألفا | إشارة قوية ودقة رأسية
+| فراغات وكهوف قريبة | ثنائي القطب مع شلمبرجير | حدود جانبية واضحة
+| عروق رأسية | ثنائي القطب أو قطب وثنائي القطب | حساسية للتغير الأفقي
+| هدف عميق وخط قصير | قطب وثنائي القطب، ثم قطب وقطب | أعمق على الطول نفسه
+| هدف غير معروف | المصفوفة الكاملة | أوسع تغطية`, `## How to read this booklet
+For each array: a drawing, the equation, its strong and weak points, then a table worked out now from your present settings (${N} electrodes, spacing ${f(a)} m). Change the settings and the table changes.
+- **A and B:** current electrodes. **M and N:** voltage electrodes.
+- **a:** smallest spacing. **n:** level, the number of spacings.
+- **K:** geometric factor in metres. The larger it is, the weaker the signal.
+- **Median depth:** in uniform ground half of the signal comes from above it and half from below. It is not a limit where sight ends.
+## Quick choice
+| Target | Suggested array | Why
+| Groundwater and flat layers | Schlumberger or Wenner alpha | Strong signal, good vertical detail
+| Shallow voids and caves | Dipole-dipole with Schlumberger | Clear side boundaries
+| Vertical veins | Dipole-dipole or pole-dipole | Sensitive to sideways change
+| Deep target, short line | Pole-dipole, then pole-pole | Deeper for the same length
+| Unknown target | Full matrix | Widest cover`) + '\n' + Object.keys(ARR).map(card).join('\n') + '\n' + Object.keys(OFF).map(off).join('\n');
+  }
+
+  const docs = [
+  { id:'operation', icon:'📖', t:['دليل التشغيل', 'Operating manual'], s:['من فتح البرنامج حتى التقرير', 'From opening the program to the report'], body:() => T(`## 1. فتح البرنامج
+1. انتظر حتى يكتمل التحميل إلى 100%.
+2. اختر التخصص إن أردت: ذهب وكوارتز، أو فراغات وكهوف، أو مياه جوفية، أو تعدين. التخصص يضبط العمق والمصفوفة للمسح الجديد فقط.
+3. اضغط **استكمال آخر استخدام** لتعود إلى عملك، أو **مسح جديد**، أو **الملفات المحفوظة**.
+? إذا كان القفل مفعّلًا فاكتب اسم المستخدم والرقم السري. لكل مستخدم ملفاته.
+## 2. الشاشة الرئيسية
+- **الشريط العلوي:** الموقع، والميكروكنترولر، والخريطة، والإعدادات، والصوت، واللغة، والإيقاف.
+- **التحكم:** العمق والأقطاب والمصفوفة والحقن وزاوية الخط والانحناء. اسحب المقبض إلى أي جانب.
+- **المهام:** الملفات والجدول والمنحنيات ومقاومة الأقطاب والتقرير والمكتبة والأمان.
+- **شريط التشغيل:** فحص الأقطاب، وإصلاح، وتشغيل المسح، وإيقاف مؤقت، وإعادة، وحفظ التصوير.
+- **أسفل الشاشة:** المقطع الناتج، ثم شريط يقسم القراءات حسب المقاومة.
+زر الموقع أحمر إذا كان غير متاح، وأصفر أثناء البحث، وأخضر بعد تحديد الموقع.
+## 3. العمل بدون خريطة
+أغلق الخريطة من الشريط العلوي. تظهر شاشة سوداء فيها الأقطاب وأقواس الحقن ومنحنى النبضة والقراءات. كل خطوات المسح تعمل كما هي، ولا تحتاج إنترنت.
+## 4. مسح خط واحد
+1. افتح **التحكم** واكتب العمق المطلوب، ثم اضغط **ضبط المصفوفة والمسافة للعمق**. البرنامج يحسب المسافة وطول الخط.
+2. اختر عدد الأقطاب من 4 إلى 128. المعتاد 16.
+3. اختر المصفوفة. راجع كتيب المصفوفات إن كنت غير متأكد.
+4. حدد مكان الخط: من موقعك، أو بلمس البداية والنهاية على الخريطة، أو بكتابة الإحداثيات.
+5. اضغط **فحص الأقطاب**. الأخضر أقل من 2 كيلو أوم، والأحمر أكثر من 5.
+6. عالج القطب الأحمر: رطّب التربة أو اغرسه أعمق، ثم أعد الفحص.
+7. اضغط **تشغيل المسح**. يمكنك الإيقاف المؤقت ثم المتابعة.
+8. اضغط **حفظ التصوير** واكتب اسم الملف.
+! أثناء المسح تقفل الأدوات التي تغيّر الخط أو المصفوفة، حتى لا يضيع العمل.
+## 5. مسح مربع ثلاثي الأبعاد
+1. اضغط زر الخط أو المربع، واختر **مربعات**.
+2. اكتب طول المربع وعرضه وعدد الخطوط، أو اسحب ركن الرسم. الخريطة اختيارية.
+3. امسح الخط الأول، ثم احفظه. انقل الأقطاب إلى الخط الثاني وكرر.
+4. بعد آخر خط اضغط **احفظ المربع كله**.
+5. افتح المجسم: دوّره، واقطعه في X وY وZ، والمس نقطة لمعرفة موضعها ومقاومتها.
+? اجعل المسافة بين الخطوط من مرة إلى مرتين المسافة بين الأقطاب. الأبعد من ذلك يترك فراغات بين الخطوط.
+## 6. النتائج والتقرير
+- **المقطع:** المسافة أفقيًا والعمق رأسيًا، واللون للمقاومة.
+- **خطين X/Z:** اسحب لمعرفة الموضع والعمق والمقاومة. حدد **بداية** ثم **نهاية** لقياس الهدف.
+- **عزل:** يخفي التربة العادية ويظهر القيم الشديدة فقط.
+- **التقرير:** من **تحليل بالذكاء الاصطناعي وتقرير PDF**. اكتب اسم العميل ثم اطبع أو احفظ.
+## 7. الحفظ
+- العمل يُحفظ تلقائيًا، ويعود بعد إغلاق الجهاز.
+- **حفظ باسم** يضعه في الملفات المحفوظة، ويمكن تغيير الاسم لاحقًا.
+- الملفات محفوظة في متصفح هذا الجهاز. اعمل **نسخة احتياطية لكل المسوحات** بانتظام، واحفظها خارج الجهاز، لأن مسح بيانات المتصفح يحذفها.`, `## 1. Opening the program
+1. Wait until loading reaches 100%.
+2. Pick a speciality if you like: gold and quartz, voids and caves, groundwater, or mining. It sets the depth and array for a new survey only.
+3. Press **Resume last session** to continue, **New survey**, or **Saved files**.
+? If the lock is on, enter the user name and PIN. Each user has separate files.
+## 2. Main screen
+- **Top bar:** position, microcontroller, map, settings, sound, language and power.
+- **Control:** depth, electrodes, array, injection, line direction and bend. Drag its grip to any side.
+- **Tasks:** files, table, curves, electrode resistance, report, library and safety.
+- **Operation bar:** check electrodes, repair, start, pause, restart and save.
+- **Bottom:** the resulting section, then a bar that groups the readings by resistivity.
+The position button is red when unavailable, yellow while searching and green when fixed.
+## 3. Working without a map
+Turn the map off in the top bar. A black screen shows the electrodes, injection arcs, pulse curve and readings. All survey steps stay the same and need no internet.
+## 4. Scanning one line
+1. Open **Control**, type the depth you need and press **Fit array and spacing to depth**. The program works out the spacing and line length.
+2. Choose 4 to 128 electrodes. 16 is usual.
+3. Choose the array. See the array booklet if unsure.
+4. Place the line: from your position, by touching start and end on the map, or by typing coordinates.
+5. Press **Check electrodes**. Green is below 2 kΩ, red is above 5.
+6. Treat a red electrode: wet the soil or drive it deeper, then check again.
+7. Press **Start scan**. You can pause and continue.
+8. Press **Save** and type a file name.
+! During a scan the tools that change the line or array are locked, so no work is lost.
+## 5. Scanning a 3D square
+1. Press the line or square button and choose **Squares**.
+2. Type length, width and number of lines, or drag the corner of the drawing. The map is optional.
+3. Scan the first line and save it. Move the electrodes to the second line and repeat.
+4. After the last line press **Save the whole square**.
+5. Open the 3D view: turn it, cut it in X, Y and Z, and touch a point for its place and resistivity.
+? Keep the gap between lines one to two times the electrode spacing. Wider gaps leave blind strips.
+## 6. Results and report
+- **Section:** distance across, depth down, colour for resistivity.
+- **X/Z lines:** drag to read place, depth and resistivity. Mark **Start** then **End** to measure a target.
+- **Isolate:** hides ordinary ground and shows only extreme values.
+- **Report:** open **AI analysis and PDF report**, type the client name, then print or save.
+## 7. Saving
+- Work is saved by itself and comes back after the device is switched off.
+- **Save as** puts it in the saved files; the name can be changed later.
+- Files live in the browser of this device. Make a **backup of all surveys** often and keep it elsewhere, as clearing the browser data deletes them.`) },
+
+  { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
+
+  { id:'laws', icon:'🧮', t:['القوانين والحسابات', 'Laws and calculations'], s:['من قانون أوم إلى حساب العمق والتيار', 'From Ohm’s law to depth and current'], body:() => T(`## 1. من المقاومة إلى المقاومة النوعية
+المقاومة R تخص جسمًا بعينه، والمقاومة النوعية ρ تخص المادة نفسها. وحدتها أوم·متر.
+= R = V / I
+= R = ρ L / S
+حيث L الطول وS مساحة المقطع.
+## 2. جهد قطب واحد على سطح الأرض
+التيار يخرج من القطب وينتشر في نصف كرة مساحتها 2πr². لذلك الجهد على بعد r في أرض متجانسة:
+= V(r) = ρ I / (2π r)
+## 3. اشتقاق المعامل الهندسي
+التيار يدخل من A ويخرج من B، فيُجمع جهد A ويُطرح جهد B عند كل من M وN:
+= V(M) = (ρ I / 2π) (1/AM − 1/BM)
+= V(N) = (ρ I / 2π) (1/AN − 1/BN)
+بطرح المعادلتين:
+= ΔV = (ρ I / 2π) (1/AM − 1/BM − 1/AN + 1/BN)
+= ρa = K ΔV / I
+= K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)
+البرنامج يحسب K بهذه المعادلة لكل قراءة. في الخط المنحني تؤخذ المسافات من مواقع الأقطاب الفعلية.
+إذا كان قطب بعيدًا جدًا يصبح مقلوب مسافته صفرًا ويسقط حدّه.
+**مثال، فينر ألفا والمسافة 10 م:** AM = 10، BM = 20، AN = 20، BN = 10. إذن K = 2π / (0.1 − 0.05 − 0.05 + 0.1) = 62.8 م. إذا كان الجهد 48 مللي فولت والتيار 30 مللي أمبير فإن ρa = 62.8 × 48 / 30 = 100 أوم·متر.
+## 4. المقاومة الظاهرية
+ρa هي مقاومة أرض متجانسة تعطي القراءة نفسها. الأرض الحقيقية طبقات وأجسام، لذلك ρa خليط منها وليست مقاومة الهدف. للوصول إلى المقاومة الحقيقية يلزم عكس رياضي ببرنامج مثل RES2DINV.
+## 5. عمق التحري المتوسط
+مساهمة الأرض فوق العمق z من إشارة أرض متجانسة، حيث r مسافة كل زوج تيار وجهد، بإشارته الموجبة أو السالبة:
+= F(z) = Σ ± (1/r − 1/√(r² + 4z²)) / Σ ± (1/r)
+العمق المتوسط هو z الذي عنده F = 0.5. هذا تعريف Edwards (1977)، والبرنامج يحله عدديًا لكل قراءة.
+**أمثلة للمراجعة، والمسافة a = 1:** قطب وقطب 0.867، فينر ألفا 0.519، ثنائي القطب عند المستوى الأول 0.416.
+## 6. مقاومة تلامس القطب
+لقطب طوله المغروس L وقطره d:
+= R = (ρ / 2πL) (ln(8L / d) − 1)
+**مثال:** غرس 30 سم وقطر 12 مم في تربة 100 أوم·متر يعطي نحو 228 أوم. وفي رمل جاف 2000 أوم·متر يعطي نحو 4.6 كيلو أوم.
+- الغرس الأعمق أفضل من القطب الأسمك.
+- وتدان متوازيان متباعدان يخفضان المقاومة إلى قرب النصف.
+- الماء المالح حول القطب يخفض مقاومة التربة الملاصقة له.
+## 7. التيار الممكن
+= I = V / (R(A) + R(B))
+**مثال:** 60 فولت وتلامس 1000 أوم لكل قطب يعطيان 60 / 2000 = 30 مللي أمبير.
+## 8. الإشارة المتوقعة
+= ΔV = ρa I / K
+إذا كانت الإشارة قريبة من تشويش الموقع فزد التيار أو التكرار، أو اختر مصفوفة معاملها أصغر.
+## 9. التكرار وزمن الحقن
+التشويش العشوائي يقل مع جذر عدد التكرارات:
+= σ(N) = σ(1) / √N
+أربعة تكرارات تخفضه إلى النصف، وستة عشر إلى الربع. التشويش المنتظم، مثل شبكة الكهرباء، يحتاج زمن قياس يساوي عددًا صحيحًا من دوراتها: 20 مللي ثانية عند 50 هرتز.
+## 10. النبضة ثنائية الاتجاه
+الأرض لها جهد طبيعي SP. بعكس التيار يتغير جهد الحقن ويبقى SP ثابتًا، فيلغى:
+= ΔV = (V(+I) − V(−I)) / 2
+## 11. الاستقطاب المستحث IP
+بعد قطع التيار يهبط الجهد تدريجيًا. الشحن بالمللي ثانية:
+= M = (1 / Vp) ∫ Vs(t) dt
+الطين والمعادن المنتشرة ترفع M. منحنى IP في هذا الإصدار شكل توضيحي ثابت، وليس قياسًا.
+## 12. القياس المتبادل
+تبديل زوج التيار مع زوج الجهد لا يغيّر النتيجة. الفرق بينهما هو خطأ القياس:
+= e% = 200 |R1 − R2| / (R1 + R2)
+أقل من 5% مقبول عادة. الأكبر من ذلك يعني تلامسًا سيئًا أو تشويشًا.
+## 13. متوسط الخطأ
+= RMS% = 100 √( (1/N) Σ ((ρ1 − ρ2) / ρ1)² )
+ρ1 القراءة وρ2 القيمة المحسوبة. في هذا الإصدار القيمة المحسوبة من نموذج المحاكاة، فهو مقياس لتشويش المحاكاة لا لجودة عكس رياضي.
+## 14. قانون Archie للمياه الجوفية
+= ρ = a ρw φ^(−m) Sw^(−n)
+ρw مقاومة الماء، وφ المسامية، وSw التشبع. القيم الشائعة: a = 1 وm = 2 وn = 2. لا يصلح للتربة الطينية.
+**مثال:** ماء 20 أوم·متر ومسامية 0.30 وتشبع كامل: ρ = 20 / 0.09 = 222 أوم·متر.
+## 15. تصحيح الحرارة
+المقاومة تقل نحو 2% لكل درجة:
+= ρ(25) = ρ(T) × (1 + 0.02 (T − 25))`, `## 1. From resistance to resistivity
+Resistance R belongs to one body; resistivity ρ belongs to the material. Its unit is ohm-metre.
+= R = V / I
+= R = ρ L / S
+where L is the length and S the cross-section.
+## 2. Voltage of one electrode on the surface
+Current leaves the electrode and spreads through a hemisphere of area 2πr². In uniform ground the voltage at distance r is:
+= V(r) = ρ I / (2π r)
+## 3. Where the geometric factor comes from
+Current enters at A and leaves at B, so the voltage of A is added and that of B subtracted at both M and N:
+= V(M) = (ρ I / 2π) (1/AM − 1/BM)
+= V(N) = (ρ I / 2π) (1/AN − 1/BN)
+Subtract one from the other:
+= ΔV = (ρ I / 2π) (1/AM − 1/BM − 1/AN + 1/BN)
+= ρa = K ΔV / I
+= K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)
+The program uses this equation for every reading. On a bent line the distances come from the real electrode positions.
+When an electrode is very far away, one over its distance becomes zero and its term drops out.
+**Example, Wenner alpha at 10 m:** AM = 10, BM = 20, AN = 20, BN = 10. So K = 2π / (0.1 − 0.05 − 0.05 + 0.1) = 62.8 m. With 48 mV and 30 mA, ρa = 62.8 × 48 / 30 = 100 Ω·m.
+## 4. Apparent resistivity
+ρa is the resistivity of uniform ground that would give the same reading. Real ground has layers and bodies, so ρa is a mixture, not the resistivity of the target. True resistivity needs a mathematical inversion in a program such as RES2DINV.
+## 5. Median depth of investigation
+The share of the uniform-ground signal that comes from above depth z, with r the distance of each current-voltage pair and its sign:
+= F(z) = Σ ± (1/r − 1/√(r² + 4z²)) / Σ ± (1/r)
+The median depth is the z where F = 0.5. This is the definition of Edwards (1977); the program solves it for each reading.
+**Values to check against, for a = 1:** pole-pole 0.867, Wenner alpha 0.519, dipole-dipole at level 1 0.416.
+## 6. Contact resistance of an electrode
+For a rod driven to length L with diameter d:
+= R = (ρ / 2πL) (ln(8L / d) − 1)
+**Example:** 30 cm deep and 12 mm thick in 100 Ω·m soil gives about 228 Ω. In dry sand of 2000 Ω·m it gives about 4.6 kΩ.
+- Driving deeper helps more than a thicker rod.
+- Two parallel rods set apart bring the resistance close to half.
+- Salt water around the rod lowers the resistivity of the soil touching it.
+## 7. Possible current
+= I = V / (R(A) + R(B))
+**Example:** 60 V with 1000 Ω of contact at each electrode gives 60 / 2000 = 30 mA.
+## 8. Expected signal
+= ΔV = ρa I / K
+If the signal is close to the noise of the site, raise the current or the stacking, or choose an array with a smaller factor.
+## 9. Stacking and injection time
+Random noise falls with the square root of the number of repeats:
+= σ(N) = σ(1) / √N
+Four repeats halve it, sixteen bring it to a quarter. Regular noise such as the power grid needs a measuring time that is a whole number of its cycles: 20 ms at 50 Hz.
+## 10. Two-way pulse
+The ground has its own voltage SP. Reversing the current changes the injected voltage while SP stays, so it cancels:
+= ΔV = (V(+I) − V(−I)) / 2
+## 11. Induced polarization IP
+After the current stops the voltage decays. Chargeability in milliseconds:
+= M = (1 / Vp) ∫ Vs(t) dt
+Clay and scattered metallic minerals raise M. The IP curve in this version is a fixed illustration, not a measurement.
+## 12. Reciprocal reading
+Exchanging the current and voltage pairs does not change the result. The difference is the measuring error:
+= e% = 200 |R1 − R2| / (R1 + R2)
+Below 5% is usually fine. More means poor contact or noise.
+## 13. Mean error
+= RMS% = 100 √( (1/N) Σ ((ρ read − ρ calculated) / ρ read)² )
+In this version the calculated value comes from the simulation model, so it measures simulated noise, not the quality of an inversion.
+## 14. Archie’s law for groundwater
+= ρ = a ρw φ^(−m) Sw^(−n)
+ρw is the resistivity of the water, φ the porosity and Sw the saturation. Common values: a = 1, m = 2, n = 2. Not valid for clayey soil.
+**Example:** water 20 Ω·m, porosity 0.30, fully saturated: ρ = 20 / 0.09 = 222 Ω·m.
+## 15. Temperature correction
+Resistivity falls about 2% per degree:
+= ρ(25) = ρ(T) × (1 + 0.02 (T − 25))`) },
+
+  { id:'analysis', icon:'🔬', t:['التحليل والتفسير', 'Analysis and interpretation'], s:['قراءة المقطع والمنحنيات وحدود الثقة', 'Reading sections and curves, and how far to trust them'], body:() => T(`## 1. قيم المقاومة الشائعة
+| المادة | أوم·متر
+| ماء البحر | 0.2 تقريبًا
+| طين | 1 – 100
+| ماء جوفي عذب | 10 – 100
+| رواسب ورمال رطبة | 10 – 800
+| حجر رملي | 8 – 4000
+| حجر جيري | 50 – 400، والمتماسك الجاف أعلى كثيرًا
+| بازلت | 1000 – 1000000
+| جرانيت | 5000 – 1000000
+| فراغ هوائي | عالية جدًا
+! النطاقات متداخلة. الرقم وحده لا يحدد المادة. اجمعه مع جيولوجيا المنطقة وشكل الشذوذ وبئر أو حفرة قريبة.
+## 2. ألوان البرنامج
+| النطاق | الاسم في الشريط | احتمالات
+| أقل من 40 | مياه | طين، ماء مالح، تربة مشبعة، معادن موصلة
+| 40 – 150 | رطب | تربة رطبة، رمل مشبع بماء عذب
+| 150 – 500 | طمي | تربة عادية، رمل قليل الرطوبة
+| 500 – 1500 | صخر | صخر أو رمل جاف
+| أكثر من 1500 | فراغ | صخر صلب، رمل شديد الجفاف، فراغ
+الاسم تسمية مختصرة للنطاق، وليس حكمًا على المادة.
+## 3. قراءة المقطع خطوة بخطوة
+1. راجع جودة القراءات أولًا: التلامس، ونسبة الخطأ، والقراءات الشاذة في الجدول.
+2. حدد الخلفية: القيمة الغالبة في المقطع.
+3. ابحث عن طبقات أفقية متصلة، ثم عن أجسام مغلقة تختلف عن الخلفية.
+4. قِس موضع الشذوذ وعمقه وعرضه بالخطين X وZ.
+5. قارنه بخط موازٍ وخط متعامد. الهدف الحقيقي يتكرر.
+6. اكتب أكثر من تفسير محتمل، ثم رتبها.
+## 4. حدود يجب معرفتها
+- **الأطراف:** أسفل أول الخط وآخره بلا تغطية، فلا تفسره. ضع الهدف في وسط الخط.
+- **أصغر هدف:** جسم أصغر من نصف المسافة بين الأقطاب لا يظهر غالبًا. والدقة تقل مع العمق.
+- **الطبقة الموصلة:** الطين أو الماء المالح قرب السطح يمتص التيار ويخفي ما تحته.
+- **خارج الخط:** جسم بجوار الخط قد يظهر كأنه تحته. الخطوط المتوازية تكشف ذلك.
+- **تعدد الحلول:** طبقة رقيقة شديدة المقاومة قد تعطي قراءة طبقة أسمك أقل مقاومة.
+## 5. المنحنيات الأربعة
+- **السبر الرأسي:** المقاومة مرتبة مع العمق. الارتفاع يعني طبقة أكثر مقاومة، والهبوط يعني رطوبة أو طينًا.
+- **البروفيل الأفقي:** المقاومة على طول الخط. القمة أو القاع الضيق يحدد مكان الهدف.
+- **متوسط الخطأ:** يجب أن يستقر مع زيادة القراءات. القفزة المفاجئة تعني قراءات سيئة.
+- **النبضة والاضمحلال:** شكل دورة الحقن. توضيحي في هذا الإصدار.
+## 6. الأهداف الشائعة
+**المياه الجوفية**
+- طبقة أفقية متصلة، مقاومتها أقل من الرمل الجاف فوقها.
+- الطين يشبه الماء في المقاومة. فرّق بينهما بالجيولوجيا أو بئر قريبة أو قياس IP.
+- الماء المالح أقل بكثير من العذب، غالبًا أقل من 10 أوم·متر.
+**الفراغات والكهوف**
+- الفراغ الجاف: جسم مغلق عالي المقاومة. الفراغ المملوء ماء أو طينًا: منخفض المقاومة.
+- الصخر الجاف يشبه الفراغ. أكّد بخط متعامد ثم بجسّ أو حفر آمن.
+**عروق الكوارتز والذهب**
+- الذهب لا يُرى بالمقاومة، لأن كميته قليلة جدًا. ما يظهر هو العرق أو الصدع الحامل له.
+- عرق الكوارتز: مقاومة عالية وشكل ضيق مائل أو رأسي. الكبريتيدات المصاحبة ترفع IP وقد تخفض المقاومة.
+- التأكيد بتحليل عينات في معمل.
+**التعدين**
+- الخامات الكبريتيدية الكتلية منخفضة المقاومة وعالية IP.
+- قسم المنطقة بخطوط متوازية وارسم خريطة لكل عمق.
+## 7. خطوات التأكيد قبل الحفر
+1. خط ثانٍ متعامد يمر بالهدف.
+2. مصفوفة أخرى على الخط نفسه.
+3. قياس متبادل لعينة من القراءات.
+4. عكس رياضي للملف في RES2DINV أو برنامج مماثل.
+5. مراجعة جيوفيزيائي، ومعرفة أماكن المرافق المدفونة، والحصول على التصاريح.
+! لا تحدد مكان حفر من هذا الإصدار: القراءات محاكاة، والمقطع مرسوم من نموذج جاهز.`, `## 1. Common resistivity values
+| Material | Ω·m
+| Sea water | about 0.2
+| Clay | 1 – 100
+| Fresh groundwater | 10 – 100
+| Moist sediments and sands | 10 – 800
+| Sandstone | 8 – 4000
+| Limestone | 50 – 400, far higher when dense and dry
+| Basalt | 1000 – 1000000
+| Granite | 5000 – 1000000
+| Air-filled void | very high
+! The ranges overlap. A number alone does not name the material. Combine it with the local geology, the shape of the anomaly and a nearby well or pit.
+## 2. Colours in the program
+| Range | Name in the bar | Possible causes
+| Below 40 | Water | Clay, salt water, saturated soil, conductive minerals
+| 40 – 150 | Moist | Moist soil, sand with fresh water
+| 150 – 500 | Clay / silt | Ordinary soil, slightly moist sand
+| 500 – 1500 | Rock | Rock or dry sand
+| Above 1500 | Void | Hard rock, very dry sand, void
+The name is a short label for the range, not a verdict on the material.
+## 3. Reading a section step by step
+1. Check the quality first: contact, error, and odd readings in the table.
+2. Find the background, the value that covers most of the section.
+3. Look for continuous flat layers, then for closed bodies that differ from the background.
+4. Measure place, depth and width of the anomaly with the X and Z lines.
+5. Compare with a parallel and a crossing line. A real target repeats.
+6. Write down more than one possible cause, then rank them.
+## 4. Limits to know
+- **Ends of the line:** the lower corners have no cover, so do not interpret them. Put the target in the middle.
+- **Smallest target:** a body smaller than half the electrode spacing usually stays hidden. Detail drops with depth.
+- **Conductive cover:** clay or salt water near the surface takes the current and hides what is below.
+- **Off the line:** a body beside the line can look as if it were under it. Parallel lines reveal this.
+- **More than one answer:** a thin very resistive layer can read like a thicker, less resistive one.
+## 5. The four curves
+- **Vertical sounding:** resistivity ordered by depth. A rise means a more resistive layer, a fall means moisture or clay.
+- **Horizontal profile:** resistivity along the line. A narrow peak or trough places the target.
+- **Mean error:** should settle as readings are added. A sudden jump means bad readings.
+- **Pulse and decay:** the shape of the injection cycle. An illustration in this version.
+## 6. Common targets
+**Groundwater**
+- A continuous flat layer, less resistive than the dry sand above it.
+- Clay looks like water. Tell them apart by geology, a nearby well or IP.
+- Salt water is far lower than fresh, often below 10 Ω·m.
+**Voids and caves**
+- A dry void is a closed, very resistive body. One full of water or clay is conductive.
+- Dry rock looks like a void. Confirm with a crossing line, then by probing or safe digging.
+**Quartz veins and gold**
+- Gold itself is not seen by resistivity; there is far too little of it. What shows is the vein or fault that carries it.
+- A quartz vein is resistive, narrow, and dipping or vertical. Sulphides with it raise IP and may lower resistivity.
+- Confirm by laboratory analysis of samples.
+**Mining**
+- Massive sulphide ore has low resistivity and high IP.
+- Cover the area with parallel lines and map each depth.
+## 7. Before drilling
+1. A second line crossing the target.
+2. Another array on the same line.
+3. Reciprocal readings for a sample of the data.
+4. A mathematical inversion of the file in RES2DINV or similar.
+5. Review by a geophysicist, a check for buried services, and permits.
+! Do not choose a drilling point from this version: the readings are simulated and the section is drawn from a ready model.`) },
+
+  { id:'field', icon:'🧭', t:['العمل الحقلي', 'Field work'], s:['التجهيز ومد الخط وضبط الجودة', 'Preparing, laying the line and quality control'], body:() => T(`## 1. قبل الخروج
+- حدد الهدف وعمقه المتوقع وحجمه.
+- اختر المسافة: لا تزيد عن ضعف أصغر هدف تريد رؤيته.
+- احسب طول الخط من كتيب المصفوفات، وتأكد أن المكان يسمح به.
+- اجمع خريطة جيولوجية وأماكن الآبار والمرافق المدفونة والتصاريح.
+- نزّل خريطة الموقع للعمل دون إنترنت، وأنشئ نسخة احتياطية.
+## 2. اختيار مكان الخط واتجاهه
+- عمودي على اتجاه العرق أو الصدع المتوقع.
+- الهدف قرب الوسط.
+- ابعد عن الأسوار المعدنية والمواسير والكابلات. وإن تعذر فاجعل الخط عموديًا عليها.
+- سجل أي منحدر: فرق الارتفاع الكبير يحتاج تصحيح تضاريس.
+## 3. مد الخط
+1. مد شريط القياس في خط مستقيم.
+2. اغرس الأقطاب على المسافة المحددة. خطأ 1 سم في مسافة 1 م يعني خطأ يصل إلى عدة أجزاء من المئة في القراءة.
+3. وصل الكابل بترتيب الأرقام، وراجع أول قطب وآخر قطب.
+4. افحص التلامس وعالج الأقطاب السيئة قبل بدء القياس.
+## 4. تحسين التلامس
+1. اغرس أعمق.
+2. رطب التربة بالماء، وفي الرمل الجاف بماء مالح.
+3. اخلط الطين بالماء حول القطب.
+4. أضف وتدًا ثانيًا وصّله بالأول.
+5. إن فشل كل ذلك، انقل القطب قليلًا وسجل موضعه الجديد، أو استبعد قراءاته.
+## 5. ضبط الجودة أثناء المسح
+| ما تراه | السبب المحتمل | الإجراء
+| قطب واحد قراءاته كلها شاذة | تلامس سيئ أو سلك مقطوع | أصلحه وأعد قراءاته
+| قراءات متذبذبة | تشويش كهربائي أو رياح تهز السلك | زد التكرار وثبت السلك
+| جهد قريب من الصفر | تيار ضعيف أو تربة موصلة | حسن التلامس أو صغر المسافة
+| مقاومة سالبة | ترتيب أقطاب معكوس أو تشويش | راجع التوصيل
+| القيم تتغير مع الوقت | جفاف حول الأقطاب | رطب وأعد الفحص
+## 6. ما يُسجل في الدفتر
+التاريخ والمكان، واتجاه الخط وإحداثياته، والمسافة وعدد الأقطاب، والمصفوفة، والطقس ورطوبة التربة، والأقطاب المشكوك فيها، وأي معدن أو مرفق قريب، واسم الملف.`, `## 1. Before leaving
+- Define the target, its likely depth and size.
+- Choose the spacing: no more than twice the smallest target you want to see.
+- Work out the line length from the array booklet and check that the site allows it.
+- Collect a geological map, wells, buried services and permits.
+- Download the site map for offline work and make a backup.
+## 2. Place and direction of the line
+- At right angles to the expected vein or fault.
+- Target near the middle.
+- Keep away from metal fences, pipes and cables. If you cannot, cross them at right angles.
+- Note any slope: a large height difference needs a terrain correction.
+## 3. Laying the line
+1. Stretch the tape in a straight line.
+2. Drive the electrodes at the chosen spacing. An error of 1 cm in 1 m can mean several per cent in the reading.
+3. Connect the cable in number order and check the first and last electrode.
+4. Check the contact and treat bad electrodes before measuring.
+## 4. Improving contact
+1. Drive deeper.
+2. Wet the soil with water, or salt water in dry sand.
+3. Pack wet clay around the rod.
+4. Add a second rod and join it to the first.
+5. If all fails, move the electrode a little and note its new place, or leave out its readings.
+## 5. Quality control during the scan
+| What you see | Likely cause | Action
+| All readings of one electrode are odd | Poor contact or broken wire | Repair and repeat them
+| Readings jump about | Electrical noise or wind on the cable | More stacking, fix the cable
+| Voltage near zero | Weak current or conductive soil | Better contact or smaller spacing
+| Negative resistance | Electrodes swapped, or noise | Check the wiring
+| Values drift with time | Soil drying around the rods | Wet them and check again
+## 6. What to write down
+Date and place, direction and coordinates of the line, spacing and number of electrodes, array, weather and soil moisture, doubtful electrodes, any metal or service nearby, and the file name.`) },
+
+  { id:'maintenance', icon:'🛠️', t:['الصيانة والأعطال', 'Maintenance and faults'], s:['العناية بالأدوات وحل المشكلات', 'Care of the tools and solving problems'], body:() => T(`## 1. ما يغطيه هذا الكتيب
+الأدوات الحقلية والبرنامج. صيانة الدوائر الداخلية للجهاز تُضاف بعد اعتماد التصميم والقطع.
+! لا تفتح علبة الجهاز ولا تصلح دائرة الخرج. هذا عمل فني مؤهل، بعد فصل البطارية واتباع تعليمات معتمدة.
+## 2. جدول الصيانة
+| متى | البند | العمل
+| قبل كل خروج | الأقطاب | نظف الصدأ والطين، وافحص الطرف المدبب
+| قبل كل خروج | الكابلات | افحص القطع والتشقق، وقس استمرارية كل طرف وهو غير موصل بالجهاز
+| قبل كل خروج | الموصلات | جافة ونظيفة، والأغطية موجودة
+| قبل كل خروج | البطارية والشاحن | لا انتفاخ ولا تسرب، والأسلاك سليمة، والشحن كامل
+| بعد كل يوم | الأقطاب والكابلات | اغسل الطين، وجفف، ولف الكابل دون ثني حاد
+| بعد كل يوم | الملفات | نسخة احتياطية خارج الجهاز
+| كل شهر | الكابل كاملًا | قس العزل بين الأسلاك بجهاز مناسب وهو مفصول من الطرفين
+| كل شهر | البطارية المخزنة | اشحنها حسب تعليمات الصانع، ولا تتركها فارغة
+| كل سنة | القياس | قارن بمقاومة معيارية معروفة وسجل النتيجة
+## 3. فحص الكابل
+1. افصل الكابل من الجهاز ومن الأقطاب.
+2. ضع جهاز القياس على وضع الاستمرارية، وافحص كل رقم من طرفه إلى طرفه.
+3. افحص كل رقمين متجاورين: يجب ألا يكون بينهما توصيل.
+4. حرك الكابل أثناء القياس لكشف القطع المتقطع.
+5. ضع علامة على السلك التالف ولا تستخدمه.
+## 4. أعطال القياس
+| العرض | السبب المحتمل | الحل
+| قطب أحمر في الفحص | تربة جافة أو قطب سائب | رطب أو اغرس أعمق
+| كل الأقطاب حمراء | الكابل غير موصل، أو سطح جاف أو صخري | راجع الموصل الرئيسي ثم حسن التلامس
+| قطبان متجاوران لهما القراءة نفسها | تلامس بين سلكين | افحص الكابل
+| نسبة خطأ عالية | تلامس سيئ أو تشويش قريب | أعد القراءات السيئة وزد التكرار
+| شذوذ عمودي تحت قطب واحد | قطب سيئ لا هدف | استبعد قراءاته من الجدول
+## 5. أعطال البرنامج
+| العرض | الحل
+| الصفحة لا تكمل التحميل | أعد تشغيل البرنامج، ثم حدّث المتصفح
+| الخريطة لا تظهر | تحقق من الإنترنت، أو أغلق الخريطة واعمل بالشاشة السوداء
+| زر الموقع أحمر | اسمح للمتصفح بالموقع وفعله في ويندوز، أو اكتب الإحداثيات يدويًا
+| لا يوجد صوت | المس الشاشة مرة، ثم راجع مستوى الصوت في الإعدادات
+| الأدوات مقفلة | هناك مسح جارٍ أو مربع غير محفوظ. أكمله أو احفظه
+| النص صغير أو مقصوص | الإعدادات ثم الشاشة والجودة، وغيّر حجم الواجهة
+| الميكروكنترولر لا يظهر | جرب كابل بيانات آخر، وثبت تعريف الشريحة، وأغلق أي برنامج يستخدم المنفذ
+| ملف محفوظ اختفى | استعده من النسخة الاحتياطية
+| نسخة قديمة تظهر | أغلق كل نوافذ البرنامج وافتحه مع وجود إنترنت
+## 6. سجل الصيانة
+اكتب لكل عمل: التاريخ، والبند ورقمه، والعطل، وما تم، والقطعة المستبدلة، واسم المنفذ، ونتيجة الاختبار بعده.`, `## 1. What this booklet covers
+The field tools and the program. Service of the internal circuits will be added once the design and parts are approved.
+! Do not open the instrument case or repair the output circuit. That is work for a qualified technician, with the battery disconnected and approved instructions.
+## 2. Maintenance table
+| When | Item | Work
+| Before each trip | Electrodes | Clean rust and mud, check the point
+| Before each trip | Cables | Look for cuts and cracks; test continuity of each take-out while disconnected from the instrument
+| Before each trip | Connectors | Dry and clean, caps in place
+| Before each trip | Battery and charger | No swelling or leak, sound wires, fully charged
+| After each day | Electrodes and cables | Wash off mud, dry, coil without sharp bends
+| After each day | Files | Backup kept off the device
+| Each month | Whole cable | Test insulation between wires with a suitable meter, disconnected at both ends
+| Each month | Stored battery | Charge as the maker says; never leave it empty
+| Each year | Measurement | Compare with a known standard resistor and record the result
+## 3. Testing the cable
+1. Disconnect it from the instrument and from the electrodes.
+2. Set the meter to continuity and test each number end to end.
+3. Test each neighbouring pair: there must be no connection.
+4. Move the cable while testing to find a break that comes and goes.
+5. Mark a damaged wire and do not use it.
+## 4. Measuring faults
+| Sign | Likely cause | Remedy
+| One red electrode | Dry soil or loose rod | Wet it or drive deeper
+| All electrodes red | Cable not connected, or dry or rocky surface | Check the main connector, then improve contact
+| Two neighbours read the same | Two wires touching | Test the cable
+| High error | Poor contact or noise nearby | Repeat bad readings, more stacking
+| Upright anomaly below one electrode | A bad electrode, not a target | Leave its readings out in the table
+## 5. Program faults
+| Sign | Remedy
+| Page does not finish loading | Restart the program, then update the browser
+| Map does not appear | Check the internet, or turn the map off and use the black screen
+| Position button is red | Allow location in the browser and in Windows, or type the coordinates
+| No sound | Touch the screen once, then check the volume in settings
+| Tools are locked | A scan is running or a square is unsaved. Finish or save it
+| Text is small or cut | Settings, Screen and quality, change the interface size
+| Microcontroller is not found | Try another data cable, install the chip driver, close programs that use the port
+| A saved file is gone | Restore it from the backup
+| An old version appears | Close all program windows and open it with internet on
+## 6. Maintenance log
+For each job write: date, item and number, fault, what was done, part replaced, name, and the test result afterwards.`) },
+
+  { id:'safety', icon:'🛡️', t:['السلامة', 'Safety'], s:['قواعد حماية الناس والموقع', 'Rules that protect people and the site'], body:() => T(`## 1. حالة هذا الإصدار
+هذا الإصدار محاكاة. لا يرسل أمر حقن، ولا يتحكم في أي خرج كهربائي. القواعد التالية لليوم الذي يوصل فيه جهاز حقيقي.
+! لا يُشغَّل جهاز حقن حقيقي قبل أن يراجعه مهندس سلامة كهربائية مؤهل ويعتمده.
+## 2. الخطر
+التيار يمر في الأقطاب المكشوفة وفي الأرض حولها. التربة الرطبة والجلد المبلل يخفضان مقاومة الجسم، فيزيد التيار المار فيه. لا يوجد جهد آمن للجميع في كل الظروف.
+## 3. قبل الحقن
+1. مشغل واحد مسؤول عن أمر البدء، ومعه وسيلة اتصال بكل الفريق.
+2. مرّ على الخط كله: لا ناس ولا حيوانات قرب الأقطاب.
+3. ضع لافتات وحواجز إذا كان المكان مفتوحًا للناس.
+4. أعلن بصوت واضح: «حقن»، وانتظر الرد.
+5. جرب زر الإيقاف الطارئ قبل أول قياس.
+## 4. أثناء الحقن
+- لا يلمس أحد قطبًا أو سلكًا أو موصلًا.
+- لا توصيل ولا فصل ولا ترطيب للأقطاب.
+- أوقف فورًا إذا اقترب شخص أو حيوان.
+## 5. توقف عن العمل عند
+- رعد أو برق، ولو بعيد: الخط الطويل يجذب الخطر.
+- مطر أو مياه راكدة على الخط.
+- كابل مجروح أو موصل مبلل.
+- قرب سياج معدني أو ماسورة ينقلان الجهد إلى مكان آخر.
+- احتمال وجود كابل كهرباء أو خط غاز مدفون غير محدد المكان.
+## 6. قبل لمس الأقطاب
+1. أوقف الحقن من البرنامج.
+2. افصل الخرج بزر الطوارئ أو بفصل الموصل.
+3. انتظر زمن التفريغ المكتوب في دليل الجهاز، وتأكد بجهاز قياس.
+4. أعلن: «آمن».
+## 7. إذا أصيب شخص
+1. افصل التيار أولًا، ولا تلمسه قبل ذلك.
+2. اتصل بالإسعاف. في مصر: 123.
+3. إذا كان لا يتنفس يبدأ المدرب الإنعاش القلبي الرئوي.
+4. يُفحص طبيًا كل من تعرض لصدمة، ولو بدا سليمًا.
+## 8. نظام العطل في البرنامج
+- عند العطل يقفل النظام ولا يفتح وحده، ولا بعد إعادة التشغيل.
+- الفتح بثلاث خطوات: مسح، ثم تأكيد، ثم الرقم السري.
+- اعرف سبب العطل وأصلحه قبل الفتح. الرقم السري لا يعالج السبب.
+- غيّر الرقم السري من نافذة الأمان، ولا تكتبه على الجهاز.
+هذا القفل داخل البرنامج. لا يغني عن فصل كهربائي حقيقي داخل الجهاز.
+## 9. الحفر والموقع
+- لا حفر قبل معرفة المرافق المدفونة والحصول على التصاريح.
+- لا ينزل أحد في فراغ أو حفرة عميقة دون تأمين الجوانب وقياس الهواء.
+- البحث عن الآثار أو حفرها دون ترخيص مخالف للقانون في مصر ودول كثيرة.`, `## 1. State of this version
+This version is a simulation. It sends no injection command and controls no electrical output. The rules below are for the day a real instrument is connected.
+! No real injecting instrument may be run before a qualified electrical safety engineer has reviewed and approved it.
+## 2. The danger
+Current flows through bare electrodes and the ground around them. Wet soil and wet skin lower the resistance of the body, so more current passes through it. No voltage is safe for everyone in every condition.
+## 3. Before injecting
+1. One operator owns the start command and can speak with the whole team.
+2. Walk the whole line: no people or animals near the electrodes.
+3. Put up signs and barriers where the public can enter.
+4. Call out “injecting” clearly and wait for the answer.
+5. Try the emergency stop before the first reading.
+## 4. While injecting
+- Nobody touches an electrode, wire or connector.
+- No connecting, disconnecting or wetting of electrodes.
+- Stop at once if a person or animal comes near.
+## 5. Stop work when
+- There is thunder or lightning, even far away: a long line attracts danger.
+- It rains or water stands on the line.
+- A cable is cut or a connector is wet.
+- A metal fence or pipe nearby could carry the voltage elsewhere.
+- A buried power cable or gas line may be there and its place is unknown.
+## 6. Before touching the electrodes
+1. Stop the injection in the program.
+2. Cut the output with the emergency stop or by unplugging it.
+3. Wait the discharge time given in the instrument manual and confirm with a meter.
+4. Call out “safe”.
+## 7. If someone is hurt
+1. Cut the current first. Do not touch the person before that.
+2. Call an ambulance. In Egypt: 123.
+3. If the person is not breathing, someone trained starts CPR.
+4. Anyone who had a shock is examined by a doctor, even if they seem well.
+## 8. The fault lock in the program
+- After a fault the system locks and does not open by itself, not even after a restart.
+- It opens in three steps: clear, confirm, then the PIN.
+- Find and repair the cause first. The PIN does not cure it.
+- Change the PIN in the safety window and do not write it on the instrument.
+This lock is inside the program. It does not replace a real electrical cut-off inside the instrument.
+## 9. Digging and the site
+- No digging before buried services are known and permits are in hand.
+- Nobody enters a void or deep pit without secured sides and an air test.
+- Searching or digging for antiquities without a licence is against the law in Egypt and many other countries.`) },
+
+  { id:'hardware', icon:'🔋', t:['مواصفات الجهاز', 'Instrument specification'], s:['مسودة قيد الدراسة', 'Draft under study'], body:() => T(`## الحالة
+! تصميم على الورق. لم يُختبر أي جزء، ولا يُصنع أو يُشغَّل من هذه الصفحة قبل اعتماد مهندس سلامة كهربائية.
+| البند | القيمة | الحالة
+| البطارية | 24 فولت | قرار
+| أعلى جهد للخرج | 120 فولت | قرار، بانتظار اعتماد مهندس السلامة
+| الوضع العادي | حتى 60 فولت | مقترح
+| التيار | 5 إلى 100 مللي أمبير | مقترح
+| العمق المستهدف | 30 مترًا | مقترح
+| عدد الأقطاب | يدعم البرنامج من 4 إلى 128 | العتاد غير محدد
+| الكابلات والموصلات والعلبة | - | غير محدد
+## التيار الذي يسمح به التلامس
+| تلامس كل قطب | عند 60 فولت | عند 120 فولت
+| 500 أوم | 60 مللي أمبير | 100 (الحد المقترح)
+| 1000 أوم | 30 | 60
+| 2000 أوم | 15 | 30
+| 5000 أوم | 6 | 12
+? الأرقام تُحدَّث هنا كلما اعتُمد بند.
+## حمايات مطلوبة في التصميم
+- فحص التلامس بجهد منخفض جدًا قبل كل حقن.
+- زر طوارئ يفصل الخرج كهربائيًا.
+- فصل فوري عند انقطاع سلك أو تغير مفاجئ في التيار.
+- ضوء وصوت أثناء الحقن، ولا معدن مكشوف يُلمس.
+- تفريغ الخرج بعد كل قياس، ومنع الحقن أثناء الشحن.`, `## Status
+! A design on paper. No part has been tested. Nothing may be built or run from this page before an electrical safety engineer approves it.
+| Item | Value | Status
+| Battery | 24 V | Decided
+| Highest output voltage | 120 V | Decided, awaiting the safety engineer
+| Normal mode | up to 60 V | Proposed
+| Current | 5 to 100 mA | Proposed
+| Target depth | 30 m | Proposed
+| Electrodes | The program supports 4 to 128 | Hardware open
+| Cables, connectors and case | - | Open
+## Current allowed by the contact
+| Contact of each electrode | At 60 V | At 120 V
+| 500 Ω | 60 mA | 100 (proposed limit)
+| 1000 Ω | 30 | 60
+| 2000 Ω | 15 | 30
+| 5000 Ω | 6 | 12
+? These figures are updated here as each item is approved.
+## Protections the design must have
+- Contact check at a very low voltage before each injection.
+- An emergency stop that cuts the output electrically.
+- Immediate cut-off when a wire breaks or the current changes suddenly.
+- Light and sound while injecting, and no bare metal to touch.
+- Output discharged after each reading, and no injection while charging.`) },
+
+  { id:'comms', icon:'🔌', t:['الميكروكنترولر والاتصال', 'Microcontroller and links'], s:['المنافذ وخطوات التوصيل للقراءة فقط', 'Ports and read-only connection steps'], body:() => T(`## 1. ما يفعله الاتصال
+يتعرف البرنامج على الجهاز ويقرأ حالته فقط. لا يرسل أمر تشغيل، ولا يحقن تيارًا. لم يُجرَّب بعد مع جهاز حقيقي.
+## 2. اختيار الاتصال
+| النظام | يناسب | ملاحظة
+| USB | جهاز بجوار الحاسوب | الأسهل للبداية
+| RS232 | أجهزة صناعية قديمة | نقطة لنقطة، مسافة قصيرة
+| RS485 | عدة وحدات على سلك واحد | حتى نحو 1200 متر بسرعة منخفضة
+| CAN | وحدات موزعة على الخط | يحتاج محول USB
+| ألياف ضوئية | عزل كهربائي بين الجهاز والحاسوب | العزل يتوقف على الكابل والتغذية معًا
+| بلوتوث | مسافة قصيرة دون سلك | مدى عشرات الأمتار غالبًا
+| واي فاي أو إيثرنت | شبكة محلية | اكتب العنوان في الإعدادات
+| عن بعد | متابعة من مكان آخر | اتصال مشفر فقط
+## 3. خطوات التوصيل
+1. وصل الكابل، ثم افتح نافذة **الميكروكنترولر**.
+2. اختر النظام أو **بحث شامل**.
+3. لجهاز جديد اضغط **اختيار منفذ من النظام** وحدد المنفذ.
+4. إذا طلب ويندوز تعريفًا فاستخدم موقع صانع الشريحة.
+5. انتظر الرد. لا يُعد الجهاز متصلًا قبل وصول رد حقيقي منه.
+? زر **تجربة (محاكاة)** يعرض الخطوات دون جهاز.
+## 4. إعدادات المنفذ
+السرعة وعدد البتات والتكافؤ يجب أن تطابق الجهاز. الشائع: 115200، ثمانية بتات، بلا تكافؤ، بت توقف واحد. حروف غير مفهومة في السجل تعني غالبًا سرعة خاطئة.
+## 5. إذا لم ينجح
+1. جرب كابلًا آخر: بعض الكابلات للشحن فقط.
+2. راجع مدير الأجهزة في ويندوز.
+3. أغلق أي برنامج يفتح المنفذ نفسه.
+4. استخدم متصفح Edge أو Chrome على الحاسوب.`, `## 1. What the link does
+The program identifies the device and reads its state only. It sends no operating command and injects no current. It has not been tried with a real device yet.
+## 2. Choosing a link
+| System | Suits | Note
+| USB | A device beside the computer | Easiest start
+| RS232 | Older industrial devices | Point to point, short distance
+| RS485 | Several units on one cable | Up to about 1200 m at low speed
+| CAN | Units spread along the line | Needs a USB adapter
+| Optical fibre | Electrical isolation from the computer | Isolation depends on both the cable and the power supply
+| Bluetooth | Short range without a cable | Usually tens of metres
+| Wi-Fi or Ethernet | Local network | Type the address in the settings
+| Remote | Following from elsewhere | Encrypted link only
+## 3. Connection steps
+1. Plug in the cable and open the **Microcontroller** window.
+2. Choose the system or **Full search**.
+3. For a new device press **Choose a port** and select it.
+4. If Windows asks for a driver, use the chip maker’s site.
+5. Wait for the reply. A device counts as connected only after a real reply.
+? The **Try (simulation)** button shows the steps without a device.
+## 4. Port settings
+Speed, data bits and parity must match the device. Common: 115200, eight bits, no parity, one stop bit. Unreadable letters in the log usually mean the wrong speed.
+## 5. If it fails
+1. Try another cable: some are for charging only.
+2. Look in the Windows Device Manager.
+3. Close any program that uses the same port.
+4. Use Edge or Chrome on the computer.`) },
+
+  { id:'exports', icon:'📤', t:['الملفات وبرامج التحليل', 'Files and analysis programs'], s:['محتوى كل ملف وكيف يُستخدم', 'What each file holds and how to use it'], body:() => T(`## 1. حزمة الملفات
+من **الملفات المحفوظة** اضغط **تصدير كل الصيغ (ZIP)**.
+| الملف | الاستخدام
+| 01 تقرير | للعميل: يُفتح في المتصفح ويُطبع
+| 02 RES2DINV | عكس رياضي لخط واحد
+| 03 RES3DINV | عكس ثلاثي لمربع فيه خطان أو أكثر
+| 04 Surfer | خرائط كنتور
+| 05 KML | مواقع الأقطاب والأهداف في Google Earth
+| 06 نص شامل | أي برنامج يقرأ أعمدة
+| 07 جدول CSV | Excel والتحليل الإحصائي
+| 08 نسخة المشروع | إعادة فتح العمل في هذا البرنامج
+كل ملف يحمل علامة أن بياناته محاكاة. لا تحذفها قبل وصول قراءات حقيقية.
+! روجعت الصيغ على الأدلة المنشورة، ولم تُفتح بعد داخل هذه البرامج نفسها. صفوف المصفوفات ذات القطب البعيد أقل تأكيدًا، لأن الدليل الذي راجعناه لا يعرض مثالًا لها في هذه الصيغة.
+## 2. القطب البعيد في الملفات
+في ملفي RES2DINV وRES3DINV يبدأ كل صف بعدد الأقطاب: 4 أو 3 أو 2. وفي الجداول يُكتب القطب البعيد برقم 0.
+## 3. خطوات العكس في RES2DINV
+1. افتح ملف الأرقام 02.
+2. راجع القراءات الشاذة واحذف السيئ منها.
+3. إن وجد فرق ارتفاع فأضف التضاريس.
+4. شغل العكس، وراقب نسبة الخطأ مع كل دورة.
+5. توقف عندما يقل التحسن. أقل خطأ ليس دائمًا أفضل نموذج.
+6. قارن النموذج بجيولوجيا المكان.
+## 4. قراءات حقيقية من CSV
+**قراءات حقيقية من CSV** تعرض ملفًا من جهاز آخر في نافذة منفصلة، ولا تخلطه بالمحاكاة.
+## 5. الطباعة والمشاركة
+- للحفظ كملف PDF اختر الطباعة ثم «حفظ كملف PDF».
+- لا ترسل موقع عميل أو نتائجه قبل موافقته.`, `## 1. The file package
+In **Saved files** press **Export all formats (ZIP)**.
+| File | Use
+| 01 Report | For the client: opens in a browser and prints
+| 02 RES2DINV | Inversion of one line
+| 03 RES3DINV | 3D inversion of a square with two lines or more
+| 04 Surfer | Contour maps
+| 05 KML | Electrodes and targets in Google Earth
+| 06 Universal text | Any program that reads columns
+| 07 CSV table | Excel and statistics
+| 08 Project copy | Reopening the work in this program
+Each file is marked as simulated data. Keep the mark until real readings arrive.
+! The formats were checked against published manuals but not yet opened in those programs. Rows with a remote electrode are less certain, as the manual we read shows no example of them in this format.
+## 2. Remote electrodes in the files
+In the RES2DINV and RES3DINV files each row starts with the number of electrodes: 4, 3 or 2. In the tables a remote electrode is written as 0.
+## 3. Inversion steps in RES2DINV
+1. Open file 02.
+2. Look for odd readings and remove the bad ones.
+3. Add terrain if heights differ.
+4. Run the inversion and watch the error at each pass.
+5. Stop when the gain becomes small. The lowest error is not always the best model.
+6. Compare the model with the local geology.
+## 4. Real readings from CSV
+**Real readings from CSV** shows a file from another instrument in a separate window and never mixes it with the simulation.
+## 5. Printing and sharing
+- For a PDF choose print, then “Save as PDF”.
+- Do not send a client’s location or results without their consent.`) },
+
+  { id:'glossary', icon:'📒', t:['المصطلحات', 'Glossary'], s:['معنى كل كلمة ورمز', 'Meaning of each word and symbol'], body:() => T(`## الرموز
+| الرمز | المعنى | الوحدة
+| A، B | قطبا التيار | -
+| M، N | قطبا الجهد | -
+| a | المسافة الأساسية بين الأقطاب | م
+| n | المستوى | -
+| I | التيار | مللي أمبير
+| ΔV | فرق الجهد | مللي فولت
+| R | المقاومة | أوم
+| ρ | المقاومة النوعية | أوم·متر
+| ρa | المقاومة الظاهرية | أوم·متر
+| K | المعامل الهندسي | م
+| X، Y، Z | المسافة على الخط، والبعد بين الخطوط، والعمق | م
+| M (في الاستقطاب) | الشحن | مللي ثانية
+## الكلمات
+| الكلمة | المعنى
+| شذوذ | منطقة تختلف عن خلفية الأرض
+| خلفية | القيمة الغالبة في الموقع
+| تلامس | مقاومة ما بين القطب والتربة
+| تكرار (تكديس) | قياس القراءة عدة مرات وأخذ المتوسط
+| مقطع ظاهري | رسم القراءات في مواقعها دون عكس
+| عكس رياضي | حساب نموذج أرض يفسر القراءات
+| سبر رأسي | قياس تغير المقاومة مع العمق تحت نقطة
+| قطب بعيد | قطب بعيد جدًا، تأثيره قريب من الصفر
+| جهد ذاتي | جهد طبيعي في الأرض دون حقن
+| عمق متوسط | العمق الذي يأتي نصف الإشارة من فوقه`, `## Symbols
+| Symbol | Meaning | Unit
+| A, B | Current electrodes | -
+| M, N | Voltage electrodes | -
+| a | Basic electrode spacing | m
+| n | Level | -
+| I | Current | mA
+| ΔV | Voltage difference | mV
+| R | Resistance | Ω
+| ρ | Resistivity | Ω·m
+| ρa | Apparent resistivity | Ω·m
+| K | Geometric factor | m
+| X, Y, Z | Distance on the line, distance between lines, depth | m
+| M (in polarization) | Chargeability | ms
+## Words
+| Word | Meaning
+| Anomaly | A zone that differs from the background
+| Background | The value found over most of the site
+| Contact | Resistance between electrode and soil
+| Stacking | Repeating a reading and taking the mean
+| Pseudosection | Readings drawn at their places without inversion
+| Inversion | Working out a ground model that explains the readings
+| Vertical sounding | Change of resistivity with depth below one point
+| Remote electrode | One so far away that its effect is near zero
+| Self-potential | Natural voltage in the ground without injection
+| Median depth | The depth above which half of the signal comes`) },
+
+  { id:'updates', icon:'🔄', t:['ما الجديد في البرنامج', 'What is new'], s:['يتجدد مع كل عمل يُضاف', 'Renewed with every addition'], body:() => { const o = [...document.querySelectorAll('#selArray option')].map(x => x.value);
+    return `## ${T('الآن في البرنامج', 'In the program now')}
+| ${T('البند', 'Item')} | ${T('القيمة', 'Value')}
+| ${T('مصفوفات القياس', 'Arrays for scanning')} | ${o.length}
+| ${T('كتيبات المكتبة', 'Library booklets')} | ${docs.length}
+| ${T('مسحك الحالي', 'Your present survey')} | ${S.count} ${T('قطب', 'electrodes')} · ${f(spM())} ${T('م', 'm')} · ${S.readings.length} ${T('قراءة', 'readings')}
+| ${T('المصفوفة الحالية', 'Present array')} | ${nameOf(S.arr)}
+## ${T('المصفوفات', 'Arrays')}
+${o.map(k => '- ' + nameOf(k)).join('\n')}
+## ${T('سجل الإضافات', 'Log of additions')}
+| ${T('التاريخ', 'Date')} | ${T('الإضافة', 'Addition')}
+${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
+  ];
+
+  // newest first: date, Arabic, English
+  const LOG = [
+    ['2026-12-26', 'المكتبة الكاملة، ومصفوفات جديدة: فينر بيتا وجاما، وقطب وثنائي القطب، وقطب وقطب، والقياس المتبادل', 'The full library, and new arrays: Wenner beta and gamma, pole-dipole, pole-pole and the reciprocal check'],
+    ['2026-12-26', 'حساب المعامل والعمق في الخط المنحني من مواقع الأقطاب الفعلية', 'Factor and depth on a bent line from the real electrode positions'],
+    ['2026-12-26', 'تصحيح عمق كل قراءة وأقصى عمق للخط', 'Corrected depth of every reading and greatest depth of the line'],
+    ['2026-12-26', 'اللغات الفرنسية والإسبانية والألمانية والتركية', 'French, Spanish, German and Turkish'],
+    ['2026-12-25', 'تغيير الرقم السري، وقفل الأدوات أثناء المسح، وبقاء قفل العطل بعد إعادة التشغيل', 'PIN change, tools locked during a scan, and the fault lock kept after a restart'],
+    ['2026-12-25', 'ملفات RES2DINV وRES3DINV حسب الصيغة المنشورة', 'RES2DINV and RES3DINV files follow the published format'],
+    ['2026-12-25', 'مسح المربع دون خريطة، وحفظ كل خط، والعمل بدون إنترنت', 'Square survey without a map, each line saved, and offline work'],
+    ['2026-12-25', 'نافذة الميكروكنترولر للقراءة فقط', 'Read-only microcontroller window']
+  ];
+
+  const pick = (d, k) => Array.isArray(d[k]) ? d[k][isAr() ? 0 : 1] : d[k] || '';
+  const SIM = () => T('محاكاة — ليست نتائج ميدانية. قراءات هذا الإصدار محسوبة من نموذج أرض، لا من جهاز.', 'SIMULATION — NOT FIELD RESULTS. The readings of this version come from a ground model, not from an instrument.');
+  const render = d => { const n = NOTE[(document.documentElement.lang || '').slice(0, 2)];
+    return `<div class="lib-hero"><h2>${d.icon || '📘'} ${esc(pick(d, 't'))}</h2><p>${esc(pick(d, 's'))}</p><p class="lib-sim">${SIM()}</p>${n ? `<p>${n}</p>` : ''}</div>` + md(d.body()); };
+  // register({ id, icon, t:[Arabic, English], s:[…], body:() => text }) adds a booklet or replaces one; it appears in the list, search, print and download
+  function register(d){ if(!d || !d.id || !d.t || typeof d.body !== 'function') return; const i = docs.findIndex(x => x.id === d.id); if(i >= 0) docs[i] = d; else docs.splice(docs.length - 1, 0, d); }
+  function applyArray(key){
+    const sa = document.getElementById('selArray'); if(!sa || ![...sa.options].some(o => o.value === key)) return;
+    const why = scanLocked(); if(why){ guardNote(typeof why === 'string' ? why : '🔒'); return; }
+    sa.value = key; document.querySelectorAll('[data-sync="selArray"]').forEach(el => { el.value = key; });
+    rebuildSurvey(false); saveLastSession(); closeModal();
+    setStatus(`📐 المصفوفة الآن: ${sa.options[sa.selectedIndex].textContent} — ${S.readings.length} قراءة، وأقصى عمق ${maxReachM().toFixed(1)}m`);
+  }
+  const chosen = one => one ? docs.filter(d => d.id === activeId) : docs;
+  function buildPrintableHtml(one){
+    const L = chosen(one), title = `${one && L[0] ? pick(L[0], 't') : T('المكتبة الكاملة', 'Complete library')} — ERT PRO AI 4000`, date = new Date().toLocaleDateString('en-CA');
+    return `<!DOCTYPE html><html lang="${isAr() ? 'ar' : 'en'}" dir="${isAr() ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>
+  body{font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:22px;line-height:1.75;font-size:14px}.wrap{max-width:900px;margin:0 auto;background:#fff;padding:26px 30px;border-radius:10px}
+  h1{font-size:23px;margin:0 0 4px}.toc{columns:2;margin:12px 0 24px;padding-inline-start:20px}.chapter+.chapter{break-before:page;margin-top:34px}.lib-hero{border-bottom:3px solid #0369a1;padding-bottom:8px;margin-bottom:14px}.lib-hero h2{margin:0;font-size:20px}.lib-hero p{margin:2px 0;color:#334155}.lib-hero .lib-sim{color:#b91c1c;font-weight:700}
+  .lib-sec{margin:0 0 16px}.lib-sec h3{margin:0 0 6px;color:#075985;font-size:16px;break-after:avoid}.lib-sec p{margin:5px 0}.lib-sec li{margin-bottom:4px}.lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",serif;font-size:15px;background:#fefce8;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;margin:7px 0;break-inside:avoid}
+  .lib-svg{width:100%;max-width:440px;height:80px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
+  .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}button{display:none!important}@page{margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
+</style></head><body><div class="wrap"><h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>${one ? '' : `<ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d)}</section>`).join('')}</div></body></html>`;
+  }
+  const fileOf = (one, ext) => `ERT_4000_${one ? 'Manual_' + activeId : 'Complete_Library'}_${isAr() ? 'AR' : 'EN'}.${ext}`;
+  function downloadHtml(one){ dl(fileOf(one, 'html'), buildPrintableHtml(one)); setStatus('📥 تم تنزيل الملف'); }
+  function toText(d){ const e = document.createElement('div'); e.innerHTML = render(d); e.querySelectorAll('button,svg').forEach(x => x.remove());
+    e.querySelectorAll('td,th').forEach(x => x.append('\t')); e.querySelectorAll('tr,p,li,h2,h3,.lib-eq,.lib-warn,.lib-tip').forEach(x => x.append('\n')); e.querySelectorAll('li').forEach(x => x.prepend('• ')); e.querySelectorAll('h2,h3').forEach(x => x.prepend('\n'));
+    return e.textContent.replace(/\t\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); }
+  function downloadTxt(one){ dl(fileOf(one, 'txt'), chosen(one).map(toText).join('\n\n==============================\n\n')); setStatus('📥 تم تنزيل الملف'); }
+  function printManual(one){
+    const w = window.open('', '_blank', 'width=1024,height=760'); if(!w){ downloadHtml(one); return; }
+    w.document.open(); w.document.write(buildPrintableHtml(one)); w.document.close(); setTimeout(() => { try{ w.focus(); w.print(); }catch(_){} }, 350);
+  }
+  const plain = s => s.toLowerCase().replace(/[\u064b-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  function renderView(){
+    const nav = document.getElementById('libNavList'), el = document.getElementById('libDocBody'); if(!nav || !el) return;
+    const q = plain(searchQ.trim()), hit = docs.filter(d => !q || plain(toText(d)).includes(q));
+    if(hit.length && !hit.some(d => d.id === activeId)) activeId = hit[0].id;
+    nav.innerHTML = hit.map(d => `<button type="button" class="lib-nav-item ${d.id === activeId ? 'act' : ''}" onclick="ERT_LIBRARY.select('${d.id}')"><span class="lib-nav-ico">${d.icon || '📘'}</span><span class="lib-nav-txt"><b>${esc(pick(d, 't'))}</b><small>${esc(pick(d, 's'))}</small></span></button>`).join('') || `<div style="padding:12px;color:#94a3b8">${T('لا توجد نتيجة. جرّب كلمة أقصر.', 'No result. Try a shorter word.')}</div>`;
+    el.innerHTML = hit.length ? render(docs.find(d => d.id === activeId)) : ''; el.scrollTop = 0;
+    if(q && hit.length){ const s = [...el.querySelectorAll('p,li,td,h3,.lib-eq,.lib-warn,.lib-tip')].find(x => plain(x.textContent).includes(q)); if(s){ s.style.background = 'rgba(250,204,21,.28)'; el.scrollTop = Math.max(0, s.offsetTop - el.offsetTop - 80); } }
+  }
+  function select(id){ activeId = id; renderView(); }
+  function onSearch(v){ searchQ = v || ''; renderView(); }
+  function open(t, b){
+    t.textContent = '📚 المكتبة والتعليمات';
+    b.innerHTML = `<div class="lib-shell"><div id="libNavList" class="lib-nav" data-raw="1"></div><div class="lib-main"><div class="lib-bar">
+      <input type="search" class="lib-search" placeholder="🔍 ابحث في كل الكتيبات" oninput="ERT_LIBRARY.onSearch(this.value)">
+      <button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.printManual(true)">🖨️ طباعة الكتيب</button><button type="button" class="btn btn-gold" onclick="ERT_LIBRARY.printManual(false)">🖨️ طباعة الكل</button>
+      <button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(true)">📥 تحميل الكتيب</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(false)">📦 تحميل المكتبة كاملة</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadTxt(false)">📄 نسخة نصية</button>
+    </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
+    b.querySelector('.lib-search').value = searchQ; renderView();
+  }
+  return { open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR };
+})();
 </script>
 <script>
 // ================= ONE LANGUAGE AT A TIME =================
@@ -9288,6 +10341,9 @@ const L10N = (() => {
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
   Object.assign(EN, { "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+    "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
+    "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
+    "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
     "اختر التخصص لضبط العمق والمصفوفة عند بدء مسح جديد":"Choose a speciality to set the depth and array for a new scan",
     "🥇 عروق ذهب وكوارتز: مصفوفة كاملة • عمق 12 م • اضغط «مسح جديد» للتطبيق":"🥇 Gold and quartz veins: full matrix • depth 12 m • press New Scan to apply",
     "🕳️ الفراغات والكهوف: مصفوفة كاملة • عمق 15 م • اضغط «مسح جديد» للتطبيق":"🕳️ Voids and caves: full matrix • depth 15 m • press New Scan to apply",
@@ -9761,6 +10817,21 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('zh') lists the missing ones.
   const OTHER = { fr:{
+    "📚 Library and manuals": "📚 Bibliothèque et notices",
+    "Library and manuals": "Bibliothèque et notices",
+    "Operation, maintenance, equations and analysis": "Utilisation, entretien, équations et analyse",
+    "🖨️ Print booklet": "🖨️ Imprimer la notice",
+    "🖨️ Print all": "🖨️ Tout imprimer",
+    "📥 Download booklet": "📥 Télécharger la notice",
+    "📦 Download full library": "📦 Télécharger toute la bibliothèque",
+    "📄 Text copy": "📄 Version texte",
+    "🔍 Search all booklets": "🔍 Chercher dans toutes les notices",
+    "📥 File downloaded": "📥 Fichier téléchargé",
+    "📐 Array now: {} — {} readings, greatest depth {}m": "📐 Dispositif actuel : {} — {} mesures, profondeur maximale {}m",
+    "Wenner-Beta": "Wenner-Bêta",
+    "Pole-Dipole": "Pôle-dipôle",
+    "Pole-Pole": "Pôle-pôle",
+    "Reciprocal QC": "Contrôle réciproque",
     "📡 Offline field mode and app install (PWA)": "📡 Mode terrain hors ligne et installation de l’application (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrôleur",
     "Microcontroller Link": "Liaison microcontrôleur",
@@ -11245,6 +12316,20 @@ const L10N = (() => {
     "💾 Session and settings saved safely": "💾 Session et paramètres enregistrés en toute sécurité",
     "The browser cannot shut down Windows directly — you can shut down from the Windows menu now": "Le navigateur ne peut pas éteindre Windows directement — vous pouvez éteindre depuis le menu Windows maintenant"
   }, es:{
+    "📚 Library and manuals": "📚 Biblioteca y manuales",
+    "Library and manuals": "Biblioteca y manuales",
+    "Operation, maintenance, equations and analysis": "Uso, mantenimiento, ecuaciones y análisis",
+    "🖨️ Print booklet": "🖨️ Imprimir el manual",
+    "🖨️ Print all": "🖨️ Imprimir todo",
+    "📥 Download booklet": "📥 Descargar el manual",
+    "📦 Download full library": "📦 Descargar toda la biblioteca",
+    "📄 Text copy": "📄 Copia de texto",
+    "🔍 Search all booklets": "🔍 Buscar en todos los manuales",
+    "📥 File downloaded": "📥 Archivo descargado",
+    "📐 Array now: {} — {} readings, greatest depth {}m": "📐 Arreglo actual: {} — {} lecturas, profundidad máxima {}m",
+    "Pole-Dipole": "Polo-Dipolo",
+    "Pole-Pole": "Polo-Polo",
+    "Reciprocal QC": "Control recíproco",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo sin conexión e instalación de la aplicación (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
     "Microcontroller Link": "Enlace con el microcontrolador",
@@ -12727,6 +13812,20 @@ const L10N = (() => {
     "(UTC+08:00) Beijing, Hong Kong, Singapore": "(UTC+08:00) Pekín, Hong Kong, Singapur",
     "(UTC+09:00) Seoul": "(UTC+09:00) Seúl"
   }, de:{
+    "📚 Library and manuals": "📚 Bibliothek und Handbücher",
+    "Library and manuals": "Bibliothek und Handbücher",
+    "Operation, maintenance, equations and analysis": "Bedienung, Wartung, Gleichungen und Auswertung",
+    "🖨️ Print booklet": "🖨️ Handbuch drucken",
+    "🖨️ Print all": "🖨️ Alles drucken",
+    "📥 Download booklet": "📥 Handbuch laden",
+    "📦 Download full library": "📦 Ganze Bibliothek laden",
+    "📄 Text copy": "📄 Textfassung",
+    "🔍 Search all booklets": "🔍 In allen Handbüchern suchen",
+    "📥 File downloaded": "📥 Datei geladen",
+    "📐 Array now: {} — {} readings, greatest depth {}m": "📐 Anordnung jetzt: {} — {} Messungen, größte Tiefe {}m",
+    "Pole-Dipole": "Pol-Dipol",
+    "Pole-Pole": "Pol-Pol",
+    "Reciprocal QC": "Reziproke Kontrolle",
     "📡 Offline field mode and app install (PWA)": "📡 Offline-Feldmodus und App-Installation (PWA)",
     "🔌 Microcontroller": "🔌 Mikrocontroller",
     "Microcontroller Link": "Mikrocontroller-Verbindung",
@@ -14209,6 +15308,20 @@ const L10N = (() => {
     "(UTC+08:00) Beijing, Hong Kong, Singapore": "(UTC+08:00) Peking, Hongkong, Singapur",
     "(UTC+09:00) Seoul": "(UTC+09:00) Seoul"
   }, tr:{
+    "📚 Library and manuals": "📚 Kitaplık ve kılavuzlar",
+    "Library and manuals": "Kitaplık ve kılavuzlar",
+    "Operation, maintenance, equations and analysis": "Kullanım, bakım, denklemler ve analiz",
+    "🖨️ Print booklet": "🖨️ Kılavuzu yazdır",
+    "🖨️ Print all": "🖨️ Tümünü yazdır",
+    "📥 Download booklet": "📥 Kılavuzu indir",
+    "📦 Download full library": "📦 Tüm kitaplığı indir",
+    "📄 Text copy": "📄 Metin kopyası",
+    "🔍 Search all booklets": "🔍 Tüm kılavuzlarda ara",
+    "📥 File downloaded": "📥 Dosya indirildi",
+    "📐 Array now: {} — {} readings, greatest depth {}m": "📐 Şu anki dizilim: {} — {} okuma, en büyük derinlik {}m",
+    "Pole-Dipole": "Pol-Dipol",
+    "Pole-Pole": "Pol-Pol",
+    "Reciprocal QC": "Karşılıklı kontrol",
     "📡 Offline field mode and app install (PWA)": "📡 Çevrimdışı saha modu ve uygulama kurulumu (PWA)",
     "🔌 Microcontroller": "🔌 Mikrodenetleyici",
     "Microcontroller Link": "Mikrodenetleyici bağlantısı",
@@ -17171,7 +18284,21 @@ const L10N = (() => {
     "(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi": "(UTC+05:30) Ченнаи, Калькутта, Мумбаи, Нью-Дели",
     "(UTC+07:00) Bangkok, Hanoi, Jakarta": "(UTC+07:00) Бангкок, Ханой, Джакарта",
     "(UTC+08:00) Beijing, Hong Kong, Singapore": "(UTC+08:00) Пекин, Гонконг, Сингапур",
-    "(UTC+09:00) Seoul": "(UTC+09:00) Сеул"
+    "(UTC+09:00) Seoul": "(UTC+09:00) Сеул",
+    "📚 Library and manuals": "📚 Библиотека и руководства",
+    "Library and manuals": "Библиотека и руководства",
+    "Operation, maintenance, equations and analysis": "Работа, обслуживание, формулы и анализ",
+    "🖨️ Print booklet": "🖨️ Печать брошюры",
+    "🖨️ Print all": "🖨️ Печать всего",
+    "📥 Download booklet": "📥 Скачать брошюру",
+    "📦 Download full library": "📦 Скачать всю библиотеку",
+    "📄 Text copy": "📄 Текстовая копия",
+    "🔍 Search all booklets": "🔍 Поиск по всем брошюрам",
+    "📥 File downloaded": "📥 Файл скачан",
+    "📐 Array now: {} — {} readings, greatest depth {}m": "📐 Установка: {} — измерений: {}, наибольшая глубина {} м",
+    "Pole-Dipole": "Полюс-диполь",
+    "Pole-Pole": "Полюс-полюс",
+    "Reciprocal QC": "Взаимный контроль"
   } };
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   for(const k in EN){
@@ -17206,7 +18333,7 @@ const L10N = (() => {
     [/ثلاثي الأبعاد \(ERT 3D\)/g, 'ثلاثي الأبعاد'], [/2D\s?\/\s?3D/g, 'ثنائي وثلاثي الأبعاد'], [/(خريطة|شرائح|ستارة|العرض المسطح|الخريطة) 3D/g, '$1 ثلاثية الأبعاد'], [/ستارة 2D/g, 'ستارة ثنائية الأبعاد'], [/360°/g, '360 درجة'], [/\b3D\b/g, 'ثلاثي الأبعاد'], [/\b2D\b/g, 'ثنائي الأبعاد'], [/ثلاثي الأبعاد ثلاثي الأبعاد/g, 'ثلاثي الأبعاد'],
     [/بالـ AI|\bAI\b/g, 'بالذكاء الاصطناعي'], [/START↔END/g, 'البداية والنهاية'], [/البداية START|نقطة البداية START/g, 'البداية'], [/\bSTART\b/g, 'البداية'], [/\bEND\b/g, 'النهاية'],
     [/أمان REV228|الأمان REV228/g, 'نظام الأمان'], [/REV228/g, 'إصدار 228'], [/DESAT/g, 'تشبع الترانزستور'], [/IMD/g, 'مراقب العزل'], [/IEC (\d+-\d+)/g, 'المواصفة $1'], [/WN \+ DP \+ SC \+ GR/g, 'فينر وثنائي القطب وشلمبرجير والتدرج'],
-    [/Wenner-Alpha/g, 'فينر ألفا'], [/Schlumberger/g, 'شلمبرجير'], [/Dipole-Dipole/g, 'ثنائي القطب'], [/Multi-Gradient/g, 'متعدد التدرج'], [/full_matrix/g, 'مصفوفة كاملة'],
+    [/Wenner-Alpha/g, 'فينر ألفا'], [/Wenner-Beta/g, 'فينر بيتا'], [/Wenner-Gamma/g, 'فينر جاما'], [/Pole-Dipole/g, 'قطب وثنائي القطب'], [/Pole-Pole/g, 'قطب وقطب'], [/Reciprocal QC/g, 'القياس المتبادل'], [/Schlumberger/g, 'شلمبرجير'], [/Dipole-Dipole/g, 'ثنائي القطب'], [/Multi-Gradient/g, 'متعدد التدرج'], [/full_matrix/g, 'مصفوفة كاملة'],
     [/ \/ RMS/g, ' / متوسط الخطأ'], [/نسبة الخطأ RMS|خطأ عكس RMS|تقارب RMS/g, m => m.replace(' RMS', '')], [/\bRMS\b/g, 'متوسط الخطأ'], [/منحنى VES/g, 'منحنى السبر الرأسي'], [/\bVES\b/g, 'السبر الرأسي'], [/\+T_on \/ (?:IP|سكون) \/ -T_on/g, 'موجبة ثم سكون ثم سالبة'], [/ ?\(T_on(?: \/ IP)?\)/g, ''], [/FAULT_LATCHED/g, 'عطل'], [/FSM/g, ''], [/T_on\s?=/g, 'المدة = '], [/ ?T_on/g, ''], [/(استقطاب المستحث|الحقن|اضمحلال) \(?(?:ERT \/ )?IP\)?/g, '$1'], [/\bIP\b/g, 'سكون'], [/ERT \/ سكون/g, ''], [/\bRc\b/g, 'المقاومة'], [/ρa?/g, 'المقاومة'], [/المقاومة المقاومة/g, 'المقاومة'],
     [/k ?Ω·m/g, 'ك أوم·م'], [/Ω·m/g, 'أوم·م'], [/kΩ/g, 'ك.أوم'], [/(\d)Ω/g, '$1 أوم'], [/(\d)\s?ms\b/g, '$1 م.ث'], [/\(ms\)/g, '(م.ث)'], [/(\d)\s?s\b/g, '$1 ث'], [/(\d|—)\s?cm\b/g, '$1 سم'], [/(\d)\s?m\b/g, '$1 م'], [/\((m|cm)\)/g, (_, u) => u === 'm' ? '' : ''], [/(\d)V\b/g, '$1 فولت'], [/(\d)mA\b/g, '$1 مللي أمبير'], [/±(\d)/g, '± $1'],
     [/\ba = /g, 'المسافة = '], [/\ba=/g, 'المسافة='], [/\(a\)/g, ''], [/\bL=/g, 'الطول='], [/\bv(\d)/g, '$1'], [/\bE(\d+)\.\.En?/g, 'ق1…'], [/\bT(\d+)\.\.Tn/g, 'هـ1…'], [/\bE(\d+)\b/g, 'ق$1'], [/\bL(\d+)\b/g, 'خ$1'], [/\bT(\d+)\b/g, 'هـ$1'], [/\bP(\d+)\b/g, 'ن$1'], [/\bAlt:/g, 'الارتفاع:'], [/\bWN\b/g, 'فينر'], [/\bDP\b/g, 'ثنائي'], [/\bSC\b/g, 'شلمبرجير'], [/\bGR\b/g, 'تدرج'], [/\+I ON/g, 'حقن موجب'], [/-I ON/g, 'حقن سالب'], [/سكون OFF/g, 'سكون'], [/\bA:(\d+) B:(\d+) M:(\d+) N:(\d+)/g, 'حقن $1-$2 قياس $3-$4'], [/\bRMS=/g, 'متوسط الخطأ='], [/\bCairo\b/g, 'القاهرة'], [/UTC/g, 'غرينتش'], [/  +/g, ' ']
@@ -17232,7 +18359,7 @@ const L10N = (() => {
     if(cache.size > 6000) cache.clear(); cache.set(key, r); return r;
   }
   // ---- live page ----
-  const mem = new WeakMap(), ATTR = ['title', 'placeholder', 'aria-label', 'alt'], SKIP = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea,[data-raw],.lang-pick'); };
+  const mem = new WeakMap(), ATTR = ['title', 'placeholder', 'aria-label', 'alt'], SKIP = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea,[data-raw],.lang-pick,.lib-eq,.lib-tag,.lib-svg'); };
   function text(n){ if(SKIP(n)) return; const v = n.data, m = mem.get(n), src = m && m.out === v ? m.src : v, out = tx(src); mem.set(n, { src, out }); if(out !== v) n.data = out; }
   function attrs(e){ if(!e.getAttribute) return; ATTR.forEach(a => { const v = e.getAttribute(a); if(!v || v === 'E4') return; const k = '_l' + a, m = e[k], src = m && m.out === v ? m.src : v, out = tx(src); e[k] = { src, out }; if(out !== v) e.setAttribute(a, out); }); }
   function walk(root){ if(root.nodeType === 3) return text(root); if(root.nodeType !== 1 && root.nodeType !== 11) return; if(root.nodeType === 1) attrs(root); const w = document.createTreeWalker(root, 5); let n; while((n = w.nextNode())) n.nodeType === 3 ? text(n) : attrs(n); }
