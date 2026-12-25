@@ -3689,7 +3689,15 @@ function openModal(id){
               <select id="cfgBootTone" onchange="SND.setCfg({bootTone:this.value});SND.royalBoot()" style="width:100%;margin-top:4px">
                 <option value="space" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='space'?'selected':''}>🌌 خرير الفضاء الهادئ</option>
                 <option value="royal" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='royal'?'selected':''}>👑 النغمة الملكية (Windows)</option>
+                <option value="win11" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='win11'?'selected':''}>🪟 ويندوز 11 الحديث</option>
+                <option value="win7" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='win7'?'selected':''}>💠 ويندوز 7 الكريستالي</option>
+                <option value="winxp" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='winxp'?'selected':''}>🖥️ ويندوز XP الكلاسيكي</option>
                 <option value="crystal" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='crystal'?'selected':''}>💎 رنين الكريستال الذهبي</option>
+                <option value="ocean" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='ocean'?'selected':''}>🌊 خرير الماء والمحيط</option>
+                <option value="desert" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='desert'?'selected':''}>🏜️ نسيم الصحراء الذهبي</option>
+                <option value="fanfare" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='fanfare'?'selected':''}>🏆 فخامة ذهبية ملكية</option>
+                <option value="scifi" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='scifi'?'selected':''}>🚀 إقلاع الخيال العلمي</option>
+                <option value="zen" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='zen'?'selected':''}>🧘 تأمل هادئ (Bowl)</option>
                 <option value="off" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='off'?'selected':''}>🔇 بدون صوت فتح</option>
               </select>
             </label>
@@ -3699,9 +3707,17 @@ function openModal(id){
             <label style="font-size:11px;color:#cbd5e1;flex:1">نغمة نقر الأزرار:
               <select id="cfgClickTone" onchange="SND.setCfg({clickTone:this.value});SND.fx.click()" style="width:100%;margin-top:4px">
                 <option value="soft" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='soft'?'selected':''}>🔘 نقرة ناعمة</option>
+                <option value="winxp" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='winxp'?'selected':''}>🪟 نقرة ويندوز XP</option>
+                <option value="win7" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='win7'?'selected':''}>💠 نقرة ويندوز 7 الزجاجية</option>
+                <option value="win11" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='win11'?'selected':''}>🖥️ نقرة ويندوز 11 الحديثة</option>
+                <option value="winnav" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='winnav'?'selected':''}>📂 نقرة تصفح ويندوز</option>
                 <option value="crystal" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='crystal'?'selected':''}>✨ نقرة كريستال</option>
                 <option value="tech" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='tech'?'selected':''}>⚡ نقرة رقمية</option>
                 <option value="classic" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='classic'?'selected':''}>🪵 نقرة كلاسيكية</option>
+                <option value="water" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='water'?'selected':''}>💧 قطرة ماء هادئة</option>
+                <option value="mech" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='mech'?'selected':''}>⌨️ نقرة ميكانيكية</option>
+                <option value="gold" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='gold'?'selected':''}>🪙 رنة ذهبية خفيفة</option>
+                <option value="laser" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='laser'?'selected':''}>🔆 نبضة ليزر</option>
               </select>
             </label>
             <button type="button" onclick="SND.fx.click()" class="btn btn-sky" style="min-height:35px;padding:4px 10px" title="تجربة نقرة الزر">▶</button>
@@ -4988,7 +5004,16 @@ function openSplash(withBoot=false, forceLock=false){
   if(bp) bp.style.display = 'flex';
   if(sa) sa.style.display = 'none';
   if(sl) sl.style.display = 'none';
-  const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🗺️ جاري تحميل خرائط Google Maps 3D...', '🔵 جاري تحديد الموقع الحالي (GPS)...', '🛡️ تفعيل أمان REV228 — جاهز ✓'];
+  const _on = navigator.onLine, _ar = document.documentElement.lang === 'ar';
+  const _bs2 = document.getElementById('bs2'), _bs3 = document.getElementById('bs3');
+  if(_bs2) _bs2.textContent = _on ? (_ar ? '🗺️ تحميل خرائط Google 3D (أونلاين 🌐)' : '🗺️ Google 3D Maps (Online 🌐)') : (_ar ? '🗺️ خرائط محفوظة (أوفلاين 💾)' : '🗺️ Cached Maps (Offline 💾)');
+  if(_bs3) _bs3.textContent = _on ? (_ar ? '🔵 تحديد الموقع GPS (أونلاين 🌐)' : '🔵 GPS Location (Online 🌐)') : (_ar ? '🛰️ تحديد الموقع GPS (أوفلاين 🛰️)' : '🛰️ GPS Location (Offline 🛰️)');
+  const msgs = [
+    _ar ? '⚡ فحص نواة ERT PRO AI 4000...' : '⚡ Checking ERT PRO AI 4000 Core...',
+    _on ? (_ar ? '🗺️ جاري تحميل خرائط Google 3D (أونلاين 🌐)...' : '🗺️ Loading Google 3D Maps (Online 🌐)...') : (_ar ? '🗺️ جاري تحميل الخرائط المحفوظة (أوفلاين 💾)...' : '🗺️ Loading Cached Maps (Offline 💾)...'),
+    _on ? (_ar ? '🔵 جاري تحديد الموقع GPS (أونلاين 🌐)...' : '🔵 Acquiring GPS Location (Online 🌐)...') : (_ar ? '🛰️ جاري تحديد الموقع GPS (أوفلاين 🛰️)...' : '🛰️ Acquiring GPS Location (Offline 🛰️)...'),
+    _ar ? '🛡️ تفعيل أمان REV228 — جاهز ✓' : '🛡️ REV228 Safety Active — Ready ✓'
+  ];
   if(!S.gpsWatchId) setTimeout(() => { try{ activateRealGps(); }catch(_){} }, 250);
   let p = 0;
   _bootIv = setInterval(() => {
@@ -5336,14 +5361,18 @@ let _deferredInstallPrompt = null;
 function updateNetStatePill(){
   const pill = document.getElementById('netStatePill');
   const badge = document.getElementById('cfgNetBadge');
-  const online = navigator.onLine;
+  const gpsEx = document.getElementById('gpsExtraTxt');
+  const online = navigator.onLine, ar = document.documentElement.lang === 'ar';
   if(pill){
-    pill.textContent = online ? '🟢 متصل' : '🟡 وضع أوفلاين';
+    pill.textContent = online ? (ar ? '🟢 أونلاين (خرائط + GPS)' : '🟢 Online (Maps + GPS)') : (ar ? '🟡 أوفلاين (بلاطات + أقمار)' : '🟡 Offline (Cached + Sat)');
     pill.className = 'badge ' + (online ? 'b-qual' : 'b-warn');
   }
   if(badge){
-    badge.textContent = online ? '● متصل' : '● وضع أوفلاين';
+    badge.textContent = online ? (ar ? '● أونلاين (متصل)' : '● Online') : (ar ? '● وضع أوفلاين' : '● Offline');
     badge.style.color = online ? '#4ade80' : '#fbbf24';
+  }
+  if(gpsEx && gpsEx.firstElementChild){
+    gpsEx.firstElementChild.textContent = online ? (ar ? '🌐 أونلاين: خرائط + GPS حي ✓' : '🌐 Online: Maps + Live GPS ✓') : (ar ? '🛰️ أوفلاين: أقمار صناعية بدون إنترنت' : '🛰️ Offline: Satellites without internet');
   }
 }
 window.addEventListener('online', updateNetStatePill);
@@ -5978,6 +6007,96 @@ const SND = (() => {
       });
       return;
     }
+    if(cfg.bootTone === 'win11'){
+      // Windows 11 Bloom-inspired warm Cmaj9 electric-piano swell
+      [[261.63,0,1.6,.18],[329.63,.16,1.6,.16],[392.00,.32,1.6,.16],[493.88,.50,1.8,.17],[587.33,.70,2.2,.19],[783.99,.74,2.0,.09]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t); o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t);
+        const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.18, t); g2.gain.exponentialRampToValueAtTime(0.01, t + dur * 0.4);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.035); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); o2.connect(g2); g2.connect(g); send(g); o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'win7'){
+      // Windows 7 Aero Glass-inspired bright crystal chime
+      [[659.25,0,.7,.18],[987.77,.16,.75,.19],[739.99,.34,.8,.18],[1318.51,.54,1.9,.22],[493.88,.54,1.9,.14]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'winxp'){
+      // Windows XP-inspired warm Eb-Bb-Eb-Bb welcome chime
+      [[311.13,0,.45,.20],[466.16,.18,.45,.20],[622.25,.38,.55,.22],[466.16,.62,.45,.18],[932.33,.84,1.9,.22],[155.56,.84,1.9,.16]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'ocean'){
+      // Calm ocean wave murmur + gentle water drops
+      if(!fx._breezeBuf){
+        const sr = ctx.sampleRate, len = Math.floor(sr * 4.2), b = ctx.createBuffer(2, len, sr);
+        for(let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+          for(let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048; d[i] = (b0 + b1 + b2) * 0.45; } }
+        fx._breezeBuf = b;
+      }
+      const nSrc = ctx.createBufferSource(); nSrc.buffer = fx._breezeBuf;
+      const nFlt = ctx.createBiquadFilter(); nFlt.type = 'lowpass'; nFlt.frequency.setValueAtTime(280, now); nFlt.frequency.exponentialRampToValueAtTime(680, now + 1.6); nFlt.frequency.exponentialRampToValueAtTime(220, now + 4.0);
+      const nG = ctx.createGain(); nG.gain.setValueAtTime(0.0001, now); nG.gain.linearRampToValueAtTime(0.11, now + 1.3); nG.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+      nSrc.connect(nFlt); nFlt.connect(nG); send(nG); nSrc.start(now); nSrc.stop(now + 4.15);
+      [[523.25,.5],[659.25,1.1],[783.99,1.7],[1046.5,2.3]].forEach(([f,at]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f * 0.85, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        o.connect(g); send(g); o.start(t); o.stop(t + 0.9);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'desert'){
+      // Golden desert horizon warm fifths pad
+      [[146.83,0,3.6,.12],[220.00,.2,3.4,.10],[293.66,.5,3.1,.08],[440.00,.9,2.8,.07],[587.33,1.4,2.4,.06]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'fanfare'){
+      // Royal Brass & Strings Fanfare
+      [[293.66,0,.35,.18],[293.66,.22,.35,.18],[440.00,.45,.55,.22],[587.33,.72,1.9,.24],[739.99,.72,1.9,.16],[880.00,.72,1.9,.14]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); fl.type = 'lowpass'; fl.frequency.setValueAtTime(1600, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(fl); fl.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'scifi'){
+      // Sci-Fi Quantum Warp
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(110, now); o.frequency.exponentialRampToValueAtTime(660, now + 1.2); o.frequency.exponentialRampToValueAtTime(440, now + 2.2);
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.14, now + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+      o.connect(g); send(g); o.start(now); o.stop(now + 2.45);
+      [880, 1320].forEach((f, i) => { const t = now + 0.9 + i * 0.2, x = ctx.createOscillator(), xg = ctx.createGain(); x.type = 'sine'; x.frequency.setValueAtTime(f, t); xg.gain.setValueAtTime(0.0001, t); xg.gain.linearRampToValueAtTime(0.08, t + 0.05); xg.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); x.connect(xg); send(xg); x.start(t); x.stop(t + 1.25); });
+      return;
+    }
+    if(cfg.bootTone === 'zen'){
+      // Zen Singing Bowl & Chimes
+      [[256.0,0,3.4,.14],[512.0,.02,3.0,.07],[768.0,.04,2.4,.04],[1024.0,.9,2.2,.05]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
     // Default 'space': Serene deep-space cosmic murmur & starlight whisper
     if(!fx._breezeBuf){
       const sr = ctx.sampleRate, len = Math.floor(sr * 4.2), b = ctx.createBuffer(2, len, sr);
@@ -6000,9 +6119,18 @@ const SND = (() => {
   }
   const fx = {
     click(){
-      if(cfg.clickTone === 'crystal') tone(2200, .07, { to:1500, g:.22, type:'sine' });
-      else if(cfg.clickTone === 'tech') tone(1100, .055, { to:1450, g:.16, type:'square' });
-      else if(cfg.clickTone === 'classic') tone(780, .08, { to:420, g:.28, type:'triangle' });
+      const c = cfg.clickTone;
+      if(c === 'winxp'){ tone(1150, .035, { to:680, g:.32, type:'triangle' }); tone(2300, .025, { to:1400, g:.14, type:'sine' }); }
+      else if(c === 'win7'){ tone(1850, .045, { to:1250, g:.26, type:'sine' }); tone(3100, .03, { to:2100, g:.10, type:'sine' }); }
+      else if(c === 'win11'){ tone(980, .04, { to:760, g:.22, type:'sine', a:.003 }); }
+      else if(c === 'winnav'){ tone(1350, .028, { to:950, g:.25, type:'triangle' }); tone(1750, .03, { at:.022, to:1200, g:.18, type:'sine' }); }
+      else if(c === 'crystal'){ tone(2200, .07, { to:1500, g:.22, type:'sine' }); }
+      else if(c === 'tech'){ tone(1100, .055, { to:1450, g:.16, type:'square' }); }
+      else if(c === 'classic'){ tone(780, .08, { to:420, g:.28, type:'triangle' }); }
+      else if(c === 'water'){ tone(620, .07, { to:1240, g:.24, type:'sine' }); }
+      else if(c === 'mech'){ tone(520, .03, { to:240, g:.34, type:'square' }); tone(1900, .02, { to:900, g:.15, type:'triangle' }); }
+      else if(c === 'gold'){ tone(1568, .08, { g:.20, type:'sine' }); tone(2093, .10, { at:.03, g:.14, type:'sine' }); }
+      else if(c === 'laser'){ tone(1800, .06, { to:520, g:.20, type:'sawtooth' }); }
       else tone(1500, .09, { to:900, g:.3, type:'triangle' });
     },
     gold(){ tone(880, .11, { g:.3, type:'triangle' }); tone(1320, .17, { at:.07, g:.3, type:'triangle' }); },
