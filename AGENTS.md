@@ -44,18 +44,20 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - This repo is public: never commit passwords, API keys or client data.
 
 ## رغبات صاحب المشروع / Owner's wishes
-- Improve the project as it is; no rebuild. Show visual changes before publishing.
+- Improve the project as it is; no rebuild. Show visual changes before publishing and always provide the live preview page.
 - Square survey: the user marks the square, scans line by line, saves each line before the next, then saves all. Work must survive the device being closed.
-- Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name).
+- Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays.
-- Claude: nothing unfinished.
-- Antigravity: map, location and GPS section on `antigravity/map-tools`; not started yet.
-- `origin/claude/report-pdf`, `origin/claude/report-followup` and `origin/claude/offline-libs` are fully merged; Claude's connection cannot delete remote branches, so Antigravity or the owner deletes them.
-- Next: owner's flight-mode test on the phone; tagline colour (silver now); other languages if the owner names them.
+- Live: `main`, with `antigravity/map-tools` + `claude/opening-tune` merged (opening page + top language bar + synced search mode buttons). The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
+- Claude: `claude/opening-tune` merged into `main`.
+- Antigravity: `antigravity/map-tools` merged into `main`; next work stays in the map, location and GPS section.
+- `origin/claude/report-pdf`, `origin/claude/report-followup`, `origin/claude/offline-libs` and `origin/claude/opening-tune` are fully merged.
+- Next: other languages if the owner names them; map, location and GPS improvements on `antigravity/map-tools`.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — merged `origin/claude/opening-tune` into `antigravity/map-tools` and unified the best of both: kept Claude's `cardStars`, still 3D tagline (no archaeology/treasure), `⛏️ التعدين`, larger Windows badge, and safe `_spPreset` (applied on `new_gps` only from splash), combined with Antigravity's `.sp-top-lang` above `.splash-card`, clearer top badges, removal of `#spPresetNote`, and synced inside-app mode buttons (`🥇 ذهب وكوارتز`, `🕳️ فراغات وكهوف`, `🌊 مياه جوفية`, `⛏️ التعدين`). Next: owner review before merging to `main`.
+- 2026-12-25 — Claude — opening page: tagline stands still and no longer mentions treasure, mining replaces archaeological research, larger Windows badge, card slightly clearer with star glints (`cardStars`); joined with Antigravity's language bar on top and speciality buttons. Specialities are now remembered in `_spPreset` and applied only by «مسح جديد» (`SP_PRESETS`), which fixes the `L10N.txt` error, the array being reset to full matrix, and a touch replacing the session waiting to be resumed. Next: owner approval.
 - 2026-12-25 — Claude — map and QR libraries stored in `vendor/` and cached on first open; "offline copy" download is now one complete file (`standaloneHtml`); Cairo font can be cached. Tested with the server switched off. Next: owner approval.
 - 2026-12-25 — Claude — live report and QR code checked after the merge; `alt` texts now translated by `L10N`. Next: owner's phone test of map and sound.
 - 2026-12-25 — Claude — report redesigned on white paper: one stylesheet (`#repCss`) for preview, PDF and HTML file; figures drawn by `repFig` helpers from the simulated readings; fuller pages, contents list, depth table. Next: owner approval, then QR check on a real phone.
