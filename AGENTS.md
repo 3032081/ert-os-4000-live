@@ -51,11 +51,12 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 ## الحالة الآن / Current state
 - Live: `main`, with `antigravity/map-tools` + `claude/opening-tune` merged (opening page + top language bar + synced search mode buttons). The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
 - Claude: `claude/opening-tune` merged into `main`.
-- Antigravity: `antigravity/map-tools` updated with RTL/LTR logical CSS/JS alignment for `.drawer`, `.drawer-edge-btn`, `.g-ctrls`, `.float-bot`, and upgraded Square/Line mode buttons (`#btnGridMode`, `#btnGridModeSide`, `gridModal`) with SVG icons and `L10N` labels; awaiting owner approval before merging into `main`.
+- Antigravity: `antigravity/map-tools` updated splash top bar (Language + Sound on start/right, `NORTH NAVIGER P` centered as OEM badge, `ERT OS 4000 • TerraMind AI` on end/left); awaiting owner review before merging to `main`.
 - `origin/claude/report-pdf`, `origin/claude/report-followup`, `origin/claude/offline-libs` and `origin/claude/opening-tune` are fully merged.
-- Next: verify RTL/LTR drawer and Square/Line buttons in preview; merge to `main` after owner approval.
+- Next: verify splash top bar in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — rearranged `.sp-card-top` on the splash screen into a 3-column centered layout: Language + Sound (`🔊`) together on start, `NORTH NAVIGER P` centered with `.sp-oem-badge` styling as the executing company, and `ERT OS 4000 • TerraMind AI` on end/left on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — fixed RTL/LTR panel/drawer/control alignment (`inset-inline-start`/`inset-inline-end`, `html[dir="ltr"] .drawer.closed{transform:translateX(-105%)}`, direction-aware `syncDrawerEdgeBtn()` called in `setLanguage()`) and upgraded Square/Line buttons (`#btnGridMode`, `#btnGridModeSide`, `gridModal`) with crisp SVG icons (`SVG_SQ_ICON`, `SVG_LINE_ICON`), `syncGridModeBtn()`, and `L10N.EN` translations (`مربعات`/`خط`) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — merged `antigravity/map-tools` (`d120374`) into `main`: placed `win3d-badge` outside top-right (`@media(min-width:1200px)` fixed with `20px` clearance), placed `#spLangWrap` inside the top-right corner of `.splash-card`, and made `.splash-card` taller downwards (`padding-bottom:28px; gap:11px`).
 - 2026-12-25 — Antigravity — final splash polish merged into `main`: moved `win3d-badge` outside below `.splash-card` (`z-index: 5`), gave `.sp-pill.active` and `[data-sp-mode].btn.on` a pressed-down look (`translateY` + inset shadow + gold glow), and placed enlarged `NORTH NAVIGER P` (`14px`) on the far left of the top row beside the sound button.
