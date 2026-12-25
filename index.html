@@ -4636,7 +4636,7 @@ function openModal(id){
         <div id="fsmTxt" class="mono" style="background:#050810;padding:8px;border-radius:7px;font-size:11px">STATE: ${S.fsm} | PSFB 200kHz 2T:32T | 2× C3M0030170K</div>
         <div class="grid2"><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل DESAT</button><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل IMD</button></div>
         <div class="grid3"><button onclick="faultReset(1)" class="btn ${S.rstC?'on':''}">1. مسح</button><button onclick="faultReset(2)" class="btn ${S.rstA?'on':''}">2. ACK</button><button onclick="faultReset(3)" class="btn btn-gold">3. تأكيد الرقم السري</button></div>
-        <input id="faultPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="الرقم السري لفك قفل العطل" onkeydown="if(event.key==='Enter')faultReset(3)" style="width:100%;text-align:center;letter-spacing:4px;${S.fsm==='FAULT_LATCHED'?'':'display:none'}">
+        <input id="faultPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="الرقم السري لفك قفل العطل" onkeydown="if(event.key==='Enter')faultReset(3)" style="width:100%;text-align:center;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:38px;font-size:14px;${S.fsm==='FAULT_LATCHED'?'':'display:none'}">
         <div id="faultMsg" role="status" style="font-size:12px;font-weight:700;color:#fde68a;min-height:18px"></div>
       </div>
       <div class="card" style="border-color:#22c55e">
