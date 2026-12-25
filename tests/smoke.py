@@ -319,8 +319,8 @@ async def main():
         check('mcu/guards/safety: no page errors', not pg.er, pg.er)
         await pg.context.close()
 
-        # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR & EN, Map On + Map Off)
-        for lang in ('ar', 'en'):
+        # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN & DE, Map On + Map Off)
+        for lang in ('ar', 'en', 'de'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
