@@ -496,9 +496,10 @@
       </div>
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
-        <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
-        <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-        <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
+        <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▲ التحكم</button>
+        <button id="btnTaskbarBelow" onclick="toggleBottomTaskbar()" class="btn btn-smart" title="فتح / طي المهام">▲ المهام</button>
+        <button onclick="openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
+        <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
         <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn">🔊</button>
         <div id="selLangWrap" class="lang-pick"></div>
@@ -1195,20 +1196,23 @@
             </div>
           </div>
         </div>
-        <div class="row" style="gap:6px;flex-wrap:wrap">
+        <div class="row" style="gap:6px;flex-wrap:wrap;width:100%;align-items:center">
           <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
           <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
           <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
           <button id="btnGridMode" onclick="openModal('grid')" class="btn btn-purp">▦ مربع 3D</button>
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
-          <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" style="min-height:42px;padding:6px 18px;font-size:14.5px" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▲ التحكم</button>
-          <button id="btnTaskbarBelow" onclick="toggleBottomTaskbar()" class="btn btn-smart" style="min-height:42px;padding:6px 16px;font-size:14px" title="فتح / طي المهام فوق الشريط">▲ المهام</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
+          <div style="margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
+            <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
+            <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
+          </div>
         </div>
-        <div class="row" style="gap:6px">
+        <div class="row" style="gap:10px;width:100%;justify-content:center;text-align:center">
           <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11px;font-weight:700">0 / 0</span>
-          <span id="autosaveTxt" style="font-size:11px;margin-inline-start:auto"></span>
+          <span id="autosaveTxt" style="font-size:11px"></span>
         </div>
       </div>
 
@@ -2332,31 +2336,110 @@ function saveGmailProfile(){
   const prof = { email, name, linkedAt: new Date().toISOString() };
   try{ localStorage.setItem(userKey('ert_os_gmail_profile_v1'), JSON.stringify(prof)); }catch(_){}
   updateGmailBtnUI();
-  openModal('g_account');
+  openModal(S.openModalId === 'settings' ? 'settings' : 'g_account');
   setStatus(`✅ تم ربط حساب الخرائط بالبريد: ${email}`);
 }
+function getGoogleClientId(){
+  try{ return (localStorage.getItem('ert_os_google_client_id_v1') || '').trim(); }catch(_){ return ''; }
+}
+function saveGoogleClientId(v){
+  const val = (v !== undefined ? v : (document.getElementById('gmOAuthClientIdInp')?.value || '')).trim();
+  try{ localStorage.setItem('ert_os_google_client_id_v1', val); }catch(_){}
+  return val;
+}
+function _loadGisScript(){
+  if(window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true; s.defer = true;
+    s.onload = () => res();
+    s.onerror = () => rej(new Error('تعذر تحميل مكتبة تسجيل دخول Google (تأكد من الاتصال بالإنترنت)'));
+    document.head.appendChild(s);
+  });
+}
+async function signInWithRealGoogle(){
+  if(!navigator.onLine){ alert('⚠️ تسجيل الدخول الفعلي بحساب Google يتطلب اتصالاً بالإنترنت'); return; }
+  const cid = saveGoogleClientId();
+  if(!cid || !cid.includes('.apps.googleusercontent.com')){
+    alert('أدخل Google OAuth Client ID أولاً (ينتهي بـ .apps.googleusercontent.com).\nيمكنك اتباع الخطوات الثلاث أسفل الزر للحصول عليه مجاناً لموقعك.');
+    document.getElementById('gmOAuthClientIdInp')?.focus();
+    return;
+  }
+  try{
+    setStatus('🔐 جاري فتح نافذة تسجيل الدخول الفعلي من Google...');
+    await _loadGisScript();
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: cid,
+      scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/drive.file',
+      callback: async resp => {
+        if(!resp || resp.error || !resp.access_token){
+          setStatus('⚠️ لم يكتمل تسجيل الدخول: ' + (resp?.error || 'تم الإلغاء'));
+          return;
+        }
+        try{
+          const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+            headers: { Authorization: 'Bearer ' + resp.access_token }
+          });
+          const u = await uRes.json();
+          const prof = {
+            email: u.email || 'gmail_user',
+            name: u.name || (u.email ? u.email.split('@')[0] : 'Google User'),
+            picture: u.picture || '',
+            oauth: true,
+            linkedAt: new Date().toISOString()
+          };
+          localStorage.setItem(userKey('ert_os_gmail_profile_v1'), JSON.stringify(prof));
+          const drv = getDriveConfig();
+          drv.token = resp.access_token;
+          drv.updatedAt = new Date().toISOString();
+          localStorage.setItem(userKey('ert_os_gdrive_cfg_v1'), JSON.stringify(drv));
+          updateGmailBtnUI();
+          openModal(S.openModalId === 'settings' ? 'settings' : 'g_account');
+          setStatus(`✅ تم تسجيل الدخول الفعلي بحساب Google: ${prof.email} (وربط Drive تلقائياً)`);
+        }catch(e){
+          setStatus('⚠️ تم التوثيق لكن تعذر جلب بيانات الحساب: ' + e.message);
+        }
+      }
+    });
+    client.requestAccessToken({ prompt: 'select_account' });
+  }catch(err){
+    setStatus('⚠️ ' + (err.message || 'تعذر تسجيل الدخول بـ Google'));
+  }
+}
 function signOutGmailProfile(){
-  try{ localStorage.removeItem(userKey('ert_os_gmail_profile_v1')); }catch(_){}
+  try{
+    const drv = getDriveConfig();
+    if(drv.token && window.google?.accounts?.oauth2?.revoke){ try{ window.google.accounts.oauth2.revoke(drv.token); }catch(_){} }
+    delete drv.token;
+    localStorage.setItem(userKey('ert_os_gdrive_cfg_v1'), JSON.stringify(drv));
+    localStorage.removeItem(userKey('ert_os_gmail_profile_v1'));
+  }catch(_){}
   updateGmailBtnUI();
-  openModal('g_account');
+  openModal(S.openModalId === 'settings' ? 'settings' : 'g_account');
   setStatus('🚪 تم تسجيل الخروج من حساب Gmail للخرائط');
 }
 function updateGmailBtnUI(){
   const b = document.getElementById('gBtnAccount'); if(!b) return;
   const prof = getGmailProfile();
   if(prof && prof.email){
-    const ch = (prof.name || prof.email)[0].toUpperCase();
-    b.textContent = ch;
+    if(prof.picture){
+      b.innerHTML = `<img src="${prof.picture}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+      b.style.padding = '0';
+    } else {
+      b.textContent = (prof.name || prof.email)[0].toUpperCase();
+    }
     b.style.background = 'linear-gradient(135deg,#0f766e,#0284c7)';
     b.style.color = '#ffffff';
     b.style.borderColor = '#5eead4';
-    b.title = `حساب Gmail: ${prof.email}`;
+    b.title = `حساب Google: ${prof.email}${prof.oauth?' (موثق ✓)':''}`;
   } else {
     b.textContent = 'G';
+    b.style.padding = '';
     b.style.background = '#ffffff';
     b.style.color = '#0f766e';
     b.style.borderColor = '#0f766e';
-    b.title = 'تسجيل دخول الخرائط بالـ Gmail';
+    b.title = 'تسجيل دخول فعلي بحساب Google / Gmail';
   }
 }
 function getOfflineMapAreas(){
@@ -4530,8 +4613,19 @@ function openModal(id){
   } else if(id === 'settings'){
     t.textContent = '⚙️ إعدادات النظام والخريطة والحقن';
     const cfg = getAppSettings();
-    b.innerHTML = `<div class="grid2" style="gap:10px">
-      <div class="card gold">
+    const _prof = typeof getGmailProfile==='function' ? getGmailProfile() : null;
+    const _drv = typeof getDriveConfig==='function' ? getDriveConfig() : {};
+    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;background:#081020;padding:7px;border-radius:11px;border:1px solid rgba(251,191,36,.38)">
+        <button type="button" onclick="document.getElementById('cfgSecLang')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-gold" style="min-height:34px;padding:4px 10px;font-size:11.5px">🌐 اللغة والوحدات</button>
+        <button type="button" onclick="document.getElementById('cfgSecScan')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-sky" style="min-height:34px;padding:4px 10px;font-size:11.5px">⚡ المسح والحقن</button>
+        <button type="button" onclick="document.getElementById('cfgSoundCard')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn" style="min-height:34px;padding:4px 10px;font-size:11.5px;border-color:#fbbf24;color:#fef08a">🔊 الصوت والنغمات</button>
+        <button type="button" onclick="document.getElementById('cfgSecGoogle')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-green" style="min-height:34px;padding:4px 10px;font-size:11.5px">📧 جوجل و Drive</button>
+        <button type="button" onclick="document.getElementById('cfgSecTime')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-purp" style="min-height:34px;padding:4px 10px;font-size:11.5px">🕒 الوقت والتاريخ</button>
+        <button type="button" onclick="document.getElementById('cfgSecLock')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn btn-red" style="min-height:34px;padding:4px 10px;font-size:11.5px">🔐 القفل والأمان</button>
+      </div>
+      <div class="grid2" style="gap:10px">
+      <div id="cfgSecLang" class="card gold">
         <div class="card-h">🌐 اللغة والوحدات</div>
         <label style="font-size:11px;color:#cbd5e1">لغة الواجهة / Language:
           <input type="hidden" id="cfgLang" value="${cfg.lang || 'ar'}">
@@ -4552,7 +4646,7 @@ function openModal(id){
           </select>
         </label>
       </div>
-      <div class="card sky">
+      <div id="cfgSecScan" class="card sky">
         <div class="card-h">⚡ إعدادات المسح والحقن</div>
         <label style="font-size:11px;color:#cbd5e1">العمق المطلوب الافتراضي (m):
           <input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px">
@@ -4625,7 +4719,54 @@ function openModal(id){
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${typeof SND==='undefined'||SND.getCfg().alert?'checked':''} onchange="SND.setCfg({alert:this.checked})" style="width:16px;height:16px;accent-color:#fbbf24"><span>التنبيهات والإنذارات</span></label>
         </div>
       </div>
-      <div class="card" style="grid-column:1/-1;border-color:rgba(56,189,248,.48)">
+      <div id="cfgSecGoogle" class="card" style="grid-column:1/-1;border-color:rgba(74,222,128,.48)">
+        <div class="card-h" style="color:#86efac">
+          <span>📧 تسجيل الدخول الفعلي بحساب Google (Gmail & Drive)</span>
+          <span class="mono" style="font-size:11px;color:${_prof?'#4ade80':'#fca5a5'}">${_prof?(_prof.oauth?'● موثق من Google ✓: ':'● مربوط محلياً: ')+_prof.email:'○ غير مسجل'}</span>
+        </div>
+        ${_prof ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#081020;padding:8px 10px;border-radius:9px;border:1px solid rgba(56,189,248,.3)">
+            <div style="display:flex;align-items:center;gap:8px">
+              ${_prof.picture ? `<img src="${_prof.picture}" alt="" style="width:38px;height:38px;border-radius:50%;border:2px solid #4ade80;object-fit:cover">` : `<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center">${(_prof.name||_prof.email)[0].toUpperCase()}</div>`}
+              <div><b style="color:#fef08a;font-size:13px">${_prof.name}</b><div class="mono" style="font-size:11px;color:#7dd3fc">${_prof.email}</div></div>
+            </div>
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <button type="button" onclick="openModal('g_account')" class="btn btn-sky" style="min-height:32px;padding:4px 10px;font-size:11.5px">🗺️ الخرائط الأوفلاين والمفضلات</button>
+              <button type="button" onclick="signOutGmailProfile()" class="btn btn-red" style="min-height:32px;padding:4px 10px;font-size:11.5px">🚪 خروج</button>
+            </div>
+          </div>
+        ` : `
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <input id="gmOAuthClientIdInp" type="text" placeholder="Google OAuth Client ID (مثال: 123456.apps.googleusercontent.com)" value="${getGoogleClientId().replace(/"/g,'&quot;')}" onchange="saveGoogleClientId(this.value)" style="flex:1 1 240px">
+            <button type="button" onclick="signInWithRealGoogle()" class="btn btn-gold" style="min-height:36px;font-size:12px">🔐 تسجيل دخول فعلي بحساب Google</button>
+            <button type="button" onclick="openModal('g_account')" class="btn btn-sky" style="min-height:36px;font-size:12px">🗺️ الخرائط والمفضلات</button>
+          </div>
+          <details style="font-size:11px;color:#cbd5e1;background:#081020;padding:6px 9px;border-radius:8px;border:1px solid rgba(56,189,248,.22)">
+            <summary style="cursor:pointer;color:#7dd3fc;font-weight:700">📖 خطوات تفعيل الدخول الفعلي من Google (مرة واحدة فقط)</summary>
+            <div style="margin-top:5px;line-height:1.7">
+              1. افتح <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:#fde047">Google Cloud Credentials</a> وأنشئ <b>OAuth 2.0 Client ID (Web application)</b>.<br>
+              2. أضف في <b>Authorized JavaScript origins</b>: <code class="mono" style="color:#86efac">https://3032081.github.io</code><br>
+              3. الصق الـ Client ID هنا واضغط <b>🔐 تسجيل دخول فعلي بحساب Google</b> (يفتح نافذة Google الرسمية ويجلب بريدك وصورتك ويربط Drive تلقائياً).
+            </div>
+          </details>
+          <details style="font-size:11px;color:#94a3b8">
+            <summary style="cursor:pointer">أو ربط محلي بالبريد بدون إنترنت</summary>
+            <div class="grid2" style="gap:6px;margin-top:6px">
+              <input id="gmAccEmail" type="email" placeholder="name@gmail.com" style="background:#081020;color:#fef08a;border:1px solid rgba(251,191,36,.4);border-radius:8px;padding:5px 8px">
+              <div class="row" style="gap:5px"><input id="gmAccName" type="text" placeholder="الاسم" style="flex:1"><button type="button" onclick="saveGmailProfile()" class="btn" style="min-height:34px;font-size:11px">ربط محلي</button></div>
+            </div>
+          </details>
+        `}
+        <div class="grid2" style="gap:6px;margin-top:4px">
+          <input id="gmDriveFolderInp" type="text" placeholder="رابط مجلد Google Drive لحفظ الملفات (اختياري)" value="${(_drv.folderUrl||'').replace(/"/g,'&quot;')}">
+          <input id="gmDriveTokenInp" type="password" placeholder="رمز OAuth Token للرفع المباشر (اختياري)" value="${(_drv.token||'').replace(/"/g,'&quot;')}" style="background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.45);border-radius:8px;padding:6px 9px;min-height:36px">
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button type="button" onclick="saveDriveConfig()" class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;border-color:#2dd4bf;color:#99f6e4">💾 حفظ ربط Drive</button>
+          <button type="button" onclick="uploadBundleToGoogleDrive()" class="btn btn-green" style="min-height:32px;padding:4px 10px;font-size:11.5px">☁️ رفع الحزمة إلى Drive</button>
+        </div>
+      </div>
+      <div id="cfgSecTime" class="card" style="grid-column:1/-1;border-color:rgba(56,189,248,.48)">
         <div class="card-h" style="color:#7dd3fc">
           <span>🕒 الوقت والتاريخ والمنطقة الزمنية (Windows Style)</span>
           <span id="cfgClockSyncLbl" class="mono" style="font-size:10px;color:#86efac">${getClockCfg().mode==='auto'?'🌐 تلقائي (إنترنت)':'✋ ضبط يدوي'}</span>
@@ -4661,7 +4802,7 @@ function openModal(id){
           </label>
         </div>
       </div>
-      <div class="card" style="grid-column:1/-1;border-color:rgba(248,113,113,.5)">
+      <div id="cfgSecLock" class="card" style="grid-column:1/-1;border-color:rgba(248,113,113,.5)">
         <div class="card-h" style="color:#fca5a5"><span>🔒 قفل الجهاز وإدارة المستخدمين (${(cfg.users||[]).length} مستخدم)</span><span style="font-size:10px;color:${cfg.lockEnabled?'#4ade80':'#94a3b8'}">${cfg.lockEnabled?'مفعّل ✓':'غير مفعّل'}</span></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0;cursor:pointer">
           <input id="cfgLockOn" type="checkbox" ${cfg.lockEnabled?'checked':''} onchange="toggleLockSetting(this.checked)" style="width:16px;height:16px;accent-color:#d4af37">
@@ -4697,7 +4838,7 @@ function openModal(id){
           <button onclick="clearOfflineTiles()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
         </div>
       </div>
-    </div>`;
+    </div></div>`;
     renderLangPicker('cfgLangWrap', cfg.lang || 'ar', code => {
       const h = document.getElementById('cfgLang'); if(h) h.value = code;
       setLanguage(code);
@@ -4838,11 +4979,11 @@ function openModal(id){
     t.textContent = '👤 حساب الخرائط (Gmail) والخرائط الأوفلاين والمفضلات';
     b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
       <div class="card gold" style="gap:9px">
-        <div class="card-h"><span>📧 ربط حساب Gmail وخصائص الحساب</span><span style="color:${prof?'#4ade80':'#fca5a5'}">${prof?'● مربوط بالخرائط':'○ غير مربوط'}</span></div>
+        <div class="card-h"><span>📧 حساب Google (Gmail) وخصائص الحساب</span><span style="color:${prof?'#4ade80':'#fca5a5'}">${prof?(prof.oauth?'● موثق من Google ✓':'● مربوط محلياً'):'○ غير مسجل'}</span></div>
         ${prof ? `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#091224;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,.3)">
             <div style="display:flex;align-items:center;gap:10px">
-              <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid #5eead4">${(prof.name||prof.email)[0].toUpperCase()}</div>
+              ${prof.picture ? `<img src="${prof.picture}" alt="" style="width:42px;height:42px;border-radius:50%;border:2px solid #4ade80;object-fit:cover">` : `<div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid #5eead4">${(prof.name||prof.email)[0].toUpperCase()}</div>`}
               <div>
                 <div style="font-weight:900;font-size:14px;color:#fef08a">${prof.name}</div>
                 <div class="mono" style="font-size:11.5px;color:#7dd3fc">${prof.email}</div>
@@ -4851,13 +4992,17 @@ function openModal(id){
             <button onclick="signOutGmailProfile()" class="btn btn-red" style="min-height:32px;padding:4px 10px;font-size:11.5px">🚪 تسجيل الخروج</button>
           </div>
         ` : `
-          <div class="grid2" style="gap:8px">
-            <input id="gmAccEmail" type="email" placeholder="بريد Gmail (مثال: name@gmail.com)" style="background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.5);border-radius:8px;padding:6px 9px;min-height:36px">
-            <input id="gmAccName" type="text" placeholder="الاسم الظاهر (اختياري)">
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <input id="gmOAuthClientIdInp" type="text" placeholder="Google OAuth Client ID (*.apps.googleusercontent.com)" value="${getGoogleClientId().replace(/"/g,'&quot;')}" onchange="saveGoogleClientId(this.value)" style="flex:1 1 240px">
+            <button onclick="signInWithRealGoogle()" class="btn btn-gold">🔐 تسجيل دخول فعلي بحساب Google</button>
           </div>
-          <div class="row" style="gap:8px;flex-wrap:wrap">
-            <button onclick="saveGmailProfile()" class="btn btn-gold">🔗 تسجيل دخول وربط بحساب Gmail</button>
-          </div>
+          <details style="font-size:11px;color:#94a3b8">
+            <summary style="cursor:pointer">أو ربط محلي بالبريد بدون إنترنت</summary>
+            <div class="grid2" style="gap:6px;margin-top:6px">
+              <input id="gmAccEmail" type="email" placeholder="name@gmail.com" style="background:#081020;color:#fef08a;border:1px solid rgba(251,191,36,.4);border-radius:8px;padding:5px 8px">
+              <div class="row" style="gap:5px"><input id="gmAccName" type="text" placeholder="الاسم" style="flex:1"><button onclick="saveGmailProfile()" class="btn" style="min-height:34px;font-size:11px">ربط محلي</button></div>
+            </div>
+          </details>
         `}
         <div class="mono" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;background:#081020;padding:7px;border-radius:9px;font-size:11px;border:1px solid rgba(255,255,255,.1)">
           <div><div style="color:#94a3b8;font-size:9.5px">الأماكن</div><b style="color:#fef08a">${pins.length}</b></div>
