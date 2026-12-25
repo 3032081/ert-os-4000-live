@@ -282,6 +282,11 @@ const SCR = (() => {
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
   #lineToolsBody{max-height:max(150px,calc(55vh / var(--ui,1) - 190px))!important;padding-inline-start:28px}
   @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
+  /* Map buttons shrink with a short map instead of leaving its edge */
+  .map-stage{container-type:size}
+  @container (max-height:345px){.g-ctrls{zoom:.84}}
+  @container (max-height:290px){.g-ctrls{zoom:.7}}
+  @container (max-height:245px){.g-ctrls{zoom:.56}}
   .splash-card{zoom:var(--ui-splash,1)}
   /* Computer screens that are not tall: the same opening card, scaled to be seen whole */
   @media(min-width:701px) and (max-height:860px){.splash-card{zoom:.88}}
