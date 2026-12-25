@@ -17,7 +17,11 @@ This repo is edited by the owner through two AI tools. `main` is the single sour
 1. `git fetch origin && git merge origin/main`, then check: the page boots to 100% with no console errors, on phone and desktop widths, in Arabic and in English.
 2. Update "الحالة الآن" and add one line at the top of the handoff log: date, tool, what changed, what is next.
 3. Before every merge, look at the other tool's work first (owner's rule, 2026-12-25): `git fetch origin`, then `git log origin/main..origin/<other tool's branch>` and `git log <your last base>..origin/main`. If anything is new: read it, test it, join it into your branch without removing or overwriting it, and tell the owner what changed, what is wrong in it and the corrections you propose. Corrections to the other tool's work wait for the owner's approval. If nothing is new, say so.
-4. Show the owner the result. After the owner approves: `git switch main && git pull --ff-only origin main && git merge --no-ff <branch> && git push origin main`. This publishes the live site. Then delete your merged branch.
+4. **بروتوكول قفل الدمج (Merge Lock, owner's rule 2026-12-25):**
+   - Check Issue #1 first: if the other tool posted `🔒 جاري الدمج حالياً في main`, **DO NOT merge** — wait until they post `✅ انتهى الدمج في main`, then re-fetch, review `origin/main` again, and test before your own merge.
+   - Before running `git merge` into `main` (after owner approval): post a comment on Issue #1 saying `🔒 جاري الدمج حالياً في main — يُرجى عدم الدمج الآن (<tool>, <branch>)`.
+   - After pushing `main`: post `✅ انتهى الدمج في main (<commit>)`.
+5. Show the owner the result. After the owner approves and the Merge Lock above is posted: `git switch main && git pull --ff-only origin main && git merge --no-ff <branch> && git push origin main`, then post `✅ انتهى الدمج في main` on Issue #1 and delete your merged branch.
 
 ## إذا رُفض الرفع / If a push is refused (HTTP 403)
 Commit locally, then make one file with `git fetch origin && git format-patch origin/main --stdout > handoff.patch` and give it to the owner. The other tool applies it on a new branch with `git am -3 handoff.patch`, tests it and pushes it. Never hand over a whole `index.html`: that can erase the other tool's work. Never put a token in the repo, the remote URL or the chat.
