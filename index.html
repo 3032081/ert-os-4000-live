@@ -31,7 +31,7 @@
   .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#fef08a,#f59e0b);color:#050811;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand-txt b{color:#fef08a;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:1.1;display:block}
-  .brand-oem{display:block;font-family:'Segoe UI',system-ui,sans-serif;font-size:12.5px;font-weight:900;letter-spacing:1.5px;background:linear-gradient(180deg,#ffffff 0%,#7dd3fc 30%,#0ea5e9 55%,#34d399 82%,#10b981 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 #0284c7) drop-shadow(0 2px 0 #064e3b) drop-shadow(0 3px 0 #022c22) drop-shadow(0 4px 6px rgba(0,0,0,.95));line-height:1.1;margin-bottom:-3px;white-space:nowrap;text-align:center}
+  .brand-oem{display:block;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.5px;color:#fef08a;text-shadow:0 1px 0 #c98a12,0 2px 0 #9a6208,0 3px 0 #6b3f04,0 4px 6px rgba(0,0,0,.65);line-height:1.1;margin-bottom:-3px;white-space:nowrap;text-align:center}
   .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:4px}.hdr-acts .btn{padding:5px 8px;font-size:11.5px}}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
@@ -187,7 +187,7 @@
   #cardStars{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:24px;pointer-events:none}
   .splash-card::before{content:"";position:absolute;top:-1px;left:12%;right:12%;height:2.5px;background:linear-gradient(90deg,transparent,#38bdf8,#fef08a,#f59e0b,transparent);border-radius:99px;box-shadow:0 0 16px rgba(253,224,71,.65)}
   .splash-orbit{width:392px;height:auto;max-width:100%;margin:-8px auto -24px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .sp-oem-logo{display:block;font-family:'Segoe UI',system-ui,sans-serif;font-size:clamp(22px,4vw,30px);font-weight:900;letter-spacing:3.6px;background:linear-gradient(180deg,#ffffff 0%,#7dd3fc 30%,#0ea5e9 55%,#34d399 82%,#10b981 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;transform:perspective(420px) rotateX(10deg);filter:drop-shadow(0 1px 0 #0284c7) drop-shadow(0 2px 0 #0369a1) drop-shadow(0 3px 0 #065f46) drop-shadow(0 4px 0 #064e3b) drop-shadow(0 5px 0 #022c22) drop-shadow(0 8px 14px rgba(0,0,0,.98));line-height:1.12;margin-bottom:-10px;position:relative;z-index:2;white-space:nowrap}
+  #oemCv{display:block;height:auto;margin:0 auto -12px;position:relative;z-index:2}
   .splash-orbit canvas,.hdr-earth-wrap canvas{display:block;flex-shrink:0}
   .hdr-earth-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto;min-width:108px;height:auto;flex-shrink:0;margin:-2px 0}
   @media(max-width:600px){.brand-txt b{font-size:clamp(11px,3.2vw,16px);letter-spacing:-.1px;display:block;direction:ltr}.brand-oem{font-size:8.5px;letter-spacing:.8px}.hdr-earth-wrap{min-width:74px}.hdr-earth-wrap canvas{zoom:.7}.brand{gap:5px}}
@@ -361,7 +361,7 @@
       <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn" style="min-height:32px;min-width:36px;padding:2px 8px;font-size:15px">🔊</button>
     </div>
 
-    <div class="splash-orbit"><span class="sp-oem-logo">NORTH NAVIGER P</span><canvas id="splashLogoCv" data-w="392" data-h="252" data-r="92" role="img" aria-label="E4"></canvas></div>
+    <div class="splash-orbit"><canvas id="oemCv" role="img" aria-label="NORTH NAVIGER P"></canvas><canvas id="splashLogoCv" data-w="392" data-h="252" data-r="92" role="img" aria-label="E4"></canvas></div>
 
     <div>
       <h1 class="splash-title"><canvas id="titleCv" role="img" aria-label="ERT PRO AI 4000"></canvas></h1>
@@ -1222,20 +1222,30 @@ const ErtLogo = (() => {
      { z:e.z, f:() => { const L = light(e), k = 1 + .15*e.z/A, X = cx+e.x, Y = cy-e.up, r = R*.36*k, g = x.createRadialGradient(X, Y, r*.96, X, Y, r*1.2); g.addColorStop(0, 'rgba(96,170,255,.62)'); g.addColorStop(.35, 'rgba(70,146,255,.2)'); g.addColorStop(1, 'rgba(50,120,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r*1.2, 0, TAU); x.fill(); put(paintEarth(v.E, .1 - t*.05, -t*.004, L), v.E.n, e); } },
      { z:m.z, f:() => put(paintMoon(v.M, light(m)), v.M.n, m) }].sort((a, b) => a.z-b.z).forEach(b => b.f());
   }
-  // Product name in solid gold: stacked slices, bevelled face with a horizon reflection, slow turn and a passing light
-  const NAME = 'ERT PRO AI 4000'; let tv = null;
-  function sizeTitle(){ const c = document.getElementById('titleCv'), box = c && c.parentElement.clientWidth; if(!box) return; const k = Math.min(2, devicePixelRatio || 1), w = Math.min(box + 30, 610), h = w * .152; if(tv && tv.w === w && tv.k === k) return; c.width = Math.round(w*k); c.height = Math.round(h*k); c.style.width = w + 'px'; c.style.maxWidth = 'none'; c.style.marginInline = `calc((100% - ${w}px) / 2)`; tv = { c, x:c.getContext('2d'), w, k, W:c.width, H:c.height, last:0 };
-    tv.x.font = '900 100px "Segoe UI",Arial,sans-serif'; tv.F = Math.min(tv.W * .95 / tv.x.measureText(NAME).width * 100, tv.H * .8); }
-  function title(t){
-    const { x, W, H, F } = tv, yaw = Math.sin(t*.7)*.5, D = F*.3, N = Math.max(8, Math.round(D*.9)), by = F*.36; x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, W, H); x.translate(W/2, H*.47);
+  // Product & OEM names in solid gold: stacked slices, bevelled face with a horizon reflection, slow turn and a passing light
+  const NAME = 'ERT PRO AI 4000', OEM_NAME = 'NORTH NAVIGER P'; let tv = null, ov = null;
+  function sizeGold(id, text, prev, maxW, hRatio, inline){
+    const c = document.getElementById(id), box = c && c.parentElement.clientWidth; if(!box) return prev;
+    const k = Math.min(2, devicePixelRatio || 1), w = Math.min(box + 30, maxW), h = w * hRatio;
+    if(prev && prev.w === w && prev.k === k) return prev;
+    c.width = Math.round(w*k); c.height = Math.round(h*k); c.style.width = w + 'px'; c.style.maxWidth = 'none';
+    if(inline) c.style.marginInline = `calc((100% - ${w}px) / 2)`;
+    const v = { c, x:c.getContext('2d'), w, k, W:c.width, H:c.height, last:0, text };
+    v.x.font = '900 100px "Segoe UI",Arial,sans-serif'; v.F = Math.min(v.W * .95 / v.x.measureText(text).width * 100, v.H * .8);
+    return v;
+  }
+  function sizeTitle(){ tv = sizeGold('titleCv', NAME, tv, 610, .152, true); ov = sizeGold('oemCv', OEM_NAME, ov, 420, .135, false); }
+  function drawGold3D(v, t){
+    const { x, W, H, F, text } = v, yaw = Math.sin(t*.7)*.5, D = F*.3, N = Math.max(8, Math.round(D*.9)), by = F*.36; x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, W, H); x.translate(W/2, H*.47);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = 'ltr'; x.lineJoin = 'round'; x.font = `900 ${F}px "Segoe UI",Arial,sans-serif`;
     const at = (k, f) => { x.save(); x.translate(-Math.sin(yaw)*D*(k-.5), D*.5*(.5-k)); x.scale(1 - .025*yaw*yaw + .012*k, 1); f(); x.restore(); };
-    x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = F*.2; x.shadowOffsetY = F*.12; at(0, () => { x.fillStyle = '#2b1500'; x.fillText(NAME, 0, by); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
-    for(let n = 0; n < N; n++){ const k = n/N; at(k, () => { x.fillStyle = x.strokeStyle = `rgb(${74+92*k|0},${38+66*k|0},${4+14*k|0})`; x.lineWidth = F*.03; x.strokeText(NAME, 0, by); x.fillText(NAME, 0, by); }); }
-    at(1, () => { x.lineWidth = F*.055; const r = x.createLinearGradient(0, -F*.4, 0, F*.4); r.addColorStop(0, '#fffbe0'); r.addColorStop(.5, '#e9b93c'); r.addColorStop(1, '#fff0a8'); x.strokeStyle = r; x.strokeText(NAME, 0, by);
-      const g = x.createLinearGradient(0, -F*.37, 0, F*.37), m = .5 + .05*Math.sin(yaw*2); g.addColorStop(0, '#fff6bd'); g.addColorStop(.3, '#ffd84f'); g.addColorStop(m-.02, '#f0a91c'); g.addColorStop(m+.02, '#a8650a'); g.addColorStop(.74, '#e8a522'); g.addColorStop(1, '#ffe88a'); x.fillStyle = g; x.fillText(NAME, 0, by);
-      const p = ((t+2.4)%5)/1.7; if(p < 1){ const c0 = (p-.5)*W*1.15, z = F*.75, l = x.createLinearGradient(c0-z, -F*.3, c0+z, F*.3); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillText(NAME, 0, by); } });
+    x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = F*.2; x.shadowOffsetY = F*.12; at(0, () => { x.fillStyle = '#2b1500'; x.fillText(text, 0, by); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
+    for(let n = 0; n < N; n++){ const k = n/N; at(k, () => { x.fillStyle = x.strokeStyle = `rgb(${74+92*k|0},${38+66*k|0},${4+14*k|0})`; x.lineWidth = F*.03; x.strokeText(text, 0, by); x.fillText(text, 0, by); }); }
+    at(1, () => { x.lineWidth = F*.055; const r = x.createLinearGradient(0, -F*.4, 0, F*.4); r.addColorStop(0, '#fffbe0'); r.addColorStop(.5, '#e9b93c'); r.addColorStop(1, '#fff0a8'); x.strokeStyle = r; x.strokeText(text, 0, by);
+      const g = x.createLinearGradient(0, -F*.37, 0, F*.37), m = .5 + .05*Math.sin(yaw*2); g.addColorStop(0, '#fff6bd'); g.addColorStop(.3, '#ffd84f'); g.addColorStop(m-.02, '#f0a91c'); g.addColorStop(m+.02, '#a8650a'); g.addColorStop(.74, '#e8a522'); g.addColorStop(1, '#ffe88a'); x.fillStyle = g; x.fillText(text, 0, by);
+      const p = ((t+2.4)%5)/1.7; if(p < 1){ const c0 = (p-.5)*W*1.15, z = F*.75, l = x.createLinearGradient(c0-z, -F*.3, c0+z, F*.3); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillText(text, 0, by); } });
   }
+  function title(t){ if(tv) drawGold3D(tv, t); if(ov) drawGold3D(ov, t); }
   // Tagline: same solid lettering in its own metal. SUB = [face top, middle, lower middle, bottom, edge, side dark rgb, side light rgb]
   const SUB = { silver:['#ffffff','#dfe9f8','#9db4d6','#f2f7ff','#ffffff',[18,32,84],[62,96,184]], green:['#e6ffd0','#6dff8c','#14b85c','#b9ffc4','#efffe8',[2,46,28],[10,122,70]], orange:['#fff0c4','#ffa63d','#f2590c','#ffd08a','#fff3dc',[74,14,2],[176,54,8]], pink:['#ffe6fb','#ff8ae2','#d02fb0','#ffc4f2','#fff0fc',[62,4,66],[150,26,132]] };
   let SC = SUB.silver, sv = null;
@@ -1255,10 +1265,10 @@ const ErtLogo = (() => {
     at(1, (s, y) => { const g = x.createLinearGradient(0, y-F*.85, 0, y+F*.3); g.addColorStop(0, C[0]); g.addColorStop(.42, C[1]); g.addColorStop(.62, C[2]); g.addColorStop(1, C[3]); x.lineWidth = F*.028; x.strokeStyle = C[4]; x.strokeText(s, 0, y); x.fillStyle = g; x.fillText(s, 0, y);});
   }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sv = null; });
-  sizeTitle(); addEventListener('resize', sizeTitle); if(tv) title(reduce ? 0 : .8); sizeSub(); if(sv) sub(.8);
+  sizeTitle(); addEventListener('resize', sizeTitle); if(tv || ov) title(reduce ? 0 : .8); sizeSub(); if(sv) sub(.8);
   let first = true;
   function frame(now){
-    if(!tv) sizeTitle(); if(tv && !reduce && now - tv.last > 38 && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
+    if(!tv || !ov) sizeTitle(); if(tv && !reduce && now - tv.last > 38 && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
     views.forEach(v => { if(!first && (now - v.last < 32 || v.c.offsetParent === null || document.hidden)) return;
       if(!first && v.c.id === 'hdrLogoCv' && !document.getElementById('splashScreen').classList.contains('hidden')) return; // header logo rests while the opening page covers it
       v.last = now; draw(v, reduce ? 0 : now / 1000); });
