@@ -39,6 +39,7 @@ async def main():
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()"); await pg.wait_for_timeout(900)
             check(f'{lang}: scan finishes', await pg.evaluate("S.readings.length>0&&!S.scanning"))
             if lang != 'ar': left = await pg.evaluate(MAIN); check(f'{lang}: main screen has no Arabic', not left, left[:8])
+            check(f'{lang}: product name is not cut in the header', await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('.brand-txt'))"))
             if lang not in ('ar', 'en'):
                 miss = await pg.evaluate(f"L10N.missing('{lang}')")
                 if miss: print(f'note {lang}: {len(miss)} phrases still show in English', miss[:5])

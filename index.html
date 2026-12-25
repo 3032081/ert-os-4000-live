@@ -31,7 +31,7 @@ const SCR = (() => {
     zoomOf(e){ const w = e.offsetWidth; return w ? e.getBoundingClientRect().width / w || 1 : 1; },
     rect(e){ const r = e.getBoundingClientRect(), z = me.zoomOf(e); return { left:r.left, top:r.top, width:r.width / z, height:r.height / z, z }; }, // size in the element's own pixels
     at(ev, e){ const r = me.rect(e); return [(ev.clientX - r.left) / r.z, (ev.clientY - r.top) / r.z]; },
-    paint(){ root.style.setProperty('--ui', me.ui()); root.style.setProperty('--ui-splash', me.uiSplash()); const w = innerWidth / me.ui(); root.classList.toggle('ui-tight', w >= 1000 && w < 1345); root.style.filter = c.bright === 100 && c.contrast === 100 && c.sat === 100 ? '' : `brightness(${c.bright}%) contrast(${c.contrast}%) saturate(${c.sat}%)`; },
+    paint(){ root.style.setProperty('--ui', me.ui()); root.style.setProperty('--ui-splash', me.uiSplash()); const w = innerWidth / me.ui(); root.classList.toggle('ui-tight', w >= 1000 && w < (root.lang === 'ar' ? 1345 : 1500)); root.style.filter = c.bright === 100 && c.contrast === 100 && c.sat === 100 ? '' : `brightness(${c.bright}%) contrast(${c.contrast}%) saturate(${c.sat}%)`; },
     set(p){ c = { ...c, ...p }; try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(_){} me.paint(); if('res' in p || 'ui' in p) me.redraw(); },
     reset(){ me.set(DEF); },
     redraw(){ if(typeof ErtLogo !== 'undefined') ErtLogo.resize(); dispatchEvent(new Event('resize')); if(typeof screenRedraw === 'function') screenRedraw(); },
@@ -5687,7 +5687,7 @@ function setLanguage(lang){
   if(!I18N[lang]) lang = 'ar';
   const t = I18N[lang];
   document.documentElement.lang = lang;
-  document.documentElement.dir = t.dir;
+  document.documentElement.dir = t.dir; SCR.paint();
   populateLangSelects();
   const cfgH = document.getElementById('cfgLang'); if(cfgH) cfgH.value = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => {

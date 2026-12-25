@@ -45,13 +45,14 @@ Claude's hourly round works as a team of three roles, inside the limits above:
 Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity" beside it and push, so the same work is not done twice. A claim older than 6 hours with no commit is free again. Mark it "تم" with the commit when finished.
 
 ### قائمة العمل الحرة / Free list (no approval needed on a branch)
-1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones. — محجوز: Claude (French, `claude/lang-fr`, 2026-12-25).
+1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones. — French: تم (`claude/lang-fr`, 2026-12-25). Left: es, de, tr, ru, zh, ja, ko, pt, it, fa, ur, hi, id, nl, pl, el, uk, vi, th. How: add a table beside `fr` in `OTHER` inside `L10N` (key = the English phrase, same order of `{}` and numbers) and the missing keys of that language in `I18N`; `L10N.missing('es')` lists what is left; add the language to the loop in `tests/smoke.py`. To confirm by a French-speaking geophysicist: Sommation (stack), Matrice complète (full matrix), Écart (misfit), SEV (VES), Rideau 2D (2D curtain); IP is kept as IP.
 2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences.
 3. Speed and memory with 128 electrodes and a full square; correct what is slow without changing the look.
 4. Extend `tests/smoke.py`: square survey line by line, save, rename, restore after closing, export bundle, microcontroller read-only list.
 5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size.
 
 ### بانتظار صاحب المشروع / Waiting for the owner
+- Merge `claude/lang-fr` (it includes `claude/team`) into `main`.
 - Stop changes to depth, electrode count and array during a scan.
 - New ideas go here with one line of explanation, and are not built before approval. When the free list is empty, the round only reviews; do not invent work.
 
@@ -62,7 +63,7 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 - Screen scaling: `.app` and `.modal` use CSS `zoom:var(--ui)`; `#map` and `#geoDepthCanvas` are zoomed back so map points stay exact. For any new canvas or drag code use `SCR.k()` for sharpness, `SCR.rect(el)` / `SCR.at(event, el)` for positions and `SCR.ui()` for drag distances, never `devicePixelRatio` or raw `getBoundingClientRect` sizes. Divide `vh`/`vw` inside the app by `var(--ui)`.
 - Load order in `index.html`: splash HTML → `ErtLogo` and sky scene → map library → app → sound → `L10N`. Keep it, so the opening scene shows while files download.
 - In `index.html`: `ErtLogo` = Earth/Moon/Sun logo, `SND` = sound engine, `buildAiReportHtml` = report (12 pages, up to 14 for 128 electrodes), `rebuildSurvey` / `evalSubsurface` = synthetic data, `S.grid` + `grid*` = square 3D survey, `saveLastSession` / `stashUnsaved` = autosave.
-- Sections are marked `// ================= NAME =================` in `index.html`. Safe split for working together: map and GPS / square survey / 2D and 3D sections / files and settings / report and PDF / sound / opening page and logo / `L10N`. `L10N` holds the `EN` table that both need: add lines, never re-sort.
+- Sections are marked `// ================= NAME =================` in `index.html`. Safe split for working together: map and GPS / square survey / 2D and 3D sections / files and settings / report and PDF / sound / opening page and logo / `L10N`. `L10N` holds the `EN` table that both need: add lines, never re-sort. When you add or change an `EN` line, add the French one to `OTHER.fr` too, or it shows in English there.
 - Any copy kept elsewhere (such as `ert_os_google_maps_live.html`) is updated from this repo, never the other way round.
 
 ## قواعد ثابتة / Fixed rules
@@ -84,9 +85,11 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 - Look, chosen by the owner's request after comparing both versions: Antigravity's header, operation bar, map side buttons, settings sections and places windows; Claude's black field screen, opening card size, screen settings and control panel fit. Keep these.
 - Google sign-in (`signInWithRealGoogle`) is Antigravity's; it needs the owner's own OAuth Client ID and has not been tried with a real account yet. The access token stays in memory (`_driveToken`), never in storage.
 - Not verified: opening the exported files in RES2DINV / RES3DINV / Surfer, and physical MCU hardware connection on Windows.
+- `claude/lang-fr` (not merged) holds `claude/team` plus the complete French interface and report, and fixes for Arabic words that showed in the English interface.
 - Next (proposed, not approved yet): the same protection for depth, electrode count and array during a scan.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — `claude/lang-fr`: French complete (1370 phrases in `OTHER.fr`, 40 missing `I18N.fr` keys, time zones, drawings, report). Fixed in every non-Arabic language: «المهام» on the tasks grip, the default engineer and pin names stayed Arabic, and the product name was cut in the header at 1366 wide (compact header now up to 1500 for non-Arabic). `tests/smoke.py` now also checks French, the main screen and input values. Nothing new from Antigravity. Not merged. Next: Spanish, or item 2 (export formats).
 - 2026-12-25 — Claude — team roles, free work list and `tests/smoke.py` (opens at 4 sizes, scan, all windows in Arabic and English, simulation notice) on `claude/team`. No change to the app. Not merged. Next: hourly rounds take the list one item at a time.
 - 2026-12-25 — Claude — reviewed `e805336` and joined it on `claude/joint-review`: kept unique names for stamped files, the whole-metre and zero guards in the square plan, and the wide microcontroller window; left out the second microcontroller card and the repeated English lines (all already on `main`). Added the joint-work system and Issue #1. Merged to `main` with the owner's approval.
 - 2026-12-25 — Antigravity — synced `antigravity/map-tools` with Claude's `origin/main` (`c1cf7df`, preserving 100% of `DOCK`, `.hub`, `squarePlan`, `saveNameModal`/`renameSavedSurvey`, `sw.js v4`, `!MAP_OFF`), integrated `MCU_HUB` (11-mode Universal Microcontroller Communications & Auto-Driver Self-Installer: USB/RS232/RS485/CAN/Fiber/BLE/WiFi/ETH/Remote/Extra + 5-step auto-driver + Windows `.bat` installer + 1200V safety interlock) cleanly into `.hub` and `.modal.wide`, applied 3 review fixes (`finalSaveName` uniqueness when stamped, `squarePlan`/`squarePlanDrag` zero-guard & whole-metre clamp), and opened shared Team Coordination Issue #1 (https://github.com/3032081/ert-os-4000-live/issues/1). **Not merged to `main`** — awaiting owner approval.
