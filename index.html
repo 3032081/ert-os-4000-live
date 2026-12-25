@@ -4274,6 +4274,11 @@ function setLanguage(lang){
   if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
   const _tbLbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('المهام') : 'المهام';
   if(bExp2 && botBody) bExp2.textContent = (botBody.style.display === 'flex' ? '▼ ' : '▲ ') + _tbLbl;
+  const ltBody = document.getElementById('lineToolsBody'), ltBtn = document.getElementById('btnLineToolsToggle');
+  if(ltBody && ltBtn){
+    const _ltLbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
+    ltBtn.textContent = (ltBody.style.display === 'grid' ? '▼ ' : '▲ ') + _ltLbl;
+  }
   // Translate dropdown options so no Arabic leaks into other languages
   const sc = document.getElementById('selCount');
   if(sc) Array.from(sc.options).forEach(o => { o.textContent = `${o.value} ${tr('elecsUnit','Electrodes')}`; });
@@ -4769,7 +4774,8 @@ function toggleLineTools(forceOpen){
   if(!body || !btn) return;
   const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
   body.style.display = open ? 'grid' : 'none';
-  btn.textContent = open ? '▼ التحكم' : '▲ التحكم';
+  const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
+  btn.textContent = (open ? '▼ ' : '▲ ') + lbl;
   setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
 }
 
