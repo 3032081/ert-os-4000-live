@@ -2268,6 +2268,7 @@ function cycleGoogleLocMode(){
 }
 
 function snapStartToGps(){
+  if(lineLocked()) return;
   if(S.gpsLat === null){ activateRealGps(); return; }
   S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0;
   buildBentLine(); drawAllMapLayers();
@@ -2276,6 +2277,7 @@ function snapStartToGps(){
 }
 
 function jumpManualCoords(){
+  if(lineLocked()) return;
   const p = document.getElementById('manualCoords').value.split(/[,\s]+/).map(Number);
   if(p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])){
     S.gpsLat = p[0]; S.gpsLon = p[1]; S.startLat = p[0]; S.startLon = p[1]; S.shiftM = 0;
@@ -3199,7 +3201,7 @@ function drawAllMapLayers(){
   const elS = document.createElement('div');
   elS.className = 'flag-lbl'; elS.style.cssText = 'color:#34d399;border:2px solid #34d399;cursor:grab';
   elS.textContent = '⚓ START ✥';
-  const mkStart = new maplibregl.Marker({ element:elS, draggable:!S.grid.on || (S.grid.cur === 0 && !gridBusy()), anchor:'bottom', offset:[0, -14] }).setLngLat([eStart.lon, eStart.lat]).addTo(map);
+  const mkStart = new maplibregl.Marker({ element:elS, draggable:!scanLocked() && (!S.grid.on || (S.grid.cur === 0 && !gridBusy())), anchor:'bottom', offset:[0, -14] }).setLngLat([eStart.lon, eStart.lat]).addTo(map);
   mkStart.on('dragend', () => {
     const ll = mkStart.getLngLat();
     applyStartAndEndPoints({ lat: ll.lat, lon: ll.lng }, { lat: eEnd.lat, lon: eEnd.lon });
@@ -3209,7 +3211,7 @@ function drawAllMapLayers(){
   const elE = document.createElement('div');
   elE.className = 'flag-lbl'; elE.style.cssText = 'color:#fb7185;border:2px solid #fb7185;cursor:grab';
   elE.textContent = 'END ■ ✥';
-  const mkEnd = new maplibregl.Marker({ element:elE, draggable:!S.grid.on || (S.grid.cur === 0 && !gridBusy()), anchor:'bottom', offset:[0, -14] }).setLngLat([eEnd.lon, eEnd.lat]).addTo(map);
+  const mkEnd = new maplibregl.Marker({ element:elE, draggable:!scanLocked() && (!S.grid.on || (S.grid.cur === 0 && !gridBusy())), anchor:'bottom', offset:[0, -14] }).setLngLat([eEnd.lon, eEnd.lat]).addTo(map);
   mkEnd.on('dragend', () => {
     const ll = mkEnd.getLngLat();
     applyStartAndEndPoints({ lat: eStart.lat, lon: eStart.lon }, { lat: ll.lat, lon: ll.lng });
@@ -3244,6 +3246,7 @@ function distanceLL(a, b){
 }
 
 function applyStartAndEndPoints(p1, p2){
+  if(lineLocked()){ drawAllMapLayers(); return; }
   const distM = distanceLL(p1, p2);
   if(distM < 0.5){ setStatus('⚠️ المسافة بين البداية والنهاية صغيرة جداً'); return; }
   S.startLat = p1.lat; S.startLon = p1.lon;
@@ -3261,6 +3264,7 @@ function applyStartAndEndPoints(p1, p2){
 }
 
 function onElectrodeClick(idx){
+  if(scanLocked() && (S.pickMode || (S.bendMode === 'single' && !(S.electrodes[idx].rc > 5)))){ lineLocked(); return; } // wetting a bad electrode stays possible
   if(S.pickMode === 'single'){
     S.singleElec = idx; S.pickMode = null;
     document.getElementById('btnPickSingle').classList.remove('on');
@@ -3489,7 +3493,19 @@ function quickSaveNow(name){
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
 function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
 // A latched fault survives closing and reopening the program; only the three manual steps with the PIN clear it
-const FAULT_PIN = '4000', FAULT_KEY = 'ert_os_fault_v1';
+const FAULT_PIN = '4000', FAULT_KEY = 'ert_os_fault_v1', PIN_KEY = 'ert_os_fault_pin_v1'; // 4000 until the owner sets another one on this device
+const pinTxt = v => String(v || '').trim().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, d => d.charCodeAt(0) - 0x6f0); // Arabic digits count too
+const faultPinNow = () => { try{ const v = localStorage.getItem(PIN_KEY); return /^\d{4,8}$/.test(v || '') ? v : FAULT_PIN; }catch(_){ return FAULT_PIN; } };
+function pinChange(){
+  const g = id => document.getElementById(id), say = t => { g('faultMsg').textContent = t; }, [o, n, k] = ['pinOld', 'pinNew', 'pinNew2'].map(i => pinTxt(g(i).value));
+  if(S.fsm === 'FAULT_LATCHED'){ say('⚠️ فك قفل العطل أولاً، ثم غيّر الرقم'); return; }
+  if(o !== faultPinNow()){ g('pinOld').value = ''; g('pinOld').focus(); say('⛔ الرقم الحالي غير صحيح'); return; }
+  if(!/^\d{4,8}$/.test(n)){ g('pinNew').focus(); say('⚠️ الرقم الجديد من 4 إلى 8 أرقام'); return; }
+  if(n !== k){ g('pinNew2').value = ''; g('pinNew2').focus(); say('⚠️ الرقمان الجديدان غير متطابقين'); return; }
+  try{ localStorage.setItem(PIN_KEY, n); }catch(_){}
+  if(faultPinNow() !== n){ say('⚠️ تعذر حفظ الرقم على هذا الجهاز'); return; }
+  openModal('safe'); say('✅ تم تغيير الرقم السري على هذا الجهاز — احفظه في مكان آمن');
+}
 try{ if(localStorage.getItem(FAULT_KEY)) S.fsm = 'FAULT_LATCHED'; }catch(_){}
 function faultLatch(){
   S.fsm = 'FAULT_LATCHED'; S.scanning = false; S.rstC = S.rstA = false;
@@ -3503,8 +3519,8 @@ function faultReset(step){
   if(!S.rstC){ say('⚠️ ابدأ بالخطوة 1'); return; }
   if(step === 2){ S.rstA = true; openModal('safe'); say('تمت الخطوة 2: تأكيد العطل'); document.getElementById('faultPin').focus(); return; }
   if(!S.rstA){ say('⚠️ أكمل الخطوة 2 أولاً'); return; }
-  const inp = document.getElementById('faultPin'), pin = inp ? inp.value.trim() : '';
-  if(pin !== FAULT_PIN){ if(inp){ inp.value = ''; inp.focus(); } say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); return; }
+  const inp = document.getElementById('faultPin'), pin = pinTxt(inp && inp.value);
+  if(pin !== faultPinNow()){ if(inp){ inp.value = ''; inp.focus(); } say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); return; }
   S.fsm = 'READY'; S.rstC = S.rstA = false; try{ localStorage.removeItem(FAULT_KEY); }catch(_){}
   openModal('safe'); say('✅ تم فك قفل العطل');
 }
@@ -4637,6 +4653,9 @@ function openModal(id){
         <div class="grid2"><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل DESAT</button><button onclick="faultLatch();openModal('safe');" class="btn btn-red">حقن عطل IMD</button></div>
         <div class="grid3"><button onclick="faultReset(1)" class="btn ${S.rstC?'on':''}">1. مسح</button><button onclick="faultReset(2)" class="btn ${S.rstA?'on':''}">2. ACK</button><button onclick="faultReset(3)" class="btn btn-gold">3. تأكيد الرقم السري</button></div>
         <input id="faultPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="الرقم السري لفك قفل العطل" onkeydown="if(event.key==='Enter')faultReset(3)" style="width:100%;text-align:center;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:38px;font-size:14px;${S.fsm==='FAULT_LATCHED'?'':'display:none'}">
+        <details style="font-size:12px;${S.fsm==='FAULT_LATCHED'?'display:none':''}"><summary style="cursor:pointer;color:#7dd3fc;font-weight:700;padding:6px 0">🔑 تغيير الرقم السري</summary>
+          <div style="display:flex;flex-direction:column;gap:6px">${[['pinOld','الرقم الحالي'],['pinNew','الرقم الجديد (4 إلى 8 أرقام)'],['pinNew2','أعد كتابة الرقم الجديد']].map(q => `<input id="${q[0]}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${q[1]}" onkeydown="if(event.key==='Enter')pinChange()" style="width:100%;text-align:center;background:#070d18;color:var(--gold2);border:1px solid rgba(212,175,55,.42);border-radius:8px;padding:6px 9px;min-height:38px;font-size:14px">`).join('')}
+          <button onclick="pinChange()" class="btn btn-gold">💾 حفظ الرقم الجديد</button></div></details>
         <div id="faultMsg" role="status" style="font-size:12px;font-weight:700;color:#fde68a;min-height:18px"></div>
       </div>
       <div class="card" style="border-color:#22c55e">
@@ -6484,18 +6503,23 @@ function presetBlocked(){
 }
 // Shown on its own for four seconds: the running survey rewrites the status line several times a second
 let _guardT = 0;
-// Depth, electrodes, array and spacing also rebuild the survey from zero: locked from the first reading until it is complete or reset
+// Depth, electrodes, array and spacing rebuild the survey from zero, and moving the line would put finished readings in another place:
+// all are locked from the first reading until the survey is complete or reset
 function scanLocked(){
-  if(S.scanning) return '🔒 المسح يعمل الآن — العمق والأقطاب والمصفوفة والمسافة مقفولة حتى يكتمل';
-  if(S.scanIdx > 0 && S.scanIdx < S.readings.length) return '🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة) لتغيير العمق والأقطاب والمصفوفة والمسافة';
-  if(S.grid.on && gridDone() > 0 && S.unsaved) return '🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D) لتغيير العمق والأقطاب والمصفوفة والمسافة';
+  if(S.scanning) return '🔒 المسح يعمل الآن — إعدادات المسح ومكان الخط مقفولة حتى يكتمل';
+  if(S.scanIdx > 0 && S.scanIdx < S.readings.length) return '🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة) لتغيير إعدادات المسح أو مكان الخط';
+  if(S.grid.on && gridDone() > 0 && S.unsaved) return '🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D) لتغيير إعدادات المسح أو مكان الخط';
   return '';
 }
-const LOCK_VAL = { inpTargetDepth:() => S.targetDepthM, selCount:() => S.count, selUnit:() => S.unit, inpSpacing:() => S.spacingVal.toFixed(2), selArray:() => S.arr, selScen:() => S.scen };
+const LOCK_VAL = { inpTargetDepth:() => S.targetDepthM, selCount:() => S.count, selUnit:() => S.unit, inpSpacing:() => S.spacingVal.toFixed(2), selArray:() => S.arr, selScen:() => S.scen,
+  rngAz:() => S.azDeg, rngBend:() => S.bendAmp, selSingleElec:() => S.singleElec, selBendStart:() => S.bendStart, selBendEnd:() => S.bendEnd, selOfflineWp:() => '' };
+// For what starts on the map or in a window: says why and returns true when the line may not move
+function lineLocked(){ const why = scanLocked(); if(why) guardNote(why); return !!why; }
 function syncScanLock(){ document.body.classList.toggle('scan-lock', !!scanLocked()); }
 (() => {
   const ids = Object.keys(LOCK_VAL);
-  document.querySelectorAll([...ids.map(i => `#${i},[data-sync="${i}"]`), '[onclick^="setQuickDepth("]', '[onclick^="autoFitMatrixToDepth("]', '[onclick^="stepSpacing("]', '[data-sp-mode][onclick$=",true)"]'].join()).forEach(e => e.setAttribute('data-lockset', ''));
+  document.querySelectorAll([...ids.map(i => `#${i},[data-sync="${i}"]`), '[onclick^="setQuickDepth("]', '[onclick^="autoFitMatrixToDepth("]', '[onclick^="stepSpacing("]', '[data-sp-mode][onclick$=",true)"]',
+    ...['stepAzimuth(', 'shiftWholeLine(', 'resetLineShift(', 'setBendMode(', 'startPickSingleElec(', 'startPickBendZone(', 'nudgeBend(', 'setBendAmp(', 'startPickStartDir(', 'snapStartToGps(', 'jumpManualCoords('].map(f => `[onclick^="${f}"]`)].join()).forEach(e => e.setAttribute('data-lockset', ''));
   const stop = e => {
     const el = e.target.closest && e.target.closest('[data-lockset]'); if(!el || (e.type === 'keydown' && /^(Tab|Escape|Shift)$/.test(e.key))) return;
     const why = scanLocked(); if(!why) return;
@@ -7677,8 +7701,8 @@ function _buildRes3dinvDat(title){
 }
 
 function _buildSurferDat(){
-  const lines = ['"X_m" "Y_m" "Depth_Z_m" "Rho_Ohm_m" "Lat" "Lon" "Data_type"'];
-  packLines().forEach(({ l, y }) => l.forEach(r => { const q = packLL(r, y); lines.push(`${r.x.toFixed(3)} ${y.toFixed(3)} ${r.z.toFixed(3)} ${r.rho.toFixed(3)} ${q.lat.toFixed(7)} ${q.lon.toFixed(7)} "SIMULATION"`); }));
+  const lines = ['"X_m" "Y_m" "Depth_Z_m" "Rho_Ohm_m" "Lat" "Lon" "Data_type" "Elev_rel_surface_m"']; // the last column is the depth as a negative height, so a section is drawn the right way up
+  packLines().forEach(({ l, y }) => l.forEach(r => { const q = packLL(r, y); lines.push(`${r.x.toFixed(3)} ${y.toFixed(3)} ${r.z.toFixed(3)} ${r.rho.toFixed(3)} ${q.lat.toFixed(7)} ${q.lon.toFixed(7)} "SIMULATION" ${(-r.z).toFixed(3)}`); }));
   return lines.join('\r\n');
 }
 
@@ -7730,7 +7754,7 @@ function buildAllFormatsPackage(idx){
   const files = [
     { name: `01_Report_${rawName}.html`, data: htmlDoc },
     { name: `02_RES2DINV_${rawName}.dat`, data: _buildRes2dinvDat(rawName) },
-    { name: `03_RES3DINV_${rawName}.dat`, data: _buildRes3dinvDat(rawName) },
+    ...(packLines().filter(q => resOk(q.l).length).length > 1 ? [{ name: `03_RES3DINV_${rawName}.dat`, data: _buildRes3dinvDat(rawName) }] : []), // a single line is no 3D survey
     { name: `04_Surfer_${rawName}.dat`, data: _buildSurferDat() },
     { name: `05_GoogleMaps_Earth_${rawName}.kml`, data: _buildSurveyKmlStr(rawName, ai) },
     { name: `06_Universal_Analysis_${rawName}.txt`, data: _buildUniversalTxt(cm, ai) },
@@ -7750,7 +7774,7 @@ function exportAllFormatsBundle(idx){
   a.download = pkg.zipName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
-  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)`);
+  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + ${pkg.files.some(f => /RES3DINV/.test(f.name)) ? 'RES3D + ' : ''}Surfer + KML + TXT + CSV + JSON)`);
 }
 
 function getDriveConfig(){
@@ -9426,6 +9450,7 @@ const L10N = (() => {
     "الوسيط": "Median",
     "أعلى مقاومية": "Highest resistivity",
     "⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً": "⚠️ There are no readings to export — run a scan first",
+    "📦 تم تصدير حزمة كاملة ({} ملفات: HTML + RES2D + Surfer + KML + TXT + CSV + JSON)": "📦 Full package exported ({} files: HTML + RES2D + Surfer + KML + TXT + CSV + JSON)",
     "📦 تم تصدير حزمة كاملة ({} ملفات: HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)": "📦 Full package exported ({} files: HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)",
     "⚠️ رابط المجلد يجب أن يبدأ بـ https://drive.google.com/": "⚠️ The folder link must start with https://drive.google.com/",
     "✅ تم حفظ إعدادات Google Drive على حسابك": "✅ Google Drive settings saved",
@@ -9539,9 +9564,9 @@ const L10N = (() => {
     "🔒 المسح يعمل الآن — انتظر حتى يكتمل، ثم غيّر التخصص":"🔒 A survey is running — finish it first, then change the speciality",
     "🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة)، ثم غيّر التخصص":"🔒 The survey is not finished — complete it or press (↺ Reset), then change the speciality",
     "🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D)، ثم غيّر التخصص":"🔒 A square is in progress — save it or turn it off in (▦ 3D square), then change the speciality",
-    "🔒 المسح يعمل الآن — العمق والأقطاب والمصفوفة والمسافة مقفولة حتى يكتمل":"🔒 A survey is running — depth, electrodes, array and spacing are locked until it is complete",
-    "🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة) لتغيير العمق والأقطاب والمصفوفة والمسافة":"🔒 The survey is not finished — complete it or press (↺ Reset) to change depth, electrodes, array and spacing",
-    "🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D) لتغيير العمق والأقطاب والمصفوفة والمسافة":"🔒 A square is in progress — save it or turn it off in (▦ 3D square) to change depth, electrodes, array and spacing",
+    "🔒 المسح يعمل الآن — إعدادات المسح ومكان الخط مقفولة حتى يكتمل":"🔒 A survey is running — survey settings and the line position are locked until it is complete",
+    "🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة) لتغيير إعدادات المسح أو مكان الخط":"🔒 The survey is not finished — complete it or press (↺ Reset) to change the survey settings or the line position",
+    "🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D) لتغيير إعدادات المسح أو مكان الخط":"🔒 A square is in progress — save it or turn it off in (▦ 3D square) to change the survey settings or the line position",
     "⚙️ تم حفظ الإعدادات — لم يتغير عمق المسح الحالي ولا وحدته":"⚙️ Settings saved — the current survey keeps its depth and unit",
     "🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m":"🥇 Gold and quartz veins: full matrix • depth 12 m", "🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m":"🕳️ Voids and caves: full matrix • depth 15 m",
     "🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m":"🌊 Groundwater: Schlumberger array • depth 30 m", "⛏️ وضع التعدين: مصفوفة كاملة • عمق 30m":"⛏️ Mining: full matrix • depth 30 m" });
@@ -9653,6 +9678,17 @@ const L10N = (() => {
    "✕ إغلاق البرنامج فقط": "✕ Close app only",
    "⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...": "⏻ Sending shutdown request and saving session...",
    "3. تأكيد الرقم السري": "3. Confirm PIN",
+   "🔑 تغيير الرقم السري": "🔑 Change PIN",
+   "الرقم الحالي": "Current PIN",
+   "الرقم الجديد (4 إلى 8 أرقام)": "New PIN (4 to 8 digits)",
+   "أعد كتابة الرقم الجديد": "Type the new PIN again",
+   "💾 حفظ الرقم الجديد": "💾 Save new PIN",
+   "⚠️ فك قفل العطل أولاً، ثم غيّر الرقم": "⚠️ Release the fault lock first, then change the PIN",
+   "⛔ الرقم الحالي غير صحيح": "⛔ The current PIN is wrong",
+   "⚠️ الرقم الجديد من 4 إلى 8 أرقام": "⚠️ The new PIN must have 4 to 8 digits",
+   "⚠️ الرقمان الجديدان غير متطابقين": "⚠️ The two new PINs do not match",
+   "⚠️ تعذر حفظ الرقم على هذا الجهاز": "⚠️ The PIN could not be saved on this device",
+   "✅ تم تغيير الرقم السري على هذا الجهاز — احفظه في مكان آمن": "✅ PIN changed on this device — keep it in a safe place",
    "الرقم السري لفك قفل العطل": "PIN to release the fault lock",
    "✅ لا يوجد عطل مقفول": "✅ No latched fault",
    "⚠️ ابدأ بالخطوة 1": "⚠️ Start with step 1",
@@ -10588,6 +10624,7 @@ const L10N = (() => {
     "Median": "Médiane",
     "Highest resistivity": "Résistivité la plus élevée",
     "⚠️ There are no readings to export — run a scan first": "⚠️ Aucune mesure à exporter — lancez d’abord un levé",
+    "📦 Full package exported ({} files: HTML + RES2D + Surfer + KML + TXT + CSV + JSON)": "📦 Paquet complet exporté ({} fichiers : HTML + RES2D + Surfer + KML + TXT + CSV + JSON)",
     "📦 Full package exported ({} files: HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)": "📦 Paquet complet exporté ({} fichiers : HTML + RES2D + RES3D + Surfer + KML + TXT + CSV + JSON)",
     "⚠️ The folder link must start with https://drive.google.com/": "⚠️ Le lien du dossier doit commencer par https://drive.google.com/",
     "✅ Google Drive settings saved": "✅ Paramètres Google Drive enregistrés",
@@ -11043,9 +11080,9 @@ const L10N = (() => {
     "Good contact lets enough current through and reduces noise. A high-resistance electrode weakens every reading it takes part in.": "Un bon contact laisse passer assez de courant et réduit le bruit. Une électrode à forte résistance affaiblit chaque mesure à laquelle elle participe.",
     "Engineering recommendations (apply only after a real field survey and specialist review)": "Recommandations techniques (à appliquer seulement après un vrai levé de terrain et l’avis d’un spécialiste)",
     // New phrases of claude/scan-lock
-    "🔒 A survey is running — depth, electrodes, array and spacing are locked until it is complete": "🔒 Un levé est en cours — profondeur, électrodes, dispositif et espacement sont verrouillés jusqu’à la fin",
-    "🔒 The survey is not finished — complete it or press (↺ Reset) to change depth, electrodes, array and spacing": "🔒 Le levé n’est pas terminé — complétez-le ou appuyez sur (↺ Réinitialiser) pour changer profondeur, électrodes, dispositif et espacement",
-    "🔒 A square is in progress — save it or turn it off in (▦ 3D square) to change depth, electrodes, array and spacing": "🔒 Un carré est en cours — enregistrez-le ou désactivez-le dans (▦ Carré 3D) pour changer profondeur, électrodes, dispositif et espacement",
+    "🔒 A survey is running — survey settings and the line position are locked until it is complete": "🔒 Un levé est en cours — les réglages du levé et la position de la ligne sont verrouillés jusqu’à la fin",
+    "🔒 The survey is not finished — complete it or press (↺ Reset) to change the survey settings or the line position": "🔒 Le levé n’est pas terminé — complétez-le ou appuyez sur (↺ Réinitialiser) pour changer les réglages du levé ou la position de la ligne",
+    "🔒 A square is in progress — save it or turn it off in (▦ 3D square) to change the survey settings or the line position": "🔒 Un carré est en cours — enregistrez-le ou désactivez-le dans (▦ Carré 3D) pour changer les réglages du levé ou la position de la ligne",
     "⚙️ Settings saved — the current survey keeps its depth and unit": "⚙️ Paramètres enregistrés — le levé en cours garde sa profondeur et son unité",
     // English words written directly in the app, not in EN
     "Tasks": "Tâches",
@@ -11125,6 +11162,17 @@ const L10N = (() => {
     "✕ Close app only": "✕ Fermer l’application uniquement",
     "⏻ Sending shutdown request and saving session...": "⏻ Envoi de la demande d’arrêt et sauvegarde de la session...",
     "3. Confirm PIN": "3. Confirmer le code PIN",
+    "🔑 Change PIN": "🔑 Changer le code PIN",
+    "Current PIN": "Code PIN actuel",
+    "New PIN (4 to 8 digits)": "Nouveau code PIN (4 à 8 chiffres)",
+    "Type the new PIN again": "Saisissez à nouveau le nouveau code PIN",
+    "💾 Save new PIN": "💾 Enregistrer le nouveau code PIN",
+    "⚠️ Release the fault lock first, then change the PIN": "⚠️ Déverrouillez d’abord le défaut, puis changez le code PIN",
+    "⛔ The current PIN is wrong": "⛔ Le code PIN actuel est incorrect",
+    "⚠️ The new PIN must have 4 to 8 digits": "⚠️ Le nouveau code PIN doit avoir 4 à 8 chiffres",
+    "⚠️ The two new PINs do not match": "⚠️ Les deux nouveaux codes PIN ne correspondent pas",
+    "⚠️ The PIN could not be saved on this device": "⚠️ Le code PIN n’a pas pu être enregistré sur cet appareil",
+    "✅ PIN changed on this device — keep it in a safe place": "✅ Code PIN modifié sur cet appareil — conservez-le en lieu sûr",
     "PIN to release the fault lock": "Code PIN pour déverrouiller le défaut",
     "✅ No latched fault": "✅ Aucun défaut verrouillé",
     "⚠️ Start with step 1": "⚠️ Commencez par l’étape 1",

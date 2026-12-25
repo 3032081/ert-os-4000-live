@@ -96,6 +96,9 @@ async def main():
             before = await pg.evaluate("[S.targetDepthM,S.count,S.arr,S.spacingVal]")
             await pg.evaluate("document.querySelector('[onclick^=setQuickDepth]').click();selCount.value='64';selCount.dispatchEvent(new Event('change',{bubbles:true}))")
             check(f'{lang}: depth and electrodes locked in a scan', before == await pg.evaluate("[S.targetDepthM,S.count,S.arr,S.spacingVal]") and await pg.evaluate("S.scanIdx>=20&&selCount.value==String(S.count)"))
+            pos = "JSON.stringify([S.startLat,S.startLon,S.azDeg,S.shiftM,S.bendAmp,S.bendMode,S.electrodes.map(e=>[e.lat,e.lon])])"; was = await pg.evaluate(pos)
+            await pg.evaluate("['stepAzimuth(5)','shiftWholeLine(1)','nudgeBend(1)',\"setBendMode('range')\",'snapStartToGps()'].forEach(f=>document.querySelector(`[onclick=\"${f}\"]`).click());snapStartToGps();applyStartAndEndPoints({lat:1,lon:1},{lat:1.001,lon:1});rngAz.value=10;rngAz.dispatchEvent(new Event('input',{bubbles:true}))")
+            check(f'{lang}: the line cannot move in a scan', was == await pg.evaluate(pos) and await pg.evaluate("+rngAz.value===S.azDeg"))
             await pg.evaluate("S.simSpeed=999")
             await pg.wait_for_timeout(700)
             prev_title = ''
@@ -225,7 +228,7 @@ async def main():
             notesClean: !cm.notes.includes('<b>'),
             hasSimHtml: byIdx['01'].includes('محاكاة') && byIdx['01'].includes('ليست نتائج ميدانية'),
             hasSimRes2: byIdx['02'].includes('SIMULATION'),
-            hasSimRes3: byIdx['03'].includes('SIMULATION'),
+            hasSimRes3: !('03' in byIdx), // one line: no 3D file
             hasSimSurf: byIdx['04'].includes('SIMULATION'),
             hasSimKml: byIdx['05'].includes('SIMULATION') && byIdx['05'].includes('&amp;') && !byIdx['05'].includes('<script>'),
             hasSimTxt: byIdx['06'].includes('SIMULATION'),
@@ -234,8 +237,8 @@ async def main():
             hasExportFn: typeof exportClientHtmlReport === 'function',
           };
         })()""")
-        check('export bundle: all 8 files + SIM_MARK + B1/B2/B3 checks', all([
-            pkg_ar['count'] == 8, pkg_ar['clientKept'], pkg_ar['notesClean'],
+        check('export bundle: 7 files for one line + SIM_MARK + B1/B2/B3 checks', all([
+            pkg_ar['count'] == 7, pkg_ar['clientKept'], pkg_ar['notesClean'],
             pkg_ar['hasSimHtml'], pkg_ar['hasSimRes2'], pkg_ar['hasSimRes3'],
             pkg_ar['hasSimSurf'], pkg_ar['hasSimKml'], pkg_ar['hasSimTxt'],
             pkg_ar['hasSimCsv'], pkg_ar['hasSimJson'], pkg_ar['hasExportFn'],
@@ -300,9 +303,11 @@ async def main():
           btns[2].click(); const st3 = S.fsm === 'FAULT_LATCHED';
           faultPin.value = '1234'; btns[2].click(); const st4 = S.fsm === 'FAULT_LATCHED';
           faultPin.value = '4000'; btns[2].click();
-          return st1 && st2 && st3 && st4 && S.fsm === 'READY' && S.rstC === false && S.rstA === false;
+          const st5 = S.fsm === 'READY', set = (o, n, k) => { pinOld.value = o; pinNew.value = n; pinNew2.value = k; pinChange(); return faultPinNow(); };
+          const pin = [set('1111','2580','2580'), set('4000','25','25'), set('4000','2580','2581'), set('4000','2580','2580'), set('2580','4000','4000')].join(); localStorage.removeItem('ert_os_fault_pin_v1');
+          return st1 && st2 && st3 && st4 && st5 && pin === '4000,4000,4000,2580,4000' && S.fsm === 'READY' && S.rstC === false && S.rstA === false;
         })()""")
-        check('safety: FAULT_LATCHED manual 3-step reset needs the right PIN & clears rstC/rstA', safe_ok)
+        check('safety: FAULT_LATCHED manual 3-step reset needs the right PIN (which can be changed) & clears rstC/rstA', safe_ok)
         check('mcu/guards/safety: no page errors', not pg.er, pg.er)
         await pg.context.close()
 
