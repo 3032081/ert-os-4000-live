@@ -20,14 +20,14 @@ This repo is edited by the owner through two AI tools. `main` is the single sour
 4. Show the owner the result. After the owner approves, take the merge lock (next section), then: `git switch main && git pull --ff-only origin main && git merge --no-ff <branch> && git push origin main`. This publishes the live site. Then delete your merged branch.
 
 ## قفل الدمج / Merge lock (owner's rule, 2026-12-25)
-Only one tool merges into `main` at a time. Every merge or push to `main`, after the owner's approval:
-1. Read the last comments of Issue #1. If a line `🔒 جارٍ الدمج` has no later `🔓 انتهى الدمج` from the same tool, do not merge: wait.
-2. Post a comment that starts with `🔒 جارٍ الدمج: <tool> • <branch>@<hash> • main@<hash>`.
-3. Wait 30 seconds and read the comments again. If both tools posted a lock, the older comment goes first; the other posts `🔓 انتهى الدمج: <tool> • لم يتم` and waits.
+Only one tool merges into `main` at a time. Both tools use these exact first lines (Antigravity's wording, joined with Claude's checks). Every merge or push to `main`, after the owner's approval:
+1. Read the last comments of Issue #1. If `🔒 جاري الدمج حالياً في main` from the other tool has no later `✅ انتهى الدمج في main` from it, do not merge: wait.
+2. Post a comment that starts with `🔒 جاري الدمج حالياً في main — يُرجى عدم الدمج الآن (<tool>, <branch>@<hash>)`.
+3. Wait 30 seconds and read the comments again. If both tools posted a lock, the older comment goes first; the other posts `✅ انتهى الدمج في main (لم يتم، <tool>)` and waits.
 4. `git fetch` and review `main` and the other tool's branches once more. Join and test anything new before merging; if it changes what the owner approved, go back to the owner.
 5. Merge, push, and check that the publish succeeded.
-6. Post a comment that starts with `🔓 انتهى الدمج: <tool> • main@<hash>` (or `• لم يتم` with the reason). Always close your own lock, also after a failure.
-7. The other tool then reviews the new `main` and joins it into its branch before it starts its own merge.
+6. Post a comment that starts with `✅ انتهى الدمج في main (<commit>, <tool>)`, or `(لم يتم، <tool>)` with the reason. Always close your own lock, also after a failure.
+7. The other tool then fetches, reviews and tests the new `main` and joins it into its branch before it starts its own merge.
 A lock open for more than 30 minutes is not bypassed: tell the owner, who decides.
 
 ## إذا رُفض الرفع / If a push is refused (HTTP 403)
