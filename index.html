@@ -1187,15 +1187,15 @@ const ErtLogo = (() => {
      { z:e.z, f:() => { const L = light(e), k = 1 + .15*e.z/A, X = cx+e.x, Y = cy-e.up, r = R*.36*k, g = x.createRadialGradient(X, Y, r*.96, X, Y, r*1.2); g.addColorStop(0, 'rgba(96,170,255,.62)'); g.addColorStop(.35, 'rgba(70,146,255,.2)'); g.addColorStop(1, 'rgba(50,120,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r*1.2, 0, TAU); x.fill(); put(paintEarth(v.E, .1 - t*.05, -t*.004, L), v.E.n, e); } },
      { z:m.z, f:() => put(paintMoon(v.M, light(m)), v.M.n, m) }].sort((a, b) => a.z-b.z).forEach(b => b.f());
     if(v.c.id === 'splashLogoCv'){
-      const txt = 'NORTH NAVIGER', fs = R * .155, ay = cy - R * .25, ar = R * 1.38, step = .092, a0 = Math.PI / 2 + (txt.length - 1) * step / 2;
+      const txt = 'NORTH NAVIGER', fs = R * .155, ay = cy + R * .28, ar = R * 1.38, step = .092, half = (txt.length - 1) * step / 2, pad = .14;
+      const sA = -Math.PI / 2 - half - pad, eA = -Math.PI / 2 + half + pad;
       x.save(); x.font = `900 ${fs}px "Segoe UI",Arial,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr';
-      const pad = .14, sA = Math.PI / 2 - (txt.length - 1) * step / 2 - pad, eA = Math.PI / 2 + (txt.length - 1) * step / 2 + pad;
       x.beginPath(); x.arc(cx, ay, ar, sA, eA); x.lineCap = 'round'; x.lineWidth = fs * 1.65; x.strokeStyle = 'rgba(6,13,30,.82)'; x.stroke();
       x.lineWidth = Math.max(1.2, R * .016); x.strokeStyle = 'rgba(253,224,71,.7)';
       x.beginPath(); x.arc(cx, ay, ar - fs * .82, sA, eA); x.stroke();
       x.beginPath(); x.arc(cx, ay, ar + fs * .82, sA, eA); x.stroke();
       for(let i = 0; i < txt.length; i++){
-        const a = a0 - i * step; x.save(); x.translate(cx + Math.cos(a) * ar, ay + Math.sin(a) * ar); x.rotate(a - Math.PI / 2);
+        const a = -Math.PI / 2 - half + i * step; x.save(); x.translate(cx + Math.cos(a) * ar, ay + Math.sin(a) * ar); x.rotate(a + Math.PI / 2);
         x.lineJoin = 'round'; x.lineWidth = fs * .22; x.strokeStyle = '#071024'; x.strokeText(txt[i], 0, 0);
         const g = x.createLinearGradient(0, -fs * .5, 0, fs * .5); g.addColorStop(0, '#fffbe0'); g.addColorStop(.45, '#fde047'); g.addColorStop(1, '#d97706');
         x.fillStyle = g; x.fillText(txt[i], 0, 0); x.restore();
