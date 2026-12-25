@@ -491,8 +491,6 @@
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔵 موقعي</button>
         <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-        <button onclick="toggleMap3D()" id="btnMap3D" data-i18n="m3d" class="btn btn-purp">🌐 خريطة 3D</button>
-        <button onclick="toggleFlipUnderground()" id="btnFlipMap" data-i18n="flip" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
         <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
         <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn">🔊</button>
@@ -769,56 +767,16 @@
         </div>
       </div>
 
-      <!-- 6. MAP LAYERS, 3D & UNDERGROUND FLIP -->
-      <div class="card purp">
-        <div class="card-h" style="color:#e9d5ff">
-          <span>🗺️ نوع الخريطة و 3D والقلب</span>
-          <span class="mono" style="font-size:10px;color:#38bdf8">Google 3D</span>
-        </div>
-        <div class="grid2">
-          <button onclick="setGoogleLayer('y')" data-i18n="lyY" class="btn">🗺️ هجين</button>
-          <button onclick="setGoogleLayer('s')" data-i18n="lyS" class="btn">🛰️ قمر</button>
-          <button onclick="setGoogleLayer('p')" data-i18n="lyP" class="btn">⛰️ تضاريس</button>
-          <button onclick="setGoogleLayer('m')" data-i18n="lyM" class="btn">🛣️ شوارع</button>
-        </div>
-        <div class="grid2">
-          <button onclick="toggleMap3D()" data-i18n="m3d" class="btn btn-purp">🌐 خريطة 3D</button>
-          <button onclick="toggleFlipUnderground()" data-i18n="flip" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
-          <button onclick="setUndergroundStyle('3d')" data-i18n="ug3d" class="btn btn-purp">🧊 3D تحت الأرض</button>
-          <button onclick="setUndergroundStyle('2d')" data-i18n="ug2d" class="btn">📊 ستارة 2D</button>
-        </div>
-        <div class="grid2">
-          <button onclick="S.isoOnly=!S.isoOnly;drawGeoDepthOverlay();refreshTomoViews();" data-i18n="iso" class="btn">💎 عزل الأهداف</button>
-          <button onclick="resetNorth()" data-i18n="north" class="btn">🧭 شمال</button>
-        </div>
-      </div>
-
     </aside>
     <div id="drawerResizer" class="drawer-resizer" title="اسحب لتوسيع أو تضييق القائمة"></div>
     <button id="drawerEdgeBtn" class="drawer-edge-btn" title="اضغط للفتح/الإغلاق أو اسحب لأعلى وأسفل"><span style="font-size:17px;line-height:1">◀</span><span>التحكم</span></button>
 
     <!-- MAIN REAL GOOGLE MAPS 3D WEBGL VIEWPORT -->
     <div class="map-wrap">
-      <!-- TOP FLOATING GOOGLE MAP LAYER + 3D / UNDERGROUND FLIP CONTROLS -->
+      <!-- TOP STATUS BANNER -->
       <div class="float-top">
-        <div class="pill-bar">
-          <button id="ly-y" data-i18n="lyY" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين</button>
-          <button id="ly-s" data-i18n="lyS" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر</button>
-          <button id="ly-p" data-i18n="lyP" onclick="setGoogleLayer('p')" class="btn">⛰️ تضاريس</button>
-          <button id="ly-m" data-i18n="lyM" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
-          <button id="ly-3d" onclick="toggleMap3D()" class="btn btn-purp">🌐 3D</button>
-          <button id="ly-flip" data-i18n="flip" onclick="toggleFlipUnderground()" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة (عرض العمق)</button>
-        </div>
-        <div id="map3dBar" class="pill-bar" style="display:none;border-color:#c084fc">
-          <button data-i18n="rotL" onclick="rotateMap3D(-25)" class="btn btn-purp">↺ تدوير</button>
-          <button data-i18n="rotR" onclick="rotateMap3D(25)" class="btn btn-purp">تدوير ↻</button>
-          <button data-i18n="north" onclick="resetNorth()" class="btn">🧭 شمال</button>
-          <button id="ug-3d" data-i18n="ug3d" onclick="setUndergroundStyle('3d')" class="btn btn-purp on">🧊 3D تحت الخريطة</button>
-          <button id="ug-2d" data-i18n="ug2d" onclick="setUndergroundStyle('2d')" class="btn">📊 ستارة 2D</button>
-          <button id="ug-iso" data-i18n="iso" onclick="S.isoOnly=!S.isoOnly;this.classList.toggle('on',S.isoOnly);drawGeoDepthOverlay();refreshTomoViews();" class="btn">💎 عزل الأهداف</button>
-        </div>
         <div class="pill-bar" style="font-size:10.5px">
-          <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق</span>
+          <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — استخدم الشريط الجانبي للطبقات والـ 3D والدبابيس</span>
         </div>
       </div>
 
@@ -856,7 +814,12 @@
             </button>
           </div>
           <div class="g-col">
+            <button id="gBtnFlip" onclick="toggleFlipUnderground()" class="g-btn" title="قلب الخريطة (عرض العمق)" style="border-color:#38bdf8;color:#bae6fd">🔄</button>
             <button id="gBtn3D" onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
+            <div class="g-zoom-grp">
+              <button onclick="rotateMap3D(-25)" class="g-btn" title="تدوير يسار">↺</button>
+              <button onclick="rotateMap3D(25)" class="g-btn" title="تدوير يمين">↻</button>
+            </div>
             <div class="g-zoom-grp">
               <button onclick="map.zoomIn()" class="g-btn" title="+">+</button>
               <button onclick="map.zoomOut()" class="g-btn" title="-">−</button>
@@ -922,6 +885,26 @@
             <button onclick="openGoogleMapsExternal()" class="g-ly-item">
               <div class="g-ly-thumb" style="background:#ecfeff">🌏</div>
               <span>فتح في جوجل</span>
+            </button>
+          </div>
+          <div style="height:1px;background:#e2e8f0"></div>
+          <div class="g-ly-head" style="font-size:14px"><span>التصوير تحت الأرض (ERT 3D)</span></div>
+          <div class="g-ly-grid">
+            <button id="gmUg-flip" onclick="toggleFlipUnderground()" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#e0f2fe">🔄</div>
+              <span>قلب الخريطة</span>
+            </button>
+            <button id="gmUg-3d" onclick="setUndergroundStyle('3d')" class="g-ly-item on">
+              <div class="g-ly-thumb" style="background:#f3e8ff">🧊</div>
+              <span>مجسم 3D</span>
+            </button>
+            <button id="gmUg-2d" onclick="setUndergroundStyle('2d')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#f1f5f9">📊</div>
+              <span>ستارة 2D</span>
+            </button>
+            <button id="gmUg-iso" onclick="S.isoOnly=!S.isoOnly;this.classList.toggle('on',S.isoOnly);drawGeoDepthOverlay();refreshTomoViews();" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#fef3c7">💎</div>
+              <span>عزل الأهداف</span>
             </button>
           </div>
         </div>
@@ -1641,10 +1624,7 @@ map.on('move', () => {
   if(needle) needle.style.transform = `rotate(${-b}deg)`;
   const is3d = p > 15;
   S.map3D = is3d;
-  document.getElementById('gBtn3D').classList.toggle('on', is3d);
-  document.getElementById('btnMap3D').classList.toggle('on', is3d);
-  document.getElementById('ly-3d').classList.toggle('on', is3d);
-  document.getElementById('map3dBar').style.display = (is3d || S.flipped) ? 'flex' : 'none';
+  document.getElementById('gBtn3D')?.classList.toggle('on', is3d);
   drawGeoDepthOverlay();
 });
 map.on('resize', () => drawGeoDepthOverlay());
@@ -3185,15 +3165,14 @@ function resetNorth(){
 }
 function setUndergroundStyle(m){
   S.ugStyle = m;
-  document.getElementById('ug-3d').classList.toggle('on', m === '3d');
-  document.getElementById('ug-2d').classList.toggle('on', m === '2d');
+  document.getElementById('gmUg-3d')?.classList.toggle('on', m === '3d');
+  document.getElementById('gmUg-2d')?.classList.toggle('on', m === '2d');
   drawGeoDepthOverlay();
 }
 function toggleFlipUnderground(){
   S.flipped = !S.flipped;
-  document.getElementById('btnFlipMap').classList.toggle('on', S.flipped);
-  document.getElementById('ly-flip').classList.toggle('on', S.flipped);
-  document.getElementById('map3dBar').style.display = (S.flipped || map.getPitch() > 15) ? 'flex' : 'none';
+  document.getElementById('gBtnFlip')?.classList.toggle('on', S.flipped);
+  document.getElementById('gmUg-flip')?.classList.toggle('on', S.flipped);
   if(S.flipped){
     S.prevMapOpacity = S.mapOpacity;
     if(S.mapOpacity > 0.6) setMapOpacity(42);
