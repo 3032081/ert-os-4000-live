@@ -225,6 +225,17 @@
   @media(min-width:701px){.g-ctrls{inset-inline-end:60px}}
   @media(max-width:380px){.brand-txt b{font-size:8.6px!important}.hdr-earth-wrap{width:46px!important}}
   body.map-off .g-ctrls,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
+  /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
+  #lineToolsBody{max-height:max(150px,calc(55vh - 190px))!important;padding-inline-start:28px}
+  @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
+  /* Computer screens that are not tall: the same opening card, scaled to be seen whole */
+  @media(min-width:701px) and (max-height:860px){.splash-card{zoom:.88}}
+  @media(min-width:701px) and (max-height:765px){.splash-card{zoom:.82}}
+  @media(min-width:701px) and (max-height:700px){.splash-card{zoom:.73}}
+  @media(min-width:701px){.drawer-edge-btn{top:27%}}
+  @media(max-width:600px){.brand-txt b{font-size:clamp(8px,2.45vw,13px)!important}}
+  #guardNote{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:2900;width:max-content;max-width:min(88vw,420px);padding:12px 16px;border-radius:12px;background:#3b0d0d;border:2px solid #f87171;color:#fff;font-size:14px;font-weight:800;line-height:1.7;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.7);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
+  #guardNote.show{opacity:1;visibility:visible}
   #mapOff{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;text-align:center;font-size:12.5px;line-height:1.7;color:#cbd5e1;background:radial-gradient(circle at 50% 40%,#12244a,#050a14)}
   #mapOff b{font-size:15px;color:#ffe680}
   #sndPanel{position:fixed;z-index:3600;width:min(270px,calc(100vw - 16px));display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;background:#0c162b;border:1.5px solid rgba(56,189,248,.6);box-shadow:0 18px 50px rgba(0,0,0,.75);font-size:13px;color:#f1f5f9}
@@ -4852,7 +4863,7 @@ function toggleLineTools(forceOpen){
   const body = document.getElementById('lineToolsBody'), btn = document.getElementById('btnLineToolsToggle');
   if(!body || !btn) return;
   const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
-  body.style.display = open ? 'grid' : 'none';
+  body.style.display = open ? 'grid' : 'none'; document.body.classList.toggle('tools-open', open);
   const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
   btn.textContent = (open ? '▼ ' : '▲ ') + lbl;
   setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
@@ -5012,7 +5023,21 @@ const SP_PRESETS = {
   mine:  { scen:'gold_void', depth:30, arr:'full_matrix', msg:'⛏️ وضع التعدين: مصفوفة كاملة • عمق 30m' }
 };
 let _spPreset = null, _spWantMap3D = false;
+// A speciality rebuilds the survey from zero, so it waits while there is work that would be lost
+function presetBlocked(){
+  if(S.scanning) return '🔒 المسح يعمل الآن — انتظر حتى يكتمل، ثم غيّر التخصص';
+  if(S.scanIdx > 0 && S.scanIdx < S.readings.length) return '🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة)، ثم غيّر التخصص';
+  if(S.grid.on && gridDone() > 0 && S.unsaved) return '🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D)، ثم غيّر التخصص';
+  return '';
+}
+// Shown on its own for four seconds: the running survey rewrites the status line several times a second
+let _guardT = 0;
+function guardNote(t){
+  let e = document.getElementById('guardNote'); if(!e){ e = document.createElement('div'); e.id = 'guardNote'; e.setAttribute('role', 'alert'); document.body.appendChild(e); }
+  e.textContent = t; e.classList.add('show'); clearTimeout(_guardT); _guardT = setTimeout(() => e.classList.remove('show'), 4000);
+}
 function applySplashPreset(mode, btn, insideApp){
+  const stop = insideApp && presetBlocked(); if(stop){ guardNote(stop); return; }
   if(typeof SND !== 'undefined') try{ SND.click(); }catch(_){}
   if(mode === 'map3d'){
     _spWantMap3D = !_spWantMap3D;
@@ -6129,6 +6154,20 @@ const L10N = (() => {
     "🌊 مياه جوفية: مصفوفة شلمبرجير • عمق 30 م • اضغط «مسح جديد» للتطبيق":"🌊 Groundwater: Schlumberger array • depth 30 m • press New Scan to apply",
     "⛏️ التعدين: مصفوفة كاملة • عمق 30 م • اضغط «مسح جديد» للتطبيق":"⛏️ Mining: full matrix • depth 30 m • press New Scan to apply",
     "🌐 ستفتح الخريطة بعرض مائل ثلاثي الأبعاد":"🌐 The map will open in tilted 3D view", "🗺️ ستفتح الخريطة بالعرض المسطح":"🗺️ The map will open in flat view" });
+  // Sound settings and the control panel
+  Object.assign(EN, {
+    "تجربة نغمة الفتح":"Play the opening sound", "تجربة نقرة الزر":"Play the button sound", "أصوات الحقن والفحص":"Injection and check sounds", "مربعات (3D)":"Square (3D)",
+    "مستوى الصوت:":"Volume:", "نغمة الفتح:":"Opening sound:", "نغمة نقر الأزرار:":"Button sound:", "🔊 إعدادات الصوت والنغمات":"🔊 Sound settings",
+    "🌌 خرير الفضاء الهادئ":"🌌 Calm deep space", "👑 النغمة الملكية (Windows)":"👑 Royal (Windows)", "💎 رنين الكريستال الذهبي":"💎 Golden crystal chime", "🔇 بدون صوت فتح":"🔇 No opening sound",
+    "🔘 نقرة ناعمة":"🔘 Soft click", "✨ نقرة كريستال":"✨ Crystal click", "⚡ نقرة رقمية":"⚡ Digital click", "🪵 نقرة كلاسيكية":"🪵 Classic click",
+    "📍 الأقطاب":"📍 Electrodes", "📥 حفظ خريطة الأوفلاين":"📥 Save offline map" });
+  // Speciality buttons inside the app
+  Object.assign(EN, {
+    "🔒 المسح يعمل الآن — انتظر حتى يكتمل، ثم غيّر التخصص":"🔒 A survey is running — finish it first, then change the speciality",
+    "🔒 المسح لم يكتمل — أكمله أو اضغط (↺ إعادة)، ثم غيّر التخصص":"🔒 The survey is not finished — complete it or press (↺ Reset), then change the speciality",
+    "🔒 مربع قيد المسح — احفظه أو ألغِه من (▦ مربع 3D)، ثم غيّر التخصص":"🔒 A square is in progress — save it or turn it off in (▦ 3D square), then change the speciality",
+    "🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m":"🥇 Gold and quartz veins: full matrix • depth 12 m", "🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m":"🕳️ Voids and caves: full matrix • depth 15 m",
+    "🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m":"🌊 Groundwater: Schlumberger array • depth 30 m", "⛏️ وضع التعدين: مصفوفة كاملة • عمق 30m":"⛏️ Mining: full matrix • depth 30 m" });
   // Report pages
   Object.assign(EN, {
    "مصفوفة كاملة": "Full matrix",
