@@ -6745,12 +6745,17 @@ function winPowerAction(mode){
   saveLastSession();
   closeModal();
   if(mode === 'shutdown'){
-    showPowerScreen('⏻ جاري إيقاف تشغيل Windows Embedded بالكامل...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
-    try{ fetch('/api/system/shutdown', { method:'POST' }).catch(()=>{}); }catch(_){}
-    setTimeout(() => {
-      try{ window.open('','_self'); window.close(); }catch(_){}
-      showPowerScreen('⏻ تم إيقاف تشغيل النظام بأمان', 'Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن', 100, true);
-    }, 1500);
+    showPowerScreen('⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
+    Promise.resolve().then(() => fetch('/api/system/shutdown', { method:'POST' })).then(res => {
+      if(res && res.ok){
+        try{ window.open('','_self'); window.close(); }catch(_){}
+        showPowerScreen('⏻ تم إيقاف تشغيل النظام بأمان', 'Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن', 100, true);
+      } else {
+        showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن', 100, true);
+      }
+    }).catch(() => {
+      showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن', 100, true);
+    });
   } else if(mode === 'restart'){
     showPowerScreen('🔄 جاري إعادة تشغيل Windows Embedded...', 'حفظ الجلسة وإعادة تهيئة المنظومة', 60, false);
     try{ fetch('/api/system/restart', { method:'POST' }).catch(()=>{}); }catch(_){}
@@ -9627,7 +9632,10 @@ const L10N = (() => {
    "🔄 إعادة تشغيل الجهاز": "🔄 Restart device",
    "⏻ إيقاف تشغيل الجهاز": "⏻ Shut down device",
    "🛡️ فحص وتحديث النظام": "🛡️ Check & update system",
-   "✕ إغلاق البرنامج فقط": "✕ Close app only"
+   "✕ إغلاق البرنامج فقط": "✕ Close app only",
+   "⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...": "⏻ Sending shutdown request and saving session...",
+   "💾 تم حفظ الجلسة والإعدادات بأمان": "💾 Session and settings saved safely",
+   "المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن": "The browser cannot shut down Windows directly — you can shut down from the Windows menu now"
   });
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('fr') lists the missing ones.
@@ -11082,7 +11090,10 @@ const L10N = (() => {
     "🔄 Restart device": "🔄 Redémarrer l’appareil",
     "⏻ Shut down device": "⏻ Éteindre l’appareil",
     "🛡️ Check & update system": "🛡️ Vérifier et mettre à jour le système",
-    "✕ Close app only": "✕ Fermer l’application uniquement"
+    "✕ Close app only": "✕ Fermer l’application uniquement",
+    "⏻ Sending shutdown request and saving session...": "⏻ Envoi de la demande d’arrêt et sauvegarde de la session...",
+    "💾 Session and settings saved safely": "💾 Session et paramètres enregistrés en toute sécurité",
+    "The browser cannot shut down Windows directly — you can shut down from the Windows menu now": "Le navigateur ne peut pas éteindre Windows directement — vous pouvez éteindre depuis le menu Windows maintenant"
   } };
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   for(const k in EN){
