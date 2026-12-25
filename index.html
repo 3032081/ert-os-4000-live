@@ -173,8 +173,8 @@
 
   /* EXTRAORDINARY 3D PERSPECTIVE BOOT, OPENING & LOGIN CONSOLE (#splashScreen) */
   #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 18% 12%,rgba(14,165,233,.28) 0%,transparent 48%),radial-gradient(ellipse at 84% 18%,rgba(251,191,36,.24) 0%,transparent 46%),radial-gradient(ellipse at 50% 88%,rgba(139,92,246,.22) 0%,transparent 52%),linear-gradient(165deg,#020612 0%,#071127 55%,#02050d 100%);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:12px 14px;overflow-y:auto}
-  .sp-top-lang{width:100%;max-width:670px;display:flex;justify-content:flex-start;align-items:center;position:relative;z-index:30}
-  .sp-top-lang #spLangWrap{min-width:195px;max-width:270px;width:auto}
+  .sp-top-lang{width:100%;max-width:670px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:30}
+  .sp-top-lang #spLangWrap{min-width:185px;max-width:250px;width:auto}
   #galaxyCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #splashScreen::before{display:none;content:"";position:absolute;inset:-20% -10%;background-image:linear-gradient(rgba(56,189,248,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.09) 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(60deg) translateY(18%);mask-image:radial-gradient(ellipse at center,black 28%,transparent 82%);pointer-events:none;animation:gridDrift 14s linear infinite}
   #splashScreen.hidden{display:none}
@@ -227,11 +227,9 @@
   #sndPanel .snd-row{display:flex;align-items:center;gap:9px;min-height:30px;cursor:pointer}
   #sndPanel input[type=range]{width:100%;accent-color:#fbbf24}
   #sndPanel input[type=checkbox]{width:18px;height:18px;accent-color:#fbbf24;flex-shrink:0}
-  .sp-bot-win{width:100%;max-width:670px;display:flex;justify-content:flex-start;direction:rtl;position:relative;z-index:5}
-  #splashScreen .win3d-badge{zoom:1.05;margin:4px 0 0;position:relative;z-index:5}
-  @media(min-width:1460px){#splashScreen .win3d-badge{position:fixed;right:20px;bottom:18px;margin:0;zoom:1.1;z-index:25}}
+  #splashScreen .win3d-badge{zoom:.82;margin:0;position:relative;z-index:5}
   #splashScreen .win3d-badge div{white-space:nowrap}
-  @media(max-width:380px){#splashScreen .win3d-badge{zoom:.88}}
+  @media(max-width:480px){#splashScreen .win3d-badge{zoom:.72}}
   .win3d-badge{margin:10px auto 2px;display:inline-flex;align-items:center;gap:14px;padding:10px 22px;border-radius:16px;background:linear-gradient(180deg,rgba(14,165,233,.24) 0%,rgba(15,23,42,.95) 100%);border:1.5px solid rgba(56,189,248,.65);border-bottom:5px solid #0369a1;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 24px rgba(0,164,239,.26),inset 0 1.5px 0 rgba(255,255,255,.32)}
   .splash-title{margin:0;line-height:0}
   #titleCv{display:block;width:100%;height:auto;margin:0 auto}
@@ -329,6 +327,26 @@
 <div id="splashScreen">
   <div class="sp-top-lang">
     <div id="spLangWrap" class="lang-pick"></div>
+    <!-- 3D WINDOWS EMBEDDED OEM BADGE (TOP OPPOSITE LANGUAGE) -->
+    <div dir="ltr" class="win3d-badge">
+      <svg width="46" height="40" viewBox="-2 0 28 24" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))">
+        <defs>
+          <linearGradient id="wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7854"/><stop offset="100%" stop-color="#c8320e"/></linearGradient>
+          <linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5e61e"/><stop offset="100%" stop-color="#5c9300"/></linearGradient>
+          <linearGradient id="wg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#47c7ff"/><stop offset="100%" stop-color="#0078b8"/></linearGradient>
+          <linearGradient id="wg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd94a"/><stop offset="100%" stop-color="#d48800"/></linearGradient>
+        </defs>
+        <path fill="url(#wg1)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M1 3.5C4.5 2.3 8 2.5 11.2 4.1L10.1 11.1C7.1 9.6 3.8 9.4 0.1 10.6L1 3.5Z"/>
+        <path fill="url(#wg2)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M12.4 4.6C15.8 6.1 19.3 6.2 23 4.9L21.9 12C18.4 13.2 14.9 13.1 11.4 11.6L12.4 4.6Z"/>
+        <path fill="url(#wg3)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M0.1 11.9C3.6 10.7 6.9 10.9 9.9 12.4L8.9 19.4C5.8 18 2.5 17.8 -1 19L0.1 11.9Z"/>
+        <path fill="url(#wg4)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M11.2 12.9C14.7 14.4 18.2 14.5 21.8 13.2L20.8 20.3C17.3 21.5 13.8 21.4 10.2 19.9L11.2 12.9Z"/>
+      </svg>
+      <div style="text-align:left;line-height:1.15;font-family:'Segoe UI',system-ui,sans-serif">
+        <div style="font-size:10px;color:#e2e8f0;letter-spacing:.5px;font-weight:600">Microsoft<sup style="font-size:7.5px">&reg;</sup></div>
+        <div style="font-size:18px;color:#ffffff;font-weight:800;letter-spacing:.3px;text-shadow:0 2px 4px rgba(0,0,0,.6)">Windows <span style="font-weight:400;color:#38bdf8">Embedded</span></div>
+        <div style="font-size:9.5px;color:#7dd3fc;letter-spacing:.7px;text-transform:uppercase;margin-top:2px;font-weight:700">Standard 3D &bull; Custom Geophysical OEM</div>
+      </div>
+    </div>
   </div>
   <div class="splash-card">
     <canvas id="cardStars" aria-hidden="true"></canvas>
@@ -411,28 +429,6 @@
       <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="width:100%;min-height:40px">⚙️ الإعدادات</button>
     </div>
     <div style="font-size:10px;color:#94a3b8" class="mono">ERT PRO AI 4000 &bull; إصدار 4.9 &bull; متعدد المستخدمين &bull; حفظ تلقائي</div>
-  </div>
-  <!-- LARGER 3D WINDOWS EMBEDDED OEM BADGE (OUTSIDE FAR RIGHT) -->
-  <div class="sp-bot-win">
-    <div dir="ltr" class="win3d-badge">
-    <svg width="46" height="40" viewBox="-2 0 28 24" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))">
-      <defs>
-        <linearGradient id="wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7854"/><stop offset="100%" stop-color="#c8320e"/></linearGradient>
-        <linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5e61e"/><stop offset="100%" stop-color="#5c9300"/></linearGradient>
-        <linearGradient id="wg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#47c7ff"/><stop offset="100%" stop-color="#0078b8"/></linearGradient>
-        <linearGradient id="wg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd94a"/><stop offset="100%" stop-color="#d48800"/></linearGradient>
-      </defs>
-      <path fill="url(#wg1)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M1 3.5C4.5 2.3 8 2.5 11.2 4.1L10.1 11.1C7.1 9.6 3.8 9.4 0.1 10.6L1 3.5Z"/>
-      <path fill="url(#wg2)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M12.4 4.6C15.8 6.1 19.3 6.2 23 4.9L21.9 12C18.4 13.2 14.9 13.1 11.4 11.6L12.4 4.6Z"/>
-      <path fill="url(#wg3)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M0.1 11.9C3.6 10.7 6.9 10.9 9.9 12.4L8.9 19.4C5.8 18 2.5 17.8 -1 19L0.1 11.9Z"/>
-      <path fill="url(#wg4)" stroke="rgba(255,255,255,.35)" stroke-width=".4" d="M11.2 12.9C14.7 14.4 18.2 14.5 21.8 13.2L20.8 20.3C17.3 21.5 13.8 21.4 10.2 19.9L11.2 12.9Z"/>
-    </svg>
-    <div style="text-align:left;line-height:1.15;font-family:'Segoe UI',system-ui,sans-serif">
-      <div style="font-size:10px;color:#e2e8f0;letter-spacing:.5px;font-weight:600">Microsoft<sup style="font-size:7.5px">&reg;</sup></div>
-      <div style="font-size:18px;color:#ffffff;font-weight:800;letter-spacing:.3px;text-shadow:0 2px 4px rgba(0,0,0,.6)">Windows <span style="font-weight:400;color:#38bdf8">Embedded</span></div>
-      <div style="font-size:9.5px;color:#7dd3fc;letter-spacing:.7px;text-transform:uppercase;margin-top:2px;font-weight:700">Standard 3D &bull; Custom Geophysical OEM</div>
-    </div>
-  </div>
   </div>
 </div>
 
