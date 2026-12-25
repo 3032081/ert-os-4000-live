@@ -300,21 +300,22 @@ const SCR = (() => {
   #guardNote.show{opacity:1;visibility:visible}
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
-  body.map-off #mapOff{display:grid;grid-template-columns:minmax(250px,29%) minmax(0,1fr);gap:1px;background:#334155}
+  body.map-off #mapOff{display:grid;grid-template:minmax(0,.8fr) minmax(0,1.2fr)/repeat(3,minmax(0,1fr));gap:1px;background:#334155;padding-top:42px}
+  #mapOff::before{content:'';position:absolute;inset:0 0 auto;height:42px;background:#000}
   body.map-off #floatBot{display:none!important}
-  html[dir="ltr"] body.map-off :is(.float-top,.mapoff-bar){left:auto;right:8px}
-  .fv-main{position:relative;min-width:0;min-height:0;background:#03050a}
-  .fv-side{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:1px;min-height:0;min-width:0}
-  .fv{background:#000;min-width:0;min-height:0;padding:5px 10px 5px;padding-inline-start:34px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
-  .fv-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;color:#fde047;white-space:nowrap}
+  html[dir="ltr"] body.map-off .float-top{left:auto;right:8px}
+  .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+  .fv-e{grid-column:1/-1} .fv-e,.fv-i{padding-inline-start:36px}
+  .fv-b{display:flex;gap:6px;flex-shrink:0} .fv-b .btn{min-height:26px;padding:2px 9px;font-size:11px}
+  .fv-e .fv-h span{margin-inline-end:auto}
+  .fv-h{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px;font-size:12.5px;font-weight:800;color:#fde047;white-space:nowrap}
   .fv-h span{overflow:hidden;text-overflow:ellipsis;color:#cbd5e1;font-weight:700;font-size:11px}
   .fv canvas{flex:1;min-height:0;width:100%;height:0}
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
   .fv-n .big{font-size:16px;color:#fde047;line-height:1.1}
-  @media(max-width:700px){.mapoff-bar{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 16px)}.mapoff-bar .btn{flex-shrink:0}body.map-off #mapOff{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}.fv-main{order:-1}.fv-side{grid-template:auto/1fr 1fr}.fv{padding:4px 7px}.fv canvas{display:none}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}}
+  @media(max-width:700px){#fieldActionBar>.row>div{flex-wrap:nowrap!important;flex-shrink:0;margin-inline-start:0!important}body.map-off #mapOff{grid-template:minmax(0,.8fr) auto minmax(0,1.2fr)/1fr 1fr}.fv{padding:3px 7px}.fv:last-child{grid-column:1/-1}.fv-i canvas,.fv-r canvas{display:none}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}.fv-e .fv-h span{display:none}}
   #blackGridCanvas{width:100%;height:100%;display:block}
-  .mapoff-bar{position:absolute;top:38px;left:8px;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   #sndPanel{position:fixed;z-index:3600;width:min(270px,calc(100vw - 16px));display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;background:#0c162b;border:1.5px solid rgba(56,189,248,.6);box-shadow:0 18px 50px rgba(0,0,0,.75);font-size:13px;color:#f1f5f9}
   #sndPanel[hidden]{display:none}
   #sndPanel .snd-h,#sndPanel .snd-v{display:flex;justify-content:space-between;align-items:center}
@@ -854,22 +855,15 @@ const SCR = (() => {
         <div id="map"></div>
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
-          <aside class="fv-side">
-            <section class="fv"><div class="fv-h">🔌 الحقن<span id="fvPhase"></span></div><canvas id="fvInj"></canvas>
+          <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span><div class="fv-b">
+            <button onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع</button>
+            <button onclick="toggleMapEnabled()" class="btn btn-sky">🗺️ تفعيل الخريطة</button></div></div><canvas id="fvElec"></canvas></section>
+          <section class="fv fv-i"><div class="fv-h">🔌 الحقن<span id="fvPhase"></span></div><canvas id="fvInj"></canvas>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
-            <section class="fv"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas>
+            <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas>
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
-          </aside>
-          <div class="fv-main">
-          <canvas id="blackGridCanvas"></canvas>
-          <div class="mapoff-bar">
-            <button id="blackModeBtn" onclick="toggleBlackDiagramMode()" class="btn btn-purp" style="min-height:28px;padding:3px 9px;font-size:11px">📊 مخطط: تلقائي (2D/3D)</button>
-            <button onclick="openModal('grid')" class="btn btn-gold" style="min-height:28px;padding:3px 9px;font-size:11px">▦ إعدادات المربع</button>
-            <button onclick="toggleMapEnabled()" class="btn btn-sky" style="min-height:28px;padding:3px 9px;font-size:11px">🗺️ تفعيل الخريطة</button>
-          </div>
-          </div>
+          <section class="fv"><div class="fv-h">🎯 المستخرجات<div class="fv-b"><button id="blackModeBtn" onclick="toggleBlackDiagramMode()" class="btn btn-purp">📊 مخطط: تلقائي (2D/3D)</button></div></div><canvas id="blackGridCanvas"></canvas></section>
         </div>
-
         <!-- REAL GOOGLE MAPS-STYLE FLOATING SIDE CONTROLS (2 NON-OVERLAPPING COLUMNS) -->
         <div class="g-ctrls">
           <div class="g-col">
@@ -1671,7 +1665,28 @@ function toggleBlackDiagramMode(){
 function drawFieldSide(){
   const put = (id, t) => { const e = document.getElementById(id); if(e._src !== t){ e._src = t; e.textContent = t; } };
   const n = S.readings.length, i = S.scanIdx, live = S.scanning, now = n && (i > 0 || live) ? S.readings[Math.min(n - 1, live ? i : i - 1)] : null, last = i > 0 ? S.readings[Math.min(n, i) - 1] : null;
-  const per = Math.max(1, 3 * S.tonMs * S.stacks), f = (S.pulseAccumMs % per) / per, ph = !live ? 0 : f < .33 ? 1 : f < .5 ? 0 : f < .83 ? -1 : 0; let P;
+  const per = Math.max(1, 3 * S.tonMs * S.stacks), f = (S.pulseAccumMs % per) / per, ph = !live ? 0 : f < .33 ? 1 : f < .5 ? 0 : f < .83 ? -1 : 0, E = S.electrodes, N = E.length; let P;
+  if(N < 2) return;
+  // 1. electrodes: the line from the first to the last, the four in use, and the current path between A and B
+  P = prepCanvas(document.getElementById('fvElec'));
+  if(P){
+    const { ctx:c, W, H } = P, pad = 24, y0 = Math.max(Math.min(H * .42, 52), H * .3), X = k => pad + k / (N - 1) * (W - 2 * pad), r = Math.max(2.5, Math.min(9, (W - 2 * pad) / N * .3, H * .08)), step = Math.max(1, Math.ceil(N * 30 / (W - 2 * pad)));
+    c.textAlign = 'center'; c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(4, y0); c.lineTo(W - 4, y0); c.stroke();
+    const use = now ? { [now.a - 1]:'A', [now.b - 1]:'B', [now.m - 1]:'M', [now.n - 1]:'N' } : {};
+    if(now){
+      const xa = X(now.a - 1), xb = X(now.b - 1), mx = (xa + xb) / 2, w = Math.abs(xb - xa) / 2, room = H - y0 - 16;
+      c.setLineDash(ph ? [7, 6] : [3, 7]); c.lineDashOffset = -ph * performance.now() / 28;
+      for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.ellipse(mx, y0, w, Math.max(2, Math.min(room, w * .9) * k / 3), 0, 0, Math.PI); c.stroke(); }
+      c.setLineDash([]);
+    }
+    E.forEach((e, k) => {
+      const u = use[k], x = X(k), col = u ? (u === 'A' || u === 'B' ? '#ef4444' : '#38bdf8') : !e.checked ? '#64748b' : e.rc > 5 ? '#f97316' : '#22c55e';
+      c.fillStyle = col; c.beginPath(); c.arc(x, y0, u ? r * 1.45 : r, 0, 7); c.fill();
+      if(u){ c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke(); c.font = '900 15px system-ui'; c.fillText(u, x, y0 - r * 1.45 - 6); }
+      if(k % step === 0 || k === N - 1 && (N - 1) % step > step / 2){ c.fillStyle = '#94a3b8'; c.font = '700 10.5px system-ui'; c.fillText('E' + (k + 1), x, y0 + r * 1.45 + 13); }
+    });
+  }
+  put('fvLine', (S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : '') + `${N} قطب • المسافة ${fmtD(spM())}`);
   // 2. injected current over one full pulse
   P = prepCanvas(document.getElementById('fvInj'));
   if(P){
@@ -1700,18 +1715,7 @@ function drawBlackGridCanvas(){
   drawFieldSide();
   const P = prepCanvas(document.getElementById('blackGridCanvas')); if(!P) return;
   const { ctx:x, W, H } = P;
-  x.fillStyle = '#03050a';
-  x.fillRect(0, 0, W, H);
-  // Technical divided grid
-  const step = 32;
-  x.strokeStyle = 'rgba(30, 58, 95, 0.36)'; x.lineWidth = 1;
-  for(let gx = 0; gx < W; gx += step){ x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
-  for(let gy = 0; gy < H; gy += step){ x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
-  x.strokeStyle = 'rgba(56, 189, 248, 0.14)'; x.lineWidth = 1.2;
-  for(let gx = 0; gx < W; gx += step * 4){ x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
-  for(let gy = 0; gy < H; gy += step * 4){ x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
-
-  const padL = 52, padR = 44, padT = 80;
+  const padL = 36, padR = 6;
   const g = S.grid, isSquare = !!(g && g.on && g.n > 1);
   const nE = Math.max(4, S.electrodes.length || S.nElec || 16);
   const curQ = (S.readings && S.readings[Math.min(S.scanIdx, Math.max(0, S.readings.length - 1))]) || null;
@@ -1719,79 +1723,9 @@ function drawBlackGridCanvas(){
   const want3d = S.blackDiagramMode === '3d' || (S.blackDiagramMode === 'auto' && isSquare);
   const usableW = W - padL - padR;
 
-  // 1. TOP ZONE: Electrodes + Injection Arcs (or compact Square Grid above diagram)
-  let diagTop = Math.round(H * 0.37);
-  if(isSquare){
-    const sqH = Math.max(48, Math.round(H * 0.23));
-    const rows = g.n;
-    x.strokeStyle = 'rgba(250, 204, 21, 0.35)'; x.strokeRect(padL, padT, usableW, sqH);
-    for(let li = 0; li < rows; li++){
-      const y = padT + (li / Math.max(1, rows - 1)) * sqH;
-      const isCur = li === g.cur, isDone = !!g.lines[li];
-      x.strokeStyle = isCur ? '#fde047' : isDone ? '#22c55e' : 'rgba(148,163,184,0.38)';
-      x.lineWidth = isCur ? 2.4 : 1.1;
-      x.beginPath(); x.moveTo(padL, y); x.lineTo(padL + usableW, y); x.stroke();
-      x.fillStyle = isCur ? '#fef08a' : isDone ? '#86efac' : '#94a3b8';
-      x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'right';
-      x.fillText(`L${li+1}`, padL - 6, y + 3);
-      if(isCur){
-        for(let ei = 0; ei < nE; ei++){
-          const ex = padL + (ei / Math.max(1, nE - 1)) * usableW;
-          const el = S.electrodes[ei];
-          const col = !el || !el.checked ? '#64748b' : el.rc < 2 ? '#22c55e' : el.rc < 5 ? '#facc15' : '#ef4444';
-          x.beginPath(); x.arc(ex, y, 4.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
-          x.strokeStyle = '#fff'; x.lineWidth = 1; x.stroke();
-        }
-        if(active){
-          const ptX = idx => padL + ((idx - 1) / Math.max(1, nE - 1)) * usableW;
-          const ax = ptX(active.a), bx = ptX(active.b), mx = ptX(active.m), nx = ptX(active.n);
-          x.strokeStyle = '#fbbf24'; x.lineWidth = 2;
-          x.beginPath(); x.moveTo(ax, y); x.quadraticCurveTo((ax + bx) / 2, y - 18, bx, y); x.stroke();
-          x.strokeStyle = '#38bdf8'; x.lineWidth = 1.8;
-          x.beginPath(); x.moveTo(mx, y); x.quadraticCurveTo((mx + nx) / 2, y + 14, nx, y); x.stroke();
-        }
-      }
-    }
-    diagTop = padT + sqH + 18;
-  } else {
-    const lineY = Math.round(H * 0.27);
-    x.strokeStyle = 'rgba(245, 223, 148, 0.78)'; x.lineWidth = 2.4;
-    x.beginPath(); x.moveTo(padL, lineY); x.lineTo(padL + usableW, lineY); x.stroke();
-    for(let i = 0; i < nE; i++){
-      const ex = padL + (i / Math.max(1, nE - 1)) * usableW;
-      const el = S.electrodes[i];
-      let col = '#475569';
-      if(el && el.checked) col = el.rc < 2 ? '#22c55e' : el.rc < 5 ? '#facc15' : '#ef4444';
-      const isChk = S.checking && S.checkIdx === i;
-      const isAB = active && (active.a - 1 === i || active.b - 1 === i);
-      const isMN = active && (active.m - 1 === i || active.n - 1 === i);
-      if(isChk || isAB || isMN){
-        x.beginPath(); x.arc(ex, lineY, 11, 0, Math.PI * 2);
-        x.fillStyle = isAB ? 'rgba(245,158,11,0.35)' : isMN ? 'rgba(56,189,248,0.35)' : 'rgba(34,197,94,0.35)';
-        x.fill();
-      }
-      x.beginPath(); x.arc(ex, lineY, 5.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
-      x.strokeStyle = isAB ? '#fde047' : isMN ? '#7dd3fc' : '#ffffff'; x.lineWidth = 1.4; x.stroke();
-      x.fillStyle = '#e2e8f0'; x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'center';
-      x.fillText(`E${i+1}`, ex, lineY - 10);
-    }
-    if(active){
-      const px = idx => padL + ((idx - 1) / Math.max(1, nE - 1)) * usableW;
-      const ax = px(active.a), bx = px(active.b), mx = px(active.m), nx = px(active.n);
-      x.strokeStyle = '#fbbf24'; x.lineWidth = 2.4;
-      x.beginPath(); x.moveTo(ax, lineY); x.quadraticCurveTo((ax + bx) / 2, lineY - 36, bx, lineY); x.stroke();
-      x.fillStyle = '#fde047'; x.font = '800 10.5px ui-monospace, monospace'; x.textAlign = 'center';
-      x.fillText(`⚡ حقن A:${active.a}→B:${active.b}`, (ax + bx) / 2, lineY - 22);
-      x.strokeStyle = '#38bdf8'; x.lineWidth = 2;
-      x.beginPath(); x.moveTo(mx, lineY); x.quadraticCurveTo((mx + nx) / 2, lineY + 26, nx, lineY); x.stroke();
-      x.fillStyle = '#7dd3fc';
-      x.fillText(`📡 قياس M:${active.m}-N:${active.n}`, (mx + nx) / 2, lineY + 36);
-    }
-    diagTop = lineY + 46;
-  }
-
+  const diagTop = 6;
   // 2. BOTTOM ZONE DIRECTLY UNDER ELECTRODES: 2D or 3D EXTRACTED RESULTS DIAGRAM
-  const diagH = Math.max(60, H - diagTop - 38);
+  const diagH = Math.max(40, H - diagTop - 8);
   const maxZ = Math.max(10, effDepth());
   const prog = (S.readings && S.readings.length) ? Math.min(1, (S.scanIdx || 0) / S.readings.length) : 0;
   const doneCnt = S.scanIdx || 0, totCnt = (S.readings && S.readings.length) || 0;
@@ -1799,8 +1733,8 @@ function drawBlackGridCanvas(){
 
   if(want3d){
     // 3D ISOMETRIC SUBSURFACE EXTRACTED RESULTS BLOCK
-    const cx = W / 2, cy = diagTop + diagH * 0.48;
-    const bw = Math.min(usableW * 0.42, diagH * 1.15), bh = bw * 0.42, bz = diagH * 0.46;
+    const bw = Math.min(usableW * 0.42, diagH * 0.6), bh = bw * 0.42, bz = diagH * 0.46;
+    const cx = W / 2, cy = diagTop + diagH / 2 - bz * 0.15;
     const proj = (xn, yn, zn) => {
       const u = xn - 0.5, v = yn - 0.5;
       return {
@@ -1841,8 +1775,7 @@ function drawBlackGridCanvas(){
       x.beginPath(); x.arc(p.px, p.py, p.big ? 6.5 : 3.4, 0, Math.PI * 2);
       x.fillStyle = ertColor(p.rho, p.big ? 0.92 : 0.45); x.fill();
     });
-    x.fillStyle = '#c084fc'; x.font = '800 11px ui-monospace, monospace'; x.textAlign = 'left';
-    x.fillText(`🧊 مخطط المستخرجات 3D (${isSquare ? 'شبكة مربعات' : 'خط مسح'}) • العمق 0 → ${maxZ.toFixed(1)}m`, padL, diagTop + 12);
+    x.font = '800 11px system-ui'; x.textAlign = 'left';
     x.fillStyle = '#7dd3fc'; x.fillText(`Z=${maxZ.toFixed(0)}m`, c011.px - 40, c011.py + 12);
   } else {
     // 2D PROGRESSIVE ERT RESISTIVITY CROSS-SECTION UNDER ELECTRODES
@@ -1882,16 +1815,7 @@ function drawBlackGridCanvas(){
         });
       }catch(_){}
     }
-    x.fillStyle = '#7dd3fc'; x.font = '800 10.5px ui-monospace, monospace'; x.textAlign = 'left';
-    x.fillText(`📊 مخطط المستخرجات 2D تحت الأقطاب (0 → ${maxZ.toFixed(1)}m)`, padL + 6, diagTop + 14);
   }
-
-  // Live reading HUD bar at bottom of black canvas
-
-  x.fillStyle = 'rgba(8,14,28,0.9)'; x.fillRect(padL, H - 30, usableW, 24);
-  x.strokeStyle = 'rgba(251,191,36,0.45)'; x.strokeRect(padL, H - 30, usableW, 24);
-  x.fillStyle = '#fef08a'; x.font = '800 11.5px system-ui'; x.textAlign = 'center';
-  x.fillText((isSquare ? `الخط ${g.cur + 1}/${g.n} • ` : '') + `${nE} قطب • المسافة ${fmtD(spM())} • ${doneCnt}/${totCnt} (${pct}%)`, W / 2, H - 14);
 }
 function makeMap(o){ try{ return new window.maplibregl.Map(o); } catch(_){ return mapStandIn(); } }
 const map = makeMap({
@@ -8250,6 +8174,7 @@ const L10N = (() => {
   Object.assign(EN, {"{}, {} • {} • {} بلاطة ({} MB)": "{}, {} • {} • {} tiles ({} MB)", "{}, {} • {} • {} بلاطة ({} MB) • {}": "{}, {} • {} • {} tiles ({} MB) • {}", " • بُعد {} م": " • {} m away", "{}, {} • بُعد {} م": "{}, {} • {} m away", "{}, {} • {} م": "{}, {} • {} m"});
   // Google sign-in and settings sections
   Object.assign(EN, {"🔐 تسجيل دخول فعلي بحساب Google": "🔐 Sign in with Google", "تسجيل دخول فعلي بحساب Google / Gmail": "Sign in with Google / Gmail", "📧 تسجيل الدخول الفعلي بحساب Google (Gmail & Drive)": "📧 Google sign-in (Gmail & Drive)", "○ غير مسجل": "○ Not signed in", "● موثق من Google ✓": "● Verified by Google ✓", "● مربوط محلياً": "● Saved on this computer", "● موثق من Google ✓: {}": "● Verified by Google ✓: {}", "● مربوط محلياً: {}": "● Saved on this computer: {}", "📧 حساب Google (Gmail) وخصائص الحساب": "📧 Google account (Gmail)", "🗺️ الخرائط الأوفلاين والمفضلات": "🗺️ Offline maps and favourites", "🗺️ الخرائط والمفضلات": "🗺️ Maps and favourites", "🚪 خروج": "🚪 Sign out", "🚪 تسجيل الخروج": "🚪 Sign out", "Google OAuth Client ID (مثال: 123456.apps.googleusercontent.com)": "Google OAuth Client ID (example: 123456.apps.googleusercontent.com)", "📖 خطوات تفعيل الدخول الفعلي من Google (مرة واحدة فقط)": "📖 How to turn on Google sign-in (once only)", "1. افتح": "1. Open", "وأنشئ": "and create an", "2. أضف في": "2. Add to", "3. الصق الـ Client ID هنا واضغط": "3. Paste the Client ID here and press", "(يفتح نافذة Google الرسمية ويجلب بريدك وصورتك ويربط Drive تلقائياً).": "(opens Google's own window, reads your email and picture, and links Drive).", "أو ربط محلي بالبريد بدون إنترنت": "Or save an email on this computer only", "ربط محلي": "Save here", "الاسم": "Name", "رابط مجلد Google Drive لحفظ الملفات (اختياري)": "Google Drive folder link for files (optional)", "☁️ رفع الحزمة إلى Drive": "☁️ Upload package to Drive", "🌐 اللغة والوحدات": "🌐 Language and units", "⚡ المسح والحقن": "⚡ Scan and injection", "🔊 الصوت والنغمات": "🔊 Sound", "📧 جوجل و Drive": "📧 Google and Drive", "🕒 الوقت والتاريخ": "🕒 Time and date", "🔐 القفل والأمان": "🔐 Lock and security", "⚠️ تسجيل الدخول الفعلي بحساب Google يتطلب اتصالاً بالإنترنت": "⚠️ Google sign-in needs an internet connection", "أدخل Google OAuth Client ID أولاً (ينتهي بـ .apps.googleusercontent.com).\nيمكنك اتباع الخطوات الثلاث أسفل الزر للحصول عليه مجاناً لموقعك.": "Enter the Google OAuth Client ID first (it ends with .apps.googleusercontent.com).\nThe three steps under the button show how to get it free for your site.", "🔐 جاري فتح نافذة تسجيل الدخول الفعلي من Google...": "🔐 Opening the Google sign-in window...", "⚠️ لم يكتمل تسجيل الدخول: {}": "⚠️ Sign-in was not completed: {}", "⚠️ تم التوثيق لكن تعذر جلب بيانات الحساب: {}": "⚠️ Signed in, but the account details could not be read: {}", "✅ تم تسجيل الدخول الفعلي بحساب Google: {} (وربط Drive تلقائياً)": "✅ Signed in with Google: {} (Drive linked)", "⚠️ تعذر تحميل مكتبة تسجيل دخول Google (تأكد من الاتصال بالإنترنت)": "⚠️ Google sign-in could not be loaded (check the internet connection)", "⚠️ تعذر تسجيل الدخول بـ Google": "⚠️ Google sign-in failed", "✅ تم ربط حساب الخرائط بالبريد: {}": "✅ Email saved: {}", "🚪 تم تسجيل الخروج من حساب Gmail للخرائط": "🚪 Signed out", "حساب Google: {}": "Google account: {}", "حساب Google: {} (موثق ✓)": "Google account: {} (verified ✓)", "انتهت مدة الدخول — سجّل الدخول من جديد": "Sign-in expired — sign in again", "أدوات العمق والمصفوفة والحقن والخط والانحناء": "Depth, array, injection, line and bend tools", "فتح / طي المهام": "Open / close tasks"});
+  Object.assign(EN, {"⚡ الأقطاب":"⚡ Electrodes","🎯 المستخرجات":"🎯 Results","الخط {}/{} • {} قطب • المسافة {}m":"Line {}/{} • {} electrodes • spacing {}m","{} قطب • المسافة {}m":"{} electrodes • spacing {}m"});
   // Map layers, saved pins and more sounds
   Object.assign(EN, {
     "الاتجاهات (خرائط جوجل)": "Directions (Google Maps)",
