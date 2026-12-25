@@ -114,16 +114,40 @@
   #geoDepthCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
   .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{z-index:25!important}
 
-  /* REAL GOOGLE MAPS-STYLE FLOATING CONTROLS (3D / COMPASS / GPS / ZOOM) */
-  .g-ctrls{position:absolute;inset-inline-end:10px;bottom:14px;z-index:760;display:flex;flex-direction:column;gap:7px;align-items:center}
-  .g-btn{width:42px;height:42px;border-radius:11px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:1.5px solid rgba(255,255,255,.34);border-bottom:3px solid #020617;color:#ffffff;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .12s,filter .15s;user-select:none}
+  /* REAL GOOGLE MAPS-STYLE FLOATING CONTROLS (LAYERS / COMPASS / PIN / SAVED / SHARE / GPS / DIRECTIONS / ZOOM) */
+  .g-ctrls{position:absolute;inset-inline-end:10px;bottom:12px;z-index:760;display:flex;flex-direction:row-reverse;gap:7px;align-items:flex-end}
+  .g-col{display:flex;flex-direction:column;gap:6px;align-items:center}
+  .g-btn{width:38px;height:38px;border-radius:11px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:1.5px solid rgba(255,255,255,.34);border-bottom:3px solid #020617;color:#ffffff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .12s,filter .15s;user-select:none;position:relative}
   .g-btn:hover{border-color:#fef08a;color:#fef08a;transform:translateY(-1px)}
   .g-btn:active{transform:translateY(2px);border-bottom-width:1px}
   .g-btn.on{background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 100%);border-color:#93c5fd;border-bottom:3px solid #1e3a8a;color:#fff;box-shadow:0 0 14px rgba(59,130,246,.72),inset 0 1px 0 rgba(255,255,255,.35)}
+  .g-btn-gm{width:38px;height:38px;border-radius:50%;background:#ffffff;color:#1f2937;border:1px solid rgba(15,23,42,.18);box-shadow:0 3px 10px rgba(0,0,0,.42);border-bottom:1px solid rgba(15,23,42,.22)}
+  .g-btn-gm:hover{background:#f8fafc;color:#0f766e;border-color:#0f766e}
+  .g-btn-gm.on{background:#e0f2fe;color:#0369a1;border:2px solid #0284c7;box-shadow:0 0 14px rgba(2,132,199,.55)}
+  .g-btn-gm.sq{border-radius:11px}
+  .g-btn-dir{width:40px;height:40px;border-radius:12px;background:#0f766e;color:#ffffff;border:1.5px solid #2dd4bf;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+  .g-btn-dir:hover{background:#0d9488;color:#ffffff;border-color:#5eead4}
+  .g-badge{position:absolute;top:-4px;inset-inline-start:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;border:1.5px solid #fff;line-height:1}
   .g-zoom-grp{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.32);box-shadow:0 3px 12px rgba(0,0,0,.6)}
-  .g-zoom-grp .g-btn{border:none;border-radius:0;height:36px;box-shadow:none}
+  .g-zoom-grp .g-btn{border:none;border-radius:0;height:34px;box-shadow:none}
   .g-zoom-grp .g-btn:first-child{border-bottom:1px solid rgba(255,255,255,.2)}
-  #gCompassNeedle{display:inline-block;transition:transform .1s linear;font-size:17px}
+  #gCompassNeedle{display:inline-flex;align-items:center;justify-content:center;transition:transform .1s linear}
+  .g-layers-sheet{position:absolute;inset-inline-end:62px;top:52px;width:min(360px,calc(100% - 76px));max-height:calc(100% - 68px);overflow-y:auto;background:#ffffff;color:#0f172a;border-radius:18px;padding:14px 16px;z-index:820;box-shadow:0 16px 40px rgba(0,0,0,.55);border:1px solid rgba(15,23,42,.15);display:none;flex-direction:column;gap:12px}
+  .g-layers-sheet.open{display:flex}
+  .g-ly-head{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;color:#0f172a}
+  .g-ly-close{width:30px;height:30px;border-radius:50%;border:none;background:#f1f5f9;color:#334155;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .g-ly-close:hover{background:#e2e8f0}
+  .g-ly-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .g-ly-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;background:transparent;border:none;padding:2px;color:#334155;font-size:11.5px;font-weight:700}
+  .g-ly-thumb{width:54px;height:54px;border-radius:14px;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:22px;background:#f8fafc;transition:.15s;overflow:hidden;position:relative}
+  .g-ly-item.on .g-ly-thumb{border:3px solid #0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.18)}
+  .g-ly-item.on span{color:#0f766e;font-weight:900}
+  .g-pin-card{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 120px));background:#ffffff;color:#0f172a;border-radius:16px;padding:11px 13px;z-index:790;box-shadow:0 12px 32px rgba(0,0,0,.5);border:1px solid rgba(15,23,42,.15);display:none;flex-direction:column;gap:7px}
+  .g-pin-card.open{display:flex}
+  .g-saved-marker{display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none}
+  .g-saved-marker .pin-lbl{margin-top:2px;background:rgba(15,23,42,.92);color:#fef08a;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:800;border:1px solid rgba(251,191,36,.6);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .g-measure-bar{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.94);color:#fef08a;border:1.5px solid #38bdf8;border-radius:12px;padding:6px 12px;z-index:780;display:none;align-items:center;gap:8px;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .g-measure-bar.open{display:flex}
 
   /* FLOATING MAP OVERLAYS */
   .float-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
@@ -218,13 +242,14 @@
     .float-top .pill-bar{max-width:100%}
     .taskbar-edge-btn{display:none!important}
     .drawer-edge-btn{top:105px;transform:none;width:24px;min-height:110px;padding:8px 2px;font-size:11px;border-start-end-radius:10px;border-end-end-radius:10px}
-    .g-ctrls{inset-inline-end:8px;bottom:8px;gap:5px}.g-btn{width:36px;height:36px;font-size:10.5px}.g-zoom-grp .g-btn{height:31px}
+    .g-ctrls{inset-inline-end:8px;bottom:8px;gap:5px}.g-col{gap:4px}.g-btn{width:34px;height:34px;font-size:10.5px}.g-btn-gm{width:34px;height:34px}.g-btn-dir{width:36px;height:36px}.g-zoom-grp .g-btn{height:28px}
+    .g-layers-sheet{inset-inline-end:52px;top:52px;width:calc(100% - 62px)}
     .ft-top>*{flex-shrink:0;white-space:nowrap}
   }
-  @media(max-width:700px) and (max-height:720px){#gBtn3D,#gBtnCompass{display:none!important}.mini-sec{height:180px}}
-  @media(min-width:701px){.g-ctrls{inset-inline-end:60px}}
+  @media(max-width:700px) and (max-height:720px){#gBtn3D{display:none!important}.mini-sec{height:180px}}
+  @media(min-width:701px){.g-ctrls{inset-inline-end:60px}.g-layers-sheet{inset-inline-end:114px}}
   @media(max-width:380px){.brand-txt b{font-size:8.6px!important}.hdr-earth-wrap{width:46px!important}}
-  body.map-off .g-ctrls,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
+  body.map-off .g-ctrls,body.map-off .g-layers-sheet,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
   #mapOff{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;text-align:center;font-size:12.5px;line-height:1.7;color:#cbd5e1;background:radial-gradient(circle at 50% 40%,#12244a,#050a14)}
   #mapOff b{font-size:15px;color:#ffe680}
   #sndPanel{position:fixed;z-index:3600;width:min(270px,calc(100vw - 16px));display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;background:#0c162b;border:1.5px solid rgba(56,189,248,.6);box-shadow:0 18px 50px rgba(0,0,0,.75);font-size:13px;color:#f1f5f9}
@@ -466,8 +491,6 @@
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔵 موقعي</button>
         <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-        <button onclick="toggleMap3D()" id="btnMap3D" data-i18n="m3d" class="btn btn-purp">🌐 خريطة 3D</button>
-        <button onclick="toggleFlipUnderground()" id="btnFlipMap" data-i18n="flip" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
         <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
         <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn">🔊</button>
@@ -744,56 +767,16 @@
         </div>
       </div>
 
-      <!-- 6. MAP LAYERS, 3D & UNDERGROUND FLIP -->
-      <div class="card purp">
-        <div class="card-h" style="color:#e9d5ff">
-          <span>🗺️ نوع الخريطة و 3D والقلب</span>
-          <span class="mono" style="font-size:10px;color:#38bdf8">Google 3D</span>
-        </div>
-        <div class="grid2">
-          <button onclick="setGoogleLayer('y')" data-i18n="lyY" class="btn">🗺️ هجين</button>
-          <button onclick="setGoogleLayer('s')" data-i18n="lyS" class="btn">🛰️ قمر</button>
-          <button onclick="setGoogleLayer('p')" data-i18n="lyP" class="btn">⛰️ تضاريس</button>
-          <button onclick="setGoogleLayer('m')" data-i18n="lyM" class="btn">🛣️ شوارع</button>
-        </div>
-        <div class="grid2">
-          <button onclick="toggleMap3D()" data-i18n="m3d" class="btn btn-purp">🌐 خريطة 3D</button>
-          <button onclick="toggleFlipUnderground()" data-i18n="flip" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة</button>
-          <button onclick="setUndergroundStyle('3d')" data-i18n="ug3d" class="btn btn-purp">🧊 3D تحت الأرض</button>
-          <button onclick="setUndergroundStyle('2d')" data-i18n="ug2d" class="btn">📊 ستارة 2D</button>
-        </div>
-        <div class="grid2">
-          <button onclick="S.isoOnly=!S.isoOnly;drawGeoDepthOverlay();refreshTomoViews();" data-i18n="iso" class="btn">💎 عزل الأهداف</button>
-          <button onclick="resetNorth()" data-i18n="north" class="btn">🧭 شمال</button>
-        </div>
-      </div>
-
     </aside>
     <div id="drawerResizer" class="drawer-resizer" title="اسحب لتوسيع أو تضييق القائمة"></div>
     <button id="drawerEdgeBtn" class="drawer-edge-btn" title="اضغط للفتح/الإغلاق أو اسحب لأعلى وأسفل"><span style="font-size:17px;line-height:1">◀</span><span>التحكم</span></button>
 
     <!-- MAIN REAL GOOGLE MAPS 3D WEBGL VIEWPORT -->
     <div class="map-wrap">
-      <!-- TOP FLOATING GOOGLE MAP LAYER + 3D / UNDERGROUND FLIP CONTROLS -->
+      <!-- TOP STATUS BANNER -->
       <div class="float-top">
-        <div class="pill-bar">
-          <button id="ly-y" data-i18n="lyY" onclick="setGoogleLayer('y')" class="btn on">🗺️ هجين</button>
-          <button id="ly-s" data-i18n="lyS" onclick="setGoogleLayer('s')" class="btn">🛰️ قمر</button>
-          <button id="ly-p" data-i18n="lyP" onclick="setGoogleLayer('p')" class="btn">⛰️ تضاريس</button>
-          <button id="ly-m" data-i18n="lyM" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
-          <button id="ly-3d" onclick="toggleMap3D()" class="btn btn-purp">🌐 3D</button>
-          <button id="ly-flip" data-i18n="flip" onclick="toggleFlipUnderground()" class="btn" style="border-color:#38bdf8;color:#bae6fd">🔄 قلب الخريطة (عرض العمق)</button>
-        </div>
-        <div id="map3dBar" class="pill-bar" style="display:none;border-color:#c084fc">
-          <button data-i18n="rotL" onclick="rotateMap3D(-25)" class="btn btn-purp">↺ تدوير</button>
-          <button data-i18n="rotR" onclick="rotateMap3D(25)" class="btn btn-purp">تدوير ↻</button>
-          <button data-i18n="north" onclick="resetNorth()" class="btn">🧭 شمال</button>
-          <button id="ug-3d" data-i18n="ug3d" onclick="setUndergroundStyle('3d')" class="btn btn-purp on">🧊 3D تحت الخريطة</button>
-          <button id="ug-2d" data-i18n="ug2d" onclick="setUndergroundStyle('2d')" class="btn">📊 ستارة 2D</button>
-          <button id="ug-iso" data-i18n="iso" onclick="S.isoOnly=!S.isoOnly;this.classList.toggle('on',S.isoOnly);drawGeoDepthOverlay();refreshTomoViews();" class="btn">💎 عزل الأهداف</button>
-        </div>
         <div class="pill-bar" style="font-size:10.5px">
-          <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق</span>
+          <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — استخدم الشريط الجانبي للطبقات والـ 3D والدبابيس</span>
         </div>
       </div>
 
@@ -802,14 +785,155 @@
         <div id="map"></div>
         <canvas id="geoDepthCanvas"></canvas>
 
-        <!-- REAL GOOGLE MAPS-STYLE FLOATING CONTROLS -->
+        <!-- REAL GOOGLE MAPS-STYLE FLOATING SIDE CONTROLS (2 NON-OVERLAPPING COLUMNS) -->
         <div class="g-ctrls">
-          <button id="gBtn3D" onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
-          <button id="gBtnCompass" onclick="resetNorth()" class="g-btn" title="North"><span id="gCompassNeedle">🧭</span></button>
-          <button id="gBtnLoc" onclick="snapStartToGps()" class="g-btn" title="GPS">⌖</button>
-          <div class="g-zoom-grp">
-            <button onclick="map.zoomIn()" class="g-btn" title="+">+</button>
-            <button onclick="map.zoomOut()" class="g-btn" title="-">−</button>
+          <div class="g-col">
+            <button id="gBtnLayers" onclick="toggleGMapLayersSheet()" class="g-btn g-btn-gm" style="background:#cbe8f5;color:#0f172a" title="طبقات وتفاصيل الخريطة">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+            </button>
+            <button id="gBtnCompass" onclick="resetNorth()" class="g-btn g-btn-gm" title="الشمال / البوصلة">
+              <span id="gCompassNeedle">
+                <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12,3 15.5,12 12,11 8.5,12" fill="#dc2626"/><polygon points="12,21 15.5,12 12,13 8.5,12" fill="#cbd5e1" stroke="#64748b" stroke-width=".6"/></svg>
+              </span>
+            </button>
+            <button id="gBtnPin" onclick="startDropPinMode()" class="g-btn g-btn-gm" title="حفظ دبوس باسم على الخريطة">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#dc2626"/></svg>
+            </button>
+            <button id="gBtnSaved" onclick="openSavedPinsModal()" class="g-btn g-btn-gm" title="قائمة المحفوظات (الدبابيس)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span id="gSavedCount" class="g-badge">0</span>
+            </button>
+            <button id="gBtnShare" onclick="shareCurrentLocation()" class="g-btn g-btn-gm sq" title="مشاركة / نسخ رابط الموقع">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+            <button id="gBtnLoc" onclick="snapStartToGps()" class="g-btn g-btn-gm sq" title="موقعي الحالي (GPS)">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#0f172a"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+            </button>
+            <button id="gBtnDir" onclick="openGoogleDirections()" class="g-btn g-btn-dir" title="الاتجاهات (خرائط جوجل)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+            </button>
+          </div>
+          <div class="g-col">
+            <button id="gBtnFlip" onclick="toggleFlipUnderground()" class="g-btn" title="قلب الخريطة (عرض العمق)" style="border-color:#38bdf8;color:#bae6fd">🔄</button>
+            <button id="gBtn3D" onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
+            <div class="g-zoom-grp">
+              <button onclick="rotateMap3D(-25)" class="g-btn" title="تدوير يسار">↺</button>
+              <button onclick="rotateMap3D(25)" class="g-btn" title="تدوير يمين">↻</button>
+            </div>
+            <div class="g-zoom-grp">
+              <button onclick="map.zoomIn()" class="g-btn" title="+">+</button>
+              <button onclick="map.zoomOut()" class="g-btn" title="-">−</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GOOGLE MAPS LAYERS & DETAILS SHEET -->
+        <div id="gLayersSheet" class="g-layers-sheet">
+          <div class="g-ly-head">
+            <span>نوع الخريطة</span>
+            <button onclick="toggleGMapLayersSheet(false)" class="g-ly-close" title="إغلاق">✕</button>
+          </div>
+          <div class="g-ly-grid">
+            <button id="gmType-m" onclick="setGoogleLayer('m')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:linear-gradient(135deg,#e0f2fe 0%,#fef3c7 55%,#d1fae5 100%)">🗺️</div>
+              <span>تلقائي</span>
+            </button>
+            <button id="gmType-s" onclick="setGoogleLayer('s')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:linear-gradient(135deg,#1e3a2f 0%,#3f4f3c 55%,#27272a 100%);color:#fff">🛰️</div>
+              <span>قمر صناعي</span>
+            </button>
+            <button id="gmType-p" onclick="setGoogleLayer('p')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:linear-gradient(135deg,#d6d3d1 0%,#a7f3d0 60%,#78716c 100%)">⛰️</div>
+              <span>تضاريس</span>
+            </button>
+            <button id="gmType-y" onclick="setGoogleLayer('y')" class="g-ly-item on">
+              <div class="g-ly-thumb" style="background:linear-gradient(135deg,#0f172a 0%,#14532d 55%,#334155 100%);color:#fef08a">🌐</div>
+              <span>هجين</span>
+            </button>
+          </div>
+          <div style="height:1px;background:#e2e8f0"></div>
+          <div class="g-ly-head" style="font-size:14px"><span>تفاصيل الخريطة والأدوات</span></div>
+          <div class="g-ly-grid">
+            <button id="gmDet-3d" onclick="toggleGMapDetail('3d')" class="g-ly-item on">
+              <div class="g-ly-thumb" style="background:#f1f5f9">🏢</div>
+              <span>المباني المجسمة</span>
+            </button>
+            <button id="gmDet-traffic" onclick="toggleGMapDetail('traffic')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#ecfdf5">🚦</div>
+              <span>حركة المرور</span>
+            </button>
+            <button id="gmDet-transit" onclick="toggleGMapDetail('transit')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#eff6ff">🚆</div>
+              <span>النقل العام</span>
+            </button>
+            <button id="gmDet-bike" onclick="toggleGMapDetail('bike')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#f0fdf4">🚲</div>
+              <span>مسار الدراجات</span>
+            </button>
+            <button onclick="openGoogleStreetView()" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#fef9c3">🚶</div>
+              <span>تجول افتراضي</span>
+            </button>
+            <button id="gmDet-measure" onclick="toggleMeasureMode()" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#e0f2fe">📏</div>
+              <span>قياس المسافة</span>
+            </button>
+            <button onclick="precacheAreaTiles();toggleGMapLayersSheet(false)" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#fef3c7">💾</div>
+              <span>حفظ أوفلاين</span>
+            </button>
+            <button onclick="openGoogleMapsExternal()" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#ecfeff">🌏</div>
+              <span>فتح في جوجل</span>
+            </button>
+          </div>
+          <div style="height:1px;background:#e2e8f0"></div>
+          <div class="g-ly-head" style="font-size:14px"><span>التصوير تحت الأرض (ERT 3D)</span></div>
+          <div class="g-ly-grid">
+            <button id="gmUg-flip" onclick="toggleFlipUnderground()" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#e0f2fe">🔄</div>
+              <span>قلب الخريطة</span>
+            </button>
+            <button id="gmUg-3d" onclick="setUndergroundStyle('3d')" class="g-ly-item on">
+              <div class="g-ly-thumb" style="background:#f3e8ff">🧊</div>
+              <span>مجسم 3D</span>
+            </button>
+            <button id="gmUg-2d" onclick="setUndergroundStyle('2d')" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#f1f5f9">📊</div>
+              <span>ستارة 2D</span>
+            </button>
+            <button id="gmUg-iso" onclick="S.isoOnly=!S.isoOnly;this.classList.toggle('on',S.isoOnly);drawGeoDepthOverlay();refreshTomoViews();" class="g-ly-item">
+              <div class="g-ly-thumb" style="background:#fef3c7">💎</div>
+              <span>عزل الأهداف</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DISTANCE MEASURE FLOATING BAR -->
+        <div id="gMeasureBar" class="g-measure-bar">
+          <span id="gMeasureTxt">📏 اضغط على الخريطة لقياس المسافة</span>
+          <button onclick="clearMeasurePoints()" class="btn" style="min-height:24px;padding:2px 7px;font-size:11px">مسح</button>
+          <button onclick="toggleMeasureMode(false)" class="btn btn-red" style="min-height:24px;padding:2px 7px;font-size:11px">✕</button>
+        </div>
+
+        <!-- SELECTED SAVED PIN BOTTOM CARD (GOOGLE MAPS STYLE) -->
+        <div id="gPinCard" class="g-pin-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0">
+              <span id="gPinCardIcon" style="font-size:20px">📍</span>
+              <div style="min-width:0">
+                <div id="gPinCardTitle" style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+                <div id="gPinCardCoords" class="mono" style="font-size:11px;color:#475569">—</div>
+              </div>
+            </div>
+            <button onclick="closePinCard()" class="g-ly-close">✕</button>
+          </div>
+          <div id="gPinCardNote" style="font-size:11.5px;color:#334155;display:none"></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button id="gPinCardSnap" class="btn btn-gold" style="min-height:32px;padding:4px 9px;font-size:11.5px">🎯 تثبيت البداية</button>
+            <button id="gPinCardDir" class="btn btn-sky" style="min-height:32px;padding:4px 9px;font-size:11.5px">🧭 الاتجاهات</button>
+            <button id="gPinCardCopy" class="btn" style="min-height:32px;padding:4px 9px;font-size:11.5px">📋 نسخ</button>
+            <button id="gPinCardDel" class="btn btn-red" style="min-height:32px;padding:4px 9px;font-size:11.5px">🗑️</button>
           </div>
         </div>
         <!-- COLLAPSIBLE TELEMETRY + DEPTH SLICE + TRANSPARENCY HUD -->
@@ -1431,6 +1555,9 @@ const map = makeMap({
       'g-s': { type:'raster', tiles:gTileUrl('s'), tileSize:256, maxzoom:21 },
       'g-p': { type:'raster', tiles:gTileUrl('p'), tileSize:256, maxzoom:21 },
       'g-m': { type:'raster', tiles:gTileUrl('m'), tileSize:256, maxzoom:21 },
+      'g-traffic': { type:'raster', tiles:gTileUrl('h@221097413,traffic'), tileSize:256, maxzoom:21 },
+      'g-transit': { type:'raster', tiles:gTileUrl('h,transit'), tileSize:256, maxzoom:21 },
+      'g-bike': { type:'raster', tiles:gTileUrl('h,bike'), tileSize:256, maxzoom:21 },
       'ofm': { type:'vector', url:'https://tiles.openfreemap.org/planet' }
     },
     layers: [
@@ -1439,6 +1566,9 @@ const map = makeMap({
       { id:'layer-s', type:'raster', source:'g-s', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
       { id:'layer-p', type:'raster', source:'g-p', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
       { id:'layer-m', type:'raster', source:'g-m', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-traffic', type:'raster', source:'g-traffic', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.92 } },
+      { id:'layer-transit', type:'raster', source:'g-transit', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.9 } },
+      { id:'layer-bike', type:'raster', source:'g-bike', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.9 } },
       {
         id:'3d-buildings', type:'fill-extrusion', source:'ofm', 'source-layer':'building', minzoom:14,
         paint:{
@@ -1453,7 +1583,7 @@ const map = makeMap({
 });
 map.addControl(new maplibregl.ScaleControl({ maxWidth:100, unit:'metric' }), 'bottom-right');
 
-let electrodeMarkers = [], gpsMarker = null, tempStartMarker = null;
+let electrodeMarkers = [], gpsMarker = null, tempStartMarker = null, savedPinMarkers = [];
 const emptyFC = () => ({ type:'FeatureCollection', features:[] });
 
 map.on('load', () => {
@@ -1478,8 +1608,13 @@ map.on('load', () => {
   map.addSource('ert-temp', { type:'geojson', data:emptyFC() });
   map.addLayer({ id:'ert-temp-pt', type:'circle', source:'ert-temp', paint:{ 'circle-radius':9, 'circle-color':'#22c55e', 'circle-stroke-color':'#ffffff', 'circle-stroke-width':3 } });
 
+  map.addSource('ert-measure', { type:'geojson', data:emptyFC() });
+  map.addLayer({ id:'ert-measure-line', type:'line', source:'ert-measure', paint:{ 'line-color':'#38bdf8', 'line-width':3, 'line-dasharray':[2,1.5] } });
+  map.addLayer({ id:'ert-measure-pts', type:'circle', source:'ert-measure', filter:['==',['geometry-type'],'Point'], paint:{ 'circle-radius':6, 'circle-color':'#fde047', 'circle-stroke-color':'#0f172a', 'circle-stroke-width':2 } });
+
   drawAllMapLayers();
   renderGpsBlueDot();
+  renderSavedPinsOnMap();
   drawGeoDepthOverlay();
 });
 
@@ -1489,20 +1624,220 @@ map.on('move', () => {
   if(needle) needle.style.transform = `rotate(${-b}deg)`;
   const is3d = p > 15;
   S.map3D = is3d;
-  document.getElementById('gBtn3D').classList.toggle('on', is3d);
-  document.getElementById('btnMap3D').classList.toggle('on', is3d);
-  document.getElementById('ly-3d').classList.toggle('on', is3d);
-  document.getElementById('map3dBar').style.display = (is3d || S.flipped) ? 'flex' : 'none';
+  document.getElementById('gBtn3D')?.classList.toggle('on', is3d);
   drawGeoDepthOverlay();
 });
 map.on('resize', () => drawGeoDepthOverlay());
+map.on('contextmenu', ev => {
+  if(!ev || !ev.lngLat) return;
+  openSavePinModal(ev.lngLat.lat, ev.lngLat.lng);
+});
 
 function setGoogleLayer(k){
   curLayerKey = k;
   ['y','s','p','m'].forEach(id => {
     if(mapReady && map.getLayer('layer-'+id)) map.setLayoutProperty('layer-'+id, 'visibility', id===k ? 'visible' : 'none');
-    document.getElementById('ly-'+id).classList.toggle('on', id===k);
+    const b1 = document.getElementById('ly-'+id); if(b1) b1.classList.toggle('on', id===k);
+    const b2 = document.getElementById('gmType-'+id); if(b2) b2.classList.toggle('on', id===k);
   });
+}
+
+// ================= GOOGLE MAPS LAYERS, TOOLS & SAVED PINS =================
+const GM_DETAILS = { '3d': true, traffic: false, transit: false, bike: false };
+let gmMeasureOn = false, gmMeasurePts = [], gmSelectedPinId = null;
+const PIN_CATS = {
+  survey: { icon:'📍', label:'موقع مسح', color:'#dc2626' },
+  target: { icon:'🟡', label:'هدف محتمل', color:'#eab308' },
+  water:  { icon:'💧', label:'مياه جوفية', color:'#0284c7' },
+  arch:   { icon:'🏛️', label:'أثر / فراغ', color:'#9333ea' },
+  star:   { icon:'⭐', label:'مهم', color:'#f97316' }
+};
+
+function toggleGMapLayersSheet(force){
+  const el = document.getElementById('gLayersSheet'); if(!el) return;
+  const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+  el.classList.toggle('open', open);
+  document.getElementById('gBtnLayers')?.classList.toggle('on', open);
+}
+function toggleGMapDetail(key){
+  GM_DETAILS[key] = !GM_DETAILS[key];
+  const on = GM_DETAILS[key];
+  document.getElementById('gmDet-'+key)?.classList.toggle('on', on);
+  if(key === '3d'){
+    if(mapReady && map.getLayer('3d-buildings')) map.setLayoutProperty('3d-buildings', 'visibility', on ? 'visible' : 'none');
+    if(on && map.getPitch() < 15) map.easeTo({ pitch: 52, duration: 500 });
+    else if(!on && map.getPitch() > 15) map.easeTo({ pitch: 0, duration: 500 });
+  } else {
+    const lid = 'layer-' + key;
+    if(mapReady && map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', on ? 'visible' : 'none');
+  }
+}
+function _gmCenter(){
+  if(gmSelectedPinId){ const p = getSavedPins().find(x => x.id === gmSelectedPinId); if(p) return { lat:p.lat, lon:p.lon, name:p.name }; }
+  const c = map && map.getCenter ? map.getCenter() : null;
+  return { lat: (c && typeof c.lat === 'number') ? c.lat : S.startLat, lon: (c && typeof c.lng === 'number') ? c.lng : S.startLon, name: 'موقع المسح' };
+}
+function openGoogleStreetView(){
+  const p = _gmCenter();
+  window.open(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, '_blank', 'noopener');
+  toggleGMapLayersSheet(false);
+}
+function openGoogleMapsExternal(){
+  const p = _gmCenter(), z = Math.round((map && map.getZoom ? map.getZoom() : 17));
+  window.open(`https://www.google.com/maps/@${p.lat.toFixed(6)},${p.lon.toFixed(6)},${z}z`, '_blank', 'noopener');
+  toggleGMapLayersSheet(false);
+}
+function openGoogleDirections(){
+  const p = _gmCenter();
+  if(!navigator.onLine){
+    const d = (S.gpsLat !== null) ? distanceLL({lat:S.gpsLat, lon:S.gpsLon}, p) : 0;
+    const b = (S.gpsLat !== null) ? Math.round(bearingLL({lat:S.gpsLat, lon:S.gpsLon}, p)) : 0;
+    setStatus(`🧭 أوفلاين — الوجهة: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} | المسافة: ${d.toFixed(1)} م | الاتجاه: ${b}°`);
+    return;
+  }
+  const orig = (S.gpsLat !== null) ? `&origin=${S.gpsLat.toFixed(6)},${S.gpsLon.toFixed(6)}` : '';
+  window.open(`https://www.google.com/maps/dir/?api=1${orig}&destination=${p.lat.toFixed(6)},${p.lon.toFixed(6)}&travelmode=driving`, '_blank', 'noopener');
+}
+async function shareCurrentLocation(){
+  const p = _gmCenter();
+  const url = `https://maps.google.com/?q=${p.lat.toFixed(6)},${p.lon.toFixed(6)}`;
+  const txt = `${p.name} — ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}\n${url}`;
+  try{
+    if(navigator.share){ await navigator.share({ title: p.name, text: txt, url }); setStatus('📤 تمت مشاركة الموقع'); return; }
+  }catch(_){}
+  try{ await navigator.clipboard.writeText(txt); setStatus(`📋 تم نسخ رابط خرائط جوجل: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`); }
+  catch(_){ prompt('انسخ رابط الموقع:', url); }
+}
+function toggleMeasureMode(force){
+  gmMeasureOn = typeof force === 'boolean' ? force : !gmMeasureOn;
+  document.getElementById('gmDet-measure')?.classList.toggle('on', gmMeasureOn);
+  document.getElementById('gMeasureBar')?.classList.toggle('open', gmMeasureOn);
+  if(gmMeasureOn){ S.pickMode = null; toggleGMapLayersSheet(false); setStatus('📏 وضع قياس المسافة: اضغط نقطتين أو أكثر على الخريطة'); }
+  else clearMeasurePoints();
+}
+function clearMeasurePoints(){
+  gmMeasurePts = [];
+  if(mapReady && map.getSource('ert-measure')) map.getSource('ert-measure').setData(emptyFC());
+  const el = document.getElementById('gMeasureTxt'); if(el) el.textContent = '📏 اضغط على الخريطة لقياس المسافة';
+}
+function addMeasurePoint(ll){
+  gmMeasurePts.push(ll);
+  const feats = gmMeasurePts.map(pt => ({ type:'Feature', geometry:{ type:'Point', coordinates:[pt.lon, pt.lat] } }));
+  let total = 0;
+  for(let i = 1; i < gmMeasurePts.length; i++) total += distanceLL(gmMeasurePts[i-1], gmMeasurePts[i]);
+  if(gmMeasurePts.length >= 2) feats.push({ type:'Feature', geometry:{ type:'LineString', coordinates: gmMeasurePts.map(pt => [pt.lon, pt.lat]) } });
+  if(mapReady && map.getSource('ert-measure')) map.getSource('ert-measure').setData({ type:'FeatureCollection', features:feats });
+  const el = document.getElementById('gMeasureTxt');
+  if(el) el.textContent = gmMeasurePts.length < 2 ? '📏 اختر النقطة الثانية...' : `📏 المسافة: ${total >= 1000 ? (total/1000).toFixed(3)+' كم' : total.toFixed(1)+' م'} (${gmMeasurePts.length} نقاط)`;
+}
+
+function getSavedPins(){
+  try{ return JSON.parse(localStorage.getItem(userKey('ert_os_saved_pins_v1')) || '[]'); }catch(_){ return []; }
+}
+function setSavedPins(list){
+  try{ localStorage.setItem(userKey('ert_os_saved_pins_v1'), JSON.stringify(list)); }catch(_){}
+  renderSavedPinsOnMap();
+}
+function renderSavedPinsOnMap(){
+  const list = getSavedPins();
+  const badge = document.getElementById('gSavedCount');
+  if(badge){ badge.textContent = list.length; badge.style.display = list.length ? 'flex' : 'none'; }
+  savedPinMarkers.forEach(m => m.remove());
+  savedPinMarkers = [];
+  if(!mapReady || MAP_OFF) return;
+  list.forEach(pin => {
+    const cat = PIN_CATS[pin.cat] || PIN_CATS.survey;
+    const el = document.createElement('div');
+    el.className = 'g-saved-marker';
+    el.innerHTML = `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${cat.color};border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:13px">${cat.icon}</span></div><div class="pin-lbl">${pin.name}</div>`;
+    el.onclick = e => { e.stopPropagation(); showPinCard(pin.id); };
+    const mk = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([pin.lon, pin.lat]).addTo(map);
+    savedPinMarkers.push(mk);
+  });
+}
+function startDropPinMode(){
+  if(S.pickMode === 'drop_pin'){ S.pickMode = null; document.getElementById('gBtnPin')?.classList.remove('on'); return; }
+  S.pickMode = 'drop_pin';
+  document.getElementById('gBtnPin')?.classList.add('on');
+  setStatus('📌 اضغط على أي مكان في الخريطة لحفظ دبوس باسم (أو كلك يمين على الماوس)');
+}
+function openSavePinModal(lat, lon, editId){
+  S.pickMode = null; document.getElementById('gBtnPin')?.classList.remove('on');
+  const pins = getSavedPins();
+  const existing = editId ? pins.find(p => p.id === editId) : null;
+  const pLat = existing ? existing.lat : (typeof lat === 'number' ? lat : _gmCenter().lat);
+  const pLon = existing ? existing.lon : (typeof lon === 'number' ? lon : _gmCenter().lon);
+  window._pinDraft = { id: editId || null, lat: pLat, lon: pLon };
+  openModal('save_pin');
+}
+function savePinFromModal(){
+  const name = (document.getElementById('pinNameInp')?.value || '').trim();
+  if(!name){ alert('اكتب اسماً للدبوس أولاً'); return; }
+  const cat = document.getElementById('pinCatInp')?.value || 'survey';
+  const note = (document.getElementById('pinNoteInp')?.value || '').trim();
+  const coordsRaw = (document.getElementById('pinCoordsInp')?.value || '').split(/[,\s]+/).map(Number);
+  const lat = (!isNaN(coordsRaw[0])) ? coordsRaw[0] : window._pinDraft.lat;
+  const lon = (!isNaN(coordsRaw[1])) ? coordsRaw[1] : window._pinDraft.lon;
+  const list = getSavedPins();
+  if(window._pinDraft.id){
+    const idx = list.findIndex(p => p.id === window._pinDraft.id);
+    if(idx >= 0) list[idx] = { ...list[idx], name, cat, note, lat, lon };
+  } else {
+    list.unshift({ id: 'pin_' + Date.now(), name, cat, note, lat, lon, ts: new Date().toISOString() });
+  }
+  setSavedPins(list);
+  closeModal();
+  setStatus(`📌 تم حفظ الدبوس "${name}" في قائمة المحفوظات`);
+}
+function showPinCard(id){
+  const pin = getSavedPins().find(p => p.id === id); if(!pin) return;
+  gmSelectedPinId = id;
+  const cat = PIN_CATS[pin.cat] || PIN_CATS.survey;
+  document.getElementById('gPinCardIcon').textContent = cat.icon;
+  document.getElementById('gPinCardTitle').textContent = pin.name;
+  const dist = S.gpsLat !== null ? ` • بُعد ${Math.round(distanceLL({lat:S.gpsLat, lon:S.gpsLon}, pin))} م` : '';
+  document.getElementById('gPinCardCoords').textContent = `${pin.lat.toFixed(6)}, ${pin.lon.toFixed(6)}${dist}`;
+  const noteEl = document.getElementById('gPinCardNote');
+  if(pin.note){ noteEl.textContent = pin.note; noteEl.style.display = 'block'; } else { noteEl.style.display = 'none'; }
+  document.getElementById('gPinCardSnap').onclick = () => {
+    S.startLat = pin.lat; S.startLon = pin.lon; S.shiftM = 0; buildBentLine(); drawAllMapLayers();
+    map.flyTo({ center:[pin.lon, pin.lat], zoom:19, duration:650 });
+    setStatus(`🎯 تم تثبيت نقطة البداية على الدبوس "${pin.name}"`);
+  };
+  document.getElementById('gPinCardDir').onclick = () => openGoogleDirections();
+  document.getElementById('gPinCardCopy').onclick = async () => {
+    try{ await navigator.clipboard.writeText(`${pin.lat.toFixed(6)}, ${pin.lon.toFixed(6)}`); setStatus('📋 تم نسخ إحداثي الدبوس'); }catch(_){}
+  };
+  document.getElementById('gPinCardDel').onclick = () => deleteSavedPin(pin.id);
+  document.getElementById('gPinCard').classList.add('open');
+}
+function closePinCard(){ gmSelectedPinId = null; document.getElementById('gPinCard')?.classList.remove('open'); }
+function flyToSavedPin(id){
+  const pin = getSavedPins().find(p => p.id === id); if(!pin) return;
+  closeModal();
+  if(!MAP_OFF) map.flyTo({ center:[pin.lon, pin.lat], zoom:19, duration:750 });
+  showPinCard(id);
+}
+function deleteSavedPin(id){
+  if(!confirm('حذف هذا الدبوس من المحفوظات؟')) return;
+  setSavedPins(getSavedPins().filter(p => p.id !== id));
+  if(gmSelectedPinId === id) closePinCard();
+  if(S.openModalId === 'saved_pins') openModal('saved_pins');
+}
+function openSavedPinsModal(){ openModal('saved_pins'); }
+function exportSavedPinsCSV(){
+  const pins = getSavedPins(); if(!pins.length) return;
+  const rows = [['Name','Category','Latitude','Longitude','Notes','SavedAt']];
+  pins.forEach(p => rows.push([`"${(p.name||'').replace(/"/g,'""')}"`, p.cat, p.lat.toFixed(6), p.lon.toFixed(6), `"${(p.note||'').replace(/"/g,'""')}"`, p.ts||'']));
+  const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ERT_Saved_Pins.csv'; a.click();
+}
+function exportSavedPinsKML(){
+  const pins = getSavedPins(); if(!pins.length) return;
+  const marks = pins.map(p => `<Placemark><name>${(p.name||'').replace(/[<&>]/g,'')}</name><description>${(p.note||'').replace(/[<&>]/g,'')}</description><Point><coordinates>${p.lon.toFixed(6)},${p.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('');
+  const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT PRO AI 4000 Saved Pins</name>${marks}</Document></kml>`;
+  const blob = new Blob([kml], { type:'application/vnd.google-earth.kml+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ERT_Saved_Pins.kml'; a.click();
 }
 function syncDrawerEdgeBtn(){
   const drw = document.getElementById('drawer'), btn = document.getElementById('drawerEdgeBtn');
@@ -2431,6 +2766,8 @@ function onElectrodeClick(idx){
 }
 
 map.on('click', ev => {
+  if(gmMeasureOn){ addMeasurePoint({ lat: ev.lngLat.lat, lon: ev.lngLat.lng }); return; }
+  if(S.pickMode === 'drop_pin'){ openSavePinModal(ev.lngLat.lat, ev.lngLat.lng); return; }
   if(S.pickMode && SQ_STEP[S.pickMode]){ gridPickTap({ lat: ev.lngLat.lat, lon: ev.lngLat.lng }); return; }
   if(S.pickMode === 'line1'){
     S.tempStartLL = { lat: ev.lngLat.lat, lon: ev.lngLat.lng }; S.pickMode = 'line2';
@@ -2828,15 +3165,14 @@ function resetNorth(){
 }
 function setUndergroundStyle(m){
   S.ugStyle = m;
-  document.getElementById('ug-3d').classList.toggle('on', m === '3d');
-  document.getElementById('ug-2d').classList.toggle('on', m === '2d');
+  document.getElementById('gmUg-3d')?.classList.toggle('on', m === '3d');
+  document.getElementById('gmUg-2d')?.classList.toggle('on', m === '2d');
   drawGeoDepthOverlay();
 }
 function toggleFlipUnderground(){
   S.flipped = !S.flipped;
-  document.getElementById('btnFlipMap').classList.toggle('on', S.flipped);
-  document.getElementById('ly-flip').classList.toggle('on', S.flipped);
-  document.getElementById('map3dBar').style.display = (S.flipped || map.getPitch() > 15) ? 'flex' : 'none';
+  document.getElementById('gBtnFlip')?.classList.toggle('on', S.flipped);
+  document.getElementById('gmUg-flip')?.classList.toggle('on', S.flipped);
   if(S.flipped){
     S.prevMapOpacity = S.mapOpacity;
     if(S.mapOpacity > 0.6) setMapOpacity(42);
@@ -3689,7 +4025,15 @@ function openModal(id){
               <select id="cfgBootTone" onchange="SND.setCfg({bootTone:this.value});SND.royalBoot()" style="width:100%;margin-top:4px">
                 <option value="space" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='space'?'selected':''}>🌌 خرير الفضاء الهادئ</option>
                 <option value="royal" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='royal'?'selected':''}>👑 النغمة الملكية (Windows)</option>
+                <option value="win11" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='win11'?'selected':''}>🪟 ويندوز 11 الحديث</option>
+                <option value="win7" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='win7'?'selected':''}>💠 ويندوز 7 الكريستالي</option>
+                <option value="winxp" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='winxp'?'selected':''}>🖥️ ويندوز XP الكلاسيكي</option>
                 <option value="crystal" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='crystal'?'selected':''}>💎 رنين الكريستال الذهبي</option>
+                <option value="ocean" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='ocean'?'selected':''}>🌊 خرير الماء والمحيط</option>
+                <option value="desert" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='desert'?'selected':''}>🏜️ نسيم الصحراء الذهبي</option>
+                <option value="fanfare" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='fanfare'?'selected':''}>🏆 فخامة ذهبية ملكية</option>
+                <option value="scifi" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='scifi'?'selected':''}>🚀 إقلاع الخيال العلمي</option>
+                <option value="zen" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='zen'?'selected':''}>🧘 تأمل هادئ (Bowl)</option>
                 <option value="off" ${typeof SND!=='undefined'&&SND.getCfg().bootTone==='off'?'selected':''}>🔇 بدون صوت فتح</option>
               </select>
             </label>
@@ -3699,9 +4043,17 @@ function openModal(id){
             <label style="font-size:11px;color:#cbd5e1;flex:1">نغمة نقر الأزرار:
               <select id="cfgClickTone" onchange="SND.setCfg({clickTone:this.value});SND.fx.click()" style="width:100%;margin-top:4px">
                 <option value="soft" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='soft'?'selected':''}>🔘 نقرة ناعمة</option>
+                <option value="winxp" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='winxp'?'selected':''}>🪟 نقرة ويندوز XP</option>
+                <option value="win7" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='win7'?'selected':''}>💠 نقرة ويندوز 7 الزجاجية</option>
+                <option value="win11" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='win11'?'selected':''}>🖥️ نقرة ويندوز 11 الحديثة</option>
+                <option value="winnav" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='winnav'?'selected':''}>📂 نقرة تصفح ويندوز</option>
                 <option value="crystal" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='crystal'?'selected':''}>✨ نقرة كريستال</option>
                 <option value="tech" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='tech'?'selected':''}>⚡ نقرة رقمية</option>
                 <option value="classic" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='classic'?'selected':''}>🪵 نقرة كلاسيكية</option>
+                <option value="water" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='water'?'selected':''}>💧 قطرة ماء هادئة</option>
+                <option value="mech" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='mech'?'selected':''}>⌨️ نقرة ميكانيكية</option>
+                <option value="gold" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='gold'?'selected':''}>🪙 رنة ذهبية خفيفة</option>
+                <option value="laser" ${typeof SND!=='undefined'&&SND.getCfg().clickTone==='laser'?'selected':''}>🔆 نبضة ليزر</option>
               </select>
             </label>
             <button type="button" onclick="SND.fx.click()" class="btn btn-sky" style="min-height:35px;padding:4px 10px" title="تجربة نقرة الزر">▶</button>
@@ -3826,6 +4178,70 @@ function openModal(id){
         </div>
       </div>
     </div>`;
+  } else if(id === 'save_pin'){
+    const d = window._pinDraft || { id:null, lat:_gmCenter().lat, lon:_gmCenter().lon };
+    const existing = d.id ? getSavedPins().find(p => p.id === d.id) : null;
+    t.textContent = existing ? '✏️ تعديل الدبوس المحفوظ' : '📌 حفظ دبوس باسم على الخريطة';
+    b.innerHTML = `<div class="card gold" style="gap:9px">
+      <div class="field"><label>اسم الدبوس / الموقع:</label>
+        <input id="pinNameInp" type="text" value="${existing ? existing.name.replace(/"/g,'&quot;') : ('موقع_' + (getSavedPins().length + 1))}" placeholder="مثال: بئر الشمال / هدف 1">
+      </div>
+      <div class="grid2" style="gap:8px">
+        <div class="field"><label>التصنيف:</label>
+          <select id="pinCatInp">
+            ${Object.entries(PIN_CATS).map(([k,v]) => `<option value="${k}" ${(existing?existing.cat:'survey')===k?'selected':''}>${v.icon} ${v.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>الإحداثيات (Lat, Lon):</label>
+          <input id="pinCoordsInp" class="mono" type="text" value="${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}">
+        </div>
+      </div>
+      <div class="field"><label>ملاحظات ميدانية (اختياري):</label>
+        <input id="pinNoteInp" type="text" value="${existing && existing.note ? existing.note.replace(/"/g,'&quot;') : ''}" placeholder="عمق متوقع، وصف التربة، علامة أرضية...">
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button onclick="savePinFromModal()" class="btn btn-gold">💾 حفظ الدبوس</button>
+        <button onclick="if(S.gpsLat!==null)document.getElementById('pinCoordsInp').value=S.gpsLat.toFixed(6)+', '+S.gpsLon.toFixed(6)" class="btn btn-sky">⌖ استخدام GPS الحالي</button>
+        <button onclick="closeModal()" class="btn">إلغاء</button>
+      </div>
+    </div>`;
+  } else if(id === 'saved_pins'){
+    const pins = getSavedPins();
+    t.textContent = `🔖 قائمة المحفوظات (${pins.length} دبوس)`;
+    b.innerHTML = `<div class="card sky" style="gap:9px">
+      <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:space-between">
+        <input id="savedPinSearch" type="text" oninput="filterSavedPinsList()" placeholder="🔍 ابحث بالاسم أو الملاحظة..." style="flex:1 1 180px">
+        <button onclick="openSavePinModal()" class="btn btn-gold">➕ حفظ دبوس جديد</button>
+        ${pins.length ? `<button onclick="exportSavedPinsKML()" class="btn btn-purp">🌍 تصدير KML</button><button onclick="exportSavedPinsCSV()" class="btn">📊 CSV</button>` : ''}
+      </div>
+      <div id="savedPinsListBody" style="display:flex;flex-direction:column;gap:7px;max-height:54vh;overflow-y:auto"></div>
+    </div>`;
+    window.filterSavedPinsList = () => {
+      const q = (document.getElementById('savedPinSearch')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('savedPinsListBody'); if(!box) return;
+      const items = getSavedPins().filter(p => !q || (p.name||'').toLowerCase().includes(q) || (p.note||'').toLowerCase().includes(q));
+      if(!items.length){
+        box.innerHTML = `<div style="text-align:center;padding:18px;color:#94a3b8;font-size:12.5px">لا توجد دبابيس محفوظة بعد — اضغط <b>➕ حفظ دبوس جديد</b> أو اضغط زر الدبوس 📍 على الخريطة.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(p => {
+        const cat = PIN_CATS[p.cat] || PIN_CATS.survey;
+        const dist = S.gpsLat !== null ? ` • ${Math.round(distanceLL({lat:S.gpsLat, lon:S.gpsLon}, p))} م` : '';
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#091224;border:1px solid rgba(56,189,248,.3);border-radius:10px;flex-wrap:wrap">
+          <div onclick="flyToSavedPin('${p.id}')" style="cursor:pointer;flex:1 1 200px;min-width:0">
+            <div style="font-weight:800;font-size:13px;color:#fef08a">${cat.icon} ${p.name}</div>
+            <div class="mono" style="font-size:10.5px;color:#7dd3fc">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}${dist}</div>
+            ${p.note ? `<div style="font-size:11px;color:#cbd5e1;margin-top:2px">${p.note}</div>` : ''}
+          </div>
+          <div class="row" style="gap:4px">
+            <button onclick="flyToSavedPin('${p.id}')" class="btn btn-sky" style="min-height:30px;padding:3px 8px;font-size:11px">🗺️ عرض</button>
+            <button onclick="openSavePinModal(null,null,'${p.id}')" class="btn" style="min-height:30px;padding:3px 8px;font-size:11px">✏️</button>
+            <button onclick="deleteSavedPin('${p.id}')" class="btn btn-red" style="min-height:30px;padding:3px 8px;font-size:11px">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    };
+    window.filterSavedPinsList();
   }
   bg.classList.add('open');
 }
@@ -4988,7 +5404,16 @@ function openSplash(withBoot=false, forceLock=false){
   if(bp) bp.style.display = 'flex';
   if(sa) sa.style.display = 'none';
   if(sl) sl.style.display = 'none';
-  const msgs = ['⚡ فحص نواة ERT PRO AI 4000...', '🗺️ جاري تحميل خرائط Google Maps 3D...', '🔵 جاري تحديد الموقع الحالي (GPS)...', '🛡️ تفعيل أمان REV228 — جاهز ✓'];
+  const _on = navigator.onLine, _ar = document.documentElement.lang === 'ar';
+  const _bs2 = document.getElementById('bs2'), _bs3 = document.getElementById('bs3');
+  if(_bs2) _bs2.textContent = _on ? (_ar ? '🗺️ تحميل خرائط Google 3D (أونلاين 🌐)' : '🗺️ Google 3D Maps (Online 🌐)') : (_ar ? '🗺️ خرائط محفوظة (أوفلاين 💾)' : '🗺️ Cached Maps (Offline 💾)');
+  if(_bs3) _bs3.textContent = _on ? (_ar ? '🔵 تحديد الموقع GPS (أونلاين 🌐)' : '🔵 GPS Location (Online 🌐)') : (_ar ? '🛰️ تحديد الموقع GPS (أوفلاين 🛰️)' : '🛰️ GPS Location (Offline 🛰️)');
+  const msgs = [
+    _ar ? '⚡ فحص نواة ERT PRO AI 4000...' : '⚡ Checking ERT PRO AI 4000 Core...',
+    _on ? (_ar ? '🗺️ جاري تحميل خرائط Google 3D (أونلاين 🌐)...' : '🗺️ Loading Google 3D Maps (Online 🌐)...') : (_ar ? '🗺️ جاري تحميل الخرائط المحفوظة (أوفلاين 💾)...' : '🗺️ Loading Cached Maps (Offline 💾)...'),
+    _on ? (_ar ? '🔵 جاري تحديد الموقع GPS (أونلاين 🌐)...' : '🔵 Acquiring GPS Location (Online 🌐)...') : (_ar ? '🛰️ جاري تحديد الموقع GPS (أوفلاين 🛰️)...' : '🛰️ Acquiring GPS Location (Offline 🛰️)...'),
+    _ar ? '🛡️ تفعيل أمان REV228 — جاهز ✓' : '🛡️ REV228 Safety Active — Ready ✓'
+  ];
   if(!S.gpsWatchId) setTimeout(() => { try{ activateRealGps(); }catch(_){} }, 250);
   let p = 0;
   _bootIv = setInterval(() => {
@@ -5336,14 +5761,18 @@ let _deferredInstallPrompt = null;
 function updateNetStatePill(){
   const pill = document.getElementById('netStatePill');
   const badge = document.getElementById('cfgNetBadge');
-  const online = navigator.onLine;
+  const gpsEx = document.getElementById('gpsExtraTxt');
+  const online = navigator.onLine, ar = document.documentElement.lang === 'ar';
   if(pill){
-    pill.textContent = online ? '🟢 متصل' : '🟡 وضع أوفلاين';
+    pill.textContent = online ? (ar ? '🟢 أونلاين (خرائط + GPS)' : '🟢 Online (Maps + GPS)') : (ar ? '🟡 أوفلاين (بلاطات + أقمار)' : '🟡 Offline (Cached + Sat)');
     pill.className = 'badge ' + (online ? 'b-qual' : 'b-warn');
   }
   if(badge){
-    badge.textContent = online ? '● متصل' : '● وضع أوفلاين';
+    badge.textContent = online ? (ar ? '● أونلاين (متصل)' : '● Online') : (ar ? '● وضع أوفلاين' : '● Offline');
     badge.style.color = online ? '#4ade80' : '#fbbf24';
+  }
+  if(gpsEx && gpsEx.firstElementChild){
+    gpsEx.firstElementChild.textContent = online ? (ar ? '🌐 أونلاين: خرائط + GPS حي ✓' : '🌐 Online: Maps + Live GPS ✓') : (ar ? '🛰️ أوفلاين: أقمار صناعية بدون إنترنت' : '🛰️ Offline: Satellites without internet');
   }
 }
 window.addEventListener('online', updateNetStatePill);
@@ -5978,6 +6407,96 @@ const SND = (() => {
       });
       return;
     }
+    if(cfg.bootTone === 'win11'){
+      // Windows 11 Bloom-inspired warm Cmaj9 electric-piano swell
+      [[261.63,0,1.6,.18],[329.63,.16,1.6,.16],[392.00,.32,1.6,.16],[493.88,.50,1.8,.17],[587.33,.70,2.2,.19],[783.99,.74,2.0,.09]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t); o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t);
+        const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.18, t); g2.gain.exponentialRampToValueAtTime(0.01, t + dur * 0.4);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.035); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); o2.connect(g2); g2.connect(g); send(g); o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'win7'){
+      // Windows 7 Aero Glass-inspired bright crystal chime
+      [[659.25,0,.7,.18],[987.77,.16,.75,.19],[739.99,.34,.8,.18],[1318.51,.54,1.9,.22],[493.88,.54,1.9,.14]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'winxp'){
+      // Windows XP-inspired warm Eb-Bb-Eb-Bb welcome chime
+      [[311.13,0,.45,.20],[466.16,.18,.45,.20],[622.25,.38,.55,.22],[466.16,.62,.45,.18],[932.33,.84,1.9,.22],[155.56,.84,1.9,.16]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'ocean'){
+      // Calm ocean wave murmur + gentle water drops
+      if(!fx._breezeBuf){
+        const sr = ctx.sampleRate, len = Math.floor(sr * 4.2), b = ctx.createBuffer(2, len, sr);
+        for(let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+          for(let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048; d[i] = (b0 + b1 + b2) * 0.45; } }
+        fx._breezeBuf = b;
+      }
+      const nSrc = ctx.createBufferSource(); nSrc.buffer = fx._breezeBuf;
+      const nFlt = ctx.createBiquadFilter(); nFlt.type = 'lowpass'; nFlt.frequency.setValueAtTime(280, now); nFlt.frequency.exponentialRampToValueAtTime(680, now + 1.6); nFlt.frequency.exponentialRampToValueAtTime(220, now + 4.0);
+      const nG = ctx.createGain(); nG.gain.setValueAtTime(0.0001, now); nG.gain.linearRampToValueAtTime(0.11, now + 1.3); nG.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+      nSrc.connect(nFlt); nFlt.connect(nG); send(nG); nSrc.start(now); nSrc.stop(now + 4.15);
+      [[523.25,.5],[659.25,1.1],[783.99,1.7],[1046.5,2.3]].forEach(([f,at]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f * 0.85, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        o.connect(g); send(g); o.start(t); o.stop(t + 0.9);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'desert'){
+      // Golden desert horizon warm fifths pad
+      [[146.83,0,3.6,.12],[220.00,.2,3.4,.10],[293.66,.5,3.1,.08],[440.00,.9,2.8,.07],[587.33,1.4,2.4,.06]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'fanfare'){
+      // Royal Brass & Strings Fanfare
+      [[293.66,0,.35,.18],[293.66,.22,.35,.18],[440.00,.45,.55,.22],[587.33,.72,1.9,.24],[739.99,.72,1.9,.16],[880.00,.72,1.9,.14]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); fl.type = 'lowpass'; fl.frequency.setValueAtTime(1600, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(fl); fl.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
+    if(cfg.bootTone === 'scifi'){
+      // Sci-Fi Quantum Warp
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(110, now); o.frequency.exponentialRampToValueAtTime(660, now + 1.2); o.frequency.exponentialRampToValueAtTime(440, now + 2.2);
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.14, now + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+      o.connect(g); send(g); o.start(now); o.stop(now + 2.45);
+      [880, 1320].forEach((f, i) => { const t = now + 0.9 + i * 0.2, x = ctx.createOscillator(), xg = ctx.createGain(); x.type = 'sine'; x.frequency.setValueAtTime(f, t); xg.gain.setValueAtTime(0.0001, t); xg.gain.linearRampToValueAtTime(0.08, t + 0.05); xg.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); x.connect(xg); send(xg); x.start(t); x.stop(t + 1.25); });
+      return;
+    }
+    if(cfg.bootTone === 'zen'){
+      // Zen Singing Bowl & Chimes
+      [[256.0,0,3.4,.14],[512.0,.02,3.0,.07],[768.0,.04,2.4,.04],[1024.0,.9,2.2,.05]].forEach(([f,at,dur,amp]) => {
+        const t = now + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); send(g); o.start(t); o.stop(t + dur + .05);
+      });
+      return;
+    }
     // Default 'space': Serene deep-space cosmic murmur & starlight whisper
     if(!fx._breezeBuf){
       const sr = ctx.sampleRate, len = Math.floor(sr * 4.2), b = ctx.createBuffer(2, len, sr);
@@ -6000,9 +6519,18 @@ const SND = (() => {
   }
   const fx = {
     click(){
-      if(cfg.clickTone === 'crystal') tone(2200, .07, { to:1500, g:.22, type:'sine' });
-      else if(cfg.clickTone === 'tech') tone(1100, .055, { to:1450, g:.16, type:'square' });
-      else if(cfg.clickTone === 'classic') tone(780, .08, { to:420, g:.28, type:'triangle' });
+      const c = cfg.clickTone;
+      if(c === 'winxp'){ tone(1150, .035, { to:680, g:.32, type:'triangle' }); tone(2300, .025, { to:1400, g:.14, type:'sine' }); }
+      else if(c === 'win7'){ tone(1850, .045, { to:1250, g:.26, type:'sine' }); tone(3100, .03, { to:2100, g:.10, type:'sine' }); }
+      else if(c === 'win11'){ tone(980, .04, { to:760, g:.22, type:'sine', a:.003 }); }
+      else if(c === 'winnav'){ tone(1350, .028, { to:950, g:.25, type:'triangle' }); tone(1750, .03, { at:.022, to:1200, g:.18, type:'sine' }); }
+      else if(c === 'crystal'){ tone(2200, .07, { to:1500, g:.22, type:'sine' }); }
+      else if(c === 'tech'){ tone(1100, .055, { to:1450, g:.16, type:'square' }); }
+      else if(c === 'classic'){ tone(780, .08, { to:420, g:.28, type:'triangle' }); }
+      else if(c === 'water'){ tone(620, .07, { to:1240, g:.24, type:'sine' }); }
+      else if(c === 'mech'){ tone(520, .03, { to:240, g:.34, type:'square' }); tone(1900, .02, { to:900, g:.15, type:'triangle' }); }
+      else if(c === 'gold'){ tone(1568, .08, { g:.20, type:'sine' }); tone(2093, .10, { at:.03, g:.14, type:'sine' }); }
+      else if(c === 'laser'){ tone(1800, .06, { to:520, g:.20, type:'sawtooth' }); }
       else tone(1500, .09, { to:900, g:.3, type:'triangle' });
     },
     gold(){ tone(880, .11, { g:.3, type:'triangle' }); tone(1320, .17, { at:.07, g:.3, type:'triangle' }); },
