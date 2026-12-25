@@ -6745,12 +6745,17 @@ function winPowerAction(mode){
   saveLastSession();
   closeModal();
   if(mode === 'shutdown'){
-    showPowerScreen('⏻ جاري إيقاف تشغيل Windows Embedded بالكامل...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
-    try{ fetch('/api/system/shutdown', { method:'POST' }).catch(()=>{}); }catch(_){}
-    setTimeout(() => {
-      try{ window.open('','_self'); window.close(); }catch(_){}
-      showPowerScreen('⏻ تم إيقاف تشغيل النظام بأمان', 'Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن', 100, true);
-    }, 1500);
+    showPowerScreen('⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
+    Promise.resolve().then(() => fetch('/api/system/shutdown', { method:'POST' })).then(res => {
+      if(res && res.ok){
+        try{ window.open('','_self'); window.close(); }catch(_){}
+        showPowerScreen('⏻ تم إيقاف تشغيل النظام بأمان', 'Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن', 100, true);
+      } else {
+        showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن', 100, true);
+      }
+    }).catch(() => {
+      showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن', 100, true);
+    });
   } else if(mode === 'restart'){
     showPowerScreen('🔄 جاري إعادة تشغيل Windows Embedded...', 'حفظ الجلسة وإعادة تهيئة المنظومة', 60, false);
     try{ fetch('/api/system/restart', { method:'POST' }).catch(()=>{}); }catch(_){}
@@ -7617,54 +7622,40 @@ const packReadings = () => S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx) : [];
 const packLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
 const packLL = (r, y) => S.grid.on ? gridLL(r.x, y) : interpCoordAtX(r.x);
 const packTargets = ai => S.grid.on && gridVolume() ? gridTargets().map(t => ({ ...t, ...gridLL(t.x, t.y) })) : (ai && ai.anomalies || []);
+// RES2DINV / RES3DINV general array (type 11), laid out as in the Res2DInv and Res3DInv manuals (MIXED.DAT, 3d_mixed_arrays.dat): plain ASCII, C1 C2 P1 P2 in metres
+const resTitle = t => (String(t).replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ _-]+|[ _-]+$/g, '') || 'ERT survey');
+const resX = idx => (idx - 1) * spM();
+const resOk = l => (l || []).filter(r => r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
+const RES_TYPE = ['Type of measurement (0=app. resistivity,1=resistance)', '0'];
 function _buildRes2dinvDat(title){
-  const a = spM(), rds = packReadings(); title += ' - ' + SIM_MARK;
+  // one section only: the line being scanned, or in a square the last saved line when the current one is still empty
+  const g = S.grid; let l = packReadings(), li = g.cur;
+  if(g.on && !l.length){ li = g.lines[g.cur] ? g.cur : g.lines.reduce((k, q, i) => q ? i : k, -1); l = li < 0 ? [] : g.lines[li]; }
+  const rds = resOk(l);
   const lines = [
-    title,
-    a.toFixed(3),
-    '11', // General Array (supports Wenner + Dipole + Schlumberger + Gradient)
-    '0',
-    'Type of measurement (0=app.res,1=res)',
-    '0',
+    resTitle(title) + (g.on && li >= 0 ? ` - line ${li + 1}` : '') + ' - ' + SIM_MARK,
+    spM().toFixed(4),
+    '11', // general array (Wenner + dipole + Schlumberger + gradient)
+    '0',  // no single sub-array type
+    ...RES_TYPE,
     String(rds.length),
-    '1',
-    '0'
+    '1',  // x = true horizontal distance
+    '0'   // no I.P. data
   ];
-  rds.forEach(r => {
-    const x = idx => ((idx - 1) * a).toFixed(3);
-    lines.push(`4  ${x(r.a)} 0.000  ${x(r.b)} 0.000  ${x(r.m)} 0.000  ${x(r.n)} 0.000  ${(r.rho || 100).toFixed(3)}`);
-  });
-  lines.push('0', '0', '0', '0');
+  rds.forEach(r => lines.push(`4  ${[r.a, r.b, r.m, r.n].map(q => resX(q).toFixed(4) + ' 0.000').join('  ')}  ${r.rho.toFixed(3)}`));
+  lines.push('0', '0', '0', '0', '0', '');
   return lines.join('\r\n');
 }
 
 function _buildRes3dinvDat(title){
-  const a = spM(), g = S.grid;
-  const hasGrid = g && g.on && g.lines && g.lines.some(Boolean);
-  const nx = S.electrodes.length || S.nElec || 16;
-  const ny = hasGrid ? g.n : 1;
-  const dy = hasGrid ? g.gap : a;
-  const allRows = [];
-  if(hasGrid){
-    g.lines.forEach((ln, li) => {
-      const y = (li * dy).toFixed(3);
-      (ln || []).forEach(r => allRows.push({ r, y }));
-    });
-  } else {
-    packReadings().forEach(r => allRows.push({ r, y:'0.000' }));
-  }
-  const out = [
-    title + ' (3D) - ' + SIM_MARK,
-    String(nx), String(ny), a.toFixed(3), dy.toFixed(3),
-    '11', '0',
-    String(allRows.length)
-  ];
-  allRows.forEach(({ r, y }) => {
-    const x = idx => ((idx - 1) * a).toFixed(3);
-    out.push(`4  ${x(r.a)} ${y}  ${x(r.b)} ${y}  ${x(r.m)} ${y}  ${x(r.n)} ${y}  ${(r.rho || 100).toFixed(3)}`);
-  });
-  out.push('0', '0', '0', '0');
-  return out.join('\r\n');
+  const g = S.grid, a = spM().toFixed(4), rows = [];
+  packLines().forEach(({ l, y }) => resOk(l).forEach(r => rows.push(`4  ${[r.a, r.b, r.m, r.n].map(q => resX(q).toFixed(4) + ' ' + y.toFixed(4)).join('  ')}  ${r.rho.toFixed(3)}`)));
+  return [
+    resTitle(title) + ' (3D) - ' + SIM_MARK,
+    String(S.electrodes.length || S.count), String(g.on ? g.n : 1), a, g.on ? g.gap.toFixed(4) : a,
+    '11', '0', ...RES_TYPE,
+    String(rows.length), ...rows, '0', '0', '0', '0', '0', ''
+  ].join('\r\n');
 }
 
 function _buildSurferDat(){
@@ -9641,7 +9632,10 @@ const L10N = (() => {
    "🔄 إعادة تشغيل الجهاز": "🔄 Restart device",
    "⏻ إيقاف تشغيل الجهاز": "⏻ Shut down device",
    "🛡️ فحص وتحديث النظام": "🛡️ Check & update system",
-   "✕ إغلاق البرنامج فقط": "✕ Close app only"
+   "✕ إغلاق البرنامج فقط": "✕ Close app only",
+   "⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...": "⏻ Sending shutdown request and saving session...",
+   "💾 تم حفظ الجلسة والإعدادات بأمان": "💾 Session and settings saved safely",
+   "المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن": "The browser cannot shut down Windows directly — you can shut down from the Windows menu now"
   });
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('fr') lists the missing ones.
@@ -11096,7 +11090,10 @@ const L10N = (() => {
     "🔄 Restart device": "🔄 Redémarrer l’appareil",
     "⏻ Shut down device": "⏻ Éteindre l’appareil",
     "🛡️ Check & update system": "🛡️ Vérifier et mettre à jour le système",
-    "✕ Close app only": "✕ Fermer l’application uniquement"
+    "✕ Close app only": "✕ Fermer l’application uniquement",
+    "⏻ Sending shutdown request and saving session...": "⏻ Envoi de la demande d’arrêt et sauvegarde de la session...",
+    "💾 Session and settings saved safely": "💾 Session et paramètres enregistrés en toute sécurité",
+    "The browser cannot shut down Windows directly — you can shut down from the Windows menu now": "Le navigateur ne peut pas éteindre Windows directement — vous pouvez éteindre depuis le menu Windows maintenant"
   } };
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   for(const k in EN){
