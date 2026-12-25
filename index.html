@@ -4932,6 +4932,7 @@ function openSplash(withBoot=false, forceLock=false){
     if(bp) bp.style.display = 'none';
     if(needLock){ renderSavedLoginUsers(); applyRememberedLogin(); if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
     else { if(sl) sl.style.display = 'none'; if(sa) sa.style.display = 'flex'; }
+    if(typeof SND !== 'undefined' && SND.royalBoot) try{ SND.royalBoot(); }catch(_){}
   };
   if(box && d && d.unsaved && hasWork(d)) box.textContent = `🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • ${box.textContent}${d.grid && d.grid.on ? ` • ▦ ${d.grid.done.length}/${d.grid.n} خطوط` : ''}`;
   if(!withBoot){ finish(); return; }
@@ -5872,14 +5873,15 @@ function exportAiPdfReport(){
 const SND = (() => {
   const KEY = 'ert_os_sound_v2', def = { mute:false, vol:80, ui:true, inj:true, alert:true };
   let cfg = { ...def }; try{ cfg = { ...def, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }catch(_){}
-  let ctx = null, master = null, lastInj = 0, pol = 1, lastPhase = '', alarmAt = 0, lastMsg = '', msgAt = 0, wasScan = false, wasCheck = false, lastChk = 0;
+  let ctx = null, master = null, lastInj = 0, pol = 1, lastPhase = '', alarmAt = 0, lastMsg = '', msgAt = 0, wasScan = false, wasCheck = false, lastChk = 0, pendingBoot = false;
   const level = () => cfg.mute ? 0 : 2.9 * Math.pow(cfg.vol / 100, 1.3);
   function wake(){
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(_){} // iPhone: play even with the ring switch off
     if(!ctx){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return false;
       ctx = new A(); master = ctx.createGain(); master.gain.value = level();
       const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .08; master.connect(lim); lim.connect(ctx.destination); ctx.onstatechange = paintUi; }
-    if(ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if(ctx.state === 'suspended') ctx.resume().then(() => { if(pendingBoot && !cfg.mute && cfg.vol > 0) fx.royalBoot(); }).catch(() => {});
+    else if(pendingBoot && !cfg.mute && cfg.vol > 0) fx.royalBoot();
     return true;
   }
   function tone(f, dur, o = {}){
@@ -5901,7 +5903,25 @@ const SND = (() => {
     ok(){ tone(784, .1, { g:.18 }); tone(1175, .16, { at:.08, g:.18 }); },
     warn(){ tone(440, .14, { g:.24, type:'square' }); tone(330, .2, { at:.17, g:.24, type:'square' }); },
     alarm(){ tone(880, .22, { g:.3, type:'square' }); tone(620, .24, { at:.25, g:.3, type:'square' }); },
-    welcome(){ [262, 392, 523, 784].forEach((f, i) => tone(f * 1.5, .9, { at:i * .1, g:.2, a:.03, type:'triangle' })); }
+    royalBoot(){
+      if(cfg.mute || cfg.vol <= 0) return;
+      wake();
+      if(!ctx || ctx.state !== 'running'){ pendingBoot = true; return; }
+      pendingBoot = false;
+      // Signature Royal Chime: ERT PRO AI 4000 • NORTH NAVIGER P (D Major 9th fanfare + crystal halo)
+      tone(146.83, 2.05, { at:0,   g:.19, type:'triangle', a:.09 });
+      tone(220.00, 1.95, { at:.06, g:.13, type:'sine',     a:.10 });
+      tone(293.66, .52,  { at:0,   g:.21, type:'triangle', a:.025 });
+      tone(587.33, .46,  { at:0,   g:.09, type:'sine',     a:.02 });
+      tone(440.00, .48,  { at:.17, g:.20, type:'triangle', a:.02 });
+      tone(739.99, .54,  { at:.35, g:.22, type:'triangle', a:.02 });
+      tone(659.25, .44,  { at:.56, g:.18, type:'sine',     a:.02 });
+      tone(880.00, 1.75, { at:.78, g:.24, type:'triangle', a:.025 });
+      tone(587.33, 1.75, { at:.78, g:.15, type:'sine',     a:.04 });
+      tone(1174.66,1.60, { at:.82, g:.08, type:'sine',     a:.03 });
+      tone(1760.00,1.20, { at:.88, g:.04, type:'sine',     a:.04 });
+    },
+    welcome(){ fx.royalBoot(); }
   };
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_){}
     if(master) master.gain.setTargetAtTime(level(), ctx.currentTime, .015); paintUi(); };
@@ -5913,7 +5933,7 @@ const SND = (() => {
     const b = e.target.closest && e.target.closest('button,a.btn,[role=button],.os-clock,summary');
     if(!b || b.disabled || !cfg.ui || b.closest('#sndPanel')) return;
     const h = b.getAttribute('onclick') || '';
-    if(/enterApp|unlockDevice/.test(h)) fx.welcome();
+    if(/enterApp|unlockDevice/.test(h)){ pendingBoot = false; fx.royalBoot(); }
     else if(/startSurveyScan/.test(h)) return;
     else if(b.classList.contains('btn-red')) fx.red();
     else if(b.classList.contains('btn-gold') || b.classList.contains('btn-green')) fx.gold();
@@ -5975,7 +5995,7 @@ const SND = (() => {
     p.hidden = false; paintUi();
     p.querySelector('#sndX').onclick = () => { p.hidden = true; };
     p.querySelector('#sndMute').onclick = () => { cfg.mute = !cfg.mute; if(!cfg.mute && cfg.vol < 5) cfg.vol = 40; save(); setTimeout(fx.ok, 60); };
-    p.querySelector('#sndTest').onclick = () => { fx.pulse(1); setTimeout(() => fx.pulse(-1), 260); setTimeout(fx.done, 560); };
+    p.querySelector('#sndTest').onclick = () => { fx.royalBoot(); setTimeout(() => { fx.pulse(1); setTimeout(() => fx.pulse(-1), 240); }, 1100); };
     p.querySelector('#sndVol').oninput = e => { cfg.vol = +e.target.value; cfg.mute = false; save(); };
     p.querySelector('#sndVol').onchange = () => fx.click();
     p.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { cfg[c.dataset.k] = c.checked; save(); });
@@ -5988,7 +6008,7 @@ const SND = (() => {
   document.addEventListener('keydown', e => { const p = document.getElementById('sndPanel'); if(e.key === 'Escape' && p) p.hidden = true; });
   new MutationObserver(paintUi).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   paintUi();
-  return { panel, fx, cfg, get ctx(){ return ctx; } };
+  return { panel, fx, cfg, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
 </script>
 <script>
