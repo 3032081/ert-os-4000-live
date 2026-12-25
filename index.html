@@ -3536,12 +3536,12 @@ function faultReset(step){
   if(!S.rstC){ say('⚠️ ابدأ بالخطوة 1'); return; }
   if(step === 2){ S.rstA = true; openModal('safe'); say('تمت الخطوة 2: تأكيد العطل'); document.getElementById('faultPin').focus(); return; }
   if(!S.rstA){ say('⚠️ أكمل الخطوة 2 أولاً'); return; }
-  const inp = document.getElementById('faultPin'), pin = pinTxt(inp && inp.value);
+  const inp = document.getElementById('faultPin'), pin = pinTxt(inp && inp.value); if(inp) inp.value = ''; // emptied now, so the next try is not mixed with this one
   checkPin(pin, say, () => {
     if(S.fsm !== 'FAULT_LATCHED' || !S.rstC || !S.rstA) return;
     S.fsm = 'READY'; S.rstC = S.rstA = false; try{ localStorage.removeItem(FAULT_KEY); }catch(_){}
     openModal('safe'); say('✅ تم فك قفل العطل');
-  }, () => { const e = document.getElementById('faultPin'); if(e){ e.value = ''; e.focus(); } say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); });
+  }, () => { const e = document.getElementById('faultPin'); if(e) e.focus(); say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); });
 }
 function startSurveyScan(){
   if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
