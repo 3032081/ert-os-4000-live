@@ -49,11 +49,11 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- Live: `main`, with `claude/offline-libs` (`85999e0`) merged. The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
-- Claude: `claude/opening-tune` merged into `antigravity/map-tools`.
-- Antigravity: combined the best of `claude/opening-tune` (still 3D tagline without treasure/archaeology, `⛏️ التعدين`, `cardStars`, larger Windows badge, safe `_spPreset` applied only on `new_gps`) with `antigravity/map-tools` (`.sp-top-lang` above `.splash-card`, larger/clearer top status badges, no helper note, and synced 1-tap mode buttons inside the sidebar & bottom bar). Ready for owner review before merging to `main`.
-- `origin/claude/report-pdf`, `origin/claude/report-followup` and `origin/claude/offline-libs` are fully merged; Claude's connection cannot delete remote branches, so Antigravity or the owner deletes them.
-- Next: owner approval to merge `antigravity/map-tools` into `main`; other languages if the owner names them.
+- Live: `main`, with `antigravity/map-tools` + `claude/opening-tune` merged (opening page + top language bar + synced search mode buttons). The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
+- Claude: `claude/opening-tune` merged into `main`.
+- Antigravity: `antigravity/map-tools` merged into `main`; next work stays in the map, location and GPS section.
+- `origin/claude/report-pdf`, `origin/claude/report-followup`, `origin/claude/offline-libs` and `origin/claude/opening-tune` are fully merged.
+- Next: other languages if the owner names them; map, location and GPS improvements on `antigravity/map-tools`.
 
 ## سجل التسليم / Handoff log
 - 2026-12-25 — Antigravity — merged `origin/claude/opening-tune` into `antigravity/map-tools` and unified the best of both: kept Claude's `cardStars`, still 3D tagline (no archaeology/treasure), `⛏️ التعدين`, larger Windows badge, and safe `_spPreset` (applied on `new_gps` only from splash), combined with Antigravity's `.sp-top-lang` above `.splash-card`, clearer top badges, removal of `#spPresetNote`, and synced inside-app mode buttons (`🥇 ذهب وكوارتز`, `🕳️ فراغات وكهوف`, `🌊 مياه جوفية`, `⛏️ التعدين`). Next: owner review before merging to `main`.
