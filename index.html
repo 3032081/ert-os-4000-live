@@ -421,7 +421,7 @@
     </div>
 
     <!-- READY LAUNCH ACTIONS -->
-    <div id="splashActions" style="display:none;flex-direction:column;gap:9px;margin-top:4px">
+    <div id="splashActions" style="display:none;flex-direction:column;gap:9px;margin:auto 0">
       <div id="spLastBox" style="background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(212,175,55,.08));border:1px solid rgba(56,189,248,.38);border-radius:11px;padding:9px 12px;font-size:11.5px;color:#bae6fd" class="mono">
         آخر استخدام: جاهز للاستكمال
       </div>
@@ -4932,6 +4932,9 @@ function openSplash(withBoot=false, forceLock=false){
   const bp = document.getElementById('bootPanel'), sa = document.getElementById('splashActions'), sl = document.getElementById('splashLogin'), sc = document.getElementById('subCv');
   document.getElementById('splashScreen').classList.remove('hidden');
   const finish = () => {
+    const card = document.querySelector('.splash-card');
+    const h0 = (card && withBoot) ? card.offsetHeight : 0;
+    if(card && h0) card.style.minHeight = h0 + 'px';
     if(bp) bp.style.display = 'none';
     if(sc) sc.style.display = 'none';
     if(needLock){ renderSavedLoginUsers(); applyRememberedLogin(); if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
