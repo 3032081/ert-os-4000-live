@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — moved `#btnCloseSplash` (`✕`) to the top-right corner (`top:14px;right:14px`) outside `.splash-card` and enlarged it slightly (`44×44`, `18px`) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — moved `#splashScreen .win3d-badge` to the bottom-right corner (`bottom:14px;right:14px`) outside `.splash-card` while `#btnCloseSplash` (`✕`) stays at the top-left corner (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — moved `#btnCloseSplash` (`✕`) outside `.splash-card` to the fixed top-left corner (`top:12px;left:12px`) with `.win3d-badge` beside it (`left:56px`) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — moved `#splashScreen .win3d-badge` to top-left (`left:10px;right:auto`) on `>=1200px` and added `#btnCloseSplash` (`✕` calling `closeEntireApp()`) at top-left of `.splash-card` beside Sound (`🔊`); `#btnCloseApp` (`✕`) remains at the far-left of `#topHdr` (`antigravity/map-tools`). Next: owner review before merging to `main`.
