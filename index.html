@@ -66,9 +66,28 @@ const SCR = (() => {
   @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:5px}.hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:12.5px}}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
   header.expanded .hdr-extra{display:flex}
-  .top-center-tabs{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);z-index:1010;display:inline-flex;align-items:center;gap:5px;padding:2px 8px;background:linear-gradient(180deg,#0f172a,#082f49);border:1.5px solid #fbbf24;border-top:none;border-bottom:2.5px solid #b45309;border-radius:0 0 13px 13px;box-shadow:0 5px 14px rgba(56,189,248,.32)}
-  .top-center-tabs .btn{min-height:24px;height:24px;padding:0 14px;font-size:12px;font-weight:800;border-radius:8px;white-space:nowrap}
-  .top-dropdown-panel{position:fixed;left:50%;transform:translateX(-50%);top:88px;width:min(1080px,calc(100vw - 20px));max-height:70vh;overflow-y:auto;background:linear-gradient(180deg,#0c162b 0%,#060c18 100%);border:1.5px solid rgba(251,191,36,.72);border-radius:14px;padding:10px 12px;z-index:2200;box-shadow:0 22px 55px rgba(0,0,0,.86)}
+  /* Two grips the user can move to any side; each opens a full screen from its own side */
+  .app{position:relative}
+  .dock-grip{position:absolute;z-index:1500;width:148px;height:26px;padding:0;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:12px;font-weight:800;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 4px 12px rgba(56,189,248,.32)}
+  .dock-grip:hover,.dock-grip.on{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
+  .dock-grip[data-side="top"]{border-top:none;border-radius:0 0 12px 12px} .dock-grip[data-side="bottom"]{border-bottom:none;border-radius:12px 12px 0 0}
+  .dock-grip:is([data-side="left"],[data-side="right"]){width:26px;height:148px;flex-direction:column} .dock-grip:is([data-side="left"],[data-side="right"]) span{writing-mode:vertical-rl}
+  .dock-grip[data-side="left"]{border-left:none;border-radius:0 12px 12px 0} .dock-grip[data-side="right"]{border-right:none;border-radius:12px 0 0 12px}
+  .dock-panel{position:absolute;top:var(--dk-top,80px);left:0;right:0;bottom:0;z-index:1400;overflow:auto;align-content:start;padding:38px 42px;background:linear-gradient(180deg,#0c162b,#060c18);animation:dkTop .2s ease-out}
+  .dock-panel[data-side="bottom"]{animation-name:dkBot} .dock-panel[data-side="left"]{animation-name:dkLeft} .dock-panel[data-side="right"]{animation-name:dkRight}
+  @keyframes dkTop{from{transform:translateY(-100%)}} @keyframes dkBot{from{transform:translateY(100%)}} @keyframes dkLeft{from{transform:translateX(-100%)}} @keyframes dkRight{from{transform:translateX(100%)}}
+  .dock-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800;color:#fde047}
+  .dock-h>span:first-child{margin-inline-end:auto}
+  #botTaskbarBody.dock-panel{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px} #botTaskbarBody.dock-panel>.btn{min-height:84px;font-size:15px;white-space:normal}
+  #lineToolsBody.dock-panel{grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13px}
+  @media(max-width:700px){.dock-panel{padding:34px 30px}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:12.5px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
+  .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
+  @media(min-width:1000px){.modal.wide #modalBody{zoom:1.14}}
+  .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:max(118px,calc(21dvh / var(--ui,1) / 1.14));padding:12px 10px;border-radius:14px;background:linear-gradient(160deg,#0f172a,#090f1d);border:1.5px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  @media(max-width:700px){.hub{grid-template-columns:1fr 1fr}.hub button{min-height:118px}}
+  .hub button:hover{background:#16233f} .hub button:active{transform:translateY(2px)}
+  .hub button>span{font-size:34px;line-height:1.1} .hub button>b{font-size:15px;color:#fef08a} .hub button>small{font-size:11.5px;color:#cbd5e1;line-height:1.4}
   .os-clock{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(15,27,52,.96),rgba(23,37,68,.9));border:1.5px solid rgba(56,189,248,.55);box-shadow:0 2px 12px rgba(14,165,233,.22);cursor:pointer;transition:.15s;flex-shrink:0}
   .os-clock:hover{border-color:#fef08a;box-shadow:0 0 14px rgba(251,191,36,.35)}
   .os-clock-t{font-size:14.5px;font-weight:700;color:#fef08a;letter-spacing:.3px}
@@ -253,7 +272,7 @@ const SCR = (() => {
   .btn.snd-btn{min-width:42px;min-height:38px;font-size:17px;padding:4px 8px;border-color:#38bdf8}
   .btn.snd-btn.snd-off{border-color:#f87171;background:linear-gradient(180deg,#3b1520,#1c0a12)}
   @media(max-width:820px){
-    body.sq-pick .hdr-acts,body.sq-pick #btnExpandHdr,body.sq-pick #miniSec,body.sq-pick footer,body.sq-pick .drawer-edge-btn,body.sq-pick #fieldActionBar>:not(#gridBar),body.sq-pick #floatBot,body.sq-pick #secSplitter{display:none!important}
+    body.sq-pick .hdr-acts,body.sq-pick .dock-grip,body.sq-pick #miniSec,body.sq-pick footer,body.sq-pick .drawer-edge-btn,body.sq-pick #fieldActionBar>:not(#gridBar),body.sq-pick #floatBot,body.sq-pick #secSplitter{display:none!important}
     body.sq-on:not(.sq-more) #fieldActionBar>:not(#gridBar),body.sq-on:not(.sq-more) .hdr-acts,body.sq-on:not(.sq-more) footer,body.sq-on:not(.sq-more) #floatBot{display:none!important}
     body.sq-on:not(.sq-more) #miniSec{height:150px!important}
     body.sq-on:not(.sq-more) #miniSec .mini-sec-h{display:none}
@@ -284,7 +303,6 @@ const SCR = (() => {
   @media(max-width:380px){.brand-txt b{font-size:8.6px!important}.hdr-earth-wrap{width:46px!important}}
   body.map-off .g-ctrls,body.map-off .g-layers-sheet,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
-  #lineToolsBody{max-height:max(150px,calc(55vh / var(--ui,1) - 190px))!important;padding-inline-start:28px}
   @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
   #lineToolsBody .btn{white-space:normal;min-width:0;line-height:1.25;padding-inline:5px} #lineToolsBody :is(input,select){min-width:0}
   /* Map buttons shrink with a short map instead of leaving its edge */
@@ -303,7 +321,8 @@ const SCR = (() => {
   #guardNote.show{opacity:1;visibility:visible}
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
-  body.map-off #mapOff{display:grid;grid-template:minmax(0,.8fr) minmax(0,1.2fr)/repeat(3,minmax(0,1fr));gap:1px;background:#334155;padding-top:42px}
+  body.map-off #mapOff{display:grid;grid-template:minmax(0,.8fr) minmax(0,1.2fr)/repeat(2,minmax(0,1fr));gap:1px;background:#334155;padding-top:42px}
+  body.map-off.sq-on #mapOff{grid-template-columns:repeat(3,minmax(0,1fr))} body:not(.sq-on) .fv-p{display:none}
   #mapOff::before{content:'';position:absolute;inset:0 0 auto;height:42px;background:#000}
   body.map-off #floatBot{display:none!important}
   html[dir="ltr"] body.map-off .float-top{left:auto;right:8px}
@@ -317,8 +336,7 @@ const SCR = (() => {
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
   .fv-n .big{font-size:16px;color:#fde047;line-height:1.1}
-  @media(max-width:700px){#fieldActionBar>.row>div{flex-wrap:nowrap!important;flex-shrink:0;margin-inline-start:0!important}body.map-off #mapOff{grid-template:minmax(0,.8fr) auto minmax(0,1.2fr)/1fr 1fr}.fv{padding:3px 7px}.fv:last-child{grid-column:1/-1}.fv-i canvas,.fv-r canvas{display:none}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}.fv-e .fv-h span{display:none}}
-  #blackGridCanvas{width:100%;height:100%;display:block}
+  @media(max-width:700px){#fieldActionBar>.row>div{flex-wrap:nowrap!important;flex-shrink:0;margin-inline-start:0!important}body.map-off #mapOff{grid-template:minmax(0,.8fr) auto minmax(0,1.2fr)/1fr 1fr}.fv{padding:3px 7px}.fv:last-child{grid-column:1/-1} body.map-off:not(.sq-on) #mapOff{grid-template-rows:minmax(0,1fr) auto} body.map-off.sq-on #mapOff{grid-template-columns:1fr 1fr}.fv-i canvas,.fv-r canvas{display:none}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}.fv-e .fv-h span{display:none}}
   #sndPanel{position:fixed;z-index:3600;width:min(270px,calc(100vw - 16px));display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;background:#0c162b;border:1.5px solid rgba(56,189,248,.6);box-shadow:0 18px 50px rgba(0,0,0,.75);font-size:13px;color:#f1f5f9}
   #sndPanel[hidden]{display:none}
   #sndPanel .snd-h,#sndPanel .snd-v{display:flex;justify-content:space-between;align-items:center}
@@ -536,6 +554,8 @@ const SCR = (() => {
 </div>
 
 <div class="app">
+  <button id="btnLineToolsToggle" class="dock-grip" title="اضغط للفتح بكامل الشاشة، أو اسحبه إلى أي جانب"></button>
+  <button id="btnTaskbarBelow" class="dock-grip" title="اضغط للفتح بكامل الشاشة، أو اسحبه إلى أي جانب"></button>
 
   <!-- EXPANDABLE TOP OS TASKBAR -->
   <header id="topHdr">
@@ -582,10 +602,6 @@ const SCR = (() => {
       <button onclick="openModal('update')" id="btnUpdTop" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
       <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
       <button onclick="openModal('safe')" id="btnSafeTop" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
-    </div>
-    <div class="top-center-tabs">
-      <button id="btnLineToolsToggle" onclick="toggleLineTools()" class="btn btn-smart" title="أدوات العمق والمصفوفة والحقن والخط والانحناء">▼ التحكم</button>
-      <button id="btnTaskbarBelow" onclick="toggleBottomTaskbar()" class="btn btn-smart" title="فتح / طي المهام">▼ المهام</button>
     </div>
   </header>
 
@@ -867,7 +883,7 @@ const SCR = (() => {
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
             <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas>
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
-          <section class="fv"><div class="fv-h">🎯 المستخرجات<div class="fv-b"><button id="blackModeBtn" onclick="toggleBlackDiagramMode()" class="btn btn-purp">📊 مخطط: تلقائي (2D/3D)</button></div></div><canvas id="blackGridCanvas"></canvas></section>
+          <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span></div><canvas id="fvPlan"></canvas></section>
         </div>
         <!-- REAL GOOGLE MAPS-STYLE FLOATING SIDE CONTROLS (2 NON-OVERLAPPING COLUMNS) -->
         <div class="g-ctrls">
@@ -1058,7 +1074,7 @@ const SCR = (() => {
       <!-- TEST / FIX / RUN / PAUSE ACTION BAR BELOW GOOGLE MAPS -->
       <div id="fieldActionBar" class="field-act-bar">
         <div id="gridBar" style="display:none;width:100%;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 9px;border:1.5px solid rgba(251,191,36,.6);border-radius:11px;background:#14223e"></div>
-        <div id="botTaskbarBody" class="top-dropdown-panel" style="display:none;flex-wrap:wrap;align-items:center;gap:6px">
+        <div id="botTaskbarBody" class="dock-panel" style="display:none">
           <button onclick="installPwaApp()" class="btn btn-sky">📲 تثبيت التطبيق أوفلاين</button>
           <button onclick="openModal('files')" data-i18n="files" class="btn btn-gold">💾 الملفات المحفوظة</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
@@ -1071,7 +1087,7 @@ const SCR = (() => {
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
         </div>
-        <div id="lineToolsBody" class="top-dropdown-panel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px">
+        <div id="lineToolsBody" class="dock-panel" style="display:none">
           <!-- GPS, OFFLINE MAP & IMPORTANT QUICK CONTROLS -->
           <div class="card sky">
             <div class="card-h" style="color:#7dd3fc">
@@ -1648,20 +1664,10 @@ function applyMapEnabledState(){
 function mapNeed(){ if(MAP_WEBGL_UNAVAILABLE){ guardNote('⚠️ الخريطة غير متاحة — اكتب الإحداثي يدوياً من (التحكم)'); return false; } if(MAP_OFF) toggleMapEnabled(); return true; }
 function toggleMapEnabled(){
   if(MAP_WEBGL_UNAVAILABLE){ guardNote('⚠️ الخريطة لا تعمل على هذا الجهاز الآن — فعّل تسريع الرسومات من إعدادات المتصفح ثم أعد فتح البرنامج'); return; }
-  S.mapDisabled = !S.mapDisabled;
+  S.mapDisabled = !S.mapDisabled; S._sqMap = false;
   try{ localStorage.setItem('ert_os_map_disabled_v1', S.mapDisabled ? '1' : '0'); }catch(_){}
   applyMapEnabledState();
   setStatus(MAP_OFF ? '⬛ تم إغلاق الخريطة — وضع الشاشة السوداء المقسمة (إلكترودات + حقن + قراءة)' : '🗺️ تم تفعيل الخريطة');
-}
-S.blackDiagramMode = 'auto'; // 'auto' | '2d' | '3d'
-function toggleBlackDiagramMode(){
-  const order = ['auto', '2d', '3d'];
-  S.blackDiagramMode = order[(order.indexOf(S.blackDiagramMode || 'auto') + 1) % order.length];
-  const btn = document.getElementById('blackModeBtn');
-  if(btn){
-    btn.textContent = S.blackDiagramMode === 'auto' ? '📊 مخطط: تلقائي (2D/3D)' : S.blackDiagramMode === '3d' ? '🧊 مخطط: 3D مجسم' : '📊 مخطط: 2D مقطع';
-  }
-  drawBlackGridCanvas();
 }
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -1713,111 +1719,28 @@ function drawFieldSide(){
   put('fvRho', last ? last.rho + ' Ω·m' : '—'); put('fvV', last ? last.v + ' mV' : '—'); put('fvZ', last ? fmtD(last.z) : '—'); put('fvCnt', `${i}/${n}`);
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
-function drawBlackGridCanvas(){
-  drawFieldSide();
-  const P = prepCanvas(document.getElementById('blackGridCanvas')); if(!P) return;
-  const { ctx:x, W, H } = P;
-  const padL = 36, padR = 6;
-  const g = S.grid, isSquare = !!(g && g.on && g.n > 1);
-  const nE = Math.max(4, S.electrodes.length || S.nElec || 16);
-  const curQ = (S.readings && S.readings[Math.min(S.scanIdx, Math.max(0, S.readings.length - 1))]) || null;
-  const active = S.scanning && curQ ? curQ : (S.scanIdx > 0 && S.readings[S.scanIdx - 1]) || null;
-  const want3d = S.blackDiagramMode === '3d' || (S.blackDiagramMode === 'auto' && isSquare);
-  const usableW = W - padL - padR;
-
-  const diagTop = 6;
-  // 2. BOTTOM ZONE DIRECTLY UNDER ELECTRODES: 2D or 3D EXTRACTED RESULTS DIAGRAM
-  const diagH = Math.max(40, H - diagTop - 8);
-  const maxZ = Math.max(10, effDepth());
-  const prog = (S.readings && S.readings.length) ? Math.min(1, (S.scanIdx || 0) / S.readings.length) : 0;
-  const doneCnt = S.scanIdx || 0, totCnt = (S.readings && S.readings.length) || 0;
-  const pct = totCnt ? Math.round((doneCnt / totCnt) * 100) : 0;
-
-  if(want3d){
-    // 3D ISOMETRIC SUBSURFACE EXTRACTED RESULTS BLOCK
-    const bw = Math.min(usableW * 0.42, diagH * 0.6), bh = bw * 0.42, bz = diagH * 0.46;
-    const cx = W / 2, cy = diagTop + diagH / 2 - bz * 0.15;
-    const proj = (xn, yn, zn) => {
-      const u = xn - 0.5, v = yn - 0.5;
-      return {
-        px: cx + (u - v) * bw,
-        py: cy + (u + v) * bh + zn * bz - bz * 0.35
-      };
-    };
-    // Back/bottom wireframe
-    const c000 = proj(0,0,0), c100 = proj(1,0,0), c110 = proj(1,1,0), c010 = proj(0,1,0);
-    const c001 = proj(0,0,1), c101 = proj(1,0,1), c111 = proj(1,1,1), c011 = proj(0,1,1);
-    x.fillStyle = 'rgba(15, 23, 42, 0.55)';
-    x.beginPath(); x.moveTo(c000.px,c000.py); x.lineTo(c100.px,c100.py); x.lineTo(c110.px,c110.py); x.lineTo(c010.px,c010.py); x.closePath(); x.fill();
-    x.strokeStyle = 'rgba(56, 189, 248, 0.48)'; x.lineWidth = 1.2;
-    [[c000,c100],[c100,c110],[c110,c010],[c010,c000],[c001,c101],[c101,c111],[c111,c011],[c011,c001],[c000,c001],[c100,c101],[c110,c111],[c010,c011]].forEach(([a,b]) => {
-      x.beginPath(); x.moveTo(a.px,a.py); x.lineTo(b.px,b.py); x.stroke();
-    });
-    // Plot 3D extracted voxels & anomalies
-    const cols3d = 12, rows3d = isSquare ? Math.min(8, g.n) : 4, deps3d = 6;
-    const pts3d = [];
-    for(let zi = 0; zi < deps3d; zi++){
-      const zN = (zi + 0.5) / deps3d;
-      for(let yi = 0; yi < rows3d; yi++){
-        const yN = (yi + 0.5) / rows3d;
-        for(let xi = 0; xi < cols3d; xi++){
-          const xN = (xi + 0.5) / cols3d;
-          if(prog > 0.02 && xN <= Math.max(0.15, prog * 1.05)){
-            const rho = evalSubsurface(xN, zN);
-            if(rho > 650 || rho < 55 || zi === 2){
-              const pt = proj(xN, yN, zN);
-              pts3d.push({ ...pt, rho, depthKey: xN + yN + zN, big: rho > 900 || rho < 45 });
-            }
-          }
-        }
-      }
-    }
-    pts3d.sort((a, b) => a.depthKey - b.depthKey);
-    pts3d.forEach(p => {
-      x.beginPath(); x.arc(p.px, p.py, p.big ? 6.5 : 3.4, 0, Math.PI * 2);
-      x.fillStyle = ertColor(p.rho, p.big ? 0.92 : 0.45); x.fill();
-    });
-    x.font = '800 11px system-ui'; x.textAlign = 'left';
-    x.fillStyle = '#7dd3fc'; x.fillText(`Z=${maxZ.toFixed(0)}m`, c011.px - 40, c011.py + 12);
-  } else {
-    // 2D PROGRESSIVE ERT RESISTIVITY CROSS-SECTION UNDER ELECTRODES
-    const cols = 32, rows = 12;
-    const cw = usableW / cols, ch = diagH / rows;
-    x.fillStyle = 'rgba(10, 16, 30, 0.82)';
-    x.fillRect(padL, diagTop, usableW, diagH);
-    const revCols = prog > 0.01 ? Math.max(1, Math.round(cols * Math.min(1, prog * 1.05))) : 0;
-    for(let ci = 0; ci < revCols; ci++){
-      const xN = (ci + 0.5) / cols;
-      for(let ri = 0; ri < rows; ri++){
-        const zN = (ri + 0.5) / rows;
-        const rho = evalSubsurface(xN, zN);
-        x.fillStyle = ertColor(rho, 0.88);
-        x.fillRect(padL + ci * cw, diagTop + ri * ch, cw + 0.6, ch + 0.6);
-      }
-    }
-    x.strokeStyle = 'rgba(56, 189, 248, 0.45)'; x.lineWidth = 1.2;
-    x.strokeRect(padL, diagTop, usableW, diagH);
-    // Depth ticks on left
-    x.fillStyle = '#94a3b8'; x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'right';
-    [0, 0.5, 1].forEach(f => {
-      const yy = diagTop + f * diagH;
-      x.fillText(`${(f * maxZ).toFixed(0)}m`, padL - 5, yy + 3);
-    });
-    // Overlay AI targets if any readings exist
-    if(prog > 0.05 && typeof runAiInterpretation === 'function'){
-      try{
-        const ai = runAiInterpretation();
-        (ai.anomalies || []).filter(t => t.x / Math.max(.01, (S.count - 1) * spM()) <= Math.min(1, prog * 1.05)).slice(0, 4).forEach((t, i) => {
-          const tx = padL + t.x / Math.max(.01, (S.count - 1) * spM()) * usableW;
-          const ty = diagTop + Math.min(0.92, (t.z || 2) / maxZ) * diagH;
-          x.beginPath(); x.arc(tx, ty, 7, 0, Math.PI * 2);
-          x.strokeStyle = '#fef08a'; x.lineWidth = 2; x.stroke();
-          x.fillStyle = '#fef08a'; x.font = '800 10px ui-monospace, monospace'; x.textAlign = 'center';
-          x.fillText(`T${i+1}`, tx, ty - 10);
-        });
-      }catch(_){}
-    }
+function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
+// The square seen from above, drawn from its sizes only: no map is needed
+function squarePlan(cv, fill = .94, len = gridLen(), wid = gridWid()){
+  const P = cv && prepCanvas(cv); if(!P) return null; const { ctx:c, W, H } = P, g = S.grid, N = S.count, padX = 50, padY = 17, k = Math.min((W - 2 * padX) / gridLen(), (H - 2 * padY) / gridWid()) * fill, w = len * k, h = wid * k, x0 = (W - (fill > .9 ? w : gridLen() * k)) / 2, y0 = fill > .9 ? (H - h) / 2 : padY;
+  c.fillStyle = 'rgba(56,189,248,.07)'; c.fillRect(x0, y0, w, h); c.strokeStyle = '#38bdf8'; c.lineWidth = 1.2; c.strokeRect(x0, y0, w, h);
+  const q = S.readings.length && (S.scanning || S.scanIdx) ? S.readings[Math.min(S.readings.length - 1, S.scanIdx)] : null, dot = Math.min(3.4, w / N * .3, h / g.n * .4), lab = Math.max(1, Math.ceil(13 / (h / (g.n - 1))));
+  for(let i = 0; i < g.n; i++){
+    const y = y0 + h * i / (g.n - 1), cur = i === g.cur, col = g.lines[i] ? '#22c55e' : cur ? '#fde047' : '#64748b';
+    c.strokeStyle = col; c.lineWidth = cur ? 2.4 : 1.3; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + w, y); c.stroke();
+    if(dot > .9) for(let e = 0; e < N; e++){ const u = cur && q && (e + 1 === q.a || e + 1 === q.b) ? '#ef4444' : cur && q && (e + 1 === q.m || e + 1 === q.n) ? '#38bdf8' : ''; c.fillStyle = u || col; c.beginPath(); c.arc(x0 + w * e / (N - 1), y, u ? dot * 1.7 : dot, 0, 7); c.fill(); }
+    if(cur || i % lab === 0 && Math.abs(i - g.cur) >= lab){ c.fillStyle = col; c.font = '800 10.5px system-ui'; c.textAlign = 'right'; c.fillText(String(i + 1), x0 - 8, y + 4); }
   }
+  c.fillStyle = '#7dd3fc'; c.font = '800 11px system-ui'; c.textAlign = 'center'; c.fillText(`${len.toFixed(1)} م`, x0 + w / 2, y0 - 5); c.textAlign = 'left'; c.fillText(`${wid.toFixed(1)} م`, x0 + w + 14, y0 + h / 2 + 4);
+  return { x:x0 + w, y:y0 + h, x0, y0, k, c };
+}
+// Dragging the corner of the drawing changes length and width
+function squarePlanDrag(cv){
+  const fill = .72, draw = (l, w) => { const r = squarePlan(cv, fill, l, w); if(r && !gridBusy()){ r.c.fillStyle = '#fde047'; r.c.beginPath(); r.c.arc(r.x, r.y, 8, 0, 7); r.c.fill(); r.c.strokeStyle = '#050a14'; r.c.lineWidth = 2; r.c.stroke(); } return r; };
+  const r = draw(); let on = false, L = 0, W = 0; if(!r || gridBusy()) return;
+  cv.onpointerdown = e => { const [x, y] = SCR.at(e, cv); if(Math.hypot(x - r.x, y - r.y) > 26) return; on = true; L = gridLen(); W = gridWid(); cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { const [x, y] = SCR.at(e, cv); cv.style.cursor = Math.hypot(x - r.x, y - r.y) < 26 || on ? 'nwse-resize' : ''; if(!on) return; L = Math.max(r.k ? 24 / r.k : 1, Math.round((x - r.x0) / r.k)); W = Math.max(r.k ? 24 / r.k : 1, Math.round((y - r.y0) / r.k)); draw(L, W); };
+  cv.onpointerup = () => { if(!on) return; on = false; gridApply('len', L); gridApply('w', W); openModal('grid'); }; cv.onpointercancel = () => { on = false; draw(); };
 }
 function makeMap(o){ try{ return new window.maplibregl.Map(o); } catch(_){ return mapStandIn(); } }
 const map = makeMap({
@@ -2745,9 +2668,15 @@ function gridSaveLine(){
 function gridCommit(){ if(gridFinished()){ S.grid.lines[S.grid.cur] = S.readings; S.grid.vol = null; } }
 function gridRedoLine(){ const g = S.grid; stashUnsaved(); g.lines[g.cur] = null; g.vol = null; S.scanning = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.unsaved = gridDone() > 0; syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); saveLastSession(); setStatus(`↺ الخط ${g.cur + 1} جاهز لإعادة المسح`); if(S.openModalId === 'grid') openModal('grid'); }
 function gridSaveAll(){ gridCommit(); if(quickSaveAfterScan() === false) return; syncScanBtns(); openModal('grid'); setStatus(`💾 تم حفظ المربع كله: ${gridDone()} خطوط في ملف واحد`); }
+function gridHideMap(){ if(!MAP_OFF){ S._sqMap = S.mapDisabled = true; applyMapEnabledState(); } }
 function gridApply(k, v){ // one place for every change to the square; width g.w is what stays fixed
   const g = S.grid, num = Math.max(0, +v || 0); S.scanning = false; stashUnsaved();
-  if(k === 'on'){ g.on = !!v; if(v && !g._sized){ g._sized = true; g.w = gridLen(); } }
+  if(k === 'on'){
+    g.on = !!v; if(v && !g._sized){ g._sized = true; g.w = gridLen(); }
+    // Squares work on the field screen; the map comes back with the single line if it was open before
+    if(v) gridHideMap(); else if(!v && S._sqMap){ S._sqMap = S.mapDisabled = false; applyMapEnabledState(); }
+  }
+  if(k === 'az'){ S.azDeg = ((+v || 0) % 360 + 360) % 360; document.getElementById('rngAz').value = S.azDeg; document.getElementById('azLbl').textContent = S.azDeg + '°'; }
   if(k === 'n') g.n = Math.max(2, Math.min(33, Math.round(num)));
   if(k === 'gap' && num > 0) g.n = Math.max(2, Math.min(33, Math.round(g.w / num) + 1));
   if(k === 'w' && num > 0) g.w = Math.min(5000, num);
@@ -2823,6 +2752,7 @@ const GRID_PT_TH = '<tr><th>النقطة</th><th>X (م)</th><th>Y (م)</th><th>Z
 function gridPtsTable(){ const e = document.getElementById('gpTable'); if(e) e.innerHTML = S.grid.pts.length ? `<table><thead>${GRID_PT_TH}<th></th></tr></thead><tbody>${gridPtRows(true)}</tbody></table>` : ''; }
 let _ptMarkers = [];
 function gridShowOnMap(){
+  if(!mapNeed()) return;
   closeModal(); renderAiTargetPinsOnMap(gridTargets()); _ptMarkers.forEach(m => m.remove()); _ptMarkers = [];
   const g = S.grid, L = g.pts.map((p, i) => ['P' + (i+1), p]); if(g.pt) L.push(['◎', g.pt]);
   L.forEach(([n, p]) => { const q = gridPtInfo(p), el = document.createElement('div'); el.className = 'flag-lbl'; el.style.cssText = 'color:#f0abfc;border:2px solid #f0abfc'; el.textContent = `${n} X${q.x.toFixed(1)} Y${q.y.toFixed(1)} Z${q.z.toFixed(1)}m`; _ptMarkers.push(new maplibregl.Marker({ element:el, anchor:'bottom' }).setLngLat([q.lon, q.lat]).addTo(map)); });
@@ -2986,11 +2916,13 @@ function gridModal(t, b){
   t.textContent = '▦ مسح مربع ثلاثي الأبعاد (خطوط متوازية مدمجة)';
   b.innerHTML = `<div style="display:flex;flex-direction:column;gap:9px">
     <div class="grid2"><button onclick="gridConfig('on',false)" class="btn ${g.on?'':'btn-gold'}">${SVG_LINE_ICON}<span>خط</span></button><button onclick="gridConfig('on',true)" class="btn ${g.on?'btn-gold':''}">${SVG_SQ_ICON}<span>مربعات</span></button></div>
-    ${!g.on ? '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.8">اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.</div><button onclick="gridPick()" class="btn btn-gold" style="min-height:44px">📍 حدد المربع على الخريطة</button>' : `
+    ${!g.on ? '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.8">اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.</div><button onclick="gridConfig(\'on\',true)" class="btn btn-gold" style="min-height:44px">▦ ابدأ نظام المربعات بدون خريطة</button>' : `
     <div class="card gold"><div class="card-h">1. حدد المربع</div>
-      <button onclick="gridPick()" class="btn btn-gold" style="min-height:44px" ${dis}>📍 حدد المربع على الخريطة (3 لمسات)</button>
+      <div style="font-size:12px;color:#cbd5e1">اكتب المقاسات، أو اسحب الركن الأصفر في الرسم. لا يحتاج إلى خريطة.</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;font-size:11.5px">
-      ${[['len','الطول X (م)',gridLen()],['w','العرض Y (م)',g.w],['n','عدد الخطوط',g.n],['gap','بين الخطوط (م)',g.gap]].map(f => `<label>${f[1]}<input type="number" min="0.05" step="any" value="${+f[2].toFixed(2)}" onchange="gridConfig('${f[0]}',this.value)" style="width:100%" class="mono" ${dis}></label>`).join('')}</div>
+      ${[['len','الطول X (م)',gridLen()],['w','العرض Y (م)',g.w],['n','عدد الخطوط',g.n],['gap','بين الخطوط (م)',g.gap],['az','اتجاه الخط (°)',S.azDeg]].map(f => `<label>${f[1]}<input type="number" min="0" step="any" value="${+f[2].toFixed(2)}" onchange="gridConfig('${f[0]}',this.value)" style="width:100%" class="mono" ${dis}></label>`).join('')}</div>
+      <canvas id="sqPlan" style="width:100%;height:250px;background:#000;border-radius:10px;touch-action:none"></canvas>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><button onclick="snapStartToGps();openModal('grid')" class="btn" ${dis}>📍 ابدأ من موقعي</button>${MAP_WEBGL_UNAVAILABLE ? '' : `<button onclick="gridPick()" class="btn" ${dis}>🗺️ اختياري: حدده على الخريطة</button>`}</div>
       <div class="mono" style="font-size:11.5px;color:#7dd3fc;line-height:1.8">${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • ${g.n} خطوط × ${S.count} قطب • ${S.readings.length * g.n} قراءة • زمن الحقن ≈ ${hh}س ${mm}د</div>
       <div style="font-size:11.5px;color:${q[0]}">كثافة الخطوط: ${q[1]} (${ratio.toFixed(1)} × المسافة بين الأقطاب)</div>
       ${busy ? '<div style="font-size:11.5px;color:#cbd5e1">🔒 المربع ثابت أثناء العمل. لتغييره اضغط «مربع جديد» — وعملك الحالي يبقى محفوظاً.</div>' : ''}</div>
@@ -3009,7 +2941,7 @@ function gridModal(t, b){
     <div style="overflow-x:auto"><table>${GRID_TH}<tbody>${gridRowsHtml(gridTargets())}</tbody></table></div>
     <div style="font-size:11px;color:#fca5a5;line-height:1.7">⚠️ محاكاة — ليست نتائج ميدانية. المجسم مدمج من ${done} خطوط متوازية، وما بين الخطوط محسوب بالاستيفاء وليس مقاساً.</div>` : `<div style="font-size:12px;color:#cbd5e1">يظهر المجسم وتحديد النقاط بعد حفظ خطين على الأقل، ويتحدث مع كل خط جديد.</div>`}`}
   </div>`;
-  document.getElementById('modalBg').classList.add('open'); gridBar();
+  document.getElementById('modalBg').classList.add('open'); gridBar(); if(g.on) requestAnimationFrame(() => squarePlanDrag(document.getElementById('sqPlan')));
   const c = document.getElementById('gridCanvas'); if(!c) return;
   gridSecPointer(document.getElementById('gridSec')); gridPtsTable(); { const T = gridTargets()[0]; gridSetPt(g.pt || (T ? { x:T.x/V.L, y:T.y/V.W, z:T.z/V.D } : { x:.5, y:.5, z:.4 })); }
   let p = null, d0 = null; c.onpointerdown = e => { e.stopPropagation(); d0 = [e.clientX, e.clientY]; p = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
@@ -3053,6 +2985,7 @@ function gridState(){ const g = S.grid; return { on:g.on, n:g.n, gap:g.gap, w:g.
 function applyGridState(d, scanIdx){ // rebuilds each finished line from its settings
   const g = S.grid; gridInvalidate(); if(!d){ g.on = false; return; }
   Object.assign(g, { on:!!d.on, n:d.n || 9, gap:d.gap || 15, w:d.w || ((d.n || 9) - 1) * (d.gap || 15), _sized:!!d.sized });
+  if(g.on) gridHideMap(); // a reopened square also starts without the map
   if(!g.on) return;
   _gridKeep = _quietRebuild = true;
   try{ (d.done || []).forEach(i => { g.cur = i; rebuildSurvey(false); g.lines[i] = S.readings; }); } finally { _gridKeep = _quietRebuild = false; }
@@ -3376,6 +3309,7 @@ function setBendMode(m){
 }
 function selectSingleElec(v){ S.singleElec = parseInt(v,10); buildBentLine(); drawAllMapLayers(); }
 function startPickSingleElec(){
+  if(!mapNeed()) return;
   S.bendMode='single'; S.pickMode='single';
   document.getElementById('btnPickSingle').classList.add('on');
   if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed');
@@ -4489,7 +4423,7 @@ function drawTomoCanvas(){
 function openModal(id){
   S.openModalId = id;
   const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
-  act.style.display = 'none';
+  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings');
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'tomo'){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
@@ -4670,22 +4604,22 @@ function openModal(id){
     </div>`;
     if(spg === 'home'){
       t.textContent = '⚙️ مركز الإعدادات الشامل';
-      const _hubCard = (key, ico, ttl, sub, col) => `<button type="button" onclick="S.settingsPage='${key}';openModal('settings')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:14px;background:linear-gradient(160deg,#0f172a,#090f1d);border:1.5px solid ${col};color:#f8fafc;cursor:pointer;text-align:center;min-height:112px;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .14s ease">
-        <span style="font-size:30px;line-height:1">${ico}</span>
-        <b style="font-size:13px;color:#fef08a">${ttl}</b>
-        <span style="font-size:10.5px;color:#94a3b8;line-height:1.35">${sub}</span>
-      </button>`;
-      b.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px">
-        ${_hubCard('lang','🌐','اللغة والوحدات','الواجهة، المتر/سم، نوع الخريطة','rgba(251,191,36,.55)')}
-        ${_hubCard('scan','⚡','المسح والحقن','العمق، مدة الحقن، شفافية الخريطة','rgba(56,189,248,.55)')}
-        ${_hubCard('screen','🖥️','الشاشة والجودة','دقة العرض، السطوع، حجم الخط','rgba(125,211,252,.55)')}
-        ${_hubCard('maps','🗺️','الخرائط والـ GPS','تفعيل الخريطة، GPS، الطبقات، الكاش','rgba(34,211,238,.55)')}
-        ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت، نغمة الفتح، نقرات الويندوز','rgba(250,204,21,.55)')}
-        ${_hubCard('google','📧','حساب Google و Drive','الدخول بـ Gmail، المفضلات، رفع Drive','rgba(74,222,128,.55)')}
-        ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة التلقائية، المنطقة الزمنية، 12/24','rgba(167,139,250,.55)')}
-        ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز، إضافة مستخدمين وصلاحيات','rgba(248,113,113,.55)')}
-        ${_hubCard('offline','📡','الأوفلاين وتثبيت التطبيق','تثبيت PWA، نسخة ملف واحد، الكاش','rgba(14,165,233,.55)')}
-        ${_hubCard('tools','🧰','المهام والتقارير والأدوات','الملفات، التقارير، الجدول، المنحنيات، التحديث','rgba(245,158,11,.55)')}
+      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" onclick="${/\(/.test(go) ? go : `S.settingsPage='${go}';openModal('settings')`}" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
+      b.innerHTML = `<div class="hub">
+        ${_hubCard("closeModal();toggleLineTools(true)",'🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء','rgba(56,189,248,.75)')}
+        ${_hubCard("openModal('safe')",'🛡️','الأمان','حالة الحماية والأعطال واختبار النظام','rgba(248,113,113,.75)')}
+        ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.55)')}
+        ${_hubCard('scan','⚡','المسح والحقن','العمق ومدة الحقن وشفافية الخريطة','rgba(56,189,248,.55)')}
+        ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع وحجم الواجهة','rgba(125,211,252,.55)')}
+        ${_hubCard('lang','🌐','اللغة والوحدات','لغة الواجهة ووحدة المسافة ونوع الخريطة','rgba(251,191,36,.55)')}
+        ${_hubCard('maps','🗺️','الخرائط والموقع','تفعيل الخريطة والموقع والطبقات','rgba(34,211,238,.55)')}
+        ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح والنقرات','rgba(250,204,21,.55)')}
+        ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.55)')}
+        ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات','rgba(74,222,128,.55)')}
+        ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.55)')}
+        ${_hubCard('tools','🧰','الملفات والتقارير والأدوات','الملفات والتقرير والجدول والمنحنيات','rgba(245,158,11,.55)')}
+        ${_hubCard("openModal('power')",'⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله','rgba(96,165,250,.55)')}
+        ${_hubCard("openModal('about')",'ℹ️','عن البرنامج','الإصدار والشركة والمواصفات','rgba(148,163,184,.55)')}
       </div>`;
     } else if(spg === 'lang'){
       t.textContent = '🌐 اللغة والوحدات';
@@ -4741,7 +4675,7 @@ function openModal(id){
       t.textContent = '🗺️ إعدادات الخرائط والـ GPS';
       b.innerHTML = `${_backBar('🗺️ الخرائط والملاحة والـ GPS')}<div class="card sky" style="gap:10px">
         <div class="grid2" style="gap:8px">
-          <button type="button" onclick="toggleMapEnabled();openModal('settings')" class="btn ${S.mapEnabled!==false?'btn-green':'btn-red'}">${S.mapEnabled!==false?'🗺️ الخريطة: مفعّلة ✓':'🚫 الخريطة: معطّلة'}</button>
+          <button type="button" onclick="toggleMapEnabled();openModal('settings')" class="btn ${!MAP_OFF?'btn-green':'btn-red'}">${!MAP_OFF?'🗺️ الخريطة: مفعّلة ✓':'🚫 الخريطة: معطّلة'}</button>
           <button type="button" onclick="activateRealGps()" class="btn btn-sky">📡 تشغيل GPS الحي</button>
           <button type="button" onclick="snapStartToGps()" class="btn btn-gold">📍 تثبيت البداية على GPS</button>
           <button type="button" onclick="precacheAreaTiles()" class="btn btn-purp">⬇️ حفظ المنطقة أوفلاين</button>
@@ -4951,6 +4885,11 @@ function openModal(id){
         <button onclick="openModal('tbl')" class="btn btn-sky" style="min-height:58px">📊 جدول القراءات</button>
         <button onclick="openModal('elecs')" class="btn btn-green" style="min-height:58px">🔌 حالة الأقطاب</button>
         <button onclick="openModal('safe')" class="btn btn-red" style="min-height:58px">🛡️ الأمان والمعايرة</button>
+        <button onclick="openModal('rc')" class="btn btn-sky" style="min-height:58px">⚡ مقاومة الأقطاب</button>
+        <button onclick="openModal('grid')" class="btn btn-purp" style="min-height:58px">▦ مسح المربعات</button>
+        <button onclick="openModal('tomo')" class="btn btn-gold" style="min-height:58px">🧊 المقطع والمجسم</button>
+        <button onclick="openModal('csv_read')" class="btn btn-sky" style="min-height:58px">📥 قراءات حقيقية من CSV</button>
+        <button onclick="openModal('saved_pins')" class="btn btn-purp" style="min-height:58px">🔖 الأماكن المحفوظة</button>
         <button onclick="openModal('update')" class="btn btn-gold" style="min-height:58px">🔄 التحديث وحالة النظام</button>
       </div>`;
     }
@@ -5227,18 +5166,7 @@ function toggleTaskbarExpand(){
   if(btn) btn.textContent = exp ? (t.collapseHdr || '▲ المهام') : (t.expandHdr || '▼ المهام');
   setTimeout(() => { map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }, 60);
 }
-function toggleBottomTaskbar(forceOpen){
-  const body = document.getElementById('botTaskbarBody'), btn = document.getElementById('btnTaskbarBelow');
-  if(!body || !btn) return;
-  const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
-  if(open && typeof toggleLineTools === 'function') toggleLineTools(false);
-  const hdr = document.getElementById('topHdr');
-  if(open && hdr) body.style.top = (Math.round(hdr.getBoundingClientRect().bottom) + 4) + 'px';
-  body.style.display = open ? 'flex' : 'none';
-  const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('المهام') : 'المهام';
-  btn.textContent = (open ? '▲ ' : '▼ ') + lbl;
-  btn.classList.toggle('on', open);
-}
+function toggleBottomTaskbar(forceOpen){ dockOpen('botTaskbarBody', forceOpen); }
 
 const I18N = {
   ar:{ label:'🇸🇦 العربية', dir:'rtl',
@@ -5701,13 +5629,7 @@ function setLanguage(lang){
   });
   const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr'), bExp2 = document.getElementById('btnTaskbarBelow'), botBody = document.getElementById('botTaskbarBody');
   if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
-  const _tbLbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('المهام') : 'المهام';
-  if(bExp2 && botBody) bExp2.textContent = (botBody.style.display === 'flex' ? '▲ ' : '▼ ') + _tbLbl;
-  const ltBody = document.getElementById('lineToolsBody'), ltBtn = document.getElementById('btnLineToolsToggle');
-  if(ltBody && ltBtn){
-    const _ltLbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
-    ltBtn.textContent = (ltBody.style.display === 'grid' ? '▲ ' : '▼ ') + _ltLbl;
-  }
+  if(typeof L10N !== 'undefined') dockSync();
   // Translate dropdown options so no Arabic leaks into other languages
   const sc = document.getElementById('selCount');
   if(sc) Array.from(sc.options).forEach(o => { o.textContent = `${o.value} ${tr('elecsUnit','Electrodes')}`; });
@@ -6209,24 +6131,57 @@ function toggleFloatHud(forceMin){
   fb.classList.toggle('min', min);
   btn.textContent = min ? '▲' : '▼';
 }
-function toggleLineTools(forceOpen){
-  const body = document.getElementById('lineToolsBody'), btn = document.getElementById('btnLineToolsToggle');
-  if(!body || !btn) return;
-  const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
-  if(open && typeof toggleBottomTaskbar === 'function') toggleBottomTaskbar(false);
-  const hdr = document.getElementById('topHdr');
-  if(open && hdr) body.style.top = (Math.round(hdr.getBoundingClientRect().bottom) + 4) + 'px';
-  body.style.display = open ? 'grid' : 'none';
-  document.body.classList.toggle('tools-open', open);
-  const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
-  btn.textContent = (open ? '▲ ' : '▼ ') + lbl;
-  btn.classList.toggle('on', open);
+// ================= MOVABLE GRIPS (CONTROL / TASKS) =================
+// Each grip can be dragged along and between the four sides; its panel fills the work area, coming from that side
+const DOCK = { lineToolsBody:{ btn:'btnLineToolsToggle', lbl:'التحكم', side:'top', at:.5 }, botTaskbarBody:{ btn:'btnTaskbarBelow', lbl:'المهام', side:'top', at:.5 } };
+const DOCK_LEN = 148, DOCK_THICK = 26;
+const dockEl = id => document.getElementById(id);
+function toggleLineTools(forceOpen){ dockOpen('lineToolsBody', forceOpen); }
+function dockOpen(id, want){
+  const el = dockEl(id); if(!el) return; const open = typeof want === 'boolean' ? want : el.style.display === 'none';
+  if(open) Object.keys(DOCK).forEach(k => { if(k !== id) dockEl(k).style.display = 'none'; });
+  el.style.display = open ? 'grid' : 'none'; if(open) el.scrollTop = 0;
+  document.body.classList.toggle('tools-open', dockEl('lineToolsBody').style.display !== 'none'); dockSync();
 }
+function dockSync(){
+  const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
+  app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
+  if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){ const a = SCR.rect(app), r = dr.getBoundingClientRect(); used.push({ side:(r.left - a.left) / a.z > W / 2 ? 'right' : 'left', c:(r.top + r.height / 2 - a.top) / a.z }); }
+  const hit = (sd, c) => used.some(u => u.side === sd && Math.abs(u.c - c) < DOCK_LEN + 6);
+  Object.entries(DOCK).forEach(([id, d]) => {
+    const b = dockEl(d.btn), flat = d.side === 'top' || d.side === 'bottom', lo = (flat ? 0 : T) + DOCK_LEN / 2, hi = (flat ? W : H) - DOCK_LEN / 2, want = Math.max(lo, Math.min(hi, (flat ? 0 : T) + d.at * ((flat ? W : H - T))));
+    // the nearest free place on this side
+    let c = want; for(let k = 0; k < 400 && hit(d.side, c); k++){ const st = Math.ceil((k + 1) / 2) * 4 * (k % 2 ? -1 : 1), t = want + st; if(t >= lo && t <= hi) c = t; }
+    used.push({ side:d.side, c }); b.dataset.side = d.side; const L = c - DOCK_LEN / 2;
+    b.style.left = (flat ? L : d.side === 'left' ? 0 : W - DOCK_THICK) + 'px'; b.style.top = (!flat ? L : d.side === 'top' ? T : H - DOCK_THICK) + 'px';
+    const open = dockEl(id).style.display !== 'none', ar = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' }[d.side][+open], h = `<i style="font-style:normal">${ar}</i><span>${typeof L10N === 'undefined' ? d.lbl : L10N.txt(d.lbl)}</span>`;
+    if(b._h !== h){ b._h = h; b.innerHTML = h; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = d.side;
+  });
+}
+(function(){
+  const app = document.querySelector('.app'); let sv = {}; try{ sv = JSON.parse(localStorage.getItem('ert_os_dock_v1')) || {}; }catch(_){}
+  Object.entries(DOCK).forEach(([id, d]) => {
+    const q = sv[id]; if(q && ['top','bottom','left','right'].includes(q.side) && q.at >= 0 && q.at <= 1) Object.assign(d, { side:q.side, at:q.at });
+    const el = dockEl(id), b = dockEl(d.btn), h = document.createElement('div'); h.className = 'dock-h'; h.innerHTML = `<span>${d.lbl}</span><button class="btn btn-red" onclick="dockOpen('${id}', false)">✕ إغلاق</button>`; el.prepend(h); app.append(el);
+    let from = null, moved = false;
+    b.addEventListener('pointerdown', e => { if(e.button) return; from = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); });
+    b.addEventListener('pointermove', e => {
+      if(!from || !moved && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 7) return; moved = true;
+      const r = SCR.rect(app), T = dockEl('topHdr').offsetHeight, x = (e.clientX - r.left) / r.z, y = (e.clientY - r.top) / r.z, D = { top:Math.abs(y - T), bottom:Math.abs(r.height - y), left:x, right:r.width - x };
+      d.side = Object.keys(D).reduce((m, k) => D[k] < D[m] ? k : m); d.at = Math.max(0, Math.min(1, d.side === 'top' || d.side === 'bottom' ? x / r.width : (y - T) / (r.height - T))); dockSync();
+    });
+    const end = () => { if(from && moved) try{ localStorage.setItem('ert_os_dock_v1', JSON.stringify(Object.fromEntries(Object.entries(DOCK).map(([k, v]) => [k, { side:v.side, at:+v.at.toFixed(3) }])))); }catch(_){} from = null; };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    b.addEventListener('click', () => { if(moved){ moved = false; return; } dockOpen(id); });
+    // a tool that opens a window or needs a point on the map must not stay behind the panel
+    el.addEventListener('click', e => { if(e.target.closest('button')) setTimeout(() => { if(S.openModalId || S.pickMode) dockOpen(id, false); }, 0); });
+  });
+  dockEl('botTaskbarBody').querySelector('.dock-h button').before(dockEl('netStatePill'));
+  window.addEventListener('resize', () => dockSync()); if(window.ResizeObserver) new ResizeObserver(() => dockSync()).observe(dockEl('topHdr'));
+})();
 document.addEventListener('pointerdown', e => {
-  if(e.target.closest('#lineToolsBody,#botTaskbarBody,#btnLineToolsToggle,#btnTaskbarBelow')) return;
-  const lt = document.getElementById('lineToolsBody'), bt = document.getElementById('botTaskbarBody');
-  if(lt && lt.style.display !== 'none') toggleLineTools(false);
-  if(bt && bt.style.display !== 'none') toggleBottomTaskbar(false);
+  if(e.target.closest('.dock-panel,.dock-grip')) return;
+  Object.keys(DOCK).forEach(k => { if(dockEl(k).style.display !== 'none') dockOpen(k, false); });
 });
 
 function syncFromMirror(el){
@@ -6268,7 +6223,6 @@ setInterval(syncAllMirrors, 250);
 
 // Default Transparency/Depth HUD, Line Tools HUD, and Drawer to hidden/collapsed on startup
 toggleFloatHud(true);
-toggleLineTools(false);
 toggleDrawer(true);
 window.addEventListener('resize', syncDrawerEdgeBtn);
 // ================= LAST-SESSION AUTO-SAVE ON CLOSE & STARTUP OPENING PAGE =================
@@ -8257,6 +8211,8 @@ const L10N = (() => {
   Object.assign(EN, {"🔐 تسجيل دخول فعلي بحساب Google": "🔐 Sign in with Google", "تسجيل دخول فعلي بحساب Google / Gmail": "Sign in with Google / Gmail", "📧 تسجيل الدخول الفعلي بحساب Google (Gmail & Drive)": "📧 Google sign-in (Gmail & Drive)", "○ غير مسجل": "○ Not signed in", "● موثق من Google ✓": "● Verified by Google ✓", "● مربوط محلياً": "● Saved on this computer", "● موثق من Google ✓: {}": "● Verified by Google ✓: {}", "● مربوط محلياً: {}": "● Saved on this computer: {}", "📧 حساب Google (Gmail) وخصائص الحساب": "📧 Google account (Gmail)", "🗺️ الخرائط الأوفلاين والمفضلات": "🗺️ Offline maps and favourites", "🗺️ الخرائط والمفضلات": "🗺️ Maps and favourites", "🚪 خروج": "🚪 Sign out", "🚪 تسجيل الخروج": "🚪 Sign out", "Google OAuth Client ID (مثال: 123456.apps.googleusercontent.com)": "Google OAuth Client ID (example: 123456.apps.googleusercontent.com)", "📖 خطوات تفعيل الدخول الفعلي من Google (مرة واحدة فقط)": "📖 How to turn on Google sign-in (once only)", "1. افتح": "1. Open", "وأنشئ": "and create an", "2. أضف في": "2. Add to", "3. الصق الـ Client ID هنا واضغط": "3. Paste the Client ID here and press", "(يفتح نافذة Google الرسمية ويجلب بريدك وصورتك ويربط Drive تلقائياً).": "(opens Google's own window, reads your email and picture, and links Drive).", "أو ربط محلي بالبريد بدون إنترنت": "Or save an email on this computer only", "ربط محلي": "Save here", "الاسم": "Name", "رابط مجلد Google Drive لحفظ الملفات (اختياري)": "Google Drive folder link for files (optional)", "☁️ رفع الحزمة إلى Drive": "☁️ Upload package to Drive", "🌐 اللغة والوحدات": "🌐 Language and units", "⚡ المسح والحقن": "⚡ Scan and injection", "🔊 الصوت والنغمات": "🔊 Sound", "📧 جوجل و Drive": "📧 Google and Drive", "🕒 الوقت والتاريخ": "🕒 Time and date", "🔐 القفل والأمان": "🔐 Lock and security", "⚠️ تسجيل الدخول الفعلي بحساب Google يتطلب اتصالاً بالإنترنت": "⚠️ Google sign-in needs an internet connection", "أدخل Google OAuth Client ID أولاً (ينتهي بـ .apps.googleusercontent.com).\nيمكنك اتباع الخطوات الثلاث أسفل الزر للحصول عليه مجاناً لموقعك.": "Enter the Google OAuth Client ID first (it ends with .apps.googleusercontent.com).\nThe three steps under the button show how to get it free for your site.", "🔐 جاري فتح نافذة تسجيل الدخول الفعلي من Google...": "🔐 Opening the Google sign-in window...", "⚠️ لم يكتمل تسجيل الدخول: {}": "⚠️ Sign-in was not completed: {}", "⚠️ تم التوثيق لكن تعذر جلب بيانات الحساب: {}": "⚠️ Signed in, but the account details could not be read: {}", "✅ تم تسجيل الدخول الفعلي بحساب Google: {} (وربط Drive تلقائياً)": "✅ Signed in with Google: {} (Drive linked)", "⚠️ تعذر تحميل مكتبة تسجيل دخول Google (تأكد من الاتصال بالإنترنت)": "⚠️ Google sign-in could not be loaded (check the internet connection)", "⚠️ تعذر تسجيل الدخول بـ Google": "⚠️ Google sign-in failed", "✅ تم ربط حساب الخرائط بالبريد: {}": "✅ Email saved: {}", "🚪 تم تسجيل الخروج من حساب Gmail للخرائط": "🚪 Signed out", "حساب Google: {}": "Google account: {}", "حساب Google: {} (موثق ✓)": "Google account: {} (verified ✓)", "انتهت مدة الدخول — سجّل الدخول من جديد": "Sign-in expired — sign in again", "أدوات العمق والمصفوفة والحقن والخط والانحناء": "Depth, array, injection, line and bend tools", "فتح / طي المهام": "Open / close tasks"});
   Object.assign(EN, {"⚡ الأقطاب":"⚡ Electrodes","🎯 المستخرجات":"🎯 Results","الخط {}/{} • {} قطب • المسافة {}m":"Line {}/{} • {} electrodes • spacing {}m","{} قطب • المسافة {}m":"{} electrodes • spacing {}m"});
   Object.assign(EN, {"🖥️ الشاشة والجودة":"🖥️ Screen and quality"});
+  // Movable grips, settings home, squares without a map
+  Object.assign(EN, {"اضغط للفتح بكامل الشاشة، أو اسحبه إلى أي جانب": "Press to open full screen, or drag to any side", "✕ إغلاق": "✕ Close", "⚙️ مركز الإعدادات الشامل": "⚙️ Settings", "العمق والمصفوفة والحقن والخط والانحناء": "Depth, array, injection, line and bend", "الأمان": "Safety", "حالة الحماية والأعطال واختبار النظام": "Protection state, faults and system test", "القفل والمستخدمين": "Lock and users", "قفل الجهاز وإضافة المستخدمين والصلاحيات": "Lock the device, add users and permissions", "المسح والحقن": "Scan and injection", "العمق ومدة الحقن وشفافية الخريطة": "Depth, injection time and map opacity", "الشاشة والجودة": "Screen and quality", "الدقة والسطوع وحجم الواجهة": "Resolution, brightness and interface size", "اللغة والوحدات": "Language and units", "لغة الواجهة ووحدة المسافة ونوع الخريطة": "Interface language, distance unit and map type", "الخرائط والموقع": "Maps and location", "تفعيل الخريطة والموقع والطبقات": "Map, location and layers", "الصوت والنغمات": "Sound", "مستوى الصوت ونغمة الفتح والنقرات": "Volume, opening tone and clicks", "الوقت والتاريخ": "Time and date", "المزامنة والمنطقة الزمنية ونظام الساعة": "Sync, time zone and clock format", "حساب Google": "Google account", "تسجيل الدخول ورفع الملفات": "Sign in and upload files", "العمل بدون إنترنت": "Work offline", "تثبيت البرنامج ونسخة في ملف واحد": "Install the program, one-file copy", "الملفات والتقارير والأدوات": "Files, reports and tools", "الملفات والتقرير والجدول والمنحنيات": "Files, report, table and curves", "الإيقاف والتشغيل": "Power", "إيقاف الجهاز أو إعادة تشغيله": "Shut down or restart", "عن البرنامج": "About", "الإصدار والشركة والمواصفات": "Version, company and specifications", "▦ مسح المربعات": "▦ Square survey", "🧊 المقطع والمجسم": "🧊 Section and 3D model", "🔖 الأماكن المحفوظة": "🔖 Saved places", "▦ المربع": "▦ Square", "{} × {} م • المحفوظ {}/{}": "{} × {} m • saved {}/{}", "{} م": "{} m", "▦ ابدأ نظام المربعات بدون خريطة": "▦ Start squares without a map", "اكتب المقاسات، أو اسحب الركن الأصفر في الرسم. لا يحتاج إلى خريطة.": "Type the sizes, or drag the yellow corner in the drawing. No map is needed.", "اتجاه الخط (°)": "Line direction (°)", "📍 ابدأ من موقعي": "📍 Start at my position", "🗺️ اختياري: حدده على الخريطة": "🗺️ Optional: mark it on the map"});
   // Map layers, saved pins and more sounds
   Object.assign(EN, {
     "الاتجاهات (خرائط جوجل)": "Directions (Google Maps)",
