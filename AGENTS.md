@@ -46,13 +46,16 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 
 ### قائمة العمل الحرة / Free list (no approval needed on a branch)
 1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones. — French: تم (`claude/lang-fr`, 2026-12-25). Left: es, de, tr, ru, zh, ja, ko, pt, it, fa, ur, hi, id, nl, pl, el, uk, vi, th. How: add a table beside `fr` in `OTHER` inside `L10N` (key = the English phrase, same order of `{}` and numbers) and the missing keys of that language in `I18N`; `L10N.missing('es')` lists what is left; add the language to the loop in `tests/smoke.py`. To confirm by a French-speaking geophysicist: Sommation (stack), Matrice complète (full matrix), Écart (misfit), SEV (VES), Rideau 2D (2D curtain); IP is kept as IP.
-2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences. — محجوز: Claude (`claude/export-formats`, 2026-12-25).
+2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences. — تم (`claude/export-formats`, 2026-12-25), checked by `python3 tests/formats.py`. Not opened in the programs themselves.
 3. Speed and memory with 128 electrodes and a full square; correct what is slow without changing the look.
 4. Extend `tests/smoke.py`: square survey line by line, save, rename, restore after closing, export bundle, microcontroller read-only list. — محجوز: Antigravity (tests/smoke.py + verified P0/P1/P2 & EN L10N fixes, `antigravity/team-sync-fixes`, 2026-12-25).
 5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size. — محجوز: Antigravity (1280×720 at 125%/150% UI size check & fixes, `antigravity/team-sync-fixes`, 2026-12-25).
 
 ### بانتظار صاحب المشروع / Waiting for the owner
 - Merge `claude/ready` into `main` (French from `claude/lang-fr` + `claude/scan-lock`, joined and tested together).
+- Merge `claude/export-formats` into `main` (built on `claude/ready`, so it brings that branch with it).
+- Surfer file: depth is written as a positive number, so a section drawn from it is upside down unless the user turns the axis. Add an `Elevation` column (negative depth) at the end?
+- RES3DINV file for a single line (one Y position): the manual advises at least 4 grid lines. Leave it out of the package unless a square was scanned?
 - Moving, turning or bending the line, or picking new start and end points, during a scan is still possible: lock it too?
 - New ideas go here with one line of explanation, and are not built before approval. When the free list is empty, the round only reviews; do not invent work.
 
@@ -88,6 +91,7 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 - Open: `claude/ready` = `claude/lang-fr` + `claude/scan-lock`, waiting for the owner's approval to publish. Build new Claude work on it.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — free-list item 2 on `claude/export-formats` (on top of `claude/ready`): the RES3DINV file had no "Type of measurement" lines, so its header was read out of step; the RES2DINV file held 0 readings when a square stood on a new empty line (now the last saved line, named in the title); a missing reading was written as 100 Ω·m (now left out); titles are plain ASCII, distances have 4 decimals. Surfer file already agrees with its help. New `tests/formats.py`; `tests/smoke.py` not touched (Antigravity's item 4). Not merged. Next: item 3 or Spanish.
 - 2026-12-25 — Claude — `claude/scan-lock`: while a survey runs, is paused, or a square is not saved, the controls that rebuild it are dimmed and refused with a message (`scanLocked`, `LOCK_VAL`, `[data-lockset]`); saving settings no longer restarts a running survey. Any new control that calls `rebuildSurvey` must be added to the list beside `LOCK_VAL`. Check added to `tests/smoke.py`. Not merged. Next: owner approval.
 - 2026-12-25 — Claude — `claude/lang-fr`: French complete (1370 phrases in `OTHER.fr`, 40 missing `I18N.fr` keys, time zones, drawings, report). Fixed in every non-Arabic language: «المهام» on the tasks grip, the default engineer and pin names stayed Arabic, and the product name was cut in the header at 1366 wide (compact header now up to 1500 for non-Arabic). `tests/smoke.py` now also checks French, the main screen and input values. Read Antigravity's `f131fa5` (claims items 4 and 5, no code yet) and joined it. Not merged. Next: Spanish, or item 2 (export formats).
 - 2026-12-25 — Claude — team roles, free work list and `tests/smoke.py` (opens at 4 sizes, scan, all windows in Arabic and English, simulation notice) on `claude/team`. No change to the app. Merged to `main` with the owner's approval. Next: hourly rounds take the list one item at a time.
