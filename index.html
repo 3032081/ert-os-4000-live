@@ -3496,15 +3496,32 @@ function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Mat
 const FAULT_PIN = '4000', FAULT_KEY = 'ert_os_fault_v1', PIN_KEY = 'ert_os_fault_pin_v1'; // 4000 until the owner sets another one on this device
 const pinTxt = v => String(v || '').trim().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, d => d.charCodeAt(0) - 0x6f0); // Arabic digits count too
 const faultPinNow = () => { try{ const v = localStorage.getItem(PIN_KEY); return /^\d{4,8}$/.test(v || '') ? v : FAULT_PIN; }catch(_){ return FAULT_PIN; } };
+// The factory PIN works on every device, whatever its own PIN is. Only a slow salted fingerprint of it is kept here: this repo is public, so never write the number in code, tests, commits or comments
+const FACTORY = { salt:'PJ1kuOH9/5U6SBOVEEWoLA==', n:600000, hash:'+5owoXsIIaTloXJZXwgmH84vsuJOGD+fWkWa3UaJWVw=' }; let _pinTry = 0;
+async function isFactoryPin(pin){
+  if(!/^\d{4,8}$/.test(pin) || !(window.crypto && crypto.subtle)) return false;
+  try{
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt:Uint8Array.from(atob(FACTORY.salt), c => c.charCodeAt(0)), iterations:FACTORY.n }, key, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits))) === FACTORY.hash;
+  }catch(_){ return false; }
+}
+// Calls ok() or no(); the device's own PIN is answered at once, and a later try cancels an earlier one still being checked
+function checkPin(pin, say, ok, no){
+  const t = ++_pinTry; if(pin === faultPinNow()){ ok(); return; }
+  if(!pin){ no(); return; }
+  say('⏳ جاري التحقق من الرقم...'); isFactoryPin(pin).then(y => { if(t === _pinTry && S.openModalId === 'safe') (y ? ok : no)(); });
+}
 function pinChange(){
   const g = id => document.getElementById(id), say = t => { g('faultMsg').textContent = t; }, [o, n, k] = ['pinOld', 'pinNew', 'pinNew2'].map(i => pinTxt(g(i).value));
   if(S.fsm === 'FAULT_LATCHED'){ say('⚠️ فك قفل العطل أولاً، ثم غيّر الرقم'); return; }
-  if(o !== faultPinNow()){ g('pinOld').value = ''; g('pinOld').focus(); say('⛔ الرقم الحالي غير صحيح'); return; }
   if(!/^\d{4,8}$/.test(n)){ g('pinNew').focus(); say('⚠️ الرقم الجديد من 4 إلى 8 أرقام'); return; }
   if(n !== k){ g('pinNew2').value = ''; g('pinNew2').focus(); say('⚠️ الرقمان الجديدان غير متطابقين'); return; }
-  try{ localStorage.setItem(PIN_KEY, n); }catch(_){}
-  if(faultPinNow() !== n){ say('⚠️ تعذر حفظ الرقم على هذا الجهاز'); return; }
-  openModal('safe'); say('✅ تم تغيير الرقم السري على هذا الجهاز — احفظه في مكان آمن');
+  checkPin(o, say, () => {
+    try{ localStorage.setItem(PIN_KEY, n); }catch(_){}
+    if(faultPinNow() !== n){ say('⚠️ تعذر حفظ الرقم على هذا الجهاز'); return; }
+    openModal('safe'); say('✅ تم تغيير الرقم السري على هذا الجهاز — احفظه في مكان آمن');
+  }, () => { g('pinOld').value = ''; g('pinOld').focus(); say('⛔ الرقم الحالي غير صحيح'); });
 }
 try{ if(localStorage.getItem(FAULT_KEY)) S.fsm = 'FAULT_LATCHED'; }catch(_){}
 function faultLatch(){
@@ -3519,10 +3536,12 @@ function faultReset(step){
   if(!S.rstC){ say('⚠️ ابدأ بالخطوة 1'); return; }
   if(step === 2){ S.rstA = true; openModal('safe'); say('تمت الخطوة 2: تأكيد العطل'); document.getElementById('faultPin').focus(); return; }
   if(!S.rstA){ say('⚠️ أكمل الخطوة 2 أولاً'); return; }
-  const inp = document.getElementById('faultPin'), pin = pinTxt(inp && inp.value);
-  if(pin !== faultPinNow()){ if(inp){ inp.value = ''; inp.focus(); } say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); return; }
-  S.fsm = 'READY'; S.rstC = S.rstA = false; try{ localStorage.removeItem(FAULT_KEY); }catch(_){}
-  openModal('safe'); say('✅ تم فك قفل العطل');
+  const inp = document.getElementById('faultPin'), pin = pinTxt(inp && inp.value); if(inp) inp.value = ''; // emptied now, so the next try is not mixed with this one
+  checkPin(pin, say, () => {
+    if(S.fsm !== 'FAULT_LATCHED' || !S.rstC || !S.rstA) return;
+    S.fsm = 'READY'; S.rstC = S.rstA = false; try{ localStorage.removeItem(FAULT_KEY); }catch(_){}
+    openModal('safe'); say('✅ تم فك قفل العطل');
+  }, () => { const e = document.getElementById('faultPin'); if(e) e.focus(); say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); });
 }
 function startSurveyScan(){
   if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
@@ -9697,6 +9716,7 @@ const L10N = (() => {
    "✕ إغلاق البرنامج فقط": "✕ Close app only",
    "⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...": "⏻ Sending shutdown request and saving session...",
    "3. تأكيد الرقم السري": "3. Confirm PIN",
+   "⏳ جاري التحقق من الرقم...": "⏳ Checking the PIN...",
    "🔑 تغيير الرقم السري": "🔑 Change PIN",
    "الرقم الحالي": "Current PIN",
    "الرقم الجديد (4 إلى 8 أرقام)": "New PIN (4 to 8 digits)",
@@ -11181,6 +11201,7 @@ const L10N = (() => {
     "✕ Close app only": "✕ Fermer l’application uniquement",
     "⏻ Sending shutdown request and saving session...": "⏻ Envoi de la demande d’arrêt et sauvegarde de la session...",
     "3. Confirm PIN": "3. Confirmer le code PIN",
+    "⏳ Checking the PIN...": "⏳ Vérification du code PIN...",
     "🔑 Change PIN": "🔑 Changer le code PIN",
     "Current PIN": "Code PIN actuel",
     "New PIN (4 to 8 digits)": "Nouveau code PIN (4 à 8 chiffres)",
