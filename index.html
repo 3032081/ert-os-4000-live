@@ -794,6 +794,7 @@
         <div id="mapOff">
           <canvas id="blackGridCanvas"></canvas>
           <div class="mapoff-bar">
+            <button id="blackModeBtn" onclick="toggleBlackDiagramMode()" class="btn btn-purp" style="min-height:28px;padding:3px 9px;font-size:11px">📊 مخطط: تلقائي (2D/3D)</button>
             <button onclick="openModal('grid')" class="btn btn-gold" style="min-height:28px;padding:3px 9px;font-size:11px">▦ إعدادات المربع</button>
             <button onclick="toggleMapEnabled()" class="btn btn-sky" style="min-height:28px;padding:3px 9px;font-size:11px">🗺️ تفعيل الخريطة</button>
           </div>
@@ -1585,69 +1586,80 @@ function toggleMapEnabled(){
   applyMapEnabledState();
   setStatus(MAP_OFF ? '⬛ تم إغلاق الخريطة — وضع الشاشة السوداء المقسمة (إلكترودات + حقن + قراءة)' : '🗺️ تم تفعيل الخريطة');
 }
+S.blackDiagramMode = 'auto'; // 'auto' | '2d' | '3d'
+function toggleBlackDiagramMode(){
+  const order = ['auto', '2d', '3d'];
+  S.blackDiagramMode = order[(order.indexOf(S.blackDiagramMode || 'auto') + 1) % order.length];
+  const btn = document.getElementById('blackModeBtn');
+  if(btn){
+    btn.textContent = S.blackDiagramMode === 'auto' ? '📊 مخطط: تلقائي (2D/3D)' : S.blackDiagramMode === '3d' ? '🧊 مخطط: 3D مجسم' : '📊 مخطط: 2D مقطع';
+  }
+  drawBlackGridCanvas();
+}
 function drawBlackGridCanvas(){
   const cv = document.getElementById('blackGridCanvas');
   if(!cv) return;
   const r = cv.parentElement.getBoundingClientRect();
-  const W = Math.max(300, Math.round(r.width)), H = Math.max(200, Math.round(r.height));
+  const W = Math.max(300, Math.round(r.width)), H = Math.max(240, Math.round(r.height));
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const x = cv.getContext('2d');
   x.fillStyle = '#03050a';
   x.fillRect(0, 0, W, H);
-  // Subtle divided grid
+  // Technical divided grid
   const step = 32;
-  x.strokeStyle = 'rgba(30, 58, 95, 0.38)'; x.lineWidth = 1;
+  x.strokeStyle = 'rgba(30, 58, 95, 0.36)'; x.lineWidth = 1;
   for(let gx = 0; gx < W; gx += step){ x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
   for(let gy = 0; gy < H; gy += step){ x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
-  x.strokeStyle = 'rgba(56, 189, 248, 0.16)'; x.lineWidth = 1.2;
+  x.strokeStyle = 'rgba(56, 189, 248, 0.14)'; x.lineWidth = 1.2;
   for(let gx = 0; gx < W; gx += step * 4){ x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
   for(let gy = 0; gy < H; gy += step * 4){ x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
 
-  const padL = 44, padR = 44, padT = 72, padB = 34;
-  const g = S.grid, nE = Math.max(4, S.electrodes.length || S.nElec || 16);
+  const padL = 52, padR = 44, padT = 68;
+  const g = S.grid, isSquare = !!(g && g.on && g.n > 1);
+  const nE = Math.max(4, S.electrodes.length || S.nElec || 16);
   const curQ = (S.readings && S.readings[Math.min(S.scanIdx, Math.max(0, S.readings.length - 1))]) || null;
   const active = S.scanning && curQ ? curQ : (S.scanIdx > 0 && S.readings[S.scanIdx - 1]) || null;
+  const want3d = S.blackDiagramMode === '3d' || (S.blackDiagramMode === 'auto' && isSquare);
+  const usableW = W - padL - padR;
 
-  if(g && g.on && g.n > 1){
-    // SQUARE GRID MODE on black divided canvas
-    const sqW = W - padL - padR, sqH = H - padT - padB;
+  // 1. TOP ZONE: Electrodes + Injection Arcs (or compact Square Grid above diagram)
+  let diagTop = Math.round(H * 0.37);
+  if(isSquare){
+    const sqH = Math.max(48, Math.round(H * 0.23));
     const rows = g.n;
-    x.strokeStyle = 'rgba(250, 204, 21, 0.35)'; x.strokeRect(padL, padT, sqW, sqH);
+    x.strokeStyle = 'rgba(250, 204, 21, 0.35)'; x.strokeRect(padL, padT, usableW, sqH);
     for(let li = 0; li < rows; li++){
       const y = padT + (li / Math.max(1, rows - 1)) * sqH;
       const isCur = li === g.cur, isDone = !!g.lines[li];
-      x.strokeStyle = isCur ? '#fde047' : isDone ? '#22c55e' : 'rgba(148,163,184,0.4)';
-      x.lineWidth = isCur ? 2.6 : 1.3;
-      x.beginPath(); x.moveTo(padL, y); x.lineTo(padL + sqW, y); x.stroke();
+      x.strokeStyle = isCur ? '#fde047' : isDone ? '#22c55e' : 'rgba(148,163,184,0.38)';
+      x.lineWidth = isCur ? 2.4 : 1.1;
+      x.beginPath(); x.moveTo(padL, y); x.lineTo(padL + usableW, y); x.stroke();
       x.fillStyle = isCur ? '#fef08a' : isDone ? '#86efac' : '#94a3b8';
-      x.font = '700 11px ui-monospace, monospace'; x.textAlign = 'right';
-      x.fillText(`L${li+1}`, padL - 6, y + 4);
+      x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'right';
+      x.fillText(`L${li+1}`, padL - 6, y + 3);
       if(isCur){
         for(let ei = 0; ei < nE; ei++){
-          const ex = padL + (ei / Math.max(1, nE - 1)) * sqW;
+          const ex = padL + (ei / Math.max(1, nE - 1)) * usableW;
           const el = S.electrodes[ei];
           const col = !el || !el.checked ? '#64748b' : el.rc < 2 ? '#22c55e' : el.rc < 5 ? '#facc15' : '#ef4444';
-          x.beginPath(); x.arc(ex, y, 5.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
+          x.beginPath(); x.arc(ex, y, 4.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
           x.strokeStyle = '#fff'; x.lineWidth = 1; x.stroke();
         }
         if(active){
-          const ptX = idx => padL + ((idx - 1) / Math.max(1, nE - 1)) * sqW;
+          const ptX = idx => padL + ((idx - 1) / Math.max(1, nE - 1)) * usableW;
           const ax = ptX(active.a), bx = ptX(active.b), mx = ptX(active.m), nx = ptX(active.n);
-          x.strokeStyle = '#f59e0b'; x.lineWidth = 2.4;
-          x.beginPath(); x.moveTo(ax, y); x.quadraticCurveTo((ax + bx) / 2, y - 24, bx, y); x.stroke();
-          x.strokeStyle = '#38bdf8'; x.lineWidth = 2;
-          x.beginPath(); x.moveTo(mx, y); x.quadraticCurveTo((mx + nx) / 2, y + 18, nx, y); x.stroke();
+          x.strokeStyle = '#fbbf24'; x.lineWidth = 2;
+          x.beginPath(); x.moveTo(ax, y); x.quadraticCurveTo((ax + bx) / 2, y - 18, bx, y); x.stroke();
+          x.strokeStyle = '#38bdf8'; x.lineWidth = 1.8;
+          x.beginPath(); x.moveTo(mx, y); x.quadraticCurveTo((mx + nx) / 2, y + 14, nx, y); x.stroke();
         }
       }
     }
+    diagTop = padT + sqH + 18;
   } else {
-    // LINE MODE: Electrodes + Injection Arcs + Live Readings on black divided screen
-    const lineY = Math.round(H * 0.38);
-    const usableW = W - padL - padR;
-    x.strokeStyle = 'rgba(245, 223, 148, 0.75)'; x.lineWidth = 2.4;
+    const lineY = Math.round(H * 0.27);
+    x.strokeStyle = 'rgba(245, 223, 148, 0.78)'; x.lineWidth = 2.4;
     x.beginPath(); x.moveTo(padL, lineY); x.lineTo(padL + usableW, lineY); x.stroke();
-
-    // Draw electrodes
     for(let i = 0; i < nE; i++){
       const ex = padL + (i / Math.max(1, nE - 1)) * usableW;
       const el = S.electrodes[i];
@@ -1657,53 +1669,134 @@ function drawBlackGridCanvas(){
       const isAB = active && (active.a - 1 === i || active.b - 1 === i);
       const isMN = active && (active.m - 1 === i || active.n - 1 === i);
       if(isChk || isAB || isMN){
-        x.beginPath(); x.arc(ex, lineY, 12, 0, Math.PI * 2);
+        x.beginPath(); x.arc(ex, lineY, 11, 0, Math.PI * 2);
         x.fillStyle = isAB ? 'rgba(245,158,11,0.35)' : isMN ? 'rgba(56,189,248,0.35)' : 'rgba(34,197,94,0.35)';
         x.fill();
       }
-      x.beginPath(); x.arc(ex, lineY, 6.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
-      x.strokeStyle = isAB ? '#fde047' : isMN ? '#7dd3fc' : '#ffffff'; x.lineWidth = 1.5; x.stroke();
-      x.fillStyle = '#e2e8f0'; x.font = '700 10px ui-monospace, monospace'; x.textAlign = 'center';
-      x.fillText(`E${i+1}`, ex, lineY - 12);
+      x.beginPath(); x.arc(ex, lineY, 5.5, 0, Math.PI * 2); x.fillStyle = col; x.fill();
+      x.strokeStyle = isAB ? '#fde047' : isMN ? '#7dd3fc' : '#ffffff'; x.lineWidth = 1.4; x.stroke();
+      x.fillStyle = '#e2e8f0'; x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'center';
+      x.fillText(`E${i+1}`, ex, lineY - 10);
     }
-
-    // Draw Injection A-B (top gold arc) and Measurement M-N (bottom cyan arc)
     if(active){
       const px = idx => padL + ((idx - 1) / Math.max(1, nE - 1)) * usableW;
       const ax = px(active.a), bx = px(active.b), mx = px(active.m), nx = px(active.n);
-      x.strokeStyle = '#fbbf24'; x.lineWidth = 2.8;
-      x.beginPath(); x.moveTo(ax, lineY); x.quadraticCurveTo((ax + bx) / 2, lineY - 46, bx, lineY); x.stroke();
-      x.fillStyle = '#fde047'; x.font = '800 11px ui-monospace, monospace'; x.textAlign = 'center';
-      x.fillText(`⚡ حقن I+ / I- (A:${active.a} → B:${active.b})`, (ax + bx) / 2, lineY - 28);
-
-      x.strokeStyle = '#38bdf8'; x.lineWidth = 2.2;
-      x.beginPath(); x.moveTo(mx, lineY); x.quadraticCurveTo((mx + nx) / 2, lineY + 34, nx, lineY); x.stroke();
+      x.strokeStyle = '#fbbf24'; x.lineWidth = 2.4;
+      x.beginPath(); x.moveTo(ax, lineY); x.quadraticCurveTo((ax + bx) / 2, lineY - 36, bx, lineY); x.stroke();
+      x.fillStyle = '#fde047'; x.font = '800 10.5px ui-monospace, monospace'; x.textAlign = 'center';
+      x.fillText(`⚡ حقن A:${active.a}→B:${active.b}`, (ax + bx) / 2, lineY - 22);
+      x.strokeStyle = '#38bdf8'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(mx, lineY); x.quadraticCurveTo((mx + nx) / 2, lineY + 26, nx, lineY); x.stroke();
       x.fillStyle = '#7dd3fc';
-      x.fillText(`📡 قياس ΔV (M:${active.m} - N:${active.n})`, (mx + nx) / 2, lineY + 46);
+      x.fillText(`📡 قياس M:${active.m}-N:${active.n}`, (mx + nx) / 2, lineY + 36);
     }
-
-    // Plot completed readings below line
-    const maxZ = Math.max(10, effDepth());
-    const plotH = Math.max(45, H - lineY - 76);
-    for(let i = 0; i < Math.min(S.scanIdx, S.readings.length); i++){
-      const rd = S.readings[i];
-      const rx = padL + (rd.xNorm ?? 0.5) * usableW;
-      const ry = lineY + 56 + Math.min(1, (rd.z || 1) / maxZ) * (plotH - 10);
-      x.beginPath(); x.arc(rx, ry, 4.5, 0, Math.PI * 2);
-      x.fillStyle = ertColor(rd.rho || 100, 0.92); x.fill();
-    }
+    diagTop = lineY + 46;
   }
 
-  // Live reading HUD bar at bottom-right of black canvas
+  // 2. BOTTOM ZONE DIRECTLY UNDER ELECTRODES: 2D or 3D EXTRACTED RESULTS DIAGRAM
+  const diagH = Math.max(60, H - diagTop - 38);
+  const maxZ = Math.max(10, effDepth());
+  const prog = (S.readings && S.readings.length) ? Math.min(1, (S.scanIdx || 0) / S.readings.length) : 0;
   const doneCnt = S.scanIdx || 0, totCnt = (S.readings && S.readings.length) || 0;
   const pct = totCnt ? Math.round((doneCnt / totCnt) * 100) : 0;
+
+  if(want3d){
+    // 3D ISOMETRIC SUBSURFACE EXTRACTED RESULTS BLOCK
+    const cx = W / 2, cy = diagTop + diagH * 0.48;
+    const bw = Math.min(usableW * 0.42, diagH * 1.15), bh = bw * 0.42, bz = diagH * 0.46;
+    const proj = (xn, yn, zn) => {
+      const u = xn - 0.5, v = yn - 0.5;
+      return {
+        px: cx + (u - v) * bw,
+        py: cy + (u + v) * bh + zn * bz - bz * 0.35
+      };
+    };
+    // Back/bottom wireframe
+    const c000 = proj(0,0,0), c100 = proj(1,0,0), c110 = proj(1,1,0), c010 = proj(0,1,0);
+    const c001 = proj(0,0,1), c101 = proj(1,0,1), c111 = proj(1,1,1), c011 = proj(0,1,1);
+    x.fillStyle = 'rgba(15, 23, 42, 0.55)';
+    x.beginPath(); x.moveTo(c000.px,c000.py); x.lineTo(c100.px,c100.py); x.lineTo(c110.px,c110.py); x.lineTo(c010.px,c010.py); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(56, 189, 248, 0.48)'; x.lineWidth = 1.2;
+    [[c000,c100],[c100,c110],[c110,c010],[c010,c000],[c001,c101],[c101,c111],[c111,c011],[c011,c001],[c000,c001],[c100,c101],[c110,c111],[c010,c011]].forEach(([a,b]) => {
+      x.beginPath(); x.moveTo(a.px,a.py); x.lineTo(b.px,b.py); x.stroke();
+    });
+    // Plot 3D extracted voxels & anomalies
+    const cols3d = 12, rows3d = isSquare ? Math.min(8, g.n) : 4, deps3d = 6;
+    const pts3d = [];
+    for(let zi = 0; zi < deps3d; zi++){
+      const zN = (zi + 0.5) / deps3d;
+      for(let yi = 0; yi < rows3d; yi++){
+        const yN = (yi + 0.5) / rows3d;
+        for(let xi = 0; xi < cols3d; xi++){
+          const xN = (xi + 0.5) / cols3d;
+          if(prog > 0.02 && xN <= Math.max(0.15, prog * 1.05)){
+            const rho = evalSubsurface(xN, zN);
+            if(rho > 650 || rho < 55 || zi === 2){
+              const pt = proj(xN, yN, zN);
+              pts3d.push({ ...pt, rho, depthKey: xN + yN + zN, big: rho > 900 || rho < 45 });
+            }
+          }
+        }
+      }
+    }
+    pts3d.sort((a, b) => a.depthKey - b.depthKey);
+    pts3d.forEach(p => {
+      x.beginPath(); x.arc(p.px, p.py, p.big ? 6.5 : 3.4, 0, Math.PI * 2);
+      x.fillStyle = ertColor(p.rho, p.big ? 0.92 : 0.45); x.fill();
+    });
+    x.fillStyle = '#c084fc'; x.font = '800 11px ui-monospace, monospace'; x.textAlign = 'left';
+    x.fillText(`🧊 مخطط المستخرجات 3D (${isSquare ? 'شبكة مربعات' : 'خط مسح'}) • العمق 0 → ${maxZ.toFixed(1)}m`, padL, diagTop + 12);
+    x.fillStyle = '#7dd3fc'; x.fillText(`Z=${maxZ.toFixed(0)}m`, c011.px - 40, c011.py + 12);
+  } else {
+    // 2D PROGRESSIVE ERT RESISTIVITY CROSS-SECTION UNDER ELECTRODES
+    const cols = 32, rows = 12;
+    const cw = usableW / cols, ch = diagH / rows;
+    x.fillStyle = 'rgba(10, 16, 30, 0.82)';
+    x.fillRect(padL, diagTop, usableW, diagH);
+    const revCols = prog > 0.01 ? Math.max(1, Math.round(cols * Math.min(1, prog * 1.05))) : 0;
+    for(let ci = 0; ci < revCols; ci++){
+      const xN = (ci + 0.5) / cols;
+      for(let ri = 0; ri < rows; ri++){
+        const zN = (ri + 0.5) / rows;
+        const rho = evalSubsurface(xN, zN);
+        x.fillStyle = ertColor(rho, 0.88);
+        x.fillRect(padL + ci * cw, diagTop + ri * ch, cw + 0.6, ch + 0.6);
+      }
+    }
+    x.strokeStyle = 'rgba(56, 189, 248, 0.45)'; x.lineWidth = 1.2;
+    x.strokeRect(padL, diagTop, usableW, diagH);
+    // Depth ticks on left
+    x.fillStyle = '#94a3b8'; x.font = '700 9.5px ui-monospace, monospace'; x.textAlign = 'right';
+    [0, 0.5, 1].forEach(f => {
+      const yy = diagTop + f * diagH;
+      x.fillText(`${(f * maxZ).toFixed(0)}m`, padL - 5, yy + 3);
+    });
+    // Overlay AI targets if any readings exist
+    if(prog > 0.05 && typeof runAiInterpretation === 'function'){
+      try{
+        const ai = runAiInterpretation();
+        (ai.targets || []).slice(0, 4).forEach((t, i) => {
+          const tx = padL + (t.xNorm ?? 0.5) * usableW;
+          const ty = diagTop + Math.min(0.92, (t.z || 2) / maxZ) * diagH;
+          x.beginPath(); x.arc(tx, ty, 7, 0, Math.PI * 2);
+          x.strokeStyle = '#fef08a'; x.lineWidth = 2; x.stroke();
+          x.fillStyle = '#fef08a'; x.font = '800 10px ui-monospace, monospace'; x.textAlign = 'center';
+          x.fillText(`T${i+1}`, tx, ty - 10);
+        });
+      }catch(_){}
+    }
+    x.fillStyle = '#7dd3fc'; x.font = '800 10.5px ui-monospace, monospace'; x.textAlign = 'left';
+    x.fillText(`📊 مخطط المستخرجات 2D تحت الأقطاب (0 → ${maxZ.toFixed(1)}m)`, padL + 6, diagTop + 14);
+  }
+
+  // Live reading HUD bar at bottom of black canvas
   const rhoTxt = active ? `${Math.round(active.rho || 0)} Ω·m` : '—';
   const zTxt = active ? `${(active.z || 0).toFixed(1)} m` : '—';
-  x.fillStyle = 'rgba(8,14,28,0.88)';
-  x.fillRect(padL, H - 30, W - padL - padR, 24);
-  x.strokeStyle = 'rgba(251,191,36,0.45)'; x.strokeRect(padL, H - 30, W - padL - padR, 24);
-  x.fillStyle = '#fef08a'; x.font = '800 11.5px ui-monospace, monospace'; x.textAlign = 'center';
-  x.fillText(`ρa: ${rhoTxt}   |   العمق Z: ${zTxt}   |   القراءات: ${doneCnt}/${totCnt} (${pct}%)   |   المسافة: ${spM().toFixed(2)}m`, W / 2, H - 14);
+  x.fillStyle = 'rgba(8,14,28,0.9)';
+  x.fillRect(padL, H - 30, usableW, 24);
+  x.strokeStyle = 'rgba(251,191,36,0.45)'; x.strokeRect(padL, H - 30, usableW, 24);
+  x.fillStyle = '#fef08a'; x.font = '800 11px ui-monospace, monospace'; x.textAlign = 'center';
+  x.fillText(`ρa: ${rhoTxt}   |   العمق Z: ${zTxt}   |   القراءات: ${doneCnt}/${totCnt} (${pct}%)   |   ${want3d ? '3D' : '2D'}`, W / 2, H - 14);
 }
 function makeMap(o){ try{ return new window.maplibregl.Map(o); } catch(_){ return mapStandIn(); } }
 const map = makeMap({
