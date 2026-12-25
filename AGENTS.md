@@ -45,7 +45,7 @@ Claude's hourly round works as a team of three roles, inside the limits above:
 Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity" beside it and push, so the same work is not done twice. A claim older than 6 hours with no commit is free again. Mark it "تم" with the commit when finished.
 
 ### قائمة العمل الحرة / Free list (no approval needed on a branch)
-1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones.
+1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones. — محجوز: Claude (French, `claude/lang-fr`, 2026-12-25).
 2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences.
 3. Speed and memory with 128 electrodes and a full square; correct what is slow without changing the look.
 4. Extend `tests/smoke.py`: square survey line by line, save, rename, restore after closing, export bundle, microcontroller read-only list.
