@@ -44,7 +44,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - This repo is public: never commit passwords, API keys or client data.
 
 ## رغبات صاحب المشروع / Owner's wishes
-- Improve the project as it is; no rebuild. Show visual changes before publishing.
+- Improve the project as it is; no rebuild. Show visual changes before publishing and always provide the live preview page.
 - Square survey: the user marks the square, scans line by line, saves each line before the next, then saves all. Work must survive the device being closed.
 - Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
