@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — moved `#btnLineToolsToggle` (`▲ التحكم`), `#btnTaskbarBelow` (`▲ المهام`), `⚙️ الإعدادات`, and `ℹ️ عنا` up to `#topHdr`; moved `#btnToggleMap`, `#btnPickLineTop`, and `#btnTomoTop` down to the left side of `#fieldActionBar` with `#secStats`/`#autosaveTxt` centered; divided `openModal('settings')` into 6 quick-jump sections with `#cfgSecGoogle` (Gmail & Drive sign-in/upload) (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — added automatic internal background GPS retry loop (`_gpsRetryTimer` + `visibilitychange` re-check) in `activateRealGps(silent)` so GPS keeps searching quietly until locked (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — replaced `#sndTest` (`▶ تجربة`) in `#sndPanel` with `⚙️ إعدادات الصوت` that closes the popup, opens Settings, and scrolls directly to `#cfgSoundCard` (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — upgraded `drawBlackGridCanvas()` to render a live 2D ERT cross-section (in Line mode) or 3D isometric subsurface block (in Square Grid mode) directly underneath the electrodes, with `#blackModeBtn` (`تلقائي 2D/3D` / `2D` / `3D`) (`antigravity/map-tools`). Next: owner review before merging to `main`.
