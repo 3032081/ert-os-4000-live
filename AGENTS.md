@@ -51,13 +51,15 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- Live: `main`, with `antigravity/map-tools` + `claude/opening-tune` merged (opening page + top language bar + synced search mode buttons). The owner confirmed on a real phone (2026-12-25): Google map shows and moves, own position shows, sound plays, and the app opens and works in flight mode.
-- Claude: `claude/fix-review` (contains `main` at `ce18055` and `claude/scan-guard`) is finished and waits for the owner's approval before `main`.
-- Antigravity: its map work is in `main` (`ce18055`). After `claude/fix-review` is merged, update `antigravity/map-tools` from `main` before the next change.
-- `origin/claude/report-pdf`, `origin/claude/report-followup`, `origin/claude/offline-libs` and `origin/claude/opening-tune` are fully merged.
-- Next (proposed, not approved yet): the same protection for depth, electrode count and array; one backup file for all saved surveys; import of real readings from CSV.
+- Live: `main` at `cc03bce` (Antigravity: map switch, GPS colours and auto search, black screen with 2D/3D diagram, places and lists, account window, ZIP and sharing).
+- Claude: `claude/fix-review` contains that `main` plus the fixes in the first log line, and waits for the owner's approval before `main`.
+- Antigravity: update `antigravity/map-tools` from `main` after that merge, before the next change.
+- Real Google sign-in: not started; the owner asked to stop it (2026-12-25).
+- Not verified: opening the exported files in RES2DINV / RES3DINV / Surfer.
+- Next (proposed, not approved yet): the same protection for depth, electrode count and array during a scan.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — joined with `main` (`cc03bce`); Antigravity's map switch, GPS colours, places and black screen kept as the base, own duplicates removed. Fixed: exported positions, square spacing and all lines, targets, simulation mark in every exported file and shared text (`packLines`, `packTargets`, `SIM_MARK`), names from files can no longer run as code (`cleanTxt`), Drive token is never stored, a late GPS fix no longer moves or erases a survey (`surveyBusy`, `startKey`). Added: injection and reading panes on the black screen (`drawFieldSide`), full backup and restore (`exportFullBackup`, `importFullBackup`), viewer for real CSV readings, kept apart from the simulation (`csvModal`), English lines. Rules: call `mapNeed()` before a tool that needs the map; read stored text through `cleanTxt`; use `L10N.txt(...)` for text that leaves the page. Next: owner approval.
 - 2026-12-25 — Claude — screen settings for the computer program (`SCR`, `screenCard`, `screenRedraw`): drawing resolution up to 4K, interface size 80–250% (automatic on large screens, limited so nothing is cut), motion, brightness/contrast/saturation, full screen. Checked from 1280×720 to 3840×2160. Joined with `main` at `ce18055` (Antigravity's Google Maps controls, layers sheet, saved pins, sounds) and its missing English lines added. Next: owner approval.
 - 2026-12-25 — Claude — fixes after review: scan protection added on the newest version; control panel leaves part of the map in view (`#lineToolsBody`); side handle no longer covers the distance box or panel buttons; full product name on phones; 18 missing English lines. Next: owner approval.
 - 2026-12-25 — Antigravity — added automatic internal background GPS retry loop (`_gpsRetryTimer` + `visibilitychange` re-check) in `activateRealGps(silent)` so GPS keeps searching quietly until locked (`antigravity/map-tools`). Next: owner review before merging to `main`.
