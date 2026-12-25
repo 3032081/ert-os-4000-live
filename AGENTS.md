@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — styled `NORTH NAVIGER P` (`.sp-oem-logo` and `.brand-oem`) in 3D Earth colors (cloud white `#ffffff`, sky/ocean blue `#7dd3fc`/`#0ea5e9`, continent green `#34d399`/`#10b981`) with multi-layer 3D extrusion (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — moved splash Sound button (`🔊`) to the top-left corner of `.splash-card` via `justify-content:space-between` on `.sp-card-top` (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — on `#splashScreen`, enlarged `NORTH NAVIGER P` (`.sp-oem-logo` to `clamp(18px,3.2vw,22px)` with 3D sun-gold gradient) as part of the E4 Sun/Earth emblem and moved the `ERT OS 4000 • TerraMind AI` pill to the bottom-right corner of `.splash-card` (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — styled `.drawer-edge-btn` (`#drawerEdgeBtn`) and `.taskbar-edge-btn` (`#btnExpandHdr`) to match the bottom `.btn-smart` buttons (`min-height:42px;padding:6px 18px;font-size:14.5px;border-radius:10px`, horizontal pill) on `antigravity/map-tools`. Next: owner review before merging to `main`.
