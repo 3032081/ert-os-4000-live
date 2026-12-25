@@ -3806,7 +3806,8 @@ function toggleBottomTaskbar(forceOpen){
   if(!body || !btn) return;
   const open = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || !body.style.display);
   body.style.display = open ? 'flex' : 'none';
-  btn.textContent = open ? '▼ المهام' : '▲ المهام';
+  const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('المهام') : 'المهام';
+  btn.textContent = (open ? '▼ ' : '▲ ') + lbl;
   setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 60);
 }
 
@@ -4271,7 +4272,8 @@ function setLanguage(lang){
   });
   const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr'), bExp2 = document.getElementById('btnTaskbarBelow'), botBody = document.getElementById('botTaskbarBody');
   if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
-  if(bExp2 && botBody) bExp2.textContent = botBody.style.display === 'flex' ? '▼ المهام' : '▲ المهام';
+  const _tbLbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('المهام') : 'المهام';
+  if(bExp2 && botBody) bExp2.textContent = (botBody.style.display === 'flex' ? '▼ ' : '▲ ') + _tbLbl;
   // Translate dropdown options so no Arabic leaks into other languages
   const sc = document.getElementById('selCount');
   if(sc) Array.from(sc.options).forEach(o => { o.textContent = `${o.value} ${tr('elecsUnit','Electrodes')}`; });
