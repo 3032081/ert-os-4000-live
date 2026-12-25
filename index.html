@@ -188,8 +188,8 @@
   .splash-card{position:relative;width:100%;max-width:670px;transform-style:preserve-3d;background:linear-gradient(165deg,rgba(15,27,54,.88) 0%,rgba(8,14,31,.9) 60%,rgba(4,8,19,.92) 100%);border:1.5px solid rgba(253,224,71,.62);border-bottom:6px solid #78350f;border-radius:26px;padding:18px 24px 28px;box-shadow:0 0 34px rgba(14,165,233,.2),inset 0 1.5px 0 rgba(255,255,255,.22);display:flex;flex-direction:column;gap:11px;text-align:center;overflow:visible}
   #cardStars{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:24px;pointer-events:none}
   .splash-card::before{content:"";position:absolute;top:-1px;left:12%;right:12%;height:2.5px;background:linear-gradient(90deg,transparent,#38bdf8,#fef08a,#f59e0b,transparent);border-radius:99px;box-shadow:0 0 16px rgba(253,224,71,.65)}
-  .splash-orbit{width:392px;height:auto;max-width:100%;margin:-26px auto -24px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .sp-oem-logo{display:block;font-family:'Segoe UI',system-ui,sans-serif;font-size:13.5px;font-weight:900;letter-spacing:2.4px;background:linear-gradient(180deg,#fef9c3 0%,#fde047 52%,#f59e0b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 #78350f) drop-shadow(0 2px 4px rgba(0,0,0,.92));line-height:1.1;margin-bottom:-18px;position:relative;z-index:2;white-space:nowrap}
+  .splash-orbit{width:392px;height:auto;max-width:100%;margin:-16px auto -24px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .sp-oem-logo{display:block;font-family:'Segoe UI',system-ui,sans-serif;font-size:clamp(18px,3.2vw,22px);font-weight:900;letter-spacing:3.2px;background:linear-gradient(180deg,#ffffff 0%,#fef08a 38%,#f59e0b 82%,#d97706 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 #92400e) drop-shadow(0 2px 0 #78350f) drop-shadow(0 4px 8px rgba(0,0,0,.95));line-height:1.1;margin-bottom:-14px;position:relative;z-index:2;white-space:nowrap}
   .splash-orbit canvas,.hdr-earth-wrap canvas{display:block;flex-shrink:0}
   .hdr-earth-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto;min-width:108px;height:auto;flex-shrink:0;margin:-2px 0}
   @media(max-width:600px){.brand-txt b{font-size:clamp(11px,3.2vw,16px);letter-spacing:-.1px;display:block;direction:ltr}.brand-oem{font-size:8.5px;letter-spacing:.8px}.hdr-earth-wrap{min-width:74px}.hdr-earth-wrap canvas{zoom:.7}.brand{gap:5px}}
@@ -357,13 +357,10 @@
   <div class="splash-card">
     <canvas id="cardStars" aria-hidden="true"></canvas>
     <div class="sp-card-top mono">
-      <div class="sp-card-top-col">
-        <span class="sp-card-top-start">
-          <div id="spLangWrap" class="lang-pick"></div>
-          <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn" style="min-height:32px;min-width:36px;padding:2px 8px;font-size:15px">🔊</button>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.48);padding:4px 10px;border-radius:99px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.75)"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 9px #34d399"></span>ERT OS 4000 &bull; TerraMind AI</span>
-      </div>
+      <span class="sp-card-top-start">
+        <div id="spLangWrap" class="lang-pick"></div>
+        <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn" style="min-height:32px;min-width:36px;padding:2px 8px;font-size:15px">🔊</button>
+      </span>
     </div>
 
     <div class="splash-orbit"><span class="sp-oem-logo">NORTH NAVIGER P</span><canvas id="splashLogoCv" data-w="392" data-h="252" data-r="92" role="img" aria-label="E4"></canvas></div>
@@ -436,7 +433,10 @@
       </div>
       <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="width:100%;min-height:40px">⚙️ الإعدادات</button>
     </div>
-    <div style="font-size:10px;color:#94a3b8" class="mono">ERT PRO AI 4000 &bull; إصدار 4.9 &bull; متعدد المستخدمين &bull; حفظ تلقائي</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;color:#94a3b8;margin-top:2px" class="mono">
+      <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#f0f9ff;background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.48);padding:4px 10px;border-radius:99px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.75)"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 9px #34d399"></span>ERT OS 4000 &bull; TerraMind AI</span>
+      <span>ERT PRO AI 4000 &bull; إصدار 4.9 &bull; متعدد المستخدمين &bull; حفظ تلقائي</span>
+    </div>
   </div>
 </div>
 
