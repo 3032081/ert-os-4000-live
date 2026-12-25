@@ -863,7 +863,32 @@
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
         </div>
-        <div id="lineToolsBody" style="display:none;width:100%;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid rgba(251,191,36,.35)">
+        <div id="lineToolsBody" style="display:none;width:100%;max-height:55vh;overflow-y:auto;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid rgba(251,191,36,.35)">
+          <!-- GPS, OFFLINE MAP & IMPORTANT QUICK CONTROLS -->
+          <div class="card sky">
+            <div class="card-h" style="color:#7dd3fc">
+              <span data-i18n="cardGps">🔵 الموقع الفعلي (GPS حي)</span>
+              <span data-sync-text="gpsStatus" class="mono" style="font-size:10px;color:#86efac">جاهز</span>
+            </div>
+            <div class="mono" style="font-size:10px;background:rgba(0,0,0,.35);padding:4px 6px;border-radius:6px;display:flex;justify-content:space-between">
+              <span data-sync-text="gpsCoordsTxt">اضغط (موقعي) للالتقاط</span>
+              <span data-sync-text="gpsAccTxt" style="color:#7dd3fc">—</span>
+            </div>
+            <div class="grid2" style="gap:4px">
+              <button onclick="activateRealGps()" data-i18n="btnCapGps" class="btn btn-gps" style="font-size:10.5px">📡 التقاط موقعي الفعلي</button>
+              <button onclick="snapStartToGps()" data-i18n="btnSnapGps" class="btn" style="font-size:10.5px;border-color:#34d399;color:#a7f3d0">📍 ابدأ الخط من موقعي</button>
+              <button onclick="precacheAreaTiles()" class="btn btn-gold" style="font-size:10.5px">📥 حفظ خريطة الأوفلاين</button>
+              <button onclick="connectSerialNmeaGps()" class="btn btn-sky" style="font-size:10.5px">🔌 GPS خارجي (USB/COM)</button>
+            </div>
+            <div class="row">
+              <input data-sync="manualCoords" type="text" placeholder="31.4175, 31.8144" oninput="syncFromMirror(this)" onchange="syncFromMirror(this)" style="flex:1;min-width:0;font-size:10.5px">
+              <button onclick="jumpManualCoords()" data-i18n="btnGo" class="btn" style="font-size:10.5px">انتقال</button>
+            </div>
+            <div class="grid2" style="gap:4px">
+              <button onclick="openModal('elecs')" class="btn btn-purp" style="font-size:10.5px">📍 مواقع الأقطاب</button>
+              <button onclick="openModal('ai_report')" class="btn btn-smart" style="font-size:10.5px">🤖 تحليل AI وتقرير PDF</button>
+            </div>
+          </div>
           <!-- TARGET DEPTH + FULL MATRIX (NEXT TO LINE TOOLS) -->
           <div class="card gold">
             <div class="card-h">
