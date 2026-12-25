@@ -43,6 +43,10 @@ async def main():
             if lang not in ('ar', 'en'):
                 miss = await pg.evaluate(f"L10N.missing('{lang}')")
                 if miss: print(f'note {lang}: {len(miss)} phrases still show in English', miss[:5])
+            await pg.evaluate("S.simSpeed=1;startSurveyScan();S.scanIdx=20"); before = await pg.evaluate("[S.targetDepthM,S.count,S.arr,S.spacingVal]")
+            await pg.evaluate("document.querySelector('[onclick^=setQuickDepth]').click();selCount.value='64';selCount.dispatchEvent(new Event('change',{bubbles:true}))")
+            check(f'{lang}: depth and electrodes locked in a scan', before == await pg.evaluate("[S.targetDepthM,S.count,S.arr,S.spacingVal]") and await pg.evaluate("S.scanIdx>=20&&selCount.value==String(S.count)"))
+            await pg.evaluate("S.simSpeed=999"); await pg.wait_for_timeout(700)
             for m in WINDOWS:
                 await pg.evaluate(f"S.settingsPage='{m[2:]}';openModal('settings')" if m[:2] == 'S:' else f"openModal('{m}')"); await pg.wait_for_timeout(300)
                 left, out = await pg.evaluate(LEFT); check(f'{lang}: window {m}', not out and not (lang != 'ar' and left), (left[:5], 'outside the screen' if out else ''))

@@ -52,8 +52,8 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size. — محجوز: Antigravity (1280×720 at 125%/150% UI size check & fixes, `antigravity/team-sync-fixes`, 2026-12-25).
 
 ### بانتظار صاحب المشروع / Waiting for the owner
-- Merge `claude/lang-fr` into `main`.
-- Stop changes to depth, electrode count and array during a scan.
+- Merge `claude/ready` into `main` (French from `claude/lang-fr` + `claude/scan-lock`, joined and tested together).
+- Moving, turning or bending the line, or picking new start and end points, during a scan is still possible: lock it too?
 - New ideas go here with one line of explanation, and are not built before approval. When the free list is empty, the round only reviews; do not invent work.
 
 ## الملفات / Files
@@ -85,10 +85,10 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 - Look, chosen by the owner's request after comparing both versions: Antigravity's header, operation bar, map side buttons, settings sections and places windows; Claude's black field screen, opening card size, screen settings and control panel fit. Keep these.
 - Google sign-in (`signInWithRealGoogle`) is Antigravity's; it needs the owner's own OAuth Client ID and has not been tried with a real account yet. The access token stays in memory (`_driveToken`), never in storage.
 - Not verified: opening the exported files in RES2DINV / RES3DINV / Surfer, and physical MCU hardware connection on Windows.
-- `claude/lang-fr` (not merged) holds the complete French interface and report, and fixes for Arabic words that showed in the English interface.
-- Next (proposed, not approved yet): the same protection for depth, electrode count and array during a scan.
+- Open: `claude/ready` = `claude/lang-fr` + `claude/scan-lock`, waiting for the owner's approval to publish. Build new Claude work on it.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — `claude/scan-lock`: while a survey runs, is paused, or a square is not saved, the controls that rebuild it are dimmed and refused with a message (`scanLocked`, `LOCK_VAL`, `[data-lockset]`); saving settings no longer restarts a running survey. Any new control that calls `rebuildSurvey` must be added to the list beside `LOCK_VAL`. Check added to `tests/smoke.py`. Not merged. Next: owner approval.
 - 2026-12-25 — Claude — `claude/lang-fr`: French complete (1370 phrases in `OTHER.fr`, 40 missing `I18N.fr` keys, time zones, drawings, report). Fixed in every non-Arabic language: «المهام» on the tasks grip, the default engineer and pin names stayed Arabic, and the product name was cut in the header at 1366 wide (compact header now up to 1500 for non-Arabic). `tests/smoke.py` now also checks French, the main screen and input values. Read Antigravity's `f131fa5` (claims items 4 and 5, no code yet) and joined it. Not merged. Next: Spanish, or item 2 (export formats).
 - 2026-12-25 — Claude — team roles, free work list and `tests/smoke.py` (opens at 4 sizes, scan, all windows in Arabic and English, simulation notice) on `claude/team`. No change to the app. Merged to `main` with the owner's approval. Next: hourly rounds take the list one item at a time.
 - 2026-12-25 — Claude — reviewed `e805336` and joined it on `claude/joint-review`: kept unique names for stamped files, the whole-metre and zero guards in the square plan, and the wide microcontroller window; left out the second microcontroller card and the repeated English lines (all already on `main`). Added the joint-work system and Issue #1. Merged to `main` with the owner's approval.
