@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — removed `#hdrSubTxt` from `#topHdr`, placed `NORTH NAVIGER P` in sun-gold 3D lettering directly above `#hdrLogoCv` inside `.hdr-earth-wrap`, and kept `.hdr-acts` on the same row beside the logo on desktop (`>=1180px`) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — enlarged `#hdrLogoCv` (`106×62`, `r=24`) and `.brand-txt b` (`21px`) in `#topHdr`, and added `NORTH NAVIGER P` (`.brand-oem`) directly under `ERT PRO AI 4000` (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — translated `#btnTaskbarBelow` (`المهام`) via `L10N.txt` in `toggleBottomTaskbar` & `setLanguage`, and bumped `APP_CACHE` to `ert-os-4000-app-v2` in `sw.js` so browsers drop stale cached `index.html` immediately (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — removed mobile `@media(max-width:700px)` hardcoded `left:0!important;right:auto!important` on `.drawer-edge-btn` and `right:8px` on `.g-ctrls`, replacing them with logical `inset-inline-end` / `border-inline-*` so the Control drawer & button never jump sides on phones across languages (`antigravity/map-tools`). Next: owner review before merging to `main`.
