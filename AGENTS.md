@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — moved `#btnCloseApp` (`✕`) to the top-right corner of `#topHdr` (start of `.hdr-right`, matching `#btnCloseSplash` on splash) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — redesigned `#btnExpandHdr` (`.taskbar-edge-btn`: `24px` slim × `>=185px` wide flush top tab) and `#drawerEdgeBtn` (`.drawer-edge-btn`: `26px` slim × `148px` tall vertical edge grip with `writing-mode:vertical-rl`) like professional desktop software (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — softened `SND.royalBoot()` into an ultra-calm deep-space ambient soundscape (3.2s cosmic `ConvolverNode` reverb, gentle pink-noise cosmic murmur/breeze, soft pure-sine Eb-Maj9 pad, and slow-blooming starlight whisper notes) (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — upgraded `SND.royalBoot()` to a studio-grade polyphonic Eb-Major-9th synthesizer with cached stereo hall `ConvolverNode` reverb, warm detuned sawtooth/lowpass pad, `Eb2` sub-bass anchor, and 3-partial crystal bell motif (`antigravity/map-tools`). Next: owner review before merging to `main`.
