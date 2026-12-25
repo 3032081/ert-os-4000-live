@@ -1898,6 +1898,35 @@ function addMeasurePoint(ll){
   if(el) el.textContent = gmMeasurePts.length < 2 ? '📏 اختر النقطة الثانية...' : `📏 المسافة: ${total >= 1000 ? (total/1000).toFixed(3)+' كم' : total.toFixed(1)+' م'} (${gmMeasurePts.length} نقاط)`;
 }
 
+const DEFAULT_PIN_LISTS = [
+  { id:'lst_confirmed', name:'الحدود المؤكدة', icon:'🏴', priv:'خاصة' },
+  { id:'lst_field',     name:'مواقع المسح',     icon:'🌍', priv:'خاصة' },
+  { id:'lst_study',     name:'الدراسة',         icon:'📋', priv:'خاصة' },
+  { id:'lst_fav',       name:'الأماكن المفضلة', icon:'❤️', priv:'خاصة' },
+  { id:'lst_star',      name:'الأماكن المميزة بنجمة', icon:'⭐', priv:'خاصة' }
+];
+const PIN_STYLE_ICONS = ['📍','🟡','💧','🏛️','💎','🏴','🚩','⭐','⛏️','🌿'];
+function getPinLists(){
+  try{
+    const raw = localStorage.getItem(userKey('ert_os_pin_lists_v1'));
+    if(raw){ const arr = JSON.parse(raw); if(Array.isArray(arr) && arr.length) return arr; }
+  }catch(_){}
+  return DEFAULT_PIN_LISTS.map(x => ({...x}));
+}
+function setPinLists(lists){
+  try{ localStorage.setItem(userKey('ert_os_pin_lists_v1'), JSON.stringify(lists)); }catch(_){}
+}
+function createNewPinList(){
+  const name = (prompt('اسم القائمة الجديدة (مثل: حدود منطقة حامد / أهداف 2026):') || '').trim();
+  if(!name) return;
+  const icon = (prompt('رمز القائمة (إيموجي اختياري):', '🚩') || '🚩').trim() || '🚩';
+  const lists = getPinLists();
+  const id = 'lst_' + Date.now();
+  lists.unshift({ id, name, icon, priv:'خاصة' });
+  setPinLists(lists);
+  if(S.openModalId === 'save_pin') openModal('save_pin');
+  else if(S.openModalId === 'saved_pins') openModal('saved_pins');
+}
 function getSavedPins(){
   try{ return JSON.parse(localStorage.getItem(userKey('ert_os_saved_pins_v1')) || '[]'); }catch(_){ return []; }
 }
@@ -1914,9 +1943,10 @@ function renderSavedPinsOnMap(){
   if(!mapReady || MAP_OFF) return;
   list.forEach(pin => {
     const cat = PIN_CATS[pin.cat] || PIN_CATS.survey;
+    const ico = pin.icon || cat.icon;
     const el = document.createElement('div');
     el.className = 'g-saved-marker';
-    el.innerHTML = `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${cat.color};border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:13px">${cat.icon}</span></div><div class="pin-lbl">${pin.name}</div>`;
+    el.innerHTML = `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${cat.color};border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:13px">${ico}</span></div><div class="pin-lbl">${pin.name}</div>`;
     el.onclick = e => { e.stopPropagation(); showPinCard(pin.id); };
     const mk = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([pin.lon, pin.lat]).addTo(map);
     savedPinMarkers.push(mk);
@@ -1934,27 +1964,29 @@ function openSavePinModal(lat, lon, editId){
   const existing = editId ? pins.find(p => p.id === editId) : null;
   const pLat = existing ? existing.lat : (typeof lat === 'number' ? lat : _gmCenter().lat);
   const pLon = existing ? existing.lon : (typeof lon === 'number' ? lon : _gmCenter().lon);
-  window._pinDraft = { id: editId || null, lat: pLat, lon: pLon };
+  window._pinDraft = { id: editId || null, lat: pLat, lon: pLon, icon: existing?.icon || '📍' };
   openModal('save_pin');
 }
 function savePinFromModal(){
   const name = (document.getElementById('pinNameInp')?.value || '').trim();
   if(!name){ alert('اكتب اسماً للدبوس أولاً'); return; }
-  const cat = document.getElementById('pinCatInp')?.value || 'survey';
+  const icon = window._pinDraft?.icon || '📍';
+  const cat = icon==='🟡'||icon==='💎' ? 'target' : icon==='💧' ? 'water' : icon==='🏛️' ? 'arch' : icon==='⭐' ? 'star' : 'survey';
   const note = (document.getElementById('pinNoteInp')?.value || '').trim();
+  const lists = [...document.querySelectorAll('.pin-list-chk:checked')].map(c => c.value);
   const coordsRaw = (document.getElementById('pinCoordsInp')?.value || '').split(/[,\s]+/).map(Number);
   const lat = (!isNaN(coordsRaw[0])) ? coordsRaw[0] : window._pinDraft.lat;
   const lon = (!isNaN(coordsRaw[1])) ? coordsRaw[1] : window._pinDraft.lon;
   const list = getSavedPins();
   if(window._pinDraft.id){
     const idx = list.findIndex(p => p.id === window._pinDraft.id);
-    if(idx >= 0) list[idx] = { ...list[idx], name, cat, note, lat, lon };
+    if(idx >= 0) list[idx] = { ...list[idx], name, icon, cat, note, lists, lat, lon };
   } else {
-    list.unshift({ id: 'pin_' + Date.now(), name, cat, note, lat, lon, ts: new Date().toISOString() });
+    list.unshift({ id: 'pin_' + Date.now(), name, icon, cat, note, lists, lat, lon, ts: new Date().toISOString() });
   }
   setSavedPins(list);
   closeModal();
-  setStatus(`📌 تم حفظ الدبوس "${name}" في قائمة المحفوظات`);
+  setStatus(`📌 تم حفظ المكان "${name}" (${lists.length ? lists.length + ' قائمة' : 'المحفوظات'})`);
 }
 function showPinCard(id){
   const pin = getSavedPins().find(p => p.id === id); if(!pin) return;
@@ -4485,57 +4517,83 @@ function openModal(id){
       </div>
     </div>`;
   } else if(id === 'save_pin'){
-    const d = window._pinDraft || { id:null, lat:_gmCenter().lat, lon:_gmCenter().lon };
-    const existing = d.id ? getSavedPins().find(p => p.id === d.id) : null;
-    t.textContent = existing ? '✏️ تعديل الدبوس المحفوظ' : '📌 حفظ دبوس باسم على الخريطة';
-    b.innerHTML = `<div class="card gold" style="gap:9px">
-      <div class="field"><label>اسم الدبوس / الموقع:</label>
-        <input id="pinNameInp" type="text" value="${existing ? existing.name.replace(/"/g,'&quot;') : ('موقع_' + (getSavedPins().length + 1))}" placeholder="مثال: بئر الشمال / هدف 1">
+    const d = window._pinDraft || { id:null, lat:_gmCenter().lat, lon:_gmCenter().lon, icon:'📍' };
+    const pins = getSavedPins(), lists = getPinLists();
+    const existing = d.id ? pins.find(p => p.id === d.id) : null;
+    const selLists = new Set(existing && Array.isArray(existing.lists) ? existing.lists : ['lst_field']);
+    t.textContent = existing ? '🔖 تعديل المكان المحفوظ' : '🔖 حفظ المكان';
+    b.innerHTML = `<div class="card" style="gap:10px;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1">
+      <div style="font-weight:800;font-size:13px;color:#334155">ضبط نمط الدبوس</div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0">
+        ${PIN_STYLE_ICONS.map(ic => `<button type="button" onclick="window._pinDraft.icon='${ic}';document.querySelectorAll('.pin-ico-pick').forEach(e=>e.style.border=e.dataset.ic==='${ic}'?'2.5px solid #0f766e':'1.5px solid #cbd5e1')" class="pin-ico-pick" data-ic="${ic}" style="width:42px;height:42px;flex-shrink:0;border-radius:50%;background:#f8fafc;border:${(d.icon||'📍')===ic?'2.5px solid #0f766e':'1.5px solid #cbd5e1'};font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.08)">${ic}</button>`).join('')}
       </div>
-      <div class="grid2" style="gap:8px">
-        <div class="field"><label>التصنيف:</label>
-          <select id="pinCatInp">
-            ${Object.entries(PIN_CATS).map(([k,v]) => `<option value="${k}" ${(existing?existing.cat:'survey')===k?'selected':''}>${v.icon} ${v.label}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field"><label>الإحداثيات (Lat, Lon):</label>
-          <input id="pinCoordsInp" class="mono" type="text" value="${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}">
-        </div>
+      <input id="pinNameInp" type="text" value="${existing ? existing.name.replace(/"/g,'&quot;') : ('موقع_' + (pins.length + 1))}" placeholder="اسم المكان / الدبوس" style="background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1">
+      <input id="pinNoteInp" type="text" value="${existing && existing.note ? existing.note.replace(/"/g,'&quot;') : ''}" placeholder="إضافة ملاحظة؟" style="background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1">
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="pinCoordsInp" class="mono" type="text" value="${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}" style="flex:1;background:#f8fafc;color:#334155;border:1px solid #cbd5e1;font-size:11.5px">
+        <button type="button" onclick="if(S.gpsLat!==null)document.getElementById('pinCoordsInp').value=S.gpsLat.toFixed(6)+', '+S.gpsLon.toFixed(6)" class="btn btn-sky" style="min-height:36px;font-size:11px">⌖ GPS</button>
       </div>
-      <div class="field"><label>ملاحظات ميدانية (اختياري):</label>
-        <input id="pinNoteInp" type="text" value="${existing && existing.note ? existing.note.replace(/"/g,'&quot;') : ''}" placeholder="عمق متوقع، وصف التربة، علامة أرضية...">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid #e2e8f0">
+        <b style="font-size:13.5px;color:#0f172a">الإضافة إلى القائمة</b>
+        <button type="button" onclick="createNewPinList()" style="background:transparent;border:none;color:#0f766e;font-weight:800;font-size:13px;cursor:pointer">+ قائمة جديدة</button>
       </div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">
-        <button onclick="savePinFromModal()" class="btn btn-gold">💾 حفظ الدبوس</button>
-        <button onclick="if(S.gpsLat!==null)document.getElementById('pinCoordsInp').value=S.gpsLat.toFixed(6)+', '+S.gpsLon.toFixed(6)" class="btn btn-sky">⌖ استخدام GPS الحالي</button>
-        <button onclick="closeModal()" class="btn">إلغاء</button>
+      <div style="display:flex;flex-direction:column;gap:4px;max-height:210px;overflow-y:auto">
+        ${lists.map(l => {
+          const cnt = pins.filter(p => Array.isArray(p.lists) && p.lists.includes(l.id)).length;
+          return `<label style="display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border-radius:10px;cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0">
+            <span style="display:flex;align-items:center;gap:9px">
+              <span style="font-size:18px">${l.icon}</span>
+              <span><b style="display:block;font-size:13px;color:#0f172a">${l.name}</b><small style="color:#64748b;font-size:11px">${l.priv||'خاصة'} • ${cnt} مكاناً</small></span>
+            </span>
+            <input class="pin-list-chk" type="checkbox" value="${l.id}" ${selLists.has(l.id)?'checked':''} style="width:18px;height:18px;accent-color:#0f766e;cursor:pointer">
+          </label>`;
+        }).join('')}
+      </div>
+      <div class="grid2" style="gap:8px;padding-top:4px">
+        <button onclick="savePinFromModal()" class="btn" style="background:#0f766e;color:#fff;border-color:#0d9488;border-radius:99px;min-height:40px;font-size:14px">تم</button>
+        <button onclick="closeModal()" class="btn" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;border-radius:99px;min-height:40px;font-size:13px">إلغاء الحفظ</button>
       </div>
     </div>`;
   } else if(id === 'saved_pins'){
-    const pins = getSavedPins();
-    t.textContent = `🔖 قائمة المحفوظات (${pins.length} دبوس)`;
+    const pins = getSavedPins(), lists = getPinLists();
+    window._savedListFilter = window._savedListFilter || 'all';
+    t.textContent = `🔖 قائمة المحفوظات (${pins.length} مكان)`;
     b.innerHTML = `<div class="card sky" style="gap:9px">
       <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:space-between">
         <input id="savedPinSearch" type="text" oninput="filterSavedPinsList()" placeholder="🔍 ابحث بالاسم أو الملاحظة..." style="flex:1 1 180px">
-        <button onclick="openSavePinModal()" class="btn btn-gold">➕ حفظ دبوس جديد</button>
-        ${pins.length ? `<button onclick="exportSavedPinsKML()" class="btn btn-purp">🌍 تصدير KML</button><button onclick="exportSavedPinsCSV()" class="btn">📊 CSV</button>` : ''}
+        <button onclick="openSavePinModal()" class="btn btn-gold">➕ حفظ مكان</button>
+        <button onclick="createNewPinList()" class="btn" style="border-color:#5eead4;color:#99f6e4">+ قائمة جديدة</button>
+        ${pins.length ? `<button onclick="exportSavedPinsKML()" class="btn btn-purp">🌍 KML</button><button onclick="exportSavedPinsCSV()" class="btn">📊 CSV</button>` : ''}
       </div>
-      <div id="savedPinsListBody" style="display:flex;flex-direction:column;gap:7px;max-height:54vh;overflow-y:auto"></div>
+      <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:2px">
+        <button onclick="window._savedListFilter='all';filterSavedPinsList()" class="btn" style="min-height:30px;padding:3px 10px;font-size:11.5px;flex-shrink:0">الكل (${pins.length})</button>
+        ${lists.map(l => {
+          const cnt = pins.filter(p => Array.isArray(p.lists) && p.lists.includes(l.id)).length;
+          return `<button onclick="window._savedListFilter='${l.id}';filterSavedPinsList()" class="btn" style="min-height:30px;padding:3px 10px;font-size:11.5px;flex-shrink:0">${l.icon} ${l.name} (${cnt})</button>`;
+        }).join('')}
+      </div>
+      <div id="savedPinsListBody" style="display:flex;flex-direction:column;gap:7px;max-height:50vh;overflow-y:auto"></div>
     </div>`;
     window.filterSavedPinsList = () => {
       const q = (document.getElementById('savedPinSearch')?.value || '').trim().toLowerCase();
+      const lf = window._savedListFilter || 'all';
       const box = document.getElementById('savedPinsListBody'); if(!box) return;
-      const items = getSavedPins().filter(p => !q || (p.name||'').toLowerCase().includes(q) || (p.note||'').toLowerCase().includes(q));
+      const items = getSavedPins().filter(p => {
+        const matchQ = !q || (p.name||'').toLowerCase().includes(q) || (p.note||'').toLowerCase().includes(q);
+        const matchL = lf === 'all' || (Array.isArray(p.lists) && p.lists.includes(lf));
+        return matchQ && matchL;
+      });
       if(!items.length){
-        box.innerHTML = `<div style="text-align:center;padding:18px;color:#94a3b8;font-size:12.5px">لا توجد دبابيس محفوظة بعد — اضغط <b>➕ حفظ دبوس جديد</b> أو اضغط زر الدبوس 📍 على الخريطة.</div>`;
+        box.innerHTML = `<div style="text-align:center;padding:18px;color:#94a3b8;font-size:12.5px">لا توجد أماكن محفوظة في هذه القائمة — اضغط <b>➕ حفظ مكان</b> أو زر الدبوس 📍 على الخريطة.</div>`;
         return;
       }
       box.innerHTML = items.map(p => {
         const cat = PIN_CATS[p.cat] || PIN_CATS.survey;
+        const ico = p.icon || cat.icon;
         const dist = S.gpsLat !== null ? ` • ${Math.round(distanceLL({lat:S.gpsLat, lon:S.gpsLon}, p))} م` : '';
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#091224;border:1px solid rgba(56,189,248,.3);border-radius:10px;flex-wrap:wrap">
           <div onclick="flyToSavedPin('${p.id}')" style="cursor:pointer;flex:1 1 200px;min-width:0">
-            <div style="font-weight:800;font-size:13px;color:#fef08a">${cat.icon} ${p.name}</div>
+            <div style="font-weight:800;font-size:13px;color:#fef08a">${ico} ${p.name}</div>
             <div class="mono" style="font-size:10.5px;color:#7dd3fc">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}${dist}</div>
             ${p.note ? `<div style="font-size:11px;color:#cbd5e1;margin-top:2px">${p.note}</div>` : ''}
           </div>
