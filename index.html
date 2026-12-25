@@ -234,7 +234,8 @@
   #sndPanel input[type=range]{width:100%;accent-color:#fbbf24}
   #sndPanel input[type=checkbox]{width:18px;height:18px;accent-color:#fbbf24;flex-shrink:0}
   #splashScreen .win3d-badge{zoom:.82;margin:0;position:relative;z-index:5}
-  @media(min-width:1200px){#splashScreen .win3d-badge{position:fixed;top:12px;left:10px;right:auto;margin:0;zoom:.78;padding:8px 12px;gap:8px;z-index:35}}
+  #btnCloseSplash{position:fixed;top:12px;left:12px;z-index:40;min-width:36px;min-height:36px;padding:4px 10px;font-size:15px;font-weight:700}
+  @media(min-width:1200px){#splashScreen .win3d-badge{position:fixed;top:10px;left:56px;right:auto;margin:0;zoom:.78;padding:8px 12px;gap:8px;z-index:35}}
   #splashScreen .win3d-badge div{white-space:nowrap}
   @media(max-width:480px){#splashScreen .win3d-badge{zoom:.72}}
   .win3d-badge{margin:10px auto 2px;display:inline-flex;align-items:center;gap:14px;padding:10px 22px;border-radius:16px;background:linear-gradient(180deg,rgba(14,165,233,.24) 0%,rgba(15,23,42,.95) 100%);border:1.5px solid rgba(56,189,248,.65);border-bottom:5px solid #0369a1;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 24px rgba(0,164,239,.26),inset 0 1.5px 0 rgba(255,255,255,.32)}
@@ -352,14 +353,12 @@
       <div style="font-size:9.5px;color:#7dd3fc;letter-spacing:.7px;text-transform:uppercase;margin-top:2px;font-weight:700">Standard 3D &bull; Custom Geophysical OEM</div>
     </div>
   </div>
+  <button type="button" onclick="closeEntireApp()" id="btnCloseSplash" class="btn btn-red" title="إغلاق البرنامج بالكامل">✕</button>
   <div class="splash-card">
     <canvas id="cardStars" aria-hidden="true"></canvas>
     <div class="sp-card-top mono">
       <div id="spLangWrap" class="lang-pick"></div>
-      <span style="display:inline-flex;align-items:center;gap:6px">
-        <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn" style="min-height:32px;min-width:36px;padding:2px 8px;font-size:15px">🔊</button>
-        <button type="button" onclick="closeEntireApp()" id="btnCloseSplash" class="btn btn-red" style="min-width:32px;min-height:32px;padding:2px 9px;font-size:14px;font-weight:700" title="إغلاق البرنامج بالكامل">✕</button>
-      </span>
+      <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn" style="min-height:32px;min-width:36px;padding:2px 8px;font-size:15px">🔊</button>
     </div>
 
     <div class="splash-orbit"><span class="sp-oem-logo">NORTH NAVIGER P</span><canvas id="splashLogoCv" data-w="392" data-h="252" data-r="92" role="img" aria-label="E4"></canvas></div>

@@ -56,6 +56,7 @@ Commit locally, then make one file with `git fetch origin && git format-patch or
 - Next: verify splash top bar and main header language picker in preview; merge to `main` after owner approval.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Antigravity — moved `#btnCloseSplash` (`✕`) outside `.splash-card` to the fixed top-left corner (`top:12px;left:12px`) with `.win3d-badge` beside it (`left:56px`) on `antigravity/map-tools`. Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — moved `#splashScreen .win3d-badge` to top-left (`left:10px;right:auto`) on `>=1200px` and added `#btnCloseSplash` (`✕` calling `closeEntireApp()`) at top-left of `.splash-card` beside Sound (`🔊`); `#btnCloseApp` (`✕`) remains at the far-left of `#topHdr` (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — styled `NORTH NAVIGER P` (`.sp-oem-logo` and `.brand-oem`) in 3D Earth colors (cloud white `#ffffff`, sky/ocean blue `#7dd3fc`/`#0ea5e9`, continent green `#34d399`/`#10b981`) with multi-layer 3D extrusion (`antigravity/map-tools`). Next: owner review before merging to `main`.
 - 2026-12-25 — Antigravity — moved splash Sound button (`🔊`) to the top-left corner of `.splash-card` via `justify-content:space-between` on `.sp-card-top` (`antigravity/map-tools`). Next: owner review before merging to `main`.
