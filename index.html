@@ -47,9 +47,9 @@ const SCR = (() => {
     --txt:#ffffff; --mut:#cbd5e1; --sky:#38bdf8; --ok:#22c55e; --err:#f87171;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;text-rendering:optimizeLegibility;overflow:hidden}
+  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;font-size:14px;font-weight:700;text-rendering:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
   .app{display:flex;flex-direction:column;height:calc(100dvh / var(--ui,1));width:calc(100vw / var(--ui,1));zoom:var(--ui,1)}
-  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:10.5px!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:90px!important}.ui-tight #selLangWrap{min-width:0}.ui-tight .float-top{max-width:min(344px,calc(100vw / var(--ui,1) - 24px))}
+  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:11.5px!important;font-weight:800!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:90px!important}.ui-tight #selLangWrap{min-width:0}.ui-tight .float-top{max-width:min(344px,calc(100vw / var(--ui,1) - 24px))}
   #map,#geoDepthCanvas{zoom:calc(1 / var(--ui,1))} /* the map keeps true screen pixels, so touches and GPS points stay exact */
 
   /* EXPANDABLE HEADER / TASKBAR */
@@ -62,13 +62,13 @@ const SCR = (() => {
   .brand-txt b{color:#fef08a;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:1.1;display:block}
   .brand-oem{display:block;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.5px;color:#fef08a;text-shadow:0 1px 0 #c98a12,0 2px 0 #9a6208,0 3px 0 #6b3f04,0 4px 6px rgba(0,0,0,.65);line-height:1.1;margin-bottom:-3px;white-space:nowrap;text-align:center}
   .hdr-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:12.5px}
-  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:5px}.hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:12.5px}}
+  .hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:13px;font-weight:800}
+  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:5px}.hdr-acts .btn{min-height:40px;padding:6px 11px;font-size:13px;font-weight:800}}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
   header.expanded .hdr-extra{display:flex}
   /* Two grips the user can move to any side; each opens a full screen from its own side */
   .app{position:relative}
-  .dock-grip{position:absolute;z-index:1500;width:148px;height:26px;padding:0;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:12px;font-weight:800;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 4px 12px rgba(56,189,248,.32)}
+  .dock-grip{position:absolute;z-index:1500;width:148px;height:26px;padding:0;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:13px;font-weight:900;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 4px 12px rgba(56,189,248,.32)}
   .dock-grip:hover,.dock-grip.on{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
   .dock-grip[data-side="top"]{border-top:none;border-radius:0 0 12px 12px} .dock-grip[data-side="bottom"]{border-bottom:none;border-radius:12px 12px 0 0}
   .dock-grip:is([data-side="left"],[data-side="right"]){width:26px;height:148px;flex-direction:column} .dock-grip:is([data-side="left"],[data-side="right"]) span{writing-mode:vertical-rl}
@@ -78,11 +78,11 @@ const SCR = (() => {
   .dock-panel[data-side="left"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:32px;right:auto;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkLeft}
   .dock-panel[data-side="right"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:auto;right:32px;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkRight}
   @keyframes dkTop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkBot{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}} @keyframes dkRight{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
-  .dock-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800;color:#fde047;padding-bottom:6px;border-bottom:1px solid rgba(251,191,36,.22)}
+  .dock-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:17px;font-weight:900;color:#fde047;padding-bottom:6px;border-bottom:1px solid rgba(251,191,36,.22)}
   .dock-h>span:first-child{margin-inline-end:auto}
-  #botTaskbarBody.dock-panel{width:min(920px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px} #botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:13.5px;white-space:normal}
-  #lineToolsBody.dock-panel{width:min(1240px,calc(100% - 24px));grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13px}
-  @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:12.5px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
+  #botTaskbarBody.dock-panel{width:min(920px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px} #botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:14.5px;font-weight:800;white-space:normal}
+  #lineToolsBody.dock-panel{width:min(1240px,calc(100% - 24px));grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13.5px;font-weight:800}
+  @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:13px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
   @media(min-width:1000px){.modal.wide #modalBody{zoom:1.14}}
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
@@ -108,7 +108,7 @@ const SCR = (() => {
   .lang-opt:hover,.lang-opt.active{background:rgba(251,191,36,.22);color:#fef08a}
 
   /* BUTTONS & INPUTS (MODERN 3D TACTILE FUNCTION-CODED DESIGN) */
-  .btn{padding:6px 12px;min-height:36px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:1.25;border:1px solid rgba(251,191,36,.42);border-bottom:3px solid #091020;background:linear-gradient(180deg,#233559 0%,#14213d 55%,#0c1528 100%);color:#f8fafc;cursor:pointer;white-space:nowrap;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease,border-color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);min-width:0;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+  .btn{padding:6px 12px;min-height:36px;border-radius:10px;font-size:13.5px;font-weight:800;line-height:1.25;border:1px solid rgba(251,191,36,.42);border-bottom:3px solid #091020;background:linear-gradient(180deg,#233559 0%,#14213d 55%,#0c1528 100%);color:#f8fafc;cursor:pointer;white-space:nowrap;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease,border-color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);min-width:0;text-shadow:none}
   .btn:hover{border-color:#fef08a;color:#fef08a;filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.24)}
   .btn:active{transform:translateY(2px);border-bottom-width:1px;box-shadow:0 1px 4px rgba(0,0,0,.6) inset}
   .btn.on{background:linear-gradient(180deg,rgba(251,191,36,.42) 0%,rgba(217,119,6,.32) 100%);border-color:#fde047;border-bottom:3px solid #92400e;color:#fef9c3;box-shadow:0 0 14px rgba(251,191,36,.32),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -124,7 +124,7 @@ const SCR = (() => {
   .btn-yellow{background:linear-gradient(180deg,#fef08a 0%,#facc15 55%,#ca8a04 100%);color:#0b1120;border:1px solid #fef9c3;border-bottom:3px solid #713f12;text-shadow:none;box-shadow:0 4px 14px rgba(234,179,8,.4),inset 0 1px 0 rgba(255,255,255,.6)}
   .btn-yellow:hover{color:#050a14}
   .btn-smart{background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;border:1.5px solid #fbbf24;border-bottom:3px solid #b45309;box-shadow:0 5px 16px rgba(56,189,248,.38),0 0 10px rgba(251,191,36,.22),inset 0 1px 0 rgba(253,224,71,.42)}
-  select,input[type=number],input[type=text]{background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.52);border-radius:8px;padding:6px 9px;min-height:36px;font-size:12.5px;font-weight:700;outline:none;min-width:0;max-width:100%}
+  select,input[type=number],input[type=text]{background:#081020;color:#fef08a;border:1.5px solid rgba(251,191,36,.52);border-radius:8px;padding:6px 9px;min-height:36px;font-size:13.5px;font-weight:800;outline:none;min-width:0;max-width:100%}
   input[type=range]{width:100%;accent-color:#fbbf24;cursor:pointer}
 
   /* WORKSPACE */
@@ -154,7 +154,7 @@ const SCR = (() => {
   .card.gold{border-color:rgba(251,191,36,.58);box-shadow:0 2px 12px rgba(251,191,36,.08)}
   .card.sky{border-color:rgba(56,189,248,.62);background:linear-gradient(160deg,#0f2140 0%,#0b172e 100%)}
   .card.purp{border-color:rgba(192,132,252,.62);background:linear-gradient(160deg,#1a1638 0%,#10142a 100%)}
-  .card-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#fef08a;gap:6px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:800;color:#fef08a;gap:6px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;min-width:0}
   .grid2>*,.grid3>*{min-width:0}
@@ -206,41 +206,76 @@ const SCR = (() => {
   /* FLOATING MAP OVERLAYS */
   .float-top{position:absolute;top:6px;left:8px;right:auto;max-width:min(400px,calc(100vw / var(--ui,1) - 24px));display:flex;justify-content:flex-start;align-items:flex-start;gap:6px;z-index:750;pointer-events:none;flex-wrap:wrap}
   .pill-bar{display:flex;align-items:center;gap:4px;background:rgba(8,14,28,.94);border:1px solid rgba(251,191,36,.48);border-radius:9px;padding:3px 8px;pointer-events:auto;flex-wrap:wrap}
-  .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:10.5px;transition:.18s}
+  .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11.5px;font-weight:700;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
   .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
-  .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:13.5px;font-weight:800;border-radius:10px}
+  .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:14px;font-weight:800;border-radius:10px}
   .sec-splitter{height:8px;min-height:8px;padding:0;background:linear-gradient(90deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650;transition:.15s}
   .sec-splitter:hover,.sec-splitter.active{background:var(--gold);height:10px}
   .sec-splitter::after{content:"⋯";color:#fef08a;font-size:15px;font-weight:900;line-height:1}
   .mini-sec{height:165px;min-height:86px;max-height:76%;background:#060c17;display:flex;flex-direction:column;flex-shrink:0;z-index:600}
-  .mini-sec-h{padding:5px 8px;background:#0e182c;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;border-bottom:1px solid rgba(255,255,255,.12);gap:6px;flex-wrap:wrap}
+  .mini-sec-h{padding:5px 8px;background:#0e182c;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.12);gap:6px;flex-wrap:wrap}
   .mini-sec canvas{width:100%;flex:1;min-height:0;display:block}
 
   /* FOOTER SEGMENTED RESISTIVITY BAR */
   footer{padding:5px 10px 7px;background:#080f1e;border-top:1.5px solid rgba(251,191,36,.52);display:flex;flex-direction:column;gap:4px;flex-shrink:0;z-index:1000}
-  .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;flex-wrap:wrap}
-  .badge{padding:2px 8px;border-radius:6px;font-weight:700;font-size:11px}
+  .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;flex-wrap:wrap}
+  .badge{padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px}
   .b-err{background:rgba(239,68,68,.28);border:1px solid rgba(248,113,113,.65);color:#fee2e2}
   .b-qual{background:rgba(34,197,94,.28);border:1px solid rgba(74,222,128,.65);color:#dcfce7}
-  .seg-bar{height:22px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:700}
+  .seg-bar{height:24px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:11.5px;font-weight:800}
   .seg-z{display:flex;align-items:center;justify-content:center;padding:0 3px;border-left:1px solid rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* MODALS (MOVABLE & RESIZABLE) */
   .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
   .modal-bg.open{display:flex}
   .modal{position:relative;zoom:var(--ui,1);width:960px;max-width:calc(98vw / var(--ui,1));min-width:300px;min-height:240px;max-height:calc(94dvh / var(--ui,1));background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 18px 60px rgba(0,0,0,.8)}
-  .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--gold2);font-size:13.5px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
-  .modal-b{padding:10px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab}
+  .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--gold2);font-size:15px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
+  .modal-b{padding:10px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;font-size:14px;font-weight:600;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab}
   .modal-b.dragging{cursor:grabbing;user-select:none}
-  table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
   th{position:sticky;top:0;background:#142038;color:var(--gold2);padding:6px 5px;border-bottom:1px solid var(--border);text-align:center}
   td{padding:5px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
   .curves-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:460px}
   @media(max-width:700px){.curves-grid{grid-template-columns:1fr;height:auto}}
   .curve-box{background:#060b14;border:1px solid var(--border);border-radius:10px;padding:7px;display:flex;flex-direction:column;min-height:175px}
   .curve-box canvas{width:100%;flex:1;display:block}
+  /* ENGINEERING LIBRARY & MANUALS (.lib-*) */
+  .lib-shell{display:grid;grid-template-columns:258px minmax(0,1fr);gap:12px;height:calc(74dvh / var(--ui,1));min-height:420px}
+  .lib-nav{display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#0c172b,#070e1c);border:1px solid rgba(251,191,36,.32);border-radius:12px;padding:9px;overflow-y:auto}
+  .lib-nav-item{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(15,26,48,.72);color:#e2e8f0;cursor:pointer;text-align:start;transition:all .14s ease;width:100%}
+  .lib-nav-item:hover{border-color:rgba(251,191,36,.65);background:rgba(30,48,84,.9);color:#fff}
+  .lib-nav-item.act{border-color:#fde047;background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(14,165,233,.16));color:#fef9c3;box-shadow:0 4px 14px rgba(251,191,36,.18)}
+  .lib-nav-ico{font-size:20px;line-height:1.1;flex-shrink:0}
+  .lib-nav-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .lib-nav-txt b{font-size:13px;font-weight:800;line-height:1.25}
+  .lib-nav-txt small{font-size:11px;font-weight:600;color:#94a3b8;line-height:1.25}
+  .lib-nav-item.act small{color:#fde68a}
+  .lib-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+  .lib-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:12px;background:linear-gradient(180deg,#12203b,#0a1326);border:1px solid rgba(56,189,248,.3)}
+  .lib-search{flex:1;min-width:190px;padding:7px 12px;border-radius:9px;border:1px solid rgba(251,191,36,.4);background:#060c18;color:#fff;font-size:13px;font-weight:700}
+  .lib-doc{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;border-radius:12px;background:linear-gradient(180deg,#091224,#060b16);border:1px solid rgba(251,191,36,.28);line-height:1.75;color:#eef2ff;font-size:14px;font-weight:600}
+  .lib-hero{padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(56,189,248,.12) 60%,rgba(124,58,237,.14));border:1px solid rgba(251,191,36,.45);margin-bottom:14px}
+  .lib-hero h2{margin:0 0 5px;font-size:19px;font-weight:900;color:#fef08a}
+  .lib-hero p{margin:0;font-size:13.5px;color:#cbd5e1}
+  .lib-sec{margin:0 0 14px;padding:13px 15px;border-radius:11px;background:rgba(15,26,48,.78);border:1px solid rgba(148,163,184,.22)}
+  .lib-sec h3{margin:0 0 8px;font-size:15.5px;font-weight:900;color:#7dd3fc;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .lib-sec ul,.lib-sec ol{margin:6px 0 0;padding-inline-start:20px}
+  .lib-sec li{margin-bottom:5px}
+  .lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",ui-monospace,monospace;font-size:14.5px;font-weight:800;color:#fef08a;background:#050a14;border:1px solid rgba(251,191,36,.45);border-radius:9px;padding:9px 12px;margin:8px 0;letter-spacing:.3px;overflow-x:auto}
+  .lib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+  .lib-card{padding:11px 13px;border-radius:10px;background:#071020;border:1px solid rgba(56,189,248,.28);display:flex;flex-direction:column;gap:6px}
+  .lib-card-h{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .lib-card-h b{color:#fde047;font-size:14px}
+  .lib-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);direction:ltr}
+  .lib-svg{width:100%;height:56px;background:#040812;border:1px solid rgba(148,163,184,.2);border-radius:8px;display:block}
+  .lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}
+  .lib-tbl th{background:#122240;color:#fef08a;padding:7px 8px;border:1px solid rgba(251,191,36,.28);position:static}
+  .lib-tbl td{padding:7px 8px;border:1px solid rgba(148,163,184,.2);text-align:start}
+  .lib-warn{padding:10px 12px;border-radius:9px;background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.55);color:#fecaca;margin:8px 0;font-size:13px}
+  .lib-tip{padding:10px 12px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.45);color:#a7f3d0;margin:8px 0;font-size:13px}
+  @media(max-width:860px){.lib-shell{grid-template-columns:1fr;height:auto}.lib-nav{flex-direction:row;overflow-x:auto;overflow-y:hidden}.lib-nav-item{min-width:190px;flex-shrink:0}}
 
   /* PULSING GOOGLE-STYLE LIVE GPS BLUE DOT */
   .gps-dot-wrap{position:relative;width:24px;height:24px;pointer-events:none}
@@ -623,6 +658,7 @@ const SCR = (() => {
       <span style="width:1px;height:24px;background:rgba(212,175,55,.28);margin:0 2px"></span>
       <button onclick="S.settingsPage='home';openModal('settings')" id="btnSetTop" data-i18n="set" class="btn">⚙️ الإعدادات</button>
       <button onclick="openModal('update')" id="btnUpdTop" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+      <button onclick="openModal('manual')" id="btnManualTop" class="btn btn-gold">📚 المكتبة والتعليمات</button>
       <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
       <button onclick="openModal('safe')" id="btnSafeTop" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
     </div>
@@ -719,9 +755,16 @@ const SCR = (() => {
           <select id="selArray" onchange="rebuildSurvey(false)">
             <option value="full_matrix" selected>🔷 مصفوفة كاملة (حسب العمق)</option>
             <option value="wenner">Wenner-Alpha (كامل)</option>
+            <option value="wenner_beta">Wenner-Beta (فينر بيتا)</option>
+            <option value="wenner_gamma">Wenner-Gamma (فينر جاما)</option>
             <option value="schlum">Schlumberger (كامل)</option>
             <option value="dipole">Dipole-Dipole (كامل)</option>
             <option value="gradient">Multi-Gradient (كامل)</option>
+            <option value="pole_dipole">Pole-Dipole (أمامي + عكسي)</option>
+            <option value="pole_pole">Pole-Pole (عمق فائق)</option>
+            <option value="equatorial">Equatorial Dipole-Dipole (استوائي 3D)</option>
+            <option value="square_array">Square Array (مصفوفة مربعة / شقوق)</option>
+            <option value="reciprocal">Reciprocal QC (متبادلة لفرز الضوضاء)</option>
           </select>
           <select id="selScen" onchange="rebuildSurvey(false)">
             <option value="gold_void">فراغ + عرق ذهب</option>
@@ -1108,6 +1151,7 @@ const SCR = (() => {
           <button onclick="openModal('mcu')" class="btn btn-sky">🔌 الميكروكنترولر</button>
           <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
           <button onclick="openModal('update')" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+          <button onclick="openModal('manual')" class="btn btn-gold">📚 المكتبة والتعليمات</button>
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
         </div>
@@ -1186,9 +1230,16 @@ const SCR = (() => {
               <select data-sync="selArray" onchange="syncFromMirror(this)">
                 <option value="full_matrix" selected>🔷 مصفوفة كاملة</option>
                 <option value="wenner">Wenner-Alpha</option>
+                <option value="wenner_beta">Wenner-Beta</option>
+                <option value="wenner_gamma">Wenner-Gamma</option>
                 <option value="schlum">Schlumberger</option>
                 <option value="dipole">Dipole-Dipole</option>
                 <option value="gradient">Multi-Gradient</option>
+                <option value="pole_dipole">Pole-Dipole</option>
+                <option value="pole_pole">Pole-Pole</option>
+                <option value="equatorial">Equatorial Dipole-Dipole</option>
+                <option value="square_array">Square Array</option>
+                <option value="reciprocal">Reciprocal QC</option>
               </select>
               <select data-sync="selScen" onchange="syncFromMirror(this)">
                 <option value="gold_void">فراغ + عرق ذهب</option>
@@ -1704,11 +1755,22 @@ function drawFieldSide(){
   if(P){
     const { ctx:c, W, H } = P, pad = 24, y0 = Math.max(Math.min(H * .42, 52), H * .3), X = k => pad + k / (N - 1) * (W - 2 * pad), r = Math.max(2.5, Math.min(9, (W - 2 * pad) / N * .3, H * .08)), step = Math.max(1, Math.ceil(N * 30 / (W - 2 * pad)));
     c.textAlign = 'center'; c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(4, y0); c.lineTo(W - 4, y0); c.stroke();
-    const use = now ? { [now.a - 1]:'A', [now.b - 1]:'B', [now.m - 1]:'M', [now.n - 1]:'N' } : {};
+    const use = {};
     if(now){
-      const xa = X(now.a - 1), xb = X(now.b - 1), mx = (xa + xb) / 2, w = Math.abs(xb - xa) / 2, room = H - y0 - 16;
+      if(now.a > 0) use[now.a - 1] = 'A';
+      if(now.b > 0) use[now.b - 1] = 'B';
+      if(now.m > 0) use[now.m - 1] = 'M';
+      if(now.n > 0) use[now.n - 1] = 'N';
+      const xa = X(now.a - 1), room = H - y0 - 16;
       c.setLineDash(ph ? [7, 6] : [3, 7]); c.lineDashOffset = -ph * performance.now() / 28;
-      for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.ellipse(mx, y0, w, Math.max(2, Math.min(room, w * .9) * k / 3), 0, 0, Math.PI); c.stroke(); }
+      if(now.b > 0){
+        const xb = X(now.b - 1), mx = (xa + xb) / 2, w = Math.abs(xb - xa) / 2;
+        for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.ellipse(mx, y0, w, Math.max(2, Math.min(room, w * .9) * k / 3), 0, 0, Math.PI); c.stroke(); }
+      } else {
+        // Remote infinity return B -> ∞ (Pole-Pole / Pole-Dipole): radial hemispherical current shells around A
+        const maxR = Math.max(12, Math.min(room, (W - 2 * pad) * 0.28));
+        for(let k = 1; k <= 3; k++){ c.strokeStyle = `rgba(248,113,113,${ph ? 1 - k * .2 : .35})`; c.lineWidth = 1.8; c.beginPath(); c.arc(xa, y0, maxR * k / 3, 0, Math.PI); c.stroke(); }
+      }
       c.setLineDash([]);
     }
     E.forEach((e, k) => {
@@ -1739,7 +1801,7 @@ function drawFieldSide(){
     R.forEach((q, k) => { c.fillStyle = ertColor(q.rho, 1); c.fillRect(x0 + k * L / M + 1, Y(q.rho), L / M - 2, H - 5 - Y(q.rho)); });
   }
   put('fvPhase', S.checking ? 'فحص الأقطاب...' : !live ? (i >= n && n ? 'اكتمل المسح' : i ? 'متوقف' : 'في انتظار بدء المسح') : ph > 0 ? 'حقن موجب' : ph < 0 ? 'حقن سالب' : 'قياس بعد فصل التيار');
-  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? `A${now.a} B${now.b} M${now.m} N${now.n}` : '—');
+  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? `A${now.a} B${now.b||'∞'} M${now.m} N${now.n||'∞'}` : '—');
   put('fvRho', last ? last.rho + ' Ω·m' : '—'); put('fvV', last ? last.v + ' mV' : '—'); put('fvZ', last ? fmtD(last.z) : '—'); put('fvCnt', `${i}/${n}`);
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
@@ -3629,7 +3691,10 @@ function rebuildSurvey(fitBounds=false){
   const snrScale = 1 / Math.sqrt(Math.max(0.25, (S.tonMs / 1000) * S.stacks));
 
   const pushQuad = (tag, lvl, a, b, m, nn, xMid, zP, kFac) => {
-    if(a<1||b<1||m<1||nn<1||a>S.count||b>S.count||m>S.count||nn>S.count) return;
+    const isPP = tag === 'PP', isPD = tag === 'PDF' || tag === 'PDR';
+    if(a<1||m<1||a>S.count||m>S.count) return;
+    if(!isPP && !isPD && (b<1||b>S.count)) return;
+    if(!isPP && (nn<1||nn>S.count)) return;
     if(zP > depthLimit) return; // matrix executed strictly down to the requested target depth
     const key = `${a}-${b}-${m}-${nn}`;
     if(seen.has(key)) return;
@@ -3661,8 +3726,17 @@ function rebuildSurvey(fitBounds=false){
     const gInv = (1/rAM - 1/rBM - 1/rAN + 1/rBN);
     return Math.abs(gInv) > 1e-6 ? (2 * Math.PI) / Math.abs(gInv) : 100;
   };
-  // Edwards (1977) Dipole-Dipole median depth of investigation Ze / a for n = 1..8
+  // Exact 3-electrode half-space geometric factor for Pole-Dipole (remote B -> ∞): K = 2π / |1/rAM - 1/rAN|
+  const geomPD = (a, m, nn) => {
+    const eA = S.electrodes[a-1], eM = S.electrodes[m-1], eN = S.electrodes[nn-1];
+    const rAM = (eA && eM && typeof distLL === 'function') ? Math.max(0.05, distLL(eA, eM)) : Math.max(0.05, Math.abs(m - a) * aM);
+    const rAN = (eA && eN && typeof distLL === 'function') ? Math.max(0.05, distLL(eA, eN)) : Math.max(0.05, Math.abs(nn - a) * aM);
+    const gInv = Math.abs(1 / rAM - 1 / rAN);
+    return gInv > 1e-6 ? (2 * Math.PI) / gInv : 100;
+  };
+  // Edwards (1977) Dipole-Dipole & Pole-Dipole median depths of investigation Ze / a for n = 1..8
   const DP_EDWARDS = [0, 0.416, 0.697, 0.962, 1.220, 1.476, 1.730, 1.983, 2.236];
+  const PD_EDWARDS = [0, 0.519, 0.925, 1.318, 1.706, 2.093, 2.478, 2.863, 3.247];
 
   const modesToGen = (S.arr === 'full_matrix') ? ['wenner', 'dipole', 'schlum', 'gradient'] : [S.arr];
   const maxWenN = Math.max(1, Math.floor((S.count - 1) / 3));
@@ -3675,6 +3749,22 @@ function rebuildSurvey(fitBounds=false){
         for(let i = 0; i < S.count; i++){
           const a=i+1, m=a+n, nn=a+2*n, b=a+3*n; if(b > S.count) break;
           pushQuad('WN', n, a, b, m, nn, ((a+b-2)/2)*aM, 0.519*n*aM, geomFactor(a, b, m, nn));
+        }
+      }
+    } else if(mode === 'wenner_beta'){
+      // Wenner-Beta (B-A-M-N, equal spacing n*a): K = 6*pi*n*a, Edwards (1977) Ze = 0.416*n*a
+      for(let n = 1; n <= maxWenN; n++){
+        for(let i = 0; i < S.count; i++){
+          const b=i+1, a=b+n, m=a+n, nn=m+n; if(nn > S.count) break;
+          pushQuad('WB', n, a, b, m, nn, ((b+nn-2)/2)*aM, 0.416*n*aM, geomFactor(a, b, m, nn));
+        }
+      }
+    } else if(mode === 'wenner_gamma'){
+      // Wenner-Gamma (A-M-B-N interleaved, equal spacing n*a): K = 3*pi*n*a, Edwards (1977) Ze = 0.594*n*a
+      for(let n = 1; n <= maxWenN; n++){
+        for(let i = 0; i < S.count; i++){
+          const a=i+1, m=a+n, b=a+2*n, nn=a+3*n; if(nn > S.count) break;
+          pushQuad('WG', n, a, b, m, nn, ((a+nn-2)/2)*aM, 0.594*n*aM, geomFactor(a, b, m, nn));
         }
       }
     } else if(mode === 'dipole'){
@@ -3705,6 +3795,70 @@ function rebuildSurvey(fitBounds=false){
           }
         }
       });
+    } else if(mode === 'pole_dipole'){
+      // Pole-Dipole Forward (A ... M-N) & Reverse (M-N ... A) with remote B -> ∞: K = 2πn(n+1)a, Edwards (1977) PD_EDWARDS
+      const maxPDN = Math.min(12, Math.max(1, S.count - 2));
+      for(let n = 1; n <= maxPDN; n++){
+        const pdZe = (n < PD_EDWARDS.length ? PD_EDWARDS[n] : (0.384 * n + 0.175)) * aM;
+        for(let i = 0; i < S.count; i++){
+          const aF = i + 1, mF = aF + n, nF = mF + 1;
+          if(nF <= S.count) pushQuad('PDF', n, aF, 0, mF, nF, ((aF + (mF + nF) / 2 - 2) / 2) * aM, pdZe, geomPD(aF, mF, nF));
+          const mR = i + 1, nR = mR + 1, aR = nR + n;
+          if(aR <= S.count) pushQuad('PDR', n, aR, 0, mR, nR, ((aR + (mR + nR) / 2 - 2) / 2) * aM, pdZe, geomPD(aR, mR, nR));
+        }
+      }
+    } else if(mode === 'pole_pole'){
+      // Pole-Pole (A-M with remote infinity B, N): K = 2*pi*rAM, Edwards (1977) Ze/a = 0.867
+      const maxPPN = Math.max(1, S.count - 1);
+      for(let n = 1; n <= maxPPN; n++){
+        for(let i = 0; i < S.count; i++){
+          const a = i + 1, m = a + n; if(m > S.count) break;
+          const eA = S.electrodes[a-1], eM = S.electrodes[m-1];
+          const rAM = (eA && eM && typeof distLL === 'function') ? Math.max(0.05, distLL(eA, eM)) : n * aM;
+          pushQuad('PP', n, a, 0, m, 0, ((a + m - 2) / 2) * aM, 0.867 * n * aM, 2 * Math.PI * rAM);
+        }
+      }
+    } else if(mode === 'equatorial'){
+      // Equatorial Dipole-Dipole (parallel dipoles of length a separated by R = n*a): K = pi*R*sqrt(R^2+a^2)/(sqrt(R^2+a^2)-R), Ze = 0.451*sqrt(R^2+(a/2)^2)
+      for(let n = 1; n <= maxDipN; n++){
+        const R = n * aM, hyp = Math.hypot(R, aM);
+        const kEq = (Math.PI * R * hyp) / Math.max(1e-6, hyp - R);
+        const zEq = 0.451 * Math.hypot(R, aM * 0.5);
+        for(let i = 0; i < S.count; i++){
+          const a = i + 1, b = i + 2, m = b + n, nn = m + 1; if(nn > S.count) break;
+          pushQuad('EQ', n, a, b, m, nn, ((a + nn - 2) / 2) * aM, zEq, kEq);
+        }
+      }
+    } else if(mode === 'square_array'){
+      // Square Array Alpha & Beta (Habberjam & Watkins 1967): side s = n*a, K = 2*pi*s/(2-sqrt(2)) ≈ 10.7259*s, Ze = 0.519*s
+      for(let n = 1; n <= maxWenN; n++){
+        const s = n * aM, kSq = (2 * Math.PI * s) / (2 - Math.SQRT2), zSq = 0.519 * s;
+        for(let i = 0; i < S.count; i++){
+          const e1 = i + 1, e2 = e1 + n, e3 = e1 + 2 * n, e4 = e1 + 3 * n; if(e4 > S.count) break;
+          const xM = ((e1 + e4 - 2) / 2) * aM;
+          pushQuad('SQA', n, e1, e2, e3, e4, xM, zSq, kSq);
+          pushQuad('SQB', n, e1, e3, e2, e4, xM, zSq, kSq);
+        }
+      }
+    } else if(mode === 'reciprocal'){
+      // Reciprocal QC (Helmholtz Reciprocity: normal A,B;M,N + swapped M,N;A,B pairs with identical K)
+      for(let n = 1; n <= maxWenN; n++){
+        for(let i = 0; i < S.count; i++){
+          const a=i+1, m=a+n, nn=a+2*n, b=a+3*n; if(b > S.count) break;
+          const xM = ((a+b-2)/2)*aM, zW = 0.519*n*aM, kW = geomFactor(a, b, m, nn);
+          pushQuad('WN', n, a, b, m, nn, xM, zW, kW);
+          pushQuad('REC', n, m, nn, a, b, xM, zW, kW);
+        }
+      }
+      for(let n = 1; n <= Math.min(6, maxDipN); n++){
+        const dpZe = (n < DP_EDWARDS.length ? DP_EDWARDS[n] : (0.254 * n + 0.205)) * aM;
+        for(let i = 0; i < S.count; i++){
+          const a=i+1, b=i+2, m=b+n, nn=m+1; if(nn > S.count) break;
+          const xM = ((a+nn-2)/2)*aM, kD = geomFactor(a, b, m, nn);
+          pushQuad('DP', n, a, b, m, nn, xM, dpZe, kD);
+          pushQuad('REC', n, m, nn, a, b, xM, dpZe, kD);
+        }
+      }
     }
   });
 
@@ -3752,7 +3906,7 @@ function updateQualityBar(){
 }
 
 // ================= TARGET DEPTH PLANNER =================
-function maxReachM(){ return (S.count - 1) * spM() * 0.25; }
+function maxReachM(){ const f = S.arr === 'pole_pole' ? 0.867 : S.arr === 'pole_dipole' ? 0.52 : S.arr === 'equatorial' ? 0.45 : 0.25; return (S.count - 1) * spM() * f; }
 function effDepth(){ return Math.max(0.5, Math.min(S.targetDepthM, maxReachM())); }
 function updateDepthUI(){
   const reach = maxReachM(), ok = reach >= S.targetDepthM, zE = effDepth();
@@ -4365,8 +4519,13 @@ function draw2DSectionOn(c, detailed){
   }
 
   if(empty){
-    ctx.fillStyle = 'rgba(226,232,240,0.8)'; ctx.textAlign = 'center'; ctx.font = 'bold ' + (compact ? 10 : 12) + 'px system-ui';
-    ctx.fillText('اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة', pl + gw/2, pt + gh/2 + 4);
+    const msg = 'اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة';
+    ctx.font = 'bold ' + (compact ? 11 : 13) + 'px "Cairo","Segoe UI",Tahoma,sans-serif';
+    const mw = ctx.measureText(msg).width + 20, mh = compact ? 20 : 24;
+    ctx.fillStyle = 'rgba(6,10,18,0.9)'; ctx.fillRect(pl + gw/2 - mw/2, pt + gh/2 - mh/2, mw, mh);
+    ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(pl + gw/2 - mw/2, pt + gh/2 - mh/2, mw, mh);
+    ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+    ctx.fillText(msg, pl + gw/2, pt + gh/2 + (compact ? 4 : 5));
   }
 }
 
@@ -4564,7 +4723,8 @@ function drawTomoCanvas(){
 function openModal(id){
   S.openModalId = id;
   const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
-  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu');
+  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu' || id === 'manual');
+  if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
@@ -4659,7 +4819,7 @@ function openModal(id){
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
     const rows = S.readings.slice(0, Math.max(40, Math.min(250, S.scanIdx || 60))).map((d,idx)=>{
       const err = (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1);
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b}-${d.m}-${d.n}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
   } else if(id === 'crv'){
@@ -4768,6 +4928,7 @@ function openModal(id){
         ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.55)')}
         ${_hubCard('tools','🧰','الملفات والتقارير والأدوات','الملفات والتقرير والجدول والمنحنيات','rgba(245,158,11,.55)')}
         ${_hubCard("openModal('power')",'⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله','rgba(96,165,250,.55)')}
+        ${_hubCard("openModal('manual')",'📚','المكتبة والتعليمات','كتالوجات التشغيل والصيانة والمعادلات والتحليل','rgba(251,191,36,.85)')}
         ${_hubCard("openModal('about')",'ℹ️','عن البرنامج','الإصدار والشركة والمواصفات','rgba(148,163,184,.55)')}
       </div>`;
     } else if(spg === 'lang'){
@@ -6286,7 +6447,7 @@ setInterval(() => {
       const phTxt = phaseFrac < 0.33 ? `+I ON (${S.tonMs}ms)` : (phaseFrac < 0.50 ? 'IP OFF' : (phaseFrac < 0.83 ? `-I ON (${S.tonMs}ms)` : 'IP OFF'));
       const cur = S.readings[Math.max(0, S.scanIdx - 1)];
       if(cur){
-        document.getElementById('quadTxt').textContent = `${cur.arrTag} A:${cur.a} B:${cur.b} M:${cur.m} N:${cur.n}`;
+        document.getElementById('quadTxt').textContent = `${cur.arrTag} A:${cur.a} B:${cur.b||'∞'} M:${cur.m} N:${cur.n||'∞'}`;
         document.getElementById('liveRho').textContent = cur.rho;
         document.getElementById('liveZ').textContent = fmtD(cur.z);
         setStatus(`▶ ${S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : ''}مصفوفة كاملة [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
@@ -7337,7 +7498,8 @@ function buildAiReportHtml(cm, ai){
   const s0 = S.electrodes[0], sN = S.electrodes[N - 1], sM = S.electrodes[N >> 1];
   renderAiTargetPinsOnMap(ai.anomalies);
   const simUrl = buildSimulationShareUrl(cm), qrHtml = generateQrHtml(simUrl);
-  const arrName = S.arr === 'full_matrix' ? 'مصفوفة كاملة' : S.arr;
+  const ARR_LABELS = { full_matrix:'مصفوفة كاملة', wenner:'Wenner-Alpha', wenner_beta:'Wenner-Beta', wenner_gamma:'Wenner-Gamma', schlum:'Schlumberger', dipole:'Dipole-Dipole', gradient:'Multi-Gradient', pole_dipole:'Pole-Dipole (أمامي + عكسي)', pole_pole:'Pole-Pole', equatorial:'Equatorial Dipole-Dipole', square_array:'Square Array (α/β)', reciprocal:'Reciprocal QC' };
+  const arrName = ARR_LABELS[S.arr] || S.arr;
   const repId = `ERT-${cp.isoDate.replace(/-/g,'')}-${S.count}E`;
   const active = repActive(), totalR = Math.max(1, active.length), levels = repDepthLevels();
   const strata = REP_STRATA.map((b, i) => ({ ...b, cnt:active.filter(d => repBand(d.rho) === i).length }));
@@ -7744,15 +7906,17 @@ function _buildRes2dinvDat(title){
     '1',  // x = true horizontal distance
     '0'   // no I.P. data
   ];
+  const _resRow = (E, r) => r.arrTag === 'PP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
   const E = resPos('0.000');
-  rds.forEach(r => lines.push(`4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`));
+  rds.forEach(r => lines.push(_resRow(E, r)));
   lines.push('0', '0', '0', '0', '0', '');
   return lines.join('\r\n');
 }
 
 function _buildRes3dinvDat(title){
   const g = S.grid, a = spM().toFixed(4), rows = [];
-  packLines().forEach(({ l, y }) => { const E = resPos(y.toFixed(4)); resOk(l).forEach(r => rows.push(`4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`)); });
+  const _resRow = (E, r) => r.arrTag === 'PP' ? `2  ${E[r.a]}  ${E[r.m]}  ${r.rho.toFixed(3)}` : (r.arrTag === 'PDF' || r.arrTag === 'PDR') ? `3  ${E[r.a]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}` : `4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`;
+  packLines().forEach(({ l, y }) => { const E = resPos(y.toFixed(4)); resOk(l).forEach(r => rows.push(_resRow(E, r))); });
   return [
     resTitle(title) + ' (3D) - ' + SIM_MARK,
     String(S.electrodes.length || S.count), String(g.on ? g.n : 1), a, g.on ? g.gap.toFixed(4) : a,
@@ -9288,6 +9452,439 @@ const SND = (() => {
   paintUi();
   return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
+
+// ================= ENGINEERING LIBRARY, MANUALS & MAINTENANCE CATALOGS =================
+window.ERT_LIBRARY = (() => {
+  let activeId = 'quickstart', searchQ = '';
+
+  const arrSvg = (pts, remoteTxt) => {
+    const W = 280, H = 56, y = 30;
+    const line = `<line x1="14" y1="${y}" x2="${W-14}" y2="${y}" stroke="#64748b" stroke-width="2"/>`;
+    const nodes = pts.map(([x, lbl, col]) =>
+      `<circle cx="${x}" cy="${y}" r="8" fill="${col}" stroke="#fff" stroke-width="1.5"/>` +
+      `<text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#060b16" font-family="Segoe UI,sans-serif">${lbl}</text>`
+    ).join('');
+    const rem = remoteTxt ? `<text x="${W/2}" y="12" text-anchor="middle" direction="ltr" font-size="9.5" font-weight="800" fill="#fde047" font-family="Segoe UI,sans-serif">${remoteTxt}</text>` : '';
+    return `<svg class="lib-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${line}${nodes}${rem}</svg>`;
+  };
+
+  const ARRAYS_META = [
+    { key:'full_matrix', tag:'ALL', name:'المصفوفة الكاملة (Full Matrix)', k:'دمج Wenner + Dipole + Schlumberger + Gradient', ze:'0.25 × L (متدرج من السطح للعمق)', best:'استكشاف عام شامل (ذهب، فراغات، آثار، تربة) بأعلى كثافة بيانات للعكس 2D/3D.', svg:arrSvg([[36,'A','#ef4444'],[104,'M','#38bdf8'],[176,'N','#38bdf8'],[244,'B','#ef4444']], 'WN+DP+SC+GR') },
+    { key:'wenner', tag:'WN', name:'Wenner-Alpha (فينر ألفا)', k:'K = 2π · n · a', ze:'Ze = 0.519 · n · a  (≈ 0.173 L)', best:'أقوى نسبة إشارة/ضوضاء (SNR)؛ مثالي للطبقات الأفقية والمياه الجوفية والتربة الضعيفة.', svg:arrSvg([[36,'A','#ef4444'],[105,'M','#38bdf8'],[175,'N','#38bdf8'],[244,'B','#ef4444']], 'a — a — a') },
+    { key:'wenner_beta', tag:'WB', name:'Wenner-Beta (فينر بيتا)', k:'K = 6π · n · a', ze:'Ze = 0.416 · n · a', best:'حالة خاصة متساوية المسافات من ثنائي القطب؛ حساسية عالية للشقوق والتراكيب الرأسية.', svg:arrSvg([[36,'B','#ef4444'],[105,'A','#ef4444'],[175,'M','#38bdf8'],[244,'N','#38bdf8']], 'B-A-M-N') },
+    { key:'wenner_gamma', tag:'WG', name:'Wenner-Gamma (فينر جاما)', k:'K = 3π · n · a', ze:'Ze = 0.594 · n · a', best:'تداخل أقطاب التيار والجهد يمنح عمق تحرٍّ أكبر من Wenner-Alpha بنفس طول الخط.', svg:arrSvg([[36,'A','#ef4444'],[105,'M','#38bdf8'],[175,'B','#ef4444'],[244,'N','#38bdf8']], 'A-M-B-N') },
+    { key:'schlum', tag:'SC', name:'Wenner-Schlumberger (شلمبرجير)', k:'K = π · n(n + 1) · a', ze:'Ze = (0.173–0.190) · AB  (Edwards 1977)', best:'توازن ممتاز بين الدقة الرأسية والأفقية؛ المعيار الذهبي للسبر العميق والمياه الجوفية.', svg:arrSvg([[26,'A','#ef4444'],[124,'M','#38bdf8'],[156,'N','#38bdf8'],[254,'B','#ef4444']], 'na — a — na') },
+    { key:'dipole', tag:'DP', name:'Dipole-Dipole (ثنائي القطب)', k:'K = π · n(n + 1)(n + 2) · a', ze:'Edwards (1977): 0.416a (n=1) → 2.236a (n=8)', best:'أعلى دقة أفقية لكشف الفراغات والغرف الأثرية والجدران وعروق الكوارتز والذهب.', svg:arrSvg([[32,'A','#ef4444'],[64,'B','#ef4444'],[216,'M','#38bdf8'],[248,'N','#38bdf8']], 'a — na — a') },
+    { key:'gradient', tag:'GR', name:'Multi-Gradient (متعدد التدرج)', k:'K = 2π / |1/rAM − 1/rBM − 1/rAN + 1/rBN|', ze:'Ze ≈ 0.19 · AB', best:'سريع جداً للأجهزة متعددة القنوات مع استقرار عالٍ ضد الضوضاء وكثافة ممتازة.', svg:arrSvg([[22,'A','#ef4444'],[95,'M','#38bdf8'],[125,'N','#38bdf8'],[258,'B','#ef4444']], 'Multi-MN') },
+    { key:'pole_dipole', tag:'PDF/PDR', name:'Pole-Dipole (قطب-ثنائي القطب أمامي+عكسي)', k:'K = 2π · n(n + 1) · a  (B → ∞)', ze:'Edwards (1977): 0.519a (n=1) → 3.247a (n=8) • حتى 0.52 L', best:'اختراق عميق جداً مع إشارة قوية ودقة أفقية ممتازة؛ الدمج الأمامي+العكسي يلغي عدم التماثل.', svg:arrSvg([[42,'A','#ef4444'],[182,'M','#38bdf8'],[220,'N','#38bdf8']], 'B → ∞ (≥5L)') },
+    { key:'pole_pole', tag:'PP', name:'Pole-Pole (قطب-قطب للعمق الفائق)', k:'K = 2π · rAM  (B → ∞, N → ∞)', ze:'Ze = 0.867 · n · a  (حتى 0.867 L)', best:'أكبر عمق اختراق وأوسع تغطية أفقية ممكنة؛ مناسب للمساحات الضيقة والأهداف العميقة جداً.', svg:arrSvg([[64,'A','#ef4444'],[196,'M','#38bdf8']], 'B,N → ∞ (≥20a)') },
+    { key:'equatorial', tag:'EQ', name:'Equatorial Dipole-Dipole (استوائي 3D)', k:'K = π·R·√(R²+a²) / (√(R²+a²) − R)', ze:'Ze = 0.451 · √(R² + (a/2)²)', best:'مصمم للمسح المربعي والشبكي 3D بين خطين متوازيين لكشف الغرف والتجاويف العريضة.', svg:arrSvg([[44,'A','#ef4444'],[88,'B','#ef4444'],[192,'M','#38bdf8'],[236,'N','#38bdf8']], 'Parallel R=na') },
+    { key:'square_array', tag:'SQA/SQB', name:'Square Array (المصفوفة المربعة α/β)', k:'K = 2π·s / (2 − √2) ≈ 10.7259 · s', ze:'Ze = 0.519 · s  (Habberjam 1967)', best:'قياس التباين الاتجاهي (Anisotropy) وتحديد اتجاه الشقوق والفوالق والعروق المعدنية.', svg:arrSvg([[48,'A','#ef4444'],[112,'B','#ef4444'],[168,'M','#38bdf8'],[232,'N','#38bdf8']], 'α & β Swap') },
+    { key:'reciprocal', tag:'REC', name:'Reciprocal QC (متبادلة لفرز الضوضاء)', k:'K(M,N; A,B) ≡ K(A,B; M,N)  (Helmholtz)', ze:'نفس عمق القياس الأصلي للتحقق المباشر', best:'عكس التيار والجهد (A,B ↔ M,N) لقياس الخطأ الحقيقي ميدانياً واستبعاد القراءات المشوشة.', svg:arrSvg([[36,'M','#38bdf8'],[105,'A','#ef4444'],[175,'B','#ef4444'],[244,'N','#38bdf8']], 'A,B ↔ M,N') }
+  ];
+
+  const docs = [
+    {
+      id: 'quickstart', icon: '📖', title: 'دليل التشغيل الشامل', subtitle: 'من الفتح حتى المسح والتقرير (خطوة بخطوة)', badge: 'التشغيل',
+      render(){
+        return `<div class="lib-hero">
+          <h2>📖 دليل التشغيل الشامل — ERT PRO AI 4000 (NORTH NAVIGER P)</h2>
+          <p>شرح تفصيلي وافٍ لكل أداة وزر ووضع تشغيل في المنظومة الميدانية للتصوير الجيوفيزيائي 2D / 3D.</p>
+        </div>
+        <div class="lib-sec"><h3>1️⃣ شاشة الدخول والأنماط التخصصية</h3>
+          <ol>
+            <li>عند فتح الجهاز يظهر فحص الإقلاع التلقائي للأقسام الأربعة: <b>نواة الحقن</b>، <b>الخرائط ثلاثية الأبعاد</b>، <b>الموقع GPS</b>، و<b>نظام الأمان REV228</b>.</li>
+            <li><b>الأنماط التخصصية الجاهزة:</b> اختر التخصص (🥇 ذهب وكوارتز 12م، 🕳️ فراغات وكهوف 15م، 🌊 مياه جوفية 30م، 🏺 بحوث أثرية 6م) ليتم ضبط المصفوفة والعمق تلقائياً قبل الدخول.</li>
+            <li><b>أزرار الدخول:</b> يمكنك <b>استكمال آخر استخدام</b> فوراً، أو بدء <b>مسح جديد + GPS حي</b>، أو فتح <b>الملفات المحفوظة</b>، أو الدخول المباشر لـ <b>الإعدادات</b>.</li>
+            <li><b>قفل الجهاز والمستخدمين:</b> يمكن تفعيل القفل من (الإعدادات ← القفل والمستخدمين) بحيث يحصل كل مهندس/مستخدم على ملفاته وإعداداته المستقلة.</li>
+          </ol>
+        </div>
+        <div class="lib-sec"><h3>2️⃣ واجهة التشغيل الرئيسية والأشرطة التفاعلية</h3>
+          <ul>
+            <li><b>الشريط العلوي:</b> زر <b>تفعيل الموقع GPS</b> (أحمر: غير متاح / أصفر: جاري البحث الداخلي التلقائي / أخضر: متصل)، زر <b>الميكروكنترولر</b>، زر <b>تفعيل/إغلاق الخريطة</b>، <b>الإعدادات</b>، <b>عنا</b>، <b>Windows</b> (إيقاف/إعادة تشغيل/تحديث)، <b>الصوت</b>، <b>اللغة</b>، والساعة الحية وزر الإغلاق <b>✕</b>.</li>
+            <li><b>زرا «التحكم» و«المهام»:</b> يفتحان لوحتين منسدلتين بحجم محتواهما فقط، ويمكن إغلاقهما بالضغط في أي مكان فارغ على الشاشة أو من زر <b>✕</b> أو من نفس الزر.</li>
+            <li><b>شريط التشغيل السفلي:</b> فحص الأقطاب ⚡، الإصلاح 💧، تشغيل/إيقاف مؤقت ▶⏸، مسح خط أو مربع 3D، تحديد بداية/نهاية، إعادة المسح ↺، وحفظ التصوير 💾.</li>
+            <li><b>أزرار الخريطة (نمط Google Maps):</b> الطبقات (هجين/قمر/تضاريس/شوارع)، البوصلة وتثبيت الشمال/التدوير الحر، حفظ دبوس باسم، قائمة المحفوظات، المشاركة، الموقع الحي، القياس، ووضع <b>3D / قلب الخريطة</b> لرؤية المقطع مباشرة تحت سطح الأرض.</li>
+          </ul>
+        </div>
+        <div class="lib-sec"><h3>3️⃣ وضع العمل بدون خريطة (الشاشة السوداء المقسمة)</h3>
+          <p>عند إغلاق الخريطة من زر <b>🗺️ الخريطة</b> (أو عند عدم توفر خرائط)، تتحول الشاشة تلقائياً إلى <b>لوحة ميدانية سوداء عالية التباين</b> مقسمة إلى:</p>
+          <ul>
+            <li><b>لوحة الأقطاب وتوزيع التيار:</b> تعرض جميع الأقطاب <code>E1..En</code> وحالة تلامسها اللونية، والأقطاب النشطة <code>A, B, M, N</code>، وخطوط التيار الحية (أو الأقواس نصف الكروية في أوضاع القطب البعيد <code>B → ∞</code>).</li>
+            <li><b>موجة الحقن الثنائية (Bipolar Pulse):</b> عرض لحظي لطور الحقن الموجب <code>+I</code> وفترة السكون/الاستقطاب <code>IP OFF</code> والطور السالب <code>-I</code>.</li>
+            <li><b>مخطط القراءات الحية والمقطع السفلي 2D/3D:</b> تحديث فوري للمقاومة الظاهرية وبناء المقطع الثنائي أو المجسم الثلاثي أسفل لوحة الأقطاب.</li>
+          </ul>
+        </div>
+        <div class="lib-sec"><h3>4️⃣ خطوات المسح الميداني الصحيح (خط واحد أو مربع 3D)</h3>
+          <ol>
+            <li>حدد <b>العمق المطلوب (متر)</b> واضغط <b>⚡ ضبط المصفوفة والمسافة للعمق</b> (أو حدد نقطة البداية والنهاية على الخريطة لحساب المسافة <code>a</code> تلقائياً).</li>
+            <li>اختر <b>عدد الأقطاب</b> (4 إلى 128 قطب) و<b>نوع المصفوفة</b> المناسبة لهدفك من قائمة المصفوفات الـ 11.</li>
+            <li>اضغط <b>⚡ فحص الأقطاب</b> وتأكد أن جميع الأقطاب خضراء (&lt;2kΩ)؛ لأي قطب أحمر (&gt;5kΩ) قم بترطيبه ثم اضغط <b>💧 إصلاح</b>.</li>
+            <li>اضغط <b>▶ تشغيل المسح</b> وراقب بناء المقطع 2D والمجسم 3D ومنحنى التوزيع اللوني في الوقت الحقيقي.</li>
+            <li>في <b>وضع المربع 3D (▦)</b>: امسح كل خط متوازٍ واحفظه بالترتيب ليتم دمج الخطوط تلقائياً في مكعب ثلاثي الأبعاد قابل للقص والتدوير 360° وتحديد إحداثي أي هدف <code>(X, Y, Z)</code>.</li>
+          </ol>
+          <div class="lib-tip">💡 <b>حفظ تلقائي ذكي:</b> يحفظ البرنامج عملك تلقائياً أثناء المسح؛ وفي حالة انقطاع الكهرباء أو إغلاق النافذة يمكنك الاستكمال من نفس القراءة دون فقدان أي بيانات.</div>
+        </div>`;
+      }
+    },
+    {
+      id: 'arrays_physics', icon: '📐', title: 'موسوعة المصفوفات والمعادلات', subtitle: 'شرح الـ 11 مصفوفة + المعادلات والقوانين والمخططات', badge: '11 مصفوفة',
+      render(){
+        const cards = ARRAYS_META.map(m => `<div class="lib-card">
+          <div class="lib-card-h"><b>${m.name}</b><span class="lib-tag">${m.tag}</span></div>
+          ${m.svg}
+          <div class="lib-eq" style="font-size:12.5px;padding:6px 8px;margin:2px 0">${m.k}</div>
+          <div style="font-size:12px;color:#7dd3fc"><b>عمق التحري الوسيط:</b> ${m.ze}</div>
+          <div style="font-size:12.5px;color:#cbd5e1">${m.best}</div>
+          <button type="button" class="btn btn-sky" style="margin-top:auto;min-height:32px;font-size:12px" onclick="ERT_LIBRARY.applyArray('${m.key}')">⚡ تطبيق هذه المصفوفة الآن</button>
+        </div>`).join('');
+        return `<div class="lib-hero">
+          <h2>📐 موسوعة المصفوفات الجيوفيزيائية والمعادلات والقوانين العلمية</h2>
+          <p>المرجع الرياضي الكامل المعتمد على قوانين نصف الفضاء المتجانس ومعاملات العمق الوسيط لإدواردز (Edwards, 1977) والمصفوفة المربعة (Habberjam &amp; Watkins, 1967) ونظرية التبادل لهلمهولتز.</p>
+        </div>
+        <div class="lib-sec"><h3>⚖️ القوانين الفيزيائية الأساسية للـ ERT / IP</h3>
+          <p><b>1. قانون المقاومة الكهربائية الظاهرية (Apparent Resistivity):</b></p>
+          <div class="lib-eq">ρₐ = K · (ΔV / I)   [Ω·m]</div>
+          <p>حيث <code>ΔV</code> فرق الجهد المقاس بين قطبي الجهد <code>(M, N)</code> بالفولت، <code>I</code> شدة التيار المحقون بين <code>(A, B)</code> بالأمبير، و<code>K</code> المعامل الهندسي بالمتر.</p>
+          <p><b>2. المعامل الهندسي العام لنصف الفضاء (Exact 4-Electrode Geometric Factor — للخطوط المستقيمة والمنحنية):</b></p>
+          <div class="lib-eq">K = 2π / | 1/r_AM − 1/r_BM − 1/r_AN + 1/r_BN |</div>
+          <p>يحسب البرنامج المسافات الفعلية <code>r_AM, r_BM, r_AN, r_BN</code> مباشرة من إحداثيات الأقطاب الجيوديسية بحيث تبقى المعادلة دقيقة حتى عند انحناء خط المسح أو تحريك أي قطب!</p>
+          <p><b>3. حالات الأقطاب البعيدة في اللانهاية (Remote Infinity Electrodes):</b></p>
+          <div class="lib-eq">Pole-Dipole (B → ∞):  K = 2π / | 1/r_AM − 1/r_AN | = 2π · n(n+1) · a<br>Pole-Pole (B, N → ∞):  K = 2π · r_AM = 2π · n · a</div>
+          <p><b>4. معادلة نسبة خطأ العكس الحقيقية (Root Mean Square Error — RMS%):</b></p>
+          <div class="lib-eq">RMS% = √[ (1/N) · Σ ((ρ_obs,i − ρ_pred,i) / ρ_obs,i)² ] × 100%</div>
+          <p><b>5. قانون تحسين نسبة الإشارة إلى الضوضاء بالتكديس وزمن الحقن (Stacking &amp; Pulse SNR):</b></p>
+          <div class="lib-eq">σ_noise ∝ 1 / √(T_on · N_stacks)</div>
+          <p><b>6. الاستقطاب المستحث والنبضة الثنائية (Bipolar Pulse +T_on / IP OFF / −T_on):</b></p>
+          <div class="lib-eq">M (Chargeability, mV/V) = (1 / V_p) · ∫[t₁→t₂] V_s(t) dt</div>
+          <p>عكس القطبية بين <code>+I</code> و<code>−I</code> يلغي الجهد الذاتي الطبيعي للأرض (Self-Potential SP) واستقطاب الأقطاب تلقائياً.</p>
+        </div>
+        <div class="lib-sec"><h3>🧭 جدول المقارنة الهندسي لجميع المصفوفات الـ 11 (اضغط لتطبيق أي مصفوفة فوراً)</h3>
+          <div class="lib-grid">${cards}</div>
+        </div>
+        <div class="lib-sec"><h3>📊 جدول معاملات العمق الوسيط لإدواردز (Edwards 1977 — Ze / a)</h3>
+          <table class="lib-tbl">
+            <thead><tr><th>المستوى n</th><th>Dipole-Dipole (Ze/a)</th><th>Pole-Dipole (Ze/a)</th><th>Schlumberger (Ze/AB)</th><th>Wenner-Alpha (Ze/na)</th><th>Pole-Pole (Ze/na)</th></tr></thead>
+            <tbody>
+              <tr><td>n = 1</td><td>0.416</td><td>0.519</td><td>0.173</td><td>0.519</td><td>0.867</td></tr>
+              <tr><td>n = 2</td><td>0.697</td><td>0.925</td><td>0.186</td><td>0.519</td><td>0.867</td></tr>
+              <tr><td>n = 3</td><td>0.962</td><td>1.318</td><td>0.190</td><td>0.519</td><td>0.867</td></tr>
+              <tr><td>n = 4</td><td>1.220</td><td>1.706</td><td>0.190</td><td>0.519</td><td>0.867</td></tr>
+              <tr><td>n = 5</td><td>1.476</td><td>2.093</td><td>0.190</td><td>0.519</td><td>0.867</td></tr>
+              <tr><td>n = 6</td><td>1.730</td><td>2.478</td><td>0.190</td><td>0.519</td><td>0.867</td></tr>
+              <tr><td>n = 7</td><td>1.983</td><td>2.863</td><td>0.190</td><td>0.519</td><td>0.867</td></tr>
+              <tr><td>n = 8</td><td>2.236</td><td>3.247</td><td>0.190</td><td>0.519</td><td>0.867</td></tr>
+            </tbody>
+          </table>
+        </div>`;
+      }
+    },
+    {
+      id: 'interpretation', icon: '🔬', title: 'كتيب التحليل والتفسير الجيوفيزيائي', subtitle: 'جدول المقاومات، المنحنيات الأربعة، وقراءة 2D/3D', badge: 'التحليل',
+      render(){
+        return `<div class="lib-hero">
+          <h2>🔬 كتيب التحليل والتفسير الجيوفيزيائي للمقاطع والمنحنيات</h2>
+          <p>دليل عملي لتفسير قيم المقاومة الكهربائية الظاهرية والمعكوسة، قراءة المنحنيات العلمية الأربعة، وتحديد مواقع وأبعاد الأهداف بدقة.</p>
+        </div>
+        <div class="lib-sec"><h3>🎨 الدليل اللوني وقيم المقاومة الكهربائية القياسية للمواد والتربة</h3>
+          <table class="lib-tbl">
+            <thead><tr><th>اللون في المقطع</th><th>نطاق المقاومة (Ω·m)</th><th>التفسير الجيولوجي والفيزيائي المرجّح</th><th>توصية التحقق الميداني</th></tr></thead>
+            <tbody>
+              <tr><td style="color:#38bdf8;font-weight:900">🔵 أزرق غامق/سماوي</td><td>&lt; 40 Ω·m</td><td>مياه جوفية مالحة/عذبة مشبعة، طين رطب، خامات كبريتيدية أو معادن موصلة</td><td>قارن مع منحنى IP للتمييز بين المياه (IP منخفض) والمعادن (IP مرتفع)</td></tr>
+              <tr><td style="color:#34d399;font-weight:900">🟢 أخضر</td><td>40 – 150 Ω·m</td><td>تربة رطبة، رمل مشبع بمياه عذبة، طمي رملي</td><td>طبقة حاملة محتملة للمياه العذبة عند الاستمرار الأفقي الواسع</td></tr>
+              <tr><td style="color:#facc15;font-weight:900">🟡 أصفر</td><td>150 – 500 Ω·m</td><td>تربة طبيعية متماسكة، رمل جاف نسبياً، طفل صخري</td><td>خلفية جيولوجية طبيعية متجانسة</td></tr>
+              <tr><td style="color:#fb923c;font-weight:900">🟠 برتقالي</td><td>500 – 1,500 Ω·m</td><td>صخور جيرية/رملية صلبة جافة، جدران حجرية مدفونة، صخر جرانيت</td><td>افحص الشكل الهندسي المنتظم في المقطع 2D/3D</td></tr>
+              <tr><td style="color:#f87171;font-weight:900">🔴 أحمر ساطع</td><td>&gt; 1,500 Ω·m</td><td>فراغ هوائي / كهف / غرفة أثرية جافة، أو عرق كوارتز نقي حامل للذهب</td><td>أكّد الهدف بمسح متعامد أو مربع 3D + مصفوفة Dipole-Dipole أو Pole-Dipole</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lib-sec"><h3>📈 شرح المنحنيات العلمية الأربعة (نافذة المنحنيات)</h3>
+          <ol>
+            <li><b>1. منحنى السبر الرأسي (1D VES Sounding — Log ρₐ vs Z):</b> يوضح تغيّر المقاومة مع العمق؛ الانكسارات الحادة تشير إلى حدود الطبقات الجيولوجية أو بداية تجويف أو خزان مائي.</li>
+            <li><b>2. البروفيل الأفقي (Horizontal Profile — ρₐ vs Distance X):</b> يكشف القمم الحادة (فراغات/جدران/عروق مقاومة) والقيعان الحادة (رطوبة/معادن/شقوق مائية) على طول المسار الأفقي.</li>
+            <li><b>3. منحنى تقارب خطأ العكس (RMS Convergence):</b> يبيّن استقرار النموذج الحسابي؛ القيم الممتازة عادةً <b>أقل من 3–5%</b>. ارتفاع RMS فوق 10% يعني ضوضاء عالية أو تلامس أقطاب ضعيف.</li>
+            <li><b>4. موجة الحقن واضمحلال الاستقطاب المستحث (Bipolar Pulse &amp; IP Decay):</b> تباطؤ اضمحلال الجهد بعد فصل التيار يدل على وجود معادن فلزية منتشرة (مثل الكبريتيدات المصاحبة للذهب) وليس مجرد ماء مالح.</li>
+          </ol>
+        </div>
+        <div class="lib-sec"><h3>📏 قياس أبعاد الهدف وعزل الشذوذات في 2D و 3D</h3>
+          <ul>
+            <li>فعّل <b>✛ خطين X/Z</b> واسحب المؤشر فوق الشذوذ لقراءة المسافة الأفقية <code>X</code> والعمق <code>Z</code> ورقم أقرب إلكترود <code>E</code> والمقاومة الفورية.</li>
+            <li>اضغط <b>⊢ بداية</b> عند الحافة الأولى للهدف ثم <b>⊣ نهاية</b> عند الحافة المقابلة ليحسب النظام تلقائياً <b>العرض والارتفاع بالمتر</b>.</li>
+            <li>استخدم زر <b>💎 عزل الأهداف</b> لإخفاء التربة العادية وإظهار الشذوذات القوية فقط داخل المجسم ثلاثي الأبعاد.</li>
+          </ul>
+          <div class="lib-warn">⚠️ <b>قاعدة علمية هامة:</b> أي شذوذ يظهر عند حافة المثلث السفلية (تحت أول أو آخر قطبين) يكون أقل يقيناً بسبب قلة تغطية البيانات. دائماً وسّط خط المسح فوق الهدف المشتبه به.</div>
+        </div>`;
+      }
+    },
+    {
+      id: 'maintenance', icon: '🛠️', title: 'كتالوج الصيانة وتشخيص الأعطال', subtitle: 'الصيانة الوقائية، مقاومة التلامس، وحل المشاكل الميدانية', badge: 'الصيانة',
+      render(){
+        return `<div class="lib-hero">
+          <h2>🛠️ كتالوج الصيانة الدورية وتشخيص الأعطال الميدانية</h2>
+          <p>إرشادات هندسية للحفاظ على دقة القياس، إطالة عمر الأقطاب والكابلات، وحل الأعطال الميدانية بسرعة وأمان.</p>
+        </div>
+        <div class="lib-sec"><h3>📅 جدول الصيانة الوقائية الدورية</h3>
+          <table class="lib-tbl">
+            <thead><tr><th>الدورية</th><th>البند</th><th>الإجراء المطلوب</th></tr></thead>
+            <tbody>
+              <tr><td><b>قبل كل مسح</b></td><td>أقطاب الستانلس ستيل والكابلات</td><td>تنظيف الأقطاب من الصدأ والطين الجاف، فحص المشابك التمساحية، وتشغيل اختبار <b>⚡ فحص الأقطاب</b>.</td></tr>
+              <tr><td><b>بعد كل مسح</b></td><td>الكابلات والموصلات متعددة النوى</td><td>مسح الغبار والرطوبة من المقابس، لف الكابل بشكل حر بدون شد حاد، وتغطية المقابس بأغطية IP66.</td></tr>
+              <tr><td><b>أسبوعياً</b></td><td>البطارية ووحدة التحكم</td><td>شحن البطارية إلى 80–100% قبل التخزين، فحص مراوح التبريد، وتحديث نسخة الاحتياط للمسوحات.</td></tr>
+              <tr><td><b>شهرياً</b></td><td>معايرة مقاومة القياس (Dummy Load)</td><td>توصيل صندوق مقاومات قياسية (100Ω / 1kΩ) والتأكد أن الخطأ المقاس أقل من <code>±1%</code>.</td></tr>
+              <tr><td><b>نصف سنوياً</b></td><td>العزل والريليهات (REV228)</td><td>فحص مقاومة عزل الكابل الرئيسي (&gt;50MΩ) وفحص عمل قاطع الأمان واختبار فاحص الأرضي 50V.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lib-sec"><h3>💧 دليل معالجة مقاومة تلامس الأقطاب (Contact Resistance Rc)</h3>
+          <ul>
+            <li><b style="color:#4ade80">أخضر (&lt; 2 kΩ):</b> تلامس ممتاز — جاهز للقياس بدقة قصوى.</li>
+            <li><b style="color:#fbbf24">برتقالي (2 – 5 kΩ):</b> تلامس مقبول — يُفضل زيادة التكديس (Stack ×4) في التربة الجافة.</li>
+            <li><b style="color:#f87171">أحمر (&gt; 5 kΩ):</b> تلامس ضعيف — اغرس القطب أعمق (20–30 سم)، واسكب كوب ماء به قليل من الملح أو طين البنتونيت حول القطب ثم أعد الفحص. في الصخر الصلد استخدم قطبين متوازيين أو إسفنجة مبللة بالمحلول الملحي.</li>
+          </ul>
+        </div>
+        <div class="lib-sec"><h3>🔧 جدول تشخيص الأعطال والحلول الفورية</h3>
+          <table class="lib-tbl">
+            <thead><tr><th>العطل / العرض</th><th>السبب المحتمل</th><th>الحل الهندسي الفوري</th></tr></thead>
+            <tbody>
+              <tr><td>ارتفاع نسبة الخطأ RMS (&gt;10%)</td><td>تلامس ضعيف، كابل مكسور، أو تداخل كابلات كهرباء 50/60Hz</td><td>افحص الأقطاب الحمراء، ارفع التكديس إلى ×4 أو ×8، وغيّر زمن الحقن إلى مضاعفات 20ms (مثل 1000ms).</td></tr>
+              <tr><td>توقف الحقن وظهور <code>FAULT_LATCHED</code></td><td>تفعيل حماية DESAT أو IMD أو فتح قاطع الأمان</td><td>افحص العزل والكابلات، ثم افتح <b>🛡️ الأمان REV228</b> ونفّذ إعادة التصفير اليدوي ذات الـ 3 خطوات.</td></tr>
+              <tr><td>عدم ظهور إشارة GPS</td><td>العمل داخل مبنى أو عدم تفعيل إذن الموقع</td><td>اخرج للسماء المكشوفة؛ سيتحول الزر للأصفر (بحث داخلي تلقائي) ثم للأخضر فور الالتقاط، أو صل GPS خارجي USB/COM.</td></tr>
+              <tr><td>قراءات متذبذبة في Pole-Pole / Pole-Dipole</td><td>قرب القطب البعيد <code>B</code> أو <code>N</code> من خط المسح</td><td>أبعد القطب <code>B</code> مسافة لا تقل عن <code>5×L</code> (في Pole-Dipole) وأبعد <code>B, N</code> مسافة <code>≥ 20×a_max</code> في اتجاهين متعاكسين (في Pole-Pole).</td></tr>
+            </tbody>
+          </table>
+        </div>`;
+      }
+    },
+    {
+      id: 'safety_rev228', icon: '🛡️', title: 'دليل الأمان الكهربائي REV228', subtitle: 'حماية الجهد العالي 1200V وآلة الحالات السبع FSM', badge: 'أمان 1200V',
+      render(){
+        return `<div class="lib-hero">
+          <h2>🛡️ دليل الأمان الكهربائي ونظام الحماية REV228 (حتى 1200V)</h2>
+          <p>إجراءات السلامة الإلزامية لحماية المشغّلين والمعدات أثناء حقن التيار عالي الجهد في المسوحات الجيوفيزيائية.</p>
+        </div>
+        <div class="lib-warn">⚡ <b>تحذير سلامة حرج:</b> أثناء طور الحقن النشط (<code>INJECTING</code>) قد يصل الجهد على كابلات الأقطاب إلى مئات الفولتات. يُمنع منعاً باتاً لمس أي قطب أو كابل أو مشبك أثناء التشغيل أو قبل التأكد من تفريغ الشحنة والعودة لحالة <code>SAFE_IDLE</code>.</div>
+        <div class="lib-sec"><h3>🔄 آلة الحالات السبع للأمان (REV228 7-State Safety FSM)</h3>
+          <ol>
+            <li><b>SAFE_IDLE:</b> جميع مرحلات الجهد العالي مفتوحة ومؤرضة؛ آمن تماماً للمس الأقطاب وتعديل الخط.</li>
+            <li><b>PRECHECK:</b> اختبار العزل <code>IMD</code> ومقاومة التلامس بجهد آمن منخفض (<code>50V / 50mA — IEC 61557-5</code>).</li>
+            <li><b>ARMED:</b> التأكد من خلو منطقة الخط وتفعيل صفارة/إنذار ما قبل الحقن.</li>
+            <li><b>INJECTING:</b> تطبيق النبضة الثنائية مع مراقبة لحظية لتيار الخرج وحماية <code>DESAT</code>.</li>
+            <li><b>DISCHARGE:</b> تفريغ فوري للطاقة المخزّنة في الكابل والتربة عبر مقاومة تفريغ أمان بعد كل دورة.</li>
+            <li><b>FAULT_LATCHED:</b> فصل فوري وإغلاق مؤمّن عند أي قصر أو تسرب عزل أو خطأ اتصال؛ لا يُلغى إلا بإعادة تصفير يدوية من 3 خطوات بكلمة مرور الأمان.</li>
+            <li><b>LOCKOUT:</b> قفل كامل في حالة تكرار العطل الحرج لحين الفحص الفني المعملي.</li>
+          </ol>
+        </div>
+        <div class="lib-sec"><h3>🧰 العزل الضوئي وفاحص الأرضي الآمن</h3>
+          <ul>
+            <li><b>العزل الضوئي بالألياف (Fiber Optic 1200V Isolation):</b> يفصل الحاسوب/الشاشة كهربائياً بشكل كامل عن وحدة حقن الجهد العالي.</li>
+            <li><b>فاحص مقاومة الأرضي الآمن (50V / 50mA):</b> يتيح اختبار كل قطب بأمان كامل قبل السماح بأي نبضة عالية الجهد.</li>
+          </ul>
+        </div>`;
+      }
+    },
+    {
+      id: 'mcu_comms', icon: '🔌', title: 'دليل الميكروكنترولر والمنافذ', subtitle: 'USB / RS232 / RS485 / Bluetooth / Wi-Fi / CAN / Fiber', badge: 'الاتصال',
+      render(){
+        return `<div class="lib-hero">
+          <h2>🔌 دليل الاتصال الشامل بالميكروكنترولر والتعريفات الذاتية</h2>
+          <p>شرح أنظمة الاتصال المدعومة، خطوات البحث والتثبيت التلقائي للتعريفات، وبروتوكول المراقبة الحي TX/RX.</p>
+        </div>
+        <div class="lib-sec"><h3>📡 أنظمة الاتصال الـ 9 المدعومة</h3>
+          <table class="lib-tbl">
+            <thead><tr><th>النظام / الناقل</th><th>الاستخدام الميداني الأمثل</th><th>السرعة / الميزة</th></tr></thead>
+            <tbody>
+              <tr><td><b>USB (Web Serial / VCP)</b></td><td>الاتصال المباشر باللابتوب أو محطة Windows Embedded</td><td>تعرف تلقائي على شرائح CH341 / CP210x / FTDI / STM32</td></tr>
+              <tr><td><b>RS232 / RS485 (Modbus/ASCII)</b></td><td>الربط الصناعي طويل المسافة حتى 1200 متر مع مقاومة التشويش</td><td>نقل تفاضلي مقاوم لضوضاء الحقن</td></tr>
+              <tr><td><b>Fiber Optic (فايبر أوبتك)</b></td><td>أقصى عزل كهربائي (1200V+) بين الحاسوب ووحدة القدرة</td><td>عزل ضوئي 100% خالٍ من الحلقات الأرضية</td></tr>
+              <tr><td><b>CAN Bus</b></td><td>توزيع وحدات تبديل الأقطاب (Smart Switch Boxes) على طول الخط</td><td>اكتشاف أخطاء مدمج ومرونة توسع حتى 128 قطب</td></tr>
+              <tr><td><b>Bluetooth / Wi-Fi / Ethernet / Remote</b></td><td>تشغيل لاسلكي عن بعد من التابلت أو غرفة التحكم أو عبر الشبكة</td><td>تحكم عن بعد مع قفل أمان READ_ONLY عند غياب المصافحة</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lib-sec"><h3>⚙️ خطوات الربط والمصافحة الآمنة</h3>
+          <ol>
+            <li>افتح <b>🔌 الميكروكنترولر</b> من الشريط العلوي أو قائمة المهام أو الإعدادات.</li>
+            <li>اختر نمط الاتصال المطلوب أو اتركه على <b>بحث شامل</b>، ثم اضغط <b>🔍 بحث عن الميكروكنترولر وتثبيته</b>.</li>
+            <li>في أنظمة Windows يمكن تنزيل <b>مثبّت التعريف الذاتي (.bat)</b> لتثبيت تعريف الشريحة المكتشفة تلقائياً.</li>
+            <li>تأكد من نجاح مصافحة <code>PING</code> وقراءة الهوية <code>IDENT</code> في مراقب <code>TX / RX</code>؛ قبل استلام رد فعلي من الجهاز يبقى النظام في وضع الحماية <code>READ_ONLY</code> ويمنع إرسال أي أوامر جهد عالٍ أو ريليهات.</li>
+          </ol>
+        </div>`;
+      }
+    },
+    {
+      id: 'exports_software', icon: '📤', title: 'كتيب التصدير وبرامج التحليل', subtitle: 'RES2DINV / RES3DINV / Surfer / Google Earth / PDF', badge: 'التصدير',
+      render(){
+        return `<div class="lib-hero">
+          <h2>📤 كتيب التصدير والتكامل مع برامج التحليل الجيوفيزيائي العالمية</h2>
+          <p>كيفية تصدير حزمة ملفات المسح الكاملة وفتحها مباشرة في RES2DINV وRES3DINV وGolden Software Surfer وGoogle Earth.</p>
+        </div>
+        <div class="lib-sec"><h3>📦 محتويات الحزمة الموحدة المصدّرة (7 ملفات قياسية)</h3>
+          <table class="lib-tbl">
+            <thead><tr><th>الملف</th><th>الصيغة</th><th>البرامج المتوافقة والغرض</th></tr></thead>
+            <tbody>
+              <tr><td><code>01_Report.html</code></td><td>HTML / PDF للطباعة</td><td>تقرير هندسي متكامل باسم العميل (خرائط، 2D، 3D، منحنيات، جدول أهداف، إحداثيات GPS).</td></tr>
+              <tr><td><code>02_RES2DINV.dat</code></td><td>General Array (Type 11)</td><td>يُفتح مباشرة في <b>RES2DINV</b>؛ يدعم تلقائياً صفوف <code>4</code> أقطاب و<code>3</code> أقطاب (Pole-Dipole) و<code>2</code> قطب (Pole-Pole).</td></tr>
+              <tr><td><code>03_RES3DINV.dat</code></td><td>3D General Array (Type 11)</td><td>يُصدَّر تلقائياً في وضع المربع 3D ليُفتح مباشرة في <b>RES3DINV</b> للعكس الحجمي الكامل.</td></tr>
+              <tr><td><code>04_Surfer.dat</code></td><td>XYZ / XY-Z-Rho ASCII</td><td>يُفتح مباشرة في <b>Golden Software Surfer</b> لإنشاء خرائط الكنتور والسطوح 3D.</td></tr>
+              <tr><td><code>05_GoogleEarth.kml</code></td><td>KML Geodetic</td><td>يعرض خط الأقطاب ومواقع الأهداف المكتشفة على <b>Google Earth Pro</b>.</td></tr>
+              <tr><td><code>06_Matrix.csv</code></td><td>UTF-8 CSV</td><td>يُفتح في <b>Excel / Python / MATLAB</b> لجميع التحليلات الإحصائية.</td></tr>
+              <tr><td><code>07_Text.txt</code></td><td>Plain Text Table</td><td>ملف نصي قياسي قابل للاستيراد في أي برنامج تحليل جيوفيزيائي آخر.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lib-sec"><h3>☁️ الحفظ السحابي والمشاركة والطباعة</h3>
+          <ul>
+            <li>يمكن ربط حسابك في <b>Google / Gmail</b> من الإعدادات لحفظ نسخ الملفات مباشرة على <b>Google Drive</b>.</li>
+            <li>يمكن مشاركة التقرير والملفات عبر واتساب والبريد ووسائل التواصل أو طباعتها مباشرة بجودة ورقية نظيفة.</li>
+          </ul>
+        </div>`;
+      }
+    },
+    {
+      id: 'live_catalog', icon: '🔄', title: 'السجل المتجدد للمزايا الحية', subtitle: 'يتحدث تلقائياً مع كل مصفوفة أو أداة تُضاف للبرنامج', badge: 'متجدد تلقائياً',
+      render(){
+        const sel = document.getElementById('selArray');
+        const arrOpts = sel ? [...sel.options].map(o => `<li><b>${o.textContent}</b> <span class="lib-tag">${o.value}</span></li>`).join('') : '';
+        const docList = docs.map((d, i) => `<tr><td>${i+1}</td><td>${d.icon} <b>${d.title}</b></td><td><span class="lib-tag">${d.badge}</span></td><td>${d.subtitle}</td></tr>`).join('');
+        return `<div class="lib-hero">
+          <h2>🔄 الفهرس المتجدد تلقائياً للنظام والمكتبة</h2>
+          <p>تتحدث هذه الصفحة لحظياً من بنية البرنامج الحية؛ وكل مصفوفة أو أداة أو كتيب جديد يُضاف مستقبلاً يُدرَج هنا وفي البحث والطباعة والتحميل تلقائياً.</p>
+        </div>
+        <div class="lib-sec"><h3>⚡ حالة المنظومة الحية الآن</h3>
+          <div class="lib-grid">
+            <div class="lib-card"><b>عدد المصفوفات المفعّلة</b><div style="font-size:22px;color:#7dd3fc;font-weight:900">${sel ? sel.options.length : ARRAYS_META.length} مصفوفة</div><small style="color:#94a3b8">بمعادلاتها الهندسية وعمقها الوسيط</small></div>
+            <div class="lib-card"><b>الكتيبات والكتالوجات المتاحة</b><div style="font-size:22px;color:#fde047;font-weight:900">${docs.length} كتيبات</div><small style="color:#94a3b8">قابلة للقراءة والتحميل والطباعة</small></div>
+            <div class="lib-card"><b>الإعداد الحالي للمسح</b><div style="font-size:15px;color:#86efac;font-weight:800">${S.count} قطب • عمق ${effDepth().toFixed(1)}m • ${S.readings.length} قراءة</div><small style="color:#94a3b8">المصفوفة النشطة: ${S.arr}</small></div>
+          </div>
+        </div>
+        <div class="lib-sec"><h3>📐 المصفوفات المسجّلة حالياً في قائمة النظام</h3><ul>${arrOpts}</ul></div>
+        <div class="lib-sec"><h3>📚 فهرس الكتيبات المسجّلة في المكتبة</h3>
+          <table class="lib-tbl"><thead><tr><th>#</th><th>الكتيب</th><th>التصنيف</th><th>المحتوى</th></tr></thead><tbody>${docList}</tbody></table>
+          <div class="lib-tip">🔧 <b>توسيع تلقائي للمطورين:</b> لإضافة أي كتيب جديد مستقبلاً يكفي استدعاء <code>ERT_LIBRARY.register({ id, icon, title, subtitle, badge, render })</code> وسيظهر فوراً في القائمة الجانبية والبحث والطباعة والتحميل الكامل.</div>
+        </div>`;
+      }
+    }
+  ];
+
+  function register(doc){
+    if(!doc || !doc.id) return;
+    const i = docs.findIndex(d => d.id === doc.id);
+    if(i >= 0) docs[i] = doc; else docs.push(doc);
+  }
+
+  function applyArray(key){
+    const sa = document.getElementById('selArray');
+    if(sa && [...sa.options].some(o => o.value === key)){
+      sa.value = key;
+      document.querySelectorAll('[data-sync="selArray"]').forEach(el => el.value = key);
+      rebuildSurvey(false);
+      closeModal();
+      setStatus(`📐 تم تطبيق المصفوفة: ${sa.options[sa.selectedIndex].textContent} (${S.readings.length} قراءة • أقصى عمق ${maxReachM().toFixed(1)}m)`);
+    }
+  }
+
+  function buildPrintableHtml(onlyCurrent){
+    const list = onlyCurrent ? docs.filter(d => d.id === activeId) : docs;
+    const title = onlyCurrent && list[0] ? `${list[0].title} — ERT PRO AI 4000` : 'المكتبة الهندسية الكاملة وكتالوجات التشغيل والصيانة — ERT PRO AI 4000';
+    const body = list.map(d => `<section class="chapter">${d.render()}</section>`).join('<hr style="margin:26px 0;border:none;border-top:2px solid #cbd5e1;page-break-after:always">');
+    return `<!DOCTYPE html><html lang="${document.documentElement.lang||'ar'}" dir="${document.documentElement.dir||'rtl'}"><head><meta charset="utf-8"><title>${title}</title>
+<style>
+  body{font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:22px;line-height:1.75;font-size:14px}
+  .wrap{max-width:980px;margin:0 auto;background:#fff;padding:24px 28px;border-radius:12px;box-shadow:0 4px 24px rgba(15,23,42,.08)}
+  .lib-hero{background:#f1f5f9;border:1.5px solid #0ea5e9;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .lib-hero h2{margin:0 0 4px;color:#0f172a;font-size:19px}
+  .lib-hero p{margin:0;color:#334155}
+  .lib-sec{margin:0 0 14px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;break-inside:avoid}
+  .lib-sec h3{margin:0 0 8px;color:#0369a1;font-size:15.5px}
+  .lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",monospace;font-size:14px;font-weight:800;color:#1e293b;background:#fefce8;border:1px solid #eab308;border-radius:8px;padding:8px 10px;margin:8px 0}
+  .lib-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .lib-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc;break-inside:avoid}
+  .lib-card-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+  .lib-card-h b{color:#0f172a}
+  .lib-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+  .lib-svg{width:100%;height:52px;background:#0f172a;border-radius:6px;margin:4px 0}
+  .lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}
+  .lib-tbl th{background:#0f172a;color:#fef08a;padding:7px;border:1px solid #94a3b8}
+  .lib-tbl td{padding:7px;border:1px solid #cbd5e1;color:#0f172a}
+  .lib-warn{background:#fef2f2;border:1px solid #ef4444;color:#991b1b;padding:9px 12px;border-radius:8px;margin:8px 0}
+  .lib-tip{background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:9px 12px;border-radius:8px;margin:8px 0}
+  button{display:none!important}
+  @media print{body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0;max-width:none}}
+</style></head><body><div class="wrap">${body}</div></body></html>`;
+  }
+
+  function downloadHtml(onlyCurrent){
+    const doc = docs.find(d => d.id === activeId);
+    const fname = onlyCurrent && doc ? `ERT_4000_Manual_${doc.id}.html` : 'ERT_4000_Complete_Library.html';
+    dl(fname, buildPrintableHtml(onlyCurrent));
+    setStatus(`📥 تم تحميل ${onlyCurrent ? 'الكتيب الحالي' : 'المكتبة الهندسية كاملة'} (${fname})`);
+  }
+
+  function downloadTxt(onlyCurrent){
+    const list = onlyCurrent ? docs.filter(d => d.id === activeId) : docs;
+    const tmp = document.createElement('div');
+    const txt = list.map(d => {
+      tmp.innerHTML = d.render();
+      tmp.querySelectorAll('button,svg').forEach(el => el.remove());
+      return `============================================================\n${d.title} (${d.badge})\n============================================================\n` + tmp.innerText.replace(/\n{3,}/g, '\n\n');
+    }).join('\n\n\n');
+    const fname = onlyCurrent && list[0] ? `ERT_4000_Manual_${list[0].id}.txt` : 'ERT_4000_Complete_Library.txt';
+    dl(fname, txt);
+    setStatus(`📄 تم تحميل النسخة النصية (${fname})`);
+  }
+
+  function printManual(onlyCurrent){
+    const html = buildPrintableHtml(onlyCurrent);
+    const w = window.open('', '_blank', 'width=1024,height=760');
+    if(!w){ downloadHtml(onlyCurrent); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try{ w.focus(); w.print(); }catch(_){} }, 350);
+  }
+
+  function renderView(){
+    const nav = document.getElementById('libNavList');
+    const docEl = document.getElementById('libDocBody');
+    if(!nav || !docEl) return;
+    const q = searchQ.trim().toLowerCase();
+    const matched = docs.filter(d => {
+      if(!q) return true;
+      const raw = (d.title + ' ' + d.subtitle + ' ' + d.badge + ' ' + d.render().replace(/<[^>]+>/g, ' ')).toLowerCase();
+      return raw.includes(q);
+    });
+    if(matched.length && !matched.some(d => d.id === activeId)) activeId = matched[0].id;
+    nav.innerHTML = matched.map(d => `<button type="button" class="lib-nav-item ${d.id===activeId?'act':''}" onclick="ERT_LIBRARY.select('${d.id}')">
+      <span class="lib-nav-ico">${d.icon}</span>
+      <span class="lib-nav-txt"><b>${d.title}</b><small>${d.subtitle}</small></span>
+    </button>`).join('') || `<div style="padding:12px;color:#94a3b8;font-size:13px">لا توجد نتائج مطابقة لـ «${q}»</div>`;
+    const cur = matched.find(d => d.id === activeId) || docs[0];
+    docEl.innerHTML = cur ? cur.render() : '';
+    docEl.scrollTop = 0;
+  }
+
+  function select(id){ activeId = id; renderView(); }
+  function onSearch(v){ searchQ = v || ''; renderView(); }
+
+  function open(t, b){
+    t.textContent = '📚 المكتبة الهندسية وكتالوجات التشغيل والصيانة والمعادلات';
+    b.innerHTML = `<div class="lib-shell">
+      <div id="libNavList" class="lib-nav" data-raw="1"></div>
+      <div class="lib-main">
+        <div class="lib-bar">
+          <input type="search" class="lib-search" placeholder="🔍 ابحث في الكتيبات، المعادلات، الصيانة، الأعطال..." value="${searchQ.replace(/"/g,'&quot;')}" oninput="ERT_LIBRARY.onSearch(this.value)">
+          <button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.printManual(true)">🖨️ طباعة الكتيب</button>
+          <button type="button" class="btn btn-gold" onclick="ERT_LIBRARY.printManual(false)">🖨️ طباعة الكل</button>
+          <button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(true)">📥 تحميل الكتيب</button>
+          <button type="button" class="btn btn-green" onclick="ERT_LIBRARY.downloadHtml(false)">📦 تحميل المكتبة كاملة</button>
+          <button type="button" class="btn" onclick="ERT_LIBRARY.downloadTxt(false)">📄 TXT</button>
+        </div>
+        <div id="libDocBody" class="lib-doc" data-raw="1"></div>
+      </div>
+    </div>`;
+    renderView();
+  }
+
+  return { docs, register, open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt };
+})();
 </script>
 <script>
 // ================= ONE LANGUAGE AT A TIME =================
@@ -9300,6 +9897,16 @@ const L10N = (() => {
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
   Object.assign(EN, { "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+    "Wenner-Beta (فينر بيتا)":"Wenner-Beta (full)", "Wenner-Gamma (فينر جاما)":"Wenner-Gamma (full)",
+    "Pole-Dipole (أمامي + عكسي)":"Pole-Dipole (Fwd + Rev)", "Pole-Pole (عمق فائق)":"Pole-Pole (Ultra-Deep)",
+    "Equatorial Dipole-Dipole (استوائي 3D)":"Equatorial Dipole-Dipole (3D)", "Square Array (مصفوفة مربعة / شقوق)":"Square Array (α/β Fractures)",
+    "Reciprocal QC (متبادلة لفرز الضوضاء)":"Reciprocal QC (Noise Check)",
+    "📚 المكتبة والتعليمات":"📚 Library & Manuals", "المكتبة والتعليمات":"Library & Manuals",
+    "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations & analysis catalogs",
+    "📚 المكتبة الهندسية وكتالوجات التشغيل والصيانة والمعادلات":"📚 Engineering Library, Manuals & Equations",
+    "🖨️ طباعة الكتيب":"🖨️ Print Manual", "🖨️ طباعة الكل":"🖨️ Print All",
+    "📥 تحميل الكتيب":"📥 Download Manual", "📦 تحميل المكتبة كاملة":"📦 Download Full Library",
+    "🔍 ابحث في الكتيبات، المعادلات، الصيانة، الأعطال...":"🔍 Search manuals, equations, maintenance, faults...",
     "اختر التخصص لضبط العمق والمصفوفة عند بدء مسح جديد":"Choose a speciality to set the depth and array for a new scan",
     "🥇 عروق ذهب وكوارتز: مصفوفة كاملة • عمق 12 م • اضغط «مسح جديد» للتطبيق":"🥇 Gold and quartz veins: full matrix • depth 12 m • press New Scan to apply",
     "🕳️ الفراغات والكهوف: مصفوفة كاملة • عمق 15 م • اضغط «مسح جديد» للتطبيق":"🕳️ Voids and caves: full matrix • depth 15 m • press New Scan to apply",
@@ -14274,7 +14881,7 @@ const L10N = (() => {
     if(cache.size > 6000) cache.clear(); cache.set(key, r); return r;
   }
   // ---- live page ----
-  const mem = new WeakMap(), ATTR = ['title', 'placeholder', 'aria-label', 'alt'], SKIP = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea,[data-raw],.lang-pick'); };
+  const mem = new WeakMap(), ATTR = ['title', 'placeholder', 'aria-label', 'alt'], SKIP = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea,[data-raw],.lang-pick,.lib-eq,.lib-tag,.lib-svg'); };
   function text(n){ if(SKIP(n)) return; const v = n.data, m = mem.get(n), src = m && m.out === v ? m.src : v, out = tx(src); mem.set(n, { src, out }); if(out !== v) n.data = out; }
   function attrs(e){ if(!e.getAttribute) return; ATTR.forEach(a => { const v = e.getAttribute(a); if(!v || v === 'E4') return; const k = '_l' + a, m = e[k], src = m && m.out === v ? m.src : v, out = tx(src); e[k] = { src, out }; if(out !== v) e.setAttribute(a, out); }); }
   function walk(root){ if(root.nodeType === 3) return text(root); if(root.nodeType !== 1 && root.nodeType !== 11) return; if(root.nodeType === 1) attrs(root); const w = document.createTreeWalker(root, 5); let n; while((n = w.nextNode())) n.nodeType === 3 ? text(n) : attrs(n); }
