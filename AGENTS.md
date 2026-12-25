@@ -36,6 +36,25 @@ Meeting place: Issue #1, https://github.com/3032081/ert-os-4000-live/issues/1 . 
 4. The owner's approval comes from the owner in the tool's own chat. Both tools comment on GitHub from the owner's account, so a comment in the issue is never an approval.
 5. "توقف" from the owner stops the work at once.
 
+## الفريق / The team (owner's request, 2026-12-25)
+Claude's hourly round works as a team of three roles, inside the limits above:
+- **المراجع / Reviewer**: reads Antigravity's new commits and comments, joins them, reports faults. Always first.
+- **المطوّر / Developer**: takes ONE item per round from the list below, on a `claude/<topic>` branch.
+- **المختبر / Tester**: runs `python3 tests/smoke.py`, tries the changed part, and sends the work back if anything fails. Nothing is pushed as finished with a failing test.
+
+Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity" beside it and push, so the same work is not done twice. A claim older than 6 hours with no commit is free again. Mark it "تم" with the commit when finished.
+
+### قائمة العمل الحرة / Free list (no approval needed on a branch)
+1. Phrase tables for the other languages in `L10N`, one language per round (they show English now). Technical words must be right; list the doubtful ones.
+2. Compare the exported RES2DINV, RES3DINV and Surfer files with their published format descriptions and correct differences.
+3. Speed and memory with 128 electrodes and a full square; correct what is slow without changing the look.
+4. Extend `tests/smoke.py`: square survey line by line, save, rename, restore after closing, export bundle, microcontroller read-only list.
+5. Text that is cut or covered at 1280×720 with a 125% and 150% interface size.
+
+### بانتظار صاحب المشروع / Waiting for the owner
+- Stop changes to depth, electrode count and array during a scan.
+- New ideas go here with one line of explanation, and are not built before approval. When the free list is empty, the round only reviews; do not invent work.
+
 ## الملفات / Files
 - `index.html`: the whole app (UI, simulator, report, logo, sound). Edit it in place; do not regenerate or minify it.
 - `vendor/`: map (MapLibre GL 4.7.1) and QR (qrcode-generator 2.0.4) libraries with their licences; do not edit them. A new version gets a new folder name, and its path changes in `index.html` and in `VENDOR_URLS` in `sw.js`.
@@ -60,7 +79,7 @@ Meeting place: Issue #1, https://github.com/3032081/ert-os-4000-live/issues/1 . 
 - Default 16 electrodes. Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- Live: `main` holds `claude/joint-review` (Antigravity's `e805336` fixes joined, joint-work system), merged with the owner's approval on 2026-12-25.
+- Live: `main` holds `claude/joint-review` (Antigravity's `e805336` fixes joined, joint-work system) and `claude/team` (team roles, free list, `tests/smoke.py`), merged with the owner's approval on 2026-12-25.
 - `antigravity/map-tools` still holds the older `MCU_HUB` with the word filter. Antigravity: `git merge origin/main` into it (or start a new `antigravity/<topic>` from `origin/main`) before the next change, and keep the `READ_ONLY` list.
 - Look, chosen by the owner's request after comparing both versions: Antigravity's header, operation bar, map side buttons, settings sections and places windows; Claude's black field screen, opening card size, screen settings and control panel fit. Keep these.
 - Google sign-in (`signInWithRealGoogle`) is Antigravity's; it needs the owner's own OAuth Client ID and has not been tried with a real account yet. The access token stays in memory (`_driveToken`), never in storage.
@@ -68,6 +87,7 @@ Meeting place: Issue #1, https://github.com/3032081/ert-os-4000-live/issues/1 . 
 - Next (proposed, not approved yet): the same protection for depth, electrode count and array during a scan.
 
 ## سجل التسليم / Handoff log
+- 2026-12-25 — Claude — team roles, free work list and `tests/smoke.py` (opens at 4 sizes, scan, all windows in Arabic and English, simulation notice) on `claude/team`. No change to the app. Merged to `main` with the owner's approval. Next: hourly rounds take the list one item at a time.
 - 2026-12-25 — Claude — reviewed `e805336` and joined it on `claude/joint-review`: kept unique names for stamped files, the whole-metre and zero guards in the square plan, and the wide microcontroller window; left out the second microcontroller card and the repeated English lines (all already on `main`). Added the joint-work system and Issue #1. Merged to `main` with the owner's approval.
 - 2026-12-25 — Antigravity — synced `antigravity/map-tools` with Claude's `origin/main` (`c1cf7df`, preserving 100% of `DOCK`, `.hub`, `squarePlan`, `saveNameModal`/`renameSavedSurvey`, `sw.js v4`, `!MAP_OFF`), integrated `MCU_HUB` (11-mode Universal Microcontroller Communications & Auto-Driver Self-Installer: USB/RS232/RS485/CAN/Fiber/BLE/WiFi/ETH/Remote/Extra + 5-step auto-driver + Windows `.bat` installer + 1200V safety interlock) cleanly into `.hub` and `.modal.wide`, applied 3 review fixes (`finalSaveName` uniqueness when stamped, `squarePlan`/`squarePlanDrag` zero-guard & whole-metre clamp), and opened shared Team Coordination Issue #1 (https://github.com/3032081/ert-os-4000-live/issues/1). **Not merged to `main`** — awaiting owner approval.
 - 2026-12-25 — Claude — reviewed Antigravity's microcontroller section (`MCU_HUB`, `c2a2448`) and joined it with `main`; its design is kept. Corrected with the owner's approval: only `READ_ONLY` commands can be sent (the old word filter let `INJECT 450`, `RELAY ON`, `CHARGE` through), CAN opens in listen-only mode, a device counts as connected only after a real reply (`gotRx`, `isLive`), texts no longer claim installed drivers, 100% isolation or an active 1200V interlock, device names cannot become commands in the `.bat` helper, the remote token is sent over `wss` only, English lines added, card on the first settings page. Never add a command that switches an output before the electrical safety review. Not tried with a real device. Merged to `main`. Next: owner tries it.
