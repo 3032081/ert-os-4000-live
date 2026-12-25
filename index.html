@@ -2976,7 +2976,7 @@ function gridModal(t, b){
 window.addEventListener('resize', () => { if(S.openModalId === 'grid'){ gridRender(); drawGridSections(); } });
 function gridExportCsv(){
   const o = ['# SIMULATION - NOT FIELD DATA', 'Line,Seq,Array,A,B,M,N,X_m,Y_m,Z_m,Rho_a,Lat,Lon'];
-  S.grid.lines.forEach((l, i) => l && l.forEach(d => { const p = gridLL(d.x, i*S.grid.gap); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${(i*S.grid.gap).toFixed(2)},${d.z},${d.rho},${p.lat.toFixed(7)},${p.lon.toFixed(7)}`); }));
+  S.grid.lines.forEach((l, i) => { if(!l) return; const at = packLLText(i*S.grid.gap), Y = (i*S.grid.gap).toFixed(2); l.forEach(d => { const p = at(d); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${Y},${d.z},${d.rho},${p.lat},${p.lon}`); }); });
   if(S.grid.pts.length){ o.push('', 'Point,X_m,Y_m,Z_m,Rho,Lat,Lon'); S.grid.pts.forEach((p, i) => { const q = gridPtInfo(p); o.push(`P${i+1},${q.x.toFixed(2)},${q.y.toFixed(2)},${q.z.toFixed(2)},${q.rho ?? ''},${q.lat.toFixed(7)},${q.lon.toFixed(7)}`); }); }
   dl(`${stampFileName('ERT_PRO_AI_4000_Grid3D')}.csv`, o.join('\n'));
 }
@@ -6184,7 +6184,7 @@ function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1
 function forceHardRefresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
 
 // ================= EXPORTS =================
-function dl(n,t){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download=n; a.click(); }
+function dl(n,t){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download=n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function exportKml(){
   const coords = S.electrodes.map(e=>`${e.lon.toFixed(7)},${e.lat.toFixed(7)},0`).join('\n');
   const pins = S.electrodes.map(e=>`<Placemark><name>E${e.id}</name><description>Rc=${e.rc}kOhm</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('\n');
@@ -7611,18 +7611,19 @@ function _crc32(u8){
 function buildZipBlob(entries){
   const enc = new TextEncoder(), locals = [], centrals = [];
   let offset = 0;
-  entries.forEach(({ name, data }) => {
-    const nb = enc.encode(name), db = data instanceof Uint8Array ? data : enc.encode(String(data));
-    const crc = _crc32(db);
+  entries.forEach(({ name, data, z }) => { // z = the same data already deflated (packZip), else it is stored as it is
+    const nb = enc.encode(name), raw = data instanceof Uint8Array ? data : enc.encode(String(data)), db = z || raw;
+    const crc = _crc32(raw), how = z ? 8 : 0;
     const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
     lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
-    lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true);
+    lv.setUint16(8, how, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, raw.length, true);
     lv.setUint16(26, nb.length, true); lh.set(nb, 30);
     locals.push(lh, db);
     const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
     cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
-    cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true);
-    cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint16(10, how, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, db.length, true); cv.setUint32(24, raw.length, true);
     cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
     centrals.push(ch);
     offset += lh.length + db.length;
@@ -7633,16 +7634,30 @@ function buildZipBlob(entries){
   ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
   return new Blob([...locals, ...centrals, eocd], { type:'application/zip' });
 }
+// Compressed bundle, made outside the drawing thread; an older browser without deflate-raw gets the uncompressed one
+async function packZip(files){
+  try{
+    const enc = new TextEncoder(), out = [];
+    for(const f of files){
+      const data = enc.encode(f.data), z = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+      out.push({ name:f.name, data, z });
+    }
+    return buildZipBlob(out);
+  }catch(_){ return buildZipBlob(files); }
+}
 
 // Every exported file says it is a simulation, and holds only the readings that were really scanned
 const SIM_MARK = 'SIMULATION - NOT FIELD RESULTS';
 const packReadings = () => S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx) : [];
 const packLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
 const packLL = (r, y) => S.grid.on ? gridLL(r.x, y) : interpCoordAtX(r.x);
+// Many readings share one X on a line: its position is worked out and written once per line, not once per reading
+const packLLText = y => { const m = new Map(); return r => { let t = m.get(r.x); if(!t){ const q = packLL(r, y); m.set(r.x, t = { lat:q.lat.toFixed(7), lon:q.lon.toFixed(7) }); } return t; }; };
 const packTargets = ai => S.grid.on && gridVolume() ? gridTargets().map(t => ({ ...t, ...gridLL(t.x, t.y) })) : (ai && ai.anomalies || []);
 // RES2DINV / RES3DINV general array (type 11), laid out as in the Res2DInv and Res3DInv manuals (MIXED.DAT, 3d_mixed_arrays.dat): plain ASCII, C1 C2 P1 P2 in metres
 const resTitle = t => (String(t).replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ _-]+|[ _-]+$/g, '') || 'ERT survey');
 const resX = idx => (idx - 1) * spM();
+const resPos = y => Array.from({ length:S.count + 1 }, (_, i) => resX(i).toFixed(4) + ' ' + y); // text of every electrode position on one line
 const resOk = l => (l || []).filter(r => r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
 const RES_TYPE = ['Type of measurement (0=app. resistivity,1=resistance)', '0'];
 function _buildRes2dinvDat(title){
@@ -7660,14 +7675,15 @@ function _buildRes2dinvDat(title){
     '1',  // x = true horizontal distance
     '0'   // no I.P. data
   ];
-  rds.forEach(r => lines.push(`4  ${[r.a, r.b, r.m, r.n].map(q => resX(q).toFixed(4) + ' 0.000').join('  ')}  ${r.rho.toFixed(3)}`));
+  const E = resPos('0.000');
+  rds.forEach(r => lines.push(`4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`));
   lines.push('0', '0', '0', '0', '0', '');
   return lines.join('\r\n');
 }
 
 function _buildRes3dinvDat(title){
   const g = S.grid, a = spM().toFixed(4), rows = [];
-  packLines().forEach(({ l, y }) => resOk(l).forEach(r => rows.push(`4  ${[r.a, r.b, r.m, r.n].map(q => resX(q).toFixed(4) + ' ' + y.toFixed(4)).join('  ')}  ${r.rho.toFixed(3)}`)));
+  packLines().forEach(({ l, y }) => { const E = resPos(y.toFixed(4)); resOk(l).forEach(r => rows.push(`4  ${E[r.a]}  ${E[r.b]}  ${E[r.m]}  ${E[r.n]}  ${r.rho.toFixed(3)}`)); });
   return [
     resTitle(title) + ' (3D) - ' + SIM_MARK,
     String(S.electrodes.length || S.count), String(g.on ? g.n : 1), a, g.on ? g.gap.toFixed(4) : a,
@@ -7678,7 +7694,7 @@ function _buildRes3dinvDat(title){
 
 function _buildSurferDat(){
   const lines = ['"X_m" "Y_m" "Depth_Z_m" "Rho_Ohm_m" "Lat" "Lon" "Data_type"'];
-  packLines().forEach(({ l, y }) => l.forEach(r => { const q = packLL(r, y); lines.push(`${r.x.toFixed(3)} ${y.toFixed(3)} ${r.z.toFixed(3)} ${r.rho.toFixed(3)} ${q.lat.toFixed(7)} ${q.lon.toFixed(7)} "SIMULATION"`); }));
+  packLines().forEach(({ l, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); lines.push(`${r.x.toFixed(3)} ${Y} ${r.z.toFixed(3)} ${r.rho.toFixed(3)} ${q.lat} ${q.lon} "SIMULATION"`); }); });
   return lines.join('\r\n');
 }
 
@@ -7700,7 +7716,7 @@ function _buildUniversalTxt(cm, ai){
     'Line\tIdx\tA\tB\tM\tN\tX_m\tY_m\tDepth_Z_m\tRho_Ohm_m\tLat\tLon'
   ];
   let idx = 1;
-  packLines().forEach(({ l, li, y }) => l.forEach(r => { const q = packLL(r, y); head.push(`${li + 1}\t${idx++}\t${r.a}\t${r.b}\t${r.m}\t${r.n}\t${r.x.toFixed(3)}\t${y.toFixed(3)}\t${r.z.toFixed(3)}\t${r.rho.toFixed(3)}\t${q.lat.toFixed(7)}\t${q.lon.toFixed(7)}`); }));
+  packLines().forEach(({ l, li, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); head.push(`${li + 1}\t${idx++}\t${r.a}\t${r.b}\t${r.m}\t${r.n}\t${r.x.toFixed(3)}\t${Y}\t${r.z.toFixed(3)}\t${r.rho.toFixed(3)}\t${q.lat}\t${q.lon}`); }); });
   const T = packTargets(ai);
   if(T.length) head.push('', '--- TARGETS (SIMULATION) ---', ...T.map((t, i) => `T${i+1}\t${t.kind || '-'}\tX=${t.x.toFixed(2)}m\tY=${(t.y || 0).toFixed(2)}m\tDepth=${t.z.toFixed(2)}m\tRho=${Math.round(t.rho)} Ohm.m\tLat=${t.lat.toFixed(7)}\tLon=${t.lon.toFixed(7)}`));
   return head.join('\r\n');
@@ -7716,7 +7732,7 @@ function _buildSurveyKmlStr(title, ai){
 
 function _buildSurveyCsvStr(){
   const rows = ['Index,Line,A,B,M,N,X_m,Y_m,Depth_Z_m,Rho_Ohm_m,Lat,Lon,Data_type']; let k = 1;
-  packLines().forEach(({ l, li, y }) => l.forEach(r => { const q = packLL(r, y); rows.push(`${k++},${li + 1},${r.a},${r.b},${r.m},${r.n},${r.x.toFixed(3)},${y.toFixed(3)},${r.z.toFixed(3)},${r.rho.toFixed(3)},${q.lat.toFixed(7)},${q.lon.toFixed(7)},SIMULATION`); }));
+  packLines().forEach(({ l, li, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); rows.push(`${k++},${li + 1},${r.a},${r.b},${r.m},${r.n},${r.x.toFixed(3)},${Y},${r.z.toFixed(3)},${r.rho.toFixed(3)},${q.lat},${q.lon},SIMULATION`); }); });
   return '\uFEFF' + rows.join('\r\n');
 }
 
@@ -7726,7 +7742,8 @@ function buildAllFormatsPackage(idx){
   const rawName = (cm.clientName || cm.siteName || 'Survey').replace(/[\\/:*?"<>|]/g, '_');
   const body = L10N.html(buildAiReportHtml(cm, ai));
   const htmlDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss')?.textContent||''}</style></head><body>${body}</body></html>`;
-  const projJson = JSON.stringify({ notice:SIM_MARK, name:rawName, client:cm, state:{ startLat:S.startLat, startLon:S.startLon, azDeg:S.azDeg, spacingVal:S.spacingVal, unit:S.unit, targetDepthM:S.targetDepthM, electrodes:S.electrodes, readings:S.readings, grid:S.grid }, ai }, null, 2);
+  // Readings and settings only: the 3D volume and the last drawing are worked out again from them
+  const projJson = JSON.stringify({ notice:SIM_MARK, name:rawName, client:cm, state:{ startLat:S.startLat, startLon:S.startLon, azDeg:S.azDeg, spacingVal:S.spacingVal, unit:S.unit, targetDepthM:S.targetDepthM, electrodes:S.electrodes, readings:S.readings, grid:{ ...S.grid, vol:undefined, _hit:undefined } }, ai });
   const files = [
     { name: `01_Report_${rawName}.html`, data: htmlDoc },
     { name: `02_RES2DINV_${rawName}.dat`, data: _buildRes2dinvDat(rawName) },
@@ -7737,15 +7754,17 @@ function buildAllFormatsPackage(idx){
     { name: `07_Excel_Data_${rawName}.csv`, data: _buildSurveyCsvStr() },
     { name: `08_Project_Backup_${rawName}.ert.json`, data: projJson }
   ];
-  return { rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, blob: buildZipBlob(files), files };
+  return { rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, get blob(){ return buildZipBlob(files); }, files };
 }
 
 function packEmpty(idx){ if(typeof idx === 'number' || packLines().some(q => q.l.length)) return false; guardNote('⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً'); return true; }
-function exportAllFormatsBundle(idx){
-  if(packEmpty(idx)) return;
-  const pkg = buildAllFormatsPackage(idx);
+let _packing = false;
+async function exportAllFormatsBundle(idx){
+  if(_packing || packEmpty(idx)) return;
+  _packing = true; let pkg, zip;
+  try{ pkg = buildAllFormatsPackage(idx); zip = await packZip(pkg.files); } finally { _packing = false; }
   const a = document.createElement('a');
-  const u = URL.createObjectURL(pkg.blob);
+  const u = URL.createObjectURL(zip);
   a.href = u;
   a.download = pkg.zipName;
   a.click();
@@ -7778,7 +7797,7 @@ async function uploadBundleToGoogleDrive(idx){
       if(m) meta.parents = [m[1]];
       const form = new FormData();
       form.append('metadata', new Blob([JSON.stringify(meta)], { type:'application/json' }));
-      form.append('file', pkg.blob, pkg.zipName);
+      form.append('file', await packZip(pkg.files), pkg.zipName);
       const up = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart'; let res = await fetch(up, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + cfg.token },
@@ -7798,7 +7817,7 @@ async function uploadBundleToGoogleDrive(idx){
     }
   }
   // Download the ZIP bundle and open the user's Google Drive folder
-  const a = document.createElement('a'); a.href = URL.createObjectURL(pkg.blob); a.download = pkg.zipName; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(pkg.blob); a.download = pkg.zipName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   const drvUrl = cfg.folderUrl && cfg.folderUrl.startsWith('http') ? cfg.folderUrl : 'https://drive.google.com/drive/my-drive';
   window.open(drvUrl, '_blank', 'noopener');
   setStatus(`☁️ تم تجهيز وتنزيل "${pkg.zipName}" وفتح Google Drive لحفظها على حسابك`);
