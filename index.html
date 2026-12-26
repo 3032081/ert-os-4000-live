@@ -4864,6 +4864,7 @@ function openModal(id){
         ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
         ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح ونقرات الأزرار','rgba(250,204,21,.6)')}
+        ${_hubCard('ai_voice_cfg','🎙️','صوت المتحدث AI','ذكر/أنثى، رفيع/تخين، السرعة، وإعدادات آيفون وأندرويد','rgba(192,132,252,.82)')}
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
         ${_hubCard("openModal('safe')",'🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
@@ -5111,7 +5112,15 @@ function openModal(id){
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${typeof SND==='undefined'||SND.getCfg().inj?'checked':''} onchange="SND.setCfg({inj:this.checked})" style="width:16px;height:16px;accent-color:#fbbf24"><span>أصوات الحقن والفحص</span></label>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${typeof SND==='undefined'||SND.getCfg().alert?'checked':''} onchange="SND.setCfg({alert:this.checked})" style="width:16px;height:16px;accent-color:#fbbf24"><span>التنبيهات والإنذارات</span></label>
         </div>
+        <button type="button" onclick="S.settingsPage='ai_voice_cfg';openModal('settings')" class="btn btn-purp" style="margin-top:6px;min-height:42px;font-size:13.5px">🎙️ إعدادات صوت المتحدث الذكي AI (ذكر/أنثى • رفيع/تخين • آيفون iOS وأندرويد)</button>
       </div>`;
+    } else if(spg === 'ai_voice_cfg'){
+      t.textContent = '🎙️ إعدادات صوت المتحدث الذكي AI';
+      if(window.ERT_AI_VOICE && ERT_AI_VOICE.renderVoiceSettings){
+        ERT_AI_VOICE.renderVoiceSettings(b, _backBar('🎙️ إعدادات صوت المتحدث الذكي AI (آيفون iOS / أندرويد)'));
+      } else {
+        b.innerHTML = `${_backBar('🎙️ إعدادات صوت المتحدث الذكي AI')}<div class="card">جاري تحميل وحدة الصوت...</div>`;
+      }
     } else if(spg === 'google'){
       t.textContent = '📧 حساب Google و Drive';
       b.innerHTML = `${_backBar('📧 تسجيل الدخول الفعلي بحساب Google و Drive')}<div id="cfgSecGoogle" class="card" style="border-color:rgba(74,222,128,.48);gap:10px">
@@ -7401,7 +7410,7 @@ async function standaloneHtml(){
   try{
     const get = async u => { const r = await fetch(u); if(!r.ok) throw new Error(u); return r.text(); };
     let h = await get('./index.html');
-    for(const m of [...h.matchAll(/<script src="(vendor\/[^"]+)"><\/script>/g)]){ const t = (await get(m[1])).replace(/<\/script/gi, '<\\/script'); h = h.replace(m[0], () => '<script>' + t + '</' + 'script>'); }
+    for(const m of [...h.matchAll(/<script src="((?:vendor|manuals)\/[^"]+)"><\/script>/g)]){ const t = (await get(m[1])).replace(/<\/script/gi, '<\\/script'); h = h.replace(m[0], () => '<script>' + t + '</' + 'script>'); }
     for(const m of [...h.matchAll(/<link rel="stylesheet" href="(vendor\/[^"]+)"\/>/g)]){ const t = await get(m[1]); h = h.replace(m[0], () => '<style>' + t + '</style>'); }
     return h;
   }catch(_){ return '<!DOCTYPE html>\n' + document.documentElement.outerHTML; } // opened from a file: it already holds everything
@@ -9717,29 +9726,36 @@ const SND = (() => {
   paintUi();
   return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
-
+</script>
+<script src="manuals/book-operation.js"></script>
+<script src="manuals/book-academic-arrays.js"></script>
+<script src="manuals/book-software-catalogs.js"></script>
+<script src="manuals/book-maintenance-hardware.js"></script>
+<script>
 // ================= ENGINEERING LIBRARY, MANUALS & MAINTENANCE CATALOGS =================
-// Page design by Antigravity. Each booklet is written in Arabic and in English; other languages read the English text for now.
-// Markup of a booklet, one item per line: "## " heading, "- " list, "1. " numbered list, "= " equation, "! " warning, "? " tip, "| a | b" table row (first row = head), else a paragraph. **bold**
+// Page design by Antigravity. Each book is written in Arabic and in English; other languages read the English text for now.
+// Markup of a book, one item per line: "## " heading, "### " subheading, "@@PAGEBREAK@@" print page break, "- " list, "1. " numbered list, "= " equation, "! " warning, "? "/"+" tip, "| a | b" table row (first row = head), else a paragraph. **bold** `code`
 // Keep it up to date: a new array needs an entry in ARR (tests/arrays.py checks it), a new tool or change needs a line in LOG and in its booklet.
 window.ERT_LIBRARY = (() => {
   let activeId = 'operation', searchQ = '';
   const isAr = () => (document.documentElement.lang || 'ar').startsWith('ar'), T = (a, e) => isAr() ? a : e;
   const NOTE = { fr:'Cette notice existe pour l’instant en arabe et en anglais.', es:'Por ahora este manual está en árabe y en inglés.', de:'Dieses Handbuch gibt es vorerst auf Arabisch und Englisch.', tr:'Bu kılavuz şimdilik Arapça ve İngilizcedir.' };
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  function md(txt){
-    let h = '', list = '', tbl = null, sec = false;
+  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  function md(txt, bookId){
+    let h = '', list = '', tbl = null, sec = false, chIdx = 0;
     const end = () => { if(list){ h += `</${list}>`; list = ''; } if(tbl){ h += `<table class="lib-tbl"><thead><tr>${tbl[0].map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${tbl.slice(1).map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; tbl = null; } };
     txt.trim().split('\n').forEach(l => {
       l = l.trim(); if(!l){ end(); return; } let m;
+      if(l === '@@PAGEBREAK@@'){ end(); if(sec){ h += '</div>'; sec = false; } h += '<div class="lib-pb"></div>'; return; }
       if(l.startsWith('| ')){ if(!tbl) end(); (tbl = tbl || []).push(l.slice(2).split(' | ')); return; }
       if((m = l.match(/^(- |\d+\. )(.*)/))){ const k = m[1] === '- ' ? 'ul' : 'ol'; if(list !== k){ end(); h += `<${k}>`; list = k; } h += `<li>${inl(m[2])}</li>`; return; }
       end();
-      if(l.startsWith('## ')){ h += `${sec ? '</div>' : ''}<div class="lib-sec"><h3>${inl(l.slice(3))}</h3>`; sec = true; }
+      if(l.startsWith('## ')){ const cid = `${bookId || 'b'}_ch_${++chIdx}`; h += `${sec ? '</div>' : ''}<div class="lib-sec" id="${cid}"><h3>${inl(l.slice(3))}</h3>`; sec = true; }
+      else if(l.startsWith('### ')){ h += `<h4 class="lib-h4" style="margin:12px 0 6px;color:#fde047;font-size:14.5px;border-bottom:1px dashed rgba(251,191,36,.28);padding-bottom:3px">${inl(l.slice(4))}</h4>`; }
       else if(l.startsWith('= ')) h += `<div class="lib-eq">${inl(l.slice(2))}</div>`;
       else if(l.startsWith('! ')) h += `<div class="lib-warn">⚠️ ${inl(l.slice(2))}</div>`;
-      else if(l.startsWith('? ')) h += `<div class="lib-tip">💡 ${inl(l.slice(2))}</div>`;
+      else if(l.startsWith('? ') || l.startsWith('+ ')) h += `<div class="lib-tip">💡 ${inl(l.slice(2))}</div>`;
       else if(l.startsWith('@')) h += l.slice(1); // ready markup of this file, never text from outside
       else h += `<p>${inl(l)}</p>`;
     });
@@ -10661,6 +10677,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'استوديو صوت المتحدث AI (ذكر/أنثى، رفيع/تخين، السرعة، ونمطي آيفون iOS وأندرويد Android)، وموسوعة 17 كتاباً كاملاً (كتاب التشغيل 100+ صفحة، المصفوفات الأكاديمي، كتالوجات Surfer وRES2DINV وRES3DINV وGoogle Earth، والصيانة)', 'AI Voice Studio (Male/Female, Thin/Deep, Speed, iPhone iOS & Android settings) and 17-Book Complete Encyclopedia (100+ page Operating Manual, Academic Arrays, Surfer, RES2DINV, RES3DINV, Google Earth & Maintenance catalogs)'],
     ['2026-12-26', 'المتحدث الذكي AI (كتابة وإملاء واتصال صوتي ومخطط استكشاف)، وإعدادات الخطوط الكاملة، وتحجيم قوائم التحكم والمهام من 3 جهات، وتنظيم الإعدادات والخرائط، والأسماء العلمية للمصفوفات في كل اللغات', 'AI voice assistant (chat, dictation, voice call and survey planner), full font settings, 3-sided Control/Tasks resize, streamlined Settings/Maps, and international scientific array names'],
     ['2026-12-26', 'المكتبة الكاملة، ومصفوفات جديدة: فينر بيتا وجاما، وقطب وثنائي القطب، وقطب وقطب، والقياس المتبادل', 'The full library, and new arrays: Wenner beta and gamma, pole-dipole, pole-pole and the reciprocal check'],
     ['2026-12-26', 'حساب المعامل والعمق في الخط المنحني من مواقع الأقطاب الفعلية', 'Factor and depth on a bent line from the real electrode positions'],
@@ -10672,10 +10689,78 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-25', 'نافذة الميكروكنترولر للقراءة فقط', 'Read-only microcontroller window']
   ];
 
+  // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf });
+  const B = window.ERT_BOOKS || {};
+  const overrideBook = (id, fnName, tArr, sArr) => {
+    if(typeof B[fnName] !== 'function') return;
+    const d = docs.find(x => x.id === id);
+    if(d){
+      if(tArr) d.t = tArr;
+      if(sArr) d.s = sArr;
+      d.body = () => B[fnName](bookCtx());
+    }
+  };
+  overrideBook('operation',    'operation',       ['كتاب التشغيل المرجعي الشامل', 'Complete Operating Reference Manual'], ['شرح كل شاشة وزر ومربع وإعداد و12 سيناريو ميداني', 'Every screen, button, panel, setting & 12 worked SOPs']);
+  overrideBook('arrays',       'arraysAcademic',  ['الكتاب الأكاديمي للمصفوفات', 'Academic ERT Arrays Monograph'], ['اشتقاق ماكسويل، حساسية فريشيه، Edwards و12 مصفوفة', 'Maxwell derivation, Fréchet sensitivity, Edwards & 12 arrays']);
+  overrideBook('laws',         'lawsAcademic',    ['كتاب القوانين والفيزياء الصخرية', 'Mathematical Physics & Petrophysics'], ['قانون أرتشي، Waxman-Smits، IP، Nyquist والخط المنحني', 'Archie Law, Waxman-Smits, IP, Nyquist & bent-line K']);
+  overrideBook('analysis',     'analysisAcademic',['كتاب التحليل والتفسير الجيوفيزيائي', 'Geophysical Interpretation Textbook'], ['شبه المقطع مقابل العكس، التكافؤ، والتأثيرات 3D', 'Pseudosection vs inversion, equivalence & 3D artifacts']);
+  overrideBook('field',        'fieldAcademic',   ['دليل العمل الحقلي والانتشار الميداني', 'Field Engineering & Deployment Manual'], ['التلامس، الأقطاب البعيدة، الطبوغرافيا والتشويش', 'Contact coupling, remote stakes, topography & noise']);
+  overrideBook('maintenance',  'maintenanceFull', ['كتاب الصيانة الوقائية وتشخيص الأعطال', 'Preventive Maintenance & Diagnostics'], ['جداول الصيانة، 20 عطلاً وحلاً، ومعايرة Dummy Load', 'PM schedules, 20 fault solutions & dummy-load calibration']);
+  overrideBook('safety',       'safetyFull',      ['كتاب السلامة الكهربائية وقفل العطل', 'Electrical Safety & Fault Latch Manual'], ['مسودة 24V/120V، الحماية العتادية، وقفل FAULT_LATCHED', '24V/120V draft limits, protections & persistent FAULT_LATCHED']);
+  overrideBook('hardware',     'hardwareFull',    ['مرجع مواصفات العتاد الهندسية', 'Hardware Specification Reference'], ['البطارية 24V، الخرج 120V، AD7124-4، STM32L4 وINA', '24V battery, 120V cap, AD7124-4, STM32L4 & INA']);
+  overrideBook('comms',        'commsFull',       ['دليل الميكروكنترولر وقنوات الاتصال الـ 9', 'Microcontroller & 9-Bus Comms Manual'], ['وضع القراءة فقط READ_ONLY وقنوات USB/RS485/CAN/Fiber', 'Strict READ_ONLY posture across all 9 buses']);
+  overrideBook('ai_assistant', 'aiAssistantFull', ['دليل المتحدث الذكي واستوديو الصوت iOS/Android', 'AI Voice Assistant & iOS/Android Studio'], ['الصوت (ذكر/أنثى/رفيع/تخين)، المخطط، الخطوط والتحجيم', 'Voice studio (iOS/Android), planner, fonts & resize']);
+  overrideBook('glossary',     'glossaryFull',    ['القاموس الجيوفيزيائي والهندسي الشامل', 'Comprehensive Geophysical Glossary'], ['35+ رمزاً ومصطلحاً علمياً وتشغيلياً بالوحدات القياسية', '35+ scientific & operational terms with SI units']);
+
+  // Register dedicated external analysis software catalogs before 'updates'
+  const insertBeforeUpdates = (entry) => {
+    const idx = docs.findIndex(x => x.id === 'updates');
+    if(docs.some(x => x.id === entry.id)) return;
+    if(idx >= 0) docs.splice(idx, 0, entry); else docs.push(entry);
+  };
+  if(typeof B.surferManual === 'function') insertBeforeUpdates({
+    id:'surfer_manual', icon:'🗺️',
+    t:['كتالوج Golden Software Surfer الكامل', 'Golden Software Surfer Complete Catalog'],
+    s:['الاستيراد، Kriging، الكونتور، 3D Surface/Voxel والقص', 'Import, Kriging, Contours, 3D Surface/Voxel & Blanking'],
+    body: () => B.surferManual(bookCtx())
+  });
+  if(typeof B.res2dinvManual === 'function') insertBeforeUpdates({
+    id:'res2dinv_manual', icon:'📊',
+    t:['كتالوج RES2DINV الكامل (العكس 2D)', 'RES2DINV Complete Catalog (2D Inversion)'],
+    s:['صيغة Type 11، تنظيف الضوضاء، L1 Robust مقابل L2 وDOI', 'Type 11 format, bad datum filter, L1 vs L2 & DOI'],
+    body: () => B.res2dinvManual(bookCtx())
+  });
+  if(typeof B.res3dinvManual === 'function') insertBeforeUpdates({
+    id:'res3dinv_manual', icon:'🧊',
+    t:['كتالوج RES3DINV الكامل (العكس الحجمي 3D)', 'RES3DINV Complete Catalog (3D Inversion)'],
+    s:['دمج المربع 3D، الشرائح الأفقية، ومجسمات Isosurface', '3D square collation, depth slices & Isosurfaces'],
+    body: () => B.res3dinvManual(bookCtx())
+  });
+  if(typeof B.gisEarthManual === 'function') insertBeforeUpdates({
+    id:'gis_earth_manual', icon:'🌍',
+    t:['كتالوج Google Earth وGIS وExcel وPython', 'Google Earth, GIS, Excel & Python Catalog'],
+    s:['الصور التاريخية KML، QGIS، وpyGIMLi / ResIPy', 'KML historical imagery, QGIS, Excel & pyGIMLi'],
+    body: () => B.gisEarthManual(bookCtx())
+  });
+
   const pick = (d, k) => Array.isArray(d[k]) ? d[k][isAr() ? 0 : 1] : d[k] || '';
   const SIM = () => T('محاكاة — ليست نتائج ميدانية. قراءات هذا الإصدار محسوبة من نموذج أرض، لا من جهاز.', 'SIMULATION — NOT FIELD RESULTS. The readings of this version come from a ground model, not from an instrument.');
-  const render = d => { const n = NOTE[(document.documentElement.lang || '').slice(0, 2)];
-    return `<div class="lib-hero"><h2>${d.icon || '📘'} ${esc(pick(d, 't'))}</h2><p>${esc(pick(d, 's'))}</p><p class="lib-sim">${SIM()}</p>${n ? `<p>${n}</p>` : ''}</div>` + md(d.body()); };
+  function estPages(raw){
+    const pbs = (raw.match(/@@PAGEBREAK@@/g) || []).length;
+    const words = raw.split(/\s+/).filter(Boolean).length;
+    return Math.max(2, pbs + Math.ceil(words / 260));
+  }
+  const render = d => {
+    const n = NOTE[(document.documentElement.lang || '').slice(0, 2)];
+    const raw = d.body();
+    const pages = estPages(raw);
+    const headings = [...raw.matchAll(/^##\s+(.+)$/gm)].map((m, i) => ({ id: `${d.id}_ch_${i + 1}`, txt: m[1].trim() }));
+    const tocHtml = headings.length >= 4
+      ? `<details class="lib-toc" style="background:rgba(15,23,42,.65);border:1px solid rgba(56,189,248,.35);border-radius:9px;padding:8px 12px;margin:0 0 14px"><summary style="cursor:pointer;font-weight:800;color:#7dd3fc;font-size:13.5px">📑 ${T(`فهرس فصول الكتاب (${headings.length} فصول • ~${pages} صفحة A4 للطباعة)`, `Book Table of Contents (${headings.length} chapters • ~${pages} A4 print pages)`)}</summary><ol style="margin:8px 0 2px;padding-inline-start:20px;columns:2;gap:14px;font-size:12.5px;line-height:1.7">${headings.map(h => `<li><a href="#${h.id}" onclick="event.preventDefault();document.getElementById('${h.id}')?.scrollIntoView({behavior:'smooth',block:'start'})" style="color:#fde047;text-decoration:none">${esc(h.txt)}</a></li>`).join('')}</ol></details>`
+      : '';
+    return `<div class="lib-hero"><h2>${d.icon || '📘'} ${esc(pick(d, 't'))} <span style="font-size:12px;color:#7dd3fc;font-weight:700">(${T(`~${pages} صفحة A4`, `~${pages} A4 pages`)})</span></h2><p>${esc(pick(d, 's'))}</p><p class="lib-sim">${SIM()}</p>${n ? `<p>${n}</p>` : ''}</div>` + tocHtml + md(raw, d.id);
+  };
   // register({ id, icon, t:[Arabic, English], s:[…], body:() => text }) adds a booklet or replaces one; it appears in the list, search, print and download
   function register(d){ if(!d || !d.id || !d.t || typeof d.body !== 'function') return; const i = docs.findIndex(x => x.id === d.id); if(i >= 0) docs[i] = d; else docs.splice(docs.length - 1, 0, d); }
   function applyArray(key){
@@ -10687,19 +10772,20 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   }
   const chosen = one => one ? docs.filter(d => d.id === activeId) : docs;
   function buildPrintableHtml(one){
-    const L = chosen(one), title = `${one && L[0] ? pick(L[0], 't') : T('المكتبة الكاملة', 'Complete library')} — ERT PRO AI 4000`, date = new Date().toLocaleDateString('en-CA');
+    const L = chosen(one), title = `${one && L[0] ? pick(L[0], 't') : T('الموسوعة الهندسية الكاملة', 'Complete Engineering Library')} — ERT PRO AI 4000`, date = new Date().toLocaleDateString('en-CA');
     return `<!DOCTYPE html><html lang="${isAr() ? 'ar' : 'en'}" dir="${isAr() ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>
-  body{font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:22px;line-height:1.75;font-size:14px}.wrap{max-width:900px;margin:0 auto;background:#fff;padding:26px 30px;border-radius:10px}
-  h1{font-size:23px;margin:0 0 4px}.toc{columns:2;margin:12px 0 24px;padding-inline-start:20px}.chapter+.chapter{break-before:page;margin-top:34px}.lib-hero{border-bottom:3px solid #0369a1;padding-bottom:8px;margin-bottom:14px}.lib-hero h2{margin:0;font-size:20px}.lib-hero p{margin:2px 0;color:#334155}.lib-hero .lib-sim{color:#b91c1c;font-weight:700}
-  .lib-sec{margin:0 0 16px}.lib-sec h3{margin:0 0 6px;color:#075985;font-size:16px;break-after:avoid}.lib-sec p{margin:5px 0}.lib-sec li{margin-bottom:4px}.lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",serif;font-size:15px;background:#fefce8;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;margin:7px 0;break-inside:avoid}
+  body{font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:22px;line-height:1.75;font-size:13.5px}.wrap{max-width:920px;margin:0 auto;background:#fff;padding:26px 30px;border-radius:10px}
+  h1{font-size:23px;margin:0 0 4px}.toc{columns:2;margin:12px 0 24px;padding-inline-start:20px}.chapter+.chapter{break-before:page;page-break-before:always;margin-top:34px}.lib-pb{break-before:page;page-break-before:always;height:0;margin:0;border:none}
+  .lib-hero{border-bottom:3px solid #0369a1;padding-bottom:8px;margin-bottom:14px}.lib-hero h2{margin:0;font-size:20px}.lib-hero p{margin:2px 0;color:#334155}.lib-hero .lib-sim{color:#b91c1c;font-weight:700}
+  .lib-sec{margin:0 0 16px}.lib-sec h3{margin:0 0 6px;color:#075985;font-size:16px;break-after:avoid}.lib-h4{color:#0f172a!important;border-bottom:1px solid #cbd5e1!important;font-size:14.5px;margin:12px 0 6px;break-after:avoid}.lib-sec p{margin:5px 0}.lib-sec li{margin-bottom:4px}.lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",serif;font-size:15px;background:#fefce8;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;margin:7px 0;break-inside:avoid}
   .lib-svg{width:100%;max-width:440px;height:80px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
-  .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}button{display:none!important}@page{margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
+  .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}.lib-toc{display:none!important}code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}button{display:none!important}@page{size:A4;margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
 </style></head><body><div class="wrap"><h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>${one ? '' : `<ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d)}</section>`).join('')}</div></body></html>`;
   }
   const fileOf = (one, ext) => `ERT_4000_${one ? 'Manual_' + activeId : 'Complete_Library'}_${isAr() ? 'AR' : 'EN'}.${ext}`;
   function downloadHtml(one){ dl(fileOf(one, 'html'), buildPrintableHtml(one)); setStatus('📥 تم تنزيل الملف'); }
-  function toText(d){ const e = document.createElement('div'); e.innerHTML = render(d); e.querySelectorAll('button,svg').forEach(x => x.remove());
-    e.querySelectorAll('td,th').forEach(x => x.append('\t')); e.querySelectorAll('tr,p,li,h2,h3,.lib-eq,.lib-warn,.lib-tip').forEach(x => x.append('\n')); e.querySelectorAll('li').forEach(x => x.prepend('• ')); e.querySelectorAll('h2,h3').forEach(x => x.prepend('\n'));
+  function toText(d){ const e = document.createElement('div'); e.innerHTML = render(d); e.querySelectorAll('button,svg,.lib-toc').forEach(x => x.remove());
+    e.querySelectorAll('td,th').forEach(x => x.append('\t')); e.querySelectorAll('tr,p,li,h2,h3,h4,.lib-eq,.lib-warn,.lib-tip').forEach(x => x.append('\n')); e.querySelectorAll('li').forEach(x => x.prepend('• ')); e.querySelectorAll('h2,h3,h4').forEach(x => x.prepend('\n'));
     return e.textContent.replace(/\t\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); }
   function downloadTxt(one){ dl(fileOf(one, 'txt'), chosen(one).map(toText).join('\n\n==============================\n\n')); setStatus('📥 تم تنزيل الملف'); }
   function printManual(one){
@@ -10713,7 +10799,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     if(hit.length && !hit.some(d => d.id === activeId)) activeId = hit[0].id;
     nav.innerHTML = hit.map(d => `<button type="button" class="lib-nav-item ${d.id === activeId ? 'act' : ''}" onclick="ERT_LIBRARY.select('${d.id}')"><span class="lib-nav-ico">${d.icon || '📘'}</span><span class="lib-nav-txt"><b>${esc(pick(d, 't'))}</b><small>${esc(pick(d, 's'))}</small></span></button>`).join('') || `<div style="padding:12px;color:#94a3b8">${T('لا توجد نتيجة. جرّب كلمة أقصر.', 'No result. Try a shorter word.')}</div>`;
     el.innerHTML = hit.length ? render(docs.find(d => d.id === activeId)) : ''; el.scrollTop = 0;
-    if(q && hit.length){ const s = [...el.querySelectorAll('p,li,td,h3,.lib-eq,.lib-warn,.lib-tip')].find(x => plain(x.textContent).includes(q)); if(s){ s.style.background = 'rgba(250,204,21,.28)'; el.scrollTop = Math.max(0, s.offsetTop - el.offsetTop - 80); } }
+    if(q && hit.length){ const s = [...el.querySelectorAll('p,li,td,h3,h4,.lib-eq,.lib-warn,.lib-tip')].find(x => plain(x.textContent).includes(q)); if(s){ s.style.background = 'rgba(250,204,21,.28)'; el.scrollTop = Math.max(0, s.offsetTop - el.offsetTop - 80); } }
   }
   function select(id){ activeId = id; renderView(); }
   function onSearch(v){ searchQ = v || ''; renderView(); }
@@ -10731,16 +10817,143 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
 window.ERT_AI_VOICE = (() => {
+  const VKEY = 'ert_os_ai_voice_v1';
+  const TONE_PITCH = { thin: 1.38, light: 1.18, normal: 1.00, warm: 0.86, deep: 0.70 };
+  const VDEF = {
+    profile: 'ios',        // 'ios' (iPhone Spoken Content / Siri) | 'android' (Google TTS Engine)
+    gender: 'auto',        // 'auto' | 'female' | 'male'
+    tone: 'normal',        // 'thin' | 'light' | 'normal' | 'warm' | 'deep'
+    pitch: 1.00,           // 0.50 .. 1.80
+    rate: 1.00,            // 0.50 .. 2.00
+    volume: 100,           // 10 .. 100
+    voiceURI: '',          // '' = auto match by lang + gender
+    // iPhone (iOS) settings
+    iosQuality: 'enhanced',// 'standard' | 'enhanced' | 'premium'
+    iosAutoSpeak: true,
+    iosSpeakSelection: true,
+    iosDuckAudio: true,
+    iosSentencePauseMs: 180,
+    iosHighlightWords: true,
+    // Android (Google TTS) settings
+    andEngine: 'auto',     // 'auto' | 'google' | 'neural'
+    andAmplify: false,
+    andIntonation: 'natural', // 'formal' | 'natural' | 'field'
+    andOfflineFirst: false,
+    andUnitsMode: 'full'   // 'full' | 'short'
+  };
+  function loadVCfg(){
+    const c = { ...VDEF };
+    try{ Object.assign(c, JSON.parse(localStorage.getItem(VKEY) || '{}')); }catch(_){}
+    c.pitch = Math.max(0.5, Math.min(1.85, +c.pitch || 1));
+    c.rate = Math.max(0.5, Math.min(2.0, +c.rate || 1));
+    c.volume = Math.max(10, Math.min(100, +c.volume || 100));
+    return c;
+  }
+  let vCfg = loadVCfg();
+  function getVoiceCfg(){ return { ...vCfg }; }
+  function setVoiceCfg(patch){
+    vCfg = { ...vCfg, ...(patch || {}) };
+    if(patch && patch.tone && TONE_PITCH[patch.tone] !== undefined && patch.pitch === undefined){
+      vCfg.pitch = TONE_PITCH[patch.tone];
+    }
+    vCfg.pitch = Math.max(0.5, Math.min(1.85, +vCfg.pitch || 1));
+    vCfg.rate = Math.max(0.5, Math.min(2.0, +vCfg.rate || 1));
+    vCfg.volume = Math.max(10, Math.min(100, +vCfg.volume || 100));
+    autoSpeak = !!vCfg.iosAutoSpeak;
+    try{ localStorage.setItem(VKEY, JSON.stringify(vCfg)); }catch(_){}
+    return getVoiceCfg();
+  }
+  function resetVoiceCfg(){
+    vCfg = { ...VDEF };
+    autoSpeak = !!vCfg.iosAutoSpeak;
+    try{ localStorage.setItem(VKEY, JSON.stringify(vCfg)); }catch(_){}
+    return getVoiceCfg();
+  }
+
   const history = [];
-  let autoSpeak = true, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null;
+  let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _speakSeq = 0;
 
   const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const langBcp = () => ({ ar:'ar-EG', en:'en-US', fr:'fr-FR', es:'es-ES', de:'de-DE', tr:'tr-TR' }[document.documentElement.lang || 'ar'] || 'ar-EG');
 
+  const FEM_RX = /female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(1|3|f)/i;
+  const MALE_RX = /male|man|boy|shakir|naayf|maged|tarik|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(2|4|m)/i;
+
+  function detectVoiceGender(v){
+    const n = ((v && v.name) || '') + ' ' + ((v && v.voiceURI) || '');
+    if(FEM_RX.test(n)) return 'female';
+    if(MALE_RX.test(n)) return 'male';
+    return 'unknown';
+  }
+
+  function listVoices(){
+    try{ return (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; }catch(_){ return []; }
+  }
+
+  function pickBestVoice(cfg){
+    const voices = listVoices();
+    if(!voices.length) return { voice: null, genderMatched: false };
+    if(cfg.voiceURI){
+      const exact = voices.find(v => v.voiceURI === cfg.voiceURI || v.name === cfg.voiceURI);
+      if(exact) return { voice: exact, genderMatched: true };
+    }
+    const wantLang = langBcp().slice(0, 2).toLowerCase();
+    let best = null, bestScore = -999, bestGenderMatch = false;
+    voices.forEach(v => {
+      let sc = 0;
+      const vl = (v.lang || '').toLowerCase();
+      const vn = (v.name || '') + ' ' + (v.voiceURI || '');
+      if(vl.startsWith(wantLang)) sc += 60;
+      else if(vl.startsWith('en')) sc += 10;
+      const g = detectVoiceGender(v);
+      let gMatch = false;
+      if(cfg.gender === 'female'){
+        if(g === 'female'){ sc += 35; gMatch = true; }
+        else if(g === 'male') sc -= 20;
+      } else if(cfg.gender === 'male'){
+        if(g === 'male'){ sc += 35; gMatch = true; }
+        else if(g === 'female') sc -= 20;
+      }
+      if(cfg.profile === 'ios'){
+        if(cfg.iosQuality === 'premium' && /premium|neural|natural|siri|enhanced/i.test(vn)) sc += 18;
+        else if(cfg.iosQuality === 'enhanced' && /enhanced|natural|neural|google|microsoft/i.test(vn)) sc += 12;
+      } else {
+        if(cfg.andEngine === 'google' && /google/i.test(vn)) sc += 18;
+        else if(cfg.andEngine === 'neural' && /neural|natural|online|microsoft|samsung/i.test(vn)) sc += 18;
+        if(cfg.andOfflineFirst && v.localService) sc += 15;
+      }
+      if(v.default) sc += 3;
+      if(sc > bestScore){ bestScore = sc; best = v; bestGenderMatch = gMatch; }
+    });
+    return { voice: best, genderMatched: bestGenderMatch };
+  }
+
+  function expandUnitsForSpeech(txt){
+    if(vCfg.andUnitsMode !== 'full') return txt;
+    const isAr = (document.documentElement.lang || 'ar') === 'ar';
+    if(isAr){
+      return txt
+        .replace(/Ω·m/g, ' أوم متر ')
+        .replace(/kΩ/g, ' كيلو أوم ')
+        .replace(/\bms\b/gi, ' مللي ثانية ')
+        .replace(/\bmA\b/g, ' مللي أمبير ')
+        .replace(/\bmV\b/g, ' مللي فولت ')
+        .replace(/(\d+)\s*V\b/g, '$1 فولت ')
+        .replace(/\bRMS\b/g, ' متوسط الخطأ ');
+    }
+    return txt
+      .replace(/Ω·m/g, ' ohm meters ')
+      .replace(/kΩ/g, ' kilo ohms ')
+      .replace(/\bms\b/gi, ' milliseconds ')
+      .replace(/\bmA\b/g, ' milliamps ')
+      .replace(/\bmV\b/g, ' millivolts ');
+  }
+
   function cleanForSpeech(html){
     const tmp = document.createElement('div'); tmp.innerHTML = html;
     tmp.querySelectorAll('button,svg,.ai-msg-acts').forEach(e => e.remove());
-    return (tmp.innerText || '').replace(/[🔬🎯⚡📐🛠️🛡️🔌📤🌊🥇🕳️🏺⛏️🪨📞🎤🔊📘📖💡⚠️✅❌•★☆]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 720);
+    const raw = (tmp.innerText || '').replace(/[🔬🎯⚡📐🛠️🛡️🔌📤🌊🥇🕳️🏺⛏️🪨📞🎤🔊📘📖💡⚠️✅❌•★☆🍎🤖🐢🐇]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 760);
+    return expandUnitsForSpeech(raw);
   }
 
   function setOrb(state, statusText){
@@ -10750,8 +10963,17 @@ window.ERT_AI_VOICE = (() => {
     if(st && statusText) st.textContent = statusText;
   }
 
+  function restoreDuck(){
+    if(_duckPrev !== null && typeof SND !== 'undefined'){
+      try{ SND.setCfg({ vol: _duckPrev }); }catch(_){}
+      _duckPrev = null;
+    }
+  }
+
   function stopSpeaking(){
+    _speakSeq++;
     try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(_){}
+    restoreDuck();
     if(!callActive) setOrb('idle', 'جاهز للكتابة أو الإملاء الصوتي أو الاتصال المباشر');
   }
 
@@ -10774,23 +10996,69 @@ window.ERT_AI_VOICE = (() => {
     setOrb('idle', 'جاهز للكتابة أو الإملاء الصوتي أو الاتصال المباشر');
   }
 
-  function speakText(text, onDone){
-    if(!window.speechSynthesis || (!autoSpeak && !callActive)){ if(onDone) onDone(); return; }
+  function computeEffectiveParams(cfg, genderMatched){
+    let pitch = +cfg.pitch || 1.0;
+    let rate = +cfg.rate || 1.0;
+    let vol = Math.max(0.1, Math.min(1.0, (+cfg.volume || 100) / 100));
+    if(!genderMatched && cfg.gender === 'female') pitch = Math.min(1.85, pitch + 0.14);
+    else if(!genderMatched && cfg.gender === 'male') pitch = Math.max(0.50, pitch - 0.14);
+    if(cfg.profile === 'android'){
+      if(cfg.andIntonation === 'field'){ rate = Math.max(0.55, rate * 0.90); vol = Math.min(1.0, vol * 1.15); }
+      else if(cfg.andIntonation === 'formal'){ pitch = Math.max(0.55, pitch * 0.96); }
+      if(cfg.andAmplify) vol = 1.0;
+    }
+    return { pitch: +pitch.toFixed(2), rate: +rate.toFixed(2), vol: +vol.toFixed(2) };
+  }
+
+  function speakText(text, onDone, forceSpeak){
+    if(!window.speechSynthesis || (!forceSpeak && !autoSpeak && !callActive)){ if(onDone) onDone(); return; }
+    const seq = ++_speakSeq;
     try{
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
+      restoreDuck();
+      if(vCfg.iosDuckAudio && typeof SND !== 'undefined'){
+        const sc = SND.getCfg();
+        if(!sc.mute && sc.vol > 25){ _duckPrev = sc.vol; SND.setCfg({ vol: Math.max(15, Math.round(sc.vol * 0.35)) }); }
+      }
       const bcp = langBcp();
-      u.lang = bcp; u.rate = 1.02; u.pitch = 1.0;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const v = voices.find(x => x.lang && x.lang.toLowerCase().startsWith(bcp.slice(0, 2))) || voices[0];
-      if(v) u.voice = v;
-      u.onstart = () => setOrb('speaking', callActive ? '🔊 المتحدث الذكي يجيبك الآن...' : '🔊 جاري القراءة الصوتية...');
-      u.onend = u.onerror = () => {
-        setOrb(callActive ? 'listening' : 'idle', callActive ? '🎧 تفضل بسؤالك التالي...' : 'جاهز للحوار');
-        if(onDone) onDone();
+      const { voice, genderMatched } = pickBestVoice(vCfg);
+      const eff = computeEffectiveParams(vCfg, genderMatched);
+      const pauseMs = vCfg.profile === 'ios' ? (+vCfg.iosSentencePauseMs || 0) : 0;
+      const chunks = pauseMs > 0 ? String(text).split(/(?<=[.!؟?\n])\s+/).filter(Boolean) : [String(text)];
+      let idx = 0;
+      const next = () => {
+        if(seq !== _speakSeq) return;
+        if(idx >= chunks.length){
+          restoreDuck();
+          setOrb(callActive ? 'listening' : 'idle', callActive ? '🎧 تفضل بسؤالك التالي...' : 'جاهز للحوار');
+          if(onDone) onDone();
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(chunks[idx++]);
+        u.lang = (voice && voice.lang) || bcp;
+        u.rate = eff.rate;
+        u.pitch = eff.pitch;
+        u.volume = eff.vol;
+        if(voice) u.voice = voice;
+        if(idx === 1) u.onstart = () => setOrb('speaking', callActive ? '🔊 المتحدث الذكي يجيبك الآن...' : '🔊 جاري القراءة الصوتية...');
+        u.onend = u.onerror = () => {
+          if(seq !== _speakSeq) return;
+          if(idx < chunks.length && pauseMs > 0) setTimeout(next, pauseMs);
+          else next();
+        };
+        window.speechSynthesis.speak(u);
       };
-      window.speechSynthesis.speak(u);
-    }catch(_){ if(onDone) onDone(); }
+      next();
+    }catch(_){ restoreDuck(); if(onDone) onDone(); }
+  }
+
+  function testVoice(customText){
+    const isAr = (document.documentElement.lang || 'ar') === 'ar';
+    const sample = (customText || document.getElementById('aiVoiceTestTxt')?.value || '').trim()
+      || (isAr
+        ? 'مرحباً بك في منظومة ERT PRO AI 4000. هذا اختبار مباشر لصوت المتحدث الذكي مع ضبط الجنس ونبرة الصوت وسرعة الكلام.'
+        : 'Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.');
+    speakText(expandUnitsForSpeech(sample), null, true);
   }
 
   function startListening(forCall){
@@ -11256,7 +11524,172 @@ window.ERT_AI_VOICE = (() => {
     renderMessages();
   }
 
-  function toggleAutoSpeak(el){ autoSpeak = !!el.checked; if(!autoSpeak) stopSpeaking(); }
+  function toggleAutoSpeak(el){ setVoiceCfg({ iosAutoSpeak: !!el.checked }); if(!autoSpeak) stopSpeaking(); }
+
+  function renderVoiceSettings(container, backBarHtml){
+    const isAr = (document.documentElement.lang || 'ar') === 'ar';
+    const T = (a, e) => isAr ? a : e;
+    const c = getVoiceCfg();
+    const voices = listVoices();
+    const activePick = pickBestVoice(c);
+    const activeName = activePick.voice ? `${activePick.voice.name} (${activePick.voice.lang})` : T('صوت المتصفح التلقائي', 'Automatic browser voice');
+    const eff = computeEffectiveParams(c, activePick.genderMatched);
+    const pillBtn = (active, fn, lbl, col) => `<button type="button" class="btn ${active ? (col || 'btn-gold') : ''}" style="min-height:38px;font-size:13px;${active ? 'box-shadow:0 0 0 2px rgba(251,191,36,.65);font-weight:900' : ''}" onclick="${fn}">${lbl}</button>`;
+    const voiceOpts = `<option value="" ${!c.voiceURI ? 'selected' : ''}>${T('✨ اختيار تلقائي حسب اللغة والجنس', '✨ Auto-select by language & gender')}</option>` +
+      voices.map(v => {
+        const g = detectVoiceGender(v);
+        const tag = g === 'female' ? '👩 ' : g === 'male' ? '👨 ' : '🔊 ';
+        const sel = (c.voiceURI === v.voiceURI || c.voiceURI === v.name) ? 'selected' : '';
+        return `<option value="${escH(v.voiceURI || v.name)}" ${sel}>${tag}${escH(v.name)} (${escH(v.lang)})${v.localService ? ' • Offline' : ''}</option>`;
+      }).join('');
+
+    const refresh = () => renderVoiceSettings(container, backBarHtml);
+    window._aiVoiceSet = (patch, reRender) => {
+      setVoiceCfg(patch);
+      if(reRender) refresh();
+      else {
+        const nc = getVoiceCfg();
+        const ap = pickBestVoice(nc);
+        const ef = computeEffectiveParams(nc, ap.genderMatched);
+        const elP = document.getElementById('aiVCfgPitchLbl'), elR = document.getElementById('aiVCfgRateLbl'), elV = document.getElementById('aiVCfgVolLbl'), elSum = document.getElementById('aiVCfgSummary');
+        if(elP) elP.textContent = nc.pitch.toFixed(2);
+        if(elR) elR.textContent = nc.rate.toFixed(2) + '×';
+        if(elV) elV.textContent = nc.volume + '%';
+        if(elSum) elSum.textContent = `${nc.profile === 'ios' ? '🍎 iOS' : '🤖 Android'} • ${ap.voice ? ap.voice.name : T('تلقائي', 'Auto')} • Pitch ${ef.pitch} • Rate ${ef.rate}× • Vol ${Math.round(ef.vol*100)}%`;
+      }
+    };
+    window._aiVoiceReset = () => { resetVoiceCfg(); refresh(); };
+
+    container.innerHTML = `${backBarHtml || ''}<div data-raw="1" style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="border-color:rgba(192,132,252,.55);gap:10px;background:linear-gradient(135deg,rgba(30,27,75,.55),rgba(15,23,42,.92))">
+        <div class="card-h" style="color:#e9d5ff;flex-wrap:wrap;gap:6px">
+          <span>🎙️ ${T('استوديو صوت المتحدث الذكي AI', 'AI Spokesperson Voice Studio')}</span>
+          <span id="aiVCfgSummary" class="mono" style="font-size:11.5px;color:#fde047">${c.profile === 'ios' ? '🍎 iOS' : '🤖 Android'} • ${escH(activeName)} • Pitch ${eff.pitch} • Rate ${eff.rate}×</span>
+        </div>
+        <div class="grid2" style="gap:8px">
+          ${pillBtn(c.profile === 'ios', "_aiVoiceSet({profile:'ios'},true)", T('🍎 نمط آيفون (iOS / Siri)', '🍎 iPhone Style (iOS / Siri)'), 'btn-sky')}
+          ${pillBtn(c.profile === 'android', "_aiVoiceSet({profile:'android'},true)", T('🤖 نمط أندرويد (Android / Google TTS)', '🤖 Android Style (Google TTS)'), 'btn-green')}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px">
+        <div class="card gold" style="gap:10px">
+          <div class="card-h" style="color:var(--gold2)"><span>👤 ${T('نوع الصوت والجنس (ذكر / أنثى)', 'Voice Gender (Male / Female)')}</span></div>
+          <div class="grid3" style="gap:7px">
+            ${pillBtn(c.gender === 'auto', "_aiVoiceSet({gender:'auto',voiceURI:''},true)", T('🔄 تلقائي', '🔄 Auto'))}
+            ${pillBtn(c.gender === 'female', "_aiVoiceSet({gender:'female',voiceURI:''},true)", T('👩 أنثى', '👩 Female'), 'btn-purp')}
+            ${pillBtn(c.gender === 'male', "_aiVoiceSet({gender:'male',voiceURI:''},true)", T('👨 ذكر', '👨 Male'), 'btn-sky')}
+          </div>
+          <div style="font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:4px">🎚️ ${T('سُمك ونبرة الصوت (رفيع ↔ تخين):', 'Voice Thickness & Timbre (Thin ↔ Deep):')}</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px">
+            ${pillBtn(c.tone === 'thin', "_aiVoiceSet({tone:'thin'},true)", T('🔹 رفيع حاد', '🔹 High / Thin'), 'btn-sky')}
+            ${pillBtn(c.tone === 'light', "_aiVoiceSet({tone:'light'},true)", T('🔸 رفيع ناعم', '🔸 Light / Soft'), 'btn-sky')}
+            ${pillBtn(c.tone === 'normal', "_aiVoiceSet({tone:'normal'},true)", T('⚖️ طبيعي', '⚖️ Natural'), 'btn-gold')}
+            ${pillBtn(c.tone === 'warm', "_aiVoiceSet({tone:'warm'},true)", T('🟠 متوسط تخين', '🟠 Warm / Full'), 'btn-gold')}
+            ${pillBtn(c.tone === 'deep', "_aiVoiceSet({tone:'deep'},true)", T('🟤 تخين جهوري', '🟤 Deep / Bass'), 'btn-purp')}
+          </div>
+          <label style="font-size:12px;color:#e2e8f0">
+            <div style="display:flex;justify-content:space-between"><span>🎵 ${T('ضبط دقيق لطبقة الصوت (Pitch):', 'Fine Pitch Control:')}</span><b id="aiVCfgPitchLbl" class="mono" style="color:#fde047">${c.pitch.toFixed(2)}</b></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+              <span style="font-size:11px;color:#94a3b8">${T('تخين', 'Deep')}</span>
+              <input type="range" min="0.50" max="1.80" step="0.02" value="${c.pitch}" oninput="_aiVoiceSet({pitch:+this.value,tone:'custom'},false)" style="flex:1;accent-color:#c084fc">
+              <span style="font-size:11px;color:#94a3b8">${T('رفيع', 'Thin')}</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="card sky" style="gap:10px">
+          <div class="card-h" style="color:#7dd3fc"><span>⚡ ${T('السرعة ومستوى الصوت وصوت النظام', 'Speaking Rate, Volume & System Voice')}</span></div>
+          <label style="font-size:12px;color:#e2e8f0">
+            <div style="display:flex;justify-content:space-between"><span>${T('معدل سرعة الكلام (Speed):', 'Speaking Rate (Speed):')}</span><b id="aiVCfgRateLbl" class="mono" style="color:#7dd3fc">${c.rate.toFixed(2)}×</b></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+              <span title="${T('بطيء', 'Slow')}">🐢</span>
+              <input id="aiVCfgRateRng" type="range" min="0.50" max="2.00" step="0.05" value="${c.rate}" oninput="_aiVoiceSet({rate:+this.value},false)" style="flex:1;accent-color:#38bdf8">
+              <span title="${T('سريع', 'Fast')}">🐇</span>
+            </div>
+          </label>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
+            ${[0.75, 0.90, 1.00, 1.25, 1.50].map(r => `<button type="button" class="btn ${Math.abs(c.rate - r) < 0.03 ? 'btn-sky' : ''}" style="min-height:30px;font-size:11.5px;padding:2px 4px" onclick="_aiVoiceSet({rate:${r}},true)">${r}×</button>`).join('')}
+          </div>
+          <label style="font-size:12px;color:#e2e8f0">
+            <div style="display:flex;justify-content:space-between"><span>🔊 ${T('مستوى صوت المتحدث:', 'Speaker Volume:')}</span><b id="aiVCfgVolLbl" class="mono" style="color:#4ade80">${c.volume}%</b></div>
+            <input type="range" min="10" max="100" step="5" value="${c.volume}" oninput="_aiVoiceSet({volume:+this.value},false)" style="width:100%;margin-top:4px;accent-color:#4ade80">
+          </label>
+          <label style="font-size:12px;color:#cbd5e1">${T('اختيار صوت مثبّت من الجهاز:', 'Choose Installed System Voice:')}
+            <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({voiceURI:this.value},true)">${voiceOpts}</select>
+          </label>
+        </div>
+      </div>
+
+      ${c.profile === 'ios' ? `
+      <div class="card" style="border-color:rgba(56,189,248,.5);gap:10px">
+        <div class="card-h" style="color:#7dd3fc"><span>🍎 ${T('إعدادات آيفون (iOS — Siri & Spoken Content)', 'iPhone Settings (iOS — Siri & Spoken Content)')}</span></div>
+        <div class="grid2" style="gap:8px">
+          <label style="font-size:12px;color:#cbd5e1">${T('جودة صوت Siri / Spoken Content:', 'Siri / Spoken Content Voice Quality:')}
+            <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({iosQuality:this.value},true)">
+              <option value="standard" ${c.iosQuality==='standard'?'selected':''}>${T('قياسي (سريع وخفيف)', 'Standard (Fast & Light)')}</option>
+              <option value="enhanced" ${c.iosQuality==='enhanced'?'selected':''}>${T('محسّن Enhanced (موصى به)', 'Enhanced (Recommended)')}</option>
+              <option value="premium" ${c.iosQuality==='premium'?'selected':''}>${T('ممتاز Premium / Neural (أعلى طبيعية)', 'Premium / Neural (Highest Naturalness)')}</option>
+            </select>
+          </label>
+          <label style="font-size:12px;color:#cbd5e1">${T('التوقف الطبيعي بين الجمل:', 'Natural Pause Between Sentences:')}
+            <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({iosSentencePauseMs:+this.value},false)">
+              <option value="0" ${c.iosSentencePauseMs===0?'selected':''}>${T('متصل بدون توقف (0ms)', 'Continuous (0ms)')}</option>
+              <option value="180" ${c.iosSentencePauseMs===180?'selected':''}>${T('طبيعي كآيفون (180ms)', 'Natural iOS (180ms)')}</option>
+              <option value="320" ${c.iosSentencePauseMs===320?'selected':''}>${T('واضح متأنٍ (320ms)', 'Clear & Measured (320ms)')}</option>
+              <option value="500" ${c.iosSentencePauseMs===500?'selected':''}>${T('بطيء للشرح الهندسي (500ms)', 'Slow Study Pace (500ms)')}</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2" style="gap:8px;font-size:12.5px;color:#e2e8f0">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosAutoSpeak?'checked':''} onchange="_aiVoiceSet({iosAutoSpeak:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('نطق ردود المتحدث تلقائياً (Speak Responses)', 'Auto-speak replies (Speak Responses)')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosSpeakSelection?'checked':''} onchange="_aiVoiceSet({iosSpeakSelection:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('نطق أي رسالة عند الضغط عليها (Speak Selection)', 'Speak any message on tap (Speak Selection)')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosDuckAudio?'checked':''} onchange="_aiVoiceSet({iosDuckAudio:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('خفض أصوات التطبيق أثناء الحديث (Audio Ducking)', 'Duck app sounds while speaking')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosHighlightWords?'checked':''} onchange="_aiVoiceSet({iosHighlightWords:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('تفعيل نبض المؤشر أثناء النطق (Highlight Content)', 'Animate voice orb while speaking')}</span></label>
+        </div>
+      </div>` : `
+      <div class="card" style="border-color:rgba(74,222,128,.5);gap:10px">
+        <div class="card-h" style="color:#86efac"><span>🤖 ${T('إعدادات أندرويد (Android — Google Text-to-Speech)', 'Android Settings (Google Text-to-Speech Engine)')}</span></div>
+        <div class="grid3" style="gap:8px">
+          <label style="font-size:12px;color:#cbd5e1">${T('المحرك المفضل (Preferred Engine):', 'Preferred TTS Engine:')}
+            <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({andEngine:this.value},true)">
+              <option value="auto" ${c.andEngine==='auto'?'selected':''}>${T('محرك النظام التلقائي', 'System Default Engine')}</option>
+              <option value="google" ${c.andEngine==='google'?'selected':''}>${T('Google Speech Services', 'Google Speech Services')}</option>
+              <option value="neural" ${c.andEngine==='neural'?'selected':''}>${T('أصوات Neural / Samsung / MS', 'Neural / Samsung / MS Voices')}</option>
+            </select>
+          </label>
+          <label style="font-size:12px;color:#cbd5e1">${T('أسلوب النبرة (Intonation):', 'Intonation Style:')}
+            <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({andIntonation:this.value},false)">
+              <option value="natural" ${c.andIntonation==='natural'?'selected':''}>${T('طبيعي حواري', 'Natural Conversational')}</option>
+              <option value="formal" ${c.andIntonation==='formal'?'selected':''}>${T('رسمي علمي', 'Formal Scientific')}</option>
+              <option value="field" ${c.andIntonation==='field'?'selected':''}>${T('ميداني واضح وبطيء', 'Clear Slow Field Mode')}</option>
+            </select>
+          </label>
+          <label style="font-size:12px;color:#cbd5e1">${T('نطق الوحدات الهندسية:', 'Engineering Units Speech:')}
+            <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({andUnitsMode:this.value},false)">
+              <option value="full" ${c.andUnitsMode==='full'?'selected':''}>${T('نطق كامل (أوم متر / مللي ثانية)', 'Full Spoken Units (ohm meters)')}</option>
+              <option value="short" ${c.andUnitsMode==='short'?'selected':''}>${T('مختصر كما هو مكتوب', 'Short As Written')}</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2" style="gap:8px;font-size:12.5px;color:#e2e8f0">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.andAmplify?'checked':''} onchange="_aiVoiceSet({andAmplify:this.checked},false)" style="width:17px;height:17px;accent-color:#4ade80"><span>${T('تضخيم صوت الكلام في الميدان (Amplify Speech Volume)', 'Amplify speech volume in the field')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.andOfflineFirst?'checked':''} onchange="_aiVoiceSet({andOfflineFirst:this.checked},true)" style="width:17px;height:17px;accent-color:#4ade80"><span>${T('تفضيل الأصوات المحلية بدون إنترنت (Offline Voices)', 'Prefer local offline voices')}</span></label>
+        </div>
+      </div>`}
+
+      <div class="card" style="border-color:rgba(251,191,36,.45);gap:8px">
+        <div class="card-h" style="color:#fde047"><span>🔊 ${T('تجربة الصوت مباشرة', 'Live Voice Preview & Test')}</span></div>
+        <input id="aiVoiceTestTxt" type="text" value="${escH(T('مرحباً بك في منظومة ERT PRO AI 4000. عمق المسح 30 متر والمقاومة 1250 Ω·m.', 'Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.'))}" style="width:100%">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold" style="flex:1;min-width:170px;min-height:40px" onclick="ERT_AI_VOICE.testVoice()">▶ ${T('استمع لتجربة الصوت الآن', 'Play Live Voice Test')}</button>
+          <button type="button" class="btn" style="min-height:40px" onclick="ERT_AI_VOICE.stopSpeaking()">⏹ ${T('إيقاف', 'Stop')}</button>
+          <button type="button" class="btn btn-sky" style="min-height:40px" onclick="openModal('ai_voice')">🎙️ ${T('فتح المتحدث الذكي', 'Open AI Voice')}</button>
+          <button type="button" class="btn" style="min-height:40px" onclick="_aiVoiceReset()">↺ ${T('استعادة الافتراضي', 'Reset Defaults')}</button>
+        </div>
+      </div>
+    </div>`;
+  }
 
   function open(t, b){
     t.textContent = '🎙️ المتحدث الذكي الشامل ومخطط الاستكشاف العلمي — TerraMind AI';
@@ -11272,13 +11705,14 @@ window.ERT_AI_VOICE = (() => {
             <div id="aiCallStatus" style="font-size:12px;color:#cbd5e1">جاهز للكتابة أو الإملاء الصوتي أو الاتصال المباشر</div>
           </div>
           <button id="aiCallBtn" type="button" class="btn btn-green" onclick="ERT_AI_VOICE.toggleVoiceCall()">📞 اتصال صوتي مباشر</button>
+          <button type="button" class="btn btn-purp" style="min-height:34px;padding:4px 9px;font-size:12px" onclick="S.settingsPage='ai_voice_cfg';openModal('settings')">⚙️ إعدادات الصوت</button>
           <button type="button" class="btn" style="min-height:34px;padding:4px 9px;font-size:12px" onclick="ERT_AI_VOICE.stopSpeaking()">⏹ إيقاف الصوت</button>
           <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#e2e8f0;cursor:pointer">
             <input type="checkbox" ${autoSpeak?'checked':''} onchange="ERT_AI_VOICE.toggleAutoSpeak(this)" style="width:16px;height:16px"> 🔊 نطق الرد
           </label>
           <button type="button" class="btn" style="min-height:34px;padding:4px 9px;font-size:12px" onclick="ERT_AI_VOICE.clearChat()">🗑️</button>
         </div>
-        <div id="aiChatMsgs" class="ai-msgs"></div>
+        <div id="aiChatMsgs" class="ai-msgs" onclick="if(ERT_AI_VOICE.getVoiceCfg().iosSpeakSelection && !event.target.closest('button')){const m=event.target.closest('.ai-msg.bot');if(m)ERT_AI_VOICE.testVoice(m.innerText);}"></div>
         <div class="ai-chips">
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('ملخص المسح الحالي')">📊 ملخص مسحي الآن</button>
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('عاوز أبحث عن ذهب وكوارتز على عمق 15 متر')">🥇 خطة ذهب 15م</button>
@@ -11287,8 +11721,8 @@ window.ERT_AI_VOICE = (() => {
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('اشرح مصفوفة Pole-Dipole')">📐 Pole-Dipole</button>
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('اشرح مصفوفة Pole-Pole')">📐 Pole-Pole</button>
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('حل الأقطاب الحمراء وارتفاع RMS')">🛠️ حل الأعطال</button>
-          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('شرح نظام الأمان REV228')">🛡️ أمان REV228</button>
-          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('كيف أصدر إلى RES2DINV و Surfer')">📤 التصدير</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('شرح نظام الأمان ومواصفات الجهاز')">🛡️ السلامة والمواصفات</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('كيف أصدر إلى RES2DINV و Surfer')">📤 التصدير وبرامج التحليل</button>
         </div>
         <div class="ai-input-row">
           <input id="aiChatInput" type="text" placeholder="✍️ اكتب سؤالك هنا أو اضغط «🎤 فويس يكتب» أو «📞 اتصال صوتي»..." onkeydown="if(event.key==='Enter'){event.preventDefault();ERT_AI_VOICE.ask();}">
@@ -11304,7 +11738,7 @@ window.ERT_AI_VOICE = (() => {
           <select id="aiAdvTarget">
             <option value="gold">🥇 عروق ذهب وكوارتز</option>
             <option value="void">🕳️ فراغات وكهوف وأنفاق</option>
-            <option value="arch">🏺 آثار وغرف وجدران مدفونة</option>
+            <option value="arch">🏛️ غرف وجدران ومنشآت مدفونة</option>
             <option value="water">🌊 مياه جوفية / خزان مائي</option>
             <option value="ore">⛏️ خامات معدنية وكبريتيدات</option>
             <option value="fracture">🪨 شقوق وفوالق واتجاه صخري</option>
@@ -11334,7 +11768,7 @@ window.ERT_AI_VOICE = (() => {
     if(!history.length) addWelcome(); else renderMessages();
   }
 
-  return { open, ask, runAdvisorForm, applyLastPlan, toggleDictation, toggleVoiceCall, toggleAutoSpeak, stopSpeaking, stopAll, clearChat, computePlan, generateAnswer };
+  return { open, ask, runAdvisorForm, applyLastPlan, toggleDictation, toggleVoiceCall, toggleAutoSpeak, stopSpeaking, stopAll, clearChat, computePlan, generateAnswer, getVoiceCfg, setVoiceCfg, resetVoiceCfg, testVoice, renderVoiceSettings, listVoices };
 })();
 </script>
 <script>
@@ -11425,6 +11859,11 @@ const L10N = (() => {
     "📍 حفظ دبوس جديد":"📍 Save New Pin",
     "الأمان REV228":"REV228 Safety",
     "قفل العطل والرقم السري والفحص الأرضي":"Fault lock, PIN & earth tester",
+    "صوت المتحدث AI":"AI Spokesperson Voice",
+    "ذكر/أنثى، رفيع/تخين، السرعة، وإعدادات آيفون وأندرويد":"Male/Female, thin/deep, speed, iPhone iOS & Android settings",
+    "🎙️ إعدادات صوت المتحدث الذكي AI":"🎙️ AI Spokesperson Voice Settings",
+    "🎙️ إعدادات صوت المتحدث الذكي AI (آيفون iOS / أندرويد)":"🎙️ AI Voice Settings (iPhone iOS / Android)",
+    "🎙️ إعدادات صوت المتحدث الذكي AI (ذكر/أنثى • رفيع/تخين • آيفون iOS وأندرويد)":"🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)",
     "اختر التخصص لضبط العمق والمصفوفة عند بدء مسح جديد":"Choose a speciality to set the depth and array for a new scan",
     "🥇 عروق ذهب وكوارتز: مصفوفة كاملة • عمق 12 م • اضغط «مسح جديد» للتطبيق":"🥇 Gold and quartz veins: full matrix • depth 12 m • press New Scan to apply",
     "🕳️ الفراغات والكهوف: مصفوفة كاملة • عمق 15 م • اضغط «مسح جديد» للتطبيق":"🕳️ Voids and caves: full matrix • depth 15 m • press New Scan to apply",
