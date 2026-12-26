@@ -3208,13 +3208,14 @@ function gridModal(t, b){
   t.textContent = '▦ مسح مربع ثلاثي الأبعاد (خطوط متوازية مدمجة)';
   b.innerHTML = `<div style="display:flex;flex-direction:column;gap:9px">
     <div class="grid2"><button onclick="gridConfig('on',false)" class="btn ${g.on?'':'btn-gold'}">${SVG_LINE_ICON}<span>خط</span></button><button onclick="gridConfig('on',true)" class="btn ${g.on?'btn-gold':''}">${SVG_SQ_ICON}<span>مربعات</span></button></div>
-    ${!g.on ? '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.8">اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.</div><button onclick="gridConfig(\'on\',true)" class="btn btn-gold" style="min-height:44px">▦ ابدأ نظام المربعات بدون خريطة</button>' : `
+    ${!g.on ? '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.8">اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.</div><button onclick="gridConfig(\'on\',true)" class="btn btn-gold" style="min-height:44px">▦ ابدأ نظام المربعات بدون خريطة</button><button onclick="gridPick()" class="btn btn-gold" style="min-height:44px">📍 حدد المربع على الخريطة (3 لمسات)</button>' : `
     <div class="card gold"><div class="card-h">1. حدد المربع</div>
+      <button onclick="gridPick()" class="btn btn-gold" style="min-height:44px" ${dis}>📍 حدد المربع على الخريطة (3 لمسات)</button>
       <div style="font-size:12px;color:#cbd5e1">اكتب المقاسات، أو اسحب الركن الأصفر في الرسم. لا يحتاج إلى خريطة.</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;font-size:11.5px">
       ${[['len','الطول X (م)',gridLen()],['w','العرض Y (م)',g.w],['n','عدد الخطوط',g.n],['gap','بين الخطوط (م)',g.gap],['az','اتجاه الخط (°)',S.azDeg]].map(f => `<label>${f[1]}<input type="number" min="0" step="any" value="${+f[2].toFixed(2)}" onchange="gridConfig('${f[0]}',this.value)" style="width:100%" class="mono" ${dis}></label>`).join('')}</div>
       <canvas id="sqPlan" style="width:100%;height:250px;background:#000;border-radius:10px;touch-action:none"></canvas>
-      <div class="row" style="flex-wrap:wrap;gap:6px"><button onclick="snapStartToGps();openModal('grid')" class="btn" ${dis}>📍 ابدأ من موقعي</button>${MAP_WEBGL_UNAVAILABLE ? '' : `<button onclick="gridPick()" class="btn" ${dis}>🗺️ اختياري: حدده على الخريطة</button>`}</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><button onclick="snapStartToGps();openModal('grid')" class="btn" ${dis}>📍 ابدأ من موقعي</button></div>
       <div class="mono" style="font-size:11.5px;color:#7dd3fc;line-height:1.8">${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • ${g.n} خطوط × ${S.count} قطب • ${S.readings.length * g.n} قراءة • زمن الحقن ≈ ${hh}س ${mm}د</div>
       <div style="font-size:11.5px;color:${q[0]}">كثافة الخطوط: ${q[1]} (${ratio.toFixed(1)} × المسافة بين الأقطاب)</div>
       ${busy ? '<div style="font-size:11.5px;color:#cbd5e1">🔒 المربع ثابت أثناء العمل. لتغييره اضغط «مربع جديد» — وعملك الحالي يبقى محفوظاً.</div>' : ''}</div>
@@ -11707,6 +11708,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'المسح المربع: رجع الزر الواضح «حدد المربع على الخريطة (3 لمسات)» في أول النافذة، بجانب كتابة المقاسات بدون خريطة', 'Square survey: the clear button «Set the square on the map (3 taps)» is back at the top of its window, beside typing the sizes without a map'],
     ['2026-12-27', 'المسح المربع: الضغط على زر خط متوقف لا يضيّع قراءاته. النسخة الاحتياطية تعيد أماكن خرائط الأوفلاين. ملف RES2DINV يحمل رقم المصفوفة إذا كانت كل القراءات من نوع واحد', 'Square survey: pressing the button of a paused line no longer loses its readings. A backup brings back the places of the offline maps. The RES2DINV file carries the array number when all readings are of one kind'],
     ['2026-12-27', 'تجربة مغلقة حتى تشغّلها من الإعدادات ثم «التحكم»: القراءات والمقطع والأهداف والخطأ من المعادلات، للخط المستقيم من 8 إلى 64 قطبًا', 'A trial, off until you turn it on in the settings, Control page: readings, section, targets and misfit from the equations, for a straight line of 8 to 64 electrodes'],
     ['2026-12-26', 'كتاب المصفوفات: أي جسم في المقطع نصدقه، وإلى أي عمق، بجدول محسوب لأربع مصفوفات', 'Arrays book: which body in a section to believe, and how deep, with a calculated table for four arrays'],
