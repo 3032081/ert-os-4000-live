@@ -1,4 +1,4 @@
-const APP_CACHE = 'ert-os-4000-app-v7';
+const APP_CACHE = 'ert-os-4000-app-v9';
 const ASSET_CACHE = 'ert-os-4000-assets-v1';
 const TILE_CACHE = 'ert-os-4000-tiles-v1';
 const MAX_TILES = 1600;
@@ -8,6 +8,7 @@ const CORE_URLS = [
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
+  './manuals/help-bubbles.js',
   './manuals/book-operation.js',
   './manuals/book-academic-arrays.js',
   './manuals/book-software-catalogs.js',

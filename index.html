@@ -93,6 +93,11 @@ const SCR = (() => {
   /* the place of the keyboard, drawn only while keys are used */
   :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(56,189,248,.85)!important}
   [data-kedit]:focus{outline:3px solid #facc15!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(250,204,21,.45)!important} /* the arrows change its value now */
+  /* help bubble (HELP) */
+  #helpBubble{position:fixed;left:0;top:0;z-index:5000;max-width:340px;padding:10px 13px;border-radius:12px;background:linear-gradient(180deg,#13284a,#0a1730);border:1.5px solid #38bdf8;color:#e2e8f0;box-shadow:0 14px 36px rgba(0,0,0,.75);font-size:calc(13.5px * var(--hs,1));line-height:1.6;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .14s;zoom:var(--ui,1);text-align:start}
+  #helpBubble.show{opacity:1;visibility:visible} #helpBubble b{display:block;color:#fde047;font-size:1.06em;font-weight:900;margin-bottom:2px} #helpBubble b:empty{display:none}
+  #helpBubble i{position:absolute;width:12px;height:12px;background:#13284a;border:1.5px solid #38bdf8;border-right:0;border-bottom:0;transform:rotate(45deg);top:-7px;margin-left:-6px} #helpBubble.up i{top:auto;bottom:-7px;background:#0a1730;transform:rotate(225deg)}
+  @media(prefers-reduced-motion:reduce){#helpBubble{transition:none}}
   .dock-rz{position:absolute;z-index:1460;display:none;touch-action:none;user-select:none}
   .dock-rz-l,.dock-rz-r{width:14px;cursor:ew-resize;display:none;align-items:center;justify-content:center}
   .dock-rz-l::after,.dock-rz-r::after{content:"";width:4px;height:44px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
@@ -351,6 +356,9 @@ const SCR = (() => {
   #splashScreen{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 18% 12%,rgba(14,165,233,.28) 0%,transparent 48%),radial-gradient(ellipse at 84% 18%,rgba(251,191,36,.24) 0%,transparent 46%),radial-gradient(ellipse at 50% 88%,rgba(139,92,246,.22) 0%,transparent 52%),linear-gradient(165deg,#020612 0%,#071127 55%,#02050d 100%);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:12px 14px;overflow-y:auto}
   #spLangWrap{min-width:132px;max-width:170px;width:auto;position:relative;z-index:35}
   #spLangWrap .lang-btn{min-height:32px;padding:4px 9px;font-size:12px}
+  .sp-row3{display:grid;grid-template-columns:1.5fr 1.1fr .9fr;gap:9px}.sp-row3>*{min-width:0}
+  body:has(#splashScreen:not(.hidden)) .modal-bg.open{z-index:3400} /* a window opened from the opening page */
+  .dev-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 10px;border-radius:9px;background:rgba(8,16,32,.7);border:1px solid rgba(56,189,248,.2);font-size:12.5px;color:#cbd5e1}.dev-row b{direction:ltr;text-align:end;color:#fef08a;overflow-wrap:anywhere;font-size:13px}.dev-row b[data-no]{color:#94a3b8;font-weight:600;direction:inherit}
   .sp-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:#f0f9ff;position:relative;z-index:20}
   #galaxyCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #splashScreen::before{display:none;content:"";position:absolute;inset:-20% -10%;background-image:linear-gradient(rgba(56,189,248,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.09) 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(60deg) translateY(18%);mask-image:radial-gradient(ellipse at center,black 28%,transparent 82%);pointer-events:none;animation:gridDrift 14s linear infinite}
@@ -658,9 +666,10 @@ const SCR = (() => {
         <button onclick="enterApp('new_gps')" data-i18n="spNewGps" class="btn" style="min-height:44px;background:linear-gradient(135deg,#1d4ed8,#0284c7);border-color:#60a5fa;color:#fff">🔵 مسح جديد + GPS حي</button>
         <button onclick="enterApp('files')" data-i18n="files" class="btn" style="min-height:44px;background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff">💾 الملفات المحفوظة</button>
       </div>
-      <div class="grid2" style="gap:9px">
+      <div class="sp-row3">
       <button onclick="toggleMapEnabled()" id="spBtnMapToggle" class="btn" style="min-height:42px;border-color:#38bdf8;color:#bae6fd">🗺️ الخريطة: مفعّلة</button>
       <button onclick="enterApp('settings')" data-i18n="set" class="btn" style="min-height:42px">⚙️ الإعدادات</button>
+      <button onclick="openModal('about')" id="spBtnAbout" data-i18n="about" class="btn btn-sky" style="min-height:42px">ℹ️ عنا</button>
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;color:#94a3b8;margin-top:2px" class="mono">
@@ -3573,7 +3582,7 @@ function saveNameModal(t, b){
     <label style="font-weight:800;color:#fde047">اكتب اسم الملف<input id="saveNameInp" type="text" maxlength="80" autocomplete="off" dir="auto" style="width:100%;min-height:48px;font-size:17px;margin-top:6px"></label>
     <label style="display:flex;align-items:center;gap:8px;color:#cbd5e1"><input id="saveNameStamp" type="checkbox" checked style="width:20px;height:20px;accent-color:#fbbf24">أضف التاريخ والوقت إلى الاسم</label>
     <div id="saveNameView" class="mono" style="font-size:13px;color:#7dd3fc;min-height:20px;overflow-wrap:anywhere" dir="auto"></div>
-    <div class="grid2" style="gap:10px"><button type="submit" class="btn btn-gold" style="min-height:48px;font-size:15px">💾 حفظ</button><button type="button" onclick="closeModal()" class="btn" style="min-height:48px;font-size:15px">إلغاء</button></div></form>`;
+    <div class="grid2" style="gap:10px"><button data-help-key="#saveNameOk" type="submit" class="btn btn-gold" style="min-height:48px;font-size:15px">💾 حفظ</button><button type="button" onclick="closeModal()" class="btn" style="min-height:48px;font-size:15px">إلغاء</button></div></form>`;
   document.getElementById('modalBg').classList.add('open');
   const i = document.getElementById('saveNameInp'), c = document.getElementById('saveNameStamp'), v = document.getElementById('saveNameView'), show = () => { v.textContent = finalSaveName(i.value, c.checked); };
   i.value = suggestSaveName(); i.oninput = c.onchange = show; show(); i.focus(); i.select();
@@ -4683,7 +4692,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['compat','🔗','توافق الميكروكنترولر'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -4896,10 +4905,12 @@ function openModal(id){
         ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
         ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح ونقرات الأزرار','rgba(250,204,21,.6)')}
+        ${_hubCard('help','💬','فقاعات المساعدة','تشغيلها ومدة الانتظار والحجم','rgba(56,189,248,.7)')}
         ${_hubCard('ai_voice_cfg','🎙️','صوت المتحدث AI','ذكر/أنثى، رفيع/تخين، السرعة، وإعدادات آيفون وأندرويد','rgba(192,132,252,.82)')}
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
         ${_hubCard('W:safe','🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
+        ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
         ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات على Drive','rgba(74,222,128,.6)')}
         ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.6)')}
         ${_hubCard('W:power','⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله أو التحديث','rgba(96,165,250,.6)')}
@@ -5040,6 +5051,10 @@ function openModal(id){
     } else if(spg === 'screen'){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
+    } else if(spg === 'compat'){
+      t.textContent = '🔗 توافق الميكروكنترولر'; b.innerHTML = COMPAT.page();
+    } else if(spg === 'help'){
+      t.textContent = '💬 فقاعات المساعدة'; b.innerHTML = HELP.page();
     } else if(spg === 'maps'){
       t.textContent = '🗺️ إعدادات الخريطة والموقع الكاملة';
       b.innerHTML = `${_backBar('🗺️ إعدادات الخريطة والملاحة والـ GPS الكاملة')}
@@ -5331,7 +5346,7 @@ function openModal(id){
     </div>`;
   } else if(id === 'about'){
     t.textContent = 'ℹ️ عن النظام — ERT OS 4000 & TerraMind AI';
-    b.innerHTML = `<div class="grid2" style="gap:10px">
+    b.innerHTML = `${DEVICE.card()}<div class="grid2" style="gap:10px;margin-top:10px">
       <div class="card gold">
         <div class="card-h">منظومة ERT PRO AI 4000</div>
         <p style="margin:0;font-size:11.5px;line-height:1.7;color:#cbd5e1">
@@ -5377,7 +5392,7 @@ function openModal(id){
               <span style="font-size:18px">${l.icon}</span>
               <span><b style="display:block;font-size:13px;color:#0f172a">${l.name}</b><small style="color:#64748b;font-size:11px">${l.priv||'خاصة'} • ${cnt} مكاناً</small></span>
             </span>
-            <input class="pin-list-chk" type="checkbox" value="${l.id}" ${selLists.has(l.id)?'checked':''} style="width:18px;height:18px;accent-color:#0f766e;cursor:pointer">
+            <input class="pin-list-chk" data-help-key="#pinListBox" type="checkbox" value="${l.id}" ${selLists.has(l.id)?'checked':''} style="width:18px;height:18px;accent-color:#0f766e;cursor:pointer">
           </label>`;
         }).join('')}
       </div>
@@ -6947,7 +6962,7 @@ const KEYS = (() => {
       const over = dx ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) : Math.min(a.right, b.right) - Math.max(a.left, b.left);
       if(over <= 2 && gap < 1 && go < 12) continue; // stands beside, not in this direction
       const mid = dx ? Math.abs((a.top + a.bottom) - (b.top + b.bottom)) / 2 : Math.abs((a.left + a.right) - (b.left + b.right)) / 2;
-      const sc = gap + go * .1 + side * 4 + (over > 2 ? 0 : 60) + mid * .12;
+      const sc = gap + go * .1 + side * 4 + (over > 2 ? 0 : dx ? 900 : 60) + mid * .12; // left and right: whatever stands in the same row comes first
       if(sc < bs){ bs = sc; best = e; }
     }
     return best;
@@ -7008,6 +7023,199 @@ const KEYS = (() => {
     const b = d[1] && boxOf(at); if(b) b.scrollBy({ top:d[1] * 90 }); // nothing further: show the rest of the page
   });
   return { layer, list };
+})();
+
+// ================= DEVICE IDENTITY AND COMPATIBILITY =================
+// The about window shows the serial number of this device and what is known about its Windows. A browser cannot read the MAC address or the
+// local IP address, so a small file that the user opens in Windows copies them, and the program reads them from the clipboard.
+// Everything stays on this device: it is not in reports, exports or backups.
+const DEVICE = (() => {
+  const KEY = 'ert_os_device_v1', AZ = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; let d = {}, live = {}, msg = '';
+  try{ d = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(_){}
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(_){} };
+  const code = u8 => { const c = [...u8].slice(0, 12).map(x => AZ[x % 32]).join(''); return `ERT4K-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}`; };
+  if(!/^ERT4K(-[2-9A-Z]{4}){3}$/.test(d.sn || '')){ d = { sn:code(crypto.getRandomValues(new Uint8Array(12))) }; save(); } // until Windows is read
+  const now = () => { const c = getCurrentClockParts(); return `${c.isoDate} ${c.isoTime}`; };
+  const draw = () => { if(S.openModalId === 'about') openModal('about'); };
+  const say = t => { msg = t; draw(); setStatus(t); };
+  const ua = navigator.userAgentData, brand = ua && (ua.brands || []).filter(b => !/not/i.test(b.brand)).sort((a, b) => /^Chromium$/.test(a.brand) - /^Chromium$/.test(b.brand))[0];
+  live.browser = brand ? `${brand.brand} ${brand.version}` : (navigator.userAgent.match(/(Firefox|Version|Chrome)\/[\d]+/) || [''])[0].replace('/', ' ').replace('Version', 'Safari');
+  live.os = (navigator.userAgent.match(/Windows NT|Android [\d.]+|iPhone|iPad|Mac OS X|Linux/) || [''])[0].replace(' NT', '');
+  if(ua && ua.getHighEntropyValues) ua.getHighEntropyValues(['platformVersion', 'architecture', 'bitness']).then(v => { if(v.platform === 'Windows' && +v.platformVersion.split('.')[0]) live.os = `Windows ${+v.platformVersion.split('.')[0] >= 13 ? 11 : 10} ${v.bitness ? v.bitness + '-bit' : ''}`.trim(); draw(); }).catch(() => {});
+  const ip4 = v => /^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-f:]{6,45}$/i.test(v || '') ? v : '';
+  const txt = (v, n = 80) => cleanTxt(String(v ?? '')).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+  const arr = v => (Array.isArray(v) ? v : v ? [v] : []);
+  function rows(){
+    const w = d.win || {};
+    return [['سيريال الجهاز', d.sn], ['نظام التشغيل', w.name || live.os], ['إصدار ويندوز', w.ver], ['اسم الجهاز', w.pc], ['عنوان MAC', (w.mac || []).join('\n')], ['العنوان الداخلي للشبكة', (w.lan || []).join('  ')], ['العنوان العالمي للإنترنت', d.wan],
+      ['المتصفح', live.browser], ['الميكروكنترولر المسموح', COMPAT.on() ? COMPAT.sn() : ''], ['وقت قراءة البيانات', d.at]];
+  }
+  const none = l => l === 'الميكروكنترولر المسموح' ? 'الكل — التوافق غير مفعّل' : 'لم يُقرأ بعد';
+  function card(){
+    return `<div class="card sky" id="devCard" style="gap:8px"><div class="card-h" style="color:#7dd3fc"><span>🪪 بيانات هذا الجهاز</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:7px">${rows().map(([l, v]) => `<div class="dev-row"><span>${l}</span>${v ? `<b class="mono" data-raw style="white-space:pre-line">${txt(v, 400)}</b>` : `<b data-no>${none(l)}</b>`}</div>`).join('')}</div>
+      <div style="font-size:11.5px;color:#94a3b8;line-height:1.7"><div>${d.fixed ? 'السيريال ثابت لهذا الويندوز.' : 'السيريال مؤقت، ويصبح ثابتًا بعد قراءة بيانات ويندوز.'}</div><div>المتصفح لا يستطيع قراءة عنوان MAC والعنوان الداخلي. نزّل ملف القراءة وافتحه في ويندوز، ثم ارجع واضغط «لصق البيانات».</div><div>ملف القراءة يقرأ البيانات فقط وينسخها. قد يعرض ويندوز تحذيرًا لأنه غير موقّع.</div><div>العنوان العالمي يُطلب من موقع api.ipify.org. البيانات تبقى على هذا الجهاز.</div></div>
+      <div class="row" style="gap:7px;flex-wrap:wrap"><button type="button" class="btn btn-gold" onclick="DEVICE.helper()">📥 تنزيل ملف القراءة</button><button type="button" class="btn btn-green" onclick="DEVICE.paste()">📋 لصق البيانات</button><button type="button" class="btn btn-sky" onclick="DEVICE.readWan()">🌍 قراءة العنوان العالمي</button><button type="button" class="btn" onclick="DEVICE.copy()">📄 نسخ بيانات الجهاز</button></div>
+      <input id="devPaste" type="text" autocomplete="off" oninput="DEVICE.take(this.value)" placeholder="أو الصق البيانات هنا" style="font-size:12px"><div id="devMsg" role="status" style="font-size:12.5px;font-weight:700;color:#fde047;min-height:18px">${msg}</div></div>`;
+  }
+  function helper(){
+    const ps = ["$ErrorActionPreference='SilentlyContinue'", "[Net.ServicePointManager]::SecurityProtocol='Tls12'", '$o=Get-CimInstance Win32_OperatingSystem', "$r=Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'", "$g=[string](Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Cryptography').MachineGuid",
+      "$id=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('ERT4000'+$g))).Replace('-','')", "if(-not $g){$id=''}",
+      "$mac=@(Get-NetAdapter -Physical | Sort-Object Status -Descending | ForEach-Object {[string]($_.Name+' '+$_.MacAddress)})", '$lan=@(Get-NetIPConfiguration | Where-Object {$_.IPv4DefaultGateway} | ForEach-Object {$_.IPv4Address} | ForEach-Object {[string]$_.IPAddress})', "$wan=[string](Invoke-RestMethod 'https://api.ipify.org' -TimeoutSec 8)",
+      "$h=[ordered]@{name=[string]$o.Caption;bits=[string]$o.OSArchitecture;rel=[string]$r.DisplayVersion;build=([string]$o.Version+'.'+[string]$r.UBR);pc=[string]$env:COMPUTERNAME;mac=$mac;lan=$lan;wan=$wan;id=$id}", "Set-Clipboard -Value ('ERTINFO'+($h | ConvertTo-Json -Compress))", '$h | Format-List'].join('; ');
+    dl('ERT_Windows_Info.bat', ['@echo off', 'title ERT PRO AI 4000 - Windows information', 'echo Reading Windows information. Nothing is changed on this computer.', 'echo.', `powershell -NoProfile -Command "${ps}"`, 'echo The information is copied. Go back to the program and press Paste.', 'pause'].join('\r\n'), 'text/plain');
+    say('📥 افتح الملف ERT_Windows_Info.bat، ثم ارجع واضغط «لصق البيانات»');
+  }
+  function take(raw){
+    raw = String(raw || '').trim(); if(!raw) return false; let j = null; try{ const k = raw.indexOf('ERTINFO'); j = k >= 0 && raw.length < 6000 ? JSON.parse(raw.slice(k + 7)) : null; }catch(_){}
+    if(!j || typeof j !== 'object'){ const e = document.getElementById('devMsg'); if(e) e.textContent = '⚠️ هذه ليست بيانات ملف القراءة'; return false; }
+    d.win = { name:[txt(j.name), txt(j.bits, 12)].filter(Boolean).join(' '), ver:[txt(j.rel, 12), txt(j.build, 30)].filter(Boolean).join(' • '), pc:txt(j.pc, 40), mac:arr(j.mac).map(m => txt(m, 70)).filter(m => /([0-9A-F]{2}[-:]){5}[0-9A-F]{2}/i.test(m)).slice(0, 6), lan:arr(j.lan).map(ip4).filter(Boolean).slice(0, 4) };
+    if(ip4(j.wan)) d.wan = ip4(j.wan); if(/^[0-9A-F]{64}$/i.test(j.id || '')){ d.sn = code(j.id.match(/../g).map(h => parseInt(h, 16))); d.fixed = true; } // the same Windows always gets the same number
+    d.at = now(); save(); say('✅ تمت قراءة بيانات ويندوز'); return true;
+  }
+  async function paste(){ let v = ''; try{ v = await navigator.clipboard.readText(); }catch(_){ say('📋 الصق البيانات في الخانة بالأسفل بالضغط على Ctrl+V'); document.getElementById('devPaste')?.focus(); return; } if(!v.trim()) say('⚠️ لا توجد بيانات منسوخة — افتح ملف القراءة أولاً'); else take(v); }
+  async function readWan(){
+    say('⏳ جاري قراءة العنوان العالمي...'); const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try{ const v = ip4((await (await fetch('https://api.ipify.org?format=json', { signal:c.signal, cache:'no-store' })).json()).ip); if(!v) throw 0; d.wan = v; d.at = now(); save(); say('✅ تمت قراءة العنوان العالمي'); }
+    catch(_){ say('⚠️ تعذرت قراءة العنوان العالمي — تأكد من الإنترنت'); } finally{ clearTimeout(t); }
+  }
+  async function copy(){ try{ await navigator.clipboard.writeText('ERT PRO AI 4000\n' + rows().map(([l, v]) => `${L10N.txt(l)}: ${v ? String(v).replace(/\n/g, ' , ') : L10N.txt(none(l))}`).join('\n')); say('📄 تم نسخ بيانات الجهاز'); }catch(_){ say('⚠️ المتصفح منع النسخ'); } }
+  return { card, helper, take, paste, readWan, copy, sn:() => d.sn, rows };
+})();
+// One program works with one microcontroller, chosen by the serial number that the microcontroller sends. Only the factory PIN (isFactoryPin) turns
+// this on or off or changes the number; the PIN of the device does not. It is a lock of the program, not protection against someone who edits the browser's storage.
+const COMPAT = (() => {
+  const KEY = 'ert_os_compat_v1'; let c = { on:false, sn:'' }, seenSn = '', busy = false; try{ const v = JSON.parse(localStorage.getItem(KEY) || '{}'); if(v && v.on === true && v.sn) c = { on:true, sn:String(v.sn) }; }catch(_){}
+  const norm = v => pinTxt(v).toUpperCase(), good = v => /^[A-Z0-9][A-Z0-9._-]{3,39}$/.test(v), g = i => document.getElementById(i);
+  function page(){
+    return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px">
+      <div class="card ${c.on ? 'gold' : 'sky'}" style="gap:9px"><div class="card-h"><span>🔗 حالة التوافق</span></div>
+        <div style="font-size:16px;font-weight:800;color:${c.on ? '#4ade80' : '#fbbf24'}">${c.on ? '🔒 التوافق مفعّل' : '🔓 التوافق غير مفعّل'}</div>
+        <div style="font-size:12.5px;color:#cbd5e1;line-height:1.7">${c.on ? 'البرنامج يعمل مع الميكروكنترولر المسجل فقط، ويفصل أي ميكروكنترولر آخر.' : 'البرنامج يقبل أي ميكروكنترولر.'}</div>
+        <div class="dev-row"><span>سيريال الجهاز</span><b class="mono" data-raw>${DEVICE.sn()}</b></div>
+        <div class="dev-row"><span>الميكروكنترولر المسموح</span>${c.on ? `<b class="mono" data-raw>${cleanTxt(c.sn)}</b>` : '<b data-no>الكل — التوافق غير مفعّل</b>'}</div>
+        <div class="dev-row"><span>آخر ميكروكنترولر اتصل</span>${seenSn ? `<b class="mono" data-raw>${cleanTxt(seenSn)}</b>` : '<b data-no>لم يُقرأ بعد</b>'}</div></div>
+      <div class="card" style="gap:9px"><div class="card-h"><span>🔐 تغيير الإعداد</span></div>
+        <label style="font-size:12.5px;color:#cbd5e1"><span>سيريال الميكروكنترولر</span><input id="compatSn" type="text" dir="ltr" maxlength="40" autocomplete="off" spellcheck="false" placeholder="ERT-0001" value="${cleanTxt(c.sn || seenSn)}" style="width:100%;margin-top:4px"></label>
+        ${seenSn ? `<button type="button" class="btn btn-sky" onclick="COMPAT.useSeen()">⬇️ استخدام سيريال آخر ميكروكنترولر اتصل</button>` : ''}
+        <label style="font-size:12.5px;color:#cbd5e1"><span>باسورد المصنع</span><input id="compatPin" type="password" dir="ltr" inputmode="numeric" maxlength="12" autocomplete="off" style="background:#050b17;color:#fef08a;border:1.5px solid rgba(251,191,36,.55);border-radius:9px;padding:9px 11px;font-size:15px;width:100%;margin-top:4px"></label>
+        <div class="grid2" style="gap:7px"><button type="button" id="compatOn" class="btn btn-green" onclick="COMPAT.set(true)">${c.on ? '💾 حفظ السيريال الجديد' : '🔒 تفعيل التوافق'}</button><button type="button" id="compatOff" class="btn btn-red" onclick="COMPAT.set(false)" ${c.on ? '' : 'disabled'}>🔓 إيقاف التوافق</button></div>
+        <div id="compatMsg" role="status" style="font-size:12.5px;font-weight:700;color:#fde047;min-height:18px"></div>
+        <div style="font-size:11.5px;color:#94a3b8;line-height:1.7"><div>باسورد المصنع فقط يفتح هذا الإعداد، ولا يمكن تغييره من البرنامج.</div><div>يرسل الميكروكنترولر سيريالـه في رده على IDENT? بهذا الشكل:</div><b class="mono" data-raw dir="ltr" style="color:#7dd3fc">SN=ERT-0001</b></div></div></div>`;
+  }
+  async function set(on){
+    if(busy) return; const say = t => { const e = g('compatMsg'); if(e) e.textContent = t; }, sn = norm(g('compatSn').value), pin = pinTxt(g('compatPin').value);
+    if(on && !good(sn)){ say('⚠️ اكتب سيريال الميكروكنترولر: 4 حروف أو أرقام إنجليزية على الأقل'); return; } if(!pin){ say('⚠️ اكتب باسورد المصنع'); return; }
+    busy = true; say('⏳ جاري التحقق من الرقم...'); const ok = await isFactoryPin(pin); busy = false; const p = g('compatPin'); if(p) p.value = ''; if(!ok){ say('⛔ باسورد المصنع غير صحيح — لم يتغير شيء'); return; }
+    c = on ? { on:true, sn } : { on:false, sn:'' }; try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(_){}
+    if(S.openModalId === 'settings' && S.settingsPage === 'compat') openModal('settings'); setStatus(on ? '🔒 تم تفعيل التوافق مع الميكروكنترولر' : '🔓 تم إيقاف التوافق — البرنامج يقبل أي ميكروكنترولر'); MCU_HUB.compatCheck();
+  }
+  return { page, set, on:() => c.on, sn:() => c.sn, allows:sn => !c.on || !!sn && norm(sn) === c.sn, seen:sn => { seenSn = sn; }, useSeen:() => { g('compatSn').value = seenSn; } };
+})();
+// ================= HELP BUBBLES =================
+// Rest on a control for the time set by the user and a bubble explains it. The texts are in manuals/help-bubbles.js; a new control needs a line there.
+const HELP = (() => {
+  const KEY = 'ert_os_help_v1', DEF = { on:true, delay:1, stay:0, size:100, keys:true, touch:true, areas:true };
+  let c = { ...DEF }; try{ Object.assign(c, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(_){}
+  c.delay = Math.max(.2, Math.min(5, +c.delay || 1)); c.size = Math.max(80, Math.min(160, +c.size || 100)); c.stay = +c.stay || 0;
+  const CTL = 'button,a[href],input:not([type=hidden]),select,textarea,summary', T = () => window.ERT_HELP || { keys:{}, areas:{} };
+  let cur = null, tm = 0, end = 0, watch = 0, at = [0, 0], shown = false, byKey = false, hold = 0, swallow = false, hid = [], calls = null;
+  const box = () => { let e = document.getElementById('helpBubble'); if(!e){ e = document.createElement('div'); e.id = 'helpBubble'; e.setAttribute('role', 'tooltip'); e.setAttribute('data-raw', '1'); e.innerHTML = '<b></b><span></span><i></i>'; document.body.appendChild(e); } return e; };
+  const lang = () => document.documentElement.lang || 'ar';
+  const pick = (v, key, own) => lang() === 'ar' ? v[0] : (T()[own] || {})[key] || v[1];
+  // which line of the table belongs to this control
+  function keyOf(e){
+    const K = T().keys; if(e.dataset.helpKey) return e.dataset.helpKey;
+    for(const i of [e.id, e.dataset.sync]) if(i && K['#' + i]) return '#' + i;
+    const code = ['onclick', 'onchange', 'oninput'].map(a => e.getAttribute(a) || (e[a] ? String(e[a]) : '')).join(' '); const tag = '@' + e.tagName.toLowerCase(), rest = K[tag] ? tag : ''; if(!code.trim()) return rest;
+    calls = calls || Object.keys(K).filter(k => !/^[#@]/.test(k)).sort((a, b) => b.length - a.length);
+    return calls.find(k => code.includes(k)) || rest;
+  }
+  const short = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+  function nameOf(e){
+    const tip = e._ht || e.title || e.getAttribute('aria-label') || '';
+    if(!e.matches('input,select,textarea')){ const b = e.querySelector(':scope > b'), t = short(b ? b.textContent : e.innerText); return t.replace(/[^\p{L}\p{N}]/gu, '').length > 1 ? t : short(tip); }
+    const l = e.closest('label') || (e.id && document.querySelector(`label[for="${e.id}"]`)); if(!l) return short(e.placeholder || tip);
+    const n = l.cloneNode(true); n.querySelectorAll('select,input,textarea,button,b').forEach(x => x.remove()); return short(n.textContent).replace(/[:：]\s*$/, '') || short(e.placeholder || tip);
+  }
+  function target(n){
+    if(!n || !n.closest || n.closest('#helpBubble')) return null;
+    let e = n.closest(CTL); if(!e){ const l = n.closest('label'); e = l && l.querySelector(CTL); }
+    if(!e && n.closest('#osClockWidget')) e = n.closest('#osClockWidget');
+    if(e) return { e };
+    if(c.areas) for(const k in T().areas){ const a = n.closest(k); if(a) return { e:a, area:k }; }
+    return null;
+  }
+  function textOf(t){
+    if(t.area){ const a = T().areas[t.area], o = (T()[lang() + 'Areas'] || {})[t.area]; return o ? o : lang() === 'ar' ? [a[0][0], a[1][0]] : [a[0][1], a[1][1]]; }
+    const k = keyOf(t.e), v = k && T().keys[k]; if(v) return [nameOf(t.e), pick(v, k, lang())];
+    const tip = t.e._ht || t.e.title; return tip ? ['', tip] : null;
+  }
+  // the browser's own small label must not stand over the bubble
+  const mute = e => { for(let n = e; n && n !== document.body; n = n.parentElement) if(n.title){ n._ht = n.title; n.removeAttribute('title'); hid.push(n); } };
+  const unmute = () => { hid.forEach(n => { if(!n.title && n._ht) n.title = n._ht; n._ht = ''; }); hid = []; };
+  function hide(){ clearTimeout(tm); clearTimeout(end); clearInterval(watch); shown = false; const e = document.getElementById('helpBubble'); if(e) e.classList.remove('show'); }
+  function leave(){ hide(); if(cur && cur.e.getAttribute('aria-describedby') === 'helpBubble') cur.e.removeAttribute('aria-describedby'); cur = null; unmute(); }
+  function show(){
+    if(!cur || !cur.e.isConnected) return; const x = textOf(cur); if(!x || !x[1]) return;
+    const e = box(), z = SCR.ui(), r = cur.e.getBoundingClientRect(), ar = lang() === 'ar';
+    if(!r.width || r.bottom < 0 || r.top > innerHeight) return;
+    e.style.setProperty('--hs', c.size / 100); e.dir = 'auto'; e.children[0].textContent = x[0] === x[1] ? '' : x[0]; e.children[1].textContent = x[1]; e.children[1].dir = ar ? 'rtl' : 'auto'; e.dir = ar ? 'rtl' : document.documentElement.dir || 'ltr';
+    e.style.left = e.style.top = '0px'; const b = e.getBoundingClientRect(), big = r.width > innerWidth * .5 || r.height > innerHeight * .4, cx = big && !byKey ? at[0] : (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2;
+    let up = false, y = big && !byKey ? at[1] + 24 : r.bottom + 11; if(y + b.height > innerHeight - 6){ const above = (big && !byKey ? at[1] - 16 : r.top - 11) - b.height; if(above >= 4){ y = above; up = true; } else y = Math.max(4, innerHeight - b.height - 6); }
+    const left = Math.max(8, Math.min(innerWidth - b.width - 8, cx - b.width / 2));
+    e.style.left = left / z + 'px'; e.style.top = y / z + 'px'; e.classList.toggle('up', up); e.children[2].style.left = Math.max(16, Math.min(b.width - 16, cx - left)) / z + 'px';
+    e.classList.add('show'); shown = true; cur.e.setAttribute('aria-describedby', 'helpBubble');
+    const s = c.stay || (hold ? 7 : 0); if(s) end = setTimeout(hide, s * 1000);
+    watch = setInterval(() => { if(!cur || !cur.e.isConnected || !cur.e.getClientRects().length) leave(); }, 250);
+  }
+  const wait = ms => { clearTimeout(tm); tm = setTimeout(show, ms); };
+  function enter(t, ms){ leave(); cur = t; if(t){ mute(t.e); wait(ms); } }
+  document.addEventListener('pointerover', e => { if(!c.on || e.pointerType === 'touch') return; const t = target(e.target); if(t && cur && t.e === cur.e) return; if(!t){ if(cur && !byKey) leave(); return; } byKey = false; hold = 0; at = [e.clientX, e.clientY]; enter(t, c.delay * 1000); }, true);
+  document.addEventListener('pointermove', e => {
+    if(hold && e.pointerType === 'touch' && !shown && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10){ leave(); hold = 0; return; }
+    if(!cur || byKey || e.pointerType === 'touch') return; const far = Math.hypot(e.clientX - at[0], e.clientY - at[1]);
+    if(!shown && far > 5){ at = [e.clientX, e.clientY]; if(!cur.used) wait(c.delay * 1000); } // the time counts from when the hand rests
+    else if(shown && cur.area && far > 40){ hide(); at = [e.clientX, e.clientY]; wait(c.delay * 1000); }
+  }, { capture:true, passive:true });
+  document.addEventListener('pointerdown', e => {
+    swallow = false; hide(); if(cur) cur.used = true; if(!c.on || !c.touch || e.pointerType !== 'touch') return;
+    const t = target(e.target); if(!t || t.area || t.e.matches('input:not([type=checkbox]):not([type=radio]),textarea')) return;
+    byKey = false; hold = 1; at = [e.clientX, e.clientY]; leave(); cur = t; mute(t.e); clearTimeout(tm); tm = setTimeout(() => { show(); swallow = shown; }, Math.max(600, c.delay * 1000));
+  }, true);
+  document.addEventListener('pointerup', e => { if(e.pointerType === 'touch' && !shown){ leave(); hold = 0; } }, true);
+  document.addEventListener('pointercancel', () => { if(!shown) leave(); }, true);
+  document.addEventListener('click', e => { if(swallow && e.isTrusted){ swallow = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // a long press explains, it does not press
+  document.addEventListener('contextmenu', e => { if(swallow || hold && cur) e.preventDefault(); }, true);
+  document.documentElement.addEventListener('pointerleave', () => { if(!byKey && !hold) leave(); });
+  document.addEventListener('keydown', () => { byKey = true; hide(); }, true);
+  document.addEventListener('focusin', e => { if(!c.on || !c.keys || !byKey || e.target.id === 'helpBubble') return; const t = target(e.target); if(t) enter(t, c.delay * 1000); });
+  document.addEventListener('focusout', () => { if(byKey) leave(); });
+  for(const n of ['wheel', 'scroll']) document.addEventListener(n, () => { if(shown) hide(); }, { capture:true, passive:true });
+  addEventListener('blur', leave); addEventListener('resize', hide);
+  function set(p, again){ Object.assign(c, p); try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(_){} if(!c.on) leave(); const l = document.getElementById('helpDelayLbl'); if(l) l.textContent = c.delay.toFixed(1); if(again) openModal('settings'); }
+  function page(){
+    const chk = (k, t) => `<label style="display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer"><input type="checkbox" ${c[k] ? 'checked' : ''} onchange="helpSet({${k}:this.checked},${k === 'on'})" style="width:18px;height:18px;accent-color:#38bdf8"><span>${t}</span></label>`;
+    const sel = (k, L) => `<select onchange="helpSet({${k}:+this.value})" style="width:100%;margin-top:5px">${L.map(([v, t]) => `<option value="${v}" ${+c[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`, off = c.on ? '' : 'opacity:.45';
+    return `<div class="card sky" style="gap:12px">
+      ${chk('on', 'تشغيل فقاعات المساعدة')}
+      <div style="font-size:13px;color:#cbd5e1;line-height:1.7">قف بالماوس على أي زر أو خانة، وبعد المدة التي تحددها يظهر شرح وظيفتها.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;${off}" ${c.on ? '' : 'inert'}>
+        <label style="font-size:13px;color:#e2e8f0"><span style="display:flex;justify-content:space-between"><span>مدة الوقوف قبل ظهور الشرح:</span><b class="mono" style="color:#7dd3fc"><span id="helpDelayLbl">${c.delay.toFixed(1)}</span> <span>ثانية</span></b></span><input type="range" min="0.2" max="5" step="0.1" value="${c.delay}" oninput="helpSet({delay:+this.value})" style="width:100%;margin-top:6px;accent-color:#38bdf8"></label>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[.5, 1, 1.5, 2, 3].map(v => `<button type="button" class="btn ${Math.abs(c.delay - v) < .05 ? 'btn-sky' : ''}" onclick="helpSet({delay:${v}},true)">${v}</button>`).join('')}</div>
+        <div class="grid2" style="gap:10px">
+          <label style="font-size:13px;color:#e2e8f0"><span>اختفاء الفقاعة:</span>${sel('stay', [[0, 'عندما أبتعد عنها'], [4, 'بعد 4 ثوانٍ'], [8, 'بعد 8 ثوانٍ'], [15, 'بعد 15 ثانية']])}</label>
+          <label style="font-size:13px;color:#e2e8f0"><span>حجم الكلام في الفقاعة:</span>${sel('size', [[90, '90%'], [100, '100%'], [115, '115%'], [130, '130%'], [150, '150%']])}</label>
+        </div>
+        ${chk('keys', 'إظهار الشرح عند التنقل بالأسهم')}${chk('touch', 'إظهار الشرح بالضغط المطول على شاشة اللمس')}${chk('areas', 'شرح المؤشرات والرسومات أيضًا')}
+      </div>
+    </div>
+    <div class="card gold" style="gap:10px;margin-top:10px"><div class="card-h"><span>جرّب هنا</span></div>
+      <div class="grid2" style="gap:8px"><button type="button" class="btn btn-gold" data-help-key="#helpDemo">قف على هذا الزر</button><button type="button" class="btn" onclick="helpReset()">↺ الإعدادات الأصلية</button></div>
+      <div style="font-size:12.5px;color:#94a3b8">الإعدادات تُحفظ تلقائيًا على هذا الجهاز.</div></div>`;
+  }
+  window.helpSet = set; window.helpReset = () => set({ ...DEF }, true);
+  return { page, cfg:() => ({ ...c }), set, target, textOf, keyOf };
 })();
 
 function syncFromMirror(el){
@@ -8684,7 +8892,7 @@ const MCU_HUB = (() => {
     ws: null,
     hbTimer: null,
     readActive: false,
-    replied: false,
+    replied: false, mcuSn: '', rxBuf: '', snAsk: 0,
     tTx: 0
   };
 
@@ -8709,9 +8917,25 @@ const MCU_HUB = (() => {
   function gotRx(n){
     state.rxCount += n; if(state.tTx){ state.latencyMs = Math.max(1, Math.round(performance.now() - state.tTx)); state.tTx = 0; }
     if(state.replied) return; state.replied = true;
-    if(state.status === 'connected'){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); refreshModalIfOpen(); }
+    if(state.status === 'connected' && snOk()) nowLive();
   }
-  const isLive = () => state.status === 'connected' && (state.isSimulated || state.replied);
+  function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); refreshModalIfOpen(); }
+  // With compatibility on (settings page «توافق الميكروكنترولر») a device counts as connected only after it sends the serial number kept there
+  const snOk = () => COMPAT.allows(state.mcuSn);
+  const isLive = () => state.status === 'connected' && (state.isSimulated || state.replied) && snOk();
+  // The serial number in a reply: SN=ERT-0001, SERIAL:ERT-0001 or "sn":"ERT-0001", ended by a space, a comma or a new line
+  function readSn(txt){
+    state.rxBuf = (state.rxBuf + txt).slice(-600); const m = [...state.rxBuf.matchAll(/(?:^|[^A-Za-z])(?:SN|SERIAL)"?\s*[=:]\s*"?([A-Za-z0-9][A-Za-z0-9._-]{3,39})(?=["\s|,;}])/gi)].pop();
+    if(!m || m[1].toUpperCase() === state.mcuSn) return; state.mcuSn = m[1].toUpperCase(); COMPAT.seen(state.mcuSn); addLog('ID', `سيريال الميكروكنترولر: ${state.mcuSn}`);
+    if(state.status !== 'connected') return; if(!snOk()) compatCheck(); else if(COMPAT.on()) nowLive(); else refreshModalIfOpen();
+  }
+  async function refuse(why){ addLog('BLOCK', why); await disconnect(); setStatus('⛔ الميكروكنترولر غير متوافق مع هذا البرنامج — تم فصل الاتصال'); }
+  function compatCheck(){
+    clearTimeout(state.snAsk); if(state.status !== 'connected' || snOk()) return;
+    if(state.mcuSn){ refuse('سيريال الميكروكنترولر غير السيريال المسجل في البرنامج'); return; }
+    if(!state.isSimulated && !['can', 'rs485'].includes(state.activeDevice?.mode)) sendRawText('IDENT?\r\n').catch(() => {}); // a read command
+    state.snAsk = setTimeout(() => { if(state.status === 'connected' && !snOk()) refuse('لم يرسل الميكروكنترولر سيريالـه'); }, 6000);
+  }
 
   function updateHeaderBtn(){
     const btn = document.getElementById('btnMcuTop');
@@ -8830,6 +9054,7 @@ const MCU_HUB = (() => {
     try{ if(state.ws){ state.ws.close(); } }catch(_){}
     state.serialPort = state.serialReader = state.serialWriter = state.usbDevice = state.hidDevice = state.bleDevice = state.bleTxChar = state.ws = null;
     if(state.activeDevice) addLog('SYS', `تم فصل الاتصال عن ${state.activeDevice.name}`);
+    clearTimeout(state.snAsk); state.mcuSn = state.rxBuf = '';
     state.status = 'disconnected';
     state.activeDevice = null;
     state.isSimulated = false;
@@ -8842,7 +9067,7 @@ const MCU_HUB = (() => {
     if(state.status === 'connected' || state.serialPort || state.ws || state.hbTimer || state.usbDevice || state.hidDevice || state.bleDevice){
       await disconnect();
     }
-    state.status = 'installing'; state.replied = false; state.tTx = 0; state.latencyMs = null; state.txCount = state.rxCount = 0;
+    state.status = 'installing'; state.replied = false; state.mcuSn = state.rxBuf = ''; state.tTx = 0; state.latencyMs = null; state.txCount = state.rxCount = 0;
     state.progress = 10;
     state.stepIdx = 0;
     refreshModalIfOpen();
@@ -8898,7 +9123,7 @@ const MCU_HUB = (() => {
     addLog('SAFE', 'وضع القراءة فقط — لا تُرسل أي أوامر تشغيل');
     if(isLive() && typeof SND !== 'undefined' && SND.fx?.ok) SND.fx.ok();
     setStatus(dev.simulated ? '🧪 تجربة اتصال (محاكاة) — لا يوجد جهاز حقيقي' : state.replied ? '✅ الجهاز يرد — الاتصال يعمل' : '🟡 المنفذ مفتوح — لم يرد الجهاز بعد');
-    refreshModalIfOpen();
+    refreshModalIfOpen(); compatCheck();
     return true;
   }
 
@@ -8939,8 +9164,8 @@ const MCU_HUB = (() => {
           if(value && value.length){
             gotRx(value.length);
             const hex = Array.from(value).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
-            const txt = dec.decode(value, { stream:true }).replace(/[\r\n]+/g, ' ').trim();
-            addLog('RX', txt ? `${txt}  [HEX: ${hex.slice(0,48)}]` : `HEX: ${hex.slice(0,72)}`);
+            const raw = dec.decode(value, { stream:true }), txt = raw.replace(/[\r\n]+/g, ' ').trim();
+            addLog('RX', txt ? `${txt}  [HEX: ${hex.slice(0,48)}]` : `HEX: ${hex.slice(0,72)}`); readSn(raw);
           }
         }
       }catch(e){
@@ -8977,7 +9202,7 @@ const MCU_HUB = (() => {
       ws.onmessage = (ev) => {
         const s = typeof ev.data === 'string' ? ev.data : `[Binary ${ev.data?.size || 0}B]`;
         gotRx(s.length);
-        addLog('RX', s.slice(0, 160));
+        addLog('RX', s.slice(0, 160)); readSn(s + '\n');
       };
       ws.onerror = () => {
         if(!settled){ settled = true; clearTimeout(timer); addLog('ERR', `تعذر الوصول إلى ${url} — تأكد من تشغيل الميكروكنترولر وعنوان IP/المنفذ`); resolve(false); }
@@ -9010,7 +9235,7 @@ const MCU_HUB = (() => {
           ch.addEventListener('characteristicvaluechanged', e => {
             const v = new Uint8Array(e.target.value.buffer);
             gotRx(v.length);
-            addLog('RX', new TextDecoder().decode(v).trim());
+            const raw = new TextDecoder().decode(v); addLog('RX', raw.trim()); readSn(raw);
           });
         }
         if(ch.properties.write || ch.properties.writeWithoutResponse) state.bleTxChar = ch;
@@ -9241,7 +9466,7 @@ const MCU_HUB = (() => {
       state.latencyMs = m === 'remote' ? 42 : (m === 'wifi' || m === 'eth' ? 6 : 2);
       state.txCount += 12; state.rxCount += 48;
       addLog('TX', `[SIM] IDENT? (${m.toUpperCase()})`);
-      addLog('RX', `[SIM] OK ERT_MCU_4000 ${p.fw} | VBAT=24.2V | TEMP=31.4C | MODE=READ_ONLY`);
+      addLog('RX', `[SIM] OK ERT_MCU_4000 ${p.fw} | SN=SIM-4000 | VBAT=24.2V | TEMP=31.4C | MODE=READ_ONLY`); readSn('SN=SIM-4000\n');
       clearInterval(state.hbTimer);
       state.hbTimer = setInterval(() => {
         if(state.status !== 'connected' || !state.isSimulated) return;
@@ -9307,6 +9532,7 @@ const MCU_HUB = (() => {
       addLog('WARN', 'لا يوجد ميكروكنترولر متصل حالياً — ابحث واتصل أولاً.');
       return;
     }
+    if(!snOk() && c !== 'IDENT?'){ setStatus('⛔ لم يثبت توافق الميكروكنترولر بعد'); return; }
     if(state.isSimulated){
       state.txCount += cmd.length; state.rxCount += 34;
       addLog('TX', `[SIM] ${cmd}`);
@@ -9620,6 +9846,7 @@ const MCU_HUB = (() => {
           <div>الشريحة: <b style="color:#fef08a">${_safe(state.activeDevice.chip||'—')}</b></div>
           <div>تعريف ويندوز المناسب: <b style="color:#86efac">${_safe(state.activeDevice.winDrv||'—')}</b></div>
           <div>وضع الاتصال: <b class="mono" style="color:#7dd3fc">${(state.activeDevice.mode||'').toUpperCase()} (${_safe(state.activeDevice.framing||'')})</b></div>
+          <div>سيريال الميكروكنترولر: <b class="mono" data-raw style="color:#fde047">${_safe(state.mcuSn || '—')}</b></div>
           <div>معرّف USB (VID/PID): <b class="mono" style="color:#fde047">${_hex4(state.activeDevice.vid)} / ${_hex4(state.activeDevice.pid)}</b></div>
         </div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
@@ -9668,7 +9895,8 @@ const MCU_HUB = (() => {
     clearLogs: () => { state.logs = []; refreshModalIfOpen(); },
     getDiscovered: i => state.discovered[i],
     getInstalled: i => installed[i],
-    getState: () => ({ status:state.status, live:isLive(), simulated:state.isSimulated, tx:state.txCount, rx:state.rxCount, logs:[...state.logs] }),
+    compatCheck, readSn,
+    getState: () => ({ status:state.status, live:isLive(), simulated:state.isSimulated, sn:state.mcuSn, tx:state.txCount, rx:state.rxCount, logs:[...state.logs] }),
     MODES, DRIVER_DB
   };
 })();
@@ -9974,6 +10202,7 @@ const SND = (() => {
   return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, duck: k => { if(master) master.gain.setTargetAtTime(level() * k, ctx.currentTime, .05); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
 </script>
+<script src="manuals/help-bubbles.js"></script>
 <script src="manuals/book-operation.js"></script>
 <script src="manuals/book-academic-arrays.js"></script>
 <script src="manuals/book-software-catalogs.js"></script>
@@ -12187,7 +12416,8 @@ const L10N = (() => {
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
-  Object.assign(EN, { "حفظ المسح وفتحه وتصدير الملفات": "Save, open and export surveys", "تقرير كامل للطباعة والإرسال": "Full report to print and send", "رسوم القراءات مع العمق والمسافة": "Reading charts by depth and distance", "كل قراءة بأقطابها وقيمها": "Every reading with its electrodes and values", "موقع كل قطب وحالته": "Position and state of each electrode", "تلامس كل قطب مع الأرض": "Contact of each electrode with the ground", "مسح مساحة كاملة خطًا بخط": "Survey a whole area line by line", "صورة باطن الأرض من كل الاتجاهات": "The underground from every side", "فتح ملف قراءات من جهاز آخر": "Open a readings file from another device", "الدبابيس والمواقع التي حفظتها": "The pins and places you saved", "إصدار البرنامج وتحديثه": "Program version and update", "توصيل الجهاز بالكابل أو لاسلكيًا": "Connect the device by cable or wireless", "اسأل بالصوت أو الكتابة واطلب خطة مسح": "Ask by voice or text, or get a survey plan", "كتب التشغيل والصيانة والشرح": "Operation, maintenance and reference books", "الشركة والبرنامج ورقم الإصدار": "Company, program and version number", "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+  Object.assign(EN, { "توافق الميكروكنترولر": "Microcontroller compatibility", "ربط البرنامج بسيريال ميكروكنترولر واحد": "Tie the program to one microcontroller serial number", "🪪 بيانات هذا الجهاز": "🪪 This device", "سيريال الجهاز": "Device serial number", "نظام التشغيل": "Operating system", "إصدار ويندوز": "Windows version", "اسم الجهاز": "Computer name", "عنوان MAC": "MAC address", "العنوان الداخلي للشبكة": "Local IP address", "العنوان العالمي للإنترنت": "Public IP address", "المتصفح": "Browser", "الميكروكنترولر المسموح": "Allowed microcontroller", "وقت قراءة البيانات": "Time of reading", "الكل — التوافق غير مفعّل": "Any — compatibility is off", "لم يُقرأ بعد": "Not read yet", "السيريال ثابت لهذا الويندوز.": "The serial number is fixed for this Windows.", "السيريال مؤقت، ويصبح ثابتًا بعد قراءة بيانات ويندوز.": "The serial number is temporary. It becomes fixed after the Windows data is read.", "المتصفح لا يستطيع قراءة عنوان MAC والعنوان الداخلي. نزّل ملف القراءة وافتحه في ويندوز، ثم ارجع واضغط «لصق البيانات».": "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.", "ملف القراءة يقرأ البيانات فقط وينسخها. قد يعرض ويندوز تحذيرًا لأنه غير موقّع.": "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.", "العنوان العالمي يُطلب من موقع api.ipify.org. البيانات تبقى على هذا الجهاز.": "The public address is asked from api.ipify.org. The data stays on this device.", "📥 تنزيل ملف القراءة": "📥 Download reading file", "📋 لصق البيانات": "📋 Paste data", "🌍 قراءة العنوان العالمي": "🌍 Read public address", "📄 نسخ بيانات الجهاز": "📄 Copy device data", "أو الصق البيانات هنا": "Or paste the data here", "📥 افتح الملف ERT_Windows_Info.bat، ثم ارجع واضغط «لصق البيانات»": "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”", "⚠️ هذه ليست بيانات ملف القراءة": "⚠️ This is not the data of the reading file", "✅ تمت قراءة بيانات ويندوز": "✅ Windows data read", "📋 الصق البيانات في الخانة بالأسفل بالضغط على Ctrl+V": "📋 Paste the data in the box below with Ctrl+V", "⚠️ لا توجد بيانات منسوخة — افتح ملف القراءة أولاً": "⚠️ Nothing is copied — open the reading file first", "⏳ جاري قراءة العنوان العالمي...": "⏳ Reading the public address...", "✅ تمت قراءة العنوان العالمي": "✅ Public address read", "⚠️ تعذرت قراءة العنوان العالمي — تأكد من الإنترنت": "⚠️ The public address could not be read — check the internet", "📄 تم نسخ بيانات الجهاز": "📄 Device data copied", "⚠️ المتصفح منع النسخ": "⚠️ The browser refused to copy", "🔗 توافق الميكروكنترولر": "🔗 Microcontroller compatibility", "🔗 حالة التوافق": "🔗 Compatibility state", "🔒 التوافق مفعّل": "🔒 Compatibility is on", "🔓 التوافق غير مفعّل": "🔓 Compatibility is off", "البرنامج يعمل مع الميكروكنترولر المسجل فقط، ويفصل أي ميكروكنترولر آخر.": "The program works only with the registered microcontroller and disconnects any other.", "البرنامج يقبل أي ميكروكنترولر.": "The program accepts any microcontroller.", "آخر ميكروكنترولر اتصل": "Last connected microcontroller", "🔐 تغيير الإعداد": "🔐 Change the setting", "سيريال الميكروكنترولر": "Microcontroller serial number", "سيريال الميكروكنترولر:": "Microcontroller serial number:", "سيريال الميكروكنترولر: {}": "Microcontroller serial number: {}", "⬇️ استخدام سيريال آخر ميكروكنترولر اتصل": "⬇️ Use the last connected serial number", "باسورد المصنع": "Factory password", "💾 حفظ السيريال الجديد": "💾 Save new serial", "🔒 تفعيل التوافق": "🔒 Turn on", "🔓 إيقاف التوافق": "🔓 Turn off", "باسورد المصنع فقط يفتح هذا الإعداد، ولا يمكن تغييره من البرنامج.": "Only the factory password opens this setting, and it cannot be changed in the program.", "يرسل الميكروكنترولر سيريالـه في رده على IDENT? بهذا الشكل:": "The microcontroller sends its serial number in its reply to IDENT? in this form:", "⚠️ اكتب سيريال الميكروكنترولر: 4 حروف أو أرقام إنجليزية على الأقل": "⚠️ Type the microcontroller serial number: at least 4 English letters or digits", "⚠️ اكتب باسورد المصنع": "⚠️ Type the factory password", "⛔ باسورد المصنع غير صحيح — لم يتغير شيء": "⛔ Wrong factory password — nothing was changed", "🔒 تم تفعيل التوافق مع الميكروكنترولر": "🔒 Microcontroller compatibility turned on", "🔓 تم إيقاف التوافق — البرنامج يقبل أي ميكروكنترولر": "🔓 Compatibility turned off — the program accepts any microcontroller", "⛔ الميكروكنترولر غير متوافق مع هذا البرنامج — تم فصل الاتصال": "⛔ This microcontroller does not match this program — disconnected", "⛔ لم يثبت توافق الميكروكنترولر بعد": "⛔ The microcontroller is not confirmed yet", "سيريال الميكروكنترولر غير السيريال المسجل في البرنامج": "The serial number of the microcontroller is not the registered one", "لم يرسل الميكروكنترولر سيريالـه": "The microcontroller did not send its serial number" }); // device data and compatibility
+  Object.assign(EN, { "فقاعات المساعدة": "Help bubbles", "💬 فقاعات المساعدة": "💬 Help bubbles", "تشغيلها ومدة الانتظار والحجم": "On or off, waiting time and size", "تشغيل فقاعات المساعدة": "Show help bubbles", "قف بالماوس على أي زر أو خانة، وبعد المدة التي تحددها يظهر شرح وظيفتها.": "Rest the mouse on any button or box. After the time you set, its purpose is explained.", "مدة الوقوف قبل ظهور الشرح:": "Waiting time before the explanation:", "ثانية": "s", "اختفاء الفقاعة:": "The bubble goes away:", "عندما أبتعد عنها": "When I move away", "بعد 4 ثوانٍ": "After 4 seconds", "بعد 8 ثوانٍ": "After 8 seconds", "بعد 15 ثانية": "After 15 seconds", "حجم الكلام في الفقاعة:": "Text size in the bubble:", "إظهار الشرح عند التنقل بالأسهم": "Show it also when moving with the arrow keys", "إظهار الشرح بالضغط المطول على شاشة اللمس": "Show it by a long press on a touch screen", "شرح المؤشرات والرسومات أيضًا": "Explain readouts and drawings too", "جرّب هنا": "Try it here", "قف على هذا الزر": "Rest on this button", "↺ الإعدادات الأصلية": "↺ Original settings", "الإعدادات تُحفظ تلقائيًا على هذا الجهاز.": "The settings are saved on this device by themselves.", "حفظ المسح وفتحه وتصدير الملفات": "Save, open and export surveys", "تقرير كامل للطباعة والإرسال": "Full report to print and send", "رسوم القراءات مع العمق والمسافة": "Reading charts by depth and distance", "كل قراءة بأقطابها وقيمها": "Every reading with its electrodes and values", "موقع كل قطب وحالته": "Position and state of each electrode", "تلامس كل قطب مع الأرض": "Contact of each electrode with the ground", "مسح مساحة كاملة خطًا بخط": "Survey a whole area line by line", "صورة باطن الأرض من كل الاتجاهات": "The underground from every side", "فتح ملف قراءات من جهاز آخر": "Open a readings file from another device", "الدبابيس والمواقع التي حفظتها": "The pins and places you saved", "إصدار البرنامج وتحديثه": "Program version and update", "توصيل الجهاز بالكابل أو لاسلكيًا": "Connect the device by cable or wireless", "اسأل بالصوت أو الكتابة واطلب خطة مسح": "Ask by voice or text, or get a survey plan", "كتب التشغيل والصيانة والشرح": "Operation, maintenance and reference books", "الشركة والبرنامج ورقم الإصدار": "Company, program and version number", "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
     "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
@@ -13058,6 +13288,88 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   const OTHER = { fr:{
+    "Help bubbles": "Bulles d’aide",
+    "Microcontroller compatibility": "Compatibilité du microcontrôleur",
+    "Tie the program to one microcontroller serial number": "Lier le programme à un seul numéro de série",
+    "🪪 This device": "🪪 Cet appareil",
+    "Device serial number": "N° de série de l’appareil",
+    "Operating system": "Système d’exploitation",
+    "Windows version": "Version de Windows",
+    "Computer name": "Nom de l’ordinateur",
+    "MAC address": "Adresse MAC",
+    "Local IP address": "Adresse IP locale",
+    "Public IP address": "Adresse IP publique",
+    "Browser": "Navigateur",
+    "Allowed microcontroller": "Microcontrôleur autorisé",
+    "Time of reading": "Heure de lecture",
+    "Any — compatibility is off": "Tous — compatibilité désactivée",
+    "Not read yet": "Pas encore lu",
+    "The serial number is fixed for this Windows.": "Le numéro de série est fixe pour ce Windows.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "Le numéro de série est provisoire. Il devient fixe après la lecture des données de Windows.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "Un navigateur ne peut pas lire l’adresse MAC ni l’adresse locale. Téléchargez le fichier de lecture, ouvrez-le dans Windows, puis revenez et appuyez sur « Coller les données ».",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "Le fichier de lecture ne fait que lire et copier les données. Windows peut afficher un avertissement, car il n’est pas signé.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "L’adresse publique est demandée à api.ipify.org. Les données restent sur cet appareil.",
+    "📥 Download reading file": "📥 Télécharger le fichier",
+    "📋 Paste data": "📋 Coller les données",
+    "🌍 Read public address": "🌍 Lire l’adresse publique",
+    "📄 Copy device data": "📄 Copier les données",
+    "Or paste the data here": "Ou collez les données ici",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 Ouvrez le fichier ERT_Windows_Info.bat, puis revenez et appuyez sur « Coller les données »",
+    "⚠️ This is not the data of the reading file": "⚠️ Ce ne sont pas les données du fichier de lecture",
+    "✅ Windows data read": "✅ Données de Windows lues",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 Collez les données dans la case ci-dessous avec Ctrl+V",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ Rien n’est copié — ouvrez d’abord le fichier de lecture",
+    "⏳ Reading the public address...": "⏳ Lecture de l’adresse publique...",
+    "✅ Public address read": "✅ Adresse publique lue",
+    "⚠️ The public address could not be read — check the internet": "⚠️ Adresse publique illisible — vérifiez Internet",
+    "📄 Device data copied": "📄 Données copiées",
+    "⚠️ The browser refused to copy": "⚠️ Le navigateur a refusé la copie",
+    "🔗 Microcontroller compatibility": "🔗 Compatibilité du microcontrôleur",
+    "🔗 Compatibility state": "🔗 État de la compatibilité",
+    "🔒 Compatibility is on": "🔒 Compatibilité activée",
+    "🔓 Compatibility is off": "🔓 Compatibilité désactivée",
+    "The program works only with the registered microcontroller and disconnects any other.": "Le programme fonctionne uniquement avec le microcontrôleur enregistré et déconnecte tout autre.",
+    "The program accepts any microcontroller.": "Le programme accepte tout microcontrôleur.",
+    "Last connected microcontroller": "Dernier microcontrôleur connecté",
+    "🔐 Change the setting": "🔐 Modifier le réglage",
+    "Microcontroller serial number": "N° de série du microcontrôleur",
+    "Microcontroller serial number:": "N° de série du microcontrôleur :",
+    "Microcontroller serial number: {}": "N° de série du microcontrôleur : {}",
+    "⬇️ Use the last connected serial number": "⬇️ Utiliser le dernier numéro connecté",
+    "Factory password": "Mot de passe d’usine",
+    "💾 Save new serial": "💾 Enregistrer le numéro",
+    "🔒 Turn on": "🔒 Activer",
+    "🔓 Turn off": "🔓 Désactiver",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "Seul le mot de passe d’usine ouvre ce réglage, et il ne peut pas être modifié dans le programme.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "Le microcontrôleur envoie son numéro de série dans sa réponse à IDENT? sous cette forme :",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ Saisissez le numéro de série du microcontrôleur : au moins 4 lettres latines ou chiffres",
+    "⚠️ Type the factory password": "⚠️ Saisissez le mot de passe d’usine",
+    "⛔ Wrong factory password — nothing was changed": "⛔ Mot de passe d’usine incorrect — rien n’a changé",
+    "🔒 Microcontroller compatibility turned on": "🔒 Compatibilité du microcontrôleur activée",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 Compatibilité désactivée — le programme accepte tout microcontrôleur",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ Ce microcontrôleur ne correspond pas à ce programme — déconnecté",
+    "⛔ The microcontroller is not confirmed yet": "⛔ Le microcontrôleur n’est pas encore confirmé",
+    "The serial number of the microcontroller is not the registered one": "Le numéro de série du microcontrôleur n’est pas celui enregistré",
+    "The microcontroller did not send its serial number": "Le microcontrôleur n’a pas envoyé son numéro de série",
+    "💬 Help bubbles": "💬 Bulles d’aide",
+    "On or off, waiting time and size": "Activation, délai et taille",
+    "Show help bubbles": "Afficher les bulles d’aide",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Laissez la souris sur un bouton ou un champ : après le délai choisi, son rôle est expliqué.",
+    "Waiting time before the explanation:": "Délai avant l’explication :",
+    "s": "s",
+    "The bubble goes away:": "La bulle disparaît :",
+    "When I move away": "Quand je m’éloigne",
+    "After 4 seconds": "Après 4 secondes",
+    "After 8 seconds": "Après 8 secondes",
+    "After 15 seconds": "Après 15 secondes",
+    "Text size in the bubble:": "Taille du texte de la bulle :",
+    "Show it also when moving with the arrow keys": "Afficher aussi avec les flèches du clavier",
+    "Show it by a long press on a touch screen": "Afficher par un appui long sur écran tactile",
+    "Explain readouts and drawings too": "Expliquer aussi les indicateurs et les dessins",
+    "Try it here": "Essayez ici",
+    "Rest on this button": "Restez sur ce bouton",
+    "↺ Original settings": "↺ Réglages d’origine",
+    "The settings are saved on this device by themselves.": "Les réglages sont enregistrés automatiquement sur cet appareil.",
     "Save, open and export surveys": "Enregistrer, ouvrir et exporter les levés",
     "Full report to print and send": "Rapport complet à imprimer et envoyer",
     "Reading charts by depth and distance": "Graphiques des mesures par profondeur et distance",
@@ -14978,6 +15290,88 @@ const L10N = (() => {
     "Open AI Voice": "Ouvrir l’assistant vocal",
     "Reset Defaults": "Valeurs par défaut"
   }, es:{
+    "Help bubbles": "Globos de ayuda",
+    "Microcontroller compatibility": "Compatibilidad del microcontrolador",
+    "Tie the program to one microcontroller serial number": "Vincular el programa a un solo número de serie",
+    "🪪 This device": "🪪 Este equipo",
+    "Device serial number": "N.º de serie del equipo",
+    "Operating system": "Sistema operativo",
+    "Windows version": "Versión de Windows",
+    "Computer name": "Nombre del equipo",
+    "MAC address": "Dirección MAC",
+    "Local IP address": "Dirección IP local",
+    "Public IP address": "Dirección IP pública",
+    "Browser": "Navegador",
+    "Allowed microcontroller": "Microcontrolador permitido",
+    "Time of reading": "Hora de lectura",
+    "Any — compatibility is off": "Cualquiera — compatibilidad desactivada",
+    "Not read yet": "Aún no leído",
+    "The serial number is fixed for this Windows.": "El número de serie es fijo para este Windows.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "El número de serie es provisional. Queda fijo tras leer los datos de Windows.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "Un navegador no puede leer la dirección MAC ni la dirección local. Descargue el archivo de lectura, ábralo en Windows, vuelva y pulse «Pegar datos».",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "El archivo de lectura solo lee y copia los datos. Windows puede mostrar un aviso porque no está firmado.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "La dirección pública se consulta en api.ipify.org. Los datos quedan en este equipo.",
+    "📥 Download reading file": "📥 Descargar archivo",
+    "📋 Paste data": "📋 Pegar datos",
+    "🌍 Read public address": "🌍 Leer dirección pública",
+    "📄 Copy device data": "📄 Copiar datos del equipo",
+    "Or paste the data here": "O pegue los datos aquí",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 Abra el archivo ERT_Windows_Info.bat, vuelva y pulse «Pegar datos»",
+    "⚠️ This is not the data of the reading file": "⚠️ Estos no son los datos del archivo de lectura",
+    "✅ Windows data read": "✅ Datos de Windows leídos",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 Pegue los datos en la casilla de abajo con Ctrl+V",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ No hay nada copiado — abra primero el archivo de lectura",
+    "⏳ Reading the public address...": "⏳ Leyendo la dirección pública...",
+    "✅ Public address read": "✅ Dirección pública leída",
+    "⚠️ The public address could not be read — check the internet": "⚠️ No se pudo leer la dirección pública — revise Internet",
+    "📄 Device data copied": "📄 Datos del equipo copiados",
+    "⚠️ The browser refused to copy": "⚠️ El navegador no permitió copiar",
+    "🔗 Microcontroller compatibility": "🔗 Compatibilidad del microcontrolador",
+    "🔗 Compatibility state": "🔗 Estado de la compatibilidad",
+    "🔒 Compatibility is on": "🔒 Compatibilidad activada",
+    "🔓 Compatibility is off": "🔓 Compatibilidad desactivada",
+    "The program works only with the registered microcontroller and disconnects any other.": "El programa solo funciona con el microcontrolador registrado y desconecta cualquier otro.",
+    "The program accepts any microcontroller.": "El programa acepta cualquier microcontrolador.",
+    "Last connected microcontroller": "Último microcontrolador conectado",
+    "🔐 Change the setting": "🔐 Cambiar el ajuste",
+    "Microcontroller serial number": "N.º de serie del microcontrolador",
+    "Microcontroller serial number:": "N.º de serie del microcontrolador:",
+    "Microcontroller serial number: {}": "N.º de serie del microcontrolador: {}",
+    "⬇️ Use the last connected serial number": "⬇️ Usar el último número conectado",
+    "Factory password": "Contraseña de fábrica",
+    "💾 Save new serial": "💾 Guardar número",
+    "🔒 Turn on": "🔒 Activar",
+    "🔓 Turn off": "🔓 Desactivar",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "Solo la contraseña de fábrica abre este ajuste, y no se puede cambiar en el programa.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "El microcontrolador envía su número de serie en su respuesta a IDENT? con esta forma:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ Escriba el número de serie del microcontrolador: al menos 4 letras latinas o cifras",
+    "⚠️ Type the factory password": "⚠️ Escriba la contraseña de fábrica",
+    "⛔ Wrong factory password — nothing was changed": "⛔ Contraseña de fábrica incorrecta — no se cambió nada",
+    "🔒 Microcontroller compatibility turned on": "🔒 Compatibilidad del microcontrolador activada",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 Compatibilidad desactivada — el programa acepta cualquier microcontrolador",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ Este microcontrolador no corresponde a este programa — desconectado",
+    "⛔ The microcontroller is not confirmed yet": "⛔ El microcontrolador aún no está confirmado",
+    "The serial number of the microcontroller is not the registered one": "El número de serie del microcontrolador no es el registrado",
+    "The microcontroller did not send its serial number": "El microcontrolador no envió su número de serie",
+    "💬 Help bubbles": "💬 Globos de ayuda",
+    "On or off, waiting time and size": "Activar, tiempo de espera y tamaño",
+    "Show help bubbles": "Mostrar globos de ayuda",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Deje el ratón sobre un botón o campo: tras el tiempo elegido se explica su función.",
+    "Waiting time before the explanation:": "Tiempo antes de la explicación:",
+    "s": "s",
+    "The bubble goes away:": "El globo desaparece:",
+    "When I move away": "Al alejarme",
+    "After 4 seconds": "Tras 4 segundos",
+    "After 8 seconds": "Tras 8 segundos",
+    "After 15 seconds": "Tras 15 segundos",
+    "Text size in the bubble:": "Tamaño del texto del globo:",
+    "Show it also when moving with the arrow keys": "Mostrar también al moverse con las flechas",
+    "Show it by a long press on a touch screen": "Mostrar con pulsación larga en pantalla táctil",
+    "Explain readouts and drawings too": "Explicar también indicadores y dibujos",
+    "Try it here": "Pruebe aquí",
+    "Rest on this button": "Quédese sobre este botón",
+    "↺ Original settings": "↺ Ajustes originales",
+    "The settings are saved on this device by themselves.": "Los ajustes se guardan solos en este equipo.",
     "Save, open and export surveys": "Guardar, abrir y exportar levantamientos",
     "Full report to print and send": "Informe completo para imprimir y enviar",
     "Reading charts by depth and distance": "Gráficos de lecturas por profundidad y distancia",
@@ -16895,6 +17289,88 @@ const L10N = (() => {
     "Open AI Voice": "Abrir el asistente de voz",
     "Reset Defaults": "Restablecer valores"
   }, de:{
+    "Help bubbles": "Hilfeblasen",
+    "Microcontroller compatibility": "Mikrocontroller-Kopplung",
+    "Tie the program to one microcontroller serial number": "Programm an eine Seriennummer binden",
+    "🪪 This device": "🪪 Dieses Gerät",
+    "Device serial number": "Seriennummer des Geräts",
+    "Operating system": "Betriebssystem",
+    "Windows version": "Windows-Version",
+    "Computer name": "Computername",
+    "MAC address": "MAC-Adresse",
+    "Local IP address": "Lokale IP-Adresse",
+    "Public IP address": "Öffentliche IP-Adresse",
+    "Browser": "Browser",
+    "Allowed microcontroller": "Zugelassener Mikrocontroller",
+    "Time of reading": "Zeitpunkt des Auslesens",
+    "Any — compatibility is off": "Alle — Kopplung ist aus",
+    "Not read yet": "Noch nicht ausgelesen",
+    "The serial number is fixed for this Windows.": "Die Seriennummer ist für dieses Windows fest.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "Die Seriennummer ist vorläufig. Nach dem Auslesen der Windows-Daten ist sie fest.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "Ein Browser kann die MAC-Adresse und die lokale Adresse nicht auslesen. Laden Sie die Auslesedatei herunter, öffnen Sie sie in Windows und drücken Sie dann hier „Daten einfügen“.",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "Die Auslesedatei liest die Daten nur und kopiert sie. Windows zeigt eventuell eine Warnung, weil sie nicht signiert ist.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "Die öffentliche Adresse wird bei api.ipify.org abgefragt. Die Daten bleiben auf diesem Gerät.",
+    "📥 Download reading file": "📥 Auslesedatei laden",
+    "📋 Paste data": "📋 Daten einfügen",
+    "🌍 Read public address": "🌍 Öffentliche Adresse",
+    "📄 Copy device data": "📄 Gerätedaten kopieren",
+    "Or paste the data here": "Oder Daten hier einfügen",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 Öffnen Sie die Datei ERT_Windows_Info.bat und drücken Sie dann hier „Daten einfügen“",
+    "⚠️ This is not the data of the reading file": "⚠️ Das sind nicht die Daten der Auslesedatei",
+    "✅ Windows data read": "✅ Windows-Daten ausgelesen",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 Fügen Sie die Daten unten mit Strg+V ein",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ Nichts kopiert — öffnen Sie zuerst die Auslesedatei",
+    "⏳ Reading the public address...": "⏳ Öffentliche Adresse wird abgefragt...",
+    "✅ Public address read": "✅ Öffentliche Adresse gelesen",
+    "⚠️ The public address could not be read — check the internet": "⚠️ Öffentliche Adresse nicht lesbar — Internet prüfen",
+    "📄 Device data copied": "📄 Gerätedaten kopiert",
+    "⚠️ The browser refused to copy": "⚠️ Der Browser hat das Kopieren verweigert",
+    "🔗 Microcontroller compatibility": "🔗 Mikrocontroller-Kopplung",
+    "🔗 Compatibility state": "🔗 Zustand der Kopplung",
+    "🔒 Compatibility is on": "🔒 Kopplung ist an",
+    "🔓 Compatibility is off": "🔓 Kopplung ist aus",
+    "The program works only with the registered microcontroller and disconnects any other.": "Das Programm arbeitet nur mit dem eingetragenen Mikrocontroller und trennt jeden anderen.",
+    "The program accepts any microcontroller.": "Das Programm nimmt jeden Mikrocontroller an.",
+    "Last connected microcontroller": "Zuletzt verbundener Mikrocontroller",
+    "🔐 Change the setting": "🔐 Einstellung ändern",
+    "Microcontroller serial number": "Seriennummer des Mikrocontrollers",
+    "Microcontroller serial number:": "Seriennummer des Mikrocontrollers:",
+    "Microcontroller serial number: {}": "Seriennummer des Mikrocontrollers: {}",
+    "⬇️ Use the last connected serial number": "⬇️ Zuletzt verbundene Nummer übernehmen",
+    "Factory password": "Werkspasswort",
+    "💾 Save new serial": "💾 Neue Nummer speichern",
+    "🔒 Turn on": "🔒 Einschalten",
+    "🔓 Turn off": "🔓 Ausschalten",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "Nur das Werkspasswort öffnet diese Einstellung, und es lässt sich im Programm nicht ändern.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "Der Mikrocontroller sendet seine Seriennummer in der Antwort auf IDENT? in dieser Form:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ Seriennummer des Mikrocontrollers eingeben: mindestens 4 lateinische Buchstaben oder Ziffern",
+    "⚠️ Type the factory password": "⚠️ Werkspasswort eingeben",
+    "⛔ Wrong factory password — nothing was changed": "⛔ Falsches Werkspasswort — nichts wurde geändert",
+    "🔒 Microcontroller compatibility turned on": "🔒 Mikrocontroller-Kopplung eingeschaltet",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 Kopplung ausgeschaltet — das Programm nimmt jeden Mikrocontroller an",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ Dieser Mikrocontroller passt nicht zu diesem Programm — getrennt",
+    "⛔ The microcontroller is not confirmed yet": "⛔ Der Mikrocontroller ist noch nicht bestätigt",
+    "The serial number of the microcontroller is not the registered one": "Die Seriennummer des Mikrocontrollers ist nicht die eingetragene",
+    "The microcontroller did not send its serial number": "Der Mikrocontroller hat keine Seriennummer gesendet",
+    "💬 Help bubbles": "💬 Hilfeblasen",
+    "On or off, waiting time and size": "Ein/Aus, Wartezeit und Größe",
+    "Show help bubbles": "Hilfeblasen anzeigen",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Maus auf einer Schaltfläche oder einem Feld ruhen lassen: Nach der gewählten Zeit wird die Funktion erklärt.",
+    "Waiting time before the explanation:": "Wartezeit bis zur Erklärung:",
+    "s": "s",
+    "The bubble goes away:": "Die Blase verschwindet:",
+    "When I move away": "Wenn ich mich entferne",
+    "After 4 seconds": "Nach 4 Sekunden",
+    "After 8 seconds": "Nach 8 Sekunden",
+    "After 15 seconds": "Nach 15 Sekunden",
+    "Text size in the bubble:": "Textgröße in der Blase:",
+    "Show it also when moving with the arrow keys": "Auch beim Bewegen mit den Pfeiltasten zeigen",
+    "Show it by a long press on a touch screen": "Durch langes Drücken auf dem Touchscreen zeigen",
+    "Explain readouts and drawings too": "Auch Anzeigen und Zeichnungen erklären",
+    "Try it here": "Hier ausprobieren",
+    "Rest on this button": "Auf dieser Schaltfläche ruhen",
+    "↺ Original settings": "↺ Ursprüngliche Einstellungen",
+    "The settings are saved on this device by themselves.": "Die Einstellungen werden auf diesem Gerät automatisch gespeichert.",
     "Save, open and export surveys": "Messungen speichern, öffnen, exportieren",
     "Full report to print and send": "Vollständiger Bericht zum Drucken und Senden",
     "Reading charts by depth and distance": "Messwerte nach Tiefe und Entfernung",
@@ -18812,6 +19288,88 @@ const L10N = (() => {
     "Open AI Voice": "Sprachassistent öffnen",
     "Reset Defaults": "Standard wiederherstellen"
   }, tr:{
+    "Help bubbles": "Yardım balonları",
+    "Microcontroller compatibility": "Mikrodenetleyici uyumu",
+    "Tie the program to one microcontroller serial number": "Programı tek bir seri numarasına bağla",
+    "🪪 This device": "🪪 Bu cihaz",
+    "Device serial number": "Cihaz seri numarası",
+    "Operating system": "İşletim sistemi",
+    "Windows version": "Windows sürümü",
+    "Computer name": "Bilgisayar adı",
+    "MAC address": "MAC adresi",
+    "Local IP address": "Yerel IP adresi",
+    "Public IP address": "Genel IP adresi",
+    "Browser": "Tarayıcı",
+    "Allowed microcontroller": "İzin verilen mikrodenetleyici",
+    "Time of reading": "Okuma zamanı",
+    "Any — compatibility is off": "Tümü — uyum kapalı",
+    "Not read yet": "Henüz okunmadı",
+    "The serial number is fixed for this Windows.": "Seri numarası bu Windows için sabittir.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "Seri numarası geçicidir. Windows verileri okununca sabitlenir.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "Tarayıcı MAC adresini ve yerel adresi okuyamaz. Okuma dosyasını indirin, Windows’ta açın, sonra dönüp “Verileri yapıştır” düğmesine basın.",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "Okuma dosyası verileri yalnızca okur ve kopyalar. İmzalı olmadığı için Windows uyarı gösterebilir.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "Genel adres api.ipify.org sitesinden istenir. Veriler bu cihazda kalır.",
+    "📥 Download reading file": "📥 Okuma dosyasını indir",
+    "📋 Paste data": "📋 Verileri yapıştır",
+    "🌍 Read public address": "🌍 Genel adresi oku",
+    "📄 Copy device data": "📄 Cihaz verilerini kopyala",
+    "Or paste the data here": "Ya da verileri buraya yapıştırın",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 ERT_Windows_Info.bat dosyasını açın, sonra dönüp “Verileri yapıştır” düğmesine basın",
+    "⚠️ This is not the data of the reading file": "⚠️ Bunlar okuma dosyasının verileri değil",
+    "✅ Windows data read": "✅ Windows verileri okundu",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 Verileri aşağıdaki kutuya Ctrl+V ile yapıştırın",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ Kopyalanan veri yok — önce okuma dosyasını açın",
+    "⏳ Reading the public address...": "⏳ Genel adres okunuyor...",
+    "✅ Public address read": "✅ Genel adres okundu",
+    "⚠️ The public address could not be read — check the internet": "⚠️ Genel adres okunamadı — interneti kontrol edin",
+    "📄 Device data copied": "📄 Cihaz verileri kopyalandı",
+    "⚠️ The browser refused to copy": "⚠️ Tarayıcı kopyalamaya izin vermedi",
+    "🔗 Microcontroller compatibility": "🔗 Mikrodenetleyici uyumu",
+    "🔗 Compatibility state": "🔗 Uyum durumu",
+    "🔒 Compatibility is on": "🔒 Uyum açık",
+    "🔓 Compatibility is off": "🔓 Uyum kapalı",
+    "The program works only with the registered microcontroller and disconnects any other.": "Program yalnızca kayıtlı mikrodenetleyiciyle çalışır, diğerlerinin bağlantısını keser.",
+    "The program accepts any microcontroller.": "Program her mikrodenetleyiciyi kabul eder.",
+    "Last connected microcontroller": "Son bağlanan mikrodenetleyici",
+    "🔐 Change the setting": "🔐 Ayarı değiştir",
+    "Microcontroller serial number": "Mikrodenetleyici seri numarası",
+    "Microcontroller serial number:": "Mikrodenetleyici seri numarası:",
+    "Microcontroller serial number: {}": "Mikrodenetleyici seri numarası: {}",
+    "⬇️ Use the last connected serial number": "⬇️ Son bağlanan seri numarasını kullan",
+    "Factory password": "Fabrika parolası",
+    "💾 Save new serial": "💾 Yeni numarayı kaydet",
+    "🔒 Turn on": "🔒 Aç",
+    "🔓 Turn off": "🔓 Kapat",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "Bu ayarı yalnızca fabrika parolası açar ve parola programdan değiştirilemez.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "Mikrodenetleyici seri numarasını IDENT? yanıtında şu biçimde gönderir:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ Mikrodenetleyici seri numarasını yazın: en az 4 Latin harfi veya rakam",
+    "⚠️ Type the factory password": "⚠️ Fabrika parolasını yazın",
+    "⛔ Wrong factory password — nothing was changed": "⛔ Fabrika parolası yanlış — hiçbir şey değişmedi",
+    "🔒 Microcontroller compatibility turned on": "🔒 Mikrodenetleyici uyumu açıldı",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 Uyum kapatıldı — program her mikrodenetleyiciyi kabul eder",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ Bu mikrodenetleyici bu programla uyumlu değil — bağlantı kesildi",
+    "⛔ The microcontroller is not confirmed yet": "⛔ Mikrodenetleyici henüz doğrulanmadı",
+    "The serial number of the microcontroller is not the registered one": "Mikrodenetleyicinin seri numarası kayıtlı numara değil",
+    "The microcontroller did not send its serial number": "Mikrodenetleyici seri numarasını göndermedi",
+    "💬 Help bubbles": "💬 Yardım balonları",
+    "On or off, waiting time and size": "Açık/kapalı, bekleme süresi ve boyut",
+    "Show help bubbles": "Yardım balonlarını göster",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Fareyi bir düğme veya kutu üzerinde bekletin: seçtiğiniz süre sonunda işlevi açıklanır.",
+    "Waiting time before the explanation:": "Açıklamadan önceki süre:",
+    "s": "sn",
+    "The bubble goes away:": "Balon kaybolur:",
+    "When I move away": "Uzaklaştığımda",
+    "After 4 seconds": "4 saniye sonra",
+    "After 8 seconds": "8 saniye sonra",
+    "After 15 seconds": "15 saniye sonra",
+    "Text size in the bubble:": "Balondaki yazı boyutu:",
+    "Show it also when moving with the arrow keys": "Ok tuşlarıyla gezinirken de göster",
+    "Show it by a long press on a touch screen": "Dokunmatik ekranda uzun basınca göster",
+    "Explain readouts and drawings too": "Göstergeleri ve çizimleri de açıkla",
+    "Try it here": "Burada deneyin",
+    "Rest on this button": "Bu düğmenin üzerinde bekleyin",
+    "↺ Original settings": "↺ Özgün ayarlar",
+    "The settings are saved on this device by themselves.": "Ayarlar bu cihazda kendiliğinden kaydedilir.",
     "Save, open and export surveys": "Ölçümleri kaydet, aç ve dışa aktar",
     "Full report to print and send": "Yazdırılacak ve gönderilecek tam rapor",
     "Reading charts by depth and distance": "Derinlik ve mesafeye göre okuma grafikleri",
@@ -20729,6 +21287,88 @@ const L10N = (() => {
     "Open AI Voice": "Sesli asistanı aç",
     "Reset Defaults": "Varsayılana dön"
   }, zh:{
+    "Help bubbles": "帮助气泡",
+    "Microcontroller compatibility": "微控制器匹配",
+    "Tie the program to one microcontroller serial number": "将程序绑定到一个微控制器序列号",
+    "🪪 This device": "🪪 本设备信息",
+    "Device serial number": "设备序列号",
+    "Operating system": "操作系统",
+    "Windows version": "Windows 版本",
+    "Computer name": "计算机名称",
+    "MAC address": "MAC 地址",
+    "Local IP address": "内网 IP 地址",
+    "Public IP address": "公网 IP 地址",
+    "Browser": "浏览器",
+    "Allowed microcontroller": "允许的微控制器",
+    "Time of reading": "读取时间",
+    "Any — compatibility is off": "任意 — 匹配未启用",
+    "Not read yet": "尚未读取",
+    "The serial number is fixed for this Windows.": "该序列号对此 Windows 固定不变。",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "序列号为临时编号，读取 Windows 信息后固定。",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "浏览器无法读取 MAC 地址和内网地址。请下载读取文件并在 Windows 中打开，然后返回点击“粘贴数据”。",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "读取文件只读取并复制数据。由于未签名，Windows 可能显示警告。",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "公网地址从 api.ipify.org 获取。数据只保存在本设备上。",
+    "📥 Download reading file": "📥 下载读取文件",
+    "📋 Paste data": "📋 粘贴数据",
+    "🌍 Read public address": "🌍 读取公网地址",
+    "📄 Copy device data": "📄 复制设备信息",
+    "Or paste the data here": "或在此粘贴数据",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 打开文件 ERT_Windows_Info.bat，然后返回点击“粘贴数据”",
+    "⚠️ This is not the data of the reading file": "⚠️ 这不是读取文件的数据",
+    "✅ Windows data read": "✅ 已读取 Windows 信息",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 请用 Ctrl+V 将数据粘贴到下方输入框",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ 没有已复制的数据 — 请先打开读取文件",
+    "⏳ Reading the public address...": "⏳ 正在读取公网地址...",
+    "✅ Public address read": "✅ 已读取公网地址",
+    "⚠️ The public address could not be read — check the internet": "⚠️ 无法读取公网地址 — 请检查网络",
+    "📄 Device data copied": "📄 已复制设备信息",
+    "⚠️ The browser refused to copy": "⚠️ 浏览器禁止复制",
+    "🔗 Microcontroller compatibility": "🔗 微控制器匹配",
+    "🔗 Compatibility state": "🔗 匹配状态",
+    "🔒 Compatibility is on": "🔒 匹配已启用",
+    "🔓 Compatibility is off": "🔓 匹配未启用",
+    "The program works only with the registered microcontroller and disconnects any other.": "程序只与已登记的微控制器配合使用，并断开其他微控制器。",
+    "The program accepts any microcontroller.": "程序接受任何微控制器。",
+    "Last connected microcontroller": "最近连接的微控制器",
+    "🔐 Change the setting": "🔐 更改设置",
+    "Microcontroller serial number": "微控制器序列号",
+    "Microcontroller serial number:": "微控制器序列号：",
+    "Microcontroller serial number: {}": "微控制器序列号：{}",
+    "⬇️ Use the last connected serial number": "⬇️ 使用最近连接的序列号",
+    "Factory password": "工厂密码",
+    "💾 Save new serial": "💾 保存新序列号",
+    "🔒 Turn on": "🔒 启用匹配",
+    "🔓 Turn off": "🔓 停用匹配",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "只有工厂密码才能打开此设置，且无法在程序中更改该密码。",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "微控制器在对 IDENT? 的回复中按以下格式发送序列号：",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ 请输入微控制器序列号：至少 4 个英文字母或数字",
+    "⚠️ Type the factory password": "⚠️ 请输入工厂密码",
+    "⛔ Wrong factory password — nothing was changed": "⛔ 工厂密码错误 — 未做任何更改",
+    "🔒 Microcontroller compatibility turned on": "🔒 已启用微控制器匹配",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 已停用匹配 — 程序接受任何微控制器",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ 此微控制器与本程序不匹配 — 已断开连接",
+    "⛔ The microcontroller is not confirmed yet": "⛔ 微控制器尚未确认匹配",
+    "The serial number of the microcontroller is not the registered one": "微控制器的序列号与已登记的不一致",
+    "The microcontroller did not send its serial number": "微控制器未发送序列号",
+    "💬 Help bubbles": "💬 帮助气泡",
+    "On or off, waiting time and size": "开关、等待时间和大小",
+    "Show help bubbles": "显示帮助气泡",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "将鼠标停在按钮或输入框上，经过设定时间后会显示其用途。",
+    "Waiting time before the explanation:": "显示说明前的等待时间：",
+    "s": "秒",
+    "The bubble goes away:": "气泡消失：",
+    "When I move away": "移开时",
+    "After 4 seconds": "4 秒后",
+    "After 8 seconds": "8 秒后",
+    "After 15 seconds": "15 秒后",
+    "Text size in the bubble:": "气泡文字大小：",
+    "Show it also when moving with the arrow keys": "用方向键移动时也显示",
+    "Show it by a long press on a touch screen": "在触摸屏上长按时显示",
+    "Explain readouts and drawings too": "同时说明指标和图形",
+    "Try it here": "在此试用",
+    "Rest on this button": "停在此按钮上",
+    "↺ Original settings": "↺ 恢复原始设置",
+    "The settings are saved on this device by themselves.": "设置会自动保存在此设备上。",
     "Save, open and export surveys": "保存、打开和导出测量",
     "Full report to print and send": "可打印和发送的完整报告",
     "Reading charts by depth and distance": "按深度和距离绘制的读数图",
@@ -22649,6 +23289,88 @@ const L10N = (() => {
     "Open AI Voice": "打开语音助手",
     "Reset Defaults": "恢复默认"
   }, ja:{
+    "Help bubbles": "ヘルプの吹き出し",
+    "Microcontroller compatibility": "マイコンの適合設定",
+    "Tie the program to one microcontroller serial number": "1 台のマイコンのシリアル番号に限定",
+    "🪪 This device": "🪪 この機器の情報",
+    "Device serial number": "機器のシリアル番号",
+    "Operating system": "OS",
+    "Windows version": "Windows のバージョン",
+    "Computer name": "コンピューター名",
+    "MAC address": "MAC アドレス",
+    "Local IP address": "ローカル IP アドレス",
+    "Public IP address": "グローバル IP アドレス",
+    "Browser": "ブラウザー",
+    "Allowed microcontroller": "許可されたマイコン",
+    "Time of reading": "読み取り日時",
+    "Any — compatibility is off": "すべて — 適合設定はオフ",
+    "Not read yet": "まだ読み取っていません",
+    "The serial number is fixed for this Windows.": "シリアル番号はこの Windows で固定です。",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "シリアル番号は仮のものです。Windows の情報を読み取ると固定されます。",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "ブラウザーは MAC アドレスとローカルアドレスを読み取れません。読み取りファイルをダウンロードして Windows で開き、戻って「データを貼り付け」を押してください。",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "読み取りファイルは情報を読み取ってコピーするだけです。署名がないため Windows が警告を表示することがあります。",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "グローバルアドレスは api.ipify.org に問い合わせます。情報はこの機器に残ります。",
+    "📥 Download reading file": "📥 読み取りファイル",
+    "📋 Paste data": "📋 データを貼り付け",
+    "🌍 Read public address": "🌍 グローバルアドレスを取得",
+    "📄 Copy device data": "📄 機器の情報をコピー",
+    "Or paste the data here": "またはここに貼り付け",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 ERT_Windows_Info.bat を開き、戻って「データを貼り付け」を押してください",
+    "⚠️ This is not the data of the reading file": "⚠️ 読み取りファイルのデータではありません",
+    "✅ Windows data read": "✅ Windows の情報を読み取りました",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 下の欄に Ctrl+V で貼り付けてください",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ コピーされたデータがありません — 先に読み取りファイルを開いてください",
+    "⏳ Reading the public address...": "⏳ グローバルアドレスを取得中...",
+    "✅ Public address read": "✅ グローバルアドレスを取得しました",
+    "⚠️ The public address could not be read — check the internet": "⚠️ グローバルアドレスを取得できません — インターネットを確認してください",
+    "📄 Device data copied": "📄 機器の情報をコピーしました",
+    "⚠️ The browser refused to copy": "⚠️ ブラウザーがコピーを拒否しました",
+    "🔗 Microcontroller compatibility": "🔗 マイコンの適合設定",
+    "🔗 Compatibility state": "🔗 適合設定の状態",
+    "🔒 Compatibility is on": "🔒 適合設定はオン",
+    "🔓 Compatibility is off": "🔓 適合設定はオフ",
+    "The program works only with the registered microcontroller and disconnects any other.": "登録したマイコンだけで動作し、ほかのマイコンは切断します。",
+    "The program accepts any microcontroller.": "どのマイコンも使用できます。",
+    "Last connected microcontroller": "最後に接続したマイコン",
+    "🔐 Change the setting": "🔐 設定を変更",
+    "Microcontroller serial number": "マイコンのシリアル番号",
+    "Microcontroller serial number:": "マイコンのシリアル番号:",
+    "Microcontroller serial number: {}": "マイコンのシリアル番号: {}",
+    "⬇️ Use the last connected serial number": "⬇️ 最後に接続した番号を使う",
+    "Factory password": "工場パスワード",
+    "💾 Save new serial": "💾 新しい番号を保存",
+    "🔒 Turn on": "🔒 オンにする",
+    "🔓 Turn off": "🔓 オフにする",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "この設定は工場パスワードでのみ変更でき、パスワードはプログラムでは変更できません。",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "マイコンは IDENT? への応答でシリアル番号を次の形で送ります:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ マイコンのシリアル番号を入力してください: 英数字 4 文字以上",
+    "⚠️ Type the factory password": "⚠️ 工場パスワードを入力してください",
+    "⛔ Wrong factory password — nothing was changed": "⛔ 工場パスワードが違います — 何も変更されていません",
+    "🔒 Microcontroller compatibility turned on": "🔒 マイコンの適合設定をオンにしました",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 適合設定をオフにしました — どのマイコンも使用できます",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ このマイコンはこのプログラムに適合しません — 切断しました",
+    "⛔ The microcontroller is not confirmed yet": "⛔ マイコンの適合はまだ確認されていません",
+    "The serial number of the microcontroller is not the registered one": "マイコンのシリアル番号が登録したものと違います",
+    "The microcontroller did not send its serial number": "マイコンがシリアル番号を送りませんでした",
+    "💬 Help bubbles": "💬 ヘルプの吹き出し",
+    "On or off, waiting time and size": "オン・オフ、待ち時間、大きさ",
+    "Show help bubbles": "ヘルプの吹き出しを表示",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "ボタンや入力欄にマウスを置くと、設定した時間の後に説明が表示されます。",
+    "Waiting time before the explanation:": "説明が出るまでの時間：",
+    "s": "秒",
+    "The bubble goes away:": "吹き出しが消える時：",
+    "When I move away": "離れたとき",
+    "After 4 seconds": "4 秒後",
+    "After 8 seconds": "8 秒後",
+    "After 15 seconds": "15 秒後",
+    "Text size in the bubble:": "吹き出しの文字の大きさ：",
+    "Show it also when moving with the arrow keys": "矢印キーで移動したときも表示",
+    "Show it by a long press on a touch screen": "タッチ画面の長押しで表示",
+    "Explain readouts and drawings too": "表示値と図も説明する",
+    "Try it here": "ここで試す",
+    "Rest on this button": "このボタンの上で止める",
+    "↺ Original settings": "↺ 元の設定",
+    "The settings are saved on this device by themselves.": "設定はこの機器に自動で保存されます。",
     "Save, open and export surveys": "測定の保存・読込・書き出し",
     "Full report to print and send": "印刷・送信用の完全な報告書",
     "Reading charts by depth and distance": "深さと距離ごとの測定値グラフ",
@@ -24569,6 +25291,88 @@ const L10N = (() => {
     "Open AI Voice": "音声アシスタントを開く",
     "Reset Defaults": "初期設定に戻す"
   }, ko:{
+    "Help bubbles": "도움말 풍선",
+    "Microcontroller compatibility": "마이크로컨트롤러 호환",
+    "Tie the program to one microcontroller serial number": "하나의 일련번호에만 연결",
+    "🪪 This device": "🪪 이 장치 정보",
+    "Device serial number": "장치 일련번호",
+    "Operating system": "운영체제",
+    "Windows version": "Windows 버전",
+    "Computer name": "컴퓨터 이름",
+    "MAC address": "MAC 주소",
+    "Local IP address": "내부 IP 주소",
+    "Public IP address": "공인 IP 주소",
+    "Browser": "브라우저",
+    "Allowed microcontroller": "허용된 마이크로컨트롤러",
+    "Time of reading": "읽은 시각",
+    "Any — compatibility is off": "모두 — 호환 꺼짐",
+    "Not read yet": "아직 읽지 않음",
+    "The serial number is fixed for this Windows.": "일련번호는 이 Windows에 고정됩니다.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "일련번호는 임시이며 Windows 정보를 읽은 뒤 고정됩니다.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "브라우저는 MAC 주소와 내부 주소를 읽을 수 없습니다. 읽기 파일을 내려받아 Windows에서 연 뒤 돌아와 “데이터 붙여넣기”를 누르세요.",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "읽기 파일은 데이터를 읽고 복사만 합니다. 서명이 없어 Windows가 경고를 표시할 수 있습니다.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "공인 주소는 api.ipify.org에서 확인합니다. 데이터는 이 장치에만 남습니다.",
+    "📥 Download reading file": "📥 읽기 파일 받기",
+    "📋 Paste data": "📋 데이터 붙여넣기",
+    "🌍 Read public address": "🌍 공인 주소 읽기",
+    "📄 Copy device data": "📄 장치 정보 복사",
+    "Or paste the data here": "또는 여기에 붙여넣기",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 ERT_Windows_Info.bat 파일을 연 뒤 돌아와 “데이터 붙여넣기”를 누르세요",
+    "⚠️ This is not the data of the reading file": "⚠️ 읽기 파일의 데이터가 아닙니다",
+    "✅ Windows data read": "✅ Windows 정보를 읽었습니다",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 아래 칸에 Ctrl+V로 붙여넣으세요",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ 복사된 데이터가 없습니다 — 먼저 읽기 파일을 여세요",
+    "⏳ Reading the public address...": "⏳ 공인 주소를 읽는 중...",
+    "✅ Public address read": "✅ 공인 주소를 읽었습니다",
+    "⚠️ The public address could not be read — check the internet": "⚠️ 공인 주소를 읽지 못했습니다 — 인터넷을 확인하세요",
+    "📄 Device data copied": "📄 장치 정보를 복사했습니다",
+    "⚠️ The browser refused to copy": "⚠️ 브라우저가 복사를 막았습니다",
+    "🔗 Microcontroller compatibility": "🔗 마이크로컨트롤러 호환",
+    "🔗 Compatibility state": "🔗 호환 상태",
+    "🔒 Compatibility is on": "🔒 호환 켜짐",
+    "🔓 Compatibility is off": "🔓 호환 꺼짐",
+    "The program works only with the registered microcontroller and disconnects any other.": "등록된 마이크로컨트롤러에서만 작동하며 다른 것은 연결을 끊습니다.",
+    "The program accepts any microcontroller.": "모든 마이크로컨트롤러를 허용합니다.",
+    "Last connected microcontroller": "마지막으로 연결된 마이크로컨트롤러",
+    "🔐 Change the setting": "🔐 설정 변경",
+    "Microcontroller serial number": "마이크로컨트롤러 일련번호",
+    "Microcontroller serial number:": "마이크로컨트롤러 일련번호:",
+    "Microcontroller serial number: {}": "마이크로컨트롤러 일련번호: {}",
+    "⬇️ Use the last connected serial number": "⬇️ 마지막 연결 일련번호 사용",
+    "Factory password": "공장 비밀번호",
+    "💾 Save new serial": "💾 새 일련번호 저장",
+    "🔒 Turn on": "🔒 켜기",
+    "🔓 Turn off": "🔓 끄기",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "공장 비밀번호로만 이 설정을 열 수 있으며, 비밀번호는 프로그램에서 바꿀 수 없습니다.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "마이크로컨트롤러는 IDENT? 응답에 일련번호를 다음 형식으로 보냅니다:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ 마이크로컨트롤러 일련번호를 입력하세요: 영문자나 숫자 4자 이상",
+    "⚠️ Type the factory password": "⚠️ 공장 비밀번호를 입력하세요",
+    "⛔ Wrong factory password — nothing was changed": "⛔ 공장 비밀번호가 틀렸습니다 — 변경된 것이 없습니다",
+    "🔒 Microcontroller compatibility turned on": "🔒 마이크로컨트롤러 호환을 켰습니다",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 호환을 껐습니다 — 모든 마이크로컨트롤러를 허용합니다",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ 이 마이크로컨트롤러는 이 프로그램과 맞지 않습니다 — 연결을 끊었습니다",
+    "⛔ The microcontroller is not confirmed yet": "⛔ 마이크로컨트롤러가 아직 확인되지 않았습니다",
+    "The serial number of the microcontroller is not the registered one": "마이크로컨트롤러의 일련번호가 등록된 것과 다릅니다",
+    "The microcontroller did not send its serial number": "마이크로컨트롤러가 일련번호를 보내지 않았습니다",
+    "💬 Help bubbles": "💬 도움말 풍선",
+    "On or off, waiting time and size": "켜기, 대기 시간, 크기",
+    "Show help bubbles": "도움말 풍선 표시",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "버튼이나 입력란에 마우스를 올려 두면 설정한 시간 뒤에 기능 설명이 나타납니다.",
+    "Waiting time before the explanation:": "설명이 나타나기까지의 시간:",
+    "s": "초",
+    "The bubble goes away:": "풍선이 사라지는 때:",
+    "When I move away": "벗어날 때",
+    "After 4 seconds": "4초 후",
+    "After 8 seconds": "8초 후",
+    "After 15 seconds": "15초 후",
+    "Text size in the bubble:": "풍선 글자 크기:",
+    "Show it also when moving with the arrow keys": "방향키로 이동할 때도 표시",
+    "Show it by a long press on a touch screen": "터치 화면에서 길게 누르면 표시",
+    "Explain readouts and drawings too": "표시값과 그림도 설명",
+    "Try it here": "여기서 시험",
+    "Rest on this button": "이 버튼 위에 머무르기",
+    "↺ Original settings": "↺ 원래 설정",
+    "The settings are saved on this device by themselves.": "설정은 이 장치에 자동으로 저장됩니다.",
     "Save, open and export surveys": "측정 저장, 열기, 내보내기",
     "Full report to print and send": "인쇄하고 보낼 전체 보고서",
     "Reading charts by depth and distance": "깊이와 거리별 측정값 그래프",
@@ -26489,6 +27293,88 @@ const L10N = (() => {
     "Open AI Voice": "음성 도우미 열기",
     "Reset Defaults": "기본값으로 되돌리기"
   }, pt:{
+    "Help bubbles": "Balões de ajuda",
+    "Microcontroller compatibility": "Compatibilidade do microcontrolador",
+    "Tie the program to one microcontroller serial number": "Vincular o programa a um só número de série",
+    "🪪 This device": "🪪 Este equipamento",
+    "Device serial number": "N.º de série do equipamento",
+    "Operating system": "Sistema operacional",
+    "Windows version": "Versão do Windows",
+    "Computer name": "Nome do computador",
+    "MAC address": "Endereço MAC",
+    "Local IP address": "Endereço IP local",
+    "Public IP address": "Endereço IP público",
+    "Browser": "Navegador",
+    "Allowed microcontroller": "Microcontrolador permitido",
+    "Time of reading": "Hora da leitura",
+    "Any — compatibility is off": "Qualquer um — compatibilidade desativada",
+    "Not read yet": "Ainda não lido",
+    "The serial number is fixed for this Windows.": "O número de série é fixo para este Windows.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "O número de série é provisório. Fica fixo após a leitura dos dados do Windows.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "Um navegador não consegue ler o endereço MAC nem o endereço local. Baixe o arquivo de leitura, abra-o no Windows, volte e pressione “Colar dados”.",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "O arquivo de leitura apenas lê e copia os dados. O Windows pode mostrar um aviso porque ele não é assinado.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "O endereço público é consultado em api.ipify.org. Os dados ficam neste equipamento.",
+    "📥 Download reading file": "📥 Baixar arquivo de leitura",
+    "📋 Paste data": "📋 Colar dados",
+    "🌍 Read public address": "🌍 Ler endereço público",
+    "📄 Copy device data": "📄 Copiar dados do equipamento",
+    "Or paste the data here": "Ou cole os dados aqui",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 Abra o arquivo ERT_Windows_Info.bat, volte e pressione “Colar dados”",
+    "⚠️ This is not the data of the reading file": "⚠️ Estes não são os dados do arquivo de leitura",
+    "✅ Windows data read": "✅ Dados do Windows lidos",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 Cole os dados na caixa abaixo com Ctrl+V",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ Nada foi copiado — abra primeiro o arquivo de leitura",
+    "⏳ Reading the public address...": "⏳ Lendo o endereço público...",
+    "✅ Public address read": "✅ Endereço público lido",
+    "⚠️ The public address could not be read — check the internet": "⚠️ Não foi possível ler o endereço público — verifique a internet",
+    "📄 Device data copied": "📄 Dados copiados",
+    "⚠️ The browser refused to copy": "⚠️ O navegador impediu a cópia",
+    "🔗 Microcontroller compatibility": "🔗 Compatibilidade do microcontrolador",
+    "🔗 Compatibility state": "🔗 Estado da compatibilidade",
+    "🔒 Compatibility is on": "🔒 Compatibilidade ativada",
+    "🔓 Compatibility is off": "🔓 Compatibilidade desativada",
+    "The program works only with the registered microcontroller and disconnects any other.": "O programa funciona apenas com o microcontrolador registrado e desconecta qualquer outro.",
+    "The program accepts any microcontroller.": "O programa aceita qualquer microcontrolador.",
+    "Last connected microcontroller": "Último microcontrolador conectado",
+    "🔐 Change the setting": "🔐 Alterar a configuração",
+    "Microcontroller serial number": "N.º de série do microcontrolador",
+    "Microcontroller serial number:": "N.º de série do microcontrolador:",
+    "Microcontroller serial number: {}": "N.º de série do microcontrolador: {}",
+    "⬇️ Use the last connected serial number": "⬇️ Usar o último número conectado",
+    "Factory password": "Senha de fábrica",
+    "💾 Save new serial": "💾 Salvar novo número",
+    "🔒 Turn on": "🔒 Ativar",
+    "🔓 Turn off": "🔓 Desativar",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "Somente a senha de fábrica abre esta configuração, e ela não pode ser alterada no programa.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "O microcontrolador envia o número de série na resposta a IDENT? nesta forma:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ Digite o número de série do microcontrolador: pelo menos 4 letras latinas ou algarismos",
+    "⚠️ Type the factory password": "⚠️ Digite a senha de fábrica",
+    "⛔ Wrong factory password — nothing was changed": "⛔ Senha de fábrica incorreta — nada foi alterado",
+    "🔒 Microcontroller compatibility turned on": "🔒 Compatibilidade do microcontrolador ativada",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 Compatibilidade desativada — o programa aceita qualquer microcontrolador",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ Este microcontrolador não corresponde a este programa — desconectado",
+    "⛔ The microcontroller is not confirmed yet": "⛔ O microcontrolador ainda não foi confirmado",
+    "The serial number of the microcontroller is not the registered one": "O número de série do microcontrolador não é o registrado",
+    "The microcontroller did not send its serial number": "O microcontrolador não enviou o número de série",
+    "💬 Help bubbles": "💬 Balões de ajuda",
+    "On or off, waiting time and size": "Ativar, tempo de espera e tamanho",
+    "Show help bubbles": "Mostrar balões de ajuda",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Deixe o mouse sobre um botão ou campo: após o tempo definido, a função é explicada.",
+    "Waiting time before the explanation:": "Tempo antes da explicação:",
+    "s": "s",
+    "The bubble goes away:": "O balão desaparece:",
+    "When I move away": "Quando eu me afastar",
+    "After 4 seconds": "Após 4 segundos",
+    "After 8 seconds": "Após 8 segundos",
+    "After 15 seconds": "Após 15 segundos",
+    "Text size in the bubble:": "Tamanho do texto no balão:",
+    "Show it also when moving with the arrow keys": "Mostrar também ao mover com as setas",
+    "Show it by a long press on a touch screen": "Mostrar com toque longo na tela sensível",
+    "Explain readouts and drawings too": "Explicar também indicadores e desenhos",
+    "Try it here": "Experimente aqui",
+    "Rest on this button": "Fique sobre este botão",
+    "↺ Original settings": "↺ Configurações originais",
+    "The settings are saved on this device by themselves.": "As configurações são salvas automaticamente neste aparelho.",
     "Save, open and export surveys": "Salvar, abrir e exportar levantamentos",
     "Full report to print and send": "Relatório completo para imprimir e enviar",
     "Reading charts by depth and distance": "Gráficos de leituras por profundidade e distância",
@@ -28409,6 +29295,88 @@ const L10N = (() => {
     "Open AI Voice": "Abrir o assistente de voz",
     "Reset Defaults": "Restaurar padrão"
   }, it:{
+    "Microcontroller compatibility": "Compatibilità del microcontrollore",
+    "Tie the program to one microcontroller serial number": "Collega il programma a un solo numero di serie",
+    "🪪 This device": "🪪 Questo dispositivo",
+    "Device serial number": "Numero di serie del dispositivo",
+    "Operating system": "Sistema operativo",
+    "Windows version": "Versione di Windows",
+    "Computer name": "Nome del computer",
+    "MAC address": "Indirizzo MAC",
+    "Local IP address": "Indirizzo IP locale",
+    "Public IP address": "Indirizzo IP pubblico",
+    "Browser": "Browser",
+    "Allowed microcontroller": "Microcontrollore consentito",
+    "Time of reading": "Ora della lettura",
+    "Any — compatibility is off": "Qualsiasi — compatibilità disattivata",
+    "Not read yet": "Non ancora letto",
+    "The serial number is fixed for this Windows.": "Il numero di serie è fisso per questo Windows.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "Il numero di serie è provvisorio. Diventa fisso dopo la lettura dei dati di Windows.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "Un browser non può leggere l’indirizzo MAC e l’indirizzo locale. Scaricate il file di lettura, apritelo in Windows, poi tornate qui e premete «Incolla dati».",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "Il file di lettura legge soltanto i dati e li copia. Windows può mostrare un avviso perché il file non è firmato.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "L’indirizzo pubblico viene richiesto ad api.ipify.org. I dati restano su questo dispositivo.",
+    "📥 Download reading file": "📥 Scarica file di lettura",
+    "📋 Paste data": "📋 Incolla dati",
+    "🌍 Read public address": "🌍 Leggi indirizzo pubblico",
+    "📄 Copy device data": "📄 Copia dati",
+    "Or paste the data here": "Oppure incollate qui i dati",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 Aprite il file ERT_Windows_Info.bat, poi tornate qui e premete «Incolla dati»",
+    "⚠️ This is not the data of the reading file": "⚠️ Questi non sono i dati del file di lettura",
+    "✅ Windows data read": "✅ Dati di Windows letti",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 Incollate i dati nella casella qui sotto con Ctrl+V",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ Nessun dato copiato — aprite prima il file di lettura",
+    "⏳ Reading the public address...": "⏳ Lettura dell’indirizzo pubblico...",
+    "✅ Public address read": "✅ Indirizzo pubblico letto",
+    "⚠️ The public address could not be read — check the internet": "⚠️ Impossibile leggere l’indirizzo pubblico — controllate Internet",
+    "📄 Device data copied": "📄 Dati copiati",
+    "⚠️ The browser refused to copy": "⚠️ Il browser non ha permesso la copia",
+    "🔗 Microcontroller compatibility": "🔗 Compatibilità del microcontrollore",
+    "🔗 Compatibility state": "🔗 Stato della compatibilità",
+    "🔒 Compatibility is on": "🔒 Compatibilità attiva",
+    "🔓 Compatibility is off": "🔓 Compatibilità disattivata",
+    "The program works only with the registered microcontroller and disconnects any other.": "Il programma funziona solo con il microcontrollore registrato e scollega qualsiasi altro.",
+    "The program accepts any microcontroller.": "Il programma accetta qualsiasi microcontrollore.",
+    "Last connected microcontroller": "Ultimo microcontrollore collegato",
+    "🔐 Change the setting": "🔐 Modifica l’impostazione",
+    "Microcontroller serial number": "Numero di serie del microcontrollore",
+    "Microcontroller serial number:": "Numero di serie del microcontrollore:",
+    "Microcontroller serial number: {}": "Numero di serie del microcontrollore: {}",
+    "⬇️ Use the last connected serial number": "⬇️ Usa l’ultimo numero collegato",
+    "Factory password": "Password di fabbrica",
+    "💾 Save new serial": "💾 Salva numero",
+    "🔒 Turn on": "🔒 Attiva",
+    "🔓 Turn off": "🔓 Disattiva",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "Solo la password di fabbrica apre questa impostazione e non può essere cambiata nel programma.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "Il microcontrollore invia il numero di serie nella risposta a IDENT? in questa forma:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ Scrivete il numero di serie del microcontrollore: almeno 4 lettere latine o cifre",
+    "⚠️ Type the factory password": "⚠️ Scrivete la password di fabbrica",
+    "⛔ Wrong factory password — nothing was changed": "⛔ Password di fabbrica errata — nulla è stato modificato",
+    "🔒 Microcontroller compatibility turned on": "🔒 Compatibilità del microcontrollore attivata",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 Compatibilità disattivata — il programma accetta qualsiasi microcontrollore",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ Questo microcontrollore non corrisponde al programma — scollegato",
+    "⛔ The microcontroller is not confirmed yet": "⛔ Il microcontrollore non è ancora confermato",
+    "The serial number of the microcontroller is not the registered one": "Il numero di serie del microcontrollore non è quello registrato",
+    "The microcontroller did not send its serial number": "Il microcontrollore non ha inviato il numero di serie",
+    "Help bubbles": "Fumetti di aiuto",
+    "💬 Help bubbles": "💬 Fumetti di aiuto",
+    "On or off, waiting time and size": "Attivazione, attesa e dimensione",
+    "Show help bubbles": "Mostra i fumetti di aiuto",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Fermate il mouse su un pulsante o una casella. Dopo il tempo impostato ne viene spiegata la funzione.",
+    "Waiting time before the explanation:": "Attesa prima della spiegazione:",
+    "s": "s",
+    "The bubble goes away:": "Il fumetto scompare:",
+    "When I move away": "Quando mi sposto",
+    "After 4 seconds": "Dopo 4 secondi",
+    "After 8 seconds": "Dopo 8 secondi",
+    "After 15 seconds": "Dopo 15 secondi",
+    "Text size in the bubble:": "Dimensione del testo nel fumetto:",
+    "Show it also when moving with the arrow keys": "Mostra anche spostandosi con le frecce",
+    "Show it by a long press on a touch screen": "Mostra con una pressione prolungata sul touch screen",
+    "Explain readouts and drawings too": "Spiega anche letture e disegni",
+    "Try it here": "Provate qui",
+    "Rest on this button": "Fermatevi su questo pulsante",
+    "↺ Original settings": "↺ Impostazioni originali",
+    "The settings are saved on this device by themselves.": "Le impostazioni si salvano da sole su questo dispositivo.",
     "Save, open and export surveys": "Salva, apri ed esporta i rilievi",
     "Full report to print and send": "Rapporto completo da stampare e inviare",
     "Reading charts by depth and distance": "Grafici delle letture per profondità e distanza",
@@ -30329,6 +31297,88 @@ const L10N = (() => {
     "Open AI Voice": "Apri l'assistente vocale",
     "Reset Defaults": "Ripristina valori predefiniti"
   }, ru:{
+    "Help bubbles": "Всплывающие подсказки",
+    "Microcontroller compatibility": "Совместимость с микроконтроллером",
+    "Tie the program to one microcontroller serial number": "Привязка программы к одному серийному номеру",
+    "🪪 This device": "🪪 Это устройство",
+    "Device serial number": "Серийный номер устройства",
+    "Operating system": "Операционная система",
+    "Windows version": "Версия Windows",
+    "Computer name": "Имя компьютера",
+    "MAC address": "MAC-адрес",
+    "Local IP address": "Локальный IP-адрес",
+    "Public IP address": "Внешний IP-адрес",
+    "Browser": "Браузер",
+    "Allowed microcontroller": "Разрешённый микроконтроллер",
+    "Time of reading": "Время чтения",
+    "Any — compatibility is off": "Любой — совместимость выключена",
+    "Not read yet": "Ещё не прочитано",
+    "The serial number is fixed for this Windows.": "Серийный номер постоянен для этой Windows.",
+    "The serial number is temporary. It becomes fixed after the Windows data is read.": "Серийный номер временный. Он станет постоянным после чтения данных Windows.",
+    "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.": "Браузер не может прочитать MAC-адрес и локальный адрес. Скачайте файл чтения, откройте его в Windows, затем вернитесь и нажмите «Вставить данные».",
+    "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.": "Файл чтения только читает и копирует данные. Windows может показать предупреждение, так как он не подписан.",
+    "The public address is asked from api.ipify.org. The data stays on this device.": "Внешний адрес запрашивается у api.ipify.org. Данные остаются на этом устройстве.",
+    "📥 Download reading file": "📥 Скачать файл чтения",
+    "📋 Paste data": "📋 Вставить данные",
+    "🌍 Read public address": "🌍 Узнать внешний адрес",
+    "📄 Copy device data": "📄 Копировать данные",
+    "Or paste the data here": "Или вставьте данные сюда",
+    "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”": "📥 Откройте файл ERT_Windows_Info.bat, затем вернитесь и нажмите «Вставить данные»",
+    "⚠️ This is not the data of the reading file": "⚠️ Это не данные файла чтения",
+    "✅ Windows data read": "✅ Данные Windows прочитаны",
+    "📋 Paste the data in the box below with Ctrl+V": "📋 Вставьте данные в поле ниже клавишами Ctrl+V",
+    "⚠️ Nothing is copied — open the reading file first": "⚠️ Нет скопированных данных — сначала откройте файл чтения",
+    "⏳ Reading the public address...": "⏳ Запрос внешнего адреса...",
+    "✅ Public address read": "✅ Внешний адрес получен",
+    "⚠️ The public address could not be read — check the internet": "⚠️ Не удалось узнать внешний адрес — проверьте интернет",
+    "📄 Device data copied": "📄 Данные скопированы",
+    "⚠️ The browser refused to copy": "⚠️ Браузер запретил копирование",
+    "🔗 Microcontroller compatibility": "🔗 Совместимость с микроконтроллером",
+    "🔗 Compatibility state": "🔗 Состояние совместимости",
+    "🔒 Compatibility is on": "🔒 Совместимость включена",
+    "🔓 Compatibility is off": "🔓 Совместимость выключена",
+    "The program works only with the registered microcontroller and disconnects any other.": "Программа работает только с записанным микроконтроллером и отключает любой другой.",
+    "The program accepts any microcontroller.": "Программа принимает любой микроконтроллер.",
+    "Last connected microcontroller": "Последний подключённый микроконтроллер",
+    "🔐 Change the setting": "🔐 Изменить настройку",
+    "Microcontroller serial number": "Серийный номер микроконтроллера",
+    "Microcontroller serial number:": "Серийный номер микроконтроллера:",
+    "Microcontroller serial number: {}": "Серийный номер микроконтроллера: {}",
+    "⬇️ Use the last connected serial number": "⬇️ Взять последний подключённый номер",
+    "Factory password": "Заводской пароль",
+    "💾 Save new serial": "💾 Сохранить номер",
+    "🔒 Turn on": "🔒 Включить",
+    "🔓 Turn off": "🔓 Выключить",
+    "Only the factory password opens this setting, and it cannot be changed in the program.": "Эту настройку открывает только заводской пароль, изменить его в программе нельзя.",
+    "The microcontroller sends its serial number in its reply to IDENT? in this form:": "Микроконтроллер передаёт серийный номер в ответе на IDENT? в таком виде:",
+    "⚠️ Type the microcontroller serial number: at least 4 English letters or digits": "⚠️ Введите серийный номер микроконтроллера: не менее 4 латинских букв или цифр",
+    "⚠️ Type the factory password": "⚠️ Введите заводской пароль",
+    "⛔ Wrong factory password — nothing was changed": "⛔ Неверный заводской пароль — ничего не изменено",
+    "🔒 Microcontroller compatibility turned on": "🔒 Совместимость с микроконтроллером включена",
+    "🔓 Compatibility turned off — the program accepts any microcontroller": "🔓 Совместимость выключена — программа принимает любой микроконтроллер",
+    "⛔ This microcontroller does not match this program — disconnected": "⛔ Этот микроконтроллер не подходит к этой программе — соединение разорвано",
+    "⛔ The microcontroller is not confirmed yet": "⛔ Микроконтроллер ещё не подтверждён",
+    "The serial number of the microcontroller is not the registered one": "Серийный номер микроконтроллера не совпадает с записанным",
+    "The microcontroller did not send its serial number": "Микроконтроллер не передал серийный номер",
+    "💬 Help bubbles": "💬 Всплывающие подсказки",
+    "On or off, waiting time and size": "Включение, задержка и размер",
+    "Show help bubbles": "Показывать подсказки",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Задержите мышь на кнопке или поле: через заданное время появится пояснение.",
+    "Waiting time before the explanation:": "Задержка перед пояснением:",
+    "s": "с",
+    "The bubble goes away:": "Подсказка исчезает:",
+    "When I move away": "Когда я отвожу курсор",
+    "After 4 seconds": "Через 4 секунды",
+    "After 8 seconds": "Через 8 секунд",
+    "After 15 seconds": "Через 15 секунд",
+    "Text size in the bubble:": "Размер текста подсказки:",
+    "Show it also when moving with the arrow keys": "Показывать и при переходе стрелками",
+    "Show it by a long press on a touch screen": "Показывать долгим нажатием на сенсорном экране",
+    "Explain readouts and drawings too": "Пояснять также показатели и рисунки",
+    "Try it here": "Попробуйте здесь",
+    "Rest on this button": "Задержитесь на этой кнопке",
+    "↺ Original settings": "↺ Исходные настройки",
+    "The settings are saved on this device by themselves.": "Настройки сохраняются на этом устройстве автоматически.",
     "Save, open and export surveys": "Сохранить, открыть и выгрузить съёмку",
     "Full report to print and send": "Полный отчёт для печати и отправки",
     "Reading charts by depth and distance": "Графики по глубине и расстоянию",
