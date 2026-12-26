@@ -10390,10 +10390,23 @@ window.ERT_LIBRARY = (() => {
       t:['الأقطاب الأربعة على أركان مربع ضلعه s. بتدوير المربع تُعرف جهة الشقوق، لأن المقاومة تختلف مع الاتجاه.', 'The four electrodes stand on the corners of a square of side s. Turning the square shows the direction of fractures, as resistivity changes with direction.'] }
   };
   // One table for every array: K, and the median depth over a and over the length on the line (docs/science/k-depth.md, checked by tests/depth_table.py)
-  const depthRows = () => { const D = { wenner:n => [0, 3*n, n, 2*n], wenner_beta:n => [n, 0, 2*n, 3*n], wenner_gamma:n => [0, 2*n, n, 3*n], schlum:n => [0, 2*n+1, n, n+1], dipole:n => [1, 0, n+1, n+2], pole_dipole:n => [0, null, n, n+1], pole_pole:n => [0, null, n, null] };
-    const row = (k, m, t, len) => [k, m.k, ...[1, 2, 3, 4, 6].map(n => medianOf(t(n))), medianOf(t(6)) / len(6)];
-    return [...Object.keys(D).map(k => row(k, ARR[k], n => { const q = D[k](n).map(v => v === null ? 0 : v + 1); return arrTerms(...q); }, n => Math.max(...D[k](n)))), ...Object.keys(OFF).map(k => row(k, OFF[k], OFF[k].d, n => k === 'square_array' ? n * Math.SQRT2 : Math.hypot(n, 1)))]; };
+  const LAY = { wenner:n => [0, 3*n, n, 2*n], wenner_beta:n => [n, 0, 2*n, 3*n], wenner_gamma:n => [0, 2*n, n, 3*n], schlum:n => [0, 2*n+1, n, n+1], dipole:n => [1, 0, n+1, n+2], pole_dipole:n => [0, null, n, n+1], pole_pole:n => [0, null, n, null] }; // A, B, M, N at level n; null = remote
+  const layTerms = (k, n) => arrTerms(...LAY[k](n).map(v => v === null ? 0 : v + 1));
+  const depthRows = () => { const row = (k, m, t, len) => [k, m.k, ...[1, 2, 3, 4, 6].map(n => medianOf(t(n))), medianOf(t(6)) / len(6)];
+    return [...Object.keys(LAY).map(k => row(k, ARR[k], n => layTerms(k, n), n => Math.max(...LAY[k](n)))), ...Object.keys(OFF).map(k => row(k, OFF[k], OFF[k].d, n => k === 'square_array' ? n * Math.SQRT2 : Math.hypot(n, 1)))]; };
   const depthTable = () => depthRows().map(([k, K, ...z]) => `| ${nameOf(k)} | ${K.replace('K = ', '')} | ${z.map(v => f(v, 3)).join(' | ')}`).join('\n');
+  // Expected signal in uniform ground: dV = rho I / K (docs/science/signal.md, checked by tests/signal.py). SIG: mA, ohm-m, mV, target depth and stake in m
+  const SIG = { I:30, rho:100, U:10, z:30, rod:.3, d:.012, Imin:5, Imax:100 }, SIG_N = [1, 2, 3, 4, 6], SIG_RHO = [30, 100, 300, 1000, 2000, 5000];
+  const kOf = t => 2 * Math.PI / Math.abs(t.reduce((s, [g, r]) => s + g / r, 0)), f3 = v => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(3);
+  // [array, signal in mV at the present spacing, at median depth SIG.z, greatest median depth in m with SIG.U or more], each for the levels SIG_N
+  const sigRows = () => { const c = SIG.I * SIG.rho, a = spM(); return Object.keys(LAY).map(k => { const q = SIG_N.map(n => { const t = layTerms(k, n); return [kOf(t), medianOf(t)]; }); return [k, q.map(([K]) => c / (K * a)), q.map(([K, z]) => c * z / K / SIG.z), q.map(([K, z]) => c * z / K / SIG.U)]; }); };
+  const sigTable = i => sigRows().map(r => `| ${nameOf(r[0])} | ${r[i].map(f3).join(' | ')}`).join('\n');
+  // every reading of the present setting: how many are weaker than 10 mV and 1 mV
+  const sigCount = k => { const v = arrayQuads(k, S.count).map(q => SIG.I * SIG.rho / kOf(arrTerms(q.a, q.b, q.m, q.n)) / spM()), w = u => v.filter(x => x < u).length; return [v.length, Math.min(...v), w(10), w(1)]; };
+  const sigLive = () => Object.keys(ARR).map(k => { const [n, lo, w10, w1] = sigCount(k), pc = w => `${w} (${Math.round(w / n * 100)}%)`; return `| ${nameOf(k)} | ${n} | ${f3(lo)} | ${pc(w10)} | ${pc(w1)}`; }).join('\n');
+  // contact of one stake, and the current it allows at 60 V and 120 V (design figures of docs/hardware-spec.md; a calculation, never a command)
+  const stakeR = rho => rho / (2 * Math.PI * SIG.rod) * (Math.log(8 * SIG.rod / SIG.d) - 1), stakeI = (rho, V) => Math.min(SIG.Imax, V / (2 * stakeR(rho)) * 1000);
+  const stakeTable = () => SIG_RHO.map(r => { const c = V => { const i = stakeI(r, V); return i < SIG.Imin ? `${f3(i)} (${T('أقل من الحد', 'below the limit')})` : i === SIG.Imax ? `${i} (${T('الحد الأعلى', 'upper limit')})` : f3(i); }; return `| ${r} | ${f3(stakeR(r))} | ${c(60)} | ${c(120)} | ${f3(r * stakeI(r, 120) / (20 * Math.PI))}`; }).join('\n');
   // how the electrodes are laid out, for the books
   const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('الرص', 'Layout')}:** ${g.lay[i]}
 ${k === 'full_matrix' ? '' : `- **${T('ثابت', 'Fixed')}:** ${g.fixed} — **${T('يتحرك', 'Moves')}:** ${g.moving}\n`}- **${T('في العملية الواحدة', 'Within one operation')}:** ${g.op[i]}${g.rem ? `\n- **${T('القطب البعيد', 'Remote electrode')}:** ${g.rem[i]}` : ''}`; };
@@ -11283,6 +11296,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'كتاب المصفوفات: قوة الإشارة المتوقعة لكل مصفوفة، وأكبر عمق فوق حد الجهد، والتيار الذي يسمح به التلامس', 'Arrays book: expected signal of every array, greatest depth above a voltage limit, and the current the contact allows'],
     ['2026-12-26', 'طريقة رص كل مصفوفة: رسم متحرك يبين القطبية والقطب الثابت والمتحرك، من زر «طريقة الرص» أسفل الشاشة ومن صفحة في الإعدادات، والشرح نفسه في كتاب المصفوفات وكتاب التشغيل والمتحدث الذكي، مع خطأ القطبين البعيدين في Pole-Pole', 'How every array is laid out: a moving drawing shows polarity and which electrodes stay fixed or move, from the "Array layout" grip at the bottom and from a settings page, with the same explanation in the arrays book, the operation book and the assistant, and the remote-electrode error of Pole-Pole'],
     ['2026-12-26', 'خريطة حساسية محسوبة لكل مصفوفة في كتاب المصفوفات: أين يؤثر كل جزء من الأرض في القراءة، وأين يكون تأثيره معكوسًا', 'A calculated sensitivity map for every array in the arrays book: where each part of the ground acts on the reading, and where its effect is reversed'],
     ['2026-12-26', 'جدول واحد للمعامل K والعمق المتوسط لكل المصفوفات مع مصادره وحدوده، وتصحيح خطأ بعد القطبين البعيدين في Pole-Pole', 'One table of K and median depth for every array with its sources and limits, and the remote-electrode error of Pole-Pole corrected'],
@@ -11299,7 +11313,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11421,7 +11435,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS };
+  return { open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================

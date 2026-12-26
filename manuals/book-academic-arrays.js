@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock } = ctx;
+  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -88,7 +88,7 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
 | المصفوفة العلمية | المعامل الهندسي K | تدهور SNR | الدقة الأفقية | الدقة الرأسية | عدد القراءات الآن | أقصى عمق متوسط الآن
 ${Object.keys(ARR).map(k => {
   const q = arrayQuads(k, N);
-  const snr = { full_matrix:'مرتفع/متنوع', wenner:'1/n (الأقوى)', wenner_beta:'1/n (ثلث ألفا)', wenner_gamma:'1/n (قوي)', schlum:'1/n² (جيد جداً)', dipole:'1/n³ (الأضعف)', gradient:'قوي جداً', pole_dipole:'1/n² (قوي)', pole_pole:'1/n (قوي/ضوضاء تيلورية)', reciprocal:'مضاعف للتحقق' }[k] || '—';
+  const snr = { full_matrix:'مرتفع/متنوع', wenner:'1/n (الأقوى)', wenner_beta:'1/n (ثلث ألفا)', wenner_gamma:'1/n (قوي)', schlum:'1/n² (جيد جداً)', dipole:'1/n³ (الأضعف)', gradient:'قوي قرب A، أضعف في الوسط', pole_dipole:'1/n² (قوي)', pole_pole:'1/n (قوي/ضوضاء تيلورية)', reciprocal:'مضاعف للتحقق' }[k] || '—';
   const hr = { full_matrix:'ممتازة', wenner:'متوسطة', wenner_beta:'عالية', wenner_gamma:'متوسطة', schlum:'جيدة جداً', dipole:'الأعلى', gradient:'عالية', pole_dipole:'عالية جداً', pole_pole:'منخفضة', reciprocal:'مرجعية QC' }[k] || '—';
   const vr = { full_matrix:'ممتازة', wenner:'الأعلى', wenner_beta:'متوسطة', wenner_gamma:'عالية', schlum:'ممتازة', dipole:'متوسطة', gradient:'عالية', pole_dipole:'جيدة جداً', pole_pole:'متوسطة', reciprocal:'مرجعية QC' }[k] || '—';
   return `| ${nameOf(k)} | ${ARR[k].k} | ${snr} | ${hr} | ${vr} | ${q.length} | ${f(q.reach * a, 1)} م`;
@@ -111,7 +111,50 @@ ${depthTable()}
 - **الأزرق (سالب):** زيادة المقاومة في هذا المكان تخفض القراءة. لذلك قد يظهر جسم سطحي قريب من الأقطاب بعكس حقيقته.
 - **الخط المتقطع:** العمق الوسيط z_e.
 ! ألوان هذه الخرائط هي مقدار التأثير فقط، وليست مقاومة ولا صورة لما تحت الأرض. وهي لأرض متجانسة؛ في الأرض الحقيقية يتغير مسار التيار فتتغير الخريطة.
-المصدر: Loke (2015)، الأقسام 2.4 و2.5.`,
+المصدر: Loke (2015)، الأقسام 2.4 و2.5.
+
+### قوة الإشارة: هل يمكن قياس هذه القراءة؟
+في أرض متجانسة، الجهد المتوقع بين M وN هو:
+= ΔV = ρ · I / K    (ρ بالأوم·متر، I بالمللي أمبير، K بالمتر، ΔV بالمللي فولت)
+الجداول التالية محسوبة لتيار 30 مللي أمبير وأرض 100 أوم·متر. الجهد يتناسب مع التيار ومع المقاومة: مع 100 مللي أمبير اضرب في 3.33.
+
+**الجهد بالمللي فولت بمسافتك الحالية (a = ${f(a)} م)**
+| المصفوفة | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
+${sigTable(1)}
+
+**الجهد بالمللي فولت عندما يكون العمق الوسيط 30 مترًا**
+هنا تتغير المسافة a لتصل كل مصفوفة إلى العمق نفسه، فتكون المقارنة عادلة.
+| المصفوفة | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
+${sigTable(2)}
+الوصول إلى العمق بمسافة كبيرة ومستوى صغير يعطي إشارة أقوى من مسافة صغيرة ومستوى كبير، لكن التفاصيل تقل. وإذا كبرت المصفوفة كلها بالنسبة نفسها فإن مضاعفة العمق تخفض الجهد إلى النصف.
+
+**أكبر عمق وسيط بالمتر يبقى فيه الجهد 10 مللي فولت أو أكثر**
+| المصفوفة | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
+${sigTable(3)}
+الحد 10 مللي فولت ليس قانونًا: في مسح منشور على رمل جاف كانت معظم الأخطاء الكبيرة في قراءات أقل منه (Zhou وDahlin 2003). في موقع هادئ وتلامس جيد يمكن قياس أقل منه. إذا كان حد موقعك 1 مللي فولت فاضرب العمق في 10.
+في Multi-Gradient، إذا كان الطول من A إلى B يساوي 11a، فالجهد عند عمق 30 مترًا نحو 4.3 مللي فولت قرب قطب التيار و2.2 في الوسط.
+
+**قراءات إعدادك الحالي كلها (${N} قطبًا، a = ${f(a)} م)**
+| المصفوفة | عدد القراءات | أضعف جهد (مللي فولت) | أقل من 10 مللي فولت | أقل من 1 مللي فولت
+${sigLive()}
+
+### التيار الذي يسمح به التلامس
+التيار لا يحدده الجهاز وحده، بل تلامس القطبين A وB. الجدول لوتد مغروس 30 سم وقطره 12 مم، في تربة متجانسة:
+= R = (ρ / 2πL) (ln(8L / d) − 1)    |    I = V / (R(A) + R(B))
+| مقاومة التربة (أوم·متر) | تلامس الوتد (أوم) | التيار عند 60 فولت (مللي أمبير) | التيار عند 120 فولت (مللي أمبير) | جهد Wenner-Alpha عند 10 م و120 فولت (مللي فولت)
+${stakeTable()}
+في التربة الأعلى من نحو 260 أوم·متر، ومع 120 فولت، يقل التيار بقدر ما تزيد المقاومة، فتتوقف الإشارة عن الزيادة. تحسين التلامس هناك يزيد الإشارة مباشرة.
+! هذه أرقام حساب لتصميم على الورق: 120 فولت و5 إلى 100 مللي أمبير لم يعتمدها مهندس السلامة الكهربائية بعد، ولا تُشغَّل من هذا الكتاب.
+
+### التشويش: قِسه في موقعك
+لا يوجد رقم واحد للتشويش يصلح لكل موقع. اقرأ الجهد بين M وN عدة مرات دون حقن؛ مقدار تغيره من قراءة إلى أخرى هو تشويش الموقع σ. الخطأ المتوقع بعد N تكرارات:
+= الخطأ% = 100 · σ / (ΔV · √N)
+**مثال:** تشويش 0.2 مللي فولت وإشارة 2 مللي فولت و4 تكرارات: الخطأ 5%.
+- الجهد الطبيعي في الأرض يكبر مع المسافة بين M وN. قد تزيد التيارات الطبيعية على 100 مللي فولت لكل كيلومتر، أي 0.1 مللي فولت لكل متر. معظمه بطيء ويلغيه عكس التيار، والباقي تشويش.
+- لذلك إشارة Pole-Pole القوية لا تكفي وحدها: القطب N بعيد، فإذا كانت المسافة إلى N تساوي 160 مترًا فقد يصل الجهد الطبيعي إلى نحو 16 مللي فولت.
+- التكرار يخفض التشويش العشوائي فقط، ولا يصلح وتدًا سيئ التلامس.
+**حدود هذه الأرقام:** أرض متجانسة وسطح مستوٍ. طبقة سطحية موصلة أو جافة تغير الإشارة والتيار كثيرًا.
+المصادر: Loke (2015)، الجدول 2.1 (الإشارة بالنسبة إلى Wenner-Alpha)؛ Dahlin وZhou (2006)؛ Zhou وDahlin (2003)؛ USDA RUS Bulletin 1751F-802 (تلامس الوتد)؛ محاضرات Simon Fraser University (الجهد الطبيعي).`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -134,7 +177,7 @@ Exactly half of the measured voltage arises above z_e and half below. ERT PRO AI
 | Scientific Array | Geometric Factor K | SNR Scaling | Lateral Resolution | Vertical Resolution | Readings Now | Greatest Median Depth
 ${Object.keys(ARR).map(k => {
   const q = arrayQuads(k, N);
-  const snr = { full_matrix:'High/Hybrid', wenner:'1/n (Strongest)', wenner_beta:'1/n (1/3 Alpha)', wenner_gamma:'1/n (Strong)', schlum:'1/n² (Very Good)', dipole:'1/n³ (Weakest)', gradient:'Very Strong', pole_dipole:'1/n² (Strong)', pole_pole:'1/n (Telluric sensitive)', reciprocal:'Doubled for QC' }[k] || '—';
+  const snr = { full_matrix:'High/Hybrid', wenner:'1/n (Strongest)', wenner_beta:'1/n (1/3 Alpha)', wenner_gamma:'1/n (Strong)', schlum:'1/n² (Very Good)', dipole:'1/n³ (Weakest)', gradient:'Strong near A, weaker in the middle', pole_dipole:'1/n² (Strong)', pole_pole:'1/n (Telluric sensitive)', reciprocal:'Doubled for QC' }[k] || '—';
   const hr = { full_matrix:'Excellent', wenner:'Moderate', wenner_beta:'High', wenner_gamma:'Moderate', schlum:'Very Good', dipole:'Highest', gradient:'High', pole_dipole:'Very High', pole_pole:'Low', reciprocal:'QC Reference' }[k] || '—';
   const vr = { full_matrix:'Excellent', wenner:'Highest', wenner_beta:'Moderate', wenner_gamma:'High', schlum:'Excellent', dipole:'Moderate', gradient:'High', pole_dipole:'Very Good', pole_pole:'Moderate', reciprocal:'QC Reference' }[k] || '—';
   return `| ${nameOf(k)} | ${ARR[k].k} | ${snr} | ${hr} | ${vr} | ${q.length} | ${f(q.reach * a, 1)} m`;
@@ -157,7 +200,50 @@ The maps below add this share up across the line, per unit area of the section, 
 - **Blue (negative):** a higher resistivity at this place lowers the reading. A shallow body near the electrodes can therefore appear as the opposite of what it is.
 - **Dashed line:** the median depth z_e.
 ! The colours of these maps are the strength of the effect only, not resistivity and not a picture of the ground. They hold for uniform ground; in real ground the current paths change, and so does the map.
-Source: Loke (2015), sections 2.4 and 2.5.`));
+Source: Loke (2015), sections 2.4 and 2.5.
+
+### Signal strength: can this reading be measured?
+In uniform ground the expected voltage between M and N is:
+= ΔV = ρ · I / K    (ρ in Ω·m, I in mA, K in m, ΔV in mV)
+The tables below are for a current of 30 mA and ground of 100 Ω·m. The voltage is proportional to the current and to the resistivity: at 100 mA multiply by 3.33.
+
+**Voltage in mV at your present spacing (a = ${f(a)} m)**
+| Array | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
+${sigTable(1)}
+
+**Voltage in mV when the median depth is 30 m**
+Here the spacing a changes so that every array reaches the same depth, which makes the comparison fair.
+| Array | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
+${sigTable(2)}
+Reaching a depth with a wide spacing and a low level gives a stronger signal than a small spacing and a high level, but with less detail. When the whole array grows in the same proportion, twice the depth gives half the voltage.
+
+**Greatest median depth in metres at which the voltage is still 10 mV or more**
+| Array | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
+${sigTable(3)}
+The limit of 10 mV is not a law: in a published survey on dry sand most large errors were in readings below it (Zhou and Dahlin 2003). At a quiet site with good contact less can be measured. If the limit of your site is 1 mV, multiply the depth by 10.
+In Multi-Gradient, with 11a from A to B, the voltage at a depth of 30 m is about 4.3 mV near a current electrode and 2.2 mV in the middle.
+
+**All readings of your present setting (${N} electrodes, a = ${f(a)} m)**
+| Array | Readings | Weakest voltage (mV) | Below 10 mV | Below 1 mV
+${sigLive()}
+
+### The current the contact allows
+The current is set not only by the instrument but by the contact of electrodes A and B. The table is for a stake driven 30 cm deep and 12 mm thick, in uniform soil:
+= R = (ρ / 2πL) (ln(8L / d) − 1)    |    I = V / (R(A) + R(B))
+| Soil resistivity (Ω·m) | Contact of the stake (Ω) | Current at 60 V (mA) | Current at 120 V (mA) | Wenner-Alpha voltage at 10 m and 120 V (mV)
+${stakeTable()}
+In soil above about 260 Ω·m, at 120 V, the current falls as much as the resistivity rises, so the signal stops growing. Better contact there raises the signal directly.
+! These are calculated figures for a design on paper: 120 V and 5 to 100 mA are not yet approved by the electrical safety engineer, and nothing is to be run from this book.
+
+### Noise: measure it at your site
+No single noise figure fits every site. Read the voltage between M and N several times without injection; how much it changes from one reading to the next is the site noise σ. The expected error after N repeats:
+= error% = 100 · σ / (ΔV · √N)
+**Example:** noise of 0.2 mV, signal of 2 mV and 4 repeats: the error is 5%.
+- The natural voltage of the ground grows with the distance between M and N. Natural currents can exceed 100 mV per kilometre, which is 0.1 mV per metre. Most of it is slow and cancelled by reversing the current; the rest is noise.
+- So the strong Pole-Pole signal is not enough by itself: electrode N is far away, and with 160 m to N the natural voltage can reach about 16 mV.
+- Repeating lowers random noise only; it does not repair a stake with bad contact.
+**Limits of these values:** uniform ground and a flat surface. A conductive or dry layer at the surface changes the signal and the current a lot.
+Sources: Loke (2015), table 2.1 (signal relative to Wenner-Alpha); Dahlin and Zhou (2006); Zhou and Dahlin (2003); USDA RUS Bulletin 1751F-802 (contact of a stake); lecture notes of Simon Fraser University (natural voltage).`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
