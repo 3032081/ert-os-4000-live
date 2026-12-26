@@ -6955,7 +6955,7 @@ const KEYS = (() => {
       const over = dx ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) : Math.min(a.right, b.right) - Math.max(a.left, b.left);
       if(over <= 2 && gap < 1 && go < 12) continue; // stands beside, not in this direction
       const mid = dx ? Math.abs((a.top + a.bottom) - (b.top + b.bottom)) / 2 : Math.abs((a.left + a.right) - (b.left + b.right)) / 2;
-      const sc = gap + go * .1 + side * 4 + (over > 2 ? 0 : 60) + mid * .12;
+      const sc = gap + go * .1 + side * 4 + (over > 2 ? 0 : dx ? 900 : 60) + mid * .12; // left and right: whatever stands in the same row comes first
       if(sc < bs){ bs = sc; best = e; }
     }
     return best;
