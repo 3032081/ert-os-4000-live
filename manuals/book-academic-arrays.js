@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable } = ctx;
+  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -30,7 +30,7 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'The inner potential dipole M–N remains fixed at spacing a while current electrodes A and B expand outward by na on each side (total spread (2n+1)a), giving K = π·n(n+1)·a. Signal decays roughly as 1/n² (much stronger than Dipole-Dipole), and its balanced Fréchet sensitivity resolves both flat aquifers and moderate lateral structures, making it the global standard for VES and hydrogeology.'
     ],
     dipole: [
-      'ثنائي تيار (B–A) طوله a منفصل عن ثنائي جهد (M–N) طوله a بمسافة na. يعطي التراكب الدقيق K = π·n(n+1)(n+2)·a. تتمركز فصوص الحساسية بشكل شبه رأسي أسفل الفجوة، ما يمنحها أعلى دقة أفقية بين جميع المصفوفات الخطية لرصد الجدران والكهوف والعروق الرأسية. لكن الجهد المقاس يتضاءل مع مكعب المستوى (ΔV ∝ 1/n³)، لذا ينهار SNR سريعاً فوق n = 6..8 ما لم يُرفع التكديس وتُخفّض مقاومة التلامس.',
+      'ثنائي تيار (B–A) طوله a منفصل عن ثنائي جهد (M–N) طوله a بمسافة na. يعطي التراكب الدقيق K = π·n(n+1)(n+2)·a. تتمركز فصوص الحساسية بشكل شبه رأسي أسفل الزوجين، وتضعف تحت منتصف الفجوة عندما يكبر n، ما يمنحها أعلى دقة أفقية بين جميع المصفوفات الخطية لرصد الجدران والكهوف والعروق الرأسية. لكن الجهد المقاس يتضاءل مع مكعب المستوى (ΔV ∝ 1/n³)، لذا ينهار SNR سريعاً فوق n = 6..8 ما لم يُرفع التكديس وتُخفّض مقاومة التلامس.',
       'A current dipole (B–A) of length a separated by na from a potential dipole (M–N) of length a yields K = π·n(n+1)(n+2)·a. Sensitivity lobes stand nearly vertical beneath the dipoles, giving the highest lateral resolution of any collinear array for walls, cavities, and vertical veins. However, ΔV decays as 1/n³, causing rapid SNR drop beyond n = 6..8 without high stacking and low contact resistance.'
     ],
     gradient: [
@@ -49,6 +49,20 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'تعتمد على نظرية التبادل لهلمهولتز (Helmholtz Reciprocity Theorem): في أي وسط خطي أومي مهما كان تعقيده ثلاثي الأبعاد، فإن المقاومة الانتقالية المقاسة بتبديل زوجي التيار والجهد متطابقة تماماً R(AB;MN) ≡ R(MN;AB) ولهما نفس دالة الحساسية ونفس العمق الوسيط. بالتالي فإن الفرق المئوي e_rec = 200·|R_N − R_R|/(R_N + R_R) يقيس بدقة الضوضاء العشوائية وأخطاء التلامس الحقيقية في الموقع، ويُستخدم لبناء أوزان الخطأ في برنامج RES2DINV.',
       'Grounded in Helmholtz Reciprocity: in any linear ohmic 3D heterogeneous earth, swapping current and potential electrode pairs yields identical transfer resistance R(AB;MN) ≡ R(MN;AB) and identical sensitivity depth. Thus the reciprocal discrepancy e_rec = 200·|R_N − R_R|/(R_N + R_R) directly quantifies true field noise and contact error, providing empirical data weights for RES2DINV inversion.'
     ]
+  };
+
+  // What the calculated map of each array shows; tests/sensitivity.py checks these statements
+  const SEE = {
+    full_matrix:['لا خريطة واحدة لها: كل قراءة تأخذ خريطة مصفوفتها، ومجموعها يغطي ما تضعف فيه كل مصفوفة وحدها.', 'It has no single map: each reading has the map of its own array, and together they cover what each array alone sees weakly.'],
+    wenner:['الخريطة عند n = 1. تحت الوسط تتغير الحساسية مع العمق أكثر من تغيرها على امتداد الخط، لذلك تناسب الطبقات الأفقية. قرب السطح توجد منطقة سالبة بين A وM وأخرى بين N وB.', 'Map at n = 1. Under the middle the sensitivity changes more with depth than along the line, which suits flat layers. Near the surface there is a negative zone between A and M and another between N and B.'],
+    wenner_beta:['الخريطة عند n = 1. أقوى تأثير قرب السطح بين قطبي كل زوج، وبين الزوجين منطقة سالبة سطحية.', 'Map at n = 1. The strongest effect is near the surface between the two electrodes of each pair, with a shallow negative zone between the pairs.'],
+    wenner_gamma:['الخريطة عند n = 1. في الأعماق الأكبر تكون الحساسية تحت القطبين الطرفيين A وN أكبر منها تحت الوسط.', 'Map at n = 1. At larger depths the sensitivity is greater under the outer electrodes A and N than under the middle.'],
+    schlum:['الخريطة عند n = 4. أقوى تأثير موجب تحت زوج الجهد M–N، وعلى جانبيه منطقتان سالبتان قرب السطح.', 'Map at n = 4. The strongest positive effect is under the voltage pair M–N, with a shallow negative zone on each side of it.'],
+    dipole:['الخريطة عند n = 4. التأثير الموجب مركز تحت الزوجين، والمنطقة بينهما سالبة قرب السطح. لذلك تتأثر بالحدود الرأسية أكثر من الطبقات الأفقية.', 'Map at n = 4. The positive effect is concentrated under the two pairs, and the zone between them is negative near the surface. It therefore reacts to vertical boundaries more than to flat layers.'],
+    gradient:['الخريطة لزوج جهد قريب من A (عند 2a و3a، والطول 11a). التأثير كله تقريبًا قرب A وM وN وضحل. عندما يكون الزوج في الوسط تصبح القراءة Wenner-Schlumberger.', 'Map for a voltage pair near A (at 2a and 3a, length 11a). Almost all of the effect is near A, M and N, and shallow. With the pair in the middle the reading becomes a Wenner-Schlumberger.'],
+    pole_dipole:['الخريطة عند n = 4 للقياس الأمامي. أقوى تأثير تحت زوج الجهد، والمنطقة بين A وM سالبة قرب السطح. الخريطة غير متماثلة، ولذلك يقاس الخط في الاتجاهين.', 'Map at n = 4 for the forward reading. The strongest effect is under the voltage pair, and the zone between A and M is negative near the surface. The map is not symmetrical, which is why the line is measured both ways.'],
+    pole_pole:['الرسم هنا بنصف مقياس الخرائط الأخرى ليظهر عمقه. الخريطة تتسع وتتعمق أكثر من غيرها، وخطوطها متباعدة، لذلك تفصل الأهداف المتجاورة بصعوبة. بين A وM منطقة سالبة قرب السطح.', 'Drawn at half the scale of the other maps, to show its depth. The map is wider and deeper than the others and changes slowly, so neighbouring targets are hard to separate. Between A and M there is a shallow negative zone.'],
+    reciprocal:['تبديل زوجي التيار والجهد لا يغير الخريطة، فخريطة القراءتين واحدة: خريطة Wenner-Alpha أو Dipole-Dipole.', 'Exchanging the current and voltage pairs does not change the map, so both readings share one map: that of Wenner-Alpha or of Dipole-Dipole.']
   };
 
   const parts = [];
@@ -86,7 +100,18 @@ ${Object.keys(ARR).map(k => {
 ${depthTable()}
 في Equatorial Dipole-Dipole تكون R = n a، وفي Square Array يكبر ضلع المربع مع n. في Multi-Gradient لا يوجد رقم واحد: إذا كان الطول من A إلى B يساوي 11a فالعمق من 0.048 من الطول قرب قطب التيار إلى 0.190 في الوسط.
 **حدود هذه الأرقام:** هي لأرض متجانسة وسطح مستوٍ وأقطاب صغيرة. طبقة قريبة شديدة التوصيل أو المقاومة تغير العمق الفعلي. وهي ليست أكبر عمق يُرى فيه الهدف.
-المصادر: Edwards (1977) عن طريق جدول Loke (2015)، وDahlin وZhou (2006) لمصفوفة Multi-Gradient.`,
+المصادر: Edwards (1977) عن طريق جدول Loke (2015)، وDahlin وZhou (2006) لمصفوفة Multi-Gradient.
+
+### خرائط الحساسية: أين تنظر كل مصفوفة؟
+كل نقطة في الأرض تشارك في القراءة بنصيب. لكل قطب تيار C وقطب جهد P، النصيب في أرض متجانسة هو حاصل ضرب اتجاهي للتيار الخارج من C والتيار الذي كان سيخرج من P:
+= s(x, y, z) = (K / 4π²) · Σ ± (r_C · r_P) / (|r_C|³ |r_P|³)
+الخرائط التالية هي مجموع هذا النصيب عبر الاتجاه العمودي على الخط، لكل وحدة مساحة من المقطع، مضروبًا في L² (وL المسافة بين القطبين الطرفيين على الخط). مجموع المقطع كله يساوي 1.
+@${sensLegend()}
+- **الأصفر (موجب):** زيادة المقاومة في هذا المكان ترفع القراءة.
+- **الأزرق (سالب):** زيادة المقاومة في هذا المكان تخفض القراءة. لذلك قد يظهر جسم سطحي قريب من الأقطاب بعكس حقيقته.
+- **الخط المتقطع:** العمق الوسيط z_e.
+! ألوان هذه الخرائط هي مقدار التأثير فقط، وليست مقاومة ولا صورة لما تحت الأرض. وهي لأرض متجانسة؛ في الأرض الحقيقية يتغير مسار التيار فتتغير الخريطة.
+المصدر: Loke (2015)، الأقسام 2.4 و2.5.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -121,7 +146,18 @@ The columns n = 1 to n = 6 give the median depth divided by a (by s for the Squa
 ${depthTable()}
 In the Equatorial Dipole-Dipole R = n a, and in the Square Array the side of the square grows with n. Multi-Gradient has no single value: with 11a from A to B, the depth goes from 0.048 of that length near a current electrode to 0.190 in the middle.
 **Limits of these values:** they hold for uniform ground, a flat surface and small electrodes. A very conductive or resistive layer near the surface changes the real depth. They are not the greatest depth at which a target can be seen.
-Sources: Edwards (1977) through the table of Loke (2015), and Dahlin and Zhou (2006) for Multi-Gradient.`));
+Sources: Edwards (1977) through the table of Loke (2015), and Dahlin and Zhou (2006) for Multi-Gradient.
+
+### Sensitivity maps: where does each array look?
+Every point of the ground has a share in the reading. For each current electrode C and potential electrode P, the share in uniform ground is the dot product of the current leaving C and the current that would leave P:
+= s(x, y, z) = (K / 4π²) · Σ ± (r_C · r_P) / (|r_C|³ |r_P|³)
+The maps below add this share up across the line, per unit area of the section, multiplied by L² (L is the distance between the outer electrodes on the line). The whole section adds up to 1.
+@${sensLegend()}
+- **Yellow (positive):** a higher resistivity at this place raises the reading.
+- **Blue (negative):** a higher resistivity at this place lowers the reading. A shallow body near the electrodes can therefore appear as the opposite of what it is.
+- **Dashed line:** the median depth z_e.
+! The colours of these maps are the strength of the effect only, not resistivity and not a picture of the ground. They hold for uniform ground; in real ground the current paths change, and so does the map.
+Source: Loke (2015), sections 2.4 and 2.5.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
@@ -144,6 +180,8 @@ ${m.order ? T('ترتيب الأقطاب على الخط المستقيم: ', 'C
 
 **${T('الاشتقاق الفيزيائي وتحليل الحساسية:', 'Physical Derivation & Sensitivity Analysis:')}**
 ${ACAD[k][ar ? 0 : 1]}
+
+**${T('خريطة الحساسية:', 'Sensitivity map:')}** ${SEE[k][ar ? 0 : 1]}${sensMap(k) ? '\n@' + sensMap(k) : ''}
 
 - **${T('الفكرة العملية:', 'Operational Principle:')}** ${m.idea[ar ? 0 : 1]}
 - **${T('المزايا العلمية:', 'Scientific Strengths:')}** ${m.strong[ar ? 0 : 1]}
