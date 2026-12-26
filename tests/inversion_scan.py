@@ -24,7 +24,7 @@ async def main():
         old = await ev(STATE); check('off by default: readings and section of the present method', await ev("!REAL.isOn()&&!S.readings.real&&REAL.caption()===''&&shownRho(.6,.4)===evalSubsurface(.6,.4)&&!localStorage.getItem('ert_os_real_v1')&&buildSimulationShareUrl({}).length>0"))
         await ev("REAL.set(true)"); await pg.wait_for_function("!!REAL.done()"); o = await ev("[S.scanIdx,S.readings.length,JSON.parse(localStorage.getItem('ert_os_real_v1'))]"); check('switched on: the progress of the survey stays', o[0] == o[1] and o[2] == 1, o)
         await ev("REAL.set(false)"); check('switched off: everything as before, to the last digit', await ev(STATE) == old)
-        await ev("closeModal(true);REAL.set(true);closeModal(true)")
+        await ev("closeModal(true);openSettings('ctl');btnReal.click();closeModal(true)")
         # readings: two layers in place of the ground of the program
         h = await ev('FWD.mesh(16,4).z[7]') # a sharp border must lie on the mesh; between two nodes at 1.5 spacings it adds about 5% (docs/science/inversion-scan.md)
         for k in ('full_matrix', 'pole_dipole'):
@@ -60,7 +60,7 @@ async def main():
         r = await ev("()=>{const k=_buildSurveyKmlStr('t',runAiInterpretation()),t=_buildUniversalTxt({},runAiInterpretation()),d=_buildRes2dinvDat('t').split('\\r\\n');return [k,t,S.readings.every((q,i)=>d[9+i].endsWith(q.rho.toFixed(3)))]}"); check('exports: calculated readings, simulation mark, no material', r[2] and all('higher-than-around' in x and 'void' not in x and 'SIMULATION' in x for x in r[:2]))
         base = None
         for l in 'ar en fr es de tr ru zh ja ko pt it nl pl id uk vi'.split():
-            r = await ev("""async l=>{setLanguage(l);openSettings('scan');await new Promise(r=>setTimeout(r,120));const c=realCard,o={card:c.innerText,wide:c.scrollWidth>c.clientWidth+1,btn:btnReal.scrollWidth>btnReal.clientWidth+1};closeModal(true);
+            r = await ev("""async l=>{setLanguage(l);openSettings('ctl');await new Promise(r=>setTimeout(r,120));const c=realCard,o={card:c.innerText,wide:c.scrollWidth>c.clientWidth+1,btn:btnReal.scrollWidth>btnReal.clientWidth+1};closeModal(true);
               const d=document.createElement('div'),a=runAiInterpretation();d.innerHTML=L10N.html(buildAiReportHtml({},a));const P=[...d.querySelectorAll('.rep-page')];o.sim=P.every(p=>p.querySelector('.rep-sim'));o.rep=[1,4,8].map(i=>P[i].querySelector('.rep-box').textContent+[...P[i].querySelectorAll('.gold')].map(e=>e.textContent).join(' '));o.lab=a.anomalies.map(t=>L10N.txt(t.label));o.cap=L10N.txt(REAL.caption());o.st=L10N.txt('✅ اكتمل حساب المقطع من القراءات — متوسط الخطأ 1.6%، وعدد الأهداف 2');o.run=L10N.txt('جاري حساب المقطع — الخطوة 3');o.max=REAL.words(1,2,3,4).summary;return o}""", l)
             t = ' '.join([r['card'], *r['rep'], *r['lab'], r['cap'], r['st'], r['run']]); base = r if l == 'en' else base
             ok = not r['wide'] and not r['btn'] and r['sim'] and not re.search('NaN|undefined|null', t)

@@ -4160,7 +4160,7 @@ onmessage=e=>{try{const o=INV.run({...e.data,onStep:(i,r)=>postMessage({i,r})});
   return { run, stop, busy:() => !!W };
 })();
 
-// ================= SURVEY FROM THE EQUATIONS (trial, off until it is switched on in the scan settings) =================
+// ================= SURVEY FROM THE EQUATIONS (trial, off until it is switched on in the settings, page Control) =================
 // On: the readings of a straight line come from the forward model over the ground of the simulation, and the section, the targets and the misfit come from
 // the readings alone (INV_BG), after the scan. Before that the drawings show the readings themselves (pseudosection). Off: nothing changes.
 // S.readings.real exists only for readings made this way. Study and limits: docs/science/inversion-scan.md. Tests: tests/inversion_scan.py
@@ -4219,7 +4219,7 @@ const REAL = (() => {
       applyElectrodes(E); S.readings.forEach((d, n) => d.active = A[n] !== false); S.scanIdx = i; S.unsaved = u; syncScanBtns(); redraw(); }
     openModal('settings');
   }
-  const card = () => `<div class="card sky" id="realCard" style="gap:8px;margin-top:10px"><div class="card-h" style="color:#7dd3fc"><span>🧮 القراءات والمقطع من المعادلات (تجربة)</span></div>
+  const card = () => `<div class="card sky" id="realCard" style="gap:8px"><div class="card-h" style="color:#7dd3fc"><span>🧮 القراءات والمقطع من المعادلات (تجربة)</span></div>
     <div style="font-size:12.5px;line-height:1.8;color:#cbd5e1">تُحسب القراءات من الأرض الافتراضية بالمعادلة، ويُحسب المقطع والأهداف والخطأ من القراءات وحدها بعد اكتمال المسح. تظهر أهداف أقل وبقيم أضعف، كما يحدث في الحقل.</div>
     <div style="font-size:12.5px;line-height:1.8;color:#fde68a">للخط المستقيم من 8 إلى 64 قطبًا. المربع والخط المنحني يبقيان على الطريقة الحالية.</div>
     <button type="button" id="btnReal" onclick="REAL.set(${!on})" class="btn ${on ? 'btn-red' : 'btn-green'}">${on ? 'إيقاف الحساب من المعادلات' : 'تشغيل الحساب من المعادلات'}</button></div>`;
@@ -5424,7 +5424,7 @@ function openModal(id){
       b.innerHTML = `<div class="set-ctl">${cards.map(c => c.outerHTML).join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
         <label style="font-size:13px;color:#cbd5e1">العمق المطلوب الافتراضي (m):<input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px"></label>
         <label style="font-size:13px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):<input id="cfgTon" type="number" min="100" max="10000" step="50" value="${cfg.ton}" style="width:100%;margin-top:4px"></label>
-        <button type="button" onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button></div></div>`;
+        <button type="button" onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button></div>${REAL.card()}</div>`;
       syncAllMirrors();
     } else if(spg === 'scan'){
       t.textContent = '⚡ إعدادات المسح والحقن';
@@ -5442,7 +5442,7 @@ function openModal(id){
           <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
           <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
         </div>
-      </div>${REAL.card()}`;
+      </div>`;
     } else if(spg === 'screen'){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
@@ -11693,7 +11693,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
-    ['2026-12-27', 'تجربة مغلقة حتى تشغّلها من إعدادات المسح: القراءات والمقطع والأهداف والخطأ من المعادلات، للخط المستقيم من 8 إلى 64 قطبًا', 'A trial, off until you turn it on in the scan settings: readings, section, targets and misfit from the equations, for a straight line of 8 to 64 electrodes'],
+    ['2026-12-27', 'تجربة مغلقة حتى تشغّلها من الإعدادات ثم «التحكم»: القراءات والمقطع والأهداف والخطأ من المعادلات، للخط المستقيم من 8 إلى 64 قطبًا', 'A trial, off until you turn it on in the settings, Control page: readings, section, targets and misfit from the equations, for a straight line of 8 to 64 electrodes'],
     ['2026-12-26', 'كتاب المصفوفات: أي جسم في المقطع نصدقه، وإلى أي عمق، بجدول محسوب لأربع مصفوفات', 'Arrays book: which body in a section to believe, and how deep, with a calculated table for four arrays'],
     ['2026-12-26', 'كتاب المصفوفات: من القراءات إلى المقطع، بمعالجة عكسية حقيقية محسوبة على مثال معروف. مقطع البرنامج نفسه لم يتغير بعد', 'Arrays book: from the readings to the section, with a real inversion calculated for a known example. The section of the program itself has not changed yet'],
     ['2026-12-26', 'فهرس ظاهر في أول كل كتاب: الضغط على العنوان ينقل إلى قسمه، و«رجوع للفهرس» عند كل قسم', 'Visible contents at the start of every book: a title goes to its section, and "Back to contents" stands at every section'],

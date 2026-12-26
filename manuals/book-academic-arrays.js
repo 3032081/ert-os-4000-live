@@ -230,7 +230,7 @@ ${findTable()}
 المصادر: Oldenburg وLi (1999)، وMarescot وLoke (GEOFCAN 4) لمؤشر العمق؛ Loke (2015)، القسمان 4.4 و4.7. حد «مرتين» وجدول الظهور من تجاربنا المحسوبة.
 
 ### تجربة ذلك في المسح نفسه
-من الإعدادات ثم «المسح والحقن»: زر «تشغيل الحساب من المعادلات». هو مغلق حتى تشغّله، وللخط المستقيم من 8 إلى 64 قطبًا.
+من الإعدادات ثم «التحكم»: زر «تشغيل الحساب من المعادلات». هو مغلق حتى تشغّله، وللخط المستقيم من 8 إلى 64 قطبًا.
 - **أثناء المسح** يظهر المقطع الظاهري: كل قراءة في مكانها وعند عمقها المتوسط. هو دليل أول فقط، لأن شكله يتبع المصفوفة والأرض معًا.
 - **بعد اكتمال المسح** يُحسب المقطع من القراءات، ثم الأهداف ومتوسط الخطأ. إذا ألغيت علامة قراءة في الجدول يُعاد الحساب دونها.
 - الأهداف تُكتب «مقاومة أعلى من الجوار» أو «أقل من الجوار»، بلا اسم مادة وبلا نسبة ثقة، لأننا لا نملك طريقة منشورة لحسابها.
@@ -400,7 +400,7 @@ ${findTable()}
 Sources: Oldenburg and Li (1999) and Marescot and Loke (GEOFCAN 4) for the index; Loke (2015), sections 4.4 and 4.7. The limit of two times and the table are from our own calculated trials.
 
 ### Trying it in the survey itself
-In the settings, "Scan and injection": the button "Turn on calculation from the equations". It is off until you turn it on, and works for a straight line of 8 to 64 electrodes.
+In the settings, "Control": the button "Turn on calculation from the equations". It is off until you turn it on, and works for a straight line of 8 to 64 electrodes.
 - **During the scan** the pseudosection shows: every reading at its place and median depth. It is a first guide only, because its shape follows the array as well as the ground.
 - **When the scan is complete** the section is calculated from the readings, then the targets and the misfit. If you clear the mark of a reading in the table, it is calculated again without it.
 - Targets are written as "higher" or "lower resistivity than around it", without the name of a material and without a confidence figure, because we have no published method to calculate one.
