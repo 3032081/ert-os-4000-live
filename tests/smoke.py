@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
 WINDOWS = [
-    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:help', 'S:compat', 'S:ai_voice_cfg', 'S:google',
+    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:help', 'S:arrays', 'S:compat', 'S:ai_voice_cfg', 'S:google',
     'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
     'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
     'about', 'safe', 'update', 'power', 'tomo', 'save_name',
@@ -223,8 +223,8 @@ async def main():
                     check('pl: number of electrodes takes the right ending', pl == ['1 elektroda', '4 elektrody', '12 elektrod', '16 elektrod', '24 elektrody', '64 elektrody', '128 elektrod'], pl)
                 same = await pg.evaluate("L10N.tx('A')")
                 check(f'{lang}: electrode letter A stays A', same == 'A', same)
-                far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,r.html.includes('<b>'+Math.round(r.plan.lineLen*20)+'م</b>')]})()")
-                check(f'{lang}: Pole-Pole plan puts B and N at 20 times the longest spacing', far == ['pole_pole', True], far)
+                far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,[20,30].every(k=>r.html.includes(' = '+Math.round(r.plan.lineLen*k)+' م:'))&&/7\\.5%[^]*5%/.test(r.html)]})()")
+                check(f'{lang}: Pole-Pole plan gives the distance and error of B and N at 20 and 30 times the longest spacing', far == ['pole_pole', True], far)
             if lang == 'ar':
                 acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
                   for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
@@ -244,6 +244,14 @@ async def main():
               o.push(await put(true,'ERT-0001',false),await put(true,'ERT-0001',true),await demo(),await put(false,'',false),await put(true,'sim-4000',true),await demo(),await put(false,'',true),await demo());await MCU_HUB.disconnect();window.isFactoryPin=real;closeModal(true);
               const a=DEVICE.sn(),id='ab12'.repeat(16),J='ERTINFO'+JSON.stringify({name:'Windows 11',mac:['Wi-Fi 12-34-56-AB-CD-EF'],lan:['192.168.1.5'],id}),r=[DEVICE.take(J),DEVICE.sn()];DEVICE.take(J);o.push(/^ERT4K(-[2-9A-Z]{4}){3}$/.test(a),r[0],DEVICE.sn()===r[1],!JSON.stringify(BACKUP_PARTS).includes('device'));return o})()""")
             check(f'{lang}: compatibility needs the factory password and accepts one microcontroller; the serial number of a Windows stays the same', dev == ['false', 'trueERT-0001', False, 'trueERT-0001', 'trueSIM-4000', True, 'false', True, True, True, True, True], str(dev))
+            lay = await pg.evaluate("""(async()=>{const o=[],was=[selArray.value,S.scanIdx],wait=n=>new Promise(r=>setTimeout(r,n)),ar=document.documentElement.lang==='ar',bad=(k,x)=>o.push(k+': '+x),P=document.getElementById('arrGuideBody');closeModal(true);
+              for(const k of ARR_GUIDE.keys){selArray.value=k;rebuildSurvey(false);dockOpen('arrGuideBody',true);await wait(70);if(ARR_GUIDE.now().k!==k)bad(k,'does not open on the present array');if(!fvGInfo.textContent)bad(k,'no text');if(!ar&&/[\\u0600-\\u06ff]/.test(P.innerText))bad(k,'arabic');if(P.scrollWidth>P.clientWidth+1)bad(k,'too wide');
+                if(k==='pole_pole'&&!/7\\.5%[^]*5%/.test(fvGInfo.textContent))bad(k,'error of the remote electrodes');const sig=q=>'ABMN'.split('').map((c,i)=>[q[i],c]).filter(v=>v[0]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]).join('');
+                if(k!=='full_matrix'){const ok=new Set(ARR_GUIDE.steps(k).map(sig)),q=S.readings.find(q=>k!=='reciprocal'&&!ok.has(sig([q.a,q.b,q.m,q.n])));if(q)bad(k,'order '+JSON.stringify([q.a,q.b,q.m,q.n]))}dockOpen('arrGuideBody',false)}
+              dockOpen('arrGuideBody',true);ARR_GUIDE.pick('dipole');await wait(60);if(ARR_GUIDE.now().k!=='dipole'||S.arr==='dipole')bad('pick',S.arr);dockOpen('botTaskbarBody',true);dockOpen('arrGuideBody',true);if(ARR_GUIDE.now().k!==S.arr||fvGSel.value)bad('closing','does not go back');dockOpen('arrGuideBody',false);
+              openSettings('arrays');await wait(120);const c=[...document.querySelectorAll('canvas[data-ag]')];if(c.length!==ARR_GUIDE.keys.length)bad('page',c.length);const u=c[0].toDataURL();await wait(1500);if(c[0].toDataURL()===u)bad('page','does not move');closeModal(true);
+              if(!(ERT_AI_VOICE.generateAnswer('Pole-Pole').html||'').includes('7.5%'))bad('assistant','7.5%');selArray.value=was[0];rebuildSurvey(false);S.scanIdx=Math.min(was[1],S.readings.length);return o})()""")
+            check(f'{lang}: layout of every array: opens on the present one, moves, in the order the program measures', lay == [], str(lay))
             keys = await pg.evaluate("""(()=>{const ev=k=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true})),vals=()=>[...document.querySelectorAll('select,input[type=number],input[type=range]')].map(e=>e.value).join(),o={};
               for(const k of ['home','tools','ctl','lang','sound','W:safe']){openSettings(k);const L=KEYS.layer(),A=KEYS.list(L),v=vals(),seen=new Set(),q=[];document.activeElement.blur();ev('ArrowDown');q.push(document.activeElement);seen.add(document.activeElement);while(q.length){const e=q.shift();for(const d of ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight']){e.focus({preventScroll:true});ev(d);const n=document.activeElement;if(!seen.has(n)){seen.add(n);q.push(n)}}}const miss=A.filter(e=>!seen.has(e)).length;if(miss||v!==vals())o[k]=[miss,v===vals()]}
               openSettings('home');openSettings('tools');ev('Escape');o.back=S.settingsPage;ev('Escape');o.open=S.openModalId;return o})()""")

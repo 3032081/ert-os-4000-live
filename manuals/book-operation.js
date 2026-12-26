@@ -3,7 +3,7 @@
 // Bilingual (Arabic + English). Strictly aligned with docs/hardware-spec.md (24V battery, up to 120V draft) & simulation notice.
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 window.ERT_BOOKS.operation = function(ctx){
-  const { T, isAr, S, spM, f, maxReachM, effDepth, nameOf } = ctx;
+  const { T, isAr, S, spM, f, maxReachM, effDepth, nameOf, guideTable } = ctx;
   const ar = isAr();
 
   // Structured control reference card formatter (prints as clean structured table + SOP block)
@@ -252,7 +252,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
     'في المواقع التي لا تتوفر فيها خرائط أو على الأجهزة محدودة الرسوميات (أو بدون WebGL)، يتيح زر **«🗺️ الخريطة مفعّلة / ⬛ الخريطة مغلقة»** التحول الفوري إلى الشاشة السوداء المقسمة عالية التباين التي تعرض كل تفاصيل الحقن والأقطاب والقراءات والمخرجات 2D/3D بوضوح فائق تحت الشمس.',
     'Where maps are unnecessary or WebGL is unavailable, toggling **"🗺️ Map On / ⬛ Map Off"** switches immediately to the high-contrast Split Black Field Screen displaying live electrode status, injection waveforms, real-time readings, and 2D/3D output diagrams.'));
 
-  sections.push(ctrlCard('7.1', 'زر تفعيل/إغلاق الخريطة (#btnToggleMap) وأقسام الشاشة السوداء الأربعة', 'Map Toggle (#btnToggleMap) & Black Field Screen Panels', {
+  sections.push(ctrlCard('7.1', 'زر تفعيل/إغلاق الخريطة (#btnToggleMap) وأقسام الشاشة السوداء', 'Map Toggle (#btnToggleMap) & Black Field Screen Panels', {
     loc: ['في شريط التشغيل السريع أسفل مساحة العرض (#fieldActionBar) وكذلك على شاشة الدخول.', 'In the field action bar (#fieldActionBar) and on the splash entry screen.'],
     fn: ['يبدّل بين عرض الخريطة الحية وعرض الشاشة السوداء الميدانية المقسمة إلى: (1) شريط الأقطاب E1..En وحالة حقن A–B وقياس M–N بالأسهم والأقواس، (2) موجة الحقن الثنائية الحية، (3) مخطط القراءات الجارية، (4) مخطط المستخرجات السفلي 2D (في وضع الخط) أو 3D (في وضع المربع).', 'Switches between Live Map and the Split Black Field Screen: (1) Electrode strip E1..En with live A–B injection and M–N potential arcs, (2) Live bipolar pulse plot, (3) Live apparent resistivity stream, and (4) Automatic 2D/3D subsurface results view below.'],
     states: ['أخضر/سماوي «🗺️ الخريطة: مفعّلة» • داكن «⬛ الخريطة: مغلقة».', 'Active: "🗺️ Map: on" • Closed: "⬛ Map: closed".'],
@@ -263,6 +263,29 @@ This book serves as the complete official operating reference for the **ERT PRO 
     locks: ['يمكن التبديل بين الخريطة والشاشة السوداء في أي وقت دون فقدان أي قراءة أو إيقاف المسح.', 'Toggling between Map and Black Screen never loses data or interrupts scanning.'],
     tip: ['الشاشة السوداء تستهلك طاقة أقل بكثير من خرائط WebGL 3D وتطيل عمر بطارية الحاسوب الميداني في الصحراء.', 'Black Field Screen consumes significantly less GPU power than 3D WebGL maps, extending field battery life.']
   }));
+
+  sections.push(T(`### 7.2 «طريقة الرص»: رسم متحرك لكل مصفوفة
+اضغط زر «▲ طريقة الرص» (\`#btnArrGuide\`) أسفل الشاشة. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة رص المصفوفات».
+- **الدائرة الحمراء:** قطبا التيار A وB. **الدائرة الزرقاء:** قطبا قياس الجهد M وN.
+- **القطبية:** A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.
+- **المثلث الأصفر:** قطب ثابت في العملية الواحدة. **السهم الأخضر:** قطب يتحرك واتجاه حركته. **∞:** قطب بعيد عن الخط. **النقطة البيضاء:** مكان القراءة وعمقها المتوسط.
+- **العملية الواحدة:** سلسلة القراءات التي تزيد العمق من مكان واحد. الأوتاد نفسها لا تُنقل من الأرض، والجهاز هو الذي يبدّل أدوارها. البرنامج يرتب القراءات من الأقل عمقًا إلى الأعمق، فترتيب القراءات على الشاشة قد يختلف عن ترتيب العملية الواحدة.
+| المصفوفة | الترتيب على الخط | ثابت | يتحرك | في العملية الواحدة
+${guideTable()}
+- **Pole-Pole:** إذا كان B وN في جهتين متعاكستين على 20 مثل أطول مسافة بين A وM فالخطأ نحو 7.5% في أطول قراءة، وعلى 30 مثلًا نحو 5%.
+- **Pole-Dipole:** B على 5 أمثال أطول مسافة بين A وM على الأقل، ويفضل عموديًا على الخط.
+! لا تلمس أي قطب أو سلك أثناء الحقن، ومنها الأقطاب البعيدة. يقف شخص عند كل قطب بعيد أو يوضع حوله تحذير.`,
+`### 7.2 "Array layout": a moving drawing of every array
+Press the "▲ Array layout" grip (\`#btnArrGuide\`) at the bottom of the screen. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Layout of the arrays".
+- **Red circle:** current electrodes A and B. **Blue circle:** voltage electrodes M and N.
+- **Polarity:** A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.
+- **Yellow triangle:** stays fixed within one operation. **Green arrow:** moves, and in which direction. **∞:** remote electrode. **White dot:** place and median depth of the reading.
+- **One operation:** the series of readings that goes deeper from one place. The stakes themselves are not moved in the ground; the instrument changes their roles. The program orders the readings from shallow to deep, so the order of readings on the screen can differ from one operation.
+| Array | Order on the line | Fixed | Moves | Within one operation
+${guideTable()}
+- **Pole-Pole:** with B and N on opposite sides at 20 times the longest A–M distance, the longest reading has an error of about 7.5%; at 30 times, about 5%.
+- **Pole-Dipole:** B at 5 times the longest A–M distance or more, best at right angles to the line.
+! Do not touch any electrode or cable during injection, the remote ones included. Keep a person or a warning at every remote electrode.`));
 
   // ==================== CHAPTER 8: DEPTH, ELECTRODES, SPACING & ARRAY ====================
   sections.push(chap(8,
@@ -811,7 +834,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
   const SCENARIOS = [
     ['السيناريو 1: مسح سريع لعرق كوارتز سطحي (عمق 8 م — 16 قطباً)', 'Scenario 1: Shallow Quartz Vein Reconnaissance (8 m Depth — 16 Electrodes)', 'Dipole-Dipole', 16, 3.0, 1000, 4, 'التربة صحراوية جافة؛ يُغرس الوتد بعمق 25 سم مع ماء وملح للوصول لـ Rc < 2 kΩ، ثم مسح خطين متعامدين وتصدير RES2DINV.dat مع اختيار L1 Robust Inversion.', 'Dry desert soil; drive stakes 25 cm with salt water for Rc < 2 kΩ, run two orthogonal lines, and export RES2DINV.dat using L1 Robust Inversion.'],
     ['السيناريو 2: استكشاف فراغ أو كهف متوسط العمق (17 م — 32 قطباً)', 'Scenario 2: Medium-Depth Void or Cave Survey (17 m Depth — 32 Electrodes)', 'Full Matrix', 32, 3.0, 1000, 4, 'طول الخط 93 م يعطي تغطية أفقية ورأسية ممتازة؛ بعد رصد الشذوذ عالي المقاومة (>1500 Ω·m) يُنفّذ مربع 3D من 5 خطوط متوازية.', '93 m line yields dense horizontal and vertical coverage; once a >1500 Ω·m anomaly appears, follow up with a 5-line 3D square survey.'],
-    ['السيناريو 3: فراغ عميق في منطقة ضيقة بين مبانٍ (30 م — 24 قطباً)', 'Scenario 3: Deep Cavity on a Tight Urban Site (30 m Depth — 24 Electrodes)', 'Pole-Pole', 24, 2.0, 1500, 4, 'لضيق المساحة (طول 46 م فقط) نستخدم Pole-Pole مع إبعاد القطبين B وN في جهتين متعاكستين مسافة ≥ 920 م (20 مثل أطول مسافة A–M). إذا لم تتوفر هذه المسافة فاختر Wenner-Schlumberger بعمق أقل.', 'Limited to 46 m line length, Pole-Pole reaches deep when remote electrodes B and N are placed in opposite directions at ≥ 920 m (20 times the longest A–M distance). If that space is not available, choose Wenner-Schlumberger and accept less depth.'],
+    ['السيناريو 3: فراغ عميق في منطقة ضيقة بين مبانٍ (30 م — 24 قطباً)', 'Scenario 3: Deep Cavity on a Tight Urban Site (30 m Depth — 24 Electrodes)', 'Pole-Pole', 24, 2.0, 1500, 4, 'لضيق المساحة (طول 46 م فقط) نستخدم Pole-Pole مع إبعاد القطبين B وN في جهتين متعاكستين مسافة 920 م (20 مثل أطول مسافة A–M، والخطأ نحو 7.5%) أو 1380 م (30 مثلًا، والخطأ نحو 5%). إذا لم تتوفر هذه المسافة فاختر Wenner-Schlumberger بعمق أقل.', 'Limited to 46 m line length, Pole-Pole reaches deep when remote electrodes B and N are placed in opposite directions at 920 m (20 times the longest A–M distance, error about 7.5%) or 1380 m (30 times, error about 5%). If that space is not available, choose Wenner-Schlumberger and accept less depth.'],
     ['السيناريو 4: استكشاف بئر مياه جوفية (عمق 45 م — 48 قطباً)', 'Scenario 4: Groundwater Aquifer Prospecting (45 m Depth — 48 Electrodes)', 'Wenner-Schlumberger', 48, 5.5, 1000, 2, 'طول الخط 258.5 م يعطي عمقاً متوسطاً ممتازاً مع إشارة SNR قوية؛ يُفحص منحنى السبر الرأسي VES لتحديد عمق الطبقة المشبعة (<45 Ω·m).', '258.5 m line achieves deep penetration with strong SNR; inspect the VES sounding curve to pinpoint the saturated horizon (<45 Ω·m).'],
     ['السيناريو 5: حوض مياه جوفية عميق جداً (عمق 75 م — 64 قطباً)', 'Scenario 5: Deep Groundwater Basin (75 m Depth — 64 Electrodes)', 'Pole-Dipole (Fwd + Rev)', 64, 4.0, 1500, 4, 'طول الخط 252 م مع قطب بعيد B على مسافة ≥ 1260 م عمودياً؛ الدمج الأمامي والعكسي يلغي عدم التماثل الهندسي.', '252 m line with remote B at ≥ 1260 m perpendicular; combined forward + reverse readings eliminate geometric asymmetry.'],
     ['السيناريو 6: فحص جودة البيانات والضوضاء قرب خطوط كهرباء (16 قطباً)', 'Scenario 6: Field Quality Control Near Powerlines (16 Electrodes)', 'Reciprocal QC', 16, 4.0, 1000, 8, 'زمن 1000 ms (مضاعف 50/60Hz) مع تكديس ×8 وقياس متبادل لكل زوج؛ أي قراءة يتجاوز فرقها المتبادل 5% تُستبعد قبل التحليل.', '1000 ms (50/60 Hz multiple) with 8× stack and full reciprocal pairs; discard any reading with >5% reciprocal error.'],

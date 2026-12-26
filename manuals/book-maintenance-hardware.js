@@ -252,7 +252,7 @@ window.ERT_BOOKS.glossaryFull = function(ctx){
     ['Archie Law', 'قانون أرتشي لربط مقاومة الصخر بالمسامية والتشبع والملوحة', 'Archie Law relating rock resistivity to porosity, saturation, and salinity'],
     ['Equivalence', 'مبدأ التكافؤ: تعدد نماذج الطبقات الرقيقة المفسرة لنفس المنحنى', 'Equivalence: multiple thin-layer combinations producing identical curves'],
     ['Reciprocal QC', 'القياس المتبادل بتبديل (A,B) مع (M,N) لقياس الضوضاء الحقيقية', 'Reciprocal check swapping (A,B) and (M,N) to quantify real field noise'],
-    ['Remote Electrode', 'قطب بعيد جداً (≥5L في Pole-Dipole و≥20a في Pole-Pole)', 'Remote infinity electrode (≥5L for Pole-Dipole, ≥20a for Pole-Pole)'],
+    ['Remote Electrode', 'قطب بعيد جداً (5 أمثال أطول مسافة A–M أو أكثر في Pole-Dipole. في Pole-Pole: 20 مثلًا لخطأ نحو 7.5%، و30 لنحو 5%)', 'Remote electrode (5 times the longest A–M distance or more for Pole-Dipole. Pole-Pole: 20 times for an error of about 7.5%, 30 times for about 5%)'],
     ['Anisotropy (λ)', 'التباين الاتجاهي للمقاومة نتيجة الشقوق الصخرية الموجهة', 'Directional resistivity variation caused by oriented rock fractures'],
     ['Nyquist Limit', 'معيار أخذ العينات المكاني: المسافة a ≤ عرض الهدف / 1.5', 'Spatial Nyquist sampling rule: spacing a ≤ target width / 1.5'],
     ['Kriging', 'خوارزمية استيفاء جيوإحصائية مثلى في Golden Software Surfer', 'Optimal geostatistical gridding algorithm in Golden Software Surfer'],
