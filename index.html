@@ -4660,6 +4660,7 @@ function returnToSettingsFromModal(){
 }
 function openModal(id){
   const prevId = S.openModalId;
+  if(prevId === 'ai_voice' && id !== 'ai_voice' && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); // no microphone behind another window
   if(id === 'settings') S._backToSettings = null;
   else if(prevId === 'settings') S._backToSettings = S.settingsPage || 'home';
   else if(prevId !== id) S._backToSettings = null;
@@ -5007,9 +5008,9 @@ function openModal(id){
           <div class="card-h" style="color:#7dd3fc"><span>🗺️ وضع الخريطة والطبقات و3D والشفافية</span></div>
           <div class="grid2" style="gap:8px">
             <button type="button" onclick="toggleMapEnabled();openModal('settings')" class="btn ${!MAP_OFF?'btn-green':'btn-red'}">${!MAP_OFF?'🗺️ الخريطة: مفعّلة ✓':'🚫 الخريطة: معطّلة'}</button>
-            <button type="button" onclick="toggle3DMap();setStatus('🌐 تم تبديل عرض الخريطة 3D')" class="btn btn-purp">🌐 تفعيل / إيقاف 3D</button>
-            <button type="button" onclick="toggleUndergroundFlip()" class="btn btn-gold">🔄 قلب الخريطة (عرض العمق)</button>
-            <button type="button" onclick="if(typeof gmResetNorth==='function')gmResetNorth()" class="btn">🧭 تثبيت الشمال</button>
+            <button type="button" onclick="toggleMap3D();setStatus('🌐 تم تبديل عرض الخريطة 3D')" class="btn btn-purp">🌐 تفعيل / إيقاف 3D</button>
+            <button type="button" onclick="toggleFlipUnderground()" class="btn btn-gold">🔄 قلب الخريطة (عرض العمق)</button>
+            <button type="button" onclick="resetNorth()" class="btn">🧭 تثبيت الشمال</button>
           </div>
           <label style="font-size:12px;color:#cbd5e1">نوع الخريطة الافتراضي:
             <select id="cfgLayer" onchange="setGoogleLayer(this.value)" style="width:100%;margin-top:4px">
@@ -5037,12 +5038,12 @@ function openModal(id){
           <div class="grid2" style="gap:8px">
             <button type="button" onclick="activateRealGps()" class="btn btn-sky">📡 تشغيل GPS الحي</button>
             <button type="button" onclick="snapStartToGps()" class="btn btn-gold">📍 تثبيت البداية على GPS</button>
-            <button type="button" onclick="connectExternalGps()" class="btn">🔌 GPS خارجي (USB/COM)</button>
+            <button type="button" onclick="connectSerialNmeaGps()" class="btn">🔌 GPS خارجي (USB/COM)</button>
             <button type="button" onclick="openModal('elecs')" class="btn btn-purp">📍 سجل مواقع الأقطاب</button>
           </div>
           <div class="grid2" style="gap:8px">
             <button type="button" onclick="precacheAreaTiles()" class="btn btn-green">⬇️ حفظ المنطقة أوفلاين</button>
-            <button type="button" onclick="clearOfflineMapCache()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
+            <button type="button" onclick="clearOfflineTiles()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
             <button type="button" onclick="openModal('saved_pins')" class="btn btn-sky">📌 الدبابيس المحفوظة</button>
             <button type="button" onclick="openModal('save_pin')" class="btn">📍 حفظ دبوس جديد</button>
           </div>
@@ -6360,7 +6361,7 @@ function saveAppSettings(){
     layer: document.getElementById('cfgLayer')?.value ?? prev.layer,
     depth: parseFloat(document.getElementById('cfgDepth')?.value) || prev.depth || 30,
     ton: parseInt(document.getElementById('cfgTon')?.value, 10) || prev.ton || 1000,
-    mapOp: document.getElementById('cfgMapOp') ? (parseInt(document.getElementById('cfgMapOp').value, 10) || 100) : (prev.mapOp ?? 100),
+    mapOp: document.getElementById('cfgMapOp') ? (+document.getElementById('cfgMapOp').value || 0) : (prev.mapOp ?? 100),
     fontFamily: document.getElementById('cfgFontFamily')?.value ?? prev.fontFamily ?? 'cairo',
     fontSize: document.getElementById('cfgFontSize') ? (parseInt(document.getElementById('cfgFontSize').value, 10) || 100) : (prev.fontSize ?? 100),
     fontWeight: document.getElementById('cfgFontWeight') ? (parseInt(document.getElementById('cfgFontWeight').value, 10) || 700) : (prev.fontWeight ?? 700),
@@ -10632,7 +10633,7 @@ In the RES2DINV and RES3DINV files each row starts with the number of electrodes
 ## تخصيص الخطوط والواجهات والإعدادات
 - **الخطوط والوضوح:** من الإعدادات ← **🌐 اللغة والخطوط والوحدات** اختر نوع الخط وحجمه وسمكه وشكله وتباعد الحروف والأسطر ووضع الوضوح الميداني للشمس أو الليل.
 - **تحجيم قائمتي التحكم والمهام:** اسحب من أي من الحواف الثلاث (اليمين أو اليسار أو الأسفل أو الزاويتين) لتعديل الحجم، أو انقر مرتين على الحافة أو اضغط **↺ حجم تلقائي** للعودة.
-- **الإعدادات المنظمة وزر الرجوع:** تضم الصفحة الرئيسية 11 قسمًا أساسيًا مع تجميع كل إعدادات الخريطة والموقع في قسم واحد، وزر **◀ رجوع للإعدادات** عند فتح أي نافذة منها.`, `## Comprehensive AI voice assistant and survey planner
+- **الإعدادات المنظمة وزر الرجوع:** تضم الصفحة الرئيسية 12 قسمًا أساسيًا مع تجميع كل إعدادات الخريطة والموقع في قسم واحد، وزر **◀ رجوع للإعدادات** عند فتح أي نافذة منها.`, `## Comprehensive AI voice assistant and survey planner
 The program includes an interactive assistant that answers questions on arrays, equations, field faults and your present survey via:
 - **Text chat:** type a question or tap any quick prompt chip.
 - **Voice dictation:** press the dictation button to transcribe speech directly into the message box.
@@ -10643,7 +10644,7 @@ Enter the target type, expected depth, target width, ground condition and electr
 ## Typography, resizable panels and streamlined settings
 - **Fonts and contrast:** open Settings → Language, Fonts & Units to adjust font family, size, weight, style, spacing and sunlight or night clarity presets.
 - **3-sided panel resizing:** drag the left, right, bottom edges or lower corners of the Control and Tasks panels; double-click an edge or press Auto Size to reset.
-- **Streamlined Settings and Back button:** the home screen groups 11 core sections with all map and GPS options unified in one page, and shows a Back to Settings button whenever an external window is opened from Settings.`) },
+- **Streamlined Settings and Back button:** the home screen groups 12 core sections with all map and GPS options unified in one page, and shows a Back to Settings button whenever an external window is opened from Settings.`) },
 
   { id:'updates', icon:'🔄', t:['ما الجديد في البرنامج', 'What is new'], s:['يتجدد مع كل عمل يُضاف', 'Renewed with every addition'], body:() => { const o = [...document.querySelectorAll('#selArray option')].map(x => x.value);
     return `## ${T('الآن في البرنامج', 'In the program now')}
@@ -10982,7 +10983,7 @@ window.ERT_AI_VOICE = (() => {
       const rhos = sample.map(r => r.rho).filter(v => v > 0);
       const rMin = rhos.length ? Math.min(...rhos).toFixed(0) : '—', rMax = rhos.length ? Math.max(...rhos).toFixed(0) : '—';
       const highCnt = sample.filter(r => r.rho > 1200).length, lowCnt = sample.filter(r => r.rho < 40).length;
-      const mcuOnline = window.MCU_HUB?.getState?.()?.connected ? 'متصل ✓' : 'غير متصل (وضع محاكاة/قراءة فقط)';
+      const mcuOnline = window.MCU_HUB?.getState?.()?.live ? 'متصل ✓' : 'غير متصل (وضع محاكاة/قراءة فقط)';
       const rhoLine = done > 0
         ? `<b>${rMin} – ${rMax} Ω·m</b> (${highCnt} قراءة عالية &gt;1200 Ω·m، و${lowCnt} قراءة منخفضة &lt;40 Ω·m — <b>محاكاة وليست نتائج ميدانية</b>)`
         : 'لم يبدأ المسح بعد (0 قراءة مقاسة — اضغط ▶ تشغيل المسح أولاً)';
@@ -10997,7 +10998,7 @@ window.ERT_AI_VOICE = (() => {
             <li><b>الميكروكنترولر:</b> ${mcuOnline} • <b>وضع المربع 3D:</b> ${S.grid.on ? `مفعّل (${gridDone()}/${S.grid.n} خطوط)` : 'خط واحد'}.</li>
           </ul>`,
         acts: [
-          red ? { lbl:'💧 إصلاح الأقطاب الحمراء', cls:'btn-sky', fn:'fixAllRedStakes();closeModal()' } : { lbl:'⚡ فحص الأقطاب الآن', cls:'btn-sky', fn:'closeModal();runContactCheck()' },
+          red ? { lbl:'💧 إصلاح الأقطاب الحمراء', cls:'btn-sky', fn:'fixPoorStakes();closeModal()' } : { lbl:'⚡ فحص الأقطاب الآن', cls:'btn-sky', fn:'closeModal();runContactCheck()' },
           { lbl:'🤖 فتح تقرير AI الكامل', cls:'btn-gold', fn:"openModal('ai_report')" }
         ]
       };
@@ -11008,7 +11009,7 @@ window.ERT_AI_VOICE = (() => {
       ['pole_dipole', /pole[\s-]*dipole|قطب[\s-]*ثنائي|بول[\s-]*دايبول/],
       ['pole_pole',   /pole[\s-]*pole|قطب[\s-]*قطب|بول[\s-]*بول/],
       ['equatorial',  /equatorial|استوائي|اكواتوريال/],
-      ['square_array',/square|مربع|شقوق|anisotropy/],
+      ['square_array',/square[\s_-]*array|مصفوفة[\s-]*(ال)?مربعة|المصفوفة[\s-]*المربعة|anisotropy/],
       ['reciprocal',  /reciprocal|متبادل|هلمهولتز|helmholtz/],
       ['wenner_beta', /wenner[\s-]*beta|فينر[\s-]*بيتا|بيتا/],
       ['wenner_gamma',/wenner[\s-]*gamma|فينر[\s-]*جاما|جاما/],
@@ -11050,12 +11051,12 @@ window.ERT_AI_VOICE = (() => {
 
     // 3. Free-text target planning ("أريد البحث عن ذهب / فراغ / مياه / منشآت على عمق X متر...")
     const targetHit = [
-      ['gold',     /ذهب|كوارتز|عرق|gold|quartz|vein/],
+      ['gold',     /ذهب|كوارتز|عرق|عروق|gold|quartz|vein/],
       ['void',     /فراغ|كهف|نفق|سرداب|تجويف|void|cave|tunnel|cavity/],
       ['arch',     /أثر|اثار|آثار|مقبر|غرف|جدار|أثري|منشآت|archaeol|tomb|chamber|wall/],
       ['water',    /مياه|ماء|بئر|آبار|خزان|جوفي|water|aquifer|well/],
-      ['ore',      /معدن|خام|نحاس|حديد|كبريتيد|تعدين|ore|mineral|sulfide/],
-      ['fracture', /شقوق|فالق|فوالق|تباين|fracture|fault/]
+      ['ore',      /معدن|معادن|خامات?(?![\u0600-\u06ff])|نحاس|(?<!ت)حديد|كبريتيد|تعدين|\bores?\b|mineral|sulfide/],
+      ['fracture', /شقوق|فالق|فوالق|تباين|fracture|\bfaults? (?:zone|line|plane)/]
     ].find(([, rx]) => rx.test(ql));
     if(targetHit){
       const dMatch = ql.match(/(\d+(?:\.\d+)?)\s*(?:متر|م\b|m\b)/) || ql.match(/عمق\s*(\d+(?:\.\d+)?)/);
@@ -11090,7 +11091,8 @@ window.ERT_AI_VOICE = (() => {
     }
 
     // 5. Equations & physics laws
-    if(/(معادل|قانون|قوانين|حساب|rms|edwards|إدواردز|معامل|اوم|أوم|chargeability|استقطاب|equation|formula)/.test(ql)){
+    const isFault = /(صيان|عطل|أعطال|تلامس|قطب أحمر|(أقطاب|الأقطاب) (ال)?حمراء|مشكلة|\brc\b|maintenance|fault|trouble)/.test(ql); // a repair question may name RMS too
+    if(!isFault && /(معادل|قانون|قوانين|حساب(?!\s*(google|جوجل))|rms|edwards|إدواردز|معامل|اوم|أوم|chargeability|استقطاب|equation|formula)/.test(ql)){
       const a = spM().toFixed(2);
       return {
         html: `<b style="color:#fde047">⚖️ القوانين والمعادلات الجيوفيزيائية المعتمدة (مع تطبيق فوري على مسافتك a = ${a}م):</b>
@@ -11105,7 +11107,7 @@ window.ERT_AI_VOICE = (() => {
     }
 
     // 6. Maintenance & contact resistance / faults
-    if(/(صيان|عطل|أعطال|تلامس|قطب أحمر|أقطاب حمراء|ضوضاء|مشكلة|rc|maintenance|fault|trouble)/.test(ql)){
+    if(isFault || /ضوضاء/.test(ql)){
       return {
         html: `<b style="color:#fde047">🛠️ الصيانة الميدانية وحل أعطال التلامس والضوضاء:</b>
           <ul style="margin:6px 0;padding-inline-start:18px">
@@ -11135,7 +11137,7 @@ window.ERT_AI_VOICE = (() => {
     }
 
     // 8. MCU & Comms
-    if(/(ميكرو|كنترولر|اتصال|usb|rs485|rs232|bluetooth|بلوتوث|واي فاي|wifi|can|فايبر|تعريف|mcu|port|driver)/.test(ql)){
+    if(/(ميكرو|كنترولر|اتصال|usb|rs485|rs232|bluetooth|بلوتوث|واي فاي|wifi|\bcan\b|فايبر|تعريف|mcu|port|driver)/.test(ql)){
       return {
         html: `<b style="color:#fde047">🔌 نافذة الميكروكنترولر والاتصال (للقراءة فقط):</b>
           <p style="margin:5px 0">تعرض النافذة قنوات الاتصال المختلفة (<b>USB / RS232 / RS485 / Bluetooth / Wi-Fi / Ethernet / CAN / Fiber / Remote</b>) وتدعم قراءة الهوية والنبض فقط دون إرسال أي أوامر تشغيل أو حقن إلى العتاد.</p>`,
@@ -11159,7 +11161,7 @@ window.ERT_AI_VOICE = (() => {
     }
 
     // 10. Settings / Fonts / Maps / GPS / Resize
-    if(/(خط|خطوط|حجم|سمك|لون|إعداد|اعداد|خريطة|gps|موقع|أوفلاين|اوفلاين|font|map|settings)/.test(ql)){
+    if(/(خطوط|(نوع|شكل|حجم|سمك) الخط|سمك|لون|إعداد|اعداد|خريطة|gps|موقع|أوفلاين|اوفلاين|font|map|settings)/.test(ql)){
       return {
         html: `<b style="color:#fde047">⚙️ الإعدادات والخطوط والخرائط والـ GPS:</b>
           <ul style="margin:6px 0;padding-inline-start:18px">
@@ -11250,7 +11252,7 @@ window.ERT_AI_VOICE = (() => {
         <p style="margin:4px 0;color:#86efac">🎯 <b>جديد:</b> أعطني مواصفات الهدف في لوحة «مخطط الاستكشاف الذكي» (أو اكتبها هنا) لأحسب لك خطة علمية متكاملة قابلة للتطبيق الفوري بضغطة واحدة!</p>`,
       acts:[
         { lbl:'📊 ملخص المسح الحالي', cls:'btn-sky', fn:"ERT_AI_VOICE.ask('ملخص المسح الحالي')" },
-        { lbl:'📐 قارن بين المصفوفات الـ 11', cls:'btn-gold', fn:"ERT_AI_VOICE.ask('قارن بين كل المصفوفات')" }
+        { lbl:'📐 قارن بين المصفوفات', cls:'btn-gold', fn:"ERT_AI_VOICE.ask('قارن بين كل المصفوفات')" }
       ]
     });
     renderMessages();
