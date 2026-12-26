@@ -216,8 +216,8 @@ async def main():
                     check('ru: number of electrodes takes the right ending', pl == ['1 электрод', '4 электрода', '11 электродов', '22 электрода', '47 электродов', '128 электродов'], pl)
                 same = await pg.evaluate("L10N.tx('A')")
                 check(f'{lang}: electrode letter A stays A', same == 'A', same)
-                far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,r.html.includes('<b>'+Math.round(r.plan.lineLen*20)+'م</b>')]})()")
-                check(f'{lang}: Pole-Pole plan puts B and N at 20 times the longest spacing', far == ['pole_pole', True], far)
+                far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,[20,30].every(k=>r.html.includes(' = '+Math.round(r.plan.lineLen*k)+' م:'))&&/7\\.5%[^]*5%/.test(r.html)]})()")
+                check(f'{lang}: Pole-Pole plan gives the distance and error of B and N at 20 and 30 times the longest spacing', far == ['pole_pole', True], far)
             if lang == 'ar':
                 acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
                   for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
