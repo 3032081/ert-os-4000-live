@@ -29,6 +29,27 @@ if(pb&&pb.offsetParent){const pr=pb.getBoundingClientRect();for(const [nm,gr] of
 const ft=document.querySelector('footer');if(ft&&ft.offsetParent&&ft.getBoundingClientRect().bottom>H+2)issues.push('footer-cut');
 return issues})()"""
 SPLASH_OUT = r"""(()=>{const c=document.querySelector('.splash-card').getBoundingClientRect();return [...document.querySelectorAll('.splash-card *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&e.tagName!=='CANVAS'&&(r.right>c.right-2||r.left<c.left+2)}).map(e=>e.textContent.trim().slice(0,40))})()"""
+# A question in the language of the screen and a text that its answer must hold
+ASK = {
+    'fr': [('Je cherche de l’or et du quartz à une profondeur de 15 m', '(profondeur 15 m'), ('Je cherche un vide à une profondeur de 20 m dans la roche', 'vides, grottes et tunnels (profondeur 20 m'),
+           ('eau souterraine à 45 mètres', 'eau souterraine et aquifère (profondeur 45 m'), ('une faille, profondeur 30', 'fractures, failles et orientation de la roche (profondeur 30 m'), ('Expliquez le dispositif Pole-Pole', 'Étude du dispositif Pole-Pole'),
+           ('Résumé du levé actuel', 'État de l’appareil'), ('Comparer tous les dispositifs', 'Guide rapide'), ('Résoudre les électrodes rouges et un RMS élevé', 'Entretien sur le terrain'),
+           ('la sécurité et la tension', 'Sécurité électrique'), ('le microcontrôleur', 'Fenêtre du microcontrôleur'), ('Comment exporter vers RES2DINV et Surfer', 'Export et logiciels'), ('la police et la langue', 'Paramètres, polices'), ('quelle équation', 'Lois et équations')],
+    'es': [('Busco oro y cuarzo a una profundidad de 15 m', '(profundidad 15 m'), ('Busco un hueco a una profundidad de 20 m en roca', 'huecos, cuevas y túneles (profundidad 20 m'),
+           ('agua subterránea a 45 metros', 'agua subterránea y acuífero (profundidad 45 m'), ('una falla, profundidad 30', 'fracturas, fallas y dirección de la roca (profundidad 30 m'), ('Explique el arreglo Pole-Pole', 'Estudio del arreglo Pole-Pole'),
+           ('Resumen del levantamiento actual', 'Estado del equipo'), ('Comparar todos los arreglos', 'Guía rápida'), ('Resolver electrodos rojos y RMS alto', 'Mantenimiento en campo'),
+           ('la seguridad y la tensión', 'Seguridad eléctrica'), ('el microcontrolador', 'Ventana del microcontrolador'), ('Cómo exportar a RES2DINV y Surfer', 'Exportación y programas'), ('la fuente y el idioma', 'Ajustes, fuentes'), ('qué ecuación', 'Leyes y ecuaciones')],
+    'de': [('Ich suche Gold und Quarz in 15 m Tiefe', '(Tiefe 15 m'), ('Ich suche einen Hohlraum in 20 m Tiefe im Fels', 'Hohlräume, Höhlen und Tunnel (Tiefe 20 m'),
+           ('Grundwasser in 45 Metern', 'Grundwasser und Grundwasserleiter (Tiefe 45 m'), ('eine Verwerfung, Tiefe 30', 'Klüfte, Verwerfungen und Gesteinsrichtung (Tiefe 30 m'), ('eine 2 m breite Höhle in 12 m Tiefe', '(Tiefe 12 m • Breite 2 m'),
+           ('Kupfererz in 25 m', 'Metallerze und Sulfide (Tiefe 25 m'), ('Erklären Sie die Anordnung Pole-Pole', 'Studie der Anordnung Pole-Pole'),
+           ('Zusammenfassung der aktuellen Messung', 'Zustand des Geräts'), ('Alle Anordnungen vergleichen', 'Kurzanleitung'), ('Rote Elektroden und hohen RMS beheben', 'Wartung im Feld'),
+           ('Sicherheit und Spannung', 'Elektrische Sicherheit'), ('der Mikrocontroller', 'Fenster für Mikrocontroller'), ('Wie exportiere ich nach RES2DINV und Surfer', 'Export und Auswerteprogramme'), ('Schrift und Sprache', 'Einstellungen, Schriften'), ('welche Gleichung', 'Gesetze und Gleichungen')],
+    'tr': [('15 m derinlikte altın ve kuvars arıyorum', '(derinlik 15 m'), ('Kayada 20 m derinlikte boşluk arıyorum', 'boşluklar, mağaralar ve tüneller (derinlik 20 m'),
+           ('45 metrede yeraltı suyu', 'yeraltı suyu ve akifer (derinlik 45 m'), ('fay, derinlik 30', 'kırıklar, faylar ve kaya yönü (derinlik 30 m'), ('12 m derinlikte 2 m genişliğinde mağara', '(derinlik 12 m • genişlik 2 m'),
+           ('25 m derinlikte bakır cevheri', 'metal cevherleri ve sülfürler (derinlik 25 m'), ('Pole-Pole dizilimini açıkla', 'Pole-Pole dizilimi incelemesi'),
+           ('Mevcut tarama özeti', 'Cihazın ve mevcut'), ('Şu anki tarama', 'Cihazın ve mevcut'), ('Tüm dizilimleri karşılaştır', 'kısa kılavuz'), ('Kırmızı elektrotları ve yüksek RMS değerini düzelt', 'Saha bakımı'),
+           ('güvenlik ve gerilim', 'Elektrik güvenliği'), ('mikrodenetleyici', 'Mikrodenetleyici ve bağlantı penceresi'), ('RES2DINV ve Surfer için nasıl dışa aktarırım', 'Dışa aktarma ve analiz'), ('yazı tipi ve dil', 'Ayarlar, yazı tipleri'), ('hangi denklem', 'jeofizik yasaları ve denklemleri')],
+}
 bad = []
 
 
@@ -83,7 +104,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -125,6 +146,9 @@ async def main():
                 left, out, xov, ttl = await pg.evaluate(LEFT)
                 distinct = bool(ttl) and (ttl != prev_title)
                 ok = (not out) and (not xov) and distinct and (not (lang != 'ar' and left))
+                if m == 'crv':
+                    cut = await pg.evaluate("[...modalBody.querySelectorAll('.curve-box canvas')].filter(c=>c.getBoundingClientRect().bottom>c.parentElement.getBoundingClientRect().bottom+1).map(c=>c.id)")
+                    check(f'{lang}: curves stay inside their boxes', not cut, cut)
                 check(
                     f'{lang}: window {m}',
                     ok,
@@ -144,6 +168,15 @@ async def main():
                 await pg.wait_for_timeout(150)
                 left += (await pg.evaluate(LEFT))[0] + await pg.evaluate("""(()=>{const o=[];for(const q of ['Current survey summary','Compare all arrays','equation','red electrodes','safety','usb','how do I export','font','Explain the Pole-Pole array','equatorial','zzqq']){const a=ERT_AI_VOICE.generateAnswer(q),d=document.createElement('div');d.innerHTML=L10N.html(a.html+a.acts.map(x=>'<p>'+x.lbl+'</p>').join(''));const m=/[\\u0600-\\u06ff][^\\n]*/.exec(d.textContent);if(m)o.push(q+': '+m[0].slice(0,60))}return o})()""")
                 check(f'{lang}: the assistant has no Arabic', not left, left[:5])
+            if lang in ASK:
+                left = await pg.evaluate("l=>L10N.missing(l).length", lang)
+                check(f'{lang}: every phrase is translated', left == 0, left)
+                wrong = await pg.evaluate("L=>L.filter(([q,a])=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return !d.textContent.includes(a)})", ASK[lang])
+                check(f'{lang}: the assistant understands questions in its language', not wrong, wrong)
+                same = await pg.evaluate("L10N.tx('A')")
+                check(f'{lang}: electrode letter A stays A', same == 'A', same)
+                far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,r.html.includes('<b>'+Math.round(r.plan.lineLen*20)+'م</b>')]})()")
+                check(f'{lang}: Pole-Pole plan puts B and N at 20 times the longest spacing', far == ['pole_pole', True], far)
             if lang == 'ar':
                 acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
                   for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
@@ -371,7 +404,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
