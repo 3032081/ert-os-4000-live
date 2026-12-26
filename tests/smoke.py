@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
 WINDOWS = [
-    'S:home', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:google',
+    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:google',
     'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
     'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
     'about', 'safe', 'update', 'power', 'tomo', 'save_name',
@@ -137,6 +137,23 @@ async def main():
             check(f'{lang}: power modal renders 4 action buttons', pwr_cnt == 4, f'got {pwr_cnt}')
             check(f'{lang}: no page errors', not pg.er, pg.er)
             await pg.context.close()
+
+        # 2b. Settings are a window of their own: nothing pressed in them may lead out, and every page has a way back
+        pg = await new_page(1366, 768, 'ar'); lost = []
+        for k in ('home', 'ctl', 'tools', 'lang', 'maps', 'screen', 'sound', 'time', 'lock', 'google', 'offline', 'W:safe', 'W:saved_pins'):
+            go = f"closeModal(true);openSettings('{k}')" if k[:2] != 'W:' or k == 'W:safe' else f"closeModal(true);openSettings('tools');openModal('{k[2:]}')"
+            await pg.evaluate(go); n = await pg.evaluate("document.querySelectorAll('#modalBody button').length")
+            for i in range(n):
+                await pg.evaluate(go)
+                hit = await pg.evaluate("""i=>{const e=document.querySelectorAll('#modalBody button')[i],f=e&&e.getAttribute('onclick')||'';if(!e||e.disabled||/startPick|lockDeviceNow|flyTo|forceHard|signIn|confirm|reload/.test(f))return '';e.click();return f||e.innerText}""", i)
+                await pg.wait_for_timeout(25)
+                if hit and not await pg.evaluate(f"document.getElementById('modalBg').classList.contains('open')&&S._inSet&&({str(k == 'home').lower()}||document.getElementById('modalBackSettingsBtn').offsetParent!==null)"): lost.append((k, hit[:60]))
+        check('settings: no button leads out', not lost, lost)
+        await pg.evaluate("closeModal(true);openSettings('time');saveAppSettings()"); check('settings: saving stays on the page', await pg.evaluate("S.openModalId==='settings'&&S.settingsPage==='time'"))
+        await pg.evaluate("openSettings('tools');openModal('saved_pins');openModal('save_pin');savePinFromModal()"); check('settings: a saved place returns to the list of places', await pg.evaluate("S.openModalId") == 'saved_pins')
+        await pg.evaluate("settingsBack()"); one = await pg.evaluate("S.openModalId+S.settingsPage"); await pg.evaluate("settingsBack()"); two = await pg.evaluate("S.openModalId+S.settingsPage"); check('settings: back goes step by step to the first page', (one, two) == ('settingstools', 'settingshome'), (one, two))
+        await pg.evaluate("modalBg.click()"); stay = await pg.evaluate("S.openModalId"); await pg.click('.modal-h [data-i18n=closeBtn]'); check('settings: only the close button leaves', stay == 'settings' and await pg.evaluate("S.openModalId") is None)
+        await pg.evaluate("openModal('files');closeModal()"); check('a window opened outside the settings closes as before', await pg.evaluate("!S.openModalId&&!modalBg.classList.contains('open')")); await pg.context.close()
 
         # 3. Item 4 — Square survey line-by-line, squarePlanDrag, save/dedup, rename, restore after reload
         pg = await new_page(1366, 768, 'ar')

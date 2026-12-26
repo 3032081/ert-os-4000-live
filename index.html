@@ -103,6 +103,17 @@ const SCR = (() => {
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
   .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:max(142px,calc(19.5dvh / var(--ui,1) / 1.14));padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,#111d36,#090f1d);border:2px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
   @media(max-width:700px){.hub{grid-template-columns:1fr 1fr;gap:10px}.hub button{min-height:124px;padding:12px 10px}}
+  /* Settings are a place of their own: side list, own colours; nothing pressed inside leads out */
+  #setNav{display:none}
+  .modal.in-set{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);border-color:#38bdf8;background:#0a1020}
+  .modal.in-set .modal-h{grid-column:1/-1;background:linear-gradient(90deg,#0b2447,#0f2f5c);border-bottom-color:#38bdf8;color:#e0f2fe}
+  .modal.in-set.has-nav{grid-template-columns:minmax(200px,248px) minmax(0,1fr)}
+  .modal.in-set.has-nav #setNav{display:flex;flex-direction:column;gap:4px;padding:10px 8px;overflow-y:auto;background:#081329;border-inline-end:1px solid rgba(56,189,248,.35);scrollbar-width:thin}
+  #setNav button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 11px;border:0;border-inline-start:4px solid transparent;border-radius:9px;background:transparent;color:#cbd5e1;font:inherit;font-size:14px;font-weight:700;text-align:start;cursor:pointer;flex-shrink:0}
+  #setNav button>span{font-size:19px;width:25px;text-align:center;flex-shrink:0} #setNav button:hover{background:#12264a;color:#fff} #setNav button.on{background:#16386b;border-inline-start-color:#38bdf8;color:#fff}
+  .modal.wide.in-set.win #modalBody{zoom:1}
+  .set-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;align-items:start} .set-ctl .card{gap:10px} .set-ctl .btn,.set-ctl select,.set-ctl input,.set-ctl span{font-size:13px!important} .set-ctl .btn,.set-ctl select{min-height:38px!important}
+  @media(max-width:820px){.modal.in-set.has-nav{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.modal.in-set.has-nav #setNav{flex-direction:row;overflow-x:auto;padding:6px;border-inline-end:0;border-bottom:1px solid rgba(56,189,248,.35)}#setNav button{width:auto;white-space:nowrap;min-height:38px;border-inline-start:0}.set-ctl{grid-template-columns:minmax(0,1fr)}}
   .hub button:hover{background:#18294a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55)} .hub button:active{transform:translateY(1px)}
   .hub button>span{font-size:42px;line-height:1.1} .hub button>b{font-size:17px;font-weight:900;color:#fef08a} .hub button>small{font-size:13px;font-weight:700;color:#cbd5e1;line-height:1.45}
   .os-clock{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(15,27,52,.96),rgba(23,37,68,.9));border:1.5px solid rgba(56,189,248,.55);box-shadow:0 2px 12px rgba(14,165,233,.22);cursor:pointer;transition:.15s;flex-shrink:0}
@@ -393,7 +404,7 @@ const SCR = (() => {
   @media(min-width:701px){.drawer-edge-btn{top:27%}}
   @media(max-width:600px){.brand-txt b{font-size:clamp(8px,2.45vw,13px)!important}}
   #guardNote{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:2900;width:max-content;max-width:min(88vw,420px);padding:12px 16px;border-radius:12px;background:#3b0d0d;border:2px solid #f87171;color:#fff;font-size:14px;font-weight:800;line-height:1.7;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.7);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
-  #guardNote.show{opacity:1;visibility:visible}
+  #guardNote.show{opacity:1;visibility:visible} #guardNote.ok{background:#0b3320;border-color:#4ade80}
   /* survey running or paused: these controls would restart it from zero */
   .scan-lock [data-lockset]{opacity:.5;cursor:not-allowed}
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
@@ -1453,16 +1464,17 @@ const SCR = (() => {
 </div>
 
 <!-- MODALS: MEASUREMENT TABLE, 4 SCIENTIFIC CURVES, CONTACT R, REV228 SAFETY -->
-<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this && !S._inSet)closeModal()">
   <div class="modal">
     <div class="modal-h">
       <span id="modalTitle">جدول القياسات</span>
       <div style="display:flex;gap:6px">
-        <button id="modalBackSettingsBtn" type="button" onclick="returnToSettingsFromModal()" class="btn btn-sky" style="display:none">◀ رجوع للإعدادات</button>
+        <button id="modalBackSettingsBtn" type="button" onclick="settingsBack()" class="btn btn-sky" style="display:none">◀ رجوع</button>
         <button id="modalActionBtn" class="btn btn-gold" style="display:none"></button>
-        <button onclick="closeModal()" data-i18n="closeBtn" class="btn">✕ إغلاق</button>
+        <button onclick="closeModal(true)" data-i18n="closeBtn" class="btn">✕ إغلاق</button>
       </div>
     </div>
+    <nav id="setNav"></nav>
     <div id="modalBody" class="modal-b"></div>
   </div>
 </div>
@@ -2175,7 +2187,7 @@ function showPinCard(id){
 function closePinCard(){ gmSelectedPinId = null; document.getElementById('gPinCard')?.classList.remove('open'); }
 function flyToSavedPin(id){
   const pin = getSavedPins().find(p => p.id === id); if(!pin) return;
-  closeModal();
+  closeModal(true);
   if(mapNeed()) map.flyTo({ center:[pin.lon, pin.lat], zoom:19, duration:750 });
   showPinCard(id);
 }
@@ -2524,7 +2536,7 @@ function deleteOfflineMapArea(id){
 }
 function flyToOfflineArea(id){
   const a = getOfflineMapAreas().find(x => x.id === id); if(!a) return;
-  closeModal();
+  closeModal(true);
   if(a.layer && typeof setGoogleLayer === 'function') setGoogleLayer(a.layer);
   if(!MAP_OFF) map.flyTo({ center:[a.lon, a.lat], zoom: 17, duration: 750 });
   setStatus(`💾 تم الانتقال إلى الخريطة الأوفلاين: "${a.name}"`);
@@ -2717,7 +2729,8 @@ function bearingLL(a, b){
   const r = Math.PI/180, dL = (b.lon - a.lon)*r;
   return (Math.atan2(Math.sin(dL)*Math.cos(b.lat*r), Math.cos(a.lat*r)*Math.sin(b.lat*r) - Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos(dL))*180/Math.PI + 360) % 360;
 }
-function setStatus(t){ document.getElementById('statusBanner').textContent = t; }
+let _setTap = -1e9; document.addEventListener('click', e => { if(e.target.closest && e.target.closest('.modal.in-set')) _setTap = performance.now(); }, true);
+function setStatus(t){ document.getElementById('statusBanner').textContent = t; if(S._inSet && performance.now() - _setTap < 700) guardNote(t, !/^[⚠🔒]/u.test(t)); } // the banner is hidden behind the settings
 
 function ertColor(rho, alpha=1){
   const t = Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.min(10000, rho))) - 1) / 3));
@@ -2812,12 +2825,12 @@ function gridApply(k, v){ // one place for every change to the square; width g.w
 }
 function gridConfig(k, v){ gridApply(k, v); openModal('grid'); }
 function gridRestart(){ S.scanning = false; stashUnsaved(); S.unsaved = false; gridInvalidate(); _saveName = ''; gridGoto(0); saveLastSession(); openModal('grid'); setStatus('↺ مربع جديد — والعمل السابق محفوظ في الملفات'); }
-function gridRun(){ closeModal(); startSurveyScan(); }
+function gridRun(){ closeModal(true); startSurveyScan(); }
 
 // ---- Choose the square on the map: first line start, first line end, then the opposite side ----
 let _sqPts = [];
 const SQ_STEP = { sq1:'1️⃣ المس الخريطة عند بداية الخط الأول (الركن الأول)', sq2:'2️⃣ المس نهاية الخط الأول (الركن الثاني)', sq3:'3️⃣ المس الضلع المقابل لتحديد عرض المربع' };
-function gridPick(){ if(!MAP_WEBGL_UNAVAILABLE) mapNeed(); if(MAP_OFF){ openModal('grid'); setStatus('⚠️ الخريطة غير متاحة — اكتب طول المربع وعرضه بالمتر'); return; } S.scanning = false; closeModal(); _sqPts = []; S.pickMode = 'sq1'; if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed'); setStatus(SQ_STEP.sq1); gridBar(); }
+function gridPick(){ if(!MAP_WEBGL_UNAVAILABLE) mapNeed(); if(MAP_OFF){ openModal('grid'); setStatus('⚠️ الخريطة غير متاحة — اكتب طول المربع وعرضه بالمتر'); return; } S.scanning = false; closeModal(true); _sqPts = []; S.pickMode = 'sq1'; if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed'); setStatus(SQ_STEP.sq1); gridBar(); }
 function gridPickEnd(){ S.pickMode = null; _sqPts = []; if(mapReady && map.getSource('ert-temp')) map.getSource('ert-temp').setData(emptyFC()); gridBar(); }
 function gridPickTap(p){
   if(S.pickMode === 'sq2' && distanceLL(_sqPts[0], p) < 1){ setStatus('⚠️ النقطتان قريبتان جداً — المس نقطة أبعد لنهاية الخط'); return; }
@@ -2878,7 +2891,7 @@ function gridPtsTable(){ const e = document.getElementById('gpTable'); if(e) e.i
 let _ptMarkers = [];
 function gridShowOnMap(){
   if(!mapNeed()) return;
-  closeModal(); renderAiTargetPinsOnMap(gridTargets()); _ptMarkers.forEach(m => m.remove()); _ptMarkers = [];
+  closeModal(true); renderAiTargetPinsOnMap(gridTargets()); _ptMarkers.forEach(m => m.remove()); _ptMarkers = [];
   const g = S.grid, L = g.pts.map((p, i) => ['P' + (i+1), p]); if(g.pt) L.push(['◎', g.pt]);
   L.forEach(([n, p]) => { const q = gridPtInfo(p), el = document.createElement('div'); el.className = 'flag-lbl'; el.style.cssText = 'color:#f0abfc;border:2px solid #f0abfc'; el.textContent = `${n} X${q.x.toFixed(1)} Y${q.y.toFixed(1)} Z${q.z.toFixed(1)}m`; _ptMarkers.push(new maplibregl.Marker({ element:el, anchor:'bottom' }).setLngLat([q.lon, q.lat]).addTo(map)); });
   gridFit();
@@ -3435,7 +3448,8 @@ function setBendMode(m){
   buildBentLine(); drawAllMapLayers();
 }
 function selectSingleElec(v){ S.singleElec = parseInt(v,10); buildBentLine(); drawAllMapLayers(); }
-function startPickSingleElec(){
+function startPickSingleElec(){ if(S._inSet) closeModal(true); // the choice is made on the map
+ 
   if(!mapNeed()) return;
   S.bendMode='single'; S.pickMode='single';
   document.getElementById('btnPickSingle').classList.add('on');
@@ -3445,7 +3459,8 @@ function startPickSingleElec(){
 function changeUnit(){ S.unit = document.getElementById('selUnit').value; rebuildSurvey(false); }
 function stepSpacing(d){ S.spacingVal = Math.max(0.25, +(S.spacingVal + d).toFixed(2)); document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2); rebuildSurvey(false); }
 function applyManualSpacing(){ const v = parseFloat(document.getElementById('inpSpacing').value); if(!isNaN(v) && v >= 0.25){ S.spacingVal = +v.toFixed(2); rebuildSurvey(false); } }
-function startPickStartDir(){
+function startPickStartDir(){ if(S._inSet) closeModal(true); // the choice is made on the map
+ 
   if(!mapNeed()) return;
   S.pickMode = 'line1';
   document.getElementById('btnPickLine').classList.add('on');
@@ -3453,7 +3468,8 @@ function startPickStartDir(){
   if(window.innerWidth < 820) document.getElementById('drawer').classList.add('closed');
   setStatus('1️⃣ اضغط على Google Maps لتحديد نقطة البداية (START)');
 }
-function startPickBendZone(){
+function startPickBendZone(){ if(S._inSet) closeModal(true); // the choice is made on the map
+ 
   if(!mapNeed()) return;
   S.bendMode='range'; S.pickMode='bend1';
   document.getElementById('btnPickBend').classList.add('on');
@@ -4653,21 +4669,28 @@ function drawTomoCanvas(){
 }
 
 // ================= MODALS (TABLE, 4 CURVES, CONTACT R, SAFETY) =================
-function returnToSettingsFromModal(){
-  const pg = S._backToSettings || 'home';
-  S._backToSettings = null;
-  S.settingsPage = pg;
-  openModal('settings');
+// ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
+// Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
+// Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+function openSettings(k){
+  S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
+  S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
+}
+function settingsBack(){
+  const T = S._setTrail || []; if(!T.length){ if(S.settingsPage !== 'home') openSettings('home'); return; }
+  openModal(T[T.length - 1]);
 }
 function openModal(id){
-  const prevId = S.openModalId;
-  if(id === 'settings') S._backToSettings = null;
-  else if(prevId === 'settings') S._backToSettings = S.settingsPage || 'home';
-  else if(prevId !== id) S._backToSettings = null;
-  S.openModalId = id;
-  const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
-  const bk = document.getElementById('modalBackSettingsBtn'); if(bk) bk.style.display = S._backToSettings ? 'inline-flex' : 'none';
-  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu' || id === 'manual' || id === 'ai_voice');
+  const was = S.openModalId, bg = document.getElementById('modalBg'), box = bg.querySelector('.modal'), inSet = id === 'settings' || !!(was && S._inSet);
+  if(was === 'ai_voice' && id !== was && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll();
+  let T = inSet && S._inSet && S._setTrail || []; if(id === 'settings') T = []; else if(inSet && was !== id){ const k = T.indexOf(id); T = k >= 0 ? T.slice(0, k) : [...T, was]; }
+  S._setTrail = T; S._inSet = inSet; S.openModalId = id; const pg = S.settingsPage || 'home'; if(id === 'settings') S._setRoot = pg;
+  const t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn'), key = id + (id === 'settings' ? pg : ''), nav = document.getElementById('setNav'), list = inSet && !(id === 'settings' && pg === 'home');
+  if(S._modalKey !== key){ S._modalKey = key; b.scrollTop = 0; }
+  document.getElementById('modalBackSettingsBtn').style.display = list ? 'inline-flex' : 'none';
+  act.style.display = 'none'; box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
+  if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -4851,26 +4874,23 @@ function openModal(id){
     const cfg = getAppSettings();
     const _prof = typeof getGmailProfile==='function' ? getGmailProfile() : null;
     const _drv = typeof getDriveConfig==='function' ? getDriveConfig() : {};
-    const _backBar = (titleTxt) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#081020;padding:8px 10px;border-radius:11px;border:1px solid rgba(56,189,248,.35);margin-bottom:10px">
-      <button type="button" onclick="S.settingsPage='home';openModal('settings')" class="btn btn-sky" style="min-height:36px;padding:5px 12px;font-size:12px">◀ رجوع للأقسام</button>
-      <b style="color:#fef08a;font-size:13px">${titleTxt}</b>
-    </div>`;
+    const _backBar = () => ''; // the side list and the back button of the window do this now
     if(spg === 'home'){
       t.textContent = '⚙️ الإعدادات';
-      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" onclick="${/\(/.test(go) ? go : `S.settingsPage='${go}';openModal('settings')`}" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
+      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
       b.innerHTML = `<div class="hub">
-        ${_hubCard("closeModal();S._dockBackSettings='lineToolsBody';toggleLineTools(true)",'🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
-        ${_hubCard("closeModal();S._dockBackSettings='botTaskbarBody';toggleBottomTaskbar(true)",'🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والميكروكنترولر','rgba(245,158,11,.85)')}
+        ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
+        ${_hubCard('tools','🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والميكروكنترولر','rgba(245,158,11,.85)')}
         ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
         ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
         ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح ونقرات الأزرار','rgba(250,204,21,.6)')}
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
-        ${_hubCard("openModal('safe')",'🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
+        ${_hubCard('W:safe','🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
         ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات على Drive','rgba(74,222,128,.6)')}
         ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.6)')}
-        ${_hubCard("openModal('power')",'⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله أو التحديث','rgba(96,165,250,.6)')}
+        ${_hubCard('W:power','⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله أو التحديث','rgba(96,165,250,.6)')}
       </div>`;
     } else if(spg === 'lang'){
       t.textContent = '🌐 اللغة والخطوط والوحدات';
@@ -4980,6 +5000,14 @@ function openModal(id){
         setLanguage(code);
       });
       previewFontLive(true);
+    } else if(spg === 'ctl'){ // the same values as the control panel of the main screen, laid out as a page
+      t.textContent = '🎛️ التحكم';
+      const from = document.getElementById('lineToolsBody'), cards = [...from.children].filter(c => c.classList.contains('card') && !c.querySelector('[id]')).concat(['rngAz', 'rngBend'].map(k => document.querySelector(`.drawer [data-sync="${k}"]`)?.closest('.card')).filter(Boolean));
+      b.innerHTML = `<div class="set-ctl">${cards.map(c => c.outerHTML).join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
+        <label style="font-size:13px;color:#cbd5e1">العمق المطلوب الافتراضي (m):<input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px"></label>
+        <label style="font-size:13px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):<input id="cfgTon" type="number" min="100" max="10000" step="50" value="${cfg.ton}" style="width:100%;margin-top:4px"></label>
+        <button type="button" onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button></div></div>`;
+      syncAllMirrors();
     } else if(spg === 'scan'){
       t.textContent = '⚡ إعدادات المسح والحقن';
       b.innerHTML = `${_backBar('⚡ إعدادات المسح والحقن')}<div id="cfgSecScan" class="card sky" style="gap:10px">
@@ -5009,7 +5037,7 @@ function openModal(id){
           <div class="grid2" style="gap:8px">
             <button type="button" onclick="toggleMapEnabled();openModal('settings')" class="btn ${!MAP_OFF?'btn-green':'btn-red'}">${!MAP_OFF?'🗺️ الخريطة: مفعّلة ✓':'🚫 الخريطة: معطّلة'}</button>
             <button type="button" onclick="toggle3DMap();setStatus('🌐 تم تبديل عرض الخريطة 3D')" class="btn btn-purp">🌐 تفعيل / إيقاف 3D</button>
-            <button type="button" onclick="toggleUndergroundFlip()" class="btn btn-gold">🔄 قلب الخريطة (عرض العمق)</button>
+            <button type="button" onclick="toggleFlipUnderground()" class="btn btn-gold">🔄 قلب الخريطة (عرض العمق)</button>
             <button type="button" onclick="if(typeof gmResetNorth==='function')gmResetNorth()" class="btn">🧭 تثبيت الشمال</button>
           </div>
           <label style="font-size:12px;color:#cbd5e1">نوع الخريطة الافتراضي:
@@ -5038,12 +5066,12 @@ function openModal(id){
           <div class="grid2" style="gap:8px">
             <button type="button" onclick="activateRealGps()" class="btn btn-sky">📡 تشغيل GPS الحي</button>
             <button type="button" onclick="snapStartToGps()" class="btn btn-gold">📍 تثبيت البداية على GPS</button>
-            <button type="button" onclick="connectExternalGps()" class="btn">🔌 GPS خارجي (USB/COM)</button>
+            <button type="button" onclick="connectSerialNmeaGps()" class="btn">🔌 GPS خارجي (USB/COM)</button>
             <button type="button" onclick="openModal('elecs')" class="btn btn-purp">📍 سجل مواقع الأقطاب</button>
           </div>
           <div class="grid2" style="gap:8px">
             <button type="button" onclick="precacheAreaTiles()" class="btn btn-green">⬇️ حفظ المنطقة أوفلاين</button>
-            <button type="button" onclick="clearOfflineMapCache()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
+            <button type="button" onclick="clearOfflineTiles()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
             <button type="button" onclick="openModal('saved_pins')" class="btn btn-sky">📌 الدبابيس المحفوظة</button>
             <button type="button" onclick="openModal('save_pin')" class="btn">📍 حفظ دبوس جديد</button>
           </div>
@@ -5256,6 +5284,10 @@ function openModal(id){
         <button onclick="openModal('csv_read')" class="btn btn-sky" style="min-height:58px">📥 قراءات حقيقية من CSV</button>
         <button onclick="openModal('saved_pins')" class="btn btn-purp" style="min-height:58px">🔖 الأماكن المحفوظة</button>
         <button onclick="openModal('update')" class="btn btn-gold" style="min-height:58px">🔄 التحديث وحالة النظام</button>
+        <button onclick="openModal('mcu')" class="btn btn-sky" style="min-height:58px">🔌 الميكروكنترولر</button>
+        <button onclick="openModal('ai_voice')" class="btn btn-purp" style="min-height:58px">🎙️ المتحدث الذكي AI</button>
+        <button onclick="openModal('manual')" class="btn btn-gold" style="min-height:58px">📚 المكتبة والتعليمات</button>
+        <button onclick="openModal('about')" class="btn" style="min-height:58px">ℹ️ عنا</button>
       </div>`;
     }
   } else if(id === 'mcu'){
@@ -5497,7 +5529,11 @@ function openModal(id){
   }
   bg.classList.add('open');
 }
-function closeModal(){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; S._backToSettings = null; const bk = document.getElementById('modalBackSettingsBtn'); if(bk) bk.style.display = 'none'; }
+function closeModal(out){
+  if(window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll();
+  if(S._inSet && S.openModalId && !out){ if((S._setTrail || []).length) settingsBack(); return; } // a form was saved or cancelled: stay in the settings
+  document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; S._inSet = false; S._setTrail = []; S._modalKey = null;
+}
 function drawModalCurves(){
   const plot=(id,pts,col,yLbl)=>{
     const c=document.getElementById(id); if(!c)return;
@@ -6103,7 +6139,7 @@ function loadSavedSurvey(idx){
     S.unsaved = false;
   } finally { _restoring = false; }
   syncScanBtns(); gridFit(); saveLastSession();
-  updateQualityBar(); drawAllMapLayers(); drawMiniSection(); closeModal();
+  updateQualityBar(); drawAllMapLayers(); drawMiniSection(); closeModal(true);
   setStatus(`📂 تم فتح المسح المحفوظ "${f.name}"`);
 }
 function deleteSavedSurvey(idx){
@@ -6434,7 +6470,7 @@ function lockDeviceNow(){
   if(!(lc.users||[]).length){ setStatus('⚠️ أضف مستخدماً أولاً لقفل الجهاز'); return; }
   lc.lockEnabled = true; saveLockCfg(lc);
   S.currentUser = null;
-  closeModal();
+  closeModal(true);
   openSplash(false, true);
 }
 function togglePassVis(inpId, btnId){
@@ -7002,9 +7038,9 @@ function syncScanLock(){ document.body.classList.toggle('scan-lock', !!scanLocke
   };
   ['mousedown', 'keydown', 'click', 'input', 'change'].forEach(t => document.addEventListener(t, stop, true)); // before the control's own handler
 })();
-function guardNote(t){
+function guardNote(t, ok){
   let e = document.getElementById('guardNote'); if(!e){ e = document.createElement('div'); e.id = 'guardNote'; e.setAttribute('role', 'alert'); document.body.appendChild(e); }
-  e.textContent = t; e.classList.add('show'); clearTimeout(_guardT); _guardT = setTimeout(() => e.classList.remove('show'), 4000);
+  e.textContent = t; e.classList.toggle('ok', !!ok); e.classList.add('show'); clearTimeout(_guardT); _guardT = setTimeout(() => e.classList.remove('show'), 4000);
 }
 function applySplashPreset(mode, btn, insideApp){
   const stop = insideApp && presetBlocked(); if(stop){ guardNote(stop); return; }
@@ -7262,7 +7298,7 @@ function showPowerScreen(title, sub, pct, canReopen){
 }
 function winPowerAction(mode){
   saveLastSession();
-  closeModal();
+  closeModal(true);
   if(mode === 'shutdown'){
     showPowerScreen('⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
     Promise.resolve().then(() => fetch('/api/system/shutdown', { method:'POST' })).then(res => {
@@ -7892,7 +7928,7 @@ function buildAiReportHtml(cm, ai){
       <div class="row no-print" style="gap:8px;flex-wrap:wrap">
         <button onclick="exportAiPdfReport()" class="btn btn-green">📄 حفظ التقرير PDF (${totalPages} صفحة) باسم العميل</button>
         <button onclick="exportClientHtmlReport()" class="btn btn-gold">📥 تصدير ملف تقرير HTML للعميل</button>
-        <button onclick="closeModal();renderAiTargetPinsOnMap(runAiInterpretation().anomalies);" class="btn btn-purp">📍 عرض الدبابيس على الخريطة الحية</button>
+        <button onclick="closeModal(true);renderAiTargetPinsOnMap(runAiInterpretation().anomalies);" class="btn btn-purp">📍 عرض الدبابيس على الخريطة الحية</button>
       </div>`)}
   </div>`;
 }
@@ -10999,7 +11035,7 @@ window.ERT_AI_VOICE = (() => {
             <li><b>الميكروكنترولر:</b> ${mcuOnline} • <b>وضع المربع 3D:</b> ${S.grid.on ? `مفعّل (${gridDone()}/${S.grid.n} خطوط)` : 'خط واحد'}.</li>
           </ul>`,
         acts: [
-          red ? { lbl:'💧 إصلاح الأقطاب الحمراء', cls:'btn-sky', fn:'fixAllRedStakes();closeModal()' } : { lbl:'⚡ فحص الأقطاب الآن', cls:'btn-sky', fn:'closeModal();runContactCheck()' },
+          red ? { lbl:'💧 إصلاح الأقطاب الحمراء', cls:'btn-sky', fn:'closeModal(true);fixPoorStakes()' } : { lbl:'⚡ فحص الأقطاب الآن', cls:'btn-sky', fn:'closeModal(true);runContactCheck()' },
           { lbl:'🤖 فتح تقرير AI الكامل', cls:'btn-gold', fn:"openModal('ai_report')" }
         ]
       };
@@ -11349,7 +11385,7 @@ const L10N = (() => {
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
-  Object.assign(EN, { "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+  Object.assign(EN, {"◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
     "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
@@ -11900,6 +11936,9 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('zh') lists the missing ones.
   const OTHER = { fr:{
+    "◀ Back": "◀ Retour",
+    "Main page": "Page principale",
+    "Default values": "Valeurs par défaut",
     "📚 Library and manuals": "📚 Bibliothèque et notices",
     "Library and manuals": "Bibliothèque et notices",
     "Operation, maintenance, equations and analysis": "Utilisation, entretien, équations et analyse",
@@ -13472,6 +13511,9 @@ const L10N = (() => {
     "REV228 Safety": "Sécurité REV228",
     "Fault lock, PIN & earth tester": "Verrou de défaut, PIN et testeur de terre"
   }, es:{
+    "◀ Back": "◀ Volver",
+    "Main page": "Página principal",
+    "Default values": "Valores predeterminados",
     "📚 Library and manuals": "📚 Biblioteca y manuales",
     "Library and manuals": "Biblioteca y manuales",
     "Operation, maintenance, equations and analysis": "Uso, mantenimiento, ecuaciones y análisis",
@@ -15041,6 +15083,9 @@ const L10N = (() => {
     "REV228 Safety": "Seguridad REV228",
     "Fault lock, PIN & earth tester": "Bloqueo de fallo, PIN y medidor de tierra"
   }, de:{
+    "◀ Back": "◀ Zurück",
+    "Main page": "Hauptseite",
+    "Default values": "Standardwerte",
     "📚 Library and manuals": "📚 Bibliothek und Handbücher",
     "Library and manuals": "Bibliothek und Handbücher",
     "Operation, maintenance, equations and analysis": "Bedienung, Wartung, Gleichungen und Auswertung",
@@ -16610,6 +16655,9 @@ const L10N = (() => {
     "REV228 Safety": "Sicherheit REV228",
     "Fault lock, PIN & earth tester": "Fehlersperre, PIN und Erdungsprüfer"
   }, tr:{
+    "◀ Back": "◀ Geri",
+    "Main page": "Ana sayfa",
+    "Default values": "Varsayılan değerler",
     "📚 Library and manuals": "📚 Kitaplık ve kılavuzlar",
     "Library and manuals": "Kitaplık ve kılavuzlar",
     "Operation, maintenance, equations and analysis": "Kullanım, bakım, denklemler ve analiz",
@@ -18179,6 +18227,9 @@ const L10N = (() => {
     "REV228 Safety": "Güvenlik REV228",
     "Fault lock, PIN & earth tester": "Arıza kilidi, PIN ve toprak ölçer"
   }, ru:{
+    "◀ Back": "◀ Назад",
+    "Main page": "Главная страница",
+    "Default values": "Значения по умолчанию",
     "📡 Offline field mode and app install (PWA)": "📡 Полевой режим без сети и установка приложения (PWA)",
     "🔌 Microcontroller": "🔌 Микроконтроллер",
     "Microcontroller Link": "Связь с микроконтроллером",
