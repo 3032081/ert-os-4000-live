@@ -192,7 +192,7 @@ ${pickNoise()}
 ${fwdTable()}
 - جسم مقاومته 10000 لا يعطي قراءة قريبة من 10000. المقاومة الظاهرية ليست مقاومة الجسم.
 - لذلك لا يُحكم على الهدف من رقم القراءة وحده، بل بعد المعالجة العكسية، ومعها معلومة أخرى مثل بئر أو كشف جيولوجي.
-! القراءات التجريبية في هذا الإصدار ما زالت تقريبًا أبسط: تأخذ مقاومة الأرض عند نقطة القراءة مباشرة، فيظهر الهدف فيها أوضح كثيرًا مما يظهر في الحقل. لا تأخذ منها توقعًا لقوة الهدف في موقع حقيقي.
+! القراءات التجريبية في هذا الإصدار ما زالت تقريبًا أبسط: تأخذ مقاومة الأرض عند نقطة القراءة مباشرة، فيظهر الهدف فيها أوضح كثيرًا مما يظهر في الحقل. لا تأخذ منها توقعًا لقوة الهدف في موقع حقيقي. يختلف ذلك عند تشغيل الحساب من المعادلات (انظر «تجربة ذلك في المسح نفسه»).
 حدود الحساب: خط مستقيم وسطح مستوٍ وجسم ممتد عموديًا على الخط. الفراغ الكروي أو القصير أضعف من ذلك.
 المصادر: Dey وMorrison (الطريقة ودليل البرنامج RESIS2D، 1976)؛ محاضرات Börner (حل الطبقتين الذي اختُبر عليه الحساب).
 
@@ -209,7 +209,7 @@ ${invTable()}
 - قيمة الجسم لا تعود كاملة: جسم 5000 يظهر نحو 440. المعالجة تختار أنعم مقطع يفسر القراءات، فحدود الجسم تتسع وقيمته تقترب من الأرض حوله.
 - خطأ مطابقة صغير لا يعني أن المقطع صحيح: المقاطع الثلاثة تطابق قراءاتها بالخطأ نفسه تقريبًا، وهي مختلفة. أكثر من مقطع يفسر القراءات نفسها.
 - لا تُنزل الخطأ تحت خطأ القياس الحقيقي: ما ينزل بعد ذلك هو رسم للتشويش.
-! المقطع والأهداف والتقرير في هذا الإصدار ما زالت مرسومة من الأرض التجريبية، لا من هذه المعالجة. المثال هنا للشرح فقط.
+! المقطع والأهداف والتقرير في هذا الإصدار ما زالت مرسومة من الأرض التجريبية، لا من هذه المعالجة. المثال هنا للشرح فقط. يختلف ذلك عند تشغيل الحساب من المعادلات (انظر «تجربة ذلك في المسح نفسه»).
 حدود الحساب: خط مستقيم وسطح مستوٍ وأرض لا تتغير عموديًا على الخط، وخلايا بعرض مسافة قطبين متجاورين. والمقاومة وحدها لا تحدد المادة.
 المصادر: Constable وParker وConstable (1987)؛ Loke (2015)، الأقسام 1.4 و4.3 و4.10.
 
@@ -226,8 +226,17 @@ ${findTable()}
 - الجسم الموصل أسهل ظهورًا من المقاوم.
 - عرض الجسم يظهر أكبر من حقيقته غالبًا، وعمق قاعه لا يُعرف من هذا المقطع.
 **إلى أي عمق؟** مؤشر عمق التحري (DOI) يقيس هل قيمة الخلية من القراءات أم من نقطة البداية: قرب الصفر من القراءات، وقرب الواحد من البداية. الحد المعتاد 0.1 إلى 0.2. في مقطع يقف بعد أعمق قراءة بقليل بقي المؤشر أقل من 0.1، وارتفع فوقه في مقطع أعمق ثلاث مرات. المؤشر الصغير لا يعني أن الجسم الصغير سيظهر.
-! هذه القواعد لم تُجرّب على أرض حقيقية، والمقطع والأهداف في هذا الإصدار لا تستخدمها بعد. والمقاومة وحدها لا تحدد المادة: يُكتب «مقاومة عالية» أو «منخفضة»، لا اسم المادة.
-المصادر: Oldenburg وLi (1999)، وMarescot وLoke (GEOFCAN 4) لمؤشر العمق؛ Loke (2015)، القسمان 4.4 و4.7. حد «مرتين» وجدول الظهور من تجاربنا المحسوبة.`,
+! هذه القواعد لم تُجرّب على أرض حقيقية، ويستخدمها البرنامج عند تشغيل «القراءات والمقطع من المعادلات (تجربة)» فقط. والمقاومة وحدها لا تحدد المادة: يُكتب «مقاومة عالية» أو «منخفضة»، لا اسم المادة.
+المصادر: Oldenburg وLi (1999)، وMarescot وLoke (GEOFCAN 4) لمؤشر العمق؛ Loke (2015)، القسمان 4.4 و4.7. حد «مرتين» وجدول الظهور من تجاربنا المحسوبة.
+
+### تجربة ذلك في المسح نفسه
+من الإعدادات ثم «المسح والحقن»: زر «تشغيل الحساب من المعادلات». هو مغلق حتى تشغّله، وللخط المستقيم من 8 إلى 64 قطبًا.
+- **أثناء المسح** يظهر المقطع الظاهري: كل قراءة في مكانها وعند عمقها المتوسط. هو دليل أول فقط، لأن شكله يتبع المصفوفة والأرض معًا.
+- **بعد اكتمال المسح** يُحسب المقطع من القراءات، ثم الأهداف ومتوسط الخطأ. إذا ألغيت علامة قراءة في الجدول يُعاد الحساب دونها.
+- الأهداف تُكتب «مقاومة أعلى من الجوار» أو «أقل من الجوار»، بلا اسم مادة وبلا نسبة ثقة، لأننا لا نملك طريقة منشورة لحسابها.
+- الأهداف أقل مما تعوّدت عليه وقيمها أضعف. هذا هو سلوك الطريقة، وليس عطلًا.
+! القراءات محاكاة في الحالتين، وليست نتائج ميدانية.
+المصدر: Loke وRucker وChambers وWilkinson وKuras، موسوعة الجيوفيزياء للأرض الصلبة (نسخة BGS).`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -353,7 +362,7 @@ A reading does not measure one point below it. It is an average of all the groun
 ${fwdTable()}
 - A body of 10000 does not give a reading near 10000. Apparent resistivity is not the resistivity of the body.
 - So a target is not judged from the value of a reading alone, but after inversion, and together with other information such as a borehole or an outcrop.
-! The simulated readings of this version are still a simpler approximation: they take the resistivity of the ground at the point of the reading, so a target shows much more clearly in them than it would in the field. Do not expect the same strength of a target at a real site from them.
+! The simulated readings of this version are still a simpler approximation: they take the resistivity of the ground at the point of the reading, so a target shows much more clearly in them than it would in the field. Do not expect the same strength of a target at a real site from them. This is different when the calculation from the equations is on (see "Trying it in the survey itself").
 Limits of the calculation: a straight line, a flat surface and a body that extends across the line. A round or short void is weaker than this.
 Sources: Dey and Morrison (the method, and the guide of the program RESIS2D, 1976); lecture notes of Börner (the two-layer solution that the calculation was tested against).
 
@@ -370,7 +379,7 @@ ${invTable()}
 - The value of a body does not come back in full: the body of 5000 shows as about 440. Inversion chooses the smoothest section that explains the readings, so the edges of a body spread and its value moves towards the ground around it.
 - A small misfit does not mean that the section is right: the three sections fit their readings with almost the same error, and they differ. More than one section explains the same readings.
 - Do not push the misfit below the real error of the measurement: what is gained after that is a drawing of the noise.
-! The section, the targets and the report of this version are still drawn from the simulated ground, not from this inversion. The example here is for explanation only.
+! The section, the targets and the report of this version are still drawn from the simulated ground, not from this inversion. The example here is for explanation only. This is different when the calculation from the equations is on (see "Trying it in the survey itself").
 Limits of the calculation: a straight line, a flat surface, ground that does not change across the line, and cells one electrode spacing wide. Resistivity alone does not tell what a material is.
 Sources: Constable, Parker and Constable (1987); Loke (2015), sections 1.4, 4.3 and 4.10.
 
@@ -387,8 +396,17 @@ ${findTable()}
 - A conductive body shows more easily than a resistive one.
 - A body mostly looks wider than it is, and the depth of its base cannot be known from this section.
 **How deep?** The depth of investigation index (DOI) tells whether the value of a cell comes from the readings or from the starting point: near zero from the readings, near one from the start. The usual limit is 0.1 to 0.2. In a section that ends a little below the deepest reading the index stayed below 0.1, and it rose above it in a section three times deeper. A small index does not mean that a small body will show.
-! These rules were not tried on real ground, and the section and the targets of this version do not use them yet. Resistivity alone does not tell what a material is: write "high" or "low resistivity", not the name of a material.
-Sources: Oldenburg and Li (1999) and Marescot and Loke (GEOFCAN 4) for the index; Loke (2015), sections 4.4 and 4.7. The limit of two times and the table are from our own calculated trials.`));
+! These rules were not tried on real ground, and the program uses them only when "Readings and section from the equations (trial)" is on. Resistivity alone does not tell what a material is: write "high" or "low resistivity", not the name of a material.
+Sources: Oldenburg and Li (1999) and Marescot and Loke (GEOFCAN 4) for the index; Loke (2015), sections 4.4 and 4.7. The limit of two times and the table are from our own calculated trials.
+
+### Trying it in the survey itself
+In the settings, "Scan and injection": the button "Turn on calculation from the equations". It is off until you turn it on, and works for a straight line of 8 to 64 electrodes.
+- **During the scan** the pseudosection shows: every reading at its place and median depth. It is a first guide only, because its shape follows the array as well as the ground.
+- **When the scan is complete** the section is calculated from the readings, then the targets and the misfit. If you clear the mark of a reading in the table, it is calculated again without it.
+- Targets are written as "higher" or "lower resistivity than around it", without the name of a material and without a confidence figure, because we have no published method to calculate one.
+- There are fewer targets than before, and their values are weaker. That is how the method behaves, not a fault.
+! The readings are simulated in both cases, not field results.
+Source: Loke, Rucker, Chambers, Wilkinson and Kuras, Encyclopedia of Solid Earth Geophysics (BGS copy).`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
