@@ -2663,7 +2663,7 @@ async function connectSerialNmeaGps(){
     }
   }catch(err){
     if(btn) btn.textContent = '🔌 GPS خارجي (USB/COM)';
-    if(err && err.name !== 'NotFoundError') setStatus('⚠️ تعذر فتح منفذ GPS الخارجي: ' + err.message);
+    if(err && err.name !== 'NotFoundError') setStatus(L10N.txt('⚠️ تعذر فتح منفذ GPS الخارجي:') + ' ' + err.message);
   }
 }
 
@@ -7419,7 +7419,7 @@ async function downloadStandaloneOfflineHtml(){
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   }catch(err){
-    alert('تعذر تصدير النسخة: ' + err.message);
+    alert(L10N.txt('تعذر تصدير النسخة:') + ' ' + err.message);
   }
 }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
