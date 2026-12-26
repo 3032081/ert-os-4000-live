@@ -23,13 +23,13 @@ window.ERT_BOOKS.surferManual = function(ctx){
 
 @@PAGEBREAK@@
 ## الفصل 2: خطوة بخطوة — إنشاء الشبكة (Grid Data) واختيار خوارزمية الاستيفاء المثلى
-1. افتح برنامج **Golden Software Surfer** ← من قائمة **Home** اضغط **Grid Data**.
+1. افتح برنامج **Golden Software Surfer** ← **Home → Wizards → Create Grid** (في إصدارات أقدم: **Grid Data**).
 2. اختر الملف المصدّر **\`04_Surfer_*.dat\`** واضغط Open.
 3. في نافذة **Select Data**:
    - **Data Columns X:** اختر \`Column A (X_m)\`.
-   - **Data Columns Y:** لمقطع 2D اختر \`Column H (Elev_rel_surface_m)\`؛ ولمسقط أفقي لشريحة عمق من المربع 3D اختر \`Column B (Y_m)\`.
+   - **Data Columns Y:** لمقطع 2D اختر \`Column H (Elev_rel_surface_m)\`؛ ولمسقط أفقي لشريحة عمق من المربع 3D اختر \`Column B (Y_m)\`، بعد ترشيح البيانات على شريحة عمق واحدة من \`Column C\`، وإلا اجتمعت عدة أعماق في الموقع نفسه.
    - **Data Columns Z:** اختر \`Column D (Rho_Ohm_m)\`.
-4. **نصيحة ذهبية للمقاومة الكهربية (Log Transform):** لأن المقاومة الكهربية تتراوح لوغاريتمياً (مثلاً من 10 إلى 5000 Ω·m)، فعّل خيار **Transform Z → Log10** (أو احسب عمود \`Log10(Rho)\` في Worksheet) قبل عمل Grid Data لتجنب إنتاج قيم مقاومة سالبة وهمية (Overshoot) بجوار الفراغات عالية المقاومة!
+4. **نصيحة ذهبية للمقاومة الكهربية (Log Transform):** لأن المقاومة الكهربية تتراوح لوغاريتمياً (مثلاً من 10 إلى 5000 Ω·m)، اختر **Z Transform → Log, save as linear** من صفحة Output عند إنشاء الشبكة: يحسب باللوغاريتم ويحفظ القيم بوحدة Ω·m (يحتاج إلى ثلاث نقاط موجبة على الأقل). إن حفظت القيم لوغاريتمية فلا تكتب عليها Ω·m. هذا الاختيار لتجنب إنتاج قيم مقاومة سالبة وهمية (Overshoot) بجوار الفراغات عالية المقاومة!
 
 ### مقارنة خوارزميات Gridding داخل Surfer لبيانات ERT
 | الخوارزمية | المبدأ الرياضي | متى تختارها في الجيوفيزياء؟ | عيوب يجب الانتباه لها
@@ -54,7 +54,7 @@ window.ERT_BOOKS.surferManual = function(ctx){
 
 ### 3.2 إنشاء المجسم ثلاثي الأبعاد (3D Surface & 3D View / Voxel)
 - لسطح 3D: **Home → New Map → 3D Surface** ← اختر ملف \`.grd\` ← فعّل **Show Base** و**Overlays** (لإسقاط خطوط الكونتور فوق السطح 3D).
-- لحجم 3D من مسح المربع (\`X, Y, Z, Rho\`): استخدم **Grids → New Grid → Grid Data 3D** لإنشاء شبكة حجمية \`.vtk\` أو \`.vtr\` ثم افتح **3D View** واستخرج **Isosurfaces** لعزل الفراغات (>1500 Ω·m) أو الطبقات المشبعة (<45 Ω·m) بدقة ثلاثية الأبعاد.
+- لحجم 3D من مسح المربع (\`X, Y, Z, Rho\`): اختر **XYZC** في نافذة **Create Grid** بالأعمدة A ثم B ثم H، والقيمة C من العمود D، ثم افتح **3D View** واستخرج **Isosurfaces** لعزل الفراغات (>1500 Ω·m) أو الطبقات المشبعة (<45 Ω·m) بدقة ثلاثية الأبعاد.
 
 ### 3.3 إسقاط خريطة Google Earth KML وتصدير الصور النهائية
 - أضف طبقة **Base from Data** واختر ملف **\`05_GoogleMaps_Earth_*.kml\`** المصدّر من برنامجنا لإظهار مواقع الأقطاب E1..En والخط مباشرة فوق الخريطة.
@@ -78,9 +78,9 @@ Every export bundle (ZIP) includes **\`04_Surfer_*.dat\`**, formatted directly f
 
 @@PAGEBREAK@@
 ## Chapter 2: Step-by-Step Gridding & Algorithm Selection
-1. Open **Golden Software Surfer** → **Home → Grid Data** → choose **\`04_Surfer_*.dat\`**.
-2. Map X, Y, and Z columns as above.
-3. **Logarithmic Transform Best Practice:** Because resistivity spans orders of magnitude (10 to 5,000+ Ω·m), enable **Log10(Z)** prior to gridding to prevent artificial negative-resistivity overshoot beside sharp cavities.
+1. Open **Golden Software Surfer** → **Home → Wizards → Create Grid** (older versions: **Grid Data**) → choose **\`04_Surfer_*.dat\`**.
+2. Map X, Y, and Z columns as above. For a plan view of a square, keep one depth slice of column C first, or several depths meet at the same place.
+3. **Logarithmic Transform Best Practice:** Because resistivity spans orders of magnitude (10 to 5,000+ Ω·m), choose **Z Transform → Log, save as linear** on the Output page: it grids the logarithm and saves the values in Ω·m (at least three positive points are needed). If the values are saved as logarithms, do not label them Ω·m. This helps to prevent artificial negative-resistivity overshoot beside sharp cavities.
 
 ### Surfer Gridding Methods for ERT Data
 | Method | Best Geophysical Use | Watch-out
@@ -97,7 +97,7 @@ Every export bundle (ZIP) includes **\`04_Surfer_*.dat\`**, formatted directly f
 1. **Home → New Map → Contour** → open your \`.grd\`.
 2. Under **Properties → Levels**, enable **Fill Contours**, set **Level Method = Logarithmic**, pick the **Rainbow** colormap (blue low → green/yellow mid → red/purple high), and enable **Color Scale** in \`Ω·m\`.
 3. **Mask Unmeasured Corners (Assign NoData):** ERT sensitivity forms a trapezoid narrowing with depth. Apply **Grids → Edit → Assign NoData** using a trapezoid \`.bln\` polygon so Surfer never displays extrapolated colors outside measured sensitivity.
-4. **3D Surface & Voxel Slices:** Use **3D Surface** for relief or **Grid Data 3D → 3D View → Isosurfaces** on 3D Square exports to isolate high-resistivity voids (>1500 Ω·m) or conductive aquifers (<45 Ω·m).
+4. **3D Surface & Voxel Slices:** Use **3D Surface** for relief or **Create Grid → XYZC** (columns A, B, H, value C from column D) **→ 3D View → Isosurfaces** on 3D Square exports to isolate high-resistivity voids (>1500 Ω·m) or conductive aquifers (<45 Ω·m).
 5. Overlay **\`05_GoogleMaps_Earth_*.kml\`** as a Base layer and export at **300–600 DPI PNG / Vector PDF / GeoTIFF**.`);
 };
 
@@ -120,12 +120,12 @@ window.ERT_BOOKS.res2dinvManual = function(ctx){
 
 @@PAGEBREAK@@
 ## الفصل 2: خطوات العمل الاحترافية داخل RES2DINV من الاستيراد حتى المقطع المعكوس
-### الخطوة 1: قراءة الملف وفحص البيانات الشاذة (Exterminate Bad Datum Points)
+### الخطوة 1: قراءة الملف وفحص البيانات الشاذة (Error Statistics)
 1. افتح RES2DINV ← **File → Read data file** ← اختر \`02_RES2DINV_*.dat\`.
-2. قبل تشغيل العكس الرياضي، افتح **Edit → Exterminate bad datum points**:
-   - تظهر القراءات كنقاط ملونة لكل مستوى عمق.
-   - أي نقطة تقفز بشكل شاذ ومعزول تماماً عن جيرانها (نتيجة قطب أحمر أو تلامس رديء) انقر عليها لتحويلها للأحمر واستبعادها.
-   - احفظ الملف المنقّح عبر **File → Save edited data in RES2DINV format** دون مسح الملف الأصلي.
+2. ملفنا من النوع العام (11) بالنوع الفرعي 0. دليل البرنامج يقول إن هذا النوع لا يُعرض كشبه مقطع، ولا يعمل معه أمر **Exterminate bad data points**. لذلك:
+   - اعمل عكسًا أوليًا مع **robust data constraint**.
+   - افتح أداة **Error Statistics**، وراجع النقاط ذات الخطأ الكبير (مثلًا فوق 100%). قارنها بقائمة الأقطاب الحمراء قبل استبعادها.
+   - احفظ النسخة المنقّحة باسم جديد دون مسح الملف الأصلي، ثم أعد العكس.
 
 ### الخطوة 2: اختيار نوع العكس الرياضي — L2 Smooth أم L1 Robust؟ (أهم قرار علمي!)
 افتح قائمة **Inversion → Inversion methods and settings → Select robust inversion**:
@@ -147,7 +147,7 @@ window.ERT_BOOKS.res2dinvManual = function(ctx){
 1. اضغط **Inversion → Carry out inversion** واحفظ ملف النتيجة \`.inv\`.
 2. راقب تطور خطأ **RMS / Abs error** عبر التكرارات (Iterations 1 → 5):
    - يُتوقع هبوط الخطأ بسرعة في التكرارات 1–3 ثم استقراره؛ توقف عند التكرار الذي يقل فيه التحسن عن 5% (عادة Iteration 4 أو 5) لتجنب تضخيم الضوضاء.
-3. **قراءة الشاشة الثلاثية في RES2DINV:**
+3. **قراءة الشاشة الثلاثية في RES2DINV** (مع النوع الفرعي 0 قد لا تظهر لوحتا شبه المقطع، ويبقى المقطع المعكوس وقيمة الخطأ):
    - **اللوحة العليا:** شبه المقطع المقاس (Measured Apparent Resistivity Pseudosection).
    - **اللوحة الوسطى:** شبه المقطع المحسوب من النموذج (Calculated Pseudosection) — يجب أن يتطابق بصرياً مع العليا.
    - **اللوحة السفلى:** **نموذج المقاومة الحقيقية المعكوس (Inverse Model Resistivity Section)** — هو أساس التفسير، لكنه حل واحد من عدة حلول ممكنة، ويُراجع مع جيولوجيا الموقع.
@@ -162,7 +162,7 @@ ERT PRO AI 4000 exports **\`02_RES2DINV_*.dat\`** strictly conforming to the pub
 
 @@PAGEBREAK@@
 ## Chapter 2: Professional RES2DINV Workflow
-1. **Load & Clean:** **File → Read data file** → **Edit → Exterminate bad datum points** to remove isolated noise spikes caused by high contact resistance. Save the cleaned dataset under a new filename.
+1. **Load & Clean:** **File → Read data file**. Our file is the general type (11) with sub-array type 0: the maker's manual says that this kind is not shown as a pseudosection and that **Exterminate bad data points** does not work with it. Run a first inversion with the **robust data constraint**, open **Error Statistics**, compare the points of large misfit (for example over 100%) with the red electrodes, save the trimmed data under a new filename and invert again.
 2. **Choose L2 Smooth vs. L1 Robust Inversion (**Inversion → Select robust inversion**):**
    - **L2 Smooth (Occam):** Best for gradual groundwater transitions, sedimentary strata, and diffuse moisture plumes.
    - **L1 Robust (Blocky):** Essential for sharp cavities, caves, tunnels, buried walls, quartz veins, and abrupt faults; also strongly resistant to residual data outliers.
@@ -171,7 +171,7 @@ ERT PRO AI 4000 exports **\`02_RES2DINV_*.dat\`** strictly conforming to the pub
 @@PAGEBREAK@@
 ## Chapter 3: Inversion, 3-Panel Audit & DOI Sensitivity
 1. Run **Inversion → Carry out inversion** and stop when RMS/Abs error stabilizes (typically Iteration 4–5) to prevent overfitting noise.
-2. Inspect all three panels: Measured Pseudosection (top), Calculated Pseudosection (middle — must closely match top), and **Inverse Model Resistivity Section (bottom — the basis of interpretation, but one of several possible solutions)**.
+2. Inspect the panels (with sub-array type 0 the two pseudosections may be missing; the inverse model and its error remain): Measured Pseudosection (top), Calculated Pseudosection (middle — must closely match top), and **Inverse Model Resistivity Section (bottom — the basis of interpretation, but one of several possible solutions)**.
 3. Inspect **Display → Model Sensitivity / DOI** to verify that interpreted anomalies lie inside high-sensitivity zones.
 4. Export true inverted XYZ points via **Display → Save data in XYZ format** to plot publication-grade sections in Golden Software Surfer.`);
 };
@@ -182,12 +182,12 @@ window.ERT_BOOKS.res3dinvManual = function(ctx){
 ! أسماء القوائم والأوامر قد تختلف حسب إصدار البرنامج، ولم تُجرَّب خطوات هذا الكتاب داخل البرنامج نفسه بعد. عند الاختلاف اعتمد على دليل الشركة المنتجة.
 
 يولّد ERT PRO AI 4000 ملف **\`03_RES3DINV_*.dat\`** تلقائياً داخل حزمة التصدير (ZIP) عندما تقوم بمسح **مربع ثلاثي الأبعاد (3D Square Survey)** وحفظ **خطين متوازيين على الأقل** (ويوصى بـ 5 إلى 9 خطوط متوازية بمسافة بينية ≤ \`1.5 × a\` للحصول على حجم ثلاثي الأبعاد عالي الدقة).
-- يتضمن الملف ترويسة RES3DINV القياسية مع سطري \`Type of measurement\` وإحداثيات \`(x, y)\` الكاملة لكل قطب من الأقطاب الأربعة لكل قراءة في كل خط، منتهياً بالأصفار الختامية المعتمدة، ومختبراً آلياً في \`tests/formats.py\`.
+- يتضمن الملف ترويسة RES3DINV القياسية مع سطري \`Type of measurement\` وإحداثيات \`(x, y)\` لكل قطب على الخط في كل قراءة (قطبان أو ثلاثة أو أربعة حسب المصفوفة)، منتهياً بالأصفار الختامية المعتمدة، ومختبراً آلياً في \`tests/formats.py\`.
 
 @@PAGEBREAK@@
 ## الفصل 2: خطوات العكس الحجمي ثلاثي الأبعاد داخل RES3DINV
 1. افتح برنامج **RES3DINV** ← **File → Read data file** ← اختر \`03_RES3DINV_*.dat\`.
-2. **توحيد الخطوط المتوازية (إن صدّرت خطوطاً متعامدة إضافية):** يدعم RES3DINV دمج خطوط X وخطوط Y المتعامدة عبر **File → Collate data into RES3DINV format** للحصول على تغطية ثلاثية الأبعاد كاملة بلا فجوات اتجاهية.
+2. **الخطوط الإضافية:** ملفنا يجمع خطوط المربع المتوازية جاهزة. أما ضم خطوط ثنائية أخرى في ملف ثلاثي الأبعاد فيتم من برنامج **RES2DINV** نفسه (راجع دليله)، وضم ملفات ثلاثية الأبعاد جاهزة يتم من **File → Data conversion options → Combine 3-D files into a single data set**.
 3. **ضبط إعدادات العكس 3D:**
    - افتح **Inversion → Inversion methods and settings**.
    - للأهداف الحادة (غرف، كهوف، أنفاق، كتل خام مركزة): فعّل **L1 Robust Inversion (Blocky 3D)** مع **Incomplete Gauss-Newton** للسرعة والدقة معاً.
@@ -200,18 +200,18 @@ window.ERT_BOOKS.res3dinvManual = function(ctx){
 1. **الشرائح الأفقية حسب العمق (Horizontal Depth Slices — X/Y):** من **Display → Horizontal slices** استعرض الخريطة طبقة بعد طبقة (مثلاً 0–2 م، 2–4 م، 4–7 م، 7–11 م...) لتحديد الشكل الأفقي الحقيقي للغرفة أو الفراغ أو الخزان.
 2. **المقاطع الرأسية (Vertical Slices — X/Z وY/Z):** استعرض المقاطع الطولية والعرضية للتأكد من سقف وقاع الشذوذ وسمكه الرأسي.
 3. **التصدير لبرامج العرض ثلاثي الأبعاد (Voxler / Surfer 3D / ParaView):**
-   - من **Display → Save inverted model in XYZ / VTK format** احفظ نموذج المقاومة الحقيقية 3D.
+   - من نافذة **Display** اختر **File → Model Export**، ثم صيغة XYZ أو صيغة VTK لبرنامج ParaView، واحفظ نموذج المقاومة 3D.
    - افتحه في **Golden Software Voxler** أو **Surfer 3D View** أو **ParaView** وأضف مرشّح **Isosurface** عند القيمة المستهدفة (مثلاً \`> 1,500 Ω·m\` لعزل الفراغات والكهوف كمجسم صلب ثلاثي الأبعاد، أو \`< 40 Ω·m\` لعزل عدسة المياه الجوفية).
 ! تحذير مهم: عندما تكون المسافة بين الخطوط المتوازية أكبر من \`2 × a\`، قد تُخفي فجوة الاستيفاء بين الخطوط أهدافاً ضيقة أو تُظهرها ممدودة؛ التزم بكثافة الخطوط «ممتاز» داخل نافذة المربع 3D.`,
 `## Chapter 1: Generating \`03_RES3DINV_*.dat\`
 ! Menu and command names may differ between versions, and the steps of this book have not been tried inside the program itself yet. Where they differ, follow the manual of its maker.
 
-ERT PRO AI 4000 automatically emits **\`03_RES3DINV_*.dat\`** inside the export ZIP whenever a **3D Square Survey** has **at least 2 saved parallel lines** (5–9 lines spaced ≤ \`1.5 × a\` recommended for crisp 3D imaging). The file follows the published RES3DINV header and full \`(x, y)\` electrode coordinate format verified by \`tests/formats.py\`.
+ERT PRO AI 4000 automatically emits **\`03_RES3DINV_*.dat\`** inside the export ZIP whenever a **3D Square Survey** has **at least 2 saved parallel lines** (5–9 lines spaced ≤ \`1.5 × a\` recommended for crisp 3D imaging). The file follows the published RES3DINV header and the \`(x, y)\` place of every electrode on the line (two, three or four, by the array), verified by \`tests/formats.py\`.
 
 @@PAGEBREAK@@
 ## Chapter 2: Running 3D Volumetric Inversion in RES3DINV
 1. Open **RES3DINV** → **File → Read data file** → load \`03_RES3DINV_*.dat\`.
-2. If you also measured orthogonal cross-lines, merge them via **File → Collate data into RES3DINV format**.
+2. Our file already joins the parallel lines of the square. Other 2-D lines are combined into a 3-D file by **RES2DINV** (see its manual); ready 3-D files are joined with **File → Data conversion options → Combine 3-D files into a single data set**.
 3. Configure **Inversion → Inversion methods and settings**:
    - Use **L1 Robust (Blocky 3D)** with **Incomplete Gauss-Newton** for sharp chambers, cavities, tunnels, or concentrated ore bodies.
    - Use **L2 Smooth 3D** for regional groundwater basins and layered soils.
@@ -221,7 +221,7 @@ ERT PRO AI 4000 automatically emits **\`03_RES3DINV_*.dat\`** inside the export 
 ## Chapter 3: Horizontal Depth Slices, Vertical Cuts & 3D Isosurfaces
 1. **Horizontal Slices (X/Y):** Inspect layer-by-layer depth slices to trace exact plan-view target geometry.
 2. **Vertical Cuts (X/Z & Y/Z):** Verify anomaly roof, floor, and true vertical thickness.
-3. **3D Visualization Export:** Save inverted XYZ/VTK via **Display → Save inverted model**, then load into **Surfer 3D View**, **Voxler**, or **ParaView** to extract solid **Isosurfaces** (e.g., \`> 1,500 Ω·m\` for air voids or \`< 40 Ω·m\` for aquifers).`);
+3. **3D Visualization Export:** In the **Display** window choose **File → Model Export**, then XYZ or VTK, and load into **Surfer 3D View**, **Voxler**, or **ParaView** to extract solid **Isosurfaces** (e.g., \`> 1,500 Ω·m\` for air voids or \`< 40 Ω·m\` for aquifers).`);
 };
 
 window.ERT_BOOKS.gisEarthManual = function(ctx){
