@@ -3977,6 +3977,69 @@ function rebuildSurvey(fitBounds=false){
   }
 }
 
+// ================= FORWARD MODEL 2.5D: READINGS CALCULATED FROM THE GROUND =================
+// Potential of a point electrode over ground that does not change across a straight line, flat surface. One 2D finite-difference solution for
+// every wavenumber k across the line, mixed condition at the far edges (Dey and Morrison 1979), then the inverse cosine transform.
+// Lengths in electrode spacings, current 1 A. Method, checks and limits: docs/science/forward-model.md. Tests: tests/forward_model.py
+const FWD = (() => {
+  const _w = {}, _h = {};
+  function K01(x){ // Bessel K0 and K1: power series below 2, continued fraction above
+    if(x < 2){ const q = x*x/4, L = Math.log(x/2) + .5772156649015329; let t = 1, c = x/2, i0 = 1, i1 = 0, s = 0, a = 0, h = 0;
+      for(let k = 1; k < 15; k++){ i1 += c; a += c * (2*h + 1/k); h += 1/k; c *= q / (k*(k+1)); t *= q / (k*k); i0 += t; s += t*h; }
+      return [s - L*i0, 1/x + L*i1 - a/2]; }
+    let b = 2*(1+x), d = 1/b, h = d, dl = d, q1 = 0, q2 = 1, q = .25, c = .25, a = -.25, s = 1 + q*dl;
+    for(let i = 2; i < 200; i++){ a -= 2*(i-1); c = -a*c/i; const n = (q1 - b*q2)/a; q1 = q2; q2 = n; q += c*n; b += 2; d = 1/(b + a*d); dl = (b*d - 1)*dl; h += dl; s += q*dl; if(Math.abs(q*dl/s) < 1e-14) break; }
+    const k0 = Math.sqrt(Math.PI/(2*x)) * Math.exp(-x) / s; return [k0, k0*(x + .5 - .25*h)/x];
+  }
+  // Wavenumbers and weights of the inverse transform: evenly spaced in ln k, then corrected so that the sum of w K0(k r) is 1/r from half a spacing to R
+  function waves(R){
+    if(_w[R]) return _w[R];
+    const lo = Math.log(.015/R), hi = Math.log(9), n = Math.ceil((hi - lo)/.75) + 1, h = (hi - lo)/(n-1), k = Array.from({ length:n }, (_, i) => Math.exp(lo + i*h)), w0 = k.map(q => 2/Math.PI*q*h), A = k.map(() => new Float64Array(n+1));
+    for(let i = 0; i < 80; i++){ const r = .5*Math.pow(2*R, i/79), v = k.map((q, j) => K01(q*r)[0]*r*w0[j]), y = 1 - v.reduce((s, u) => s+u, 0); v.forEach((u, a) => { v.forEach((o, b) => A[a][b] += u*o); A[a][n] += u*y; }); }
+    for(let i = 0; i < n; i++) A[i][i] += 1e-4;
+    for(let i = 0; i < n; i++) for(let r = 0; r < n; r++) if(r !== i){ const f = A[r][i]/A[i][i]; for(let c = i; c <= n; c++) A[r][c] -= f*A[i][c]; }
+    return _w[R] = k.map((q, i) => [q, w0[i]*(1 + A[i][n]/A[i][i])]);
+  }
+  // Nodes: `sub` cells between two electrodes, growing cells outside the line and downwards
+  function mesh(N, sub){
+    const L = N-1, far = 10*Math.max(L, 8), pad = [], z = [0], x = []; let d = 1/sub, p = 0;
+    while(p < far){ d *= 1.35; p += d; pad.push(p); }
+    pad.slice().reverse().forEach(v => x.push(-v)); const e0 = x.length; for(let i = 0; i <= L*sub; i++) x.push(i/sub); pad.forEach(v => x.push(L+v));
+    d = .5/sub; while(z[z.length-1] < far){ z.push(z[z.length-1] + d); d *= z[z.length-1] < L/3 ? 1.2 : 1.35; }
+    return { N, sub, x, z, e:Array.from({ length:N }, (_, i) => e0 + i*sub) };
+  }
+  // Potentials between all electrodes (N x N) for one wavenumber; s = conductivity of the cells, column by column
+  function solveK(M, s, k){
+    const { x, z, e, N } = M, nx = x.length, nz = z.length, n = nx*nz, w = nz+1, C = nz-1, U = new Float64Array(n*w), xc = (x[0]+x[nx-1])/2;
+    const S = (i, j) => i < 0 || j < 0 || i > nx-2 || j > nz-2 ? 0 : s[i*C+j], link = (p, o, v) => { U[p*w] += v; U[(p+o)*w] += v; U[p*w+o] -= v; };
+    const edge = (X, Z, c) => { const r = Math.hypot(X, Z), K = k*r < 300 ? K01(k*r) : [1, 1]; return k*K[1]/K[0]*c/r; };
+    for(let i = 0; i < nx; i++) for(let j = 0; j < nz; j++){
+      const p = i*nz+j, l = i ? x[i]-x[i-1] : 0, r = i < nx-1 ? x[i+1]-x[i] : 0, u = j ? z[j]-z[j-1] : 0, d = j < nz-1 ? z[j+1]-z[j] : 0, X = x[i]-xc, a = S(i-1,j-1), b = S(i,j-1), c = S(i-1,j), f = S(i,j);
+      if(r) link(p, nz, (b*u + f*d)/2/r); if(d) link(p, 1, (c*l + f*r)/2/d);
+      U[p*w] += k*k*(a*l*u + b*r*u + c*l*d + f*r*d)/4 + (i ? 0 : edge(X, z[j], -X)*(b*u + f*d)/2) + (r ? 0 : edge(X, z[j], X)*(a*u + c*d)/2) + (d ? 0 : edge(X, z[j], z[j])*(a*l + b*r)/2);
+    }
+    for(let p = 0; p < n; p++){ const P = p*w, D = U[P], m = Math.min(nz, n-1-p); for(let q = 1; q <= m; q++){ const v = U[P+q]; if(v === 0) continue; const f = v/D, Q = (p+q)*w - q; for(let r = q; r <= m; r++) U[Q+r] -= f*U[P+r]; } }
+    const G = new Float64Array(N*N), y = new Float64Array(n), last = e[0]*nz;
+    for(let c = 0; c < N; c++){ y.fill(0); y[e[c]*nz] = .5;
+      for(let p = e[c]*nz; p < n; p++){ const v = y[p]/U[p*w], m = Math.min(nz, n-1-p), P = p*w; for(let q = 1; q <= m; q++) y[p+q] -= U[P+q]*v; }
+      for(let p = n-1; p >= last; p--){ const P = p*w, m = Math.min(nz, n-1-p); let v = y[p]; for(let q = 1; q <= m; q++) v -= U[P+q]*y[p+q]; y[p] = v/U[P]; }
+      for(let q = 0; q < N; q++) G[c*N+q] = y[e[q]*nz]; }
+    return G;
+  }
+  const sum = (M, s) => { const N = M.N, V = new Float64Array(N*N); waves(4*Math.max(N-1, 8)).forEach(([k, w]) => solveK(M, s, k).forEach((v, i) => V[i] += w*v)); return V; };
+  // rho(x, z) = resistivity of the ground, x from the first electrode. Returns V(c, p): potential at electrode p for 1 A at electrode c.
+  // The same mesh over uniform ground shows the error of the mesh itself; dividing by it takes most of that error away
+  function potentials(rho, N, sub = N > 64 ? 2 : N > 32 ? 3 : 4){
+    const M = mesh(N, sub), C = M.z.length-1, s = new Float64Array((M.x.length-1)*C);
+    for(let i = 0; i < M.x.length-1; i++) for(let j = 0; j < C; j++){ let g = 0; for(const u of [.25, .75]) for(const v of [.25, .75]) g += Math.log(rho(M.x[i] + u*(M.x[i+1]-M.x[i]), M.z[j] + v*(M.z[j+1]-M.z[j]))); s[i*C+j] = Math.exp(-g/4); }
+    const V = sum(M, s), H = _h[N+'-'+sub] || (_h[N+'-'+sub] = sum(M, new Float64Array(s.length).fill(1)));
+    return (c, p) => { const i = (c-1)*N + p-1; return V[i] / (2*Math.PI*Math.abs(c-p)*H[i]); };
+  }
+  // Apparent resistivity of every reading [a, b, m, n]; 0 = remote electrode
+  function apparent(rho, N, quads, sub){ const V = potentials(rho, N, sub); return quads.map(([a, b, m, n]) => { let u = 0, g = 0; for(const [s, c, p] of [[1, a, m], [-1, b, m], [-1, a, n], [1, b, n]]) if(c && p){ u += s*V(c, p); g += s/Math.abs(c-p); } return 2*Math.PI*u/g; }); }
+  return { K01, waves, mesh, potentials, apparent };
+})();
+
 // ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
 function updateQualityBar(){
   syncScanLock();
@@ -10511,6 +10574,10 @@ window.ERT_LIBRARY = (() => {
   const PICK_W = { vein:.2, block:.5, layer:.5 }, isFar = k => k === 'pole_dipole' || k === 'pole_pole', pc = v => `${v.toFixed(0)}%`;
   const pickRows = () => Object.keys(PICK_W).flatMap(shape => [5, 15, 30].map(d => { const r = pickArrays({ d, w:PICK_W[shape] * d, shape }), near = r.filter(o => !isFar(o.k)); return [shape, d, near[0], near[1], r.find(o => o.k === 'pole_dipole')]; }));
   const pickTable = () => { const nm = { vein:T('عرق رأسي', 'Vertical vein'), block:T('فراغ أو كتلة', 'Void or block'), layer:T('طبقة أفقية', 'Flat layer') }; return pickRows().map(([s, d, a, b, c]) => `| ${nm[s]} | ${d} | ${nameOf(a.k)} (${pc(a.rec)}) | ${nameOf(b.k)} (${pc(b.rec)}) | ${pc(c.rec)}`).join('\n'); };
+  // What the readings show of one body: a cylinder 1.5 spacings wide, its middle 1.5 spacings deep, under 16 electrodes over ground of 100 Ω·m (forward model)
+  let _fwd = null; const fwdRows = () => _fwd || (_fwd = (() => { const K = [...Object.keys(LAY), 'gradient'], Q = K.map(k => arrayQuads(k, 16).map(q => [q.a, q.b, q.m, q.n])), G = [10000, 10].map(b => FWD.apparent((x, z) => Math.hypot(x - 7.5, z - 1.5) < .75 ? b : 100, 16, Q.flat())); let i = 0;
+    return K.map((k, j) => { const [u, v] = G.map(g => g.slice(i, i + Q[j].length)); i += Q[j].length; return [k, Math.max(...u), Math.min(...v), Math.min(...u), Math.max(...v)]; }); })());
+  const fwdTable = () => fwdRows().map(([k, u, v]) => `| ${nameOf(k)} | ${u.toFixed(0)} | ${v.toFixed(0)}`).join('\n');
   const pickNoise = () => pickArrays({ d:15, w:7.5 }).map(o => `| ${nameOf(o.k)} | ${[.02, PICK.u, .5].map(u => pc(pickOne(o.k, { d:15, w:7.5, u }).rec)).join(' | ')} | ${o.an.toFixed(1)}% | ${o.n}`).join('\n');
   // how the electrodes are laid out, for the books
   const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('ترتيب الأقطاب', 'Order')}:** ${g.lay[i]}
@@ -11402,6 +11469,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   // newest first: date, Arabic, English
   const LOG = [
     ['2026-12-26', 'فهرس ظاهر في أول كل كتاب: الضغط على العنوان ينقل إلى قسمه، و«رجوع للفهرس» عند كل قسم', 'Visible contents at the start of every book: a title goes to its section, and "Back to contents" stands at every section'],
+    ['2026-12-26', 'كتاب المصفوفات: كم يظهر من الجسم في القراءة نفسها، محسوبًا بنموذج أمامي للأرض. القراءات التجريبية للبرنامج لم تتغير', 'Arrays book: how much of a body the readings themselves show, calculated with a forward model of the ground. The simulated readings of the program have not changed'],
     ['2026-12-26', 'الملفات التي سمّيتها لا يحذفها البرنامج أبدًا، ولا حد لعددها غير مساحة التخزين', 'The program never removes a file you named; the only limit is the storage space'],
     ['2026-12-26', 'اختيار «سرعة العرض» لرسم «طريقة الحقن»: خمس سرعات، ويبقى الاختيار بعد الإغلاق', '"Drawing speed" for the "Injection method" drawing: five speeds, kept after closing'],
     ['2026-12-26', 'رسم «طريقة الحقن» يمر بكل قراءات المصفوفة حتى يكتمل شكلها، وزره أعلى الشاشة بجانب «المهام»، مع دور كل قطب والمسافات الثابتة والمتغيرة بالمتر', 'The "Injection method" drawing runs through every reading of the array until its shape is complete, and its grip stands at the top beside Tasks, with the role of each electrode and the fixed and changing distances in metres'],
@@ -11424,7 +11492,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11551,7 +11619,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, pickRows, PICK };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
