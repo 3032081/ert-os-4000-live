@@ -38,8 +38,8 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'Fixes current electrodes A–B across a wide span s·a while recording multiple M–N potential dipoles moving between them. Both K and median depth are evaluated individually for every quad because sensitivity depth peaks at the center and shallows near A and B. Ideal for multi-channel instruments delivering rapid, high-density coverage with superior SNR over Dipole-Dipole.'
     ],
     pole_dipole: [
-      'تُبعد القطب الثاني للتيار B إلى مسافة كبيرة جداً (r_BM, r_BN ≫ na) فتؤول حدوده إلى الصفر ويبقى K = 2π·n(n+1)·a. لأن التركيب غير متماثل هندسياً، تسبب القراءة الأمامية وحدها انحرافاً ظاهرياً في ميل الشذوذات؛ ولذلك يجمع البرنامج تلقائياً القياس الأمامي (PDF: A–M–N) مع العكسي (PDR: M–N–A) لإلغاء عدم التماثل بالكامل. خطأ المسافة المحدودة للقطب البعيد يساوي تقريباً ε ≈ r_AM / r_BM، لذا يشترط إبعاد B مسافة ≥ 5 × أكبر طول خط عمودياً.',
-      'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. Finite remote-electrode error scales as ε ≈ r_AM / r_BM, requiring B at ≥ 5× maximum spread length perpendicular to the line.'
+      'تُبعد القطب الثاني للتيار B إلى مسافة كبيرة جداً (r_BM, r_BN ≫ na) فتؤول حدوده إلى الصفر ويبقى K = 2π·n(n+1)·a. لأن التركيب غير متماثل هندسياً، تسبب القراءة الأمامية وحدها انحرافاً ظاهرياً في ميل الشذوذات؛ ولذلك يجمع البرنامج تلقائياً القياس الأمامي (PDF: A–M–N) مع العكسي (PDR: M–N–A) لإلغاء عدم التماثل بالكامل. خطأ المسافة المحدودة للقطب البعيد يتناسب مع مربع النسبة (r_AM / r_BM)²، لذا يشترط إبعاد B مسافة ≥ 5 × أكبر طول خط عمودياً.',
+      'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. The finite remote-electrode error scales with the square of the ratio, (r_AM / r_BM)², requiring B at ≥ 5× maximum spread length perpendicular to the line.'
     ],
     pole_pole: [
       'أبسط المصفوفات هندسياً: قطب تيار واحد A وقطب جهد واحد M على الخط بمسافة r_AM = na، بينما يوضع B وN بعيدين جداً في جهتين متعاكستين، فيصبح K = 2π·na والعمق الوسيط z_e = 0.867·na (الأكبر على الإطلاق لنفس طول الخط!). يثبت التحليل الرياضي أن خطأ البعد المحدود هو ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN، مما يفرض إبعاد B وN مسافة ≥ 20·a_max لإبقاء الخطأ الهندسي دون 5%.',
@@ -64,7 +64,7 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
 
 ## 2. نظرية عمق التحري الوسيط ودالة حساسية فريشيه (Edwards 1977 & Roy-Apparao 1971)
 لا «يرى» تيار الكهرباء حتى عمق حاد ينتهي عنده فجأة؛ بل تسهم كل طبقة رقيقة سمكها dz على عمق z بنصيب من الجهد المقاس يُعبّر عنه بدالة الحساسية الرأسية المتكاملة F(z) (دالة فريشيه التكاملية للوسط المتجانس):
-= F(z) = (2 / π) · Σ [ gᵢ · z / (rᵢ² + 4z²)^(3/2) ]    حيث gᵢ ∈ {+1, −1}
+= F(z) = 4z · Σ [ gᵢ / (rᵢ² + 4z²)^(3/2) ] / Σ [ gᵢ / rᵢ ]    حيث gᵢ ∈ {+1, −1}
 وقد أثبت **Edwards (1977)** و**Barker (1989)** و**Loke (2004)** أن أدق تمثيل علمي لعمق القراءة هو **العمق الوسيط للتحري (Median Depth of Investigation z_e)** الذي ينصف المساحة تحت منحنى الحساسية:
 = ∫[0 → z_e] F(z) dz = ∫[z_e → ∞] F(z) dz = 0.5
 بمعنى أن نصف الإشارة المقاسة يأتي من فوق العمق z_e والنصف الآخر من تحته. يحسب برنامج ERT PRO AI 4000 هذا التكامل عددياً لكل قراءة في كل مصفوفة (بما في ذلك الخطوط المنحنية عبر المسافات الجيوديسية الحقيقية \`distanceLL\`)، وهو ما يتحقق منه الاختبار الآلي \`tests/arrays.py\` بدقة أفضل من 2%.
@@ -91,7 +91,7 @@ Rearranging gives the universal Apparent Resistivity equation and General Geomet
 
 ## 2. Fréchet Sensitivity & Edwards (1977) Median Depth of Investigation
 Electrical current does not terminate abruptly at a sharp depth ceiling; each thin horizontal slice dz at depth z contributes to the measured potential according to the integrated vertical Fréchet sensitivity function F(z) (Roy & Apparao 1971):
-= F(z) = (2 / π) · Σ [ gᵢ · z / (rᵢ² + 4z²)^(3/2) ]    where gᵢ ∈ {+1, −1}
+= F(z) = 4z · Σ [ gᵢ / (rᵢ² + 4z²)^(3/2) ] / Σ [ gᵢ / rᵢ ]    where gᵢ ∈ {+1, −1}
 **Edwards (1977)**, **Barker (1989)**, and **Loke (2004)** demonstrated that the most physically faithful pseudodepth is the **Median Depth of Investigation z_e**, dividing the total sensitivity area into two equal halves:
 = ∫[0 → z_e] F(z) dz = ∫[z_e → ∞] F(z) dz = 0.5
 Exactly half of the measured voltage arises above z_e and half below. ERT PRO AI 4000 evaluates this integral numerically for every single reading in every array — including curved lines via geodesic \`distanceLL\` — verified to within 2% by \`tests/arrays.py\`.
@@ -235,7 +235,7 @@ Bipolar current cycles (+I for T_on, OFF window, −I for T_on) automatically ca
 = M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms or mV/V]
 
 ## 3. Bent-Line Geodesic K, Stacking Noise Law & Spatial Nyquist
-- **Bent-Line Correction:** Inter-electrode distances on curved lines are calculated directly from true geographic coordinates (\`distanceLL\`) inside both K and the median-depth integral; ignoring line curvature can distort apparent resistivity by 15–30%.
+- **Bent-Line Correction:** Inter-electrode distances on curved lines are calculated directly from true geographic coordinates (\`distanceLL\`) inside both K and the median-depth integral.
 - **Stacking & Misfit:**
 = RMS% = √[ (1 / N) · Σ ((ρ_obs − ρ_pred) / ρ_obs)² ] × 100%
 = σ_noise(stacked) = σ_noise(single) / √(N_stacks)

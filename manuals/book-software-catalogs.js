@@ -5,14 +5,21 @@ window.ERT_BOOKS = window.ERT_BOOKS || {};
 window.ERT_BOOKS.surferManual = function(ctx){
   const { T } = ctx;
   return T(`## الفصل 1: نظرة عامة على تصدير Surfer في ERT PRO AI 4000
-يُنتج البرنامج داخل حزمة التصدير الشاملة (ZIP) ملف **\`04_Surfer_*.dat\`** جاهزاً للفتح المباشر داخل **Golden Software Surfer** (الإصدارات 13 حتى 28+) بترميز نصي قياسي (ASCII Whitespace/CSV) دون الحاجة لأي تعديل يدوي.
+! أسماء القوائم والأوامر قد تختلف حسب إصدار البرنامج، ولم تُجرَّب خطوات هذا الكتاب داخل البرنامج نفسه بعد. عند الاختلاف اعتمد على دليل الشركة المنتجة.
 
-### هيكل الأعمدة في ملف \`04_Surfer_*.dat\`
-| وضع المسح | الأعمدة المصدّرة بالترتيب | دلالة كل عمود داخل Surfer
-| خط واحد 2D | \`X_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | X = المسافة على الخط (م)، Depth_Z = العمق الموجب، Apparent_Rho = المقاومة الظاهرية (Ω·m)، Elev_rel_surface_m = العمق السالب لأسفل (0 عند السطح ← −Z بالعمق)
-| مربع 3D | \`X_m\`, \`Y_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | يضيف إحداثي الخط Y (م) لعمل شرائح أفقية X–Y أو نماذج ثلاثية الأبعاد 3D Grid / Voxel
+يُنتج البرنامج داخل حزمة التصدير الشاملة (ZIP) ملف **\`04_Surfer_*.dat\`** جاهزاً للفتح المباشر داخل **Golden Software Surfer** بترميز نصي قياسي (ASCII Whitespace/CSV) دون الحاجة لأي تعديل يدوي.
 
-+ تنبيه مهم حول عمود الارتفاع السالب (\`Elev_rel_surface_m\`): عند رسم مقطع 2D في Surfer استخدم \`X_m\` كمحور **X** و\`Elev_rel_surface_m\` كمحور **Y** و\`Apparent_Rho_Ohm_m\` كقيمة **Z** حتى يظهر سطح الأرض في الأعلى والعمق يتجه للأسفل طبيعياً دون الحاجة لعكس المحور يدوياً.
+### هيكل الأعمدة في ملف \`04_Surfer_*.dat\` (واحد للخط وللمربع)
+| العمود | الاسم | المعنى
+| A | \`X_m\` | المسافة على الخط (م)
+| B | \`Y_m\` | موضع الخط داخل المربع (م)، وهو 0 في الخط الواحد
+| C | \`Depth_Z_m\` | العمق، موجب لأسفل
+| D | \`Rho_Ohm_m\` | المقاومة الظاهرية (Ω·m)
+| E, F | \`Lat\`, \`Lon\` | الإحداثيات
+| G | \`Data_type\` | نوع البيانات (SIMULATION)
+| H | \`Elev_rel_surface_m\` | العمق بإشارة سالبة (0 عند السطح)
+
++ تنبيه مهم حول عمود الارتفاع السالب (\`Elev_rel_surface_m\`): عند رسم مقطع 2D في Surfer استخدم \`X_m\` كمحور **X** و\`Elev_rel_surface_m\` كمحور **Y** و\`Rho_Ohm_m\` كقيمة **Z** حتى يظهر سطح الأرض في الأعلى والعمق يتجه للأسفل طبيعياً دون الحاجة لعكس المحور يدوياً.
 
 @@PAGEBREAK@@
 ## الفصل 2: خطوة بخطوة — إنشاء الشبكة (Grid Data) واختيار خوارزمية الاستيفاء المثلى
@@ -20,8 +27,8 @@ window.ERT_BOOKS.surferManual = function(ctx){
 2. اختر الملف المصدّر **\`04_Surfer_*.dat\`** واضغط Open.
 3. في نافذة **Select Data**:
    - **Data Columns X:** اختر \`Column A (X_m)\`.
-   - **Data Columns Y:** لمقطع 2D اختر \`Column D (Elev_rel_surface_m)\`؛ ولمسقط أفقي لشريحة عمق من المربع 3D اختر \`Column B (Y_m)\`.
-   - **Data Columns Z:** اختر \`Column C (Apparent_Rho_Ohm_m)\`.
+   - **Data Columns Y:** لمقطع 2D اختر \`Column H (Elev_rel_surface_m)\`؛ ولمسقط أفقي لشريحة عمق من المربع 3D اختر \`Column B (Y_m)\`.
+   - **Data Columns Z:** اختر \`Column D (Rho_Ohm_m)\`.
 4. **نصيحة ذهبية للمقاومة الكهربية (Log Transform):** لأن المقاومة الكهربية تتراوح لوغاريتمياً (مثلاً من 10 إلى 5000 Ω·m)، فعّل خيار **Transform Z → Log10** (أو احسب عمود \`Log10(Rho)\` في Worksheet) قبل عمل Grid Data لتجنب إنتاج قيم مقاومة سالبة وهمية (Overshoot) بجوار الفراغات عالية المقاومة!
 
 ### مقارنة خوارزميات Gridding داخل Surfer لبيانات ERT
@@ -53,14 +60,21 @@ window.ERT_BOOKS.surferManual = function(ctx){
 - أضف طبقة **Base from Data** واختر ملف **\`05_GoogleMaps_Earth_*.kml\`** المصدّر من برنامجنا لإظهار مواقع الأقطاب E1..En والخط مباشرة فوق الخريطة.
 - للتصدير بجودة طباعة هندسية: **File → Export** ← اختر **PNG (300–600 DPI)** أو **PDF (Vector)** أو **GeoTIFF** لإدراجها في تقارير العملاء.`,
 `## Chapter 1: Overview of Surfer Export in ERT PRO AI 4000
-Every export bundle (ZIP) includes **\`04_Surfer_*.dat\`**, formatted directly for **Golden Software Surfer** (v13 through v28+) as clean ASCII columns requiring zero manual reformatting.
+! Menu and command names may differ between versions, and the steps of this book have not been tried inside the program itself yet. Where they differ, follow the manual of its maker.
 
-### Column Schema of \`04_Surfer_*.dat\`
-| Survey Mode | Exported Columns | Surfer Mapping
-| 2D Single Line | \`X_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | X = along-line distance (m), Depth_Z = positive depth, Apparent_Rho = resistivity (Ω·m), Elev_rel_surface_m = negative depth downward (0 at surface → −Z)
-| 3D Square Grid | \`X_m\`, \`Y_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | Adds cross-line coordinate Y (m) for horizontal X–Y depth slices and 3D Voxel grids
+Every export bundle (ZIP) includes **\`04_Surfer_*.dat\`**, formatted directly for **Golden Software Surfer** as clean ASCII columns requiring zero manual reformatting.
 
-+ Pro Tip: When gridding a 2D section in Surfer, map **X = \`X_m\`**, **Y = \`Elev_rel_surface_m\`**, and **Z = \`Apparent_Rho_Ohm_m\`** so the ground surface naturally sits at the top (Y = 0) and depth increases downward without reversing the axis.
+### Column Schema of \`04_Surfer_*.dat\` (the same for a line and a square)
+| Column | Name | Meaning
+| A | \`X_m\` | Distance along the line (m)
+| B | \`Y_m\` | Position of the line in the square (m), 0 for a single line
+| C | \`Depth_Z_m\` | Depth, positive downward
+| D | \`Rho_Ohm_m\` | Apparent resistivity (Ω·m)
+| E, F | \`Lat\`, \`Lon\` | Coordinates
+| G | \`Data_type\` | Kind of data (SIMULATION)
+| H | \`Elev_rel_surface_m\` | Depth with a minus sign (0 at the surface)
+
++ Pro Tip: When gridding a 2D section in Surfer, map **X = \`X_m\`**, **Y = \`Elev_rel_surface_m\`**, and **Z = \`Rho_Ohm_m\`** so the ground surface naturally sits at the top (Y = 0) and depth increases downward without reversing the axis.
 
 @@PAGEBREAK@@
 ## Chapter 2: Step-by-Step Gridding & Algorithm Selection
@@ -90,6 +104,8 @@ Every export bundle (ZIP) includes **\`04_Surfer_*.dat\`**, formatted directly f
 window.ERT_BOOKS.res2dinvManual = function(ctx){
   const { T } = ctx;
   return T(`## الفصل 1: صيغة ملف \`02_RES2DINV_*.dat\` (General Array Type 11)
+! أسماء القوائم والأوامر قد تختلف حسب إصدار البرنامج، ولم تُجرَّب خطوات هذا الكتاب داخل البرنامج نفسه بعد. عند الاختلاف اعتمد على دليل الشركة المنتجة.
+
 يصدّر ERT PRO AI 4000 ملف **\`02_RES2DINV_*.dat\`** مطابقاً تماماً لمواصفة **Geotomo RES2DINV General Array (Array Type 11)** المنشورة والمختبرة آلياً في \`tests/formats.py\`:
 - **السطر 1:** عنوان المسح بأحرف ASCII قياسية.
 - **السطر 2:** أصغر مسافة بين الأقطاب \`a\` بالمتر (بـ 4 خانات عشرية).
@@ -134,10 +150,12 @@ window.ERT_BOOKS.res2dinvManual = function(ctx){
 3. **قراءة الشاشة الثلاثية في RES2DINV:**
    - **اللوحة العليا:** شبه المقطع المقاس (Measured Apparent Resistivity Pseudosection).
    - **اللوحة الوسطى:** شبه المقطع المحسوب من النموذج (Calculated Pseudosection) — يجب أن يتطابق بصرياً مع العليا.
-   - **اللوحة السفلى:** **نموذج المقاومة الحقيقية المعكوس (Inverse Model Resistivity Section)** — هذه هي الصورة الجيولوجية الحقيقية المعتمدة للتفسير!
+   - **اللوحة السفلى:** **نموذج المقاومة الحقيقية المعكوس (Inverse Model Resistivity Section)** — هو أساس التفسير، لكنه حل واحد من عدة حلول ممكنة، ويُراجع مع جيولوجيا الموقع.
 4. **اختبار عمق التحري الموثوق (DOI — Oldenburg & Li 1999):** افتح **Display → Show inversion results → Display model sensitivity / DOI**. المناطق ذات الحساسية الضعيفة جداً قرب الحواف والعمق السفلي لا يُبنى عليها قرار حفر.
 5. **تصدير المقطع المعكوس إلى Surfer:** من **Display → Save data in XYZ format** تحصل على إحداثيات المقاومة الحقيقية المعكوسة (وليس الظاهرية فقط) لعمل خرائط عرض فاخرة في Surfer!`,
 `## Chapter 1: \`02_RES2DINV_*.dat\` Format (General Array Type 11)
+! Menu and command names may differ between versions, and the steps of this book have not been tried inside the program itself yet. Where they differ, follow the manual of its maker.
+
 ERT PRO AI 4000 exports **\`02_RES2DINV_*.dat\`** strictly conforming to the published **Geotomo RES2DINV General Array (Type 11)** specification, verified automatically by \`tests/formats.py\`:
 - Header: ASCII title, unit electrode spacing \`a\` (4 decimals), Array Type \`11\`, subtype \`0\`, apparent resistivity flag \`0\`, valid datum count (zero/missing values omitted), x-location flag \`1\`, IP flag \`0\`.
 - Data rows: \`4\` electrodes (10 values) for standard 4-electrode & Full Matrix arrays; \`3\` electrodes (8 values: A, M, N) for **Pole-Dipole**; \`2\` electrodes (6 values: A, M) for **Pole-Pole**; terminated by five closing zeros.
@@ -153,7 +171,7 @@ ERT PRO AI 4000 exports **\`02_RES2DINV_*.dat\`** strictly conforming to the pub
 @@PAGEBREAK@@
 ## Chapter 3: Inversion, 3-Panel Audit & DOI Sensitivity
 1. Run **Inversion → Carry out inversion** and stop when RMS/Abs error stabilizes (typically Iteration 4–5) to prevent overfitting noise.
-2. Inspect all three panels: Measured Pseudosection (top), Calculated Pseudosection (middle — must closely match top), and **Inverse Model Resistivity Section (bottom — true interpreted section)**.
+2. Inspect all three panels: Measured Pseudosection (top), Calculated Pseudosection (middle — must closely match top), and **Inverse Model Resistivity Section (bottom — the basis of interpretation, but one of several possible solutions)**.
 3. Inspect **Display → Model Sensitivity / DOI** to verify that interpreted anomalies lie inside high-sensitivity zones.
 4. Export true inverted XYZ points via **Display → Save data in XYZ format** to plot publication-grade sections in Golden Software Surfer.`);
 };
@@ -161,6 +179,8 @@ ERT PRO AI 4000 exports **\`02_RES2DINV_*.dat\`** strictly conforming to the pub
 window.ERT_BOOKS.res3dinvManual = function(ctx){
   const { T } = ctx;
   return T(`## الفصل 1: متى وكيف يُنتَج ملف \`03_RES3DINV_*.dat\`؟
+! أسماء القوائم والأوامر قد تختلف حسب إصدار البرنامج، ولم تُجرَّب خطوات هذا الكتاب داخل البرنامج نفسه بعد. عند الاختلاف اعتمد على دليل الشركة المنتجة.
+
 يولّد ERT PRO AI 4000 ملف **\`03_RES3DINV_*.dat\`** تلقائياً داخل حزمة التصدير (ZIP) عندما تقوم بمسح **مربع ثلاثي الأبعاد (3D Square Survey)** وحفظ **خطين متوازيين على الأقل** (ويوصى بـ 5 إلى 9 خطوط متوازية بمسافة بينية ≤ \`1.5 × a\` للحصول على حجم ثلاثي الأبعاد عالي الدقة).
 - يتضمن الملف ترويسة RES3DINV القياسية مع سطري \`Type of measurement\` وإحداثيات \`(x, y)\` الكاملة لكل قطب من الأقطاب الأربعة لكل قراءة في كل خط، منتهياً بالأصفار الختامية المعتمدة، ومختبراً آلياً في \`tests/formats.py\`.
 
@@ -184,6 +204,8 @@ window.ERT_BOOKS.res3dinvManual = function(ctx){
    - افتحه في **Golden Software Voxler** أو **Surfer 3D View** أو **ParaView** وأضف مرشّح **Isosurface** عند القيمة المستهدفة (مثلاً \`> 1,500 Ω·m\` لعزل الفراغات والكهوف كمجسم صلب ثلاثي الأبعاد، أو \`< 40 Ω·m\` لعزل عدسة المياه الجوفية).
 ! تحذير مهم: عندما تكون المسافة بين الخطوط المتوازية أكبر من \`2 × a\`، قد تُخفي فجوة الاستيفاء بين الخطوط أهدافاً ضيقة أو تُظهرها ممدودة؛ التزم بكثافة الخطوط «ممتاز» داخل نافذة المربع 3D.`,
 `## Chapter 1: Generating \`03_RES3DINV_*.dat\`
+! Menu and command names may differ between versions, and the steps of this book have not been tried inside the program itself yet. Where they differ, follow the manual of its maker.
+
 ERT PRO AI 4000 automatically emits **\`03_RES3DINV_*.dat\`** inside the export ZIP whenever a **3D Square Survey** has **at least 2 saved parallel lines** (5–9 lines spaced ≤ \`1.5 × a\` recommended for crisp 3D imaging). The file follows the published RES3DINV header and full \`(x, y)\` electrode coordinate format verified by \`tests/formats.py\`.
 
 @@PAGEBREAK@@
@@ -214,7 +236,7 @@ window.ERT_BOOKS.gisEarthManual = function(ctx){
 
 ## الفصل 2: تحليل ملفات \`07_Excel_Data_*.csv\` و\`06_Universal_Analysis_*.txt\` في Excel وMATLAB وPython
 - **Microsoft Excel:** افتح ملف CSV مباشرة لفرز القراءات حسب المستوى أو نسبة الخطأ، وحساب المتوسط والانحراف المعياري، ورسم منحنيات VES وProfile مخصّصة.
-- **Python (pyGIMLi / ResIPy) وMATLAB:** ملف \`06_Universal_Analysis_*.txt\` منظم بأعمدة رقمية واضحة قابلة للقراءة المباشرة بسطر واحد عبر \`pandas.read_csv()\` أو \`numpy.loadtxt()\`، مما يتيح إجراء عكس مفتوح المصدر في **pyGIMLi** أو **ResIPy** وتصدير نتائج بحثية أكاديمية.
+- **Python (pyGIMLi / ResIPy) وMATLAB:** ملف \`07_Excel_Data_*.csv\` يُقرأ بسطر واحد عبر \`pandas.read_csv()\`. وملف \`06_Universal_Analysis_*.txt\` يبدأ بمعلومات المسح، ثم جدول أعمدته مفصولة بـ Tab، ثم الأهداف. هذا يتيح إجراء عكس مفتوح المصدر في **pyGIMLi** أو **ResIPy** وتصدير نتائج بحثية أكاديمية.
 - **ملف النسخة الاحتياطية \`08_Project_Backup_*.ert.json\`:** يحفظ كامل المشروع وإحداثياته وبيانات العميل لإعادة فتحه لاحقاً داخل ERT PRO AI 4000 على أي جهاز آخر عبر (الملفات المحفوظة ← استعادة نسخة احتياطية).`,
 `## Chapter 1: Using \`05_GoogleMaps_Earth_*.kml\` in Google Earth Pro & QGIS
 1. **Google Earth Pro:** Double-click \`05_GoogleMaps_Earth_*.kml\` to inspect exact survey lines, bent-line electrode pins \`E1..En\`, and flagged anomalies over high-resolution satellite imagery. Use **Historical Imagery** to inspect past earthworks, buried channels, or terrain changes over previous decades.
@@ -222,6 +244,6 @@ window.ERT_BOOKS.gisEarthManual = function(ctx){
 
 ## Chapter 2: Analyzing \`07_Excel_Data_*.csv\`, \`06_Universal_Analysis_*.txt\` & \`.ert.json\`
 - **Excel:** Open CSV directly for sorting, statistical filtering, and custom VES/Profile charts.
-- **Python (pyGIMLi / ResIPy) & MATLAB:** Parse the clean universal TXT/CSV columns directly with \`pandas.read_csv()\` for open-source geophysical inversion and academic publication plots.
+- **Python (pyGIMLi / ResIPy) & MATLAB:** Read \`07_Excel_Data_*.csv\` with \`pandas.read_csv()\` (the \`06\` text file starts with survey information, then a Tab-separated table, then the targets) for open-source geophysical inversion and academic publication plots.
 - **\`08_Project_Backup_*.ert.json\`:** Full portable archive for restoring the project on any ERT PRO AI 4000 console.`);
 };

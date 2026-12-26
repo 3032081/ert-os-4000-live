@@ -46,6 +46,16 @@ async def main():
         check('library: every array of the menu is explained', not L['menu'], L['menu'])
         check('library: no Arabic in the English booklets', not re.search('[\u0600-\u06ff]', L['en'])); check('library: simulation notice in every booklet', L['ar'].count('ليست نتائج ميدانية') >= 12 and L['en'].count('NOT FIELD RESULTS') >= 12)
         check('library: no value is undefined or NaN', not re.search('undefined|NaN|Infinity', L['ar'] + L['en'])); check('library: array button refused during a survey, works after', L['kept'] and L['applied'], L)
+        # books in manuals/: every element they name exists in the program, and every field scenario reaches the depth of its title
+        root = pathlib.Path(__file__).resolve().parent.parent; app = (root / 'index.html').read_text(encoding='utf8'); books = ''.join(f.read_text(encoding='utf8') for f in sorted((root / 'manuals').glob('*.js')))
+        gone = sorted(i for i in set(re.findall(r'#([A-Za-z][\w-]{3,})', books)) if i not in app); check('books: every element they name exists', not gone, gone); check('books: no PIN is printed', not re.search(r'(default|PIN|السري)[^\n]{0,40}`4000`', books))
+        KEY = {'Full Matrix': 'full_matrix', 'Dipole-Dipole': 'dipole', 'Pole-Pole': 'pole_pole', 'Wenner-Schlumberger': 'schlum', 'Pole-Dipole (Fwd + Rev)': 'pole_dipole'}; short = []
+        for ti, arr, n, sp in re.findall(r"'(Scenario [^']+)', '([^']+)', (\d+), ([\d.]+),", books):
+            d = re.search(r'\(([\d.]+) m Depth', ti)
+            if d and arr in KEY:
+                z = await pg.evaluate(f"arrayQuads('{KEY[arr]}',{n}).reach*{sp}")
+                if z < float(d[1]) * .97: short.append((ti[:12], d[1], round(z, 1)))
+        check('books: every scenario reaches its depth', not short, short)
         # bent line: K and depth from the positions of the electrodes, not from their numbers
         B = await pg.evaluate("""()=>{selCount.value='16';inpSpacing.value='10';S.spacingVal=10;S.targetDepthM=9999;selArray.value='full_matrix';S.bendAmp=0;rebuildSurvey(false);
           const len=()=>S.electrodes.slice(1).map((e,i)=>distanceLL(S.electrodes[i],e)),s=len();S.bendMode='range';S.bendStart=2;S.bendEnd=13;S.bendAmp=40;rebuildSurvey(false);
