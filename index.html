@@ -4660,7 +4660,7 @@ function returnToSettingsFromModal(){
 }
 function openModal(id){
   const prevId = S.openModalId;
-  if(prevId === 'ai_voice' && id !== 'ai_voice' && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); // no microphone behind another window
+  if(prevId && id !== 'ai_voice' && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); // no microphone or voice behind another window
   if(id === 'settings') S._backToSettings = null;
   else if(prevId === 'settings') S._backToSettings = S.settingsPage || 'home';
   else if(prevId !== id) S._backToSettings = null;
@@ -9726,7 +9726,7 @@ const SND = (() => {
   document.addEventListener('keydown', e => { const p = document.getElementById('sndPanel'); if(e.key === 'Escape' && p) p.hidden = true; });
   new MutationObserver(paintUi).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   paintUi();
-  return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
+  return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, duck: v => { cfg.vol = v; }, /* not saved: closing the program while it speaks must not leave the sound low */ royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
 </script>
 <script src="manuals/book-operation.js"></script>
@@ -10679,7 +10679,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
-    ['2026-12-26', 'استوديو صوت المتحدث AI (ذكر/أنثى، رفيع/تخين، السرعة، ونمطي آيفون iOS وأندرويد Android)، وموسوعة 17 كتاباً كاملاً (كتاب التشغيل 100+ صفحة، المصفوفات الأكاديمي، كتالوجات Surfer وRES2DINV وRES3DINV وGoogle Earth، والصيانة)', 'AI Voice Studio (Male/Female, Thin/Deep, Speed, iPhone iOS & Android settings) and 17-Book Complete Encyclopedia (100+ page Operating Manual, Academic Arrays, Surfer, RES2DINV, RES3DINV, Google Earth & Maintenance catalogs)'],
+    ['2026-12-26', 'استوديو صوت المتحدث AI (ذكر/أنثى، رفيع/تخين، السرعة، ونمطي آيفون iOS وأندرويد Android)، وموسوعة 17 كتاباً كاملاً (كتاب التشغيل نحو 70 صفحة، المصفوفات الأكاديمي، كتالوجات Surfer وRES2DINV وRES3DINV وGoogle Earth، والصيانة)', 'AI Voice Studio (Male/Female, Thin/Deep, Speed, iPhone iOS & Android settings) and 17-Book Complete Encyclopedia (Operating Manual of about 70 pages, Academic Arrays, Surfer, RES2DINV, RES3DINV, Google Earth & Maintenance catalogs)'],
     ['2026-12-26', 'المتحدث الذكي AI (كتابة وإملاء واتصال صوتي ومخطط استكشاف)، وإعدادات الخطوط الكاملة، وتحجيم قوائم التحكم والمهام من 3 جهات، وتنظيم الإعدادات والخرائط، والأسماء العلمية للمصفوفات في كل اللغات', 'AI voice assistant (chat, dictation, voice call and survey planner), full font settings, 3-sided Control/Tasks resize, streamlined Settings/Maps, and international scientific array names'],
     ['2026-12-26', 'المكتبة الكاملة، ومصفوفات جديدة: فينر بيتا وجاما، وقطب وثنائي القطب، وقطب وقطب، والقياس المتبادل', 'The full library, and new arrays: Wenner beta and gamma, pole-dipole, pole-pole and the reciprocal check'],
     ['2026-12-26', 'حساب المعامل والعمق في الخط المنحني من مواقع الأقطاب الفعلية', 'Factor and depth on a bent line from the real electrode positions'],
@@ -10873,13 +10873,13 @@ window.ERT_AI_VOICE = (() => {
   }
 
   const history = [];
-  let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _speakSeq = 0;
+  let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _duckNow = 0, _speakSeq = 0;
 
   const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const langBcp = () => ({ ar:'ar-EG', en:'en-US', fr:'fr-FR', es:'es-ES', de:'de-DE', tr:'tr-TR', ru:'ru-RU', zh:'zh-CN' }[document.documentElement.lang || 'ar'] || 'ar-EG');
 
-  const FEM_RX = /female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(1|3|f)/i;
-  const MALE_RX = /male|man|boy|shakir|naayf|maged|tarik|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(2|4|m)/i;
+  const FEM_RX = /(?<![a-z])(?:female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(?:1|3|f))(?![a-z])/i; // whole names only: «German» holds «man», «Italian» holds «ali»
+  const MALE_RX = /(?<![a-z])(?:male|man|boy|shakir|naayf|maged|tarik|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(?:2|4|m))(?![a-z])/i;
 
   function detectVoiceGender(v){
     const n = ((v && v.name) || '') + ' ' + ((v && v.voiceURI) || '');
@@ -10967,7 +10967,7 @@ window.ERT_AI_VOICE = (() => {
 
   function restoreDuck(){
     if(_duckPrev !== null && typeof SND !== 'undefined'){
-      try{ SND.setCfg({ vol: _duckPrev }); }catch(_){}
+      try{ if(SND.getCfg().vol === _duckNow) SND.setCfg({ vol: _duckPrev }); }catch(_){}
       _duckPrev = null;
     }
   }
@@ -11020,7 +11020,7 @@ window.ERT_AI_VOICE = (() => {
       restoreDuck();
       if(vCfg.iosDuckAudio && typeof SND !== 'undefined'){
         const sc = SND.getCfg();
-        if(!sc.mute && sc.vol > 25){ _duckPrev = sc.vol; SND.setCfg({ vol: Math.max(15, Math.round(sc.vol * 0.35)) }); }
+        if(!sc.mute && sc.vol > 25){ _duckPrev = sc.vol; _duckNow = Math.max(15, Math.round(sc.vol * 0.35)); SND.duck(_duckNow); }
       }
       const bcp = langBcp();
       const { voice, genderMatched } = pickBestVoice(vCfg);
@@ -18327,6 +18327,11 @@ const L10N = (() => {
     "(UTC+08:00) Beijing, Hong Kong, Singapore": "(UTC+08:00) Pekin, Hong Kong, Singapur",
     "(UTC+09:00) Seoul": "(UTC+09:00) Seul"
   }, zh:{
+    "AI Spokesperson Voice": "AI 助手语音",
+    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "男声/女声、高/低音、语速、iPhone iOS 与 Android 设置",
+    "🎙️ AI Spokesperson Voice Settings": "🎙️ AI 助手语音设置",
+    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ AI 语音设置 (iPhone iOS / Android)",
+    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ AI 助手语音设置（男声/女声 • 高/低音 • iOS 与 Android）",
     "📡 Offline field mode and app install (PWA)": "📡 离线野外模式与应用安装 (PWA)",
     "🔌 Microcontroller": "🔌 微控制器",
     "Microcontroller Link": "微控制器连接",

@@ -9,10 +9,10 @@ window.ERT_BOOKS.surferManual = function(ctx){
 
 ### هيكل الأعمدة في ملف \`04_Surfer_*.dat\`
 | وضع المسح | الأعمدة المصدّرة بالترتيب | دلالة كل عمود داخل Surfer
-| خط واحد 2D | \`X_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | X = المسافة على الخط (م)، Depth_Z = العمق الموجب، Apparent_Rho = المقاومة الظاهرية (Ω·m)، Elev_rel_surface_m = العمق السالب لأسفل (0 عند السطح ← −Z بالعمق)
-| مربع 3D | \`X_m\`, \`Y_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | يضيف إحداثي الخط Y (م) لعمل شرائح أفقية X–Y أو نماذج ثلاثية الأبعاد 3D Grid / Voxel
+| خط واحد 2D | \`X_m\`, \`Y_m\`, \`Depth_Z_m\`, \`Rho_Ohm_m\`, \`Lat\`, \`Lon\`, \`Data_type\`, \`Elev_rel_surface_m\` | X = المسافة على الخط (م)، Depth_Z = العمق الموجب، Rho = المقاومة الظاهرية (Ω·m)، Elev_rel_surface_m = العمق السالب لأسفل (0 عند السطح ← −Z بالعمق)
+| مربع 3D | الأعمدة نفسها، ويختلف \`Y_m\` من خط لآخر | يضيف إحداثي الخط Y (م) لعمل شرائح أفقية X–Y أو نماذج ثلاثية الأبعاد 3D Grid / Voxel
 
-+ تنبيه مهم حول عمود الارتفاع السالب (\`Elev_rel_surface_m\`): عند رسم مقطع 2D في Surfer استخدم \`X_m\` كمحور **X** و\`Elev_rel_surface_m\` كمحور **Y** و\`Apparent_Rho_Ohm_m\` كقيمة **Z** حتى يظهر سطح الأرض في الأعلى والعمق يتجه للأسفل طبيعياً دون الحاجة لعكس المحور يدوياً.
++ تنبيه مهم حول عمود الارتفاع السالب (\`Elev_rel_surface_m\`): عند رسم مقطع 2D في Surfer استخدم \`X_m\` كمحور **X** و\`Elev_rel_surface_m\` كمحور **Y** و\`Rho_Ohm_m\` كقيمة **Z** حتى يظهر سطح الأرض في الأعلى والعمق يتجه للأسفل طبيعياً دون الحاجة لعكس المحور يدوياً.
 
 @@PAGEBREAK@@
 ## الفصل 2: خطوة بخطوة — إنشاء الشبكة (Grid Data) واختيار خوارزمية الاستيفاء المثلى
@@ -20,8 +20,8 @@ window.ERT_BOOKS.surferManual = function(ctx){
 2. اختر الملف المصدّر **\`04_Surfer_*.dat\`** واضغط Open.
 3. في نافذة **Select Data**:
    - **Data Columns X:** اختر \`Column A (X_m)\`.
-   - **Data Columns Y:** لمقطع 2D اختر \`Column D (Elev_rel_surface_m)\`؛ ولمسقط أفقي لشريحة عمق من المربع 3D اختر \`Column B (Y_m)\`.
-   - **Data Columns Z:** اختر \`Column C (Apparent_Rho_Ohm_m)\`.
+   - **Data Columns Y:** لمقطع 2D اختر \`Column H (Elev_rel_surface_m)\`؛ ولمسقط أفقي لشريحة عمق من المربع 3D اختر \`Column B (Y_m)\`.
+   - **Data Columns Z:** اختر \`Column D (Rho_Ohm_m)\`.
 4. **نصيحة ذهبية للمقاومة الكهربية (Log Transform):** لأن المقاومة الكهربية تتراوح لوغاريتمياً (مثلاً من 10 إلى 5000 Ω·m)، فعّل خيار **Transform Z → Log10** (أو احسب عمود \`Log10(Rho)\` في Worksheet) قبل عمل Grid Data لتجنب إنتاج قيم مقاومة سالبة وهمية (Overshoot) بجوار الفراغات عالية المقاومة!
 
 ### مقارنة خوارزميات Gridding داخل Surfer لبيانات ERT
@@ -57,10 +57,10 @@ Every export bundle (ZIP) includes **\`04_Surfer_*.dat\`**, formatted directly f
 
 ### Column Schema of \`04_Surfer_*.dat\`
 | Survey Mode | Exported Columns | Surfer Mapping
-| 2D Single Line | \`X_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | X = along-line distance (m), Depth_Z = positive depth, Apparent_Rho = resistivity (Ω·m), Elev_rel_surface_m = negative depth downward (0 at surface → −Z)
-| 3D Square Grid | \`X_m\`, \`Y_m\`, \`Depth_Z_m\`, \`Apparent_Rho_Ohm_m\`, \`Elev_rel_surface_m\` | Adds cross-line coordinate Y (m) for horizontal X–Y depth slices and 3D Voxel grids
+| 2D Single Line | \`X_m\`, \`Y_m\`, \`Depth_Z_m\`, \`Rho_Ohm_m\`, \`Lat\`, \`Lon\`, \`Data_type\`, \`Elev_rel_surface_m\` | X = along-line distance (m), Depth_Z = positive depth, Rho = resistivity (Ω·m), Elev_rel_surface_m = negative depth downward (0 at surface → −Z)
+| 3D Square Grid | The same columns, with a different \`Y_m\` for each line | Adds cross-line coordinate Y (m) for horizontal X–Y depth slices and 3D Voxel grids
 
-+ Pro Tip: When gridding a 2D section in Surfer, map **X = \`X_m\`**, **Y = \`Elev_rel_surface_m\`**, and **Z = \`Apparent_Rho_Ohm_m\`** so the ground surface naturally sits at the top (Y = 0) and depth increases downward without reversing the axis.
++ Pro Tip: When gridding a 2D section in Surfer, map **X = \`X_m\`**, **Y = \`Elev_rel_surface_m\`**, and **Z = \`Rho_Ohm_m\`** so the ground surface naturally sits at the top (Y = 0) and depth increases downward without reversing the axis.
 
 @@PAGEBREAK@@
 ## Chapter 2: Step-by-Step Gridding & Algorithm Selection

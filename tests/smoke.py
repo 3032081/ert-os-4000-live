@@ -8,7 +8,7 @@ APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
 WINDOWS = [
     'S:home', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:google',
-    'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
+    'S:time', 'S:ai_voice_cfg', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
     'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
     'about', 'safe', 'update', 'power', 'tomo', 'save_name',
 ]
@@ -142,6 +142,8 @@ async def main():
                 check('assistant: buttons work and questions reach the right answer', not acts['dead'] and all(acts[k] for k in ('red', 'fault', 'scan', 'sq')), acts)
                 mic = await pg.evaluate("""(async()=>{let on=0;const was=[window.SpeechRecognition,window.webkitSpeechRecognition];window.SpeechRecognition=class{start(){on++}abort(){on--}};ERT_AI_VOICE.toggleDictation();const a=on;openModal('manual');const b=on;[window.SpeechRecognition,window.webkitSpeechRecognition]=was;return [a,b]})()""")
                 check('assistant: the microphone stops when another window opens', mic == [1, 0], mic)
+                duck = await pg.evaluate("""(()=>{const f=speechSynthesis.getVoices,k=speechSynthesis.speak;speechSynthesis.getVoices=()=>[];speechSynthesis.speak=()=>{};const v=SND.getCfg(),kept=()=>Object.values(localStorage).filter(x=>/"vol"/.test(x)).map(x=>JSON.parse(x).vol)[0];SND.setCfg({vol:80,mute:false});S.settingsPage='ai_voice_cfg';openModal('settings');ERT_AI_VOICE.testVoice();const r=[SND.getCfg().vol<80,kept()];openModal('about');r.push(SND.getCfg().vol);SND.setCfg({vol:v.vol,mute:v.mute});speechSynthesis.getVoices=f;speechSynthesis.speak=k;return r})()""")
+                check('assistant: the lowered program sound is never saved and comes back', duck == [True, 80, 80], duck)
             # Verify power modal has 4 real action buttons
             await pg.evaluate("openModal('power')")
             await pg.wait_for_timeout(120)

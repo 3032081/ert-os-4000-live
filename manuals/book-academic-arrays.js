@@ -64,7 +64,7 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
 
 ## 2. نظرية عمق التحري الوسيط ودالة حساسية فريشيه (Edwards 1977 & Roy-Apparao 1971)
 لا «يرى» تيار الكهرباء حتى عمق حاد ينتهي عنده فجأة؛ بل تسهم كل طبقة رقيقة سمكها dz على عمق z بنصيب من الجهد المقاس يُعبّر عنه بدالة الحساسية الرأسية المتكاملة F(z) (دالة فريشيه التكاملية للوسط المتجانس):
-= F(z) = (2 / π) · Σ [ gᵢ · z / (rᵢ² + 4z²)^(3/2) ]    حيث gᵢ ∈ {+1, −1}
+= F(z) = 4z · Σ [ gᵢ / (rᵢ² + 4z²)^(3/2) ] / Σ [ gᵢ / rᵢ ]    حيث gᵢ ∈ {+1, −1}
 وقد أثبت **Edwards (1977)** و**Barker (1989)** و**Loke (2004)** أن أدق تمثيل علمي لعمق القراءة هو **العمق الوسيط للتحري (Median Depth of Investigation z_e)** الذي ينصف المساحة تحت منحنى الحساسية:
 = ∫[0 → z_e] F(z) dz = ∫[z_e → ∞] F(z) dz = 0.5
 بمعنى أن نصف الإشارة المقاسة يأتي من فوق العمق z_e والنصف الآخر من تحته. يحسب برنامج ERT PRO AI 4000 هذا التكامل عددياً لكل قراءة في كل مصفوفة (بما في ذلك الخطوط المنحنية عبر المسافات الجيوديسية الحقيقية \`distanceLL\`)، وهو ما يتحقق منه الاختبار الآلي \`tests/arrays.py\` بدقة أفضل من 2%.
@@ -91,7 +91,7 @@ Rearranging gives the universal Apparent Resistivity equation and General Geomet
 
 ## 2. Fréchet Sensitivity & Edwards (1977) Median Depth of Investigation
 Electrical current does not terminate abruptly at a sharp depth ceiling; each thin horizontal slice dz at depth z contributes to the measured potential according to the integrated vertical Fréchet sensitivity function F(z) (Roy & Apparao 1971):
-= F(z) = (2 / π) · Σ [ gᵢ · z / (rᵢ² + 4z²)^(3/2) ]    where gᵢ ∈ {+1, −1}
+= F(z) = 4z · Σ [ gᵢ / (rᵢ² + 4z²)^(3/2) ] / Σ [ gᵢ / rᵢ ]    where gᵢ ∈ {+1, −1}
 **Edwards (1977)**, **Barker (1989)**, and **Loke (2004)** demonstrated that the most physically faithful pseudodepth is the **Median Depth of Investigation z_e**, dividing the total sensitivity area into two equal halves:
 = ∫[0 → z_e] F(z) dz = ∫[z_e → ∞] F(z) dz = 0.5
 Exactly half of the measured voltage arises above z_e and half below. ERT PRO AI 4000 evaluates this integral numerically for every single reading in every array — including curved lines via geodesic \`distanceLL\` — verified to within 2% by \`tests/arrays.py\`.
