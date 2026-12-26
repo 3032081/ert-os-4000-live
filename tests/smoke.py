@@ -74,6 +74,10 @@ ASK = {
            ('een grot van 2 m breed op 12 m diepte', '(diepte 12 m • breedte 2 m'), ('een tunnel met een breedte van 2 meter en een diepte van 12 meter', '(diepte 12 m • breedte 2 m'), ('kopererts op 25,5 m', 'metaalertsen en sulfiden (diepte 25.5 m'), ('Leg de opstelling Pole-Pole uit', 'Studie van de opstelling Pole-Pole'), ('opstelling pool-dipool', 'Studie van de opstelling Pole-Dipole (Fwd + Rev)'),
            ('Overzicht van de huidige meting', 'Toestand van het apparaat'), ('hoe gaat mijn meting', 'Toestand van het apparaat'), ('Alle opstellingen vergelijken', 'Korte gids'), ('wat is de beste opstelling', 'Korte gids'), ('Rode elektroden en hoge RMS oplossen', 'Onderhoud in het veld'), ('Storingen oplossen', 'Onderhoud in het veld'), ('de storingsvergrendeling', 'Onderhoud in het veld'),
            ('veiligheid en spanning', 'Elektrische veiligheid'), ('de microcontroller', 'Venster van microcontroller'), ('Hoe exporteer ik naar RES2DINV en Surfer', 'Export en analyseprogramma'), ('het rapport afdrukken', 'Export en analyseprogramma'), ('het lettertype en de taal', 'Instellingen, lettertypen'), ('welke vergelijking', 'geofysische wetten en vergelijkingen'), ('de wet van Ohm', 'geofysische wetten en vergelijkingen')],
+    'pl': [('Szukam złota i kwarcu na głębokości 15 m', '(głębokość 15 m'), ('Szukam pustki na głębokości 20 metrów w skale', 'pustki, jaskinie i tunele (głębokość 20 m'), ('wody podziemne na 45 metrach', 'wody podziemne i warstwa wodonośna (głębokość 45 m'), ('uskok, głębokość 30', 'spękania, uskoki i kierunek skał (głębokość 30 m'),
+           ('jaskinia o szerokości 2 m na głębokości 12 m', '(głębokość 12 m • szerokość 2 m'), ('tunel, szerokość 2 metry, głębokość 12 metrów', '(głębokość 12 m • szerokość 2 m'), ('ruda miedzi na 25,5 m', 'rudy metali i siarczki (głębokość 25.5 m'), ('zakopane mury na głębokości 4 m', 'zakopane komory, mury i budowle (głębokość 4 m'), ('Objaśnij układ Pole-Pole', 'Omówienie układu Pole-Pole'), ('układ biegun-dipol', 'Omówienie układu Pole-Dipole (Fwd + Rev)'), ('układ Wennera beta', 'Omówienie układu Wenner-Beta'),
+           ('Podsumowanie bieżącego pomiaru', 'Stan urządzenia'), ('jaki jest mój pomiar', 'Stan urządzenia'), ('Porównaj wszystkie układy', 'Krótki przewodnik'), ('jaki jest najlepszy układ', 'Krótki przewodnik'), ('Napraw czerwone elektrody i wysoki RMS', 'Konserwacja w terenie'), ('Rozwiąż usterki', 'Konserwacja w terenie'), ('blokada usterki', 'Konserwacja w terenie'),
+           ('bezpieczeństwo i napięcie', 'Bezpieczeństwo elektryczne'), ('mikrokontroler', 'Mikrokontroler i okno'), ('Jak eksportować do RES2DINV i Surfer', 'Eksport i programy'), ('wydrukować raport', 'Eksport i programy'), ('czcionka i język', 'Ustawienia, czcionki'), ('jakie równanie', 'prawa i równania'), ('prawo Ohma', 'prawa i równania')],
 }
 # words of the voice page that are written the same in English
 SAME = {'es': ['⚖️ Natural'], 'pt': ['⚖️ Natural']}
@@ -131,7 +135,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -214,6 +218,9 @@ async def main():
                 if lang == 'ru':
                     pl = await pg.evaluate("[1,4,11,22,47,128].map(n=>L10N.tx(n+' قطب'))")
                     check('ru: number of electrodes takes the right ending', pl == ['1 электрод', '4 электрода', '11 электродов', '22 электрода', '47 электродов', '128 электродов'], pl)
+                if lang == 'pl':
+                    pl = await pg.evaluate("[1,4,12,16,24,64,128].map(n=>L10N.tx(n+' قطب'))")
+                    check('pl: number of electrodes takes the right ending', pl == ['1 elektroda', '4 elektrody', '12 elektrod', '16 elektrod', '24 elektrody', '64 elektrody', '128 elektrod'], pl)
                 same = await pg.evaluate("L10N.tx('A')")
                 check(f'{lang}: electrode letter A stays A', same == 'A', same)
                 far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,r.html.includes('<b>'+Math.round(r.plan.lineLen*20)+'م</b>')]})()")
@@ -481,7 +488,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
