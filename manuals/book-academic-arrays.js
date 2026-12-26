@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -181,7 +181,20 @@ ${pickNoise()}
 - Full Matrix تجمع عدة مصفوفات، فهي الاختيار الآمن إذا سمح الوقت، ولذلك لم تدخل المقارنة.
 **المقارنة بالمنشور:** في نماذج Dahlin وZhou (2004) كانت Pole-Dipole وDipole-Dipole وWenner-Beta من الأفضل في حفر النفايات، وWenner-Gamma وPole-Pole الأضعف. وفي دراسة تجاويف منشورة سنة 2021 كانت Dipole-Dipole الأنسب وPole-Pole الأقل. الحساب هنا يضع الثلاث الأولى نفسها في المقدمة للكتلة، وWenner-Gamma وPole-Pole بعيدًا عنها. والاختلاف في أمرين: لا يوصي Dahlin وZhou بـ Wenner-Beta كاختيار عام، ويوصيان بـ Multi-Gradient، وهي ضعيفة هنا لأن البرنامج يأخذ منها قراءات قليلة مع 16 قطبًا.
 ! النسبة تقدير للمقارنة بين المصفوفات، وليست وعدًا بأن الهدف سيظهر، ولا دليلًا على مادته. الحساب لأرض متجانسة وتباين صغير وهدف ممتد عموديًا على الخط. والتشويش رقم مفترض: قِس تشويش موقعك.
-المصادر: Dahlin وZhou (2004)؛ دراسة التجاويف في Applied Sciences 11(7), 3143 (2021)؛ Loke (2015) للحساسية.`,
+المصادر: Dahlin وZhou (2004)؛ دراسة التجاويف في Applied Sciences 11(7), 3143 (2021)؛ Loke (2015) للحساسية.
+
+### كم يظهر من الجسم في القراءة نفسها؟
+القراءة لا تقيس نقطة واحدة تحتها، بل متوسطًا لكل الأرض التي يمر فيها التيار. لذلك يظهر الجسم في القراءة أضعف كثيرًا من حقيقته. الجدول محسوب بنموذج أمامي: البرنامج يحل معادلة التيار في مقطع الأرض ويحسب ما يقيسه كل وضع للأقطاب.
+= ∇ · (σ ∇u) − k² σ u = −(I / 2) · δ(x) δ(z)    |    V = (2 / π) ∫ u dk
+σ مقلوب المقاومة، وk عدد الموجة في الاتجاه العمودي على الخط.
+**المثال:** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر، وأسطوانة قطرها 7.5 متر ومنتصفها على عمق 7.5 متر.
+| المصفوفة | أعلى قراءة فوق جسم 10000 أوم·متر | أقل قراءة فوق جسم 10 أوم·متر
+${fwdTable()}
+- جسم مقاومته 10000 لا يعطي قراءة قريبة من 10000. المقاومة الظاهرية ليست مقاومة الجسم.
+- لذلك لا يُحكم على الهدف من رقم القراءة وحده، بل بعد المعالجة العكسية، ومعها معلومة أخرى مثل بئر أو كشف جيولوجي.
+! القراءات التجريبية في هذا الإصدار ما زالت تقريبًا أبسط: تأخذ مقاومة الأرض عند نقطة القراءة مباشرة، فيظهر الهدف فيها أوضح كثيرًا مما يظهر في الحقل. لا تأخذ منها توقعًا لقوة الهدف في موقع حقيقي.
+حدود الحساب: خط مستقيم وسطح مستوٍ وجسم ممتد عموديًا على الخط. الفراغ الكروي أو القصير أضعف من ذلك.
+المصادر: Dey وMorrison (الطريقة ودليل البرنامج RESIS2D، 1976)؛ محاضرات Börner (حل الطبقتين الذي اختُبر عليه الحساب).`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -296,7 +309,20 @@ ${pickNoise()}
 - Full Matrix joins several arrays, so it is the safe choice when there is time; for that reason it is not in the comparison.
 **Against published work:** in the models of Dahlin and Zhou (2004) Pole-Dipole, Dipole-Dipole and Wenner-Beta were among the best over waste ponds, and Wenner-Gamma and Pole-Pole the weakest. In a cavity study published in 2021 Dipole-Dipole was the most suitable and Pole-Pole the least. The calculation here puts the same three first for a block, with Wenner-Gamma and Pole-Pole far behind. Two things differ: Dahlin and Zhou do not recommend Wenner-Beta as a general choice, and they do recommend Multi-Gradient, which is weak here because the program takes few readings with it at 16 electrodes.
 ! The percentage is an estimate for comparing arrays. It is not a promise that the target will be seen, and not evidence of what it is made of. It holds for uniform ground, a small contrast and a target that extends across the line. The noise is an assumed figure: measure the noise of your site.
-Sources: Dahlin and Zhou (2004); the cavity study in Applied Sciences 11(7), 3143 (2021); Loke (2015) for the sensitivity.`));
+Sources: Dahlin and Zhou (2004); the cavity study in Applied Sciences 11(7), 3143 (2021); Loke (2015) for the sensitivity.
+
+### How much of a body do the readings themselves show?
+A reading does not measure one point below it. It is an average of all the ground that the current passes through, so a body shows much weaker in a reading than it really is. The table is calculated with a forward model: the program solves the equation of the current in a section of the ground and works out what every electrode position would measure.
+= ∇ · (σ ∇u) − k² σ u = −(I / 2) · δ(x) δ(z)    |    V = (2 / π) ∫ u dk
+σ is one over the resistivity, and k the wavenumber across the line.
+**Example:** 16 electrodes every 5 m, ground of 100 Ω·m, and a cylinder 7.5 m wide with its middle at a depth of 7.5 m.
+| Array | Highest reading over a body of 10000 Ω·m | Lowest reading over a body of 10 Ω·m
+${fwdTable()}
+- A body of 10000 does not give a reading near 10000. Apparent resistivity is not the resistivity of the body.
+- So a target is not judged from the value of a reading alone, but after inversion, and together with other information such as a borehole or an outcrop.
+! The simulated readings of this version are still a simpler approximation: they take the resistivity of the ground at the point of the reading, so a target shows much more clearly in them than it would in the field. Do not expect the same strength of a target at a real site from them.
+Limits of the calculation: a straight line, a flat surface and a body that extends across the line. A round or short void is weaker than this.
+Sources: Dey and Morrison (the method, and the guide of the program RESIS2D, 1976); lecture notes of Börner (the two-layer solution that the calculation was tested against).`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
