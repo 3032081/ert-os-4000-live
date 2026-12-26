@@ -78,6 +78,10 @@ ASK = {
            ('jaskinia o szerokości 2 m na głębokości 12 m', '(głębokość 12 m • szerokość 2 m'), ('tunel, szerokość 2 metry, głębokość 12 metrów', '(głębokość 12 m • szerokość 2 m'), ('ruda miedzi na 25,5 m', 'rudy metali i siarczki (głębokość 25.5 m'), ('zakopane mury na głębokości 4 m', 'zakopane komory, mury i budowle (głębokość 4 m'), ('Objaśnij układ Pole-Pole', 'Omówienie układu Pole-Pole'), ('układ biegun-dipol', 'Omówienie układu Pole-Dipole (Fwd + Rev)'), ('układ Wennera beta', 'Omówienie układu Wenner-Beta'),
            ('Podsumowanie bieżącego pomiaru', 'Stan urządzenia'), ('jaki jest mój pomiar', 'Stan urządzenia'), ('Porównaj wszystkie układy', 'Krótki przewodnik'), ('jaki jest najlepszy układ', 'Krótki przewodnik'), ('Napraw czerwone elektrody i wysoki RMS', 'Konserwacja w terenie'), ('Rozwiąż usterki', 'Konserwacja w terenie'), ('blokada usterki', 'Konserwacja w terenie'),
            ('bezpieczeństwo i napięcie', 'Bezpieczeństwo elektryczne'), ('mikrokontroler', 'Mikrokontroler i okno'), ('Jak eksportować do RES2DINV i Surfer', 'Eksport i programy'), ('wydrukować raport', 'Eksport i programy'), ('czcionka i język', 'Ustawienia, czcionki'), ('jakie równanie', 'prawa i równania'), ('prawo Ohma', 'prawa i równania')],
+    'id': [('Saya mencari emas dan kuarsa pada kedalaman 15 m', '(kedalaman 15 m'), ('Saya mencari rongga pada kedalaman 20 meter di batuan', 'rongga, gua, dan terowongan (kedalaman 20 m'), ('air tanah pada 45 meter', 'air tanah dan akuifer (kedalaman 45 m'), ('sesar, kedalaman 30', 'rekahan, sesar, dan arah batuan (kedalaman 30 m'),
+           ('gua selebar 2 m pada kedalaman 12 m', '(kedalaman 12 m • lebar 2 m'), ('terowongan dengan lebar 2 meter dan kedalaman 12 meter', '(kedalaman 12 m • lebar 2 m'), ('bijih tembaga pada 25,5 m', 'bijih logam dan sulfida (kedalaman 25.5 m'), ('dinding terkubur sedalam 4 m', 'ruang, dinding, dan bangunan terkubur (kedalaman 4 m'), ('Jelaskan konfigurasi Pole-Pole', 'Studi konfigurasi Pole-Pole'), ('konfigurasi kutub-dipol', 'Studi konfigurasi Pole-Dipole (Fwd + Rev)'), ('konfigurasi Wenner beta', 'Studi konfigurasi Wenner-Beta'),
+           ('Ringkasan survei saat ini', 'Keadaan alat'), ('bagaimana survei saya', 'Keadaan alat'), ('Bandingkan semua konfigurasi', 'Panduan singkat'), ('konfigurasi apa yang terbaik', 'Panduan singkat'), ('Atasi elektroda merah dan RMS tinggi', 'Perawatan lapangan'), ('Atasi gangguan', 'Perawatan lapangan'), ('kunci gangguan', 'Perawatan lapangan'),
+           ('keamanan dan tegangan', 'Keamanan listrik'), ('mikrokontroler', 'Jendela mikrokontroler'), ('Bagaimana cara mengekspor ke RES2DINV dan Surfer', 'Ekspor dan program'), ('mencetak laporan', 'Ekspor dan program'), ('huruf dan bahasa', 'Pengaturan, huruf'), ('persamaan apa', 'Hukum dan persamaan'), ('hukum Ohm', 'Hukum dan persamaan')],
 }
 # words of the voice page that are written the same in English
 SAME = {'es': ['⚖️ Natural'], 'pt': ['⚖️ Natural']}
@@ -135,7 +139,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -251,6 +255,10 @@ async def main():
               try{resetSurveyScan()}finally{Storage.prototype.setItem=real;window.dl=realDl}o.push(names(),files.length,files[0]&&/^ERT_Backup/.test(files[0][0])&&files[0][1]===1);
               old[0]===null?localStorage.removeItem(K):real.call(localStorage,K,old[0]);if(old[1])real.call(localStorage,S1,old[1]);rebuildSurvey(false);S.unsaved=false;return o})()""")
             check(f'{lang}: a named file is never removed by the program, and work that finds no space goes to a file', kept == [30, True, 30, 1, True], str(kept))
+            toc = await pg.evaluate("""(()=>{const o=[],was=location.href;openModal('manual');for(const d of ERT_LIBRARY.docs){ERT_LIBRARY.select(d.id);const t=document.querySelector('.lib-toc'),v=t&&t.parentElement;if(!v){o.push(d.id+' no index');continue}const A=[...t.querySelectorAll('a')],n=(d.body().match(/^###? /gm)||[]).length;if(A.length!==n)o.push(d.id+' '+A.length+'/'+n);for(const a of A){const m=a.closest('details');if(m)m.open=true;a.click();const e=document.getElementById(a.getAttribute('href').slice(1)),y=e?e.getBoundingClientRect().top-v.getBoundingClientRect().top:-99;if(y<-8||(y>40&&v.scrollTop<v.scrollHeight-v.clientHeight-4))o.push(d.id+' '+a.textContent)}
+              const b=[...v.querySelectorAll('.lib-back')].pop();b.click();if(Math.abs(t.getBoundingClientRect().top-v.getBoundingClientRect().top)>40&&v.scrollTop>4)o.push(d.id+' back')}
+              const D=new DOMParser().parseFromString(ERT_LIBRARY.buildPrintableHtml(false),'text/html'),ids=[...D.querySelectorAll('[id]')].map(e=>e.id);if(new Set(ids).size!==ids.length)o.push('print: two equal ids');if([...D.querySelectorAll('.lib-toc a')].some(a=>!D.getElementById(a.getAttribute('href').slice(1))))o.push('print: dead title');if(D.querySelector('.lib-more:not([open])'))o.push('print: folded');if(location.href!==was)o.push('address');closeModal(true);return o})()""")
+            check(f'{lang}: every book has its index, every title goes to its place and back', toc == [], str(toc[:6]))
             named = await pg.evaluate("Object.entries(ERT_LIBRARY.sci).filter(([k,n])=>!(ERT_AI_VOICE.generateAnswer(n).html||'').replace(/<svg[^]*?<\\/svg>/g,'').replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').slice(0,90).includes(n)).map(v=>v[1])")
             check(f'{lang}: the assistant answers about the array that was named', named == [], str(named))
             draws = await pg.evaluate("Object.keys(ERT_LIBRARY.arrays).filter(k=>{const t=ERT_LIBRARY.withRoles(ERT_LIBRARY.arrays[k].svg)+ERT_LIBRARY.sensMap(k),ar=document.documentElement.lang==='ar';return ar?!/حقن [+]</.test(t):/[\\u0600-\\u06ff]/.test(t)||!/Injection [+]</.test(t)})")
@@ -511,8 +519,10 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id'):
             pg = await new_page(1280, 720, lang)
+            over = await pg.evaluate("(()=>{const n=document.querySelector('.brand-txt b').getBoundingClientRect();return [...document.querySelectorAll('#topHdr button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left<n.right-1&&r.right>n.left+1&&r.top<n.bottom&&r.bottom>n.top}).map(e=>e.textContent.trim())})()")
+            check(f'1280x720 {lang}: no button covers the product name', not over, over)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
                 await pg.wait_for_timeout(250)
