@@ -16,6 +16,7 @@ MAP = r"""(()=>{const V={getContainer:()=>document.getElementById('map'),getCanv
 class C{constructor(){return P}} const P=new Proxy({},{get:(t,k)=>k==='then'||typeof k==='symbol'?undefined:(V[k]||(()=>P))});window.maplibregl=new Proxy({},{get:()=>C});})();window.qrcode=()=>({addData(){},make(){},createSvgTag:()=>'',createImgTag:()=>''});"""
 GEO = """Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(a,b){window._ok=()=>a({coords:{latitude:30.05,longitude:31.23,accuracy:4}});return 1}}})"""
 SER = """window.sent=[];Object.defineProperty(navigator,'serial',{value:{getPorts:()=>Promise.resolve([]),requestPort:()=>Promise.resolve({readable:{getReader:()=>({read:()=>new Promise(()=>{}),cancel(){},releaseLock(){}})},writable:{getWriter:()=>({write(u){sent.push(new TextDecoder().decode(u));return Promise.resolve()},releaseLock(){}})},open(){return Promise.resolve()},close(){return Promise.resolve()},getInfo:()=>({usbVendorId:0x9999,usbProductId:1})})}});"""
+DEAD = r"""(()=>{const o=new Set();for(const e of modalBody.querySelectorAll('[onclick],[onchange],[oninput]'))for(const a of ['onclick','onchange','oninput'])for(const f of (e.getAttribute(a)||'').matchAll(/(?<![.\w'"])([A-Za-z_]\w*)\s*\(/g)){if(['if','typeof','function'].includes(f[1]))continue;let t='';try{t=eval('typeof '+f[1])}catch(_){}if(t!=='function')o.add(f[1])}return [...o]})()"""
 LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}document.querySelectorAll('.modal input').forEach(i=>{if(/[\u0600-\u06ff]/.test(i.value+i.placeholder)&&i.offsetParent)a.push(i.value||i.placeholder)});const m=document.querySelector('.modal'),r=m.getBoundingClientRect(),mb=document.getElementById('modalBody');const ttl=(document.getElementById('modalTitle')?.textContent||'').trim();return [a,r.top<-1||r.bottom>innerHeight+1||r.left<-1||r.right>innerWidth+1,mb.scrollWidth>mb.clientWidth+4,ttl]})()"""
 MAIN = r"""(()=>{const a=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const e=w.currentNode,p=e.parentElement;if(/[\u0600-\u06ff]/.test(e.data)&&!p.closest('script,style,[data-raw],.lang-pick,.lang-menu')&&p.getClientRects().length)a.push(e.data.trim())}return a})()"""
 DOCK_OVERLAP = r"""(()=>{const g1=document.getElementById('btnLineToolsToggle').getBoundingClientRect(),g2=document.getElementById('btnTaskbarBelow').getBoundingClientRect();return !(g1.right<=g2.left+0.5||g2.right<=g1.left+0.5||g1.bottom<=g2.top+0.5||g2.bottom<=g1.top+0.5)})()"""
@@ -82,7 +83,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -130,6 +131,24 @@ async def main():
                     (left[:5], 'out' if out else '', 'xov' if xov else '', f'title={ttl!r} prev={prev_title!r}'),
                 )
                 prev_title = ttl
+                dead = await pg.evaluate(DEAD)
+                if dead:
+                    check(f'{lang}: window {m}: every button calls a function that exists', False, dead)
+            # Assistant: opens, answers go to the right subject, the microphone stops when another window opens
+            await pg.evaluate("openModal('ai_voice')")
+            await pg.wait_for_timeout(200)
+            left, out, xov, ttl = await pg.evaluate(LEFT)
+            check(f'{lang}: assistant opens inside the window', not out and not xov and bool(ttl), (out, xov, ttl))
+            if lang != 'ar' and left:
+                print(f'note {lang}: the assistant still shows Arabic', left[:3])
+            if lang == 'ar':
+                acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
+                  for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
+                  const g=q=>ERT_AI_VOICE.generateAnswer(q).html;
+                  return {dead:[...f],red:g('حل الأقطاب الحمراء وارتفاع RMS').includes('الصيانة'),fault:g('ما معنى FAULT_LATCHED').includes('FAULT_LATCHED'),scan:!g('before the scan').includes('الخطة العلمية'),sq:!g('مسح مربع').includes('Square Array')}})()""")
+                check('assistant: buttons work and questions reach the right answer', not acts['dead'] and all(acts[k] for k in ('red', 'fault', 'scan', 'sq')), acts)
+                mic = await pg.evaluate("""(async()=>{let on=0;const was=[window.SpeechRecognition,window.webkitSpeechRecognition];window.SpeechRecognition=class{start(){on++}abort(){on--}};ERT_AI_VOICE.toggleDictation();const a=on;openModal('manual');const b=on;[window.SpeechRecognition,window.webkitSpeechRecognition]=was;return [a,b]})()""")
+                check('assistant: the microphone stops when another window opens', mic == [1, 0], mic)
             # Verify power modal has 4 real action buttons
             await pg.evaluate("openModal('power')")
             await pg.wait_for_timeout(120)
@@ -347,7 +366,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
