@@ -5310,6 +5310,7 @@ window.ERT_HELP.plAreas = {
 
 // ---------------- Bahasa Indonesia ----------------
 window.ERT_HELP.id = {
+  "REAL.set(": "Menyalakan atau mematikan hitungan bacaan dan penampang dari persamaan, untuk lintasan lurus. Kemajuan survei tetap tersimpan.",
   "closeEntireApp(": "Menyimpan pekerjaan Anda saat ini, lalu menutup seluruh program.",
   "toggleLangMenu(": "Membuka daftar bahasa. Seluruh program beralih ke bahasa yang Anda pilih.",
   "SND.panel(": "Membuka panel suara cepat: volume dan bisukan.",
@@ -5717,6 +5718,7 @@ window.ERT_HELP.idAreas = {
 
 // ---------------- Українська ----------------
 window.ERT_HELP.uk = {
+  "REAL.set(": "Вмикає або вимикає розрахунок вимірювань і розрізу за рівняннями для прямої лінії. Хід зйомки зберігається.",
   "closeEntireApp(": "Зберігає поточну роботу, потім закриває всю програму.",
   "toggleLangMenu(": "Відкриває список мов. Уся програма переходить на вибрану мову.",
   "SND.panel(": "Відкриває швидку панель звуку: гучність і вимкнення.",
