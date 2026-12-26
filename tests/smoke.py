@@ -136,6 +136,9 @@ async def main():
                 left, out, xov, ttl = await pg.evaluate(LEFT)
                 distinct = bool(ttl) and (ttl != prev_title)
                 ok = (not out) and (not xov) and distinct and (not (lang != 'ar' and left))
+                if m == 'crv':
+                    cut = await pg.evaluate("[...modalBody.querySelectorAll('.curve-box canvas')].filter(c=>c.getBoundingClientRect().bottom>c.parentElement.getBoundingClientRect().bottom+1).map(c=>c.id)")
+                    check(f'{lang}: curves stay inside their boxes', not cut, cut)
                 check(
                     f'{lang}: window {m}',
                     ok,
