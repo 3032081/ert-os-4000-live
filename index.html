@@ -4082,14 +4082,15 @@ const INV_MAKE = () => {
   const lam0 = (J, w, n) => 3 * J.reduce((s, r, i) => s + w[i]*w[i]*r.reduce((q, v) => q + v*v, 0), 0) / n;
   // Depth of investigation index of every block (Oldenburg and Li 1999): the change of the section for a change of the reference it is pulled to.
   // 0 = the readings decide, 1 = the reference decides. For the last, linear step both sections differ by exactly this vector, so no second inversion is needed
-  function doiOf(J, w, l, X, Z){
-    const n = X*Z, Q = new Float64Array(n*n), add = (a, b) => { Q[a*n+a] += l; Q[b*n+b] += l; Q[b*n+a] -= l; };
+  function doiOf(J, w, l, X, Z, per){
+    const n = X*Z, Q = new Float64Array(n*n), add = (a, b, h) => { Q[a*n+a] += h; Q[b*n+b] += h; Q[b*n+a] -= h; };
     J.forEach((r, i) => { const v = w[i]*w[i]; for(let a = 0; a < n; a++){ const t = r[a]*v, o = a*n; for(let b = 0; b <= a; b++) Q[o+b] += t*r[b]; } });
-    for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1); if(j < Z-1) add(a, a+X); } for(let a = 0; a < n; a++) Q[a*n+a] += AS*l;
+    for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1, l*per); if(j < Z-1) add(a, a+X, l/per); } for(let a = 0; a < n; a++) Q[a*n+a] += AS*l;
     return Array.from(cholesky(Q, new Float64Array(n).fill(AS*l), n));
   }
   // quads [a, b, m, n] (0 = remote), rhoa = apparent resistivities, err = expected relative error of a reading (one number or one for each reading).
-  // Readings of zero or less have no logarithm and are left out (skipped). per = blocks in a spacing. ref = pull every block weakly (AS times the smoothing) to this
+  // Readings of zero or less have no logarithm and are left out (skipped). per = blocks in a spacing; the weights l*per and l/per keep the
+  // smoothing between neighbours the same for narrower blocks. ref = pull every block weakly (AS times the smoothing) to this
   // resistivity; only the comparison of the depth of investigation in tests/inversion_link.py uses it
   function run({ N, quads, rhoa, err = .03, zMax, maxIter = 12, per = 1, ref = 0, onStep }){
     const ok = rhoa.map((v, i) => v > 0 ? i : -1).filter(i => i >= 0), T = ok.map(i => terms(quads[i])), d = ok.map(i => Math.log(rhoa[i])), w = ok.map(i => 1 / (err.length ? err[i] : err)), nd = ok.length; if(nd < 4) return null;
@@ -4103,7 +4104,7 @@ const INV_MAKE = () => {
       const A = new Float64Array(n*n), g = new Float64Array(n);
       J.forEach((r, i) => { const v = w[i]*w[i], e = v*(d[i] - Math.log(y[i]) + r.reduce((s, q, b) => s + q*m[b], 0)); for(let a = 0; a < n; a++){ const q = r[a]; g[a] += q*e; const t = q*v, o = a*n; for(let b = 0; b <= a; b++) A[o+b] += t*r[b]; } });
       if(!lam){ let t = 0; for(let a = 0; a < n; a++) t += A[a*n+a]; lam = 3*t/n; }
-      const at = l => { const Q = A.slice(), add = (a, b) => { Q[a*n+a] += l; Q[b*n+b] += l; Q[b*n+a] -= l; }; for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1); if(j < Z-1) add(a, a+X); }
+      const at = l => { const Q = A.slice(), add = (a, b, h) => { Q[a*n+a] += h; Q[b*n+b] += h; Q[b*n+a] -= h; }; for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1, l*per); if(j < Z-1) add(a, a+X, l/per); }
         let h = g; if(ref){ h = g.map(v => v + AS*l*Math.log(ref)); for(let a = 0; a < n; a++) Q[a*n+a] += AS*l; }
         const v = cholesky(Q, h, n), dm = v.map((q, a) => q - m[a]), big = Math.max(...dm.map(Math.abs)), f = Math.min(1, 2/big), M = m.map((q, a) => q + f*dm[a]), u = calc(B, M, T); return { m:M, y:u, chi:chiOf(u), l }; };
       let best = at(lam), hi = null; for(let c = 0; c < 6 && best.chi > 1; c++){ const t = at(best.l/3); if(t.chi > best.chi*.97) { if(t.chi < best.chi) best = t; break; } hi = best; best = t; }
@@ -4113,22 +4114,26 @@ const INV_MAKE = () => {
       ({ m, y, chi } = best); lam = best.l; it++; hist.push([rmsOf(y), chi]); if(onStep) onStep(it, rmsOf(y));
     }
     const sens = new Float64Array(n); R.J.forEach(r => r.forEach((v, a) => sens[a] += Math.abs(v))); const rho = Array.from(m, Math.exp), fit = rhoa.map(() => null); ok.forEach((i, k) => fit[i] = y[k]);
+    // the part of every layer under the middles of readings that reach it: outside it, in the lower corners, only the smoothing decides
+    const R1 = ok.map(i => { const q = quads[i], e = q.filter(Boolean); return [medianDepth(...q), (Math.min(...e) + Math.max(...e))/2 - 1]; }), deep = Math.max(...R1.map(r => r[0])), cov = Array.from({ length:Z }, (_, j) => { const z = Math.min((B.zs[j]+B.zs[j+1])/2, deep*.999), x = R1.filter(r => r[0] >= z).map(r => r[1]); return [Math.min(...x), Math.max(...x)]; });
     const at = (x, z) => rho[B.zs.slice(1, -1).filter(v => z >= v).length*X + Math.max(0, Math.min(X-1, Math.floor(x*per)))];
-    return { X, Z, per, zs:B.zs, rho, sens, doi:doiOf(J, w, lam || lam0(J, w, n), X, Z), fit, at, rms:rmsOf(y), chi2:chi, iter:it, hist, used:nd, skipped:rhoa.length-nd };
+    return { X, Z, per, zs:B.zs, rho, sens, doi:doiOf(J, w, lam || lam0(J, w, n), X, Z, per), cov, fit, at, rms:rmsOf(y), chi2:chi, iter:it, hist, used:nd, skipped:rhoa.length-nd };
   }
   // Places of the section that differ from the ground beside them. Beside = the middle value (median) of the same layer of blocks, so flat layers are no bodies.
   // f = smallest ratio that counts; the default is above what noise alone makes (docs/science/inversion-link.md). Outline = half of the peak, in ln(resistivity).
-  // open: the outline reaches the side or the bottom of the section, so its end there is not known. No material is named
-  function bodies(o, f = 1.5){
-    const { X, Z, per, zs, rho } = o, d = new Float64Array(X*Z), bg = [], used = new Uint8Array(X*Z), out = [], t = Math.log(f);
+  // Only blocks under the readings start one (cov). weak: less than 0.4 of the strongest one, in ln(resistivity): it can be a side effect of the strongest
+  // open: the outline reaches the side or the bottom of the section, so its end there is not known; 'layer': it covers all that was measured
+  // at its depth (Multi-Gradient reaches deep in the middle only), so it cannot be told from a flat layer. No material is named
+  function bodies(o, f = 2){
+    const { X, Z, per, zs, rho, cov } = o, inside = a => { const i = a%X, c = cov[(a-i)/X]; return (i+1)/per > c[0] && i/per < c[1]; }, d = new Float64Array(X*Z), bg = [], used = new Uint8Array(X*Z), out = [], t = Math.log(f);
     for(let j = 0; j < Z; j++){ const L = rho.slice(j*X, j*X+X).map(Math.log), q = L.slice().sort((a, b) => a-b), m = (q[(X-1)>>1] + q[X>>1])/2; bg.push(m); L.forEach((v, i) => d[j*X+i] = v - m); }
     const flood = (p, ok) => { const seen = new Set([p]), st = [p]; while(st.length){ const a = st.pop(), i = a%X; for(const b of [i ? a-1 : -1, i < X-1 ? a+1 : -1, a-X, a+X]) if(b >= 0 && b < X*Z && !seen.has(b) && d[b]*d[p] > 0 && ok(Math.abs(d[b]), Math.abs(d[a]))){ seen.add(b); st.push(b); } } return [...seen]; };
-    for(const p of Array.from(d.keys()).filter(i => Math.abs(d[i]) >= t).sort((a, b) => Math.abs(d[b]) - Math.abs(d[a]))){ if(used[p]) continue;
+    for(const p of Array.from(d.keys()).filter(i => Math.abs(d[i]) >= t && inside(i)).sort((a, b) => Math.abs(d[b]) - Math.abs(d[a]))){ if(used[p]) continue;
       const pk = Math.abs(d[p]), q = flood(p, v => v >= pk/2); flood(p, (v, w) => v >= t/2 && v <= w*1.1).concat(q).forEach(i => used[i] = 1); // its slopes belong to it
       let w = 0, x = 0, x0 = X, x1 = 0, j0 = Z, j1 = 0; q.forEach(a => { const i = a%X, j = (a-i)/X, v = Math.abs(d[a])*(zs[j+1]-zs[j]); w += v; x += v*(i+.5)/per; x0 = Math.min(x0, i); x1 = Math.max(x1, i+1); j0 = Math.min(j0, j); j1 = Math.max(j1, j+1); });
       const j = (p - p%X)/X; // depth = the block of the peak: the smoothing pulls the middle of the outline down
-      out.push({ high:d[p] > 0, x:x/w, z:(zs[j]+zs[j+1])/2, x0:x0/per, x1:x1/per, top:zs[j0], bot:zs[j1], rho:rho[p], around:Math.exp(bg[j]), ratio:Math.exp(pk), open:[x0 === 0 || x1 === X ? 'side' : '', j1 === Z ? 'bottom' : ''].filter(Boolean) }); }
-    return out;
+      out.push({ high:d[p] > 0, x:x/w, z:(zs[j]+zs[j+1])/2, x0:x0/per, x1:x1/per, top:zs[j0], bot:zs[j1], rho:rho[p], around:Math.exp(bg[j]), ratio:Math.exp(pk), open:[x0 === 0 || x1 === X ? 'side' : '', j1 === Z ? 'bottom' : '', cov[j][0] >= x0/per && cov[j][1] <= x1/per ? 'layer' : ''].filter(Boolean) }); }
+    out.forEach(b => b.weak = Math.log(b.ratio) < .4*Math.log(out[0].ratio)); return out;
   }
   return { run, blocks, jacobian, calc, terms, bodies };
 }, INV = INV_MAKE();
