@@ -215,8 +215,8 @@ ${invTable()}
 
 ### أي جسم في المقطع نصدقه؟
 كل مقطع محسوب فيه بقع. بعضها جسم حقيقي، وبعضها من التشويش أو من التنعيم. هذه القواعد جُرّبت على أراضٍ معروفة:
-- **قارن بالأرض المجاورة، لا برقم ثابت.** نقارن كل خلية بالقيمة الوسطى لطبقتها. الفرق الأقل من مرتين لا يُحسب جسمًا، لأن التشويش وحدود الطبقات تصنع في هذه التجارب فروقًا تصل إلى نحو 1.9 مرة، ومرة واحدة نحو مرتين مع Wenner-Beta.
-- **اترك الركنين السفليين.** لا تصل إليهما القراءات. في أرض من طبقتين دون أي جسم ظهرت فيهما فروق حتى 10 مرات.
+- **قارن بالأرض المجاورة، لا برقم ثابت.** نقارن كل خلية بالقيمة الوسطى لطبقتها. الفرق الأقل من مرتين لا يُحسب جسمًا، لأن التشويش وحدود الطبقات تصنع في هذه التجارب فروقًا تصل إلى نحو 1.7 مرة، ومرة واحدة 3.2 مع Pole-Pole وتشويش 5%.
+- **اترك الركنين السفليين.** لا تصل إليهما القراءات. في أرض من طبقتين دون أي جسم ظهرت فيهما فروق حتى 5 مرات.
 - **احذر البقعة الأضعف بجانب جسم قوي**، خاصة إذا كانت بعكس لونه: قد تكون أثرًا جانبيًا له.
 - **انتبه إلى Multi-Gradient وحدها:** قراءاتها العميقة في وسط الخط فقط، فتظهر الطبقة كأنها جسم في الوسط.
 **كم مرة وُجد الجسم؟** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر، وخطأ 3%، وجسم مستدير في ثلاثة أماكن على الخط. الرقم الأول لجسم 1000 أوم·متر، والثاني لجسم 10 أوم·متر، من 3 مرات. ولم يظهر في أي مرة جسم غير موجود.
@@ -376,8 +376,8 @@ Sources: Constable, Parker and Constable (1987); Loke (2015), sections 1.4, 4.3 
 
 ### Which body in the section can be believed?
 Every calculated section has patches. Some are real bodies, others come from noise or from the smoothing. These rules were tried on known grounds:
-- **Compare with the ground beside it, not with a fixed value.** Every cell is compared with the middle value of its layer. A difference of less than two times does not count as a body, because noise and the borders of layers made differences of up to about 1.9 times in these trials, and once about two times with Wenner-Beta.
-- **Leave out the two lower corners.** The readings do not reach them. Over two layers without any body, differences of up to 10 times appeared there.
+- **Compare with the ground beside it, not with a fixed value.** Every cell is compared with the middle value of its layer. A difference of less than two times does not count as a body, because noise and the borders of layers made differences of up to about 1.7 times in these trials, and once 3.2 times with Pole-Pole and 5% noise.
+- **Leave out the two lower corners.** The readings do not reach them. Over two layers without any body, differences of up to 5 times appeared there.
 - **Be careful with a weaker patch beside a strong body**, above all when it is of the opposite kind: it can be a side effect of it.
 - **Take care with Multi-Gradient alone:** its deep readings are in the middle of the line only, so a layer looks like a body in the middle.
 **How often was the body found?** 16 electrodes every 5 m, ground of 100 Ω·m, an error of 3%, and a round body at three places along the line. The first number is for a body of 1000 Ω·m and the second for one of 10 Ω·m, out of 3. No body that was not there appeared in any of them.
