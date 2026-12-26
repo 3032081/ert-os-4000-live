@@ -3981,7 +3981,7 @@ function rebuildSurvey(fitBounds=false){
 // Potential of a point electrode over ground that does not change across a straight line, flat surface. One 2D finite-difference solution for
 // every wavenumber k across the line, mixed condition at the far edges (Dey and Morrison 1979), then the inverse cosine transform.
 // Lengths in electrode spacings, current 1 A. Method, checks and limits: docs/science/forward-model.md. Tests: tests/forward_model.py
-const FWD = (() => {
+const FWD_MAKE = () => {
   const _w = {}, _h = {};
   function K01(x){ // Bessel K0 and K1: power series below 2, continued fraction above
     if(x < 2){ const q = x*x/4, L = Math.log(x/2) + .5772156649015329; let t = 1, c = x/2, i0 = 1, i1 = 0, s = 0, a = 0, h = 0;
@@ -4040,20 +4040,20 @@ const FWD = (() => {
   // Apparent resistivity of every reading [a, b, m, n]; 0 = remote electrode
   function apparent(rho, N, quads, sub){ const V = potentials(rho, N, sub); return quads.map(([a, b, m, n]) => { let u = 0, g = 0; for(const [s, c, p] of [[1, a, m], [-1, b, m], [-1, a, n], [1, b, n]]) if(c && p){ u += s*V(c, p); g += s/Math.abs(c-p); } return 2*Math.PI*u/g; }); }
   return { K01, waves, mesh, potentials, apparent, solveK, edgeOf, sum, unit, subOf };
-})();
+}, FWD = FWD_MAKE(); // the source text is also given to the background worker (INV_BG)
 
 // ================= INVERSION: FROM THE READINGS TO THE SECTION =================
 // Smoothness-constrained least squares on ln(resistivity) with the forward model above: the smoothest section that explains the readings within their
 // error (Constable and others 1987; Loke 2015). It sees the readings only, never the ground of the simulation.
 // Method, checks and limits: docs/science/inversion.md. Tests: tests/inversion.py. Lengths in electrode spacings
-const INV = (() => {
-  const _j = {};
-  // Blocks one spacing wide; layers from half a spacing, each 15% thicker, on the nodes of the mesh. The outer blocks go on to the edges of the mesh
-  function blocks(N, zMax){
+const INV_MAKE = () => {
+  const _j = {}, AS = .01;
+  // Blocks one spacing wide (per = 2: half a spacing); layers from half a spacing, each 15% thicker, on the nodes of the mesh. The outer blocks go on to the edges of the mesh
+  function blocks(N, zMax, per = 1){
     const M = FWD.mesh(N, FWD.subOf(N)), C = M.z.length-1, zs = [0], zi = [0]; let t = .5;
     while(zs[zs.length-1] < zMax){ const w = zs[zs.length-1] + t; let j = zi[zi.length-1] + 1; while(j < C && Math.abs(M.z[j+1] - w) < Math.abs(M.z[j] - w)) j++; zi.push(j); zs.push(M.z[j]); t *= 1.15; }
-    const X = N-1, Z = zs.length-1, of = new Int32Array((M.x.length-1)*C);
-    for(let i = 0; i < M.x.length-1; i++) for(let j = 0, l = 0; j < C; j++){ while(l < Z-1 && j >= zi[l+1]) l++; of[i*C+j] = l*X + Math.max(0, Math.min(X-1, Math.floor((M.x[i]+M.x[i+1])/2))); }
+    const X = (N-1)*per, Z = zs.length-1, of = new Int32Array((M.x.length-1)*C);
+    for(let i = 0; i < M.x.length-1; i++) for(let j = 0, l = 0; j < C; j++){ while(l < Z-1 && j >= zi[l+1]) l++; of[i*C+j] = l*X + Math.max(0, Math.min(X-1, Math.floor((M.x[i]+M.x[i+1])/2*per))); }
     return { M, C, X, Z, zs, of, n:X*Z };
   }
   const terms = q => [[1, q[0], q[2]], [-1, q[1], q[2]], [-1, q[0], q[3]], [1, q[1], q[3]]].filter(t => t[1] && t[2]).map(([g, c, p]) => [g, Math.min(c, p)-1, Math.max(c, p)-1]);
@@ -4079,13 +4079,24 @@ const INV = (() => {
     const x = Float64Array.from(y); for(let i = 0; i < n; i++){ let v = x[i]; for(let k = 0; k < i; k++) v -= A[i*n+k]*x[k]; x[i] = v/A[i*n+i]; }
     for(let i = n-1; i >= 0; i--){ const v = x[i] /= A[i*n+i]; for(let k = 0; k < i; k++) x[k] -= A[i*n+k]*v; } return x;
   }
+  const lam0 = (J, w, n) => 3 * J.reduce((s, r, i) => s + w[i]*w[i]*r.reduce((q, v) => q + v*v, 0), 0) / n;
+  // Depth of investigation index of every block (Oldenburg and Li 1999): the change of the section for a change of the reference it is pulled to.
+  // 0 = the readings decide, 1 = the reference decides. For the last, linear step both sections differ by exactly this vector, so no second inversion is needed
+  function doiOf(J, w, l, X, Z, per){
+    const n = X*Z, Q = new Float64Array(n*n), add = (a, b, h) => { Q[a*n+a] += h; Q[b*n+b] += h; Q[b*n+a] -= h; };
+    J.forEach((r, i) => { const v = w[i]*w[i]; for(let a = 0; a < n; a++){ const t = r[a]*v, o = a*n; for(let b = 0; b <= a; b++) Q[o+b] += t*r[b]; } });
+    for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1, l*per); if(j < Z-1) add(a, a+X, l/per); } for(let a = 0; a < n; a++) Q[a*n+a] += AS*l;
+    return Array.from(cholesky(Q, new Float64Array(n).fill(AS*l), n));
+  }
   // quads [a, b, m, n] (0 = remote), rhoa = apparent resistivities, err = expected relative error of a reading (one number or one for each reading).
-  // Readings of zero or less have no logarithm and are left out (skipped)
-  function run({ N, quads, rhoa, err = .03, zMax, maxIter = 12, onStep }){
+  // Readings of zero or less have no logarithm and are left out (skipped). per = blocks in a spacing; the weights l*per and l/per keep the
+  // smoothing between neighbours the same for narrower blocks. ref = pull every block weakly (AS times the smoothing) to this
+  // resistivity; only the comparison of the depth of investigation in tests/inversion_link.py uses it
+  function run({ N, quads, rhoa, err = .03, zMax, maxIter = 12, per = 1, ref = 0, onStep }){
     const ok = rhoa.map((v, i) => v > 0 ? i : -1).filter(i => i >= 0), T = ok.map(i => terms(quads[i])), d = ok.map(i => Math.log(rhoa[i])), w = ok.map(i => 1 / (err.length ? err[i] : err)), nd = ok.length; if(nd < 4) return null;
-    const B = blocks(N, zMax || 1.15 * Math.max(...ok.map(i => medianDepth(...quads[i])))), { X, Z, n } = B, start = d.slice().sort((a, b) => a-b)[nd >> 1], hist = [];
+    const B = blocks(N, zMax || 1.15 * Math.max(...ok.map(i => medianDepth(...quads[i]))), per), { X, Z, n } = B, start = d.slice().sort((a, b) => a-b)[nd >> 1], hist = [];
     const chiOf = y => y.reduce((s, v, i) => s + (v > 0 ? ((d[i] - Math.log(v))*w[i])**2 : 1e4), 0) / nd, rmsOf = y => 100*Math.sqrt(y.reduce((s, v, i) => s + (v/Math.exp(d[i]) - 1)**2, 0) / nd);
-    let m = new Float64Array(n).fill(start), key = `${N}-${Z}-${nd}-${T.map(t => t.join('')).join()}`, R = _j.key === key ? _j.R : null; // uniform ground: the same matrix for every resistivity
+    let m = new Float64Array(n).fill(start), key = `${N}-${per}-${Z}-${nd}-${T.map(t => t.join('')).join()}`, R = _j.key === key ? _j.R : null; // uniform ground: the same matrix for every resistivity
     if(!R){ R = jacobian(B, new Float64Array(n), T); _j.key = key; _j.R = R; }
     let J = R.J, y = calc(B, m, T), chi = chiOf(y), lam = 0, it = 0; hist.push([rmsOf(y), chi]);
     while(it < maxIter && chi > 1){
@@ -4093,8 +4104,9 @@ const INV = (() => {
       const A = new Float64Array(n*n), g = new Float64Array(n);
       J.forEach((r, i) => { const v = w[i]*w[i], e = v*(d[i] - Math.log(y[i]) + r.reduce((s, q, b) => s + q*m[b], 0)); for(let a = 0; a < n; a++){ const q = r[a]; g[a] += q*e; const t = q*v, o = a*n; for(let b = 0; b <= a; b++) A[o+b] += t*r[b]; } });
       if(!lam){ let t = 0; for(let a = 0; a < n; a++) t += A[a*n+a]; lam = 3*t/n; }
-      const at = l => { const Q = A.slice(), add = (a, b) => { Q[a*n+a] += l; Q[b*n+b] += l; Q[b*n+a] -= l; }; for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1); if(j < Z-1) add(a, a+X); }
-        const v = cholesky(Q, g, n), dm = v.map((q, a) => q - m[a]), big = Math.max(...dm.map(Math.abs)), f = Math.min(1, 2/big), M = m.map((q, a) => q + f*dm[a]), u = calc(B, M, T); return { m:M, y:u, chi:chiOf(u), l }; };
+      const at = l => { const Q = A.slice(), add = (a, b, h) => { Q[a*n+a] += h; Q[b*n+b] += h; Q[b*n+a] -= h; }; for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1, l*per); if(j < Z-1) add(a, a+X, l/per); }
+        let h = g; if(ref){ h = g.map(v => v + AS*l*Math.log(ref)); for(let a = 0; a < n; a++) Q[a*n+a] += AS*l; }
+        const v = cholesky(Q, h, n), dm = v.map((q, a) => q - m[a]), big = Math.max(...dm.map(Math.abs)), f = Math.min(1, 2/big), M = m.map((q, a) => q + f*dm[a]), u = calc(B, M, T); return { m:M, y:u, chi:chiOf(u), l }; };
       let best = at(lam), hi = null; for(let c = 0; c < 6 && best.chi > 1; c++){ const t = at(best.l/3); if(t.chi > best.chi*.97) { if(t.chi < best.chi) best = t; break; } hi = best; best = t; }
       if(best.chi < 1){ let lo = best, up = hi ? hi.l : best.l*30; for(let c = 0; c < 8 && lo.chi < .97; c++){ const t = at(Math.sqrt(lo.l*up)); if(t.chi <= 1) lo = t; else up = t.l; } best = lo; } // the smoothest section that still fits
       if(best.chi > chi*.98) { if(best.chi < chi) ({ m, y, chi } = best); break; }
@@ -4102,10 +4114,47 @@ const INV = (() => {
       ({ m, y, chi } = best); lam = best.l; it++; hist.push([rmsOf(y), chi]); if(onStep) onStep(it, rmsOf(y));
     }
     const sens = new Float64Array(n); R.J.forEach(r => r.forEach((v, a) => sens[a] += Math.abs(v))); const rho = Array.from(m, Math.exp), fit = rhoa.map(() => null); ok.forEach((i, k) => fit[i] = y[k]);
-    const at = (x, z) => rho[B.zs.slice(1, -1).filter(v => z >= v).length*X + Math.max(0, Math.min(X-1, Math.floor(x)))];
-    return { X, Z, zs:B.zs, rho, sens, fit, at, rms:rmsOf(y), chi2:chi, iter:it, hist, used:nd, skipped:rhoa.length-nd };
+    // the part of every layer under the middles of readings that reach it: outside it, in the lower corners, only the smoothing decides
+    const R1 = ok.map(i => { const q = quads[i], e = q.filter(Boolean); return [medianDepth(...q), (Math.min(...e) + Math.max(...e))/2 - 1]; }), deep = Math.max(...R1.map(r => r[0])), cov = Array.from({ length:Z }, (_, j) => { const z = Math.min((B.zs[j]+B.zs[j+1])/2, deep*.999), x = R1.filter(r => r[0] >= z).map(r => r[1]); return [Math.min(...x), Math.max(...x)]; });
+    const at = (x, z) => rho[B.zs.slice(1, -1).filter(v => z >= v).length*X + Math.max(0, Math.min(X-1, Math.floor(x*per)))];
+    return { X, Z, per, zs:B.zs, rho, sens, doi:doiOf(J, w, lam || lam0(J, w, n), X, Z, per), cov, fit, at, rms:rmsOf(y), chi2:chi, iter:it, hist, used:nd, skipped:rhoa.length-nd };
   }
-  return { run, blocks, jacobian, calc, terms };
+  // Places of the section that differ from the ground beside them. Beside = the middle value (median) of the same layer of blocks, so flat layers are no bodies.
+  // f = smallest ratio that counts; the default is above what noise alone makes (docs/science/inversion-link.md). Outline = half of the peak, in ln(resistivity).
+  // Only blocks under the readings start one (cov). weak: less than 0.4 of the strongest one, in ln(resistivity): it can be a side effect of the strongest
+  // open: the outline reaches the side or the bottom of the section, so its end there is not known; 'layer': it covers all that was measured
+  // at its depth (Multi-Gradient reaches deep in the middle only), so it cannot be told from a flat layer. No material is named
+  function bodies(o, f = 2){
+    const { X, Z, per, zs, rho, cov } = o, inside = a => { const i = a%X, c = cov[(a-i)/X]; return (i+1)/per > c[0] && i/per < c[1]; }, d = new Float64Array(X*Z), bg = [], used = new Uint8Array(X*Z), out = [], t = Math.log(f);
+    for(let j = 0; j < Z; j++){ const L = rho.slice(j*X, j*X+X).map(Math.log), q = L.slice().sort((a, b) => a-b), m = (q[(X-1)>>1] + q[X>>1])/2; bg.push(m); L.forEach((v, i) => d[j*X+i] = v - m); }
+    const flood = (p, ok) => { const seen = new Set([p]), st = [p]; while(st.length){ const a = st.pop(), i = a%X; for(const b of [i ? a-1 : -1, i < X-1 ? a+1 : -1, a-X, a+X]) if(b >= 0 && b < X*Z && !seen.has(b) && d[b]*d[p] > 0 && ok(Math.abs(d[b]), Math.abs(d[a]))){ seen.add(b); st.push(b); } } return [...seen]; };
+    for(const p of Array.from(d.keys()).filter(i => Math.abs(d[i]) >= t && inside(i)).sort((a, b) => Math.abs(d[b]) - Math.abs(d[a]))){ if(used[p]) continue;
+      const pk = Math.abs(d[p]), q = flood(p, v => v >= pk/2); flood(p, (v, w) => v >= t/2 && v <= w*1.1).concat(q).forEach(i => used[i] = 1); // its slopes belong to it
+      let w = 0, x = 0, x0 = X, x1 = 0, j0 = Z, j1 = 0; q.forEach(a => { const i = a%X, j = (a-i)/X, v = Math.abs(d[a])*(zs[j+1]-zs[j]); w += v; x += v*(i+.5)/per; x0 = Math.min(x0, i); x1 = Math.max(x1, i+1); j0 = Math.min(j0, j); j1 = Math.max(j1, j+1); });
+      const j = (p - p%X)/X; // depth = the block of the peak: the smoothing pulls the middle of the outline down
+      out.push({ high:d[p] > 0, x:x/w, z:(zs[j]+zs[j+1])/2, x0:x0/per, x1:x1/per, top:zs[j0], bot:zs[j1], rho:rho[p], around:Math.exp(bg[j]), ratio:Math.exp(pk), open:[x0 === 0 || x1 === X ? 'side' : '', j1 === Z ? 'bottom' : '', cov[j][0] >= x0/per && cov[j][1] <= x1/per ? 'layer' : ''].filter(Boolean) }); }
+    out.forEach(b => b.weak = Math.log(b.ratio) < .4*Math.log(out[0].ratio)); return out;
+  }
+  return { run, blocks, jacobian, calc, terms, bodies };
+}, INV = INV_MAKE();
+
+// The same calculation beside the screen: INV_BG.run({ N, quads, rhoa, err, per }, (pass, rms) => …) gives a promise of the result of INV.run with its `bodies`.
+// One calculation at a time: a new one, or stop(), ends the one before, whose promise gives null. Without a worker it runs on the screen itself
+const INV_BG = (() => {
+  let W = null, end = null, url = '';
+  const src = () => `const medianOf=${medianOf};const arrTerms=${arrTerms};const medianDepth=${medianDepth};const FWD=(${FWD_MAKE})();const INV=(${INV_MAKE})();
+onmessage=e=>{try{const o=INV.run({...e.data,onStep:(i,r)=>postMessage({i,r})});if(o){delete o.at;o.bodies=INV.bodies(o)}postMessage({o})}catch(x){postMessage({x:String(x)})}}`;
+  const stop = () => { if(W) W.terminate(); W = null; if(end) end(null); end = null; };
+  const full = o => { if(o && !o.at) o.at = (x, z) => o.rho[o.zs.slice(1, -1).filter(v => z >= v).length*o.X + Math.max(0, Math.min(o.X-1, Math.floor(x*o.per)))]; return o; };
+  function run(job, onStep){
+    stop();
+    return new Promise((ok, no) => { const here = () => { const o = INV.run({ ...job, onStep }); if(o) o.bodies = INV.bodies(o); return o; }; let w;
+      try{ url = url || URL.createObjectURL(new Blob([src()], { type:'text/javascript' })); w = new Worker(url); }catch(_){ try{ ok(here()); }catch(x){ no(x); } return; }
+      W = w; end = ok; const done = f => { if(W !== w) return; w.terminate(); W = end = null; f(); };
+      w.onmessage = e => { const m = e.data; if(m.i){ if(W === w && onStep) onStep(m.i, m.r); } else done(() => m.x ? no(new Error(m.x)) : ok(full(m.o))); };
+      w.onerror = e => { e.preventDefault(); done(() => { try{ ok(here()); }catch(x){ no(x); } }); }; w.postMessage(job); });
+  }
+  return { run, stop, busy:() => !!W };
 })();
 
 // ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
@@ -10660,6 +10709,10 @@ window.ERT_LIBRARY = (() => {
     return `<svg class="lib-sens" data-inv="1" viewBox="0 0 560 260" style="width:100%;max-width:620px;height:auto;display:block;margin:6px auto;background:#0b1220;border-radius:8px" xmlns="http://www.w3.org/2000/svg">${one(0, T('الأرض نفسها', 'The ground itself'), real)}${Object.keys(INV_DEMO.res).map((k, i) => one(i+1, nameOf(k), invBlocks(k).map((v, b) => box(b%15*P, z[Math.floor(b/15)]*P, P, (z[Math.floor(b/15)+1] - z[Math.floor(b/15)])*P, v)).join(''))).join('')}${lg}</svg>`;
   }
   const invTable = () => Object.keys(INV_DEMO.res).map(k => { const [lo, hi, rms] = INV_DEMO.res[k], v = invBlocks(k); return `| ${nameOf(k)} | ${lo} – ${hi} | ${Math.max(...v)} | ${Math.min(...v)} | ${rms}%`; }).join('\n');
+  // How many of three places of one round body (1000 or 10 in ground of 100 Ω·m, 16 electrodes, error 3%) INV.bodies finds: [high, low] for every size and depth of
+  // FIND.body = [depth of its middle, width] in spacings. Takes minutes, so it is kept here; tests/inversion_link.py calculates it again
+  const FIND = { body:[[1, 1], [1.5, 1.5], [2, 2], [2.5, 2], [3, 2]], res:{ full_matrix:[[1, 3], [3, 3], [3, 3], [1, 3], [0, 0]], dipole:[[3, 3], [3, 3], [3, 3], [0, 3], [0, 0]], schlum:[[0, 1], [0, 2], [0, 1], [0, 0], [0, 0]], wenner:[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] } };
+  const findTable = () => FIND.body.map(([z, w], i) => `| ${z*5} | ${w*5} | ${Object.values(FIND.res).map(r => r[i].join(T(' و', ' and '))).join(' | ')}`).join('\n');
   const pickNoise = () => pickArrays({ d:15, w:7.5 }).map(o => `| ${nameOf(o.k)} | ${[.02, PICK.u, .5].map(u => pc(pickOne(o.k, { d:15, w:7.5, u }).rec)).join(' | ')} | ${o.an.toFixed(1)}% | ${o.n}`).join('\n');
   // how the electrodes are laid out, for the books
   const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('ترتيب الأقطاب', 'Order')}:** ${g.lay[i]}
@@ -11550,6 +11603,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'كتاب المصفوفات: أي جسم في المقطع نصدقه، وإلى أي عمق، بجدول محسوب لأربع مصفوفات', 'Arrays book: which body in a section to believe, and how deep, with a calculated table for four arrays'],
     ['2026-12-26', 'كتاب المصفوفات: من القراءات إلى المقطع، بمعالجة عكسية حقيقية محسوبة على مثال معروف. مقطع البرنامج نفسه لم يتغير بعد', 'Arrays book: from the readings to the section, with a real inversion calculated for a known example. The section of the program itself has not changed yet'],
     ['2026-12-26', 'فهرس ظاهر في أول كل كتاب: الضغط على العنوان ينقل إلى قسمه، و«رجوع للفهرس» عند كل قسم', 'Visible contents at the start of every book: a title goes to its section, and "Back to contents" stands at every section'],
     ['2026-12-26', 'كتاب المصفوفات: كم يظهر من الجسم في القراءة نفسها، محسوبًا بنموذج أمامي للأرض. القراءات التجريبية للبرنامج لم تتغير', 'Arrays book: how much of a body the readings themselves show, calculated with a forward model of the ground. The simulated readings of the program have not changed'],
@@ -11575,7 +11629,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, invFig });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11702,7 +11756,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
