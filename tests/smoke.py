@@ -78,6 +78,10 @@ ASK = {
            ('jaskinia o szerokości 2 m na głębokości 12 m', '(głębokość 12 m • szerokość 2 m'), ('tunel, szerokość 2 metry, głębokość 12 metrów', '(głębokość 12 m • szerokość 2 m'), ('ruda miedzi na 25,5 m', 'rudy metali i siarczki (głębokość 25.5 m'), ('zakopane mury na głębokości 4 m', 'zakopane komory, mury i budowle (głębokość 4 m'), ('Objaśnij układ Pole-Pole', 'Omówienie układu Pole-Pole'), ('układ biegun-dipol', 'Omówienie układu Pole-Dipole (Fwd + Rev)'), ('układ Wennera beta', 'Omówienie układu Wenner-Beta'),
            ('Podsumowanie bieżącego pomiaru', 'Stan urządzenia'), ('jaki jest mój pomiar', 'Stan urządzenia'), ('Porównaj wszystkie układy', 'Krótki przewodnik'), ('jaki jest najlepszy układ', 'Krótki przewodnik'), ('Napraw czerwone elektrody i wysoki RMS', 'Konserwacja w terenie'), ('Rozwiąż usterki', 'Konserwacja w terenie'), ('blokada usterki', 'Konserwacja w terenie'),
            ('bezpieczeństwo i napięcie', 'Bezpieczeństwo elektryczne'), ('mikrokontroler', 'Mikrokontroler i okno'), ('Jak eksportować do RES2DINV i Surfer', 'Eksport i programy'), ('wydrukować raport', 'Eksport i programy'), ('czcionka i język', 'Ustawienia, czcionki'), ('jakie równanie', 'prawa i równania'), ('prawo Ohma', 'prawa i równania')],
+    'vi': [('Tôi muốn tìm vàng và thạch anh ở độ sâu 15 m', '(độ sâu 15 m'), ('Tôi muốn tìm hốc rỗng ở độ sâu 20 mét trong đá', 'hốc rỗng, hang và đường hầm (độ sâu 20 m'), ('nước ngầm ở 45 mét', 'nước ngầm và tầng chứa nước (độ sâu 45 m'), ('đứt gãy, độ sâu 30', 'khe nứt, đứt gãy và hướng đá (độ sâu 30 m'),
+           ('hang rộng 2 m ở độ sâu 12 m', '(độ sâu 12 m • rộng 2 m'), ('đường hầm, chiều rộng 2 mét, độ sâu 12 mét', '(độ sâu 12 m • rộng 2 m'), ('quặng đồng ở 25,5 m', 'quặng kim loại và sunfua (độ sâu 25.5 m'), ('tường bị vùi sâu 4 m', 'buồng, tường và công trình bị vùi (độ sâu 4 m'), ('Giải thích hệ điện cực Pole-Pole', 'Tìm hiểu hệ điện cực Pole-Pole'), ('hệ điện cực cực - lưỡng cực', 'Tìm hiểu hệ điện cực Pole-Dipole (Fwd + Rev)'), ('hệ Wenner beta', 'Tìm hiểu hệ điện cực Wenner-Beta'),
+           ('Tóm tắt khảo sát hiện tại', 'Trạng thái thiết bị'), ('Khảo sát của tôi lúc này', 'Trạng thái thiết bị'), ('So sánh mọi hệ điện cực', 'Hướng dẫn nhanh'), ('hệ điện cực nào tốt nhất', 'Hướng dẫn nhanh'), ('Xử lý điện cực đỏ và RMS cao', 'Bảo trì thực địa'), ('Xử lý sự cố', 'Bảo trì thực địa'), ('khóa sự cố', 'Bảo trì thực địa'),
+           ('an toàn và điện áp', 'An toàn điện'), ('vi điều khiển', 'Cửa sổ vi điều khiển'), ('Làm sao xuất sang RES2DINV và Surfer', 'Xuất và chương trình'), ('in báo cáo', 'Xuất và chương trình'), ('phông chữ và ngôn ngữ', 'Cài đặt, phông chữ'), ('phương trình nào', 'định luật và phương trình'), ('định luật Ohm', 'định luật và phương trình')],
     'uk': [('Шукаю золото й кварц на глибині 15 м', '(глибина 15 м'), ('Шукаю порожнину на глибині 20 метрів у скелі', 'порожнини, печери й тунелі (глибина 20 м'), ('підземні води на 45 метрах', 'підземні води й водоносний горизонт (глибина 45 м'), ('розлом, глибина 30', 'тріщини, розломи й напрямок порід (глибина 30 м'),
            ('печера завширшки 2 м на глибині 12 м', '(глибина 12 м • ширина 2 м'), ('тунель, ширина 2 метри, глибина 12 метрів', '(глибина 12 м • ширина 2 м'), ('мідна руда на 25,5 м', 'металеві руди й сульфіди (глибина 25.5 м'), ('поховані стіни на глибині 4 м', 'поховані камери, стіни й споруди (глибина 4 м'), ('Поясніть установку Pole-Pole', 'Огляд установки Pole-Pole'), ('установка полюс-диполь', 'Огляд установки Pole-Dipole (Fwd + Rev)'), ('установка Веннера бета', 'Огляд установки Wenner-Beta'), ('установка Шлюмберже', 'Огляд установки Wenner-Schlumberger'),
            ('Підсумок поточної зйомки', 'Стан пристрою'), ('Моя зйомка зараз', 'Стан пристрою'), ('Порівняти всі установки', 'Короткий посібник'), ('яка найкраща установка', 'Короткий посібник'), ('Усунути червоні електроди й високий RMS', 'Обслуговування в полі'), ('Усунути несправності', 'Обслуговування в полі'), ('аварійне блокування', 'Обслуговування в полі'),
@@ -143,7 +147,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -526,7 +530,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi'):
             pg = await new_page(1280, 720, lang)
             over = await pg.evaluate("(()=>{const n=document.querySelector('.brand-txt b').getBoundingClientRect();return [...document.querySelectorAll('#topHdr button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left<n.right-1&&r.right>n.left+1&&r.top<n.bottom&&r.bottom>n.top}).map(e=>e.textContent.trim())})()")
             check(f'1280x720 {lang}: no button covers the product name', not over, over)
