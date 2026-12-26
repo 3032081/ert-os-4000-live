@@ -343,7 +343,10 @@ async def main():
         for how in ('resume', 'new_gps'):
             await kp.reload(); await kp.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=40000)
             await kp.evaluate(f"enterApp('{how}')"); await kp.wait_for_timeout(900); got.append(await kp.evaluate(q))
-        check('settings of the last use come back after closing (saving a page, resume, new survey)', all(x == want for x in got), str([want] + got)); await cx.close()
+        check('settings of the last use come back after closing (saving a page, resume, new survey)', all(x == want for x in got), str([want] + got))
+        await kp.evaluate("toggleMapEnabled()"); await kp.reload(); await kp.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=40000)
+        await kp.keyboard.press('ArrowDown'); op = await kp.evaluate("[document.getElementById('spBtnMapToggle').textContent, document.activeElement.id]")
+        check('opening page: a closed map is shown closed, the first arrow stands on Continue', 'مغلقة' in op[0] and op[1] == 'spBtnResume', str(op)); await cx.close()
         await pg.context.close()
 
         # 4. Item 4 — Export bundle (8 files, SIM_MARK, B1 client meta guard, B2, B3 XSS/KML escaping, B4 EN HTML)
