@@ -10410,6 +10410,49 @@ window.ERT_LIBRARY = (() => {
   // contact of one stake, and the current it allows at 60 V and 120 V (design figures of docs/hardware-spec.md; a calculation, never a command)
   const stakeR = rho => rho / (2 * Math.PI * SIG.rod) * (Math.log(8 * SIG.rod / SIG.d) - 1), stakeI = (rho, V) => Math.min(SIG.Imax, V / (2 * stakeR(rho)) * 1000);
   const stakeTable = () => SIG_RHO.map(r => { const c = V => { const i = stakeI(r, V); return i < SIG.Imin ? `${f3(i)} (${T('أقل من الحد', 'below the limit')})` : i === SIG.Imax ? `${i} (${T('الحد الأعلى', 'upper limit')})` : f3(i); }; return `| ${r} | ${f3(stakeR(r))} | ${c(60)} | ${c(120)} | ${f3(r * stakeI(r, 120) / (20 * Math.PI))}`; }).join('\n');
+  // Which array recovers a target best: linear inversion resolution with an error for every reading (docs/science/best-array.md, checked by tests/best_array.py).
+  // PICK: mA, ohm-m, error in %, noise in mV (an example, not a measured value), depths of the cells over the target depth, most electrodes in the sum
+  const PICK = { I:30, rho:100, p:2, u:.1, max:32, z:[0, .12, .25, .4, .55, .7, .85, 1, 1.2, 1.45, 1.8, 2.4] }, _pick = {};
+  const pickBody = { block:w => [-w/2, w/2, 1 - w/2, 1 + w/2], vein:w => [-w/2, w/2, .5, 1.5], layer:w => [-99, 99, 1 - w/2, 1 + w/2] }; // x from, x to, z from, z to; depth of the middle = 1
+  // share of every cell in every reading when the array just reaches depth 1. The picture is the same at any scale, so it is computed once
+  function pickCells(k, N, sub = 1, nT = 6){
+    const id = `${k}-${N}-${sub}`; if(_pick[id]) return _pick[id];
+    const Q = arrayQuads(k, N), a = 1 / Q.reach, L = (N - 1) * a, side = [], zs = PICK.z; for(let x = .125, g = .25; x < L/2 + .25; x += g){ side.push(x); if(x > 1.6) g *= 1.35; } side.push(side.at(-1) + 1.5);
+    const xs = [...side.map(x => -x).reverse(), ...side], X = xs.length - 1, Z = zs.length - 1, M = X * Z, T = Array.from({ length:nT }, (_, i) => Math.tan((i + .5) * Math.PI / 2 / nT) ** 2), P = [], ker = {};
+    for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const dz = zs[j+1] - zs[j], dx = xs[i+1] - xs[i], nz = (j < 2 ? 2 : 1) * sub, nx = Math.max(1, Math.min(6, Math.ceil((j < 2 ? 1.5 : 1) * dx / (zs[j] + dz/2)))) * sub;
+      for(let r = 0; r < nz; r++) for(let t = 0; t < nx; t++) P.push([j*X+i, xs[i] + (t+.5)*dx/nx, (zs[j] + (r+.5)*dz/nz)**2, dx*dz/nx/nz * Math.PI/nT]); }
+    const at = Int32Array.from(P, p => p[0]), px = Float64Array.from(P, p => p[1]), pz = Float64Array.from(P, p => p[2]), pw = Float64Array.from(P, p => p[3]);
+    const pair = (e, f) => { const n = Math.min(e, f) * 999 + Math.max(e, f); if(ker[n]) return ker[n]; const o = new Float64Array(M), c = (e-1)*a - L/2, q = (f-1)*a - L/2; // the integral across the line, as in sens2
+      for(let i = 0; i < P.length; i++){ const x = px[i] - c, y = px[i] - q, z = pz[i], u = x*x + z, v = y*y + z, d = x*y + z, w = Math.sqrt(u*v); let s = 0;
+        for(let t = 0; t < nT; t++){ const g = w*T[t], h = (u+g)*(v+g); s += (d+g) * (1+T[t]) / (h*Math.sqrt(h)); } o[at[i]] += s * Math.sqrt(w) * pw[i]; }
+      return ker[n] = o; };
+    const rows = Q.map(q => { const t = [[1, q.a, q.m], [-1, q.b, q.m], [-1, q.a, q.n], [1, q.b, q.n]].filter(v => v[1] && v[2]), G = t.reduce((s, [g, e, f]) => s + g / Math.abs(e-f) / a, 0), r = new Float64Array(M);
+      for(const [g, e, f] of t){ const o = pair(e, f), y = g / (2*Math.PI*G); for(let m = 0; m < M; m++) r[m] += y * o[m]; } return [r, 2*Math.PI / Math.abs(G)]; });
+    return _pick[id] = { rows, xs, zs, X, Z, M, a, L };
+  }
+  // d and w in m. rec = % of the target that comes back, an = greatest change of a reading in % when the target differs by a factor of e, seen = readings where that is over twice their error
+  function pickOne(k, { d, w, shape = 'block', N = 16, rhoI = PICK.rho * PICK.I, p = PICK.p, u = PICK.u, sub }){
+    const key = [k, d, w, shape, N, rhoI, p, u, sub].join(); if(_pick[key]) return _pick[key];
+    const C = pickCells(k, Math.min(N, PICK.max), sub), { rows, xs, zs, X, Z, M } = C, A = new Float64Array(M*M), box = pickBody[shape](w/d), err = rows.map(([, K]) => Math.hypot(p/100, u*K*d/rhoI));
+    rows.forEach(([r], i) => { const y = 1 / err[i]**2; for(let m = 0; m < M; m++){ const v = r[m]*y, o = m*M; for(let n = 0; n <= m; n++) A[o+n] += v * r[n]; } });
+    const B = A.slice(); for(let m = 0; m < M; m++) A[m*M+m] += 1; // the ground is expected to change by a factor of about e
+    for(let i = 0; i < M; i++) for(let j = 0; j <= i; j++){ let s = A[i*M+j]; for(let n = 0; n < j; n++) s -= A[i*M+n] * A[j*M+n]; A[i*M+j] = i === j ? Math.sqrt(s) : s / A[j*M+j]; }
+    const P = shape === 'layer' ? [0] : [-.25, 0, .25], ov = (a, b, c, e) => Math.max(0, Math.min(b, e) - Math.max(a, c)) / (b - a); let rec = 0, an = 0, seen = 0;
+    for(const c of P){ const t = new Float64Array(M), y = new Float64Array(M); for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++) t[j*X+i] = ov(xs[i], xs[i+1], c + box[0], c + box[1]) * ov(zs[j], zs[j+1], box[2], box[3]);
+      for(let m = 0; m < M; m++) for(let n = 0; n < M; n++) if(t[n]) y[m] += (n <= m ? B[m*M+n] : B[n*M+m]) * t[n];
+      for(let i = 0; i < M; i++){ for(let n = 0; n < i; n++) y[i] -= A[i*M+n] * y[n]; y[i] /= A[i*M+i]; }
+      for(let i = M-1; i >= 0; i--){ for(let n = i+1; n < M; n++) y[i] -= A[n*M+i] * y[n]; y[i] /= A[i*M+i]; }
+      rec += 100 * t.reduce((s, v, m) => s + v*y[m], 0) / t.reduce((s, v) => s + v*v, 0) / P.length;
+      if(!c) rows.forEach(([r], i) => { const s = Math.abs(t.reduce((s, v, m) => s + v*r[m], 0)); an = Math.max(an, s*100); if(s > 2*err[i]) seen++; }); }
+    return _pick[key] = { k, rec, an, seen, n:rows.length, line:C.L * d };
+  }
+  const PICK_KEYS = ['wenner', 'wenner_beta', 'wenner_gamma', 'schlum', 'dipole', 'gradient', 'pole_dipole', 'pole_pole'];
+  const pickArrays = (o, keys = PICK_KEYS) => keys.map(k => pickOne(k, o)).sort((x, y) => y.rec - x.rec);
+  // tables of the arrays book for 16 electrodes: the best two arrays that need no remote electrode, and Pole-Dipole, for every target and depth
+  const PICK_W = { vein:.2, block:.5, layer:.5 }, isFar = k => k === 'pole_dipole' || k === 'pole_pole', pc = v => `${v.toFixed(0)}%`;
+  const pickRows = () => Object.keys(PICK_W).flatMap(shape => [5, 15, 30].map(d => { const r = pickArrays({ d, w:PICK_W[shape] * d, shape }), near = r.filter(o => !isFar(o.k)); return [shape, d, near[0], near[1], r.find(o => o.k === 'pole_dipole')]; }));
+  const pickTable = () => { const nm = { vein:T('عرق رأسي', 'Vertical vein'), block:T('فراغ أو كتلة', 'Void or block'), layer:T('طبقة أفقية', 'Flat layer') }; return pickRows().map(([s, d, a, b, c]) => `| ${nm[s]} | ${d} | ${nameOf(a.k)} (${pc(a.rec)}) | ${nameOf(b.k)} (${pc(b.rec)}) | ${pc(c.rec)}`).join('\n'); };
+  const pickNoise = () => pickArrays({ d:15, w:7.5 }).map(o => `| ${nameOf(o.k)} | ${[.02, PICK.u, .5].map(u => pc(pickOne(o.k, { d:15, w:7.5, u }).rec)).join(' | ')} | ${o.an.toFixed(1)}% | ${o.n}`).join('\n');
   // how the electrodes are laid out, for the books
   const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('الرص', 'Layout')}:** ${g.lay[i]}
 ${k === 'full_matrix' ? '' : `- **${T('ثابت', 'Fixed')}:** ${g.fixed} — **${T('يتحرك', 'Moves')}:** ${g.moving}\n`}- **${T('في العملية الواحدة', 'Within one operation')}:** ${g.op[i]}${g.rem ? `\n- **${T('القطب البعيد', 'Remote electrode')}:** ${g.rem[i]}` : ''}`; };
@@ -11299,6 +11342,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'أفضل مصفوفة لكل هدف: كتاب المصفوفات والمتحدث الذكي يحسبانها من العمق وعرض الهدف وعدد الأقطاب والتشويش، بدل جدول محفوظ', 'Best array for every target: the arrays book and the assistant now calculate it from the depth, the width of the target, the number of electrodes and the noise, instead of a stored table'],
     ['2026-12-26', 'كتاب المصفوفات: قوة الإشارة المتوقعة لكل مصفوفة، وأكبر عمق فوق حد الجهد، والتيار الذي يسمح به التلامس', 'Arrays book: expected signal of every array, greatest depth above a voltage limit, and the current the contact allows'],
     ['2026-12-26', 'كتيب المراجع: كل مصدر، والجزء الذي استخدمناه منه، ومكانه في البرنامج، وزر يفتح رابطه', 'References booklet: every source, the part we used, its place in the program, and a button that opens its link'],
     ['2026-12-26', 'طريقة رص كل مصفوفة: رسم متحرك يبين القطبية والقطب الثابت والمتحرك، من زر «طريقة الرص» أسفل الشاشة ومن صفحة في الإعدادات، والشرح نفسه في كتاب المصفوفات وكتاب التشغيل والمتحدث الذكي، مع خطأ القطبين البعيدين في Pole-Pole', 'How every array is laid out: a moving drawing shows polarity and which electrodes stay fixed or move, from the "Array layout" grip at the bottom and from a settings page, with the same explanation in the arrays book, the operation book and the assistant, and the remote-electrode error of Pole-Pole'],
@@ -11317,7 +11361,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11446,7 +11490,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG };
+  return { open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickRows, PICK };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
@@ -11813,17 +11857,20 @@ window.ERT_AI_VOICE = (() => {
     const w = Math.max(0.5, Math.min(80, +width || 3));
     const N = Math.max(8, Math.min(128, parseInt(count, 10) || S.count || 32));
     const mapInfo = {
-      gold:     { lbl:'عروق ذهب وكوارتز', arr: d > 25 ? 'pole_dipole' : 'dipole', alt:'full_matrix', rho:'900 – 4,000+ Ω·m (كوارتز) + استقطاب IP مرتفع للكبريتيدات المصاحبة', scen:'gold_void' },
-      void:     { lbl:'فراغات وكهوف وأنفاق', arr: d > 22 ? 'pole_dipole' : 'dipole', alt:'full_matrix', rho:'> 1,500 Ω·m (فراغ هوائي عالي المقاومة)', scen:'void' },
-      arch:     { lbl:'غرف وجدران ومنشآت مدفونة', arr: d <= 12 ? 'dipole' : 'pole_dipole', alt:'full_matrix', rho:'600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D', scen:'void' },
-      water:    { lbl:'مياه جوفية وخزان مائي', arr: d > 45 ? 'pole_dipole' : 'schlum', alt:'wenner', rho:'< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض', scen:'water' },
-      ore:      { lbl:'خامات معدنية وكبريتيدات', arr: d > 30 ? 'pole_dipole' : 'gradient', alt:'full_matrix', rho:'< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع', scen:'gold_void' },
-      fracture: { lbl:'شقوق وفوالق واتجاه صخري', arr:'wenner_beta', alt:'dipole', rho:'تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم', scen:'void' }
+      gold:     { lbl:'عروق ذهب وكوارتز', shape:'vein', rho:'900 – 4,000+ Ω·m (كوارتز) + استقطاب IP مرتفع للكبريتيدات المصاحبة', scen:'gold_void' },
+      void:     { lbl:'فراغات وكهوف وأنفاق', shape:'block', rho:'> 1,500 Ω·m (فراغ هوائي عالي المقاومة)', scen:'void' },
+      arch:     { lbl:'غرف وجدران ومنشآت مدفونة', shape:'block', rho:'600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D', scen:'void' },
+      water:    { lbl:'مياه جوفية وخزان مائي', shape:'layer', rho:'< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض', scen:'water' },
+      ore:      { lbl:'خامات معدنية وكبريتيدات', shape:'block', rho:'< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع', scen:'gold_void' },
+      fracture: { lbl:'شقوق وفوالق واتجاه صخري', shape:'vein', rho:'تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم', scen:'void' }
     }[target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'15 – 3,000 Ω·m', scen:'gold_void' };
 
-    let chosen = mapInfo.arr;
-    if(soil === 'tight') chosen = d > 25 ? 'pole_pole' : 'pole_dipole';
-    else if(soil === 'wet' && (chosen === 'dipole' || chosen === 'wenner_beta')) chosen = 'schlum';
+    // the array is calculated (docs/science/best-array.md): soil gives the resistivity, the current its contact allows, and the noise; these three are examples, not measurements
+    let chosen = mapInfo.arr, alt = mapInfo.alt, best = null, other = null;
+    if(mapInfo.shape){ const LIB = ERT_LIBRARY, rho = { wet:30, dry:300, rock:1000 }[soil] || 100, far = k => k === 'pole_dipole' || k === 'pole_pole', tight = soil === 'tight';
+      const r = LIB.pickArrays({ d, w:Math.max(.05 * d, Math.min(1.5 * d, w)), shape:mapInfo.shape, N, rhoI:rho * Math.min(LIB.SIG.I, LIB.stakeI(rho, 120)), u:soil === 'wet' ? .5 : LIB.PICK.u });
+      best = tight ? r.find(o => o.k === (d > 25 ? 'pole_pole' : 'pole_dipole')) : r.find(o => !far(o.k)); // a tight site asks for the shortest line, so the site decides there
+      other = r.find(o => o !== best && (!tight || far(o.k))); chosen = best.k; alt = other.k; }
 
     const qInfo = arrayQuads(chosen, N);
     const reachPerA = Math.max(0.5, qInfo.reach || ((N - 1) * 0.2));
@@ -11850,14 +11897,15 @@ window.ERT_AI_VOICE = (() => {
         : '';
 
     const sciMap = window.ERT_LIBRARY?.sci || {};
-    const altName = sciMap[mapInfo.alt] || mapInfo.alt;
-    const plan = { arr: chosen, arrName: sciMap[chosen] || chosen, alt: mapInfo.alt, depth: d, count: N, spacing: recA, lineLen, reach: actualReach, ton, stacks, scen: mapInfo.scen, targetLbl: mapInfo.lbl };
+    const altName = sciMap[alt] || alt;
+    const plan = { arr: chosen, arrName: sciMap[chosen] || chosen, alt, depth: d, count: N, spacing: recA, lineLen, reach: actualReach, ton, stacks, scen: mapInfo.scen, targetLbl: mapInfo.lbl };
     lastPlan = plan;
 
     const html = `<div style="border-bottom:1px solid rgba(251,191,36,.35);padding-bottom:6px;margin-bottom:7px"><b style="color:#fde047;font-size:15px">🎯 الخطة العلمية المقترحة: ${mapInfo.lbl} (عمق ${d}م • عرض ${w}م)</b></div>
       <div class="lib-eq" style="font-size:13px;padding:7px 9px;margin:5px 0">Array: ${plan.arrName}  |  N = ${N}  |  a = ${recA} m  |  L = ${lineLen} m  |  Median Reach = ${actualReach} m</div>
       <ul style="margin:5px 0;padding-inline-start:18px">
         <li><b>المصفوفة العلمية المثلى:</b> <b dir="ltr" style="color:#7dd3fc">${plan.arrName}</b> (والبديل الثاني للتأكيد: <b dir="ltr">${altName}</b>).</li>
+        ${best ? `<li><b>نتيجة الحساب:</b> <span>تعيد المعالجة نحو ${best.rec.toFixed(0)}% من الهدف، ومع البديل ${other.rec.toFixed(0)}%. أكبر تغير متوقع في القراءة ${best.an.toFixed(1)}%.</span> ${other.rec > best.rec ? `<span>${other.line > lineLen && soil === 'tight' ? 'البديل أفضل في الحساب لكنه يحتاج إلى خط أطول.' : 'البديل أفضل في الحساب لكنه يحتاج إلى قطب بعيد.'}</span> ` : ''}<span>هذا تقدير لأرض متجانسة وتشويش مفترض، فقِس تشويش موقعك.</span></li>` : ''}
         <li><b>المسافة وطول الخط:</b> <code>a = ${recA}م</code> × <code>${N} قطب</code> ← طول كلي <b>${lineLen}م</b> يحقق أقصى عمق متوسط فعلي <b>${actualReach}م</b> (نسبة العمق للطول <code>${depthFactor}</code>).</li>
         <li><b>إعداد الحقن والتكديس:</b> زمن نبضة ثنائية <code>T_on = ${ton}ms</code> × <code>تكديس ×${stacks}</code> لرفع نسبة الإشارة/الضوضاء.</li>
         <li><b>تخطيط الخطوط:</b> ${gridRec}</li>
@@ -12835,6 +12883,11 @@ const L10N = (() => {
     "مفعّل (0/9 خطوط).":"On (0/9 lines).",
     "🎯 الخطة العلمية المقترحة: {} (عمق {}م • عرض {}م)":"🎯 Suggested plan: {} (depth {} m • width {} m)",
     "المصفوفة العلمية المثلى:":"Best array:",
+    "نتيجة الحساب:":"Calculated result:",
+    "تعيد المعالجة نحو 26% من الهدف، ومع البديل 34%. أكبر تغير متوقع في القراءة 6.5%.":"Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.",
+    "البديل أفضل في الحساب لكنه يحتاج إلى خط أطول.":"The second choice is better in the calculation but needs a longer line.",
+    "البديل أفضل في الحساب لكنه يحتاج إلى قطب بعيد.":"The second choice is better in the calculation but needs a remote electrode.",
+    "هذا تقدير لأرض متجانسة وتشويش مفترض، فقِس تشويش موقعك.":"This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.",
     "(والبديل الثاني للتأكيد:":"(second choice to confirm:",
     "المسافة وطول الخط:":"Spacing and line length:",
     "← طول كلي":"→ total length",
@@ -15380,6 +15433,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Activé (0/9 lignes).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Plan proposé : {} (profondeur {} m • largeur {} m)",
     "Best array:": "Meilleur dispositif :",
+    "Calculated result:": "Résultat du calcul :",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "Le traitement restitue environ 26% de la cible, et 34% avec le second choix. Variation maximale attendue d’une lecture : 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "Le second choix est meilleur dans le calcul mais demande une ligne plus longue.",
+    "The second choice is better in the calculation but needs a remote electrode.": "Le second choix est meilleur dans le calcul mais demande une électrode éloignée.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "C’est une estimation pour un terrain homogène et un bruit supposé : mesurez le bruit de votre site.",
     "(second choice to confirm:": "(second choix pour confirmer :",
     "Spacing and line length:": "Espacement et longueur de ligne :",
     "→ total length": "→ longueur totale",
@@ -17420,6 +17478,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Activado (0/9 líneas).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Plan propuesto: {} (profundidad {} m • ancho {} m)",
     "Best array:": "Mejor arreglo:",
+    "Calculated result:": "Resultado del cálculo:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "El procesamiento recupera cerca del 26% del objetivo, y el 34% con la segunda opción. Mayor cambio esperado de una lectura: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "La segunda opción es mejor en el cálculo, pero necesita una línea más larga.",
+    "The second choice is better in the calculation but needs a remote electrode.": "La segunda opción es mejor en el cálculo, pero necesita un electrodo remoto.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "Es una estimación para un terreno homogéneo y un ruido supuesto: mida el ruido de su sitio.",
     "(second choice to confirm:": "(segunda opción para confirmar:",
     "Spacing and line length:": "Espaciamiento y longitud de línea:",
     "→ total length": "→ longitud total",
@@ -19460,6 +19523,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Ein (0/9 Linien).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Planvorschlag: {} (Tiefe {} m • Breite {} m)",
     "Best array:": "Beste Anordnung:",
+    "Calculated result:": "Rechenergebnis:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "Die Auswertung gibt etwa 26% des Ziels wieder, mit der zweiten Wahl 34%. Größte erwartete Änderung eines Messwerts: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "Die zweite Wahl ist rechnerisch besser, braucht aber eine längere Linie.",
+    "The second choice is better in the calculation but needs a remote electrode.": "Die zweite Wahl ist rechnerisch besser, braucht aber eine entfernte Elektrode.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "Das ist eine Schätzung für homogenen Boden und angenommenes Rauschen: Messen Sie das Rauschen an Ihrem Standort.",
     "(second choice to confirm:": "(zweite Wahl zur Bestätigung:",
     "Spacing and line length:": "Abstand und Linienlänge:",
     "→ total length": "→ Gesamtlänge",
@@ -21500,6 +21568,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Açık (0/9 hat).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Önerilen plan: {} (derinlik {} m • genişlik {} m)",
     "Best array:": "En iyi dizilim:",
+    "Calculated result:": "Hesap sonucu:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "İşleme hedefin yaklaşık 26% kadarını geri verir, ikinci seçenekle 34%. Bir okumada beklenen en büyük değişim: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "İkinci seçenek hesapta daha iyidir ama daha uzun bir hat ister.",
+    "The second choice is better in the calculation but needs a remote electrode.": "İkinci seçenek hesapta daha iyidir ama uzak bir elektrot ister.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "Bu, homojen zemin ve varsayılan gürültü için bir tahmindir; sahanızın gürültüsünü ölçün.",
     "(second choice to confirm:": "(doğrulama için ikinci seçenek:",
     "Spacing and line length:": "Aralık ve hat uzunluğu:",
     "→ total length": "→ toplam uzunluk",
@@ -23543,6 +23616,11 @@ const L10N = (() => {
     "On (0/9 lines).": "已开启（0/9 条测线）。",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 建议方案：{}（深度 {} m • 宽度 {} m）",
     "Best array:": "最佳装置：",
+    "Calculated result:": "计算结果：",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "处理后可恢复目标的约 26%，第二选择为 34%。读数的最大预期变化：6.5%。",
+    "The second choice is better in the calculation but needs a longer line.": "第二选择的计算结果更好，但需要更长的测线。",
+    "The second choice is better in the calculation but needs a remote electrode.": "第二选择的计算结果更好，但需要远电极。",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "这是针对均匀地层和假定噪声的估算，请测量现场噪声。",
     "(second choice to confirm:": "(用于验证的第二选择：",
     "Spacing and line length:": "电极距与测线长度：",
     "→ total length": "→ 总长度",
@@ -25586,6 +25664,11 @@ const L10N = (() => {
     "On (0/9 lines).": "オン (測線 0/9)。",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 推奨計画: {} (深度 {} m • 幅 {} m)",
     "Best array:": "最適な配置:",
+    "Calculated result:": "計算結果:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "処理で目標の約 26% が復元され、次の候補では 34% です。測定値の最大の予想変化: 6.5%。",
+    "The second choice is better in the calculation but needs a longer line.": "次の候補は計算では優れていますが、より長い測線が必要です。",
+    "The second choice is better in the calculation but needs a remote electrode.": "次の候補は計算では優れていますが、遠方電極が必要です。",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "これは均質な地盤と仮定したノイズでの見積もりです。現場のノイズを測定してください。",
     "(second choice to confirm:": "(確認用の次の候補:",
     "Spacing and line length:": "間隔と測線長:",
     "→ total length": "→ 全長",
@@ -27629,6 +27712,11 @@ const L10N = (() => {
     "On (0/9 lines).": "켜짐 (측선 0/9).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 추천 계획: {} (깊이 {} m • 폭 {} m)",
     "Best array:": "가장 좋은 배열:",
+    "Calculated result:": "계산 결과:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "처리로 목표의 약 26%가 복원되고, 다음 후보로는 34%입니다. 측정값의 최대 예상 변화: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "다음 후보가 계산상 더 좋지만 더 긴 측선이 필요합니다.",
+    "The second choice is better in the calculation but needs a remote electrode.": "다음 후보가 계산상 더 좋지만 원거리 전극이 필요합니다.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "균질한 지반과 가정한 잡음에 대한 추정이므로 현장의 잡음을 측정하십시오.",
     "(second choice to confirm:": "(확인용 다음 후보:",
     "Spacing and line length:": "간격과 측선 길이:",
     "→ total length": "→ 전체 길이",
@@ -29672,6 +29760,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Ligado (0/9 linhas).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Plano sugerido: {} (profundidade {} m • largura {} m)",
     "Best array:": "Melhor arranjo:",
+    "Calculated result:": "Resultado do cálculo:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "O processamento recupera cerca de 26% do alvo, e 34% com a segunda opção. Maior mudança esperada de uma leitura: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "A segunda opção é melhor no cálculo, mas precisa de uma linha mais longa.",
+    "The second choice is better in the calculation but needs a remote electrode.": "A segunda opção é melhor no cálculo, mas precisa de um eletrodo remoto.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "É uma estimativa para terreno homogêneo e ruído suposto: meça o ruído do seu local.",
     "(second choice to confirm:": "(segunda opção para confirmar:",
     "Spacing and line length:": "Espaçamento e comprimento da linha:",
     "→ total length": "→ comprimento total",
@@ -31715,6 +31808,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Attiva (0/9 linee).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Piano suggerito: {} (profondità {} m • larghezza {} m)",
     "Best array:": "Configurazione migliore:",
+    "Calculated result:": "Risultato del calcolo:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "L'elaborazione restituisce circa il 26% del bersaglio, e il 34% con la seconda scelta. Massima variazione attesa di una lettura: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "La seconda scelta è migliore nel calcolo ma richiede una linea più lunga.",
+    "The second choice is better in the calculation but needs a remote electrode.": "La seconda scelta è migliore nel calcolo ma richiede un elettrodo remoto.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "È una stima per terreno omogeneo e rumore ipotizzato: misurate il rumore del vostro sito.",
     "(second choice to confirm:": "(seconda scelta per conferma:",
     "Spacing and line length:": "Spaziatura e lunghezza della linea:",
     "→ total length": "→ lunghezza totale",
@@ -33635,6 +33733,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Aan (0/9 lijnen).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Voorgesteld plan: {} (diepte {} m • breedte {} m)",
     "Best array:": "Beste opstelling:",
+    "Calculated result:": "Rekenresultaat:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "De verwerking geeft ongeveer 26% van het doel terug, en 34% met de tweede keuze. Grootste verwachte verandering van een meetwaarde: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "De tweede keuze is beter in de berekening maar vraagt een langere lijn.",
+    "The second choice is better in the calculation but needs a remote electrode.": "De tweede keuze is beter in de berekening maar vraagt een verre elektrode.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "Dit is een schatting voor homogene grond en aangenomen ruis: meet de ruis op uw locatie.",
     "(second choice to confirm:": "(tweede keuze ter bevestiging:",
     "Spacing and line length:": "Afstand en lijnlengte:",
     "→ total length": "→ totale lengte",
@@ -35678,6 +35781,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Włączony (0/9 linii).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 Proponowany plan: {} (głębokość {} m • szerokość {} m)",
     "Best array:": "Najlepszy układ:",
+    "Calculated result:": "Wynik obliczeń:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "Przetwarzanie odtwarza około 26% celu, a z drugim wyborem 34%. Największa oczekiwana zmiana odczytu: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "Drugi wybór jest lepszy w obliczeniach, ale wymaga dłuższej linii.",
+    "The second choice is better in the calculation but needs a remote electrode.": "Drugi wybór jest lepszy w obliczeniach, ale wymaga odległej elektrody.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "To szacunek dla jednorodnego gruntu i założonego szumu: zmierz szum na swoim terenie.",
     "(second choice to confirm:": "(drugi wybór do potwierdzenia:",
     "Spacing and line length:": "Rozstaw i długość linii:",
     "→ total length": "→ długość całkowita",
@@ -37841,6 +37949,11 @@ const L10N = (() => {
     "On (0/9 lines).": "Включён (линий: 0/9).",
     "🎯 Suggested plan: {} (depth {} m • width {} m)": "🎯 План съёмки: {} (глубина {} м • ширина {} м)",
     "Best array:": "Лучшая установка:",
+    "Calculated result:": "Результат расчёта:",
+    "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "Обработка восстанавливает около 26% цели, а со вторым вариантом 34%. Наибольшее ожидаемое изменение замера: 6.5%.",
+    "The second choice is better in the calculation but needs a longer line.": "Второй вариант по расчёту лучше, но требует более длинной линии.",
+    "The second choice is better in the calculation but needs a remote electrode.": "Второй вариант по расчёту лучше, но требует удалённого электрода.",
+    "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "Это оценка для однородной среды и принятого уровня шума: измерьте шум на своём участке.",
     "(second choice to confirm:": "(второй вариант для проверки:",
     "Spacing and line length:": "Шаг и длина линии:",
     "→ total length": "→ общая длина",
