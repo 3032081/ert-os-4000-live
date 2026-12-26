@@ -10631,6 +10631,19 @@ window.ERT_LIBRARY = (() => {
   let _fwd = null; const fwdRows = () => _fwd || (_fwd = (() => { const K = [...Object.keys(LAY), 'gradient'], Q = K.map(k => arrayQuads(k, 16).map(q => [q.a, q.b, q.m, q.n])), G = [10000, 10].map(b => FWD.apparent((x, z) => Math.hypot(x - 7.5, z - 1.5) < .75 ? b : 100, 16, Q.flat())); let i = 0;
     return K.map((k, j) => { const [u, v] = G.map(g => g.slice(i, i + Q[j].length)); i += Q[j].length; return [k, Math.max(...u), Math.min(...v), Math.min(...u), Math.max(...v)]; }); })());
   const fwdTable = () => fwdRows().map(([k, u, v]) => `| ${nameOf(k)} | ${u.toFixed(0)} | ${v.toFixed(0)}`).join('\n');
+  // Section from the readings: one known ground (two bodies in 100 Ω·m), readings of the forward model with a random error of 3%, then INV. Calculated once, because it
+  // takes seconds; tests/inversion.py calculates it again and compares. [lowest reading, highest reading, RMS %, blocks from the surface down, 15 in a layer]
+  const INV_DEMO = { zs:[0, .455, .93, 1.614, 2.6, 3.245, 4.019], bodies:[[4.5, 1.5, .75, 5000], [10.5, 1.5, .75, 10]], back:100, res:{ full_matrix:[56, 150, 3, '101 94 96 93 91 90 94 95 97 113 131 118 102 94 89 90 114 92 130 292 112 93 97 117 101 47 86 105 104 101 104 110 87 179 438 184 93 104 103 46 21 51 103 110 100 107 101 96 155 282 171 97 99 94 51 32 52 95 110 105 102 93 93 117 154 132 101 95 89 69 59 72 96 110 114 104 85 79 89 109 107 95 90 87 80 77 86 103 115 129'], schlum:[66, 136, 3, '87 76 91 96 110 112 105 99 93 90 87 107 114 114 122 81 95 111 130 169 110 82 101 108 95 61 78 86 101 115 92 114 142 176 192 120 85 98 109 85 54 57 67 81 92 107 127 155 179 173 125 96 96 96 77 56 53 59 67 73 117 131 148 158 149 123 103 94 86 73 61 56 57 61 63 118 130 143 148 140 121 103 92 82 71 61 57 56 57 57'], dipole:[55, 147, 2.9, '98 95 84 94 94 93 95 95 97 115 129 114 98 87 91 98 83 105 117 225 114 93 101 110 99 46 82 123 106 91 99 90 106 183 449 195 82 101 114 47 20 57 110 102 90 97 93 104 168 297 180 91 94 97 50 30 53 89 95 90 95 91 96 118 147 122 91 88 86 67 57 69 89 95 92 94 87 85 92 100 93 82 83 86 82 79 87 97 99 93'] } };
+  const invBlocks = k => INV_DEMO.res[k][3].split(' ').map(Number);
+  function invFig(){ // four sections, 15 spacings long and 4 deep; dashed circles = where the bodies really are
+    const P = 17, H = 4.019*P, z = INV_DEMO.zs, txt = (x, y, t, c = '#e2e8f0', s = 12) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="800" fill="${c}" font-family="Segoe UI,sans-serif">${t}</text>`, box = (x, y, w, h, v) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${ertColor(v)}" shape-rendering="crispEdges"/>`;
+    const ring = `${INV_DEMO.bodies.map(([x, y, r]) => `<circle cx="${x*P}" cy="${y*P}" r="${r*P}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>`).join('')}`;
+    const one = (i, name, body) => `<g transform="translate(${15 + i%2*275} ${24 + (i>>1)*112})">${txt(7.5*P, -8, name)}${body}${ring}${Array.from({ length:16 }, (_, e) => `<circle cx="${e*P}" cy="0" r="2" fill="#fde68a"/>`).join('')}</g>`;
+    const real = box(0, 0, 15*P, H, INV_DEMO.back) + INV_DEMO.bodies.map(([x, y, r, v]) => `<circle cx="${x*P}" cy="${y*P}" r="${r*P}" fill="${ertColor(v)}"/>`).join('');
+    const lg = [10, 30, 100, 300, 1000, 5000].map((v, i) => box(100 + i*60, 226, 60, 12, v) + txt(130 + i*60, 252, v)).join('');
+    return `<svg class="lib-sens" data-inv="1" viewBox="0 0 560 260" style="width:100%;max-width:620px;height:auto;display:block;margin:6px auto;background:#0b1220;border-radius:8px" xmlns="http://www.w3.org/2000/svg">${one(0, T('الأرض نفسها', 'The ground itself'), real)}${Object.keys(INV_DEMO.res).map((k, i) => one(i+1, nameOf(k), invBlocks(k).map((v, b) => box(b%15*P, z[Math.floor(b/15)]*P, P, (z[Math.floor(b/15)+1] - z[Math.floor(b/15)])*P, v)).join(''))).join('')}${lg}</svg>`;
+  }
+  const invTable = () => Object.keys(INV_DEMO.res).map(k => { const [lo, hi, rms] = INV_DEMO.res[k], v = invBlocks(k); return `| ${nameOf(k)} | ${lo} – ${hi} | ${Math.max(...v)} | ${Math.min(...v)} | ${rms}%`; }).join('\n');
   const pickNoise = () => pickArrays({ d:15, w:7.5 }).map(o => `| ${nameOf(o.k)} | ${[.02, PICK.u, .5].map(u => pc(pickOne(o.k, { d:15, w:7.5, u }).rec)).join(' | ')} | ${o.an.toFixed(1)}% | ${o.n}`).join('\n');
   // how the electrodes are laid out, for the books
   const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('ترتيب الأقطاب', 'Order')}:** ${g.lay[i]}
@@ -11521,6 +11534,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'كتاب المصفوفات: من القراءات إلى المقطع، بمعالجة عكسية حقيقية محسوبة على مثال معروف. مقطع البرنامج نفسه لم يتغير بعد', 'Arrays book: from the readings to the section, with a real inversion calculated for a known example. The section of the program itself has not changed yet'],
     ['2026-12-26', 'كتاب المصفوفات: كم يظهر من الجسم في القراءة نفسها، محسوبًا بنموذج أمامي للأرض. القراءات التجريبية للبرنامج لم تتغير', 'Arrays book: how much of a body the readings themselves show, calculated with a forward model of the ground. The simulated readings of the program have not changed'],
     ['2026-12-26', 'الملفات التي سمّيتها لا يحذفها البرنامج أبدًا، ولا حد لعددها غير مساحة التخزين', 'The program never removes a file you named; the only limit is the storage space'],
     ['2026-12-26', 'اختيار «سرعة العرض» لرسم «طريقة الحقن»: خمس سرعات، ويبقى الاختيار بعد الإغلاق', '"Drawing speed" for the "Injection method" drawing: five speeds, kept after closing'],
@@ -11544,7 +11558,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, invFig });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11673,7 +11687,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
