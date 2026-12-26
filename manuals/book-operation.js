@@ -265,7 +265,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
   }));
 
   sections.push(T(`### 7.2 «طريقة الرص»: رسم متحرك لكل مصفوفة
-اضغط زر «▲ طريقة الرص» (\`#btnArrGuide\`) أسفل الشاشة. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة رص المصفوفات».
+اضغط زر «▼ طريقة الرص» (\`#btnArrGuide\`) أعلى الشاشة بجانب «المهام». الرسم يمر بكل قراءات المصفوفة على 14 وتدًا حتى يكتمل شكلها. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة رص المصفوفات».
 - **الدائرة الحمراء:** قطبا التيار A وB. **الدائرة الزرقاء:** قطبا قياس الجهد M وN.
 - **القطبية:** A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.
 - **المثلث الأصفر:** قطب ثابت في العملية الواحدة. **السهم الأخضر:** قطب يتحرك واتجاه حركته. **∞:** قطب بعيد عن الخط. **النقطة البيضاء:** مكان القراءة وعمقها المتوسط.
@@ -276,7 +276,7 @@ ${guideTable()}
 - **Pole-Dipole:** B على 5 أمثال أطول مسافة بين A وM على الأقل، ويفضل عموديًا على الخط.
 ! لا تلمس أي قطب أو سلك أثناء الحقن، ومنها الأقطاب البعيدة. يقف شخص عند كل قطب بعيد أو يوضع حوله تحذير.`,
 `### 7.2 "Array layout": a moving drawing of every array
-Press the "▲ Array layout" grip (\`#btnArrGuide\`) at the bottom of the screen. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Layout of the arrays".
+Press the "▼ Array layout" grip (\`#btnArrGuide\`) at the top of the screen beside Tasks. The drawing runs through every reading of the array on 14 stakes until its shape is complete. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Layout of the arrays".
 - **Red circle:** current electrodes A and B. **Blue circle:** voltage electrodes M and N.
 - **Polarity:** A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.
 - **Yellow triangle:** stays fixed within one operation. **Green arrow:** moves, and in which direction. **∞:** remote electrode. **White dot:** place and median depth of the reading.
