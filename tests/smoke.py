@@ -8,7 +8,7 @@ APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
 WINDOWS = [
     'S:home', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:google',
-    'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'g_account', 'saved_pins',
+    'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
     'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
     'about', 'safe', 'update', 'power', 'tomo', 'save_name',
 ]
@@ -81,8 +81,8 @@ async def main():
             check(f'opens at {w}x{h} (no errors, DOCK non-overlap)', not pg.er and not ov, (pg.er, f'dock_overlap={ov}'))
             await pg.context.close()
 
-        # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES & DE (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de'):
+        # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE & TR (including distinct non-empty #modalTitle & scanLocked)
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -319,8 +319,8 @@ async def main():
         check('mcu/guards/safety: no page errors', not pg.er, pg.er)
         await pg.context.close()
 
-        # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN & DE, Map On + Map Off)
-        for lang in ('ar', 'en', 'de'):
+        # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE & TR, Map On + Map Off)
+        for lang in ('ar', 'en', 'de', 'tr'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
