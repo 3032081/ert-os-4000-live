@@ -10425,6 +10425,8 @@ window.ERT_LIBRARY = (() => {
     const pair = (e, f) => { const n = Math.min(e, f) * 999 + Math.max(e, f); if(ker[n]) return ker[n]; const o = new Float64Array(M), c = (e-1)*a - L/2, q = (f-1)*a - L/2; // the integral across the line, as in sens2
       for(let i = 0; i < P.length; i++){ const x = px[i] - c, y = px[i] - q, z = pz[i], u = x*x + z, v = y*y + z, d = x*y + z, w = Math.sqrt(u*v); let s = 0;
         for(let t = 0; t < nT; t++){ const g = w*T[t], h = (u+g)*(v+g); s += (d+g) * (1+T[t]) / (h*Math.sqrt(h)); } o[at[i]] += s * Math.sqrt(w) * pw[i]; }
+      for(let j = 0; j < 2; j++){ const r = c - q, D = v => 2*Math.PI / Math.hypot(r, 2*v); let s = D(zs[j]) - D(zs[j+1]); for(let i = 0; i < X; i++) s -= o[j*X+i]; // the two top layers are steep beside an electrode: their exact sum is kept there
+        for(const x of [c, q]) o[j*X + Math.max(0, Math.min(X-1, xs.findIndex(v => v > x) - 1))] += s/2; }
       return ker[n] = o; };
     const rows = Q.map(q => { const t = [[1, q.a, q.m], [-1, q.b, q.m], [-1, q.a, q.n], [1, q.b, q.n]].filter(v => v[1] && v[2]), G = t.reduce((s, [g, e, f]) => s + g / Math.abs(e-f) / a, 0), r = new Float64Array(M);
       for(const [g, e, f] of t){ const o = pair(e, f), y = g / (2*Math.PI*G); for(let m = 0; m < M; m++) r[m] += y * o[m]; } return [r, 2*Math.PI / Math.abs(G)]; });
@@ -11490,7 +11492,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickRows, PICK };
+  return { open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, pickRows, PICK };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
@@ -19526,7 +19528,7 @@ const L10N = (() => {
     "Calculated result:": "Rechenergebnis:",
     "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "Die Auswertung gibt etwa 26% des Ziels wieder, mit der zweiten Wahl 34%. Größte erwartete Änderung eines Messwerts: 6.5%.",
     "The second choice is better in the calculation but needs a longer line.": "Die zweite Wahl ist rechnerisch besser, braucht aber eine längere Linie.",
-    "The second choice is better in the calculation but needs a remote electrode.": "Die zweite Wahl ist rechnerisch besser, braucht aber eine entfernte Elektrode.",
+    "The second choice is better in the calculation but needs a remote electrode.": "Die zweite Wahl ist rechnerisch besser, braucht aber eine ferne Elektrode.",
     "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "Das ist eine Schätzung für homogenen Boden und angenommenes Rauschen: Messen Sie das Rauschen an Ihrem Standort.",
     "(second choice to confirm:": "(zweite Wahl zur Bestätigung:",
     "Spacing and line length:": "Abstand und Linienlänge:",
@@ -27715,7 +27717,7 @@ const L10N = (() => {
     "Calculated result:": "계산 결과:",
     "Processing brings back about 26% of the target, and 34% with the second choice. Greatest expected change of a reading: 6.5%.": "처리로 목표의 약 26%가 복원되고, 다음 후보로는 34%입니다. 측정값의 최대 예상 변화: 6.5%.",
     "The second choice is better in the calculation but needs a longer line.": "다음 후보가 계산상 더 좋지만 더 긴 측선이 필요합니다.",
-    "The second choice is better in the calculation but needs a remote electrode.": "다음 후보가 계산상 더 좋지만 원거리 전극이 필요합니다.",
+    "The second choice is better in the calculation but needs a remote electrode.": "다음 후보가 계산상 더 좋지만 원격 전극이 필요합니다.",
     "This is an estimate for uniform ground and an assumed noise, so measure the noise of your site.": "균질한 지반과 가정한 잡음에 대한 추정이므로 현장의 잡음을 측정하십시오.",
     "(second choice to confirm:": "(확인용 다음 후보:",
     "Spacing and line length:": "간격과 측선 길이:",
