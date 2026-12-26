@@ -10550,6 +10550,10 @@ window.ERT_LIBRARY = (() => {
   const PICK_W = { vein:.2, block:.5, layer:.5 }, isFar = k => k === 'pole_dipole' || k === 'pole_pole', pc = v => `${v.toFixed(0)}%`;
   const pickRows = () => Object.keys(PICK_W).flatMap(shape => [5, 15, 30].map(d => { const r = pickArrays({ d, w:PICK_W[shape] * d, shape }), near = r.filter(o => !isFar(o.k)); return [shape, d, near[0], near[1], r.find(o => o.k === 'pole_dipole')]; }));
   const pickTable = () => { const nm = { vein:T('عرق رأسي', 'Vertical vein'), block:T('فراغ أو كتلة', 'Void or block'), layer:T('طبقة أفقية', 'Flat layer') }; return pickRows().map(([s, d, a, b, c]) => `| ${nm[s]} | ${d} | ${nameOf(a.k)} (${pc(a.rec)}) | ${nameOf(b.k)} (${pc(b.rec)}) | ${pc(c.rec)}`).join('\n'); };
+  // What the readings show of one body: a cylinder 1.5 spacings wide, its middle 1.5 spacings deep, under 16 electrodes over ground of 100 Ω·m (forward model)
+  let _fwd = null; const fwdRows = () => _fwd || (_fwd = (() => { const K = [...Object.keys(LAY), 'gradient'], Q = K.map(k => arrayQuads(k, 16).map(q => [q.a, q.b, q.m, q.n])), G = [10000, 10].map(b => FWD.apparent((x, z) => Math.hypot(x - 7.5, z - 1.5) < .75 ? b : 100, 16, Q.flat())); let i = 0;
+    return K.map((k, j) => { const [u, v] = G.map(g => g.slice(i, i + Q[j].length)); i += Q[j].length; return [k, Math.max(...u), Math.min(...v), Math.min(...u), Math.max(...v)]; }); })());
+  const fwdTable = () => fwdRows().map(([k, u, v]) => `| ${nameOf(k)} | ${u.toFixed(0)} | ${v.toFixed(0)}`).join('\n');
   const pickNoise = () => pickArrays({ d:15, w:7.5 }).map(o => `| ${nameOf(o.k)} | ${[.02, PICK.u, .5].map(u => pc(pickOne(o.k, { d:15, w:7.5, u }).rec)).join(' | ')} | ${o.an.toFixed(1)}% | ${o.n}`).join('\n');
   // how the electrodes are laid out, for the books
   const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('ترتيب الأقطاب', 'Order')}:** ${g.lay[i]}
@@ -11440,6 +11444,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'كتاب المصفوفات: كم يظهر من الجسم في القراءة نفسها، محسوبًا بنموذج أمامي للأرض. القراءات التجريبية للبرنامج لم تتغير', 'Arrays book: how much of a body the readings themselves show, calculated with a forward model of the ground. The simulated readings of the program have not changed'],
     ['2026-12-26', 'رسم «طريقة الحقن» يمر بكل قراءات المصفوفة حتى يكتمل شكلها، وزره أعلى الشاشة بجانب «المهام»، مع دور كل قطب والمسافات الثابتة والمتغيرة بالمتر', 'The "Injection method" drawing runs through every reading of the array until its shape is complete, and its grip stands at the top beside Tasks, with the role of each electrode and the fixed and changing distances in metres'],
     ['2026-12-26', 'أفضل مصفوفة لكل هدف: كتاب المصفوفات والمتحدث الذكي يحسبانها من العمق وعرض الهدف وعدد الأقطاب والتشويش، بدل جدول محفوظ', 'Best array for every target: the arrays book and the assistant now calculate it from the depth, the width of the target, the number of electrodes and the noise, instead of a stored table'],
     ['2026-12-26', 'كتاب المصفوفات: قوة الإشارة المتوقعة لكل مصفوفة، وأكبر عمق فوق حد الجهد، والتيار الذي يسمح به التلامس', 'Arrays book: expected signal of every array, greatest depth above a voltage limit, and the current the contact allows'],
@@ -11460,7 +11465,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11589,7 +11594,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, pickRows, PICK };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
