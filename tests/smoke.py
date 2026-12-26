@@ -29,6 +29,17 @@ if(pb&&pb.offsetParent){const pr=pb.getBoundingClientRect();for(const [nm,gr] of
 const ft=document.querySelector('footer');if(ft&&ft.offsetParent&&ft.getBoundingClientRect().bottom>H+2)issues.push('footer-cut');
 return issues})()"""
 SPLASH_OUT = r"""(()=>{const c=document.querySelector('.splash-card').getBoundingClientRect();return [...document.querySelectorAll('.splash-card *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&e.tagName!=='CANVAS'&&(r.right>c.right-2||r.left<c.left+2)}).map(e=>e.textContent.trim().slice(0,40))})()"""
+# A question in the language of the screen and a text that its answer must hold
+ASK = {
+    'fr': [('Je cherche de l’or et du quartz à une profondeur de 15 m', '(profondeur 15 m'), ('Je cherche un vide à une profondeur de 20 m dans la roche', 'vides, grottes et tunnels (profondeur 20 m'),
+           ('eau souterraine à 45 mètres', 'eau souterraine et aquifère (profondeur 45 m'), ('une faille, profondeur 30', 'fractures, failles et orientation de la roche (profondeur 30 m'), ('Expliquez le dispositif Pole-Pole', 'Étude du dispositif Pole-Pole'),
+           ('Résumé du levé actuel', 'État de l’appareil'), ('Comparer tous les dispositifs', 'Guide rapide'), ('Résoudre les électrodes rouges et un RMS élevé', 'Entretien sur le terrain'),
+           ('la sécurité et la tension', 'Sécurité électrique'), ('le microcontrôleur', 'Fenêtre du microcontrôleur'), ('Comment exporter vers RES2DINV et Surfer', 'Export et logiciels'), ('la police et la langue', 'Paramètres, polices'), ('quelle équation', 'Lois et équations')],
+    'es': [('Busco oro y cuarzo a una profundidad de 15 m', '(profundidad 15 m'), ('Busco un hueco a una profundidad de 20 m en roca', 'huecos, cuevas y túneles (profundidad 20 m'),
+           ('agua subterránea a 45 metros', 'agua subterránea y acuífero (profundidad 45 m'), ('una falla, profundidad 30', 'fracturas, fallas y dirección de la roca (profundidad 30 m'), ('Explique el arreglo Pole-Pole', 'Estudio del arreglo Pole-Pole'),
+           ('Resumen del levantamiento actual', 'Estado del equipo'), ('Comparar todos los arreglos', 'Guía rápida'), ('Resolver electrodos rojos y RMS alto', 'Mantenimiento en campo'),
+           ('la seguridad y la tensión', 'Seguridad eléctrica'), ('el microcontrolador', 'Ventana del microcontrolador'), ('Cómo exportar a RES2DINV y Surfer', 'Exportación y programas'), ('la fuente y el idioma', 'Ajustes, fuentes'), ('qué ecuación', 'Leyes y ecuaciones')],
+}
 bad = []
 
 
@@ -144,6 +155,15 @@ async def main():
                 await pg.wait_for_timeout(150)
                 left += (await pg.evaluate(LEFT))[0] + await pg.evaluate("""(()=>{const o=[];for(const q of ['Current survey summary','Compare all arrays','equation','red electrodes','safety','usb','how do I export','font','Explain the Pole-Pole array','equatorial','zzqq']){const a=ERT_AI_VOICE.generateAnswer(q),d=document.createElement('div');d.innerHTML=L10N.html(a.html+a.acts.map(x=>'<p>'+x.lbl+'</p>').join(''));const m=/[\\u0600-\\u06ff][^\\n]*/.exec(d.textContent);if(m)o.push(q+': '+m[0].slice(0,60))}return o})()""")
                 check(f'{lang}: the assistant has no Arabic', not left, left[:5])
+            if lang in ASK:
+                left = await pg.evaluate("l=>L10N.missing(l).length", lang)
+                check(f'{lang}: every phrase is translated', left == 0, left)
+                wrong = await pg.evaluate("L=>L.filter(([q,a])=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return !d.textContent.includes(a)})", ASK[lang])
+                check(f'{lang}: the assistant understands questions in its language', not wrong, wrong)
+                same = await pg.evaluate("L10N.tx('A')")
+                check(f'{lang}: electrode letter A stays A', same == 'A', same)
+                far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,r.html.includes('<b>'+Math.round(r.plan.lineLen*20)+'م</b>')]})()")
+                check(f'{lang}: Pole-Pole plan puts B and N at 20 times the longest spacing', far == ['pole_pole', True], far)
             if lang == 'ar':
                 acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
                   for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
