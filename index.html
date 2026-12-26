@@ -90,6 +90,9 @@ const SCR = (() => {
   .dock-panel.rz-custom>*{zoom:var(--dk,1)} .dock-panel.rz-custom>.dock-h{zoom:min(var(--dk,1),1.5)}
   #botTaskbarBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,4),minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(40px,1fr);align-content:stretch} #botTaskbarBody.dock-panel.rz-custom>.btn{min-height:0}
   #lineToolsBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,5),minmax(0,1fr))}
+  /* the place of the keyboard, drawn only while keys are used */
+  :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(56,189,248,.85)!important}
+  [data-kedit]:focus{outline:3px solid #facc15!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(250,204,21,.45)!important} /* the arrows change its value now */
   .dock-rz{position:absolute;z-index:1460;display:none;touch-action:none;user-select:none}
   .dock-rz-l,.dock-rz-r{width:14px;cursor:ew-resize;display:none;align-items:center;justify-content:center}
   .dock-rz-l::after,.dock-rz-r::after{content:"";width:4px;height:44px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
@@ -6893,6 +6896,121 @@ document.addEventListener('pointerdown', e => {
   if(e.target.closest('.dock-panel,.dock-grip,.dock-rz')) return;
   Object.keys(DOCK).forEach(k => { if(dockEl(k).style.display !== 'none') dockOpen(k, false); });
 }, true);
+
+// ================= KEYBOARD =================
+// Arrows move between the controls of the open window, menu or screen by their place on it; Enter or Space presses; Esc goes one step back.
+// They only move: nothing starts, stops or changes without Enter or Space. A list, number or slider changes with the arrows after Enter (or a mouse click) on it, until Enter or Esc.
+const KEYS = (() => {
+  const SEL = 'button,a[href],input:not([type=hidden]),select,textarea,summary,.lib-doc,.ai-msgs';
+  const DIR = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] };
+  let last = null, lastKey = '', edit = null; const places = {}; // the last place on each page
+  const VAL = 'select,input[type=range],input[type=number],input[type=date],input[type=time]';
+  const keyOf = L => (L.el.id || L.el.className.split(' ')[0]) + (L.el.matches('.modal') ? S._modalKey : '');
+  const setEdit = e => { if(edit) edit.removeAttribute('data-kedit'); edit = e; if(e) e.setAttribute('data-kedit', ''); };
+  const shown = id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' ? e : null; };
+  // the layer on top: what is behind it is not reached
+  function layer(){
+    const menu = document.querySelector('.lang-menu.open'); if(menu && menu.offsetParent) return { el:menu, in:true };
+    const snd = document.getElementById('sndPanel'); if(snd && !snd.hidden) return { el:snd, in:true };
+    if(document.getElementById('modalBg').classList.contains('open')) return { el:document.querySelector('#modalBg .modal'), in:true };
+    const sp = document.getElementById('splashScreen'); if(sp && !sp.classList.contains('hidden') && getComputedStyle(sp).display !== 'none') return { el:sp, in:false };
+    for(const id of Object.keys(DOCK)) if(shown(id)) return { el:dockEl(id), in:true };
+    return { el:document.querySelector('.app'), in:false };
+  }
+  function list(L){
+    return [...L.el.querySelectorAll(SEL)].filter(e => {
+      if(e.disabled || e.closest('[inert]') || e.checkVisibility && !e.checkVisibility()) return false;
+      const r = e.getBoundingClientRect(); if(r.width < 4 || r.height < 4 || getComputedStyle(e).visibility === 'hidden') return false;
+      if(L.in || e.closest('.drawer:not(.closed)')) return true; // the rest of a scrolled window can be reached
+      const x = r.left + r.width / 2, y = r.top + r.height / 2; if(x < 0 || y < 0 || x > innerWidth || y > innerHeight) return !!e.closest('#splashScreen') && x > 0 && x < innerWidth;
+      const top = document.elementFromPoint(x, y); return !!top && (e.contains(top) || top.contains(e)); // not covered
+    });
+  }
+  function first(L, A){
+    const key = keyOf(L), seen = places[key];
+    if(key !== lastKey && !seen && document.getElementById('setNav')?._used){ const n = A.find(e => e.matches('#setNav .on')); if(n) return n; }
+    if(seen){ const last = seen; // the page was drawn again or opened again: the control now standing nearest to the last place
+      const d = e => { const r = e.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - last[0], r.top + r.height / 2 - last[1]); };
+      return A.reduce((m, e) => d(e) < d(m) ? e : m, A[0]);
+    }
+    const q = s => A.find(e => e.matches(s));
+    if(L.el.matches('.modal')) return q('#modalBody *') || A[0];
+    return q('.active') || q('#splashActions button') || q('.dock-panel>.btn,.dock-panel .card button') || q('#fieldActionBar button') || A[0];
+  }
+  function next(from, A, [dx, dy]){
+    const a = from.getBoundingClientRect(); let best = null, bs = 1e9;
+    for(const e of A){
+      if(e === from || e.contains(from) || from.contains(e)) continue;
+      if(dy && !!e.closest('#setNav') !== !!from.closest('#setNav')) continue; // up and down stay in the list or in the page
+      const b = e.getBoundingClientRect();
+      const go = dx ? dx * ((b.left + b.right) - (a.left + a.right)) / 2 : dy * ((b.top + b.bottom) - (a.top + a.bottom)) / 2; if(go < 3) continue;
+      const gap = dx ? Math.max(0, dx > 0 ? b.left - a.right : a.left - b.right) : Math.max(0, dy > 0 ? b.top - a.bottom : a.top - b.bottom);
+      const side = dx ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right);
+      const over = dx ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) : Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      if(over <= 2 && gap < 1 && go < 12) continue; // stands beside, not in this direction
+      const mid = dx ? Math.abs((a.top + a.bottom) - (b.top + b.bottom)) / 2 : Math.abs((a.left + a.right) - (b.left + b.right)) / 2;
+      const sc = gap + go * .1 + side * 4 + (over > 2 ? 0 : 60) + mid * .12;
+      if(sc < bs){ bs = sc; best = e; }
+    }
+    return best;
+  }
+  function mark(e, L){ const r = e.getBoundingClientRect(); last = places[lastKey = keyOf(L)] = [r.left + r.width / 2, r.top + r.height / 2]; const n = document.getElementById('setNav'); if(n) n._used = n.contains(e); }
+  function go(e, L){
+    if(e.matches('.lib-doc,.ai-msgs') && !e.hasAttribute('tabindex')) e.tabIndex = 0;
+    e.focus({ preventScroll:true, focusVisible:true }); e.scrollIntoView({ block:'nearest', inline:'nearest' }); mark(e, L);
+  }
+  const boxOf = e => { for(let p = e; p && p !== document.body; p = p.parentElement) if(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return p; return null; };
+  // keys that belong to the control itself
+  function own(e, key){
+    if(!e || e === document.body) return false; const up = key === 'ArrowUp' || key === 'ArrowDown';
+    if(e.closest('#map')) return true; // the map moves with the arrows
+    if(e.matches('textarea') || e.isContentEditable || e === edit) return true;
+    if(e.matches(VAL)) return false;
+    if(e.matches('input')) return !/^(checkbox|radio|button|submit|file|color)$/.test(e.type) && !up; // the caret
+    if(e.matches('.lib-doc,.ai-msgs')) return up;
+    return false;
+  }
+  function escape(L){
+    const c = L.el;
+    if(c.matches('.lang-menu')){ c.classList.remove('open'); const b = c.parentElement.querySelector('.lang-btn'); if(b) go(b, layer()); return true; }
+    if(c.id === 'sndPanel'){ c.hidden = true; return true; }
+    if(c.matches('.modal')){ if(S._inSet && !(S._setTrail || []).length && S.settingsPage === 'home' && S.openModalId === 'settings') closeModal(true); else if(S._inSet) settingsBack(); else closeModal(); return true; }
+    if(c.matches('.dock-panel')){ const id = c.id; dockOpen(id, false); go(dockEl(DOCK[id].btn), layer()); return true; }
+    const sh = document.getElementById('gLayersSheet'); if(sh && sh.classList.contains('open')){ sh.classList.remove('open'); return true; }
+    const pin = document.getElementById('gPinCard'); if(pin && pin.classList.contains('open')){ closePinCard(); return true; }
+    return false;
+  }
+  document.addEventListener('pointerdown', e => { const v = e.target.closest && e.target.closest(VAL); setEdit(null); if(v){ edit = v; } }, true); // chosen by the mouse: its own arrows work, as usual
+  document.addEventListener('focusout', e => { if(e.target === edit) setEdit(null); });
+  document.addEventListener('change', e => { if(e.target === edit && e.target.matches('select')) setEdit(null); });
+  document.addEventListener('focusin', e => { const L = layer(); if(L.el.contains(e.target)) mark(e.target, L); });
+  document.addEventListener('keydown', e => {
+    if(e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    const L = layer(), at = document.activeElement, here = at && at !== document.body && L.el.contains(at);
+    const settle = () => setTimeout(() => { const n = document.activeElement, M = layer(); if(M.in && (!n || n === document.body || !M.el.contains(n))){ const A = list(M); if(A.length) go(first(M, A), M); } }, 60); // the page was drawn again: do not lose the place
+    if(e.key === 'Escape'){ if(edit){ setEdit(null); return; } if(escape(L)){ e.preventDefault(); settle(); } return; }
+    if((e.key === 'Enter' || e.key === ' ') && here){
+      if(at.matches(VAL)){
+        if(e.key === ' ' && !at.matches('select')) return;
+        if(at === edit){ setEdit(null); return; }
+        setEdit(at); if(at.matches('select')){ e.preventDefault(); try{ at.showPicker(); }catch(_){} } return;
+      }
+      if(at.matches('.lib-doc,.ai-msgs') && e.key === 'Enter'){ const D = at.getBoundingClientRect(), n = list(L).find(x => x !== at && at.contains(x) && x.getBoundingClientRect().top >= D.top - 2); if(n){ e.preventDefault(); go(n, L); } return; }
+      if(e.key === 'Enter' && at.matches('input[type=checkbox],input[type=radio]')){ e.preventDefault(); at.click(); }
+      settle(); return;
+    }
+    if(e.key === 'Tab' && L.in){ // Tab stays inside the open window
+      const A = list(L).filter(x => x.tabIndex >= 0); if(!A.length) return; const i = A.indexOf(at);
+      if(!here || (e.shiftKey ? i === 0 : i === A.length - 1)){ e.preventDefault(); go(here ? A[e.shiftKey ? A.length - 1 : 0] : first(L, A), L); } return;
+    }
+    const d = DIR[e.key]; if(!d || e.shiftKey || here && own(at, e.key)) return;
+    const A = list(L); if(!A.length) return; e.preventDefault();
+    if(!here){ go(first(L, A), L); return; }
+    const n = next(at, A, d); if(n){ go(n, L); return; }
+    const b = d[1] && boxOf(at); if(b) b.scrollBy({ top:d[1] * 90 }); // nothing further: show the rest of the page
+  });
+  return { layer, list };
+})();
 
 function syncFromMirror(el){
   const id = el && el.getAttribute('data-sync');
