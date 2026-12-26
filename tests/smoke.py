@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
 WINDOWS = [
-    'S:home', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:google',
+    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:ai_voice_cfg', 'S:google',
     'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
     'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
     'about', 'safe', 'update', 'power', 'tomo', 'save_name',
@@ -16,6 +16,7 @@ MAP = r"""(()=>{const V={getContainer:()=>document.getElementById('map'),getCanv
 class C{constructor(){return P}} const P=new Proxy({},{get:(t,k)=>k==='then'||typeof k==='symbol'?undefined:(V[k]||(()=>P))});window.maplibregl=new Proxy({},{get:()=>C});})();window.qrcode=()=>({addData(){},make(){},createSvgTag:()=>'',createImgTag:()=>''});"""
 GEO = """Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(a,b){window._ok=()=>a({coords:{latitude:30.05,longitude:31.23,accuracy:4}});return 1}}})"""
 SER = """window.sent=[];Object.defineProperty(navigator,'serial',{value:{getPorts:()=>Promise.resolve([]),requestPort:()=>Promise.resolve({readable:{getReader:()=>({read:()=>new Promise(()=>{}),cancel(){},releaseLock(){}})},writable:{getWriter:()=>({write(u){sent.push(new TextDecoder().decode(u));return Promise.resolve()},releaseLock(){}})},open(){return Promise.resolve()},close(){return Promise.resolve()},getInfo:()=>({usbVendorId:0x9999,usbProductId:1})})}});"""
+DEAD = r"""(()=>{const o=new Set();for(const e of modalBody.querySelectorAll('[onclick],[onchange],[oninput]'))for(const a of ['onclick','onchange','oninput'])for(const f of (e.getAttribute(a)||'').matchAll(/(?<![.\w'"])([A-Za-z_]\w*)\s*\(/g)){if(['if','typeof','function'].includes(f[1]))continue;let t='';try{t=eval('typeof '+f[1])}catch(_){}if(t!=='function')o.add(f[1])}return [...o]})()"""
 LEFT = r"""(()=>{const a=[],w=document.createTreeWalker(document.querySelector('.modal'),4);while(w.nextNode()){const e=w.currentNode;if(/[\u0600-\u06ff]/.test(e.data)&&e.parentElement.offsetParent&&e.parentElement.tagName!=='OPTION')a.push(e.data.trim())}document.querySelectorAll('.modal input').forEach(i=>{if(/[\u0600-\u06ff]/.test(i.value+i.placeholder)&&i.offsetParent)a.push(i.value||i.placeholder)});const m=document.querySelector('.modal'),r=m.getBoundingClientRect(),mb=document.getElementById('modalBody');const ttl=(document.getElementById('modalTitle')?.textContent||'').trim();return [a,r.top<-1||r.bottom>innerHeight+1||r.left<-1||r.right>innerWidth+1,mb.scrollWidth>mb.clientWidth+4,ttl]})()"""
 MAIN = r"""(()=>{const a=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const e=w.currentNode,p=e.parentElement;if(/[\u0600-\u06ff]/.test(e.data)&&!p.closest('script,style,[data-raw],.lang-pick,.lang-menu')&&p.getClientRects().length)a.push(e.data.trim())}return a})()"""
 DOCK_OVERLAP = r"""(()=>{const g1=document.getElementById('btnLineToolsToggle').getBoundingClientRect(),g2=document.getElementById('btnTaskbarBelow').getBoundingClientRect();return !(g1.right<=g2.left+0.5||g2.right<=g1.left+0.5||g1.bottom<=g2.top+0.5||g2.bottom<=g1.top+0.5)})()"""
@@ -82,7 +83,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -130,6 +131,29 @@ async def main():
                     (left[:5], 'out' if out else '', 'xov' if xov else '', f'title={ttl!r} prev={prev_title!r}'),
                 )
                 prev_title = ttl
+                dead = await pg.evaluate(DEAD)
+                if dead:
+                    check(f'{lang}: window {m}: every button calls a function that exists', False, dead)
+            # Assistant: opens, answers go to the right subject, the microphone stops when another window opens
+            await pg.evaluate("openModal('ai_voice')")
+            await pg.wait_for_timeout(200)
+            left, out, xov, ttl = await pg.evaluate(LEFT)
+            check(f'{lang}: assistant opens inside the window', not out and not xov and bool(ttl), (out, xov, ttl))
+            if lang != 'ar':
+                await pg.evaluate("ERT_AI_VOICE.runAdvisorForm()")
+                await pg.wait_for_timeout(150)
+                left += (await pg.evaluate(LEFT))[0] + await pg.evaluate("""(()=>{const o=[];for(const q of ['Current survey summary','Compare all arrays','equation','red electrodes','safety','usb','how do I export','font','Explain the Pole-Pole array','equatorial','zzqq']){const a=ERT_AI_VOICE.generateAnswer(q),d=document.createElement('div');d.innerHTML=L10N.html(a.html+a.acts.map(x=>'<p>'+x.lbl+'</p>').join(''));const m=/[\\u0600-\\u06ff][^\\n]*/.exec(d.textContent);if(m)o.push(q+': '+m[0].slice(0,60))}return o})()""")
+                check(f'{lang}: the assistant has no Arabic', not left, left[:5])
+            if lang == 'ar':
+                acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
+                  for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
+                  const g=q=>ERT_AI_VOICE.generateAnswer(q).html;
+                  return {dead:[...f],red:g('حل الأقطاب الحمراء وارتفاع RMS').includes('الصيانة'),fault:g('ما معنى FAULT_LATCHED').includes('FAULT_LATCHED'),scan:!g('before the scan').includes('الخطة العلمية'),sq:!g('مسح مربع').includes('Square Array')}})()""")
+                check('assistant: buttons work and questions reach the right answer', not acts['dead'] and all(acts[k] for k in ('red', 'fault', 'scan', 'sq')), acts)
+                mic = await pg.evaluate("""(async()=>{let on=0;const was=[window.SpeechRecognition,window.webkitSpeechRecognition];window.SpeechRecognition=class{start(){on++}abort(){on--}};ERT_AI_VOICE.toggleDictation();const a=on;openModal('manual');const b=on;[window.SpeechRecognition,window.webkitSpeechRecognition]=was;return [a,b]})()""")
+                check('assistant: the microphone stops when another window opens', mic == [1, 0], mic)
+                duck = await pg.evaluate("""(()=>{const f=speechSynthesis.getVoices,k=speechSynthesis.speak;speechSynthesis.getVoices=()=>[];speechSynthesis.speak=()=>{};const v=SND.getCfg(),kept=()=>Object.values(localStorage).filter(x=>/"vol"/.test(x)).map(x=>JSON.parse(x).vol)[0];SND.setCfg({vol:80,mute:false});const real=SND.duck,said=[];SND.duck=x=>{said.push(x);real(x)};S.settingsPage='ai_voice_cfg';openModal('settings');ERT_AI_VOICE.testVoice();const r=[said.some(x=>x<1),kept()];openModal('about');r.push(said.at(-1)===1&&SND.getCfg().vol===80);SND.duck=real;SND.setCfg({vol:v.vol,mute:v.mute});speechSynthesis.getVoices=f;speechSynthesis.speak=k;return r})()""")
+                check('assistant: the lowered program sound is never saved and comes back', duck == [True, 80, True], duck)
             # Verify power modal has 4 real action buttons
             await pg.evaluate("openModal('power')")
             await pg.wait_for_timeout(120)
@@ -137,6 +161,23 @@ async def main():
             check(f'{lang}: power modal renders 4 action buttons', pwr_cnt == 4, f'got {pwr_cnt}')
             check(f'{lang}: no page errors', not pg.er, pg.er)
             await pg.context.close()
+
+        # 2b. Settings are a window of their own: nothing pressed in them may lead out, and every page has a way back
+        pg = await new_page(1366, 768, 'ar'); lost = []
+        for k in ('home', 'ctl', 'tools', 'lang', 'maps', 'screen', 'sound', 'ai_voice_cfg', 'time', 'lock', 'google', 'offline', 'W:safe', 'W:saved_pins'):
+            go = f"closeModal(true);openSettings('{k}')" if k[:2] != 'W:' or k == 'W:safe' else f"closeModal(true);openSettings('tools');openModal('{k[2:]}')"
+            await pg.evaluate(go); n = await pg.evaluate("document.querySelectorAll('#modalBody button').length")
+            for i in range(n):
+                await pg.evaluate(go)
+                hit = await pg.evaluate("""i=>{const e=document.querySelectorAll('#modalBody button')[i],f=e&&e.getAttribute('onclick')||'';if(!e||e.disabled||/startPick|lockDeviceNow|flyTo|forceHard|signIn|confirm|reload/.test(f))return '';e.click();return f||e.innerText}""", i)
+                await pg.wait_for_timeout(25)
+                if hit and not await pg.evaluate(f"document.getElementById('modalBg').classList.contains('open')&&S._inSet&&({str(k == 'home').lower()}||document.getElementById('modalBackSettingsBtn').offsetParent!==null)"): lost.append((k, hit[:60]))
+        check('settings: no button leads out', not lost, lost)
+        await pg.evaluate("closeModal(true);openSettings('time');saveAppSettings()"); check('settings: saving stays on the page', await pg.evaluate("S.openModalId==='settings'&&S.settingsPage==='time'"))
+        await pg.evaluate("openSettings('tools');openModal('saved_pins');openModal('save_pin');savePinFromModal()"); check('settings: a saved place returns to the list of places', await pg.evaluate("S.openModalId") == 'saved_pins')
+        await pg.evaluate("settingsBack()"); one = await pg.evaluate("S.openModalId+S.settingsPage"); await pg.evaluate("settingsBack()"); two = await pg.evaluate("S.openModalId+S.settingsPage"); check('settings: back goes step by step to the first page', (one, two) == ('settingstools', 'settingshome'), (one, two))
+        await pg.evaluate("modalBg.click()"); stay = await pg.evaluate("S.openModalId"); await pg.click('.modal-h [data-i18n=closeBtn]'); check('settings: only the close button leaves', stay == 'settings' and await pg.evaluate("S.openModalId") is None)
+        await pg.evaluate("openModal('files');closeModal()"); check('a window opened outside the settings closes as before', await pg.evaluate("!S.openModalId&&!modalBg.classList.contains('open')")); await pg.context.close()
 
         # 3. Item 4 — Square survey line-by-line, squarePlanDrag, save/dedup, rename, restore after reload
         pg = await new_page(1366, 768, 'ar')
@@ -330,7 +371,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
