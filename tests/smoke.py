@@ -82,8 +82,8 @@ async def main():
             check(f'opens at {w}x{h} (no errors, DOCK non-overlap)', not pg.er and not ov, (pg.er, f'dock_overlap={ov}'))
             await pg.context.close()
 
-        # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE & TR (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr'):
+        # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -92,6 +92,16 @@ async def main():
             if lang != 'ar':
                 left_main = await pg.evaluate(MAIN)
                 check(f'{lang}: main screen has no Arabic', not left_main, left_main[:8])
+            nm = await pg.evaluate(r"""(()=>{ const loc=/[Mm]atrice compl|[Mm]atriz compl|Vollmatrix|[Tt]am matris|матриц|Шлюмберже|[Дд]иполь|[Dd]ip[oô]lo?-[Dd]ip|شلمبرجير|فينر|مصفوفة كاملة|المصفوفة الكاملة|ثنائي القطب/, t=[];
+              for(const k of ['full_matrix','wenner','schlum','dipole','gradient','pole_dipole','pole_pole','reciprocal']) if(loc.test(ERT_LIBRARY.arrays[k].ar + ERT_LIBRARY.arrays[k].en)) t.push(k);
+              const m = document.body.innerText.match(loc); if(m) t.push(m[0]); const r = L10N.html(buildAiReportHtml(getClientMeta(), runAiInterpretation())).match(loc); if(r) t.push('report:' + r[0]); return t })()""")
+            check(f'{lang}: array names are English', not nm, nm)
+            dg = await pg.evaluate(r"""(()=>{ const bad=[...document.querySelectorAll('input')].filter(e=>/^(number|date|time)$/.test(e.type)&&/^(ar|fa|ur)/.test(e.closest('[lang]').lang)).map(e=>e.id); if(/[\u0660-\u0669\u06f0-\u06f9]/.test(document.body.innerText)) bad.push('text');
+              const i=document.createElement('input'); document.body.append(i); i.value='موقع ١٢'; i.dispatchEvent(new Event('input',{bubbles:true})); if(i.value!=='موقع 12') bad.push('typed'); i.remove(); return bad })()""")
+            check(f'{lang}: digits are English', not dg, dg)
+            if lang == 'ru':
+                lat = await pg.evaluate(r"document.body.innerText.match(/\d ?(?:m|ms|cm|mA|mV)\b|Ω/g)||[]")
+                check('ru: units are written in Cyrillic', not lat, lat[:8])
             check(f'{lang}: product name is not cut in the header', await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('.brand-txt'))"))
             if lang not in ('ar', 'en'):
                 miss = await pg.evaluate(f"L10N.missing('{lang}')")
@@ -338,8 +348,8 @@ async def main():
         check('mcu/guards/safety: no page errors', not pg.er, pg.er)
         await pg.context.close()
 
-        # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE & TR, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr'):
+        # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
+        for lang in ('ar', 'en', 'de', 'tr', 'ru'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
