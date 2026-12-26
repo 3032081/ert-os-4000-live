@@ -139,8 +139,11 @@ async def main():
             await pg.wait_for_timeout(200)
             left, out, xov, ttl = await pg.evaluate(LEFT)
             check(f'{lang}: assistant opens inside the window', not out and not xov and bool(ttl), (out, xov, ttl))
-            if lang != 'ar' and left:
-                print(f'note {lang}: the assistant still shows Arabic', left[:3])
+            if lang != 'ar':
+                await pg.evaluate("ERT_AI_VOICE.runAdvisorForm()")
+                await pg.wait_for_timeout(150)
+                left += (await pg.evaluate(LEFT))[0] + await pg.evaluate("""(()=>{const o=[];for(const q of ['Current survey summary','Compare all arrays','equation','red electrodes','safety','usb','how do I export','font','Explain the Pole-Pole array','equatorial','zzqq']){const a=ERT_AI_VOICE.generateAnswer(q),d=document.createElement('div');d.innerHTML=L10N.html(a.html+a.acts.map(x=>'<p>'+x.lbl+'</p>').join(''));const m=/[\\u0600-\\u06ff][^\\n]*/.exec(d.textContent);if(m)o.push(q+': '+m[0].slice(0,60))}return o})()""")
+                check(f'{lang}: the assistant has no Arabic', not left, left[:5])
             if lang == 'ar':
                 acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
                   for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
@@ -149,6 +152,8 @@ async def main():
                 check('assistant: buttons work and questions reach the right answer', not acts['dead'] and all(acts[k] for k in ('red', 'fault', 'scan', 'sq')), acts)
                 mic = await pg.evaluate("""(async()=>{let on=0;const was=[window.SpeechRecognition,window.webkitSpeechRecognition];window.SpeechRecognition=class{start(){on++}abort(){on--}};ERT_AI_VOICE.toggleDictation();const a=on;openModal('manual');const b=on;[window.SpeechRecognition,window.webkitSpeechRecognition]=was;return [a,b]})()""")
                 check('assistant: the microphone stops when another window opens', mic == [1, 0], mic)
+                duck = await pg.evaluate("""(()=>{const f=speechSynthesis.getVoices,k=speechSynthesis.speak;speechSynthesis.getVoices=()=>[];speechSynthesis.speak=()=>{};const v=SND.getCfg(),kept=()=>Object.values(localStorage).filter(x=>/"vol"/.test(x)).map(x=>JSON.parse(x).vol)[0];SND.setCfg({vol:80,mute:false});const real=SND.duck,said=[];SND.duck=x=>{said.push(x);real(x)};S.settingsPage='ai_voice_cfg';openModal('settings');ERT_AI_VOICE.testVoice();const r=[said.some(x=>x<1),kept()];openModal('about');r.push(said.at(-1)===1&&SND.getCfg().vol===80);SND.duck=real;SND.setCfg({vol:v.vol,mute:v.mute});speechSynthesis.getVoices=f;speechSynthesis.speak=k;return r})()""")
+                check('assistant: the lowered program sound is never saved and comes back', duck == [True, 80, True], duck)
             # Verify power modal has 4 real action buttons
             await pg.evaluate("openModal('power')")
             await pg.wait_for_timeout(120)

@@ -10,7 +10,7 @@ window.ERT_BOOKS.maintenanceFull = function(ctx){
 | المكوّن | الدورية | إجراء الصيانة القياسي | المعيار المقبول للنجاح
 | الأوتاد المعدنية (Stainless Steel) | بعد كل يوم عمل | غسل بالماء العذب لإزالة الأملاح والطين، تجفيف كامل، وفحص الاستقامة والسن المدبب | خالية من الصدأ والانحناء؛ مقاومة طرفية < 0.2 Ω
 | مشابك الأقطاب (Take-out Clips) | بعد كل يوم عمل | تنظيف فكوك النحاس/الفولاذ بفرشاة سلك ناعمة ومنظف تلامس جاف وفحص قوة النابض | تماس محكم بلا اهتزاز أو أكسدة خضراء
-| كابلات الأقطاب متعددة القلوب | أسبوعياً | فحص العزل الخارجي ضد الشقوق/القطع، قياس الاستمرارية لكل قلب، وقياس العزل بين القلوب | استمرارية < 2 Ω • عزل > 100 MΩ عند 250V DC
+| كابلات الأقطاب متعددة القلوب | أسبوعياً | فحص العزل الخارجي ضد الشقوق/القطع، قياس الاستمرارية لكل قلب، وقياس العزل بين القلوب | استمرارية < 2 Ω • عزل > 100 MΩ عند 250V DC — يقيسه فني كهرباء مؤهل والكابل مفصول عن الجهاز والأقطاب ولا يلمسه أحد، ثم يُفرّغ
 | موصلات الشاسيه والمنافذ | شهرياً | نفخ غبار بهواء جاف، مسح بمنظف إلكترونيات غير موصل، وفحص أغطية الحماية المطاطية (IP) | منافذ نظيفة جافة خالية من الرمل والرطوبة
 | البطارية (مسودة: LiFePO4 24V / 10Ah) | قبل وبعد كل رحلة | شحن بشاحن LiFePO4 معتمد (8S)، عدم التفريغ تحت 20%، وتخزينها عند 50–60% شحن في مكان معتدل | حرارة طبيعية أثناء الشحن وتوازن خلايا سليم
 | الحاسوب الميداني وذاكرة التخزين | شهرياً | تصدير نسخة احتياطية كاملة \`.ert.json\`، تنظيف الملفات المؤقتة القديمة، والتأكد من تحديث النسخة الأوفلاين | مساحة تخزين متاحة > 30% + نسختان احتياطيتان
@@ -50,7 +50,7 @@ window.ERT_BOOKS.maintenanceFull = function(ctx){
 | Subsystem | Interval | Required Maintenance | Acceptance Criterion
 | Stainless Steel Stakes | Daily (post-survey) | Wash off salt/mud with fresh water, dry completely, check straightness | Rust-free, tip intact, terminal R < 0.2 Ω
 | Take-out Clips | Daily | Clean jaws with fine wire brush & dry contact cleaner, check spring tension | Firm grip, no green oxidation
-| Multi-core Electrode Cables | Weekly | Inspect jacket for cuts, test conductor continuity and inter-core insulation | Continuity < 2 Ω • Insulation > 100 MΩ at 250 V DC
+| Multi-core Electrode Cables | Weekly | Inspect jacket for cuts, test conductor continuity and inter-core insulation | Continuity < 2 Ω • Insulation > 100 MΩ at 250 V DC — by a qualified electrician, cable disconnected from instrument and stakes, nobody touching it, then discharged
 | Chassis Ports & Seals | Monthly | Blow dust with dry air, wipe with non-conductive cleaner, verify IP seals | Dry, sand-free connectors
 | Battery (Draft: LiFePO4 24V/10Ah) | Every trip | Charge with approved 8S LiFePO4 charger, avoid <20% DoD, store at 50–60% | Normal temperature & balanced cells
 | Field PC & Archive | Monthly | Export full \`.ert.json\` backup, verify offline PWA/HTML copy | >30% free storage + 2 independent backups
@@ -160,7 +160,7 @@ window.ERT_BOOKS.commsFull = function(ctx){
 | RS232 | منفذ COM صناعي مباشر | 9600–115200 bps | للكابلات القصيرة (<15 م) داخل محطات القياس
 | RS485 | تفاضلي نصف مزدوج (Modbus RTU / CRC-16) | 9600–115200 bps | مقاوم للتشويش حتى 1200 م مع مقاومة إنهاء 120 Ω
 | CAN / CAN-FD | وضع الاستماع فقط (Listen-Only) | 250k / 500k bps | قراءة إطارات التشخيص دون إرسال أوامر تشغيل
-| Fiber Optic | وصلة ألياف ضوئية تسلسلية | 115200 bps | عزل جلفاني ضوئي بين الحاسوب ووحدة القياس
+| Fiber Optic | وصلة ألياف ضوئية تسلسلية | 115200 bps | العزل يعتمد على المحوّل والكابل ويجب قياسه؛ البرنامج لا يفحصه
 | Bluetooth | Web Bluetooth BLE / SPP | — | قراءة لاسلكية قريبة المدى
 | Wi-Fi | WebSocket / TCP محلي | LAN / AP | مراقبة لاسلكية على الشبكة المحلية
 | Ethernet LAN | TCP/IP Telemetry | 100/1000 Mbps | للربط المختبري الثابت
@@ -174,7 +174,7 @@ The Microcontroller Center (\`openModal("mcu")\`) surveys all 9 communication ch
 | RS232 | Industrial COM port | 9600–115200 bps | Short links (<15 m)
 | RS485 | Half-duplex differential (Modbus RTU / CRC-16) | 9600–115200 bps | Long noise-immune runs up to 1200 m with 120 Ω termination
 | CAN / CAN-FD | Listen-Only diagnostic mode | 250k / 500k bps | Passive telemetry inspection only
-| Fiber Optic | Optical serial link | 115200 bps | Galvanic optical isolation
+| Fiber Optic | Optical serial link | 115200 bps | Isolation depends on the adapter and cable and must be measured; the program does not check it
 | Bluetooth | Web Bluetooth BLE / SPP | — | Short-range wireless read-only link
 | Wi-Fi | Local WebSocket / TCP | LAN / AP | Local wireless monitoring
 | Ethernet LAN | TCP/IP Telemetry | 100/1000 Mbps | Fixed bench/station link

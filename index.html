@@ -4684,7 +4684,7 @@ function settingsBack(){
 }
 function openModal(id){
   const was = S.openModalId, bg = document.getElementById('modalBg'), box = bg.querySelector('.modal'), inSet = id === 'settings' || !!(was && S._inSet);
-  if(was === 'ai_voice' && id !== was && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll();
+  if(was && id !== 'ai_voice' && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); // no microphone or voice behind another window
   let T = inSet && S._inSet && S._setTrail || []; if(id === 'settings') T = []; else if(inSet && was !== id){ const k = T.indexOf(id); T = k >= 0 ? T.slice(0, k) : [...T, was]; }
   S._setTrail = T; S._inSet = inSet; S.openModalId = id; const pg = S.settingsPage || 'home'; if(id === 'settings') S._setRoot = pg;
   const t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn'), key = id + (id === 'settings' ? pg : ''), nav = document.getElementById('setNav'), list = inSet && !(id === 'settings' && pg === 'home');
@@ -10910,13 +10910,15 @@ window.ERT_AI_VOICE = (() => {
   }
 
   const history = [];
+  const arUi = () => (document.documentElement.lang || 'ar') === 'ar', two = () => arUi() ? 0 : 1; // the texts are Arabic here; other languages come from the phrase tables of L10N
+  const say = h => arUi() ? h : L10N.html(h);
   let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _speakSeq = 0;
 
   const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const langBcp = () => ({ ar:'ar-EG', en:'en-US', fr:'fr-FR', es:'es-ES', de:'de-DE', tr:'tr-TR', ru:'ru-RU', zh:'zh-CN' }[document.documentElement.lang || 'ar'] || 'ar-EG');
 
-  const FEM_RX = /female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(1|3|f)/i;
-  const MALE_RX = /male|man|boy|shakir|naayf|maged|tarik|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(2|4|m)/i;
+  const FEM_RX = /(?<![a-z])(?:female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(?:1|3|f))(?![a-z])/i; // whole names only: «German» holds «man», «Italian» holds «ali»
+  const MALE_RX = /(?<![a-z])(?:male|man|boy|shakir|naayf|maged|tarik|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(?:2|4|m))(?![a-z])/i;
 
   function detectVoiceGender(v){
     const n = ((v && v.name) || '') + ' ' + ((v && v.voiceURI) || '');
@@ -10989,7 +10991,7 @@ window.ERT_AI_VOICE = (() => {
   }
 
   function cleanForSpeech(html){
-    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    const tmp = document.createElement('div'); tmp.innerHTML = say(html);
     tmp.querySelectorAll('button,svg,.ai-msg-acts').forEach(e => e.remove());
     const raw = (tmp.innerText || '').replace(/[🔬🎯⚡📐🛠️🛡️🔌📤🌊🥇🕳️🏺⛏️🪨📞🎤🔊📘📖💡⚠️✅❌•★☆🍎🤖🐢🐇]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 760);
     return expandUnitsForSpeech(raw);
@@ -11174,7 +11176,7 @@ window.ERT_AI_VOICE = (() => {
       if(tm) tm.textContent = `${String(Math.floor(callSec/60)).padStart(2,'0')}:${String(callSec%60).padStart(2,'0')}`;
     }, 1000);
     const greet = 'أهلاً بك، أنا المتحدث الذكي لمنظومة ERT PRO AI 4000. تفضل بسؤالك عن أي مصفوفة أو معادلة أو هدف تريد استكشافه.';
-    speakText(greet, () => { if(callActive) startListening(true); });
+    speakText(say(greet), () => { if(callActive) startListening(true); });
   }
 
   // ---- SCIENTIFIC TARGET PLANNER ENGINE ----
@@ -11334,10 +11336,10 @@ window.ERT_AI_VOICE = (() => {
             ${m.svg || ''}
             <div class="lib-eq" style="font-size:13px;padding:6px 8px;margin:6px 0">${m.k}</div>
             ${m.order ? `<p style="margin:4px 0"><b>ترتيب الأقطاب:</b> <b dir="ltr">${m.order}</b></p>` : ''}
-            <p style="margin:5px 0"><b>🔬 الفكرة الفيزيائية:</b> ${m.idea[0]}</p>
-            <p style="margin:5px 0;color:#86efac"><b>✅ نقاط القوة:</b> ${m.strong[0]}</p>
-            <p style="margin:5px 0;color:#fca5a5"><b>⚠️ نقاط الضعف:</b> ${m.weak[0]}</p>
-            <p style="margin:5px 0;color:#fde68a"><b>🎯 متى تُستخدم:</b> ${m.use[0]}</p>
+            <p style="margin:5px 0"><b>🔬 الفكرة الفيزيائية:</b> ${m.idea[two()]}</p>
+            <p style="margin:5px 0;color:#86efac"><b>✅ نقاط القوة:</b> ${m.strong[two()]}</p>
+            <p style="margin:5px 0;color:#fca5a5"><b>⚠️ نقاط الضعف:</b> ${m.weak[two()]}</p>
+            <p style="margin:5px 0;color:#fde68a"><b>🎯 متى تُستخدم:</b> ${m.use[two()]}</p>
             <p style="margin:5px 0"><b>📏 بإعداداتك الحالية (${S.count} قطب، a=${spM().toFixed(2)}م):</b> ${qArr.length} قراءة • أقصى عمق متوسط <b>${(qArr.reach * spM()).toFixed(1)}م</b>.</p>`,
           acts: [
             { lbl:`⚡ تطبيق ${nm} الآن`, cls:'btn-gold', fn:`ERT_LIBRARY.applyArray('${k}')` },
@@ -11348,7 +11350,7 @@ window.ERT_AI_VOICE = (() => {
         return {
           html: `<b dir="ltr" style="color:#fde047;font-size:15px">📐 دراسة مرجعية لمصفوفة ${nm} (خارج الخط المستقيم)</b>
             <div class="lib-eq" style="font-size:13px;padding:6px 8px;margin:6px 0">${om.k}</div>
-            <p style="margin:5px 0"><b>🔬 الوصف العلمي:</b> ${om.t[0]}</p>
+            <p style="margin:5px 0"><b>🔬 الوصف العلمي:</b> ${om.t[two()]}</p>
             <p style="margin:5px 0;color:#fde68a">⚠️ أقطاب هذه المصفوفة ليست على خط واحد مستقيم، لذلك يشرحها البرنامج علمياً في المكتبة ولا يقيسها على كابل خطي واحد.</p>`,
           acts: [{ lbl:'📖 فتح كتيب المصفوفات', cls:'btn-sky', fn:"openModal('manual');ERT_LIBRARY.select('arrays')" }]
         };
@@ -11366,7 +11368,7 @@ window.ERT_AI_VOICE = (() => {
     ].find(([, rx]) => rx.test(ql));
     if(targetHit){
       const dMatch = ql.match(/(\d+(?:\.\d+)?)\s*(?:متر|م\b|m\b)/) || ql.match(/عمق\s*(\d+(?:\.\d+)?)/);
-      const wMatch = ql.match(/(?:عرض|حجم|قطر)\s*(\d+(?:\.\d+)?)/);
+      const wMatch = ql.match(/(?:عرض|حجم|قطر|width|wide|size)\s*(?:of\s*)?(\d+(?:\.\d+)?)/);
       const depth = dMatch ? parseFloat(dMatch[1]) : (targetHit[0] === 'water' ? 35 : targetHit[0] === 'arch' ? 8 : 15);
       const width = wMatch ? parseFloat(wMatch[1]) : (targetHit[0] === 'water' ? 12 : 3);
       const soil = /ضيق|مباني|محصور|tight/.test(ql) ? 'tight' : /صخر|صلد|rock/.test(ql) ? 'rock' : /رطب|طين|ضوضاء|زراع|wet/.test(ql) ? 'wet' : 'dry';
@@ -11389,7 +11391,7 @@ window.ERT_AI_VOICE = (() => {
             <li><b>🕳️ فراغات وعروق عميقة (15–80م):</b> <b dir="ltr">Pole-Dipole (Fwd + Rev)</b> (أعمق بكثير مع إلغاء عدم التماثل).</li>
             <li><b>📏 مساحات ضيقة جداً أو أعماق كبيرة:</b> <b dir="ltr">Pole-Pole</b> (أكبر عمق متوسط وتغطية أفقية).</li>
             <li><b>🌊 مياه جوفية وطبقات أفقية:</b> <b dir="ltr">Wenner-Schlumberger</b> أو <b dir="ltr">Wenner-Alpha</b> (أقوى إشارة SNR).</li>
-            <li><b>🪨 مقارنة جانبية وشقوق:</b> <b dir="ltr">Wenner-Beta</b> و<b dir="ltr">Wenner-Gamma</b> على الخط، و<b dir="ltr">Square Array (α/β)</b> كدراسة مرجعية خارج الخط المستقيم.</li>
+            <li><b>🪨 مقارنة جانبية وشقوق:</b> <b dir="ltr">Wenner-Beta</b> و <b dir="ltr">Wenner-Gamma</b> على الخط، و <b dir="ltr">Square Array (α/β)</b> كدراسة مرجعية خارج الخط المستقيم.</li>
             <li><b>✅ فحص جودة البيانات وفرز الضوضاء:</b> <b dir="ltr">Reciprocal QC</b> (نظرية التبادل لهلمهولتز).</li>
           </ul>`,
         acts: [{ lbl:'📐 فتح كتيب المصفوفات والمعادلات', cls:'btn-gold', fn:"openModal('manual');ERT_LIBRARY.select('arrays')" }]
@@ -11397,7 +11399,7 @@ window.ERT_AI_VOICE = (() => {
     }
 
     // 5. Equations & physics laws
-    const isFault = /(صيان|عطل|أعطال|تلامس|قطب أحمر|(أقطاب|الأقطاب) (ال)?حمراء|مشكلة|\brc\b|maintenance|fault|trouble)/.test(ql); // a repair question may name RMS too
+    const isFault = /(صيان|عطل|أعطال|تلامس|قطب أحمر|(أقطاب|الأقطاب) (ال)?حمراء|red electrode|مشكلة|\brc\b|maintenance|fault|trouble)/.test(ql); // a repair question may name RMS too
     if(!isFault && /(معادل|قانون|قوانين|حساب(?!\s*(google|جوجل))|rms|edwards|إدواردز|معامل|اوم|أوم|chargeability|استقطاب|equation|formula)/.test(ql)){
       const a = spM().toFixed(2);
       return {
@@ -11443,7 +11445,7 @@ window.ERT_AI_VOICE = (() => {
     }
 
     // 8. MCU & Comms
-    if(/(ميكرو|كنترولر|اتصال|usb|rs485|rs232|bluetooth|بلوتوث|واي فاي|wifi|\bcan\b|فايبر|تعريف|mcu|port|driver)/.test(ql)){
+    if(/(ميكرو|كنترولر|اتصال|usb|rs485|rs232|bluetooth|بلوتوث|واي فاي|wifi|\bcan\b|فايبر|تعريف|mcu|\bports?\b|driver)/.test(ql)){
       return {
         html: `<b style="color:#fde047">🔌 نافذة الميكروكنترولر والاتصال (للقراءة فقط):</b>
           <p style="margin:5px 0">تعرض النافذة قنوات الاتصال المختلفة (<b>USB / RS232 / RS485 / Bluetooth / Wi-Fi / Ethernet / CAN / Fiber / Remote</b>) وتدعم قراءة الهوية والنبض فقط دون إرسال أي أوامر تشغيل أو حقن إلى العتاد.</p>`,
@@ -11495,8 +11497,8 @@ window.ERT_AI_VOICE = (() => {
       if(score > bestScore){ bestScore = score; bestDoc = d; }
     });
     if(bestDoc && bestScore > 0){
-      const docTitle = Array.isArray(bestDoc.t) ? bestDoc.t[0] : bestDoc.title;
-      const docSub = Array.isArray(bestDoc.s) ? bestDoc.s[0] : bestDoc.subtitle;
+      const docTitle = Array.isArray(bestDoc.t) ? bestDoc.t[two()] : bestDoc.title;
+      const docSub = Array.isArray(bestDoc.s) ? bestDoc.s[two()] : bestDoc.subtitle;
       return {
         html: `<b style="color:#fde047">📚 وجدت الإجابة التفصيلية في كتيب «${bestDoc.icon || '📘'} ${docTitle}»:</b>
           <p style="margin:6px 0">${docSub} — يمكنك فتح الكتيب مباشرة للقراءة الكاملة أو التحميل والطباعة، أو صياغة سؤالك بشكل أدق (مثل ذكر نوع الهدف والعمق المطلوب لأحسب لك خطة علمية جاهزة للتطبيق).</p>`,
@@ -11733,7 +11735,7 @@ window.ERT_AI_VOICE = (() => {
 
   function open(t, b){
     t.textContent = '🎙️ المتحدث الذكي الشامل ومخطط الاستكشاف العلمي — TerraMind AI';
-    b.innerHTML = `<div class="ai-shell" data-raw="1">
+    b.innerHTML = `<div class="ai-shell" ${arUi() ? 'data-raw="1"' : ''}>
       <div class="ai-chat-col">
         <div class="ai-call-bar">
           <div id="aiVoiceOrb" class="ai-orb">🎙️</div>
@@ -11874,6 +11876,255 @@ const L10N = (() => {
     "◀ رجوع للإعدادات":"◀ Back to Settings",
     "↺ حجم تلقائي":"↺ Auto Size",
     "اسحب لتغيير الحجم • نقر مزدوج للحجم التلقائي":"Drag to resize • double-click for auto size",
+    "TerraMind AI • المتحدث والمستشار الهندسي":"TerraMind AI • Voice and engineering assistant",
+    "جاهز للكتابة أو الإملاء الصوتي أو الاتصال المباشر":"Ready for typing, dictation or a live call",
+    "📞 اتصال صوتي مباشر":"📞 Live voice call",
+    "⏹ إيقاف الصوت":"⏹ Stop voice",
+    "🔊 نطق الرد":"🔊 Read replies aloud",
+    "🎙️ أهلاً بك في المتحدث الذكي الشامل — TerraMind AI":"🎙️ Welcome to the TerraMind AI assistant",
+    "أنا مستشارك الجيوفيزيائي والهندسي المتكامل لمنظومة":"I am your geophysics and engineering assistant for",
+    ". يمكنك التحدث معي":". You can talk to me",
+    "كتابياً":"in writing",
+    "أو عبر":"or with",
+    "🎤 فويس يكتب":"🎤 Dictate",
+    "أو بدء":"or start a",
+    "للسؤال عن أي مصفوفة أو معادلة أو عطل أو حالة مسحك الحالي.":"to ask about any array, equation, fault or the state of your current survey.",
+    "جديد:":"New:",
+    "أعطني مواصفات الهدف في لوحة «مخطط الاستكشاف الذكي» (أو اكتبها هنا) لأحسب لك خطة علمية متكاملة قابلة للتطبيق الفوري بضغطة واحدة!":"Give me the details of the target in the «Survey planner» panel (or write them here) and I will work out a complete plan that you can apply with one press.",
+    "📊 ملخص المسح الحالي":"📊 Current survey summary",
+    "📐 قارن بين المصفوفات":"📐 Compare the arrays",
+    "📊 ملخص مسحي الآن":"📊 My survey now",
+    "🥇 خطة ذهب 15م":"🥇 Gold plan 15 m",
+    "🕳️ فراغ صخري 18م":"🕳️ Void in rock 18 m",
+    "🌊 مياه جوفية 45م":"🌊 Groundwater 45 m",
+    "🛠️ حل الأعطال":"🛠️ Solve faults",
+    "🛡️ السلامة والمواصفات":"🛡️ Safety and specifications",
+    "📤 التصدير وبرامج التحليل":"📤 Export and analysis programs",
+    "ℹ️ ملاحظة خصوصية: عند تفعيل الميكروفون أو الاتصال الصوتي قد يرسل المتصفح الصوت إلى خدمة التعرف الصوتي عبر الإنترنت.":"ℹ️ Privacy: when the microphone or voice call is on, the browser may send the sound to an online speech recognition service.",
+    "🎯 مخطط الاستكشاف الذكي":"🎯 Survey planner",
+    "أدخل مواصفات الهدف المطلوب البحث عنه لتحصل على خطة علمية مدروسة (المصفوفة، المسافة، العمق، الحقن) وتطبقها فوراً:":"Enter the details of the target to get a survey plan (array, spacing, depth, injection), then apply it at once:",
+    "نوع الهدف المطلوب:":"Target type:",
+    "🕳️ فراغات وكهوف وأنفاق":"🕳️ Voids, caves and tunnels",
+    "🏛️ غرف وجدران ومنشآت مدفونة":"🏛️ Buried chambers, walls and structures",
+    "🌊 مياه جوفية / خزان مائي":"🌊 Groundwater / aquifer",
+    "⛏️ خامات معدنية وكبريتيدات":"⛏️ Metal ores and sulfides",
+    "🪨 شقوق وفوالق واتجاه صخري":"🪨 Fractures, faults and rock direction",
+    "العمق المتوقع (م):":"Expected depth (m):",
+    "عرض الهدف (م):":"Target width (m):",
+    "طبيعة الأرض والموقع:":"Ground and site:",
+    "🏜️ تربة جافة / صحراوية":"🏜️ Dry / desert soil",
+    "🪨 صخر جيري / صلد":"🪨 Limestone / hard rock",
+    "🌿 تربة رطبة / زراعية / ضوضاء عالية":"🌿 Wet soil / farmland / high noise",
+    "🧱 مساحة ضيقة محصورة بين مباني":"🧱 Narrow space between buildings",
+    "عدد الأقطاب المتاح:":"Electrodes available:",
+    "🧠 احسب الخطة العلمية المقترحة":"🧠 Work out the suggested plan",
+    "📚 فتح المكتبة والكتالوجات":"📚 Open the library",
+    "✍️ اكتب سؤالك هنا أو اضغط «🎤 فويس يكتب» أو «📞 اتصال صوتي»...":"✍️ Type your question here, or press «🎤 Dictate» or «📞 Live voice call»...",
+    "📊 التقرير اللحظي لحالة الجهاز والمسح الحالي (محاكاة — ليست نتائج ميدانية):":"📊 State of the device and the current survey (simulation — not field results):",
+    "المصفوفة النشطة:":"Active array:",
+    "عدد الأقطاب:":"Electrodes:",
+    "16 قطب •":"16 electrodes •",
+    "المسافة a:":"Spacing a:",
+    "10.25م •":"10.25 m •",
+    "153.8م.":"153.8 m.",
+    "العمق المستهدف / الفعلي / الأقصى المتوسط:":"Target / actual / greatest median depth:",
+    "30م /":"30 m /",
+    "30.0م":"30.0 m",
+    "/ أقصى وصول 30.3م.":"/ greatest reach 30.3 m.",
+    "التقدم:":"Progress:",
+    "0 / 198 قراءة (0%) • زمن الحقن:":"0 / 198 readings (0%) • injection time:",
+    "تلامس الأقطاب:":"Electrode contact:",
+    "2 أقطاب حمراء (>5kΩ) تحتاج ترطيب/إصلاح":"2 red electrodes (>5kΩ) need wetting or repair",
+    "نطاق المقاومة المرصود:":"Resistivity range:",
+    "لم يبدأ المسح بعد (0 قراءة مقاسة — اضغط ▶ تشغيل المسح أولاً).":"The scan has not started (0 readings measured — press ▶ Run survey first).",
+    "الميكروكنترولر:":"Microcontroller:",
+    "غير متصل (وضع محاكاة/قراءة فقط) •":"Not connected (simulation / read-only) •",
+    "وضع المربع 3D:":"3D square mode:",
+    "خط واحد.":"Single line.",
+    "🤖 فتح تقرير AI الكامل":"🤖 Open the full AI report",
+    "📐 دليل الاختيار السريع بين المصفوفات العلمية:":"📐 Quick guide to choosing an array:",
+    "🥇 ذهب وكوارتز وفراغات وجدران ضحلة (<15م):":"🥇 Gold, quartz, voids and shallow walls (<15 m):",
+    "(أعلى دقة أفقية).":"(best lateral resolution).",
+    "🕳️ فراغات وعروق عميقة (15–80م):":"🕳️ Deep voids and veins (15–80 m):",
+    "(أعمق بكثير مع إلغاء عدم التماثل).":"(much deeper, and the asymmetry is cancelled).",
+    "📏 مساحات ضيقة جداً أو أعماق كبيرة:":"📏 Very narrow spaces or great depths:",
+    "(أكبر عمق متوسط وتغطية أفقية).":"(greatest median depth and lateral coverage).",
+    "🌊 مياه جوفية وطبقات أفقية:":"🌊 Groundwater and flat layers:",
+    "(أقوى إشارة SNR).":"(strongest signal, SNR).",
+    "🪨 مقارنة جانبية وشقوق:":"🪨 Lateral comparison and fractures:",
+    "و":"and",
+    "على الخط، و":"on the line, and",
+    "كدراسة مرجعية خارج الخط المستقيم.":"as a reference study off the straight line.",
+    "✅ فحص جودة البيانات وفرز الضوضاء:":"✅ Checking data quality and noise:",
+    "(نظرية التبادل لهلمهولتز).":"(Helmholtz reciprocity).",
+    "📐 فتح كتيب المصفوفات والمعادلات":"📐 Open the arrays and equations booklet",
+    "⚖️ القوانين والمعادلات الجيوفيزيائية المعتمدة (مع تطبيق فوري على مسافتك a = 10.25م):":"⚖️ Geophysical laws and equations in use (worked out for your spacing a = 10.25 m):",
+    "عند المسافة الحالية":"At the present spacing",
+    "a = 10.25م":"a = 10.25 m",
+    "(المستوى n=1):":"(level n=1):",
+    "K = 64.4م":"K = 64.4 m",
+    "الخط المنحني:":"Bent line:",
+    "يُحسب":"computes",
+    "والعمق المتوسط من المسافات الفعلية":"and the median depth from the real distances",
+    "بين مواقع الأقطاب الحقيقية.":"between the true electrode positions.",
+    "🧮 فتح كتيب القوانين والحسابات":"🧮 Open the laws and calculations booklet",
+    "🛠️ الصيانة الميدانية وحل أعطال التلامس والضوضاء:":"🛠️ Field maintenance, contact faults and noise:",
+    "الأقطاب الحمراء (>5 kΩ):":"Red electrodes (>5 kΩ):",
+    "اغرس القطب 20–30 سم واسكب كوب ماء بملح أو بنتونيت حول القطب، وفي الصخر استخدم إسفنجة مبللة بالمحلول الملحي أو قطبين متوازيين ثم اضغط":"drive the electrode 20–30 cm and pour a cup of salt water or bentonite around it. On rock use a sponge soaked in salt water, or two electrodes side by side, then press",
+    "ارتفاع خطأ التوافق (>10%):":"High misfit (>10%):",
+    "ارفع التكديس إلى":"raise the stacking to",
+    "، واضبط":", and set",
+    "لرفض تداخل 50/60Hz، واستبعد القراءات الشاذة من جدول القياسات.":"to reject 50/60Hz noise, and leave out odd readings in the readings table.",
+    "قفل العطل (FAULT_LATCHED):":"Fault lock (FAULT_LATCHED):",
+    "لا يُمسح تلقائياً أبداً حتى بعد إعادة التشغيل؛ افحص العزل والكابل ثم نفّذ التصفير اليدوي ذو الـ 3 خطوات من نافذة الأمان.":"it never clears by itself, not even after a restart. Check the insulation and the cable, then do the 3-step manual reset in the safety window.",
+    "🛠️ فتح كتيب الصيانة والأعطال":"🛠️ Open the maintenance and faults booklet",
+    "⚡ فحص مقاومة الأقطاب":"⚡ Check electrode resistance",
+    "🛡️ السلامة الكهربائية ومواصفات الجهاز (مسودة التصميم):":"🛡️ Electrical safety and device specifications (design draft):",
+    "وفق مسودة مواصفات الجهاز (":"According to the draft device specification (",
+    "البطارية 24V":"24V battery",
+    "وأعلى جهد خرج مقرر":"and highest planned output voltage",
+    "حتى 120V":"up to 120V",
+    "(بانتظار اعتماد مهندس سلامة كهربائية، والوضع العادي المقترح حتى 60V). لا يرسل البرنامج أي أوامر تشغيل خرج للعتاد قبل الاعتماد.":"(waiting for approval by an electrical safety engineer; the proposed normal mode is up to 60V). The program sends no output command to the hardware before that approval.",
+    "⚡ يُمنع لمس أي قطب أو سلك مكشوف أثناء الحقن، ويستمر قفل":"⚡ Never touch an electrode or a bare wire during injection. The lock",
+    "حتى التصفير اليدوي المتعمد بالرقم السري.":"stays until it is released on purpose with the PIN.",
+    "🛡️ فتح لوحة الأمان":"🛡️ Open the safety window",
+    "📖 كتيب السلامة":"📖 Safety booklet",
+    "🔋 مواصفات الجهاز":"🔋 Device specifications",
+    "🔌 نافذة الميكروكنترولر والاتصال (للقراءة فقط):":"🔌 Microcontroller and connection window (read-only):",
+    "تعرض النافذة قنوات الاتصال المختلفة (":"The window shows the connection types (",
+    ") وتدعم قراءة الهوية والنبض فقط دون إرسال أي أوامر تشغيل أو حقن إلى العتاد.":") and only reads the identity and the pulse. It sends no operating or injection command to the hardware.",
+    "🔌 فتح وحدة الميكروكنترولر":"🔌 Open the microcontroller window",
+    "📖 كتيب الميكروكنترولر والاتصال":"📖 Microcontroller and connection booklet",
+    "📤 التصدير وبرامج التحليل العالمية:":"📤 Export and analysis programs:",
+    "يصدّر الجهاز دفعة واحدة:":"The program exports in one step:",
+    "تقرير PDF/HTML":"a PDF/HTML report",
+    "(مع تنبيه المحاكاة في كل صفحة)،":"(with the simulation notice on every page),",
+    "(General Array Type 11 بـ 2 أو 3 أو 4 أقطاب)،":"(General Array Type 11 with 2, 3 or 4 electrodes),",
+    "للمربع 3D،":"for the 3D square,",
+    "،":",",
+    "، و":", and",
+    "، مع إمكانية الحفظ على":". You can also save to",
+    "والمشاركة والطباعة.":", share and print.",
+    "🤖 فتح التقرير والتصدير":"🤖 Open the report and export",
+    "📖 كتيب الملفات وبرامج التحليل":"📖 Files and analysis programs booklet",
+    "⚙️ الإعدادات والخطوط والخرائط والـ GPS:":"⚙️ Settings, fonts, maps and GPS:",
+    "الخطوط والحجم والسمك:":"Fonts, size and weight:",
+    "من (الإعدادات ← 🌐 اللغة والخطوط والوحدات) يمكنك اختيار من 10 خطوط، وحجم 85–140%، وسمك 400–900، ووضع الشمس الميداني.":"in Settings → 🌐 Language, Fonts & Units you can choose one of 10 fonts, a size of 85–140%, a weight of 400–900, and the sunlight mode.",
+    "الخريطة والشاشة السوداء:":"Map and black screen:",
+    "يمكنك تفعيل/إغلاق الخريطة في أي وقت للعمل بالشاشة السوداء المقسمة، وحفظ الخرائط أوفلاين، وتثبيت الدبابيس من قسم":"you can turn the map on or off at any time and work on the divided black screen, save maps offline, and save pins from",
+    "تغيير حجم مربعي التحكم والمهام:":"Resizing the Control and Tasks panels:",
+    "اسحب من أي من الـ 3 جهات (يمين / يسار / أسفل / الزاويتين) أو اضغط":"drag any of the 3 sides (right / left / bottom, or the two corners), or press",
+    "🌐 فتح إعدادات اللغة والخطوط":"🌐 Open language and font settings",
+    "🗺️ إعدادات الخرائط والموقع":"🗺️ Map and location settings",
+    "📚 وجدت الإجابة التفصيلية في كتيب «{}»:":"📚 The full answer is in the booklet «{}»:",
+    "{} — يمكنك فتح الكتيب مباشرة للقراءة الكاملة أو التحميل والطباعة، أو صياغة سؤالك بشكل أدق (مثل ذكر نوع الهدف والعمق المطلوب لأحسب لك خطة علمية جاهزة للتطبيق).":"{} — open the booklet to read all of it, download it or print it. Or ask more exactly (for example, name the target and its depth, and I will work out a plan ready to apply).",
+    "📖 فتح «{}»":"📖 Open «{}»",
+    "📊 عرض ملخص المسح الحالي":"📊 Show the current survey summary",
+    "🤖 أهلاً بك في المتحدث الذكي الشامل (TerraMind AI):":"🤖 Welcome to the TerraMind AI assistant:",
+    "يمكنك سؤالي كتابياً أو بالصوت أو عبر الاتصال المباشر عن أي موضوع:":"You can ask me in writing, by voice or in a live call about:",
+    "تخطيط الاستكشاف العلمي:":"Survey planning:",
+    "اكتب مثلاً":"write, for example,",
+    "«عاوز أبحث عن فراغ على عمق 20 متر في أرض صخرية»":"«I want to find a void at a depth of 20 m in rock»",
+    "أو استخدم لوحة":"or use the panel",
+    "على اليسار.":"beside the chat.",
+    "دراسة أي مصفوفة:":"Any array:",
+    "اسأل عن":"ask about",
+    "حالة مسحك الآن:":"The state of your survey:",
+    "اسأل":"ask for the",
+    "«ملخص المسح الحالي»":"«Current survey summary»",
+    "أو عن الصيانة والسلامة والميكروكنترولر والتصدير.":"or about maintenance, safety, the microcontroller and export.",
+    "📚 فتح المكتبة والتعليمات":"📚 Open the library",
+    "📐 دراسة مرجعية لمصفوفة {} (خارج الخط المستقيم)":"📐 Reference study of the {} array (off the straight line)",
+    "🔬 الوصف العلمي:":"🔬 Description:",
+    "⚠️ أقطاب هذه المصفوفة ليست على خط واحد مستقيم، لذلك يشرحها البرنامج علمياً في المكتبة ولا يقيسها على كابل خطي واحد.":"⚠️ The electrodes of this array do not stand on one straight line, so the program explains it in the library and does not measure it with a single line cable.",
+    "📖 فتح كتيب المصفوفات":"📖 Open the arrays booklet",
+    "📐 دراسة علمية لمصفوفة {}":"📐 Study of the {} array",
+    "🔬 الفكرة الفيزيائية:":"🔬 Physical idea:",
+    "✅ نقاط القوة:":"✅ Strengths:",
+    "⚠️ نقاط الضعف:":"⚠️ Weaknesses:",
+    "🎯 متى تُستخدم:":"🎯 When to use it:",
+    "📏 بإعداداتك الحالية (16 قطب، a=10.25م):":"📏 With your present settings (16 electrodes, a=10.25 m):",
+    "{} قراءة • أقصى عمق متوسط":"{} readings • greatest median depth",
+    "⚡ تطبيق {} الآن":"⚡ Apply {} now",
+    "ترتيب الأقطاب:":"Electrode order:",
+    "(0 قراءة عالية >1200 Ω·m، و0 قراءة منخفضة <40 Ω·m —":"(0 high readings >1200 Ω·m and 0 low readings <40 Ω·m —",
+    "محاكاة وليست نتائج ميدانية":"simulation, not field results",
+    "مفعّل (0/9 خطوط).":"On (0/9 lines).",
+    "🎯 الخطة العلمية المقترحة: {} (عمق {}م • عرض {}م)":"🎯 Suggested plan: {} (depth {} m • width {} m)",
+    "المصفوفة العلمية المثلى:":"Best array:",
+    "(والبديل الثاني للتأكيد:":"(second choice to confirm:",
+    "المسافة وطول الخط:":"Spacing and line length:",
+    "← طول كلي":"→ total length",
+    "يحقق أقصى عمق متوسط فعلي":"reaches a greatest median depth of",
+    "(نسبة العمق للطول":"(depth to length ratio",
+    "إعداد الحقن والتكديس:":"Injection and stacking:",
+    "زمن نبضة ثنائية":"bipolar pulse",
+    "تكديس ×4":"stacking ×4",
+    "لرفع نسبة الإشارة/الضوضاء.":"to raise the signal-to-noise ratio.",
+    "تخطيط الخطوط:":"Line layout:",
+    "يوصى بـ":"A",
+    "مسح مربع 3D":"3D square survey",
+    "(5 إلى 7 خطوط متوازية بمسافة بينية":"is advised (5 to 7 parallel lines, spacing",
+    ") لتحديد أبعاد الهدف (الطول × العرض × العمق) بدقة.":") to find the size of the target (length × width × depth) precisely.",
+    "مؤشر التفسير المتوقع:":"What to expect:",
+    "900 – 4,000+ Ω·m (كوارتز) + استقطاب IP مرتفع للكبريتيدات المصاحبة.":"900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.",
+    "تنبيه دقة أفقية (Nyquist):":"Lateral resolution warning (Nyquist):",
+    "المسافة المطلوبة للعمق (1.75م) أكبر من الحد المثالي لعرض الهدف (0.67م). لالتقاط هدف بعرض 1م على عمق 5م يُنصح بزيادة الأقطاب إلى":"The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to",
+    "أو استخدام":"or use",
+    "تغطية أفقية ممتازة:":"Very good lateral coverage:",
+    "تحقق معيار أخذ العينات المكاني (≤ 0.67م) لرصد هدف بعرض 1م بوضوح.":"meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.",
+    "شرط القطب البعيد B:":"Remote electrode B:",
+    "اغرس القطب B عمودياً على منتصف الخط على مسافة لا تقل عن":"Drive electrode B at right angles to the middle of the line, at a distance of at least",
+    "في تربة رطبة.":"in moist soil.",
+    "شرط القطبين البعيدين B وN:":"Remote electrodes B and N:",
+    "أبعدهما في اتجاهين متعاكستين مسافة لا تقل عن":"Place them in opposite directions, at a distance of at least",
+    "عن خط المسح.":"from the survey line.",
+    "> 1,500 Ω·m (فراغ هوائي عالي المقاومة).":"> 1,500 Ω·m (air-filled void, very resistive).",
+    "600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D.":"600 – 3,000+ Ω·m (dry chambers and stone) • the 3D square is preferred.",
+    "يكفي":"One",
+    "خط 2D رئيسي":"main 2D line",
+    "متعامد على الامتداد الجيولوجي، مع خط ثانٍ متعامد للتأكيد قبل الحفر.":"across the geological strike is enough, with a second line at right angles to confirm before drilling.",
+    "< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض.":"< 45 Ω·m (saturated) to 120 Ω·m (fresh water in sand) with low IP.",
+    "< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع.":"< 40 Ω·m (conductive) + high, slow IP decay.",
+    "تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم.":"Clear lateral contrast along the line. Two lines at right angles are advised, or a Square Array (α/β) study off the straight line.",
+    "🎯 خطط لي مسحاً علمياً: {} • عمق {}م • حجم {}م • {} قطب":"🎯 Plan a survey for me: {} • depth {} m • size {} m • {} electrodes",
+    "⚡ تطبيق الخطة العلمية على الجهاز الآن":"⚡ Apply this plan to the device now",
+    "🎤 تحدث الآن وسيتم كتابة كلامك تلقائياً...":"🎤 Speak now, your words are written as you talk...",
+    "🔴 جاري الاستماع...":"🔴 Listening...",
+    "انتهى الاستماع — يمكنك المحاولة مرة أخرى":"Listening ended — you can try again",
+    "🎙️ يرجى السماح بإذن الميكروفون في المتصفح لتشغيل الفويس والاتصال الصوتي المباشر.":"🎙️ Please allow the microphone in the browser to use dictation and the live voice call.",
+    "تم إيقاف الإملاء الصوتي":"Dictation stopped",
+    "✓ تم تحويل صوتك إلى نص — اضغط إرسال أو عدّل النص":"✓ Your speech is now text — send it or edit it",
+    "جاهز للحوار":"Ready to talk",
+    "📵 إنهاء الاتصال":"📵 End call",
+    "المتصفح الحالي لا يدعم التعرف الصوتي المباشر (Web Speech API).":"This browser does not support speech recognition (Web Speech API).",
+    "يعمل الإملاء والاتصال الصوتي بسلاسة على":"Dictation and the voice call work on",
+    "مع تفعيل إذن الميكروفون، ويمكنك الاستمرار بالكتابة الفورية هنا في أي وقت.":"with microphone permission. You can keep typing here at any time.",
+    "عروق ذهب وكوارتز":"gold and quartz veins",
+    "فراغات وكهوف وأنفاق":"voids, caves and tunnels",
+    "غرف وجدران ومنشآت مدفونة":"buried chambers, walls and structures",
+    "مياه جوفية وخزان مائي":"groundwater and aquifer",
+    "خامات معدنية وكبريتيدات":"metal ores and sulfides",
+    "شقوق وفوالق واتجاه صخري":"fractures, faults and rock direction",
+    "🎧 تفضل بسؤالك التالي...":"🎧 Ask your next question...",
+    "🔊 المتحدث الذكي يجيبك الآن...":"🔊 The assistant is answering...",
+    "🔊 جاري القراءة الصوتية...":"🔊 Reading aloud...",
+    "🎧 الاتصال نشط — تفضل بالتحدث الآن...":"🎧 The call is on — speak now...",
+    "متصل ✓":"Connected ✓",
+    "متصل ✓ •":"Connected ✓ •",
+    "جميع الأقطاب ممتازة ✓":"All electrodes are excellent ✓",
+    "⚡ فحص الأقطاب الآن":"⚡ Check the electrodes now",
+    "⚡ شرح نظام الأمان REV228":"⚡ Explain the REV228 safety system",
+    "🎯 تم تطبيق خطة TerraMind AI: {} • {} قطب • a={}م • عمق {}م ({} قراءة)":"🎯 TerraMind AI plan applied: {} • {} electrodes • a={} m • depth {} m ({} readings)",
+    "أهلاً بك، أنا المتحدث الذكي لمنظومة ERT PRO AI 4000. تفضل بسؤالك عن أي مصفوفة أو معادلة أو هدف تريد استكشافه.":"Welcome. I am the ERT PRO AI 4000 assistant. Ask me about any array, equation or target you want to explore.",
+    "عاوز أبحث عن ذهب وكوارتز على عمق {} متر":"I want to find gold and quartz at a depth of {} m",
+    "عاوز أبحث عن فراغ أثري على عمق {} متر في أرض صخرية":"I want to find a void at a depth of {} m in rock",
+    "عاوز أبحث عن مياه جوفية على عمق {} متر":"I want to find groundwater at a depth of {} m",
+    "اشرح مصفوفة {}":"Explain the {} array",
+    "حل الأقطاب الحمراء وارتفاع RMS":"Solve red electrodes and high RMS",
+    "كيف أصدر إلى RES2DINV و Surfer":"How do I export to RES2DINV and Surfer",
+    "ملخص المسح الحالي":"Current survey summary",
+    "قارن بين كل المصفوفات":"Compare all arrays",
     "🎙️ المتحدث الذكي AI":"🎙️ AI Voice Assistant",
     "المتحدث الذكي AI":"AI Voice Assistant",
     "🎙️ المتحدث الذكي الشامل ومخطط الاستكشاف العلمي — TerraMind AI":"🎙️ TerraMind AI Voice Assistant & Scientific Planner",
@@ -12377,11 +12628,11 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('ja') lists the missing ones.
   const OTHER = { fr:{
-    "AI Spokesperson Voice": "Voix de l’assistant",
-    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Voix, timbre, vitesse, réglages iPhone et Android",
-    "🎙️ AI Spokesperson Voice Settings": "🎙️ Réglages de la voix de l’assistant",
-    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Réglages de la voix (iPhone iOS / Android)",
-    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Réglages de la voix (femme/homme • aiguë/grave • iOS et Android)",
+    "AI Spokesperson Voice": "Voix de l’assistant IA",
+    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Homme/femme, aiguë/grave, vitesse, réglages iPhone iOS et Android",
+    "🎙️ AI Spokesperson Voice Settings": "🎙️ Voix de l’assistant IA",
+    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Voix de l’assistant IA (iPhone iOS / Android)",
+    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Voix de l’assistant IA (homme/femme • aiguë/grave • iOS et Android)",
     "◀ Back": "◀ Retour",
     "Main page": "Page principale",
     "Default values": "Valeurs par défaut",
@@ -13957,11 +14208,11 @@ const L10N = (() => {
     "REV228 Safety": "Sécurité REV228",
     "Fault lock, PIN & earth tester": "Verrou de défaut, PIN et testeur de terre"
   }, es:{
-    "AI Spokesperson Voice": "Voz del asistente",
-    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Voz, timbre, velocidad, ajustes de iPhone y Android",
-    "🎙️ AI Spokesperson Voice Settings": "🎙️ Ajustes de la voz del asistente",
-    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Ajustes de la voz (iPhone iOS / Android)",
-    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Ajustes de la voz (mujer/hombre • aguda/grave • iOS y Android)",
+    "AI Spokesperson Voice": "Voz del asistente IA",
+    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Hombre/mujer, aguda/grave, velocidad, ajustes de iPhone iOS y Android",
+    "🎙️ AI Spokesperson Voice Settings": "🎙️ Voz del asistente IA",
+    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Voz del asistente IA (iPhone iOS / Android)",
+    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Voz del asistente IA (hombre/mujer • aguda/grave • iOS y Android)",
     "◀ Back": "◀ Volver",
     "Main page": "Página principal",
     "Default values": "Valores predeterminados",
@@ -15534,11 +15785,11 @@ const L10N = (() => {
     "REV228 Safety": "Seguridad REV228",
     "Fault lock, PIN & earth tester": "Bloqueo de fallo, PIN y medidor de tierra"
   }, de:{
-    "AI Spokesperson Voice": "Stimme des Assistenten",
-    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Stimme, Klang, Tempo, Einstellungen für iPhone und Android",
-    "🎙️ AI Spokesperson Voice Settings": "🎙️ Stimme des Assistenten einstellen",
-    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Stimme einstellen (iPhone iOS / Android)",
-    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Stimme einstellen (weiblich/männlich • hoch/tief • iOS und Android)",
+    "AI Spokesperson Voice": "Stimme des KI-Assistenten",
+    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Mann/Frau, hoch/tief, Tempo, Einstellungen für iPhone iOS und Android",
+    "🎙️ AI Spokesperson Voice Settings": "🎙️ Stimme des KI-Assistenten",
+    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Stimme des KI-Assistenten (iPhone iOS / Android)",
+    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Stimme des KI-Assistenten (Mann/Frau • hoch/tief • iOS und Android)",
     "◀ Back": "◀ Zurück",
     "Main page": "Hauptseite",
     "Default values": "Standardwerte",
@@ -17111,11 +17362,11 @@ const L10N = (() => {
     "REV228 Safety": "Sicherheit REV228",
     "Fault lock, PIN & earth tester": "Fehlersperre, PIN und Erdungsprüfer"
   }, tr:{
-    "AI Spokesperson Voice": "Asistan sesi",
-    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Ses, tını, hız, iPhone ve Android ayarları",
-    "🎙️ AI Spokesperson Voice Settings": "🎙️ Asistan sesi ayarları",
-    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Ses ayarları (iPhone iOS / Android)",
-    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Ses ayarları (kadın/erkek • ince/kalın • iOS ve Android)",
+    "AI Spokesperson Voice": "Yapay zekâ asistanının sesi",
+    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Erkek/kadın, ince/kalın, hız, iPhone iOS ve Android ayarları",
+    "🎙️ AI Spokesperson Voice Settings": "🎙️ Yapay zekâ asistanının sesi",
+    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Yapay zekâ asistanının sesi (iPhone iOS / Android)",
+    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Yapay zekâ asistanının sesi (erkek/kadın • ince/kalın • iOS ve Android)",
     "◀ Back": "◀ Geri",
     "Main page": "Ana sayfa",
     "Default values": "Varsayılan değerler",
@@ -18688,11 +18939,11 @@ const L10N = (() => {
     "REV228 Safety": "Güvenlik REV228",
     "Fault lock, PIN & earth tester": "Arıza kilidi, PIN ve toprak ölçer"
   }, zh:{
-    "AI Spokesperson Voice": "助手语音",
-    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "音色、粗细、语速，以及 iPhone 与 Android 设置",
-    "🎙️ AI Spokesperson Voice Settings": "🎙️ 助手语音设置",
-    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ 语音设置 (iPhone iOS / Android)",
-    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ 语音设置（女声/男声 • 尖细/低沉 • iOS 与 Android）",
+    "AI Spokesperson Voice": "AI 助手语音",
+    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "男声/女声、高/低音、语速、iPhone iOS 与 Android 设置",
+    "🎙️ AI Spokesperson Voice Settings": "🎙️ AI 助手语音设置",
+    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ AI 语音设置 (iPhone iOS / Android)",
+    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ AI 助手语音设置（男声/女声 • 高/低音 • iOS 与 Android）",
     "◀ Back": "◀ 返回",
     "Main page": "主页",
     "Default values": "默认值",
@@ -20268,11 +20519,11 @@ const L10N = (() => {
     "⛏️ Mining: Full Matrix • depth 30 m": "⛏️ 采矿：Full Matrix • 深度 30 m",
     "Full Matrix": "Full Matrix",
   }, ru:{
-    "AI Spokesperson Voice": "Голос помощника",
-    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Голос, тембр, скорость, настройки iPhone и Android",
-    "🎙️ AI Spokesperson Voice Settings": "🎙️ Настройки голоса помощника",
-    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Настройки голоса (iPhone iOS / Android)",
-    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Настройки голоса (женский/мужской • высокий/низкий • iOS и Android)",
+    "AI Spokesperson Voice": "Голос ИИ-помощника",
+    "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Мужской/женский, высокий/низкий, скорость, настройки iPhone iOS и Android",
+    "🎙️ AI Spokesperson Voice Settings": "🎙️ Голос ИИ-помощника",
+    "🎙️ AI Voice Settings (iPhone iOS / Android)": "🎙️ Голос ИИ-помощника (iPhone iOS / Android)",
+    "🎙️ AI Spokesperson Voice Settings (Male/Female • Thin/Deep • iOS & Android)": "🎙️ Голос ИИ-помощника (мужской/женский • высокий/низкий • iOS и Android)",
     "◀ Back": "◀ Назад",
     "Main page": "Главная страница",
     "Default values": "Значения по умолчанию",

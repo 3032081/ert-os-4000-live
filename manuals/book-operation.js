@@ -1,4 +1,4 @@
-// ================= VOLUME 1: COMPLETE OPERATING MANUAL (100+ A4 PAGES) =================
+// ================= VOLUME 1: COMPLETE OPERATING MANUAL (ABOUT 70 A4 PAGES) =================
 // Exhaustive button-by-button, screen-by-screen, modal-by-modal, and SOP manual for ERT PRO AI 4000 (NORTH NAVIGER P).
 // Bilingual (Arabic + English). Strictly aligned with docs/hardware-spec.md (24V battery, up to 120V draft) & simulation notice.
 window.ERT_BOOKS = window.ERT_BOOKS || {};
@@ -363,7 +363,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
     states: ['زر التشغيل يتحول أثناء العمل إلى «⏸ إيقاف مؤقت» وعند الإيقاف يتحول إلى «▶ استئناف»؛ وبجانبه شريط قراءات الإلكترودات المباشر يعرض القطب النشط والعمق والمقاومة.', 'Run toggles to "⏸ Pause" while active and "▶ Resume" when paused; the adjacent live ticker shows active electrodes, depth, and resistivity.'],
     steps: [
       ['ابدأ دائماً بالضغط على «⚡ فحص الأقطاب» قبل أي مسح.', 'إذا ظهرت أقطاب حمراء (>5 kΩ)، عالجها ميدانياً ثم اضغط «💧 إصلاح» وأعد الفحص.', 'اضغط «▶ تشغيل المسح» وراقب تقدم النسبة المئوية وتشكّل المقطع الجيوفيزيائي لحظة بلحظة.', 'لإيقاف مؤقت لفحص سلك أو استراحة: اضغط «⏸ إيقاف مؤقت» ثم «▶ استئناف» لاحقاً.', 'بعد الاكتمال اضغط «💾 حفظ التصوير» لإعطاء المسح اسماً وحفظه في الأرشيف.'],
-      ['Always start with "⚡ Check electrodes" before scanning.', 'If red stakes (>5 kΩ) appear, condition the soil then click "💧 Fix" and re-verify.', 'Click "▶ Run survey" and watch progress percentage and live cross-section formation.', 'Click "⏸ Pause" anytime to inspect cables, then "▶ Resume" to continue.', 'Once finished, click "💾 Save image" to assign a project name and archive it.']
+      ['Always start with "⚡ Check electrodes" before scanning.', 'If red stakes (>5 kΩ) appear, condition the soil then click "💧 Fix" and re-verify.', 'Click "▶ Run survey" and watch progress percentage and live cross-section formation.', 'Click "⏸ Pause" anytime to inspect cables, then "▶ Resume" to continue.', 'Once finished, click "💾 Save Scan" to assign a project name and archive it.']
     ],
     locks: ['إذا كان قفل العطل `FAULT_LATCHED` نشطاً، يمنع زر التشغيل بدء المسح ويطلب فك القفل يدوياً بالرقم السري من نافذة الأمان.', 'If `FAULT_LATCHED` is active, Run Survey refuses to start until manually cleared via the 3-step PIN reset in Safety.'],
     tip: ['يمكنك فتح «شريحة العمق» و«شفافية الخريطة» و«شفافية التصوير» من قائمة التحكم أثناء مشاهدة النتائج لمقارنة الشذوذ مباشرة مع معالم سطح الأرض.', 'Adjust Depth Slice, Map Opacity, and Imaging Opacity in Control to compare subsurface anomalies directly against surface landmarks.']
@@ -477,12 +477,12 @@ This book serves as the complete official operating reference for the **ERT PRO 
     'The persistence layer ensures zero field data loss even during unexpected power cuts: continuous autosave, automatic stashing before any reset, named archive management, full JSON backup/restore, and Google Drive upload.'));
 
   sections.push(ctrlCard('15.1', 'أرشيف الملفات المحفوظة (openModal("files"))، التسمية، إعادة التسمية، والنسخ الاحتياطي الشامل', 'Saved Files Archive (openModal("files")), Naming, Renaming & Full Backup/Restore', {
-    loc: ['قائمة المهام ← «💾 الملفات المحفوظة»، أو شاشة الدخول، أو زر «💾 حفظ التصوير».', 'Tasks panel → "💾 Saved files", Splash card, or "💾 Save image".'],
+    loc: ['قائمة المهام ← «💾 الملفات المحفوظة»، أو شاشة الدخول، أو زر «💾 حفظ التصوير».', 'Tasks panel → "💾 Saved files", Splash card, or "💾 Save Scan".'],
     fn: ['يخزّن كل مسح (خط أو مربع 3D) باسمه وتاريخه ووقته وعدد أقطابه وقراءاته، ويتيح: (📂 فتح)، (✏️ إعادة تسمية)، (🖨️ طباعة)، (📤 مشاركة ملف)، (📊 تصدير CSV / KML)، (🗑️ حذف)، و(📦 نسخ احتياطي كامل / استعادة).', 'Archives every line or 3D square survey with name, timestamp, electrodes, and readings, supporting Open, Rename, Print, Share, Export CSV/KML, Delete, and Full JSON Backup/Restore.'],
     states: ['يمنع تكرار الأسماء تلقائياً بإضافة `(2)`، `(3)` عند الحفظ السريع المتتالي، وينبّه فوراً إذا امتلأت ذاكرة المتصفح.', 'Automatically deduplicates rapid saves with `(2)`, `(3)` suffixes and warns if browser storage reaches quota.'],
     steps: [
       ['عند الضغط على «💾 حفظ التصوير» تظهر نافذة اختيار الاسم أولاً (`saveNameModal`)؛ اكتب اسم الموقع واضغط حفظ.', 'لإعادة تسمية أي ملف قديم اضغط زر ✏️ بجانبه في قائمة الملفات.', 'في نهاية كل أسبوع ميداني اضغط «📦 تصدير نسخة احتياطية كاملة» لحفظ كل مشاريعك وإعداداتك في ملف `.ert.json` واحد على فلاشة أو Google Drive.'],
-      ['Clicking "💾 Save image" prompts for a survey name first (`saveNameModal`); type the site name and save.', 'Click ✏️ next to any archived survey to rename it cleanly.', 'At the end of every field campaign, export a Full Backup `.ert.json` file to USB or Google Drive.']
+      ['Clicking "💾 Save Scan" prompts for a survey name first (`saveNameModal`); type the site name and save.', 'Click ✏️ next to any archived survey to rename it cleanly.', 'At the end of every field campaign, export a Full Backup `.ert.json` file to USB or Google Drive.']
     ],
     locks: ['تحافظ أسماء الملفات على تنظيف النصوص (`cleanTxt`) لمنع أي رموز ضارة في أسماء الملفات المصدّرة.', 'All stored file names pass through `cleanTxt` sanitization before display or export.'],
     tip: ['تُخزَّن مشاريع المسح الكبير بدون الحجم المحسوب الزائد (`vol`) لتقليل المساحة وتسريع الحفظ بنسبة تتجاوز 80%.', 'Large 3D projects omit redundant precomputed volumes when saved, keeping storage compact and fast while retaining 100% of readings.']
@@ -671,7 +671,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
 6. Run **"⚡ Check electrodes"** and condition every red stake (>5 kΩ) until all contacts turn green.
 7. Set \`T_on = 1000 ms\` and stacking (\`2×\` or \`4×\`), then press **"▶ Run survey"**.
 8. Inspect the 2D section in Studio, measure anomaly Width × Height via \`⊢ Start\` / \`⊣ End\`, and review all 4 curves (\`crv\`).
-9. Press **"💾 Save image"** with a descriptive site name, then open **"🤖 AI analysis and PDF report"** and export the full **ZIP** bundle.
+9. Press **"💾 Save Scan"** with a descriptive site name, then open **"🤖 AI analysis and PDF report"** and export the full **ZIP** bundle.
 
 ### 20.3 Standard 3D Square Execution SOP
 1. Open **"▦ 3D square"** and configure Length \`X\`, Width \`Y\`, and Line Count (via 3 map taps or mapless numeric planner).
@@ -692,7 +692,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
 
   // ==================== APPENDIX A–J: EXHAUSTIVE ELEMENT-BY-ELEMENT REFERENCE CATALOG ====================
   // Generates a genuine, comprehensive reference sheet for EVERY screen, button, input, toggle, and modal across the app
-  // so that the Operating Manual serves as a true 100+ printable A4-page industrial reference manual.
+  // so that the Operating Manual serves as a printable A4 industrial reference manual.
   const REF_GROUPS = [
     {
       code: 'A',
@@ -777,7 +777,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
         ['openModal("csv_read")', 'عارض ملفات CSV الميدانية الحقيقية', 'Isolated Real Field CSV Viewer', 'يفتح ملفات قياسات فعلية من جهاز خارجي بمعزل تام عن نموذج المحاكاة.', 'Inspects external real-instrument CSV files strictly isolated from simulator state.'],
         ['openModal("files")', 'أرشيف الملفات المحفوظة والنسخ الاحتياطي', 'Saved Files Archive & Full Backup', 'فتح، إعادة تسمية، طباعة، مشاركة، تصدير CSV/KML، ونسخ احتياطي كامل `.ert.json`.', 'Open, rename, print, share, export CSV/KML, and full `.ert.json` backup/restore.'],
         ['openModal("ai_report")', 'التقرير العلمي 12–14 صفحة وحزمة ZIP', '12–14 Page Report & 8-File ZIP', 'تقرير أبيض احترافي باسم العميل + QR + طباعة PDF + حزمة RES2DINV/RES3DINV/Surfer/KML/CSV/TXT.', 'Client white-paper report with QR, PDF print, and 8-file compressed analysis bundle.'],
-        ['openModal("manual")', 'المكتبة الهندسية والأكاديمية الشاملة (17 كتاباً)', 'Complete 17-Book Engineering Library', 'تضم كتاب التشغيل (100+ صفحة)، المصفوفات الأكاديمي، كتالوجات Surfer وRES2DINV وRES3DINV، الصيانة، السلامة، والمواصفات.', 'Houses the 100+ page Operating Manual, Academic Arrays textbook, Surfer/RES2DINV/RES3DINV catalogs, Maintenance, Safety, and Hardware specs.'],
+        ['openModal("manual")', 'المكتبة الهندسية والأكاديمية الشاملة (17 كتاباً)', 'Complete 17-Book Engineering Library', 'تضم كتاب التشغيل (نحو 70 صفحة)، المصفوفات الأكاديمي، كتالوجات Surfer وRES2DINV وRES3DINV، الصيانة، السلامة، والمواصفات.', 'Houses the about 70 pages Operating Manual, Academic Arrays textbook, Surfer/RES2DINV/RES3DINV catalogs, Maintenance, Safety, and Hardware specs.'],
         ['openModal("ai_voice")', 'المتحدث الذكي AI ومخطط الاستكشاف', 'AI Voice Assistant & Target Planner', 'كتابة، إملاء صوتي، اتصال صوتي مباشر، ومخطط استكشاف علمي يحترم `scanLocked()`.', 'Chat, dictation, hands-free voice call, and scan-lock-compliant scientific target planner.'],
         ['S:ai_voice_cfg', 'استوديو صوت المتحدث AI (آيفون iOS / أندرويد)', 'iOS & Android AI Voice Studio', 'اختيار ذكر/أنثى، رفيع/تخين، Pitch، سرعة، مستوى صوت، صوت النظام، وإعدادات iOS وAndroid الكاملة.', 'Male/Female gender, Thin/Deep timbre, Pitch, Rate, Volume, System voice, and full iOS/Android profiles.'],
         ['S:lang', 'استوديو اللغة والخطوط والوضوح الميداني', 'Language, Fonts & Sunlight Contrast', '10 خطوط، حجم 85–140%، سماكة 400–900، شكل، تباعد، 4 أوضاع تباين، ومعاينة حية.', '10 fonts, 85–140% size, 400–900 weight, style, spacing, 4 contrast modes, and live preview.'],
@@ -796,7 +796,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
       'This reference appendix documents every individual UI element, button, selector, and modal in this section with its exact operational behavior and system integration.'
     )}\n`);
     grp.items.forEach(([id, tAr, tEn, dAr, dEn], idx) => {
-      // Insert natural page break every 3 reference cards when printing to A4 so cards never split awkwardly and full manual spans 100+ crisp pages
+      // Insert natural page break every 3 reference cards when printing to A4 so cards never split awkwardly and full manual spans about 70 pages
       const pb = (idx > 0 && idx % 3 === 0) ? '\n@@PAGEBREAK@@\n' : '\n';
       sections.push(`${pb}### ${grp.code}.${idx + 1} ${ar ? tAr : tEn} (\`${id}\`)
 | ${T('المعرّف البرمجي / العنصر', 'Control Identifier')} | \`${id}\`
