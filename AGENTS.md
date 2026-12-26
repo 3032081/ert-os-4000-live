@@ -26,7 +26,7 @@ Only one tool merges into `main` at a time. Both tools use these exact first lin
 3. Wait 30 seconds and read the comments again. If both tools posted a lock, the older comment goes first; the other posts `✅ انتهى الدمج في main (لم يتم، <tool>)` and waits.
 4. `git fetch` and review `main` and the other tool's branches once more. Join and test anything new before merging; if it changes what the owner approved, go back to the owner.
 5. Merge, push, and check that the publish succeeded.
-6. Post a comment that starts with `✅ انتهى الدمج في main (<commit>, <tool>)`, or `(لم يتم، <tool>)` with the reason. Always close your own lock, also after a failure.
+6. Post a comment that starts with `✅ انتهى الدمج في main (<commit>, <tool>)`, or `(لم يتم، <tool>)` with the reason. Always close your own lock, also after a failure. — محجوز: Claude (`claude/assistant-fr-es`: French and Spanish, 2026-12-26)
 7. The other tool then fetches, reviews and tests the new `main` and joins it into its branch before it starts its own merge.
 A lock open for more than 30 minutes is not bypassed: tell the owner, who decides.
 
