@@ -312,6 +312,7 @@ const SCR = (() => {
   .lib-card-h b{color:#fde047;font-size:14px}
   .lib-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);direction:ltr}
   .lib-svg{width:100%;height:56px;background:#040812;border:1px solid rgba(148,163,184,.2);border-radius:8px;display:block}
+  .lib-ref{margin:10px 0;padding:11px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.3);background:rgba(15,26,48,.72)}.lib-ref p{margin:3px 0}.lib-ref-t{font-size:15px;color:#fde68a}.lib-ref-by,.lib-ref-u{color:#94a3b8;font-size:12px}.lib-ref-u{overflow-wrap:anywhere;text-align:left}.lib-ref-r{color:#a7f3d0;font-size:12.5px}.lib-ref-go{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 3px}.lib-ref-go .btn{text-decoration:none}
   .lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}
   .lib-tbl th{background:#122240;color:#fef08a;padding:7px 8px;border:1px solid rgba(251,191,36,.28);position:static}
   .lib-tbl td{padding:7px 8px;border:1px solid rgba(148,163,184,.2);text-align:start}
@@ -10306,6 +10307,7 @@ const SND = (() => {
 <script src="manuals/book-academic-arrays.js"></script>
 <script src="manuals/book-software-catalogs.js"></script>
 <script src="manuals/book-maintenance-hardware.js"></script>
+<script src="manuals/book-references.js"></script>
 <script>
 // ================= ENGINEERING LIBRARY, MANUALS & MAINTENANCE CATALOGS =================
 // Page design by Antigravity. Each book is written in Arabic and in English; other languages read the English text for now.
@@ -11283,6 +11285,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'كتيب المراجع: كل مصدر، والجزء الذي استخدمناه منه، ومكانه في البرنامج، وزر يفتح رابطه', 'References booklet: every source, the part we used, its place in the program, and a button that opens its link'],
     ['2026-12-26', 'طريقة رص كل مصفوفة: رسم متحرك يبين القطبية والقطب الثابت والمتحرك، من زر «طريقة الرص» أسفل الشاشة ومن صفحة في الإعدادات، والشرح نفسه في كتاب المصفوفات وكتاب التشغيل والمتحدث الذكي، مع خطأ القطبين البعيدين في Pole-Pole', 'How every array is laid out: a moving drawing shows polarity and which electrodes stay fixed or move, from the "Array layout" grip at the bottom and from a settings page, with the same explanation in the arrays book, the operation book and the assistant, and the remote-electrode error of Pole-Pole'],
     ['2026-12-26', 'خريطة حساسية محسوبة لكل مصفوفة في كتاب المصفوفات: أين يؤثر كل جزء من الأرض في القراءة، وأين يكون تأثيره معكوسًا', 'A calculated sensitivity map for every array in the arrays book: where each part of the ground acts on the reading, and where its effect is reversed'],
     ['2026-12-26', 'جدول واحد للمعامل K والعمق المتوسط لكل المصفوفات مع مصادره وحدوده، وتصحيح خطأ بعد القطبين البعيدين في Pole-Pole', 'One table of K and median depth for every array with its sources and limits, and the remote-electrode error of Pole-Pole corrected'],
@@ -11352,6 +11355,12 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     s:['الصور التاريخية KML، QGIS، وpyGIMLi / ResIPy', 'KML historical imagery, QGIS, Excel & pyGIMLi'],
     body: () => B.gisEarthManual(bookCtx())
   });
+  if(typeof B.references === 'function') insertBeforeUpdates({
+    id:'references', icon:'🔗',
+    t:['كتيب المراجع', 'References'],
+    s:['المرجع، والجزء الذي يخص مشروعنا، ورابط جاهز للفتح', 'Each source, the part we use, and a link ready to open'],
+    body: () => B.references(bookCtx())
+  });
 
   const pick = (d, k) => Array.isArray(d[k]) ? d[k][isAr() ? 0 : 1] : d[k] || '';
   const SIM = () => T('محاكاة — ليست نتائج ميدانية. قراءات هذا الإصدار محسوبة من نموذج أرض، لا من جهاز.', 'SIMULATION — NOT FIELD RESULTS. The readings of this version come from a ground model, not from an instrument.');
@@ -11388,7 +11397,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   .lib-hero{border-bottom:3px solid #0369a1;padding-bottom:8px;margin-bottom:14px}.lib-hero h2{margin:0;font-size:20px}.lib-hero p{margin:2px 0;color:#334155}.lib-hero .lib-sim{color:#b91c1c;font-weight:700}
   .lib-sec{margin:0 0 16px}.lib-sec h3{margin:0 0 6px;color:#075985;font-size:16px;break-after:avoid}.lib-h4{color:#0f172a!important;border-bottom:1px solid #cbd5e1!important;font-size:14.5px;margin:12px 0 6px;break-after:avoid}.lib-sec p{margin:5px 0}.lib-sec li{margin-bottom:4px}.lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",serif;font-size:15px;background:#fefce8;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;margin:7px 0;break-inside:avoid}
   .lib-svg{width:100%;max-width:440px;height:80px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
-  .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}.lib-toc{display:none!important}code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}button{display:none!important}@page{size:A4;margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
+  .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}.lib-toc{display:none!important}.lib-ref{border:1px solid #cbd5e1;border-radius:6px;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-ref p{margin:2px 0}.lib-ref-by,.lib-ref-u{color:#475569;font-size:11.5px}.lib-ref-u{overflow-wrap:anywhere;text-align:left}.lib-ref-go a{color:#0369a1}code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}button{display:none!important}@page{size:A4;margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
 </style></head><body><div class="wrap"><h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>${one ? '' : `<ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d)}</section>`).join('')}</div></body></html>`;
   }
   const fileOf = (one, ext) => `ERT_4000_${one ? 'Manual_' + activeId : 'Complete_Library'}_${isAr() ? 'AR' : 'EN'}.${ext}`;
@@ -11411,6 +11420,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     if(q && hit.length){ const s = [...el.querySelectorAll('p,li,td,h3,h4,.lib-eq,.lib-warn,.lib-tip')].find(x => plain(x.textContent).includes(q)); if(s){ s.style.background = 'rgba(250,204,21,.28)'; el.scrollTop = Math.max(0, s.offsetTop - el.offsetTop - 80); } }
   }
   function select(id){ activeId = id; renderView(); }
+  function go(id, ch){ searchQ = ''; const q = document.querySelector('.lib-search'); if(q) q.value = ''; select(id); document.getElementById(`${id}_ch_${ch}`)?.scrollIntoView({ block:'start' }); document.querySelector('.lib-nav-item.act')?.scrollIntoView({ block:'nearest' }); } // from a reference to its chapter
   function onSearch(v){ searchQ = v || ''; renderView(); }
   function open(t, b){
     t.textContent = '📚 المكتبة والتعليمات';
@@ -11421,7 +11431,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS };
+  return { open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
