@@ -399,6 +399,18 @@ async def main():
           await importFullBackup(inp());o.push(g(),document.getElementById('guardNote').textContent);await importFullBackup(inp());o.push(g());
           old===null?localStorage.removeItem(k):localStorage.setItem(k,old);closeModal(true);return o})()""")
         check('backup: offline map areas restored once', area[0] == [['off_1', 0]] == area[2] and '1 منطقة خرائط' in area[1], area)
+        # A reading that the user switched off is out of every number of the report, also of the tables by depth and by kind of ground
+        off = await pg.evaluate("""(()=>{const R=S.readings,i=S.scanIdx,A=R.map(d=>d.active),r=R[0].rho,o=[];R.forEach((d,n)=>d.active=n===1);S.scanIdx=2;R[0].rho=R[1].rho+5000;
+          const say=()=>{const a=runAiInterpretation(),L=repDepthLevels(),d=document.createElement('div');d.innerHTML=buildAiReportHtml(getClientMeta(),a);o.push([L.reduce((s,l)=>s+l.n,0),a.maxRho>=Math.max(...L.map(l=>l.max))-1,[...d.querySelectorAll('.ai-kpi')].find(e=>e.textContent.includes('إجمالي القراءات الفعالة')).querySelector('.val').textContent,/NaN|Infinity|undefined/.test(d.textContent)])};
+          say();R.forEach(d=>d.active=false);say();R[0].rho=r;R.forEach((d,n)=>d.active=A[n]);S.scanIdx=i;return o})()""")
+        check('report: a reading switched off is in none of its tables', off == [[1, True, '1', False], [0, True, '0', False]], off)
+        # Success is said only after it happened: clearing the map store needs an answer, going to a saved area needs the map
+        said = await pg.evaluate("""(async()=>{const o=[],al=alert,sw=swMessage,M=MAP_WEBGL_UNAVAILABLE,k=userKey('ert_os_offline_areas_v1'),old=localStorage.getItem(k),dis=S.mapDisabled;window.alert=t=>o.push(t.includes('⚠️')?'warn':'ok');
+          for(const a of [null,{ok:true}]){swMessage=async()=>a;await clearOfflineTiles()}swMessage=sw;window.alert=al;
+          localStorage.setItem(k,JSON.stringify([{id:'q',name:'ZZ',lat:30,lon:31}]));const go=()=>{setStatus('-');flyToOfflineArea('q');o.push([statusBanner.textContent.includes('ZZ'),MAP_OFF])};
+          if(!MAP_OFF)toggleMapEnabled();MAP_WEBGL_UNAVAILABLE=true;go();MAP_WEBGL_UNAVAILABLE=M;go();
+          if(!!S.mapDisabled!==!!dis)toggleMapEnabled();old===null?localStorage.removeItem(k):localStorage.setItem(k,old);return o})()""")
+        check('offline maps: no success message when nothing was cleared or shown', said == ['warn', 'ok', [False, True], [True, False]], said)
         # Restore after closing / page reload
         await pg.evaluate("saveLastSession()")
         await pg.reload()
