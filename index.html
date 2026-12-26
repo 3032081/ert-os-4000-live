@@ -438,6 +438,12 @@ const SCR = (() => {
   .fv-e .fv-h span{margin-inline-end:auto}
   .fv-h{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px;font-size:12.5px;font-weight:800;color:#fde047;white-space:nowrap}
   .fv-h span{overflow:hidden;text-overflow:ellipsis;color:#cbd5e1;font-weight:700;font-size:11px}
+  /* layout of the arrays: panel of its grip, and cards in the settings */
+  body.dk-bot footer{padding-bottom:31px} /* room for a grip at the bottom: it covers nothing */
+  #arrGuideBody.dock-panel{width:min(860px,calc(100% - 24px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 16px} #arrGuideBody canvas{width:100%;height:220px;display:block;background:#040812;border-radius:10px;border:1px solid rgba(148,163,184,.22)}
+  .ag-t{display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.65;color:#e2e8f0;min-width:0} .ag-t b{font-size:15px} .ag-t .fx{color:#fde047} .ag-t .mv{color:#4ade80} .ag-t .rm{color:#fdba74} .ag-t .no{color:#94a3b8;font-size:12px} .ag-t :empty{display:none}
+  .ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px} .ag-c{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.35)} .ag-c.on{border-color:#fbbf24} .ag-c canvas{width:100%;height:150px;display:block} .ag-c .ag-t{font-size:12px;gap:3px;line-height:1.55} .ag-c .ag-t b{font-size:13px}
+  @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:170px}}
   .fv canvas{flex:1;min-height:0;width:100%;height:0}
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
@@ -682,6 +688,7 @@ const SCR = (() => {
 <div class="app">
   <button id="btnLineToolsToggle" class="dock-grip" title="اضغط للفتح بكامل الشاشة، أو اسحبه إلى أي جانب"></button>
   <button id="btnTaskbarBelow" class="dock-grip" title="اضغط للفتح بكامل الشاشة، أو اسحبه إلى أي جانب"></button>
+  <button id="btnArrGuide" class="dock-grip" title="اضغط للفتح بكامل الشاشة، أو اسحبه إلى أي جانب"></button>
 
   <!-- EXPANDABLE TOP OS TASKBAR -->
   <header id="topHdr">
@@ -1223,6 +1230,11 @@ const SCR = (() => {
           <button onclick="openModal('manual')" class="btn btn-gold">📚 المكتبة والتعليمات</button>
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
+        </div>
+        <div id="arrGuideBody" class="dock-panel" style="display:none">
+          <canvas id="fvGuide"></canvas>
+          <div class="ag-t"><label style="font-size:12.5px;color:#cbd5e1">نوع المصفوفة: <select id="fvGSel" onchange="ARR_GUIDE.pick(this.value)" style="width:100%;margin-top:3px"></select></label><div id="fvGInfo" class="ag-t"></div>
+            <button type="button" class="btn btn-sky" onclick="openSettings('arrays')">▦ كل المصفوفات</button></div>
         </div>
         <div id="lineToolsBody" class="dock-panel" style="display:none">
           <!-- GPS, OFFLINE MAP & IMPORTANT QUICK CONTROLS -->
@@ -1813,6 +1825,87 @@ function toggleMapEnabled(){
   applyMapEnabledState();
   setStatus(MAP_OFF ? '⬛ تم إغلاق الخريطة — وضع الشاشة السوداء المقسمة (إلكترودات + حقن + قراءة)' : '🗺️ تم تفعيل الخريطة');
 }
+// ================= ARRAY LAYOUT GUIDE =================
+// How each array is laid out, the polarity of each electrode, and what stays fixed while one operation goes deeper. One source for the
+// panel of its grip, the settings page, the books and the assistant. go = -1 left, 1 right. mv = steps of the moving drawing: places of A, B, M, N on 14 stakes, 0 = remote.
+const ARR_GUIDE = (() => {
+  const all = { A:1, B:1, M:1, N:1 };
+  const even = o => ({ mv:[[1,1],[3,1],[5,1],[1,2],[4,2],[7,2],[1,3],[4,3],[1,4]].map(([x, n]) => 'ABMN'.split('').map(c => x + o.indexOf(c) * n)), fix:'', go:all, lay:[`${[...o].join(' ثم ')} بمسافات متساوية.`, `${[...o].join(', then ')}, equally spaced.`], op:['الأربعة تتحرك معًا. لزيادة العمق تكبر المسافات كلها بالتساوي.', 'All four move together. To go deeper all spacings grow equally.'] });
+  const G = {
+    wenner:even('AMNB'), wenner_beta:even('BAMN'), wenner_gamma:even('AMBN'),
+    schlum:{ mv:[1,2,3,4,5,6].map(n => [7 - n, 8 + n, 7, 8]), fix:'MN', go:{ A:-1, B:1 }, lay:['M وN متقاربان في الوسط، وA وB على الطرفين.', 'M and N close together in the middle, A and B outside.'], op:['M وN ثابتان، وA وB يبتعدان لزيادة العمق.', 'M and N stay fixed; A and B move outwards to go deeper.'] },
+    dipole:{ mv:[1,2,3,4,5,6,7,8].map(n => [3, 2, 3 + n, 4 + n]), fix:'AB', go:{ M:1, N:1 }, lay:['B وA متجاوران، ثم M وN متجاوران بعيدًا عنهما.', 'B and A side by side, then M and N side by side farther along.'], op:['A وB ثابتان، وM وN يبتعدان معًا لزيادة العمق.', 'A and B stay fixed; M and N move away together to go deeper.'] },
+    gradient:{ mv:[2,3,4,5,6,7,8,9,10,11,12].map(m => [1, 14, m, m + 1]), fix:'AB', go:{ M:1, N:1 }, lay:['A وB متباعدان، وM وN متجاوران بينهما.', 'A and B far apart, M and N side by side between them.'], op:['A وB ثابتان، وM وN يتحركان معًا بينهما.', 'A and B stay fixed; M and N walk together between them.'] },
+    pole_dipole:{ mv:[...[1,2,3,4,5,6,7].map(n => [3, 0, 3 + n, 4 + n]), ...[1,2,3,4,5,6,7].map(n => [12, 0, 12 - n, 11 - n])], fix:'BA', go:{ M:1, N:1 }, lay:['A وM وN على الخط، وB بعيد عموديًا على الخط.', 'A, M and N on the line; B far away at right angles to it.'], op:['B ثابت طوال المسح. A ثابت بينما يبتعد M وN معًا، ثم يعاد القياس عكسيًا.', 'B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.'] },
+    pole_pole:{ mv:[1,2,3,4,5,6,7,8,9].map(n => [3, 0, 3 + n, 0]), fix:'BNA', go:{ M:1 }, lay:['A وM على الخط، وB وN بعيدان في جهتين متعاكستين.', 'A and M on the line; B and N far away on opposite sides.'], op:['B وN ثابتان طوال المسح. A ثابت بينما يبتعد M لزيادة العمق.', 'B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.'] },
+    reciprocal:{ mv:[[3,12,6,9],[6,9,3,12]], fix:'AMNB', go:{}, swap:1, lay:['أماكن الأقطاب الأربعة لا تتغير.', 'The places of the four electrodes do not change.'], op:['كل قراءة تقاس مرتين: A وB يتبادلان الدور مع M وN.', 'Each reading is taken twice: A and B exchange roles with M and N.'] },
+    full_matrix:{ lay:['أربع مصفوفات بالتتابع على الأوتاد نفسها.', 'Four arrays one after another on the same stakes.'], op:['أثناء المسح يعرض الرسم المصفوفة التي تقاس الآن.', 'During the survey the drawing shows the array being measured now.'] }
+  };
+  G.full_matrix.mv = [['wenner', 0], ['wenner', 3], ['wenner', 6], ['dipole', 1], ['dipole', 3], ['dipole', 5], ['schlum', 1], ['schlum', 3], ['schlum', 5], ['gradient', 1], ['gradient', 5], ['gradient', 9]].map(([k, i]) => Object.assign([...G[k].mv[i]], { of:k }));
+  const TAG = { WN:'wenner', DP:'dipole', SC:'schlum', GR:'gradient' }, m = v => Math.round(v), txt = {}, el = id => document.getElementById(id), nm = k => window.ERT_LIBRARY && ERT_LIBRARY.sci[k] || k;
+  // Remote electrodes: twice L/20L minus L/41L of the longest reading is about 7.5% of it, and at thirty times about 5% (docs/science/k-depth.md)
+  const longAM = (k, n = S.count) => arrayQuads(k, n).reduce((v, q) => Math.max(v, Math.abs(q.m - q.a)), 0);
+  const REM = {
+    pole_pole:L => [`20 مثل أطول مسافة A–M = ${m(L * 20)} م: الخطأ نحو 7.5%. 30 مثلًا = ${m(L * 30)} م: نحو 5%.`, `20 times the longest A–M distance = ${m(L * 20)} m: error about 7.5%. 30 times = ${m(L * 30)} m: about 5%.`],
+    pole_dipole:L => [`بعد B: 5 أمثال أطول مسافة A–M على الأقل = ${m(L * 5)} م.`, `Distance of B: at least 5 times the longest A–M distance = ${m(L * 5)} m.`]
+  };
+  const remote = (k, L = longAM(k) * spM()) => REM[k] ? REM[k](L) : null;
+  Object.values(G).forEach(g => [g.lay, g.op].forEach(([a, e]) => { txt[a] = e; })); Object.values(REM).forEach(f => { const [a, e] = f(100); txt[a] = e; }); // for the EN table of L10N
+  const letters = t => [...t].join(', ') || '—', moves = g => 'ABMN'.split('').filter(c => g.go && g.go[c]).join('');
+  let pick = '', t0 = 0, raf = 0, last = 0; const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 1100;
+  // the array of the panel: the one chosen in its list, else the one of the survey; in the full matrix the array of the present reading
+  function now(){
+    const n = S.readings.length, live = !pick && n && S.scanning, q = live ? S.readings[Math.min(n - 1, S.scanIdx)] : null, k = pick || S.arr;
+    return { k, show:q && TAG[q.arrTag] && k === 'full_matrix' ? TAG[q.arrTag] : k };
+  }
+  let held = null, heldAt = 0; // in a fast survey the kind of reading changes many times a second: keep each drawing for a few steps
+  const steady = () => { const w = now(), t = performance.now(); if(held && held.k === w.k && held.show !== w.show && t - heldAt < STEP * 4) return held; if(!held || held.k !== w.k || held.show !== w.show){ held = w; heldAt = t0 = t; } return held; };
+  // One step of the operation. The stakes stay in the ground; the roles A, B, M, N go from stake to stake. The dot is the place and median depth of the reading.
+  function draw(cv, k, ms){
+    ms = Math.max(0, ms || 0); // the clock of the first frame can be a little behind
+    const P = prepCanvas(cv); if(!P) return; const { ctx:c, W, H } = P, mv = G[k].mv, i = still ? 0 : Math.floor(ms / STEP) % mv.length, of = mv[i].of || k, g = G[of], from = i && (mv[i - 1].of || k) === of ? mv[i - 1] : mv[i], f = Math.min(1, ms % STEP / 380), ez = still ? 1 : f * f * (3 - 2 * f);
+    const far = mv[i].includes(0), x0 = far ? 58 : 22, px = (W - 2 * x0) / 13, X = v => x0 + (v - 1) * px, r = Math.max(8, Math.min(13, px * .42)), y = r * 2 + 34, L = 'ABMN', at = j => { const v = mv[i][j]; return v ? X(from[j] + (v - from[j]) * ez) : L[j] === 'B' ? 16 : W - 16; };
+    c.textAlign = 'center'; c.lineCap = 'round'; c.fillStyle = '#fde047'; c.font = '800 13px system-ui'; c.fillText(nm(of), W / 2, 14);
+    c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(1) - 8, y); c.lineTo(X(14) + 8, y); c.stroke();
+    for(let v = 1; v <= 14; v++){ c.fillStyle = '#475569'; c.beginPath(); c.arc(X(v), y, 3, 0, 7); c.fill(); }
+    if(far) L.split('').forEach((ch, j) => { if(!mv[i][j] && (ch === 'B' || k === 'pole_pole')){ const e = ch === 'B' ? X(1) - 8 : X(14) + 8, x = at(j); c.setLineDash([3, 5]); c.beginPath(); c.moveTo(x, y); c.lineTo(e, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#fdba74'; c.font = '900 15px system-ui'; c.fillText('∞', (x + e) / 2 + (ch === 'B' ? 5 : -5), y - 7); } });
+    // depth of the readings so far in this operation
+    const md = q => q[2] && q[3] ? (q[2] + q[3]) / 2 : q[2], mid = q => of === 'gradient' ? md(q) : ((q[1] ? (q[0] + q[1]) / 2 : q[0]) + md(q)) / 2, z = q => medianDepth(...q), top = y + r + 40, kz = Math.min(px, (H - top - 6) / Math.max(...mv.map(z)));
+    for(let j = 0; j <= i; j++){ if((mv[j].of || k) !== of) continue; c.fillStyle = j === i ? '#fff' : 'rgba(148,163,184,.6)'; c.beginPath(); c.arc(X(mid(mv[j])), top + z(mv[j]) * kz, j === i ? 4.5 : 3, 0, 7); c.fill(); }
+    c.fillStyle = '#e2e8f0'; c.font = '700 11px system-ui'; c.textAlign = 'left'; c.fillText(`z = ${z(mv[i]).toFixed(1)} a`, X(mid(mv[i])) + 9, top + z(mv[i]) * kz + 4); c.textAlign = 'center';
+    // distances between neighbouring electrodes, in units of the spacing a
+    const on = mv[i].filter(Boolean).sort((p, q) => p - q), yd = y + r + 24; c.lineWidth = 1; c.font = '800 11.5px system-ui';
+    on.slice(1).forEach((v, j) => { const a = X(on[j]), b = X(v), d = v - on[j], t = (d === 1 ? '' : d) + 'a', w = Math.min((b - a) / 2 - 2, c.measureText(t).width / 2 + 3), mx = (a + b) / 2; c.strokeStyle = '#94a3b8'; c.beginPath(); [a, b].forEach(x => { c.moveTo(x, yd - 4); c.lineTo(x, yd + 4); }); if(b - a > 26){ c.moveTo(a, yd); c.lineTo(mx - w, yd); c.moveTo(mx + w, yd); c.lineTo(b, yd); } c.stroke(); c.fillStyle = '#fde68a'; c.fillText(t, mx, yd + 4); });
+    const rev = k === 'pole_dipole' && mv[i][2] < mv[i][0];
+    L.split('').forEach((ch, j) => {
+      if(!mv[i][j] && ch === 'N' && k !== 'pole_pole') return;
+      const x = at(j), cur = j < 2, fix = g.fix.includes(ch) && !g.swap, go = (g.go[ch] || 0) * (rev ? -1 : 1), by = y + r + 4;
+      c.fillStyle = cur ? '#ef4444' : '#38bdf8'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = fix ? '#fde047' : '#fff'; c.lineWidth = fix ? 3 : 1.5; c.stroke();
+      c.fillStyle = '#060b16'; c.font = `900 ${Math.round(r * 1.2)}px system-ui`; c.fillText(ch, x, y + r * .43);
+      c.fillStyle = cur ? '#fca5a5' : '#bae6fd'; c.font = '900 16px system-ui'; c.fillText(j % 2 ? '−' : '+', x, y - r - 4);
+      if(fix){ c.fillStyle = '#fde047'; c.beginPath(); c.moveTo(x, by); c.lineTo(x + 5, by + 9); c.lineTo(x - 5, by + 9); c.fill(); }
+      else if(go){ const e = x + go * 8, s0 = x - go * 8, ay = by + 5; c.strokeStyle = '#4ade80'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s0, ay); c.lineTo(e, ay); c.moveTo(e - go * 4, ay - 4); c.lineTo(e, ay); c.lineTo(e - go * 4, ay + 4); c.stroke(); }
+    });
+  }
+  const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k) });
+  // the words beside a drawing; note = what the list of the panel shows is not the survey
+  function words(k, note){ const g = info(k); return `${k === 'full_matrix' ? '' : `<div><span class="fx">▲ ثابت:</span> <b class="fx" data-raw dir="ltr">${g.fixed}</b> &nbsp; <span class="mv">⇄ يتحرك:</span> <b class="mv" data-raw dir="ltr">${g.moving}</b></div>`}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
+  const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div><div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><canvas data-ag="${k}"></canvas><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
+  const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
+  function fill(){ // list and words of the panel
+    const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit].join(), box = el('fvGInfo');
+    if(!sel.options.length && window.ERT_LIBRARY) sel.innerHTML = '<option value="">المصفوفة الحالية</option>' + Object.keys(G).map(k => `<option value="${k}">${nm(k)}</option>`).join('');
+    if(sel.value !== pick) sel.value = pick; if(box._k !== key){ box._k = key; box.innerHTML = words(w.k, pick && pick !== S.arr); }
+  }
+  function frame(t){
+    raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
+    if(t - last < SCR.ms(33) - 4) return; last = t;
+    try{ if(p){ fill(); draw(el('fvGuide'), steady().show, t - t0); }
+      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight) draw(c, c.dataset.ag, t - (c._t0 = c._t0 || t)); }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
+  }
+  const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
+  return { draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps:k => G[k].mv, keys:Object.keys(G) };
+})();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
   const put = (id, t) => { const e = document.getElementById(id); if(e._src !== t){ e._src = t; e.textContent = t; } };
@@ -4692,7 +4785,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['compat','🔗','توافق الميكروكنترولر'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['arrays','📐','طريقة رص المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -4910,6 +5003,7 @@ function openModal(id){
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
         ${_hubCard('W:safe','🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
+        ${_hubCard('arrays','📐','طريقة رص المصفوفات','رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك','rgba(253,224,71,.75)')}
         ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
         ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات على Drive','rgba(74,222,128,.6)')}
         ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.6)')}
@@ -5051,6 +5145,8 @@ function openModal(id){
     } else if(spg === 'screen'){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
+    } else if(spg === 'arrays'){
+      t.textContent = '📐 طريقة رص المصفوفات'; b.innerHTML = ARR_GUIDE.page(); ARR_GUIDE.run();
     } else if(spg === 'compat'){
       t.textContent = '🔗 توافق الميكروكنترولر'; b.innerHTML = COMPAT.page();
     } else if(spg === 'help'){
@@ -5677,7 +5773,7 @@ const I18N = {
     sub:'Google Maps 3D + Profondeur Cible + 2D/3D + GPS', gps:'🔵 Mon GPS', pick:'📍 Début/Fin', m3d:'🌐 Carte 3D', flip:'🔄 Basculer', tomo:'🧊 2D / 3D', expandHdr:'⏷ Barre', collapseHdr:'⏶ Réduire', ctrl:'⚙️ Contrôles', home:'🏠 Accueil',
     files:'💾 Fichiers', crv:'📈 Courbes', tbl:'📋 Tableau', rc:'⚡ Test R', set:'⚙️ Paramètres', upd:'🔄 Mise à jour', about:'ℹ️ À propos', safe:'🛡️ Sécurité',
     cardGps:'🔵 Position GPS en direct', btnCapGps:'📡 Capturer GPS', btnSnapGps:'📍 Démarrer au GPS', btnGo:'Aller',
-    cardDepth:'🎯 Profondeur, Matrice & Électrodes', lblTargetDepth:'🎯 Profondeur cible (m) :', btnAutoFit:'⚡ Adapter dispositif et espacement à la profondeur',
+    cardDepth:'🎯 Profondeur, Dispositif & Électrodes', lblTargetDepth:'🎯 Profondeur cible (m) :', btnAutoFit:'⚡ Adapter dispositif et espacement à la profondeur',
     cardBend:'↪ Déplacer Électrode / Courbe', bmSingle:'📌 1 Électrode', bmRange:'↪ Plage Début/Fin', lblElec:'Électrode :', pickMap:'👆 Choisir sur carte', pickBend:'↪ Cliquez Début puis Fin sur la ligne', bendStart:'Début :', bendEnd:'Fin :', bendL:'⤴ Gauche', bendZero:'➖ Droit', bendR:'Droite ⤵',
     cardAz:'🧭 Angle depuis le début + Décalage', shiftL:'◀ Gauche', shiftR:'Droite ▶',
     lyY:'🗺️ Hybride', lyS:'🛰️ Satellite', lyP:'⛰️ Relief', lyM:'🛣️ Rues', rotL:'↺ Pivoter', rotR:'Pivoter ↻', north:'🧭 Nord', ug3d:'🧊 3D Sous-sol', ug2d:'📊 Coupe 2D', iso:'💎 Isoler Cibles', bannerReady:'Google Maps 3D prêt — Cliquez 3D ou 🔄 Basculer',
@@ -6707,7 +6803,7 @@ function toggleFloatHud(forceMin){
 }
 // ================= MOVABLE GRIPS (CONTROL / TASKS) =================
 // Each grip can be dragged along and between the four sides; its panel fills the work area, coming from that side
-const DOCK = { lineToolsBody:{ btn:'btnLineToolsToggle', lbl:'التحكم', side:'top', at:.5 }, botTaskbarBody:{ btn:'btnTaskbarBelow', lbl:'المهام', side:'top', at:.5 } };
+const DOCK = { lineToolsBody:{ btn:'btnLineToolsToggle', lbl:'التحكم', side:'top', at:.5 }, botTaskbarBody:{ btn:'btnTaskbarBelow', lbl:'المهام', side:'top', at:.5 }, arrGuideBody:{ btn:'btnArrGuide', lbl:'طريقة الرص', side:'bottom', at:.5 } };
 const DOCK_LEN = 148, DOCK_THICK = 26;
 const DOCK_RZ = {};
 const dockEl = id => document.getElementById(id);
@@ -6738,6 +6834,7 @@ function dockFit(id){
   const el = dockEl(id); if(!el || el.style.display === 'none') return;
   if(!el.classList.contains('rz-custom')){ el.style.removeProperty('--dk'); el.style.removeProperty('--dk-cols'); return; }
   const set = k => el.style.setProperty('--dk', k.toFixed(3)), fits = () => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+  if(id === 'arrGuideBody'){ let k = Math.max(.8, Math.min(2.4, el.clientWidth / 800)); set(k); for(let i = 0; i < 12 && k > .8 && !fits(); i++) set(k = Math.max(.8, k * .93)); return; }
   if(id === 'botTaskbarBody'){ // columns and size that give the largest buttons
     const n = [...el.children].filter(c => c.matches('.btn') && c.style.display !== 'none').length, W = el.clientWidth - 40, H = el.clientHeight - 32;
     let best = { v:0, k:1, c:4 };
@@ -6791,6 +6888,7 @@ function dockOpen(id, want){
   const bk = document.getElementById('dockBack_' + id);
   if(bk) bk.style.display = (open && S._dockBackSettings === id) ? 'inline-flex' : 'none';
   if(!open && S._dockBackSettings === id) S._dockBackSettings = null;
+  if(id === 'arrGuideBody') ARR_GUIDE.pick(''); // opens on the array of the survey and goes back to it when closed
   if(open){ dockApplySize(id); el.scrollTop = 0; }
   document.body.classList.toggle('tools-open', dockEl('lineToolsBody').style.display !== 'none'); dockSync();
   requestAnimationFrame(() => dockSyncHandles(id));
@@ -6801,8 +6899,9 @@ function dockSync(){
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
   if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){ const a = SCR.rect(app), r = dr.getBoundingClientRect(); used.push({ side:(r.left - a.left) / a.z > W / 2 ? 'right' : 'left', c:(r.top + r.height / 2 - a.top) / a.z }); }
   const entries = Object.entries(DOCK), pairOverride = {};
-  if(W < DOCK_LEN * 3 + 24 && entries.length === 2){
-    const [[id1, d1], [id2, d2]] = entries;
+  document.body.classList.toggle('dk-bot', entries.some(e => e[1].side === 'bottom'));
+  if(W < DOCK_LEN * 3 + 24){ // the two grips of the top stand side by side on a narrow screen
+    const [[id1, d1], [id2, d2]] = entries; // Control and Tasks
     if(d1.side === d2.side && (d1.side === 'top' || d1.side === 'bottom')){
       const len = Math.min(DOCK_LEN, Math.max(96, Math.floor((W - 14) / 2))), sep = len + 8, lo = len / 2, hi = W - len / 2;
       const w1 = Math.max(lo, Math.min(hi, d1.at * W)), w2 = Math.max(lo, Math.min(hi, d2.at * W));
@@ -10238,7 +10337,7 @@ window.ERT_LIBRARY = (() => {
     end(); return h + (sec ? '</div>' : '');
   }
   const f = (v, d = 2) => Number(v).toLocaleString('en-US', { maximumFractionDigits:d, minimumFractionDigits:d, useGrouping:false });
-  const svg = (pts, top) => { const W = 280, y = 32; return `<svg class="lib-svg" viewBox="0 0 ${W} 56" xmlns="http://www.w3.org/2000/svg"><line x1="10" y1="${y}" x2="${W-10}" y2="${y}" stroke="#64748b" stroke-width="2"/>${pts.map(([x, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="${'AB'.includes(c) ? '#ef4444' : '#38bdf8'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#060b16" font-family="Segoe UI,sans-serif">${c}</text>`).join('')}<text x="${W/2}" y="12" text-anchor="middle" direction="ltr" font-size="10" font-weight="800" fill="#fde047" font-family="Segoe UI,sans-serif">${top}</text></svg>`; };
+  const svg = (pts, top) => { const W = 280, y = 32; return `<svg class="lib-svg" viewBox="0 0 ${W} 56" xmlns="http://www.w3.org/2000/svg"><line x1="10" y1="${y}" x2="${W-10}" y2="${y}" stroke="#64748b" stroke-width="2"/>${pts.map(([x, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="${'AB'.includes(c) ? '#ef4444' : '#38bdf8'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#060b16" font-family="Segoe UI,sans-serif">${c}</text>${{ A:'+', B:'−' }[c] ? `<text x="${x}" y="19" text-anchor="middle" font-size="13" font-weight="900" fill="#fca5a5" font-family="Segoe UI,sans-serif">${{ A:'+', B:'−' }[c]}</text>` : ''}`).join('')}<text x="${W/2}" y="12" text-anchor="middle" direction="ltr" font-size="10" font-weight="800" fill="#fde047" font-family="Segoe UI,sans-serif">${top}</text></svg>`; };
 
   // key: names, picture, K for spacing a and level n, order of the electrodes, then [text in Arabic, text in English] for: idea, strong, weak, use
   const ARR = {
@@ -10295,6 +10394,31 @@ window.ERT_LIBRARY = (() => {
     const row = (k, m, t, len) => [k, m.k, ...[1, 2, 3, 4, 6].map(n => medianOf(t(n))), medianOf(t(6)) / len(6)];
     return [...Object.keys(D).map(k => row(k, ARR[k], n => { const q = D[k](n).map(v => v === null ? 0 : v + 1); return arrTerms(...q); }, n => Math.max(...D[k](n)))), ...Object.keys(OFF).map(k => row(k, OFF[k], OFF[k].d, n => k === 'square_array' ? n * Math.SQRT2 : Math.hypot(n, 1)))]; };
   const depthTable = () => depthRows().map(([k, K, ...z]) => `| ${nameOf(k)} | ${K.replace('K = ', '')} | ${z.map(v => f(v, 3)).join(' | ')}`).join('\n');
+  // how the electrodes are laid out, for the books
+  const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('الرص', 'Layout')}:** ${g.lay[i]}
+${k === 'full_matrix' ? '' : `- **${T('ثابت', 'Fixed')}:** ${g.fixed} — **${T('يتحرك', 'Moves')}:** ${g.moving}\n`}- **${T('في العملية الواحدة', 'Within one operation')}:** ${g.op[i]}${g.rem ? `\n- **${T('القطب البعيد', 'Remote electrode')}:** ${g.rem[i]}` : ''}`; };
+  const guideTable = () => ARR_GUIDE.keys.filter(k => k !== 'full_matrix').map(k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `| ${nameOf(k)} | ${ARR[k].order} | ${g.fixed} | ${g.moving} | ${g.op[i]}`; }).join('\n');
+  // Sensitivity section of one reading in uniform ground (docs/science/sensitivity.md, checked by tests/sensitivity.py): share of the reading per unit
+  // of area at x along the line and depth z, already summed over the horizontal direction across the line. The whole half-space adds up to 1
+  function sens2(q, x, z){ // q = positions of A, B, M, N; null = remote electrode
+    const N = 24, G = [[1, q[0], q[2]], [-1, q[1], q[2]], [-1, q[0], q[3]], [1, q[1], q[3]]].filter(t => t[1] !== null && t[2] !== null); let sum = 0;
+    for(const [g, c, p] of G){ const u = (x-c)**2 + z*z, v = (x-p)**2 + z*z, d = (x-c)*(x-p) + z*z, w = Math.pow(u*v, .25); let I = 0;
+      for(let i = 0; i < N; i++){ const t = (i + .5) * Math.PI / 2 / N, y = w * Math.tan(t), h = (u + y*y) * (v + y*y); I += (d + y*y) / (h * Math.sqrt(h)) * w / Math.cos(t)**2; }
+      sum += g * I * Math.PI / N; }
+    return sum / (2 * Math.PI * G.reduce((a, [g, c, p]) => a + g / Math.abs(c - p), 0));
+  }
+  const SENS = { wenner:[0, 3, 1, 2], wenner_beta:[1, 0, 2, 3], wenner_gamma:[0, 2, 1, 3], schlum:[0, 9, 4, 5], dipole:[1, 0, 5, 6], gradient:[0, 11, 2, 3], pole_dipole:[0, null, 4, 5], pole_pole:[0, null, 1, null] };
+  const SENS_LV = [.3, 1, 3, 10], SENS_COL = { 0:'#1e293b', 1:'#5b4a1f', 2:'#a17a1c', 3:'#e0a81e', 4:'#fde68a', '-1':'#23456b', '-2':'#2f6fb0', '-3':'#57a5ea', '-4':'#bfe3ff' }, _sens = {};
+  const sensBand = v => Math.sign(v) * SENS_LV.filter(t => Math.abs(v) >= t).length;
+  function sensMap(k){ // drawing of 560 x 236: ground from y = 26; L = distance between the outer electrodes on the line
+    const q = SENS[k]; if(!q) return ''; if(_sens[k]) return _sens[k];
+    const at = q.filter(v => v !== null), L = Math.max(...at), px = (k === 'pole_pole' ? 200 : 400) / L, x0 = 280 - L * px / 2, C = 5, path = {};
+    for(let j = 0; j < 40; j++) for(let i = 0, from = 0, was; i <= 112; i++){ const b = i < 112 ? sensBand(sens2(q, ((i + .5) * C - x0) / px, (j + .5) * C / px) * L * L) : null;
+      if(i && b !== was){ path[was] = (path[was] || '') + `M${from*C} ${26+j*C}h${(i-from)*C}v${C}h${(from-i)*C}z`; from = i; } was = b; }
+    const T0 = arrTerms(...q.map(v => v === null ? 0 : v + 1)), zy = 26 + medianOf(T0) * px, txt = (x, y, t, c, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" direction="ltr" font-size="12" font-weight="800" fill="${c}" font-family="Segoe UI,sans-serif">${t}</text>`;
+    return _sens[k] = `<svg class="lib-sens" data-sens="${k}" viewBox="0 0 560 230" style="width:100%;max-width:620px;height:auto;display:block;margin:6px auto;background:#0b1220;border-radius:8px" xmlns="http://www.w3.org/2000/svg">${Object.keys(path).map(b => `<path d="${path[b]}" fill="${SENS_COL[b]}" shape-rendering="crispEdges"/>`).join('')}<line x1="0" y1="${zy}" x2="560" y2="${zy}" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5"/><rect x="4" y="${zy-17}" width="24" height="15" fill="#0b1220"/>${txt(16, zy - 5, 'z_e', '#fff')}${q.map((v, i) => v === null ? '' : `<path d="M${x0+v*px-4} 20h8l-4 8z" fill="#fff"/>${txt(x0 + v * px, 15, 'ABMN'[i], i < 2 ? '#f87171' : '#7dd3fc')}`).join('')}</svg>`;
+  }
+  const sensLegend = () => `<svg class="lib-sens" viewBox="0 0 560 44" style="width:100%;max-width:620px;height:auto;display:block;margin:6px auto;background:#0b1220;border-radius:8px" xmlns="http://www.w3.org/2000/svg">${[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((b, i) => `<rect x="${10+i*60}" y="6" width="60" height="15" fill="${SENS_COL[b]}"/>`).join('')}${['−10', '−3', '−1', '−0.3', '0.3', '1', '3', '10'].map((t, i) => `<text x="${70+i*60}" y="36" text-anchor="middle" direction="ltr" font-size="12" font-weight="800" fill="#e2e8f0" font-family="Segoe UI,sans-serif">${t}</text>`).join('')}</svg>`;
   const SCI = {
     full_matrix:'Full Matrix', wenner:'Wenner-Alpha', wenner_beta:'Wenner-Beta', wenner_gamma:'Wenner-Gamma',
     schlum:'Wenner-Schlumberger', dipole:'Dipole-Dipole', gradient:'Multi-Gradient',
@@ -10311,6 +10435,7 @@ window.ERT_LIBRARY = (() => {
 @${m.svg}
 = ${m.k}
 ${m.order ? T('ترتيب الأقطاب على الخط: ', 'Order along the line: ') + '**' + m.order + '**' : ''}
+${guideBlock(k)}
 ${m.idea[isAr() ? 0 : 1]}
 - **${T('القوة', 'Strong point')}:** ${m.strong[isAr() ? 0 : 1]}
 - **${T('الضعف', 'Weak point')}:** ${m.weak[isAr() ? 0 : 1]}
@@ -11158,6 +11283,8 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'طريقة رص كل مصفوفة: رسم متحرك يبين القطبية والقطب الثابت والمتحرك، من زر «طريقة الرص» أسفل الشاشة ومن صفحة في الإعدادات، والشرح نفسه في كتاب المصفوفات وكتاب التشغيل والمتحدث الذكي، مع خطأ القطبين البعيدين في Pole-Pole', 'How every array is laid out: a moving drawing shows polarity and which electrodes stay fixed or move, from the "Array layout" grip at the bottom and from a settings page, with the same explanation in the arrays book, the operation book and the assistant, and the remote-electrode error of Pole-Pole'],
+    ['2026-12-26', 'خريطة حساسية محسوبة لكل مصفوفة في كتاب المصفوفات: أين يؤثر كل جزء من الأرض في القراءة، وأين يكون تأثيره معكوسًا', 'A calculated sensitivity map for every array in the arrays book: where each part of the ground acts on the reading, and where its effect is reversed'],
     ['2026-12-26', 'جدول واحد للمعامل K والعمق المتوسط لكل المصفوفات مع مصادره وحدوده، وتصحيح خطأ بعد القطبين البعيدين في Pole-Pole', 'One table of K and median depth for every array with its sources and limits, and the remote-electrode error of Pole-Pole corrected'],
     ['2026-12-26', 'استوديو صوت المتحدث AI (ذكر/أنثى، رفيع/تخين، السرعة، ونمطي آيفون iOS وأندرويد Android)، وموسوعة 17 كتاباً كاملاً (كتاب التشغيل، المصفوفات الأكاديمي، كتالوجات Surfer وRES2DINV وRES3DINV وGoogle Earth، والصيانة)', 'AI Voice Studio (Male/Female, Thin/Deep, Speed, iPhone iOS & Android settings) and 17-Book Complete Encyclopedia (Operating Manual, Academic Arrays, Surfer, RES2DINV, RES3DINV, Google Earth & Maintenance catalogs)'],
     ['2026-12-26', 'المتحدث الذكي AI (كتابة وإملاء واتصال صوتي ومخطط استكشاف)، وإعدادات الخطوط الكاملة، وتحجيم قوائم التحكم والمهام من 3 جهات، وتنظيم الإعدادات والخرائط، والأسماء العلمية للمصفوفات في كل اللغات', 'AI voice assistant (chat, dictation, voice call and survey planner), full font settings, 3-sided Control/Tasks resize, streamlined Settings/Maps, and international scientific array names'],
@@ -11172,7 +11299,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11230,8 +11357,8 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   const SIM = () => T('محاكاة — ليست نتائج ميدانية. قراءات هذا الإصدار محسوبة من نموذج أرض، لا من جهاز.', 'SIMULATION — NOT FIELD RESULTS. The readings of this version come from a ground model, not from an instrument.');
   function estPages(raw){
     const pbs = (raw.match(/@@PAGEBREAK@@/g) || []).length;
-    const words = raw.split(/\s+/).filter(Boolean).length;
-    return Math.max(2, pbs + Math.ceil(words / 260));
+    const maps = (raw.match(/data-sens=/g) || []).length, words = raw.replace(/<svg[\s\S]*?<\/svg>/g, ' ').split(/\s+/).filter(Boolean).length; // the numbers inside a drawing are not words; a map takes about a third of a page
+    return Math.max(2, pbs + Math.ceil(words / 260 + maps / 3));
   }
   const render = d => {
     const n = NOTE[(document.documentElement.lang || '').slice(0, 2)];
@@ -11294,7 +11421,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows };
+  return { open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
@@ -11693,7 +11820,7 @@ window.ERT_AI_VOICE = (() => {
     const remoteNote = chosen === 'pole_dipole'
       ? `📌 <b>شرط القطب البعيد B:</b> اغرس القطب B عمودياً على منتصف الخط على مسافة لا تقل عن <b>${Math.round(lineLen * 5)}م</b> في تربة رطبة.`
       : chosen === 'pole_pole'
-        ? `📌 <b>شرط القطبين البعيدين B وN:</b> أبعدهما في اتجاهين متعاكستين مسافة لا تقل عن <b>${Math.round(lineLen * 20)}م</b> عن خط المسح.`
+        ? `📌 <b>شرط القطبين البعيدين B وN:</b> <span>في جهتين متعاكستين.</span> <span>${ARR_GUIDE.remote('pole_pole', lineLen)[0]}</span>`
         : '';
 
     const sciMap = window.ERT_LIBRARY?.sci || {};
@@ -11883,6 +12010,11 @@ window.ERT_AI_VOICE = (() => {
   }
 
   // ---- COMPREHENSIVE KNOWLEDGE & TELEMETRY BRAIN ----
+  // layout, polarity, fixed and moving electrodes of an array (ARR_GUIDE)
+  function layoutHtml(k){
+    const g = ARR_GUIDE.info(k), P = (l, t) => `<p style="margin:5px 0"><b>${l}</b> <span>${t}</span></p>`;
+    return P('📐 طريقة الرص:', g.lay[0]) + (k === 'full_matrix' ? '' : `<p style="margin:5px 0"><b>▲ ثابت:</b> <b dir="ltr" style="color:#fde047">${g.fixed}</b> • <b>⇄ يتحرك:</b> <b dir="ltr" style="color:#4ade80">${g.moving}</b></p>`) + P('🔁 في العملية الواحدة:', g.op[0]) + P('⚡ القطبية:', 'A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.') + (g.rem ? P('📌 القطب البعيد:', g.rem[0]) : '');
+  }
   function generateAnswer(rawQ){
     const q = (rawQ || '').trim(), ql = known(q);
     const arrMap = window.ERT_LIBRARY?.arrays || {};
@@ -11932,7 +12064,7 @@ window.ERT_AI_VOICE = (() => {
       ['gradient',    /gradient|تدرج|جرادينت/],
       ['wenner',      /wenner|فينر|ألفا|alpha/],
       ['full_matrix', /full[\s_-]*matrix|المصفوفة[\s-]*الكاملة/]
-    ].find(([, rx]) => rx.test(ql));
+    ].find(([, rx]) => rx.test(ql)) || (/(طريق[ةه] الرص|كيفي[ةه] الرص|رص الأقطاب|رص الاقطاب|القطبي[ةه]|قطبي[ةه]|القطب الثابت|electrode layout|polarity|how to lay)/.test(ql) ? [S.arr] : null);
     if(arrMatch && !/(أبحث|ابحث|ادور|أدور|اريد|أريد|هدف|عمق\s*\d+)/.test(ql)){
       const k = arrMatch[0], m = arrMap[k], om = offMap[k], nm = sciMap[k] || k;
       if(m){
@@ -11942,6 +12074,7 @@ window.ERT_AI_VOICE = (() => {
             ${m.svg || ''}
             <div class="lib-eq" style="font-size:13px;padding:6px 8px;margin:6px 0">${m.k}</div>
             ${m.order ? `<p style="margin:4px 0"><b>ترتيب الأقطاب:</b> <b dir="ltr">${m.order}</b></p>` : ''}
+            ${layoutHtml(k)}
             <p style="margin:5px 0"><b>🔬 الفكرة الفيزيائية:</b> ${m.idea[two()]}</p>
             <p style="margin:5px 0;color:#86efac"><b>✅ نقاط القوة:</b> ${m.strong[two()]}</p>
             <p style="margin:5px 0;color:#fca5a5"><b>⚠️ نقاط الضعف:</b> ${m.weak[two()]}</p>
@@ -12431,6 +12564,7 @@ window.ERT_AI_VOICE = (() => {
 const L10N = (() => {
   const EN = {"📡 وضع الأوفلاين الميداني وتثبيت التطبيق (PWA)":"📡 Offline field mode and app install (PWA)","🔌 الميكروكنترولر":"🔌 Microcontroller","اتصال الميكروكنترولر":"Microcontroller Link","🔌 نظام الاتصال الشامل بالميكروكنترولر والتعريف الذاتي":"🔌 Universal Microcontroller Communications & Auto-Driver","🔍 بحث عن الميكروكنترولر وتثبيته":"🔍 Search & Auto-Install MCU","🔌 اختيار منفذ من النظام":"🔌 Pick System Port","⛔ فصل الاتصال":"⛔ Disconnect","🧪 اختبار التثبيت (محاكاة)":"🧪 Test Auto-Install (Sim)","بحث شامل":"Full Search","كل المنافذ والأنظمة":"All ports & buses","فايبر أوبتك":"Fiber Optic","عزل ضوئي 1200V":"1200V Optical Iso","بلوتوث":"Bluetooth","واي فاي":"Wi-Fi","إيثرنت":"Ethernet","اتصال عن بعد":"Remote Link","أنظمة إضافية":"Extra Buses","⚙️ مسار البحث والتثبيت الذاتي للتعريفات":"⚙️ Auto-Discovery & Self-Driver Install Pipeline","1. كشف المنفذ والهوية":"1. Port & ID Detect","2. مطابقة تعريف الشريحة":"2. Match Chip Driver","3. تثبيت التعريف الذاتي":"3. Auto-Install Driver","4. مصافحة الاتصال (PING)":"4. Handshake (PING)","5. تفعيل قفل الأمان 1200V":"5. 1200V Safety Lock","○ غير متصل بميكروكنترولر حالياً":"○ No microcontroller connected","📡 فحص النبض (PING)":"📡 Ping Check","🪪 قراءة الهوية (IDENT)":"🪪 Read ID (IDENT)","📥 تنزيل مثبّت تعريف ويندوز (.bat)":"📥 Download Windows Auto-Driver (.bat)","📟 وحدة مراقبة الاتصال والبيانات الحية (TX / RX Monitor)":"📟 Live TX / RX Communications Monitor","مسح السجل":"Clear Log","إرسال":"Send","⚙️ مركز الإعدادات الشامل":"⚙️ Master Settings Hub","◀ رجوع للأقسام":"◀ Back to Sections","مربعات":"Squares","خط":"Line","🥇 ذهب وكوارتز":"🥇 Gold & quartz","🕳️ فراغات وكهوف":"🕳️ Voids & caves","اضغط على أي تخصص لضبط العمق والمصفوفة تلقائياً قبل الدخول":"Tap any mode to auto-configure depth and array before entering","🌐 تم تفعيل خرائط Google ثلاثية الأبعاد عند الدخول (عرض مائل 62°)":"🌐 Google 3D maps enabled on entry (62° tilt view)","🗺️ تم إعادة الخريطة للعرض المسطح 2D عند الدخول":"🗺️ Map reset to flat 2D view on entry","🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m • حساسية عالية للتباين المعدني":"🥇 Gold & quartz veins mode: Full Matrix • 12m depth • high mineral contrast","🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m • عزل الشذوذات عالية المقاومة (>900 Ω·m)":"🕳️ Voids & caves mode: Full Matrix • 15m depth • high-resistivity isolation (>900 Ω·m)","🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m • رصد الطبقات المشبعة (<45 Ω·m)":"🌊 Groundwater mode: Wenner-Schlumberger • 30m depth • saturated layers (<45 Ω·m)","🏺 وضع البحوث الأثرية: Dipole-Dipole • عمق 6m • دقة عالية لرصد الجدران والغرف المدفونة":"🏺 Archaeological mode: Dipole-Dipole • 6m depth • high-res walls & chambers","التصوير الجيوفيزيائي ثلاثي الأبعاد\nلاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D)\nto explore raw gold, quartz, voids and buried archaeology","اسم المستخدم (Username)":"Username","كلمة المرور (Password)":"Password","إظهار / إخفاء كلمة المرور":"Show / hide password","إغلاق البرنامج بالكامل":"Close the program completely","إعدادات الوقت والتاريخ والمنطقة الزمنية":"Time, date and time zone settings","إيقاف الويندوز / إعادة تشغيل / تحديث":"Shut down / restart / update Windows","اضغط لفتح/طي المهام أو اسحب يميناً ويساراً":"Tap to open or fold the tasks, or drag left and right","حفظ نقطة ميدانية أوفلاين":"Save an offline field point","اسحب لتوسيع أو تضييق القائمة":"Drag to widen or narrow the panel","اضغط للفتح/الإغلاق أو اسحب لأعلى وأسفل":"Tap to open/close or drag up and down","الشفافية والعمق":"Transparency and depth","أدوات العمق والمصفوفة والحقن والخط والانحناء":"Depth, array, injection, line and bend tools","فتح / طي المهام فوق الشريط":"Open / fold the tasks above the bar","اسحب لأعلى أو لأسفل":"Drag up or down","ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي":"ERT OS 4000 — Live Google Maps and real GPS","التصوير الجيوفيزيائي ثلاثي الأبعاد (ERT 3D) لاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D) to explore raw gold, quartz, voids and buried archaeology","🥇 عروق ذهب وكوارتز":"🥇 Gold and quartz veins","🕳️ الفراغات والكهوف":"🕳️ Voids and caves","🌊 مياه جوفية":"🌊 Groundwater","🏺 بحوث أثرية":"🏺 Archaeological research","🌐 خرائط Google 3D":"🌐 Google 3D maps","⚡ جاري تشغيل وفحص منظومة ERT PRO AI 4000...":"⚡ Starting and checking ERT PRO AI 4000...","⚡ نواة الحقن والمصفوفة":"⚡ Injection and array core","🗺️ تحميل خرائط Google 3D":"🗺️ Loading Google 3D maps","🔵 تحديد الموقع الحالي GPS":"🔵 Finding current GPS position","🛡️ نظام الأمان REV228":"🛡️ REV228 safety system","🔒 الجهاز مقفول — أدخل اسم المستخدم وكلمة المرور للدخول":"🔒 Device locked — enter username and password","👤 مستخدمون سبق دخولهم:":"👤 Previous users:","✕ مسح الكل":"✕ Clear all","تذكرني":"Remember me","✕ إزالة التذكر":"✕ Forget me","❌ اسم المستخدم أو كلمة المرور غير صحيحة":"❌ Wrong username or password","🔓 فتح الجهاز":"🔓 Unlock device","آخر استخدام: جاهز للاستكمال":"Last session: ready to resume","▶ استكمال آخر استخدام":"▶ Resume last session","🔵 مسح جديد + GPS حي":"🔵 New survey + live GPS","💾 الملفات المحفوظة":"💾 Saved files","⚙️ الإعدادات":"⚙️ Settings","خريطة 3D حية + العمق المطلوب + تصوير 2D/3D + GPS":"Live 3D map + target depth + 2D/3D imaging + GPS","🔵 موقعي":"🔵 My position","📍 بداية/نهاية":"📍 Start / End","🌐 خريطة 3D":"🌐 3D map","🔄 قلب الخريطة":"🔄 Flip map","🟢 متصل":"🟢 Online","📲 تثبيت التطبيق أوفلاين":"📲 Install the app offline","📈 المنحنيات":"📈 Curves","📋 الجدول":"📋 Table","⚡ مقاومة الأقطاب":"⚡ Electrode resistance","🤖 تحليل AI وتقرير PDF":"🤖 AI analysis and PDF report","🔄 التحديث":"🔄 Update","ℹ️ عنا":"ℹ️ About","🛡️ الأمان REV228":"🛡️ REV228 safety","▼ المهام":"▼ Tasks","🔵 GPS حي وأوفلاين (أقمار صناعية)":"🔵 Live and offline GPS (satellites)","جاهز":"Ready","اضغط (موقعي) للالتقاط":"Press (My position) to capture","🛰️ يعمل بدون إنترنت (أقمار صناعية)":"🛰️ Works without internet (satellites)","📡 التقاط موقعي الفعلي":"📡 Capture my real position","📍 ابدأ الخط من موقعي":"📍 Start the line at my position","📥 حفظ خريطة المنطقة للأوفلاين":"📥 Save area map for offline use","🔌 GPS خارجي (USB/COM)":"🔌 External GPS (USB/COM)","انتقال":"Go","📍 سجل مواقع الأقطاب (E1..En)":"📍 Electrode position log (E1..En)","🎯 العمق المطلوب والمصفوفة والأقطاب":"🎯 Target depth, array and electrodes","✓ يغطي العمق":"✓ Covers the depth","🎯 تحديد العمق المطلوب (متر):":"🎯 Set the target depth (metres):","أقصى عمق: 28.8m":"Max depth: 28.8m","⚡ ضبط المصفوفة والمسافة للعمق":"⚡ Fit array and spacing to depth","4 قطب":"4 electrodes","8 قطب":"8 electrodes","16 قطب":"16 electrodes","24 قطب":"24 electrodes","32 قطب":"32 electrodes","48 قطب":"48 electrodes","64 قطب":"64 electrodes","96 قطب":"96 electrodes","128 قطب":"128 electrodes","متر (كل 0.25 م)":"Metres (step 0.25 m)","سم (كل 0.25 سم)":"cm (step 0.25 cm)","🔷 مصفوفة كاملة (حسب العمق)":"🔷 Full Matrix (by depth)","Wenner-Alpha (كامل)":"Wenner-Alpha (full)","Wenner-Schlumberger (كامل)":"Wenner-Schlumberger (full)","Dipole-Dipole (كامل)":"Dipole-Dipole (full)","Multi-Gradient (كامل)":"Multi-Gradient (full)","فراغ + عرق ذهب":"Void + gold vein","فراغ أثري عميق":"Deep archaeological void","مياه جوفية":"Groundwater","📊 المخطط والقياس والتحليل":"📊 Plot, measurement and analysis","↺ إعادة المسح":"↺ Rescan","💾 حفظ التصوير":"💾 Save image","▦ مسح مربع 3D (عدة خطوط مدمجة)":"▦ 3D square survey (merged lines)","🤖 تحليل AI واستخراج تقرير PDF":"🤖 AI analysis and PDF report","⚡ مدة الحقن والنبضة الثنائية (T_on / IP)":"⚡ Injection time and bipolar pulse (T_on / IP)","مدة الحقن (ms):":"Injection time (ms):","تكديس 1×":"Stack 1×","تكديس 2×":"Stack 2×","تكديس 4×":"Stack 4×","تكديس 8×":"Stack 8×","سرعة 1× حقيقي":"Speed 1× real","سرعة 20×":"Speed 20×","سرعة 100× سريع":"Speed 100× fast","⚡ فوري":"⚡ Instant","دورة: +1.0s / IP 0.5s / -1.0s":"Cycle: +1.0s / IP 0.5s / -1.0s","الوقت: —":"Time: —","🧭 زاوية الخط من البداية (START) + الإزاحة":"🧭 Line angle from START + offset","📍 حدد نقطة البداية (START) والنهاية (END) على الخريطة":"📍 Set the START and END points on the map","◀ خط يسار":"◀ Line left","خط يمين ▶":"Line right ▶","↪ تحريك إلكترود أو بداية/نهاية انحناء":"↪ Move an electrode or a bend start/end","📌 إلكترود واحد":"📌 Single electrode","↪ بداية ونهاية":"↪ Start and end","الإلكترود:":"Electrode:","👆 اختر من الخريطة":"👆 Pick on the map","↪ اضغط (بداية التحريك) ثم (نهاية التحريك) على الخط":"↪ Press (move start) then (move end) on the line","بداية التحريك:":"Move start:","نهاية التحريك:":"Move end:","⤴ يسار الخط":"⤴ Left of line","➖ مستقيم":"➖ Straight","يمين الخط ⤵":"Right of line ⤵","⚡ التشغيل والشفافية وشريحة العمق":"⚡ Run, transparency and depth slice","⚡ فحص الأقطاب":"⚡ Check electrodes","💧 إصلاح":"💧 Fix","▶ تشغيل المسح":"▶ Run survey","⏸ إيقاف مؤقت":"⏸ Pause","🔪 شريحة العمق":"🔪 Depth slice","🌫️ الخريطة":"🌫️ Map","🎨 التصوير":"🎨 Imaging","🗺️ نوع الخريطة و 3D والقلب":"🗺️ Map type, 3D and flip","🗺️ هجين":"🗺️ Hybrid","🛰️ قمر":"🛰️ Satellite","⛰️ تضاريس":"⛰️ Terrain","🛣️ شوارع":"🛣️ Streets","🧊 3D تحت الأرض":"🧊 3D underground","📊 ستارة 2D":"📊 2D curtain","💎 عزل الأهداف":"💎 Isolate targets","🧭 شمال":"🧭 North","التحكم":"Control","🔄 قلب الخريطة (عرض العمق)":"🔄 Flip map (show depth)","↺ تدوير":"↺ Rotate","تدوير ↻":"Rotate ↻","🧊 3D تحت الخريطة":"🧊 3D under the map","خريطة Google 3D الحية جاهزة — اضغط 3D أو 🔄 قلب الخريطة لعرض العمق":"Live Google 3D map ready — press 3D or 🔄 Flip map to show depth","🔪 شريحة العمق:":"🔪 Depth slice:","العمق Z":"Depth Z","التقدم":"Progress","📍 مواقع الأقطاب":"📍 Electrode positions","▦ مربع 3D":"▦ 3D square","↺ إعادة":"↺ Reset","▲ التحكم":"▲ Control","▲ المهام":"▲ Tasks","🎯 العمق المطلوب والمصفوفة":"🎯 Target depth and array","العمق (متر):":"Depth (m):","⚡ ضبط المصفوفة للعمق":"⚡ Fit array to depth","🔷 مصفوفة كاملة":"🔷 Full Matrix","سرعة المحاكاة:":"Simulation speed:","⏶ توسيع الشكل":"⏶ Expand plot","⏷ توسيع الخريطة":"⏷ Expand map","📊 مقطع 2D":"📊 2D section","🧊 مجسم 3D":"🧊 3D model","💎 عزل":"💎 Isolate","✛ خطين X/Z":"✛ X/Z lines","⊢ بداية":"⊢ Start","⊣ نهاية":"⊣ End","⤢ ملء الشاشة":"⤢ Full screen","🤖 تحليل AI":"🤖 AI analysis","📊 المنحنى الاسترشادي المقسّم حسب المقاومة الناتجة:":"📊 Guide scale by measured resistivity:","نسبة الخطأ RMS: 1.9%":"RMS error: 1.9%","جودة الفحص: 94% (ممتاز)":"Scan quality: 94% (excellent)","جدول القياسات":"Readings table","✕ إغلاق":"✕ Close","⚠️ المتصفح لا يدعم GPS — يمكنك لصق الإحداثي يدوياً":"⚠️ This browser has no GPS — you can paste the coordinate by hand","جاري الالتقاط...":"Capturing...","🔵 جاري البحث...":"🔵 Searching...","GPS حقيقي ✓":"Real GPS ✓","GPS أوفلاين ✓":"Offline GPS ✓","🔵 GPS متصل ✓":"🔵 GPS connected ✓","🛰️ GPS أوفلاين ✓":"🛰️ Offline GPS ✓","🔵 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±{} متر":"🔵 START fixed at your real position, accuracy ±{} m","آخر GPS محفوظ":"Last saved GPS","تعذّر الإذن":"Permission denied","🔵 تفعيل GPS":"🔵 Enable GPS","⚠️ يرجى السماح بإذن الموقع (Location) وتفعيل GPS الجهاز (يعمل بالأقمار الصناعية بدون إنترنت)":"⚠️ Please allow Location permission and turn on the device GPS (works by satellite without internet)","🔵 موقعك الفعلي (GPS حي)":"🔵 Your real position (live GPS)","📍 تم تثبيت نقطة البداية (START) على النقطة الزرقاء — يمكنك تدوير الخط بالزاوية حولها":"📍 START fixed on the blue dot — you can rotate the line around it","📍 تم نقل نقطة البداية START للإحداثي {}, {}":"📍 START moved to {}, {}","⚠️ يجب وجود إنترنت أثناء تحميل خريطة المنطقة لأول مرة، وبعدها ستعمل في الصحراء بدون إنترنت.":"⚠️ Internet is needed the first time an area map is downloaded; after that it works offline in the desert.","📥 جاري الحفظ {}/{}":"📥 Saving {}/{}","✅ تم حفظ {} بلاطة":"✅ {} tiles saved","✅ تم حفظ {} بلاطة خرائط حول الموقع ({}, {}) للعمل أوفلاين في الصحراء":"✅ {} map tiles saved around ({}, {}) for offline use in the desert","⚠️ منفذ GPS التسلسلي (Web Serial) متاح في Chrome / Edge على Windows/Linux/Android. يمكنك استخدام GPS الجهاز الداخلي بالضغط على \"التقاط موقعي الفعلي\" (يعمل بدون إنترنت عبر الأقمار الصناعية).":"⚠️ Serial GPS (Web Serial) works in Chrome / Edge on Windows/Linux/Android. You can use the built-in GPS with \"Capture my real position\" (works by satellite without internet).","🛰️ GPS خارجي متصل":"🛰️ External GPS connected","⚠️ تعذر فتح منفذ GPS الخارجي:":"⚠️ Could not open the external GPS port:","📌 نقاط ميدانية محفوظة (":"📌 Saved field points (","اسم النقطة الميدانية (أوفلاين):":"Field point name (offline):","📌 تم حفظ النقطة \"{}\" أوفلاين ({}, {})":"📌 Point \"{}\" saved offline ({}, {})","⚠️ احفظ الخط {} أولاً (💾) أو أعد مسحه":"⚠️ Save line {} first (💾) or rescan it","✅ كل الخطوط محفوظة — اضغط (💾 احفظ المربع كله)":"✅ All lines saved — press (💾 Save the whole square)","✅ المربع كله ممسوح ومحفوظ":"✅ The whole square is scanned and saved","✅ اكتمل مسح الخط {} من {} — راجعه ثم اضغط (💾 احفظ الخط {})":"✅ Line {} of {} finished — review it, then press (💾 Save line {})","✅ تم حفظ الخط {} — انقل الأقطاب {}m إلى الخط {} ثم اضغط ▶":"✅ Line {} saved — move the electrodes {}m to line {}, then press ▶","✅ تم حفظ كل الخطوط ({}) — اضغط الآن (💾 احفظ المربع كله)":"✅ All lines saved ({}) — now press (💾 Save the whole square)","↺ الخط {} جاهز لإعادة المسح":"↺ Line {} is ready to rescan","💾 تم حفظ المربع كله: {} خطوط في ملف واحد":"💾 The whole square is saved: {} lines in one file","↺ مربع جديد — والعمل السابق محفوظ في الملفات":"↺ New square — your previous work is kept in the files","1️⃣ المس الخريطة عند بداية الخط الأول (الركن الأول)":"1️⃣ Tap the map at the start of the first line (first corner)","2️⃣ المس نهاية الخط الأول (الركن الثاني)":"2️⃣ Tap the end of the first line (second corner)","3️⃣ المس الضلع المقابل لتحديد عرض المربع":"3️⃣ Tap the opposite side to set the width of the square","⚠️ النقطتان قريبتان جداً — المس نقطة أبعد لنهاية الخط":"⚠️ The two points are too close — tap further away for the line end","⚠️ النقطة على نفس الخط — المس الضلع المقابل":"⚠️ The point is on the same line — tap the opposite side","✅ تم تحديد المربع {} × {} م — {} خطوط":"✅ Square set: {} × {} m — {} lines","✕ إلغاء":"✕ Cancel","▶ جاري مسح الخط {} من {} — {}%":"▶ Scanning line {} of {} — {}%","✅ اكتمل الخط {} — راجعه ثم احفظه":"✅ Line {} finished — review it, then save it","💾 احفظ الخط {}":"💾 Save line {}","↺ أعد مسحه":"↺ Rescan","✅ كل الخطوط محفوظة ({})":"✅ All lines saved ({})","✓ المربع كله محفوظ في الملفات":"✓ The whole square is saved in the files","💾 احفظ المربع كله":"💾 Save the whole square","✓ الخط {} محفوظ":"✓ Line {} saved","انتقل إلى الخط {}":"Go to line {}","⏸ الخط {} متوقف عند {}%":"⏸ Line {} paused at {}%","▶ أكمل الخط {}":"▶ Continue line {}","انقل الأقطاب إلى الخط {} من {}":"Move the electrodes to line {} of {}","الخط {} من {} جاهز":"Line {} of {} is ready","▶ ابدأ مسح الخط {}":"▶ Scan line {}","خارج التغطية":"outside coverage","النقطة":"Point","X (م)":"X (m)","Y (م)":"Y (m)","Z عمق (م)":"Z depth (m)","مسقط أفقي X/Y عند Z={}m":"Plan X/Y at Z={}m","مقطع X/Z عند Y={}m":"Section X/Z at Y={}m","مقطع Y/Z عند X={}m":"Section Y/Z at X={}m","نطاق عالي المقاومة (فراغ / صخر محتمل)":"High-resistivity zone (possible void / rock)","نطاق منخفض المقاومة (رطوبة / موصل محتمل)":"Low-resistivity zone (possible moisture / conductor)","لا توجد نطاقات شاذة بارزة داخل الحجم الممسوح":"No clear anomalies inside the scanned volume","النوع":"Type","X / Y (م)":"X / Y (m)","العمق من → إلى (م)":"Depth from → to (m)","الأبعاد (م)":"Size (m)","ممتاز":"Excellent","مقبول":"Acceptable","واسع — قد تضيع أهداف بين الخطوط":"Wide — targets between lines may be missed","▦ مسح مربع ثلاثي الأبعاد (خطوط متوازية مدمجة)":"▦ 3D square survey (merged parallel lines)","اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.":"Choose \"Square\" to scan several parallel lines with the same electrodes. You scan and save them one by one, then they are merged into one 3D model.","📍 حدد المربع على الخريطة":"📍 Set the square on the map","الطول X (م)":"Length X (m)","العرض Y (م)":"Width Y (m)","عدد الخطوط":"Number of lines","بين الخطوط (م)":"Between lines (m)","🔒 المربع ثابت أثناء العمل. لتغييره اضغط «مربع جديد» — وعملك الحالي يبقى محفوظاً.":"🔒 The square is locked while you work. To change it press \"New square\" — your current work stays saved.","احفظ ما تم ({}/{})":"Save progress ({}/{})","3. احفظ المربع كله":"3. Save the whole square","↺ مربع جديد":"↺ New square","📍 على الخريطة":"📍 On the map","📄 التقرير":"📄 Report","قص {}":"Cut {}","🧊 مكعب مقصوص":"🧊 Cut cube","✚ 3 شرائح":"✚ 3 slices","💎 الأهداف فقط":"💎 Targets only","🎯 تحديد نقطة X / Y / Z":"🎯 Choose a point X / Y / Z","المس المجسم أو أي مقطع بالأسفل، أو اكتب القيم بالمتر. Z هو العمق من السطح.":"Tap the model or any section below, or type the values in metres. Z is the depth below the surface.","📌 ثبّت النقطة":"📌 Pin the point","⚠️ محاكاة — ليست نتائج ميدانية. المجسم مدمج من {} خطوط متوازية، وما بين الخطوط محسوب بالاستيفاء وليس مقاساً.":"⚠️ Simulation — not field results. The model merges {} parallel lines; values between lines are interpolated, not measured.","يظهر المجسم وتحديد النقاط بعد حفظ خطين على الأقل، ويتحدث مع كل خط جديد.":"The model and point picking appear after two lines are saved, and update with every new line.","1. حدد المربع":"1. Set the square","📍 حدد المربع على الخريطة (3 لمسات)":"📍 Set the square on the map (3 taps)","{} × {} م • {} خطوط × {} قطب • {} قراءة • زمن الحقن ≈ {}س {}د":"{} × {} m • {} lines × {} electrodes • {} readings • injection time ≈ {}h {}m","كثافة الخطوط: {} ({} × المسافة بين الأقطاب)":"Line density: {} ({} × electrode spacing)","2. امسح واحفظ خطاً بعد خط ({}/{})":"2. Scan and save line by line ({}/{})","— خط واحد":"Single line","▦ مربع (عدة خطوط)":"▦ Square (several lines)","مساحة {} × {} م حتى عمق {} م — {} من {} خطوط متوازية، المسافة بينها {} م. القيم بين الخطوط محسوبة بالاستيفاء.":"Area {} × {} m to a depth of {} m — {} of {} parallel lines, {} m apart. Values between lines are interpolated.","⚠️ مساحة التخزين ممتلئة — احذف ملفات قديمة ثم احفظ مرة أخرى":"⚠️ Storage is full — delete old files, then save again","تلقائي_غير_محفوظ":"Auto_unsaved","عام":"Public","⚠️ تعذر الحفظ التلقائي":"⚠️ Autosave failed","🛟 محفوظ تلقائياً {} — لم تحفظه باسم بعد":"🛟 Autosaved {} — not saved under a name yet","✓ محفوظ {}":"✓ Saved {}","↪ بداية E{}":"↪ Start E{}","نهاية E{} ↩":"End E{} ↩","⚠️ اسحب الضلع إلى جهة المربع نفسها":"⚠️ Drag the side in the direction of the square","⚠️ المسافة بين البداية والنهاية صغيرة جداً":"⚠️ Start and end are too close","✅ المسافة الكلية {} ← تم حساب المسافة بين الأقطاب تلقائياً: a = {} (زاوية {}°)":"✅ Total distance {} ← electrode spacing calculated: a = {} (angle {}°)","📌 تم اختيار القطب E{} — استخدم (⤴ يسار الخط / يمين الخط ⤵) لتحريكه":"📌 Electrode E{} selected — use (⤴ Left of line / Right of line ⤵) to move it","2️⃣ بداية التحريك: E{} — الآن اضغط على قطب (نهاية التحريك)":"2️⃣ Move start: E{} — now press an electrode (move end)","✅ تم تحديد نطاق التحريك: E{} → E{} بمسافة ثابتة":"✅ Move range set: E{} → E{} with constant spacing","💧 تم ترطيب وإصلاح القطب E{} (Rc = 0.82 kΩ)":"💧 Electrode E{} wetted and fixed (Rc = 0.82 kΩ)","📌 تم اختيار القطب E{} للتحريك يمين/يسار الخط":"📌 Electrode E{} selected to move right/left of the line","2️⃣ تم تثبيت البداية (START) — اضغط الآن على نقطة النهاية (END) لحساب المسافة بين الأقطاب تلقائياً":"2️⃣ START fixed — now press the END point to calculate electrode spacing","📌 اضغط مباشرة على الإلكترود المراد تحريكه على خريطة Google Maps":"📌 Press the electrode you want to move on the map","1️⃣ اضغط على Google Maps لتحديد نقطة البداية (START)":"1️⃣ Press the map to set the START point","1️⃣ اضغط القطب الأول على الخط لتحديد (بداية التحريك)":"1️⃣ Press the first electrode on the line (move start)","▶ استئناف":"▶ Resume","⚠️ جاري التقاط إشارة الـ GPS — اضغط مرة أخرى بعد ظهور الإحداثي.":"⚠️ Capturing the GPS signal — press again when the coordinate appears.","📍 تم تسجيل موقع القطب {} من الـ GPS ({}, {})":"📍 Electrode {} position recorded from GPS ({}, {})","💾 تم حفظ التصوير \"{}\" ومواقع {} قطب":"💾 Image \"{}\" saved with {} electrode positions","⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...":"⚡ Checking electrode contact resistance on the map...","✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح":"✅ All electrodes excellent (<2kΩ) — ready to scan","🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228":"🛑 System locked (FAULT_LATCHED) — open REV228 safety","▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...":"▶ Scanning and building the live geophysical image on the map...","⏸ تم الإيقاف المؤقت عند القراءة {}/{} — اضغط (▶ استئناف) للمتابعة":"⏸ Paused at reading {}/{} — press (▶ Resume) to continue","⏸ تم إيقاف فحص الأقطاب مؤقتاً":"⏸ Electrode check paused","↺ تم تصفير المسح — جاهز لبدء مسح جديد":"↺ Survey reset — ready for a new scan","{} قراءة • 0–{}m":"{} readings • 0–{}m","🎯 العمق المطلوب {}m — المصفوفة منفذة حتى هذا العمق":"🎯 Target depth {}m — the array runs to this depth","⚠️ الخط الحالي يصل {}m فقط — اضغط (⚡ ضبط المصفوفة والمسافة للعمق)":"⚠️ This line only reaches {}m — press (⚡ Fit array and spacing to depth)","⚡ تم ضبط المصفوفة الكاملة للعمق {}m: طول الخط {} • a = {} • {} قراءة":"⚡ Full Matrix fitted to {}m: line length {} • a = {} • {} readings","🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة":"🌐 Real 3D map mode — drag with two fingers or use ↺ ↻ to rotate","🗺️ عودة للعرض المسطح 2D":"🗺️ Back to flat 2D view","🔄 تم قلب الخريطة 3D — شاهد صور العمق والمجسم 0m →":"🔄 3D map flipped — see the depth image and model 0m →","m مباشرة تحت خريطة جوجل":"m directly under the map","🗺️ عودة لسطح خريطة Google Maps":"🗺️ Back to the map surface","عرق/فراغ":"Vein/Void","موصل":"Conductive","فراغ أثري":"Archaeological void","| عرض:{}m ارتفاع:{}m":"| Width:{}m Height:{}m","| بداية:{}m":"| Start:{}m","فراغ":"Void","مياه":"Water","عرض {}m × ارتفاع {}m":"Width {}m × Height {}m","رطب":"Moist","طمي":"Clay","صخر":"Rock","فراغ/عرق":"Void/Vein","اضغط (▶ بدء المسح) لإظهار التصوير لحظة بلحظة":"Press (▶ Run survey) to show the image step by step","اضغط (▶ بدء المسح) لبناء المجسم 3D لحظياً":"Press (▶ Run survey) to build the 3D model live","🧊 استوديو التصوير 2D / 3D (0m → {}m • العمق المطلوب {}m)":"🧊 2D / 3D imaging studio (0m → {}m • target depth {}m)","💎 عزل الأهداف 3D":"💎 Isolate 3D targets","⇄ عكس START↔END":"⇄ Swap START↔END","قص Z:":"Cut Z:","👆 في 2D اسحب لتحريك الخطين الأفقي والرأسى (ثم ⊢ بداية / ⊣ نهاية لحساب العرض والارتفاع) • في 3D اسحب للتدوير 360°":"👆 In 2D drag to move the horizontal and vertical lines (then ⊢ Start / ⊣ End to measure width and height) • in 3D drag to rotate 360°","🤖 التحليل الذكي بالـ AI واستخراج التقرير (PDF باسم العميل)":"🤖 AI analysis and report (PDF under the client's name)","📄 حفظ PDF باسم العميل":"📄 Save PDF under the client's name","اسم العميل (يُحفظ التقرير باسمه)":"Client name (the report is saved under it)","رقم الهاتف / واتساب العميل":"Client phone / WhatsApp","اسم الموقع / المنطقة":"Site / area name","المهندس / المشرف":"Engineer / supervisor","بيانات إضافية (نوع التربة / رقم القطعة / عمق الحفر المستهدف...)":"Extra details (soil type / plot number / target drilling depth...)","ملاحظات ميدانية إضافية أو توصيات خاصة...":"Extra field notes or special recommendations...","👤 بيانات العميل والمشروع (قابلة للتعديل والإضافة لاحقاً)":"👤 Client and project details (you can edit them later)","🔄 تحديث المعاينة":"🔄 Refresh preview","🤖 تشغيل التحليل الذكي وتحديث التقرير":"🤖 Run AI analysis and refresh report","📄 حفظ التقرير PDF باسم العميل":"📄 Save PDF report under the client's name","📍 سجل مواقع وإحداثيات الأقطاب ({} قطب)":"📍 Electrode positions and coordinates ({} electrodes)","📊 تصدير مواقع الأقطاب (CSV)":"📊 Export electrode positions (CSV)","📡 تسجيل من GPS":"📡 Record from GPS","يتم حفظ إحداثيات جميع الأقطاب تلقائياً مع كل مسح، ويمكنك تثبيت أي قطب ميدانياً من الـ GPS الحي.":"All electrode coordinates are saved with every survey, and you can fix any electrode in the field from the live GPS.","📄 تصدير CSV":"📄 Export CSV","🌍 تصدير Google Earth (KML)":"🌍 Export Google Earth (KML)","القطب":"Electrode","خط العرض (Lat)":"Latitude","خط الطول (Lon)":"Longitude","المسافة":"Distance","الانحناء":"Bend","المقاومة":"Resistance","تثبيت GPS":"Fix GPS","📋 جدول قياسات المصفوفة الكاملة ({} قراءة • حقن {}ms × {})":"📋 Full Matrix readings ({} readings • injection {}ms × {})","📊 تصدير Excel (.CSV)":"📊 Export Excel (.CSV)","المصفوفة":"Array","الحقن":"Injection","الخطأ%":"Error%","📈 المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)":"📈 Four scientific curves (VES • Profile • RMS • IP)","2. البروفيل الأفقي (ρa vs Distance X)":"2. Horizontal profile (ρa vs Distance X)","3. متوسط الخطأ مع تقدم القراءات (RMS Convergence)":"3. Misfit as readings are added (RMS)","4. موجة الحقن الثنائية واضمحلال IP (T_on={}ms)":"4. Bipolar injection wave and IP decay (T_on={}ms)","⚡ فحص مقاومة تلامس الإلكترودات (Contact Resistance)":"⚡ Electrode contact resistance check","💧 إصلاح الأقطاب الحمراء":"💧 Fix the red electrodes","🛡️ أمان REV228 (7-State FSM — L0–L2 Sim) + فاحص أرضي 50V":"🛡️ REV228 safety (7-State FSM — L0–L2 Sim) + 50V earth tester","حقن عطل DESAT":"Inject DESAT fault","حقن عطل IMD":"Inject IMD fault","1. مسح":"1. Clear","فاحص مقاومة الأرضي الآمن 50V / 50mA":"Safe earth resistance tester 50V / 50mA","💾 الملفات المحفوظة وأرشيف المسوحات الميدانية":"💾 Saved files and field survey archive","▦ {}/{} خطوط •":"▦ {}/{} lines •","{}{} قطب / L={}m":"{}{} electrodes / L={}m","📂 فتح":"📂 Open","لا توجد ملفات محفوظة بعد — اضغط (💾 حفظ المسح الحالي) لحفظ المسح على جهازك":"No saved files yet — press (💾 Save current survey) to save on your device","اسم المسح (سيُضاف التاريخ والوقت تلقائياً)":"Survey name (date and time are added automatically)","💾 حفظ المسح الحالي":"💾 Save current survey","📊 تصدير CSV":"📊 Export CSV","🌍 تصدير KML":"🌍 Export KML","اسم الملف":"File name","التاريخ":"Date","الخط":"Line","العمق":"Depth","القراءات":"Readings","إجراءات":"Actions","⚙️ إعدادات النظام والخريطة والحقن":"⚙️ System, map and injection settings","🌐 تلقائي (إنترنت)":"🌐 Automatic (internet)","✋ ضبط يدوي":"✋ Manual setting","مفعّل ✓":"Enabled ✓","غير مفعّل":"Disabled","مشغل":"Operator","لا يوجد مستخدمون — أضف مستخدماً أعلاه":"No users — add a user above","● متصل":"● Online","● وضع أوفلاين":"● Offline mode","اسم المستخدم":"Username","كلمة المرور":"Password","🌐 اللغة والوحدات":"🌐 Language and units","لغة الواجهة / Language:":"Interface language:","وحدة المسافة الافتراضية:":"Default distance unit:","متر (m)":"Metre (m)","سنتيمتر (cm)":"Centimetre (cm)","نوع الخريطة الافتراضي:":"Default map type:","هجين (Hybrid)":"Hybrid","قمر صناعي (Satellite)":"Satellite","تضاريس (Terrain)":"Terrain","شوارع (Streets)":"Streets","⚡ إعدادات المسح والحقن":"⚡ Survey and injection settings","العمق المطلوب الافتراضي (m):":"Default target depth (m):","مدة الحقن الافتراضية T_on (ms):":"Default injection time T_on (ms):","شفافية الخريطة (%):":"Map transparency (%):","💾 حفظ الإعدادات":"💾 Save settings","↺ افتراضي":"↺ Default","🕒 الوقت والتاريخ والمنطقة الزمنية (Windows Style)":"🕒 Time, date and time zone","وضع الضبط:":"Mode:","🌐 تلقائي عن طريق الإنترنت":"🌐 Automatic from the internet","✋ تعديل يدوي (التاريخ والوقت)":"✋ Manual (date and time)","تنسيق الساعة:":"Clock format:","12 ساعة (ص / م)":"12 hours (AM / PM)","24 ساعة (00–23)":"24 hours (00–23)","🔄 مزامنة الآن من النت":"🔄 Sync now from the internet","المنطقة الزمنية (مثل Windows):":"Time zone:","التاريخ (يدوي):":"Date (manual):","الوقت (يدوي):":"Time (manual):","🔒 قفل الجهاز وإدارة المستخدمين ({} مستخدم)":"🔒 Device lock and users ({} users)","تفعيل قفل الجهاز عند التشغيل (يطلب يوزرنيم وباسورد)":"Lock the device at start-up (asks for username and password)","مدير":"Admin","➕ إضافة مستخدم":"➕ Add user","المستخدم":"User","الصلاحية":"Role","حذف":"Delete","🔒 قفل الجهاز الآن":"🔒 Lock device now","📡 العمل بدون إنترنت وتثبيت البرنامج":"📡 Offline field mode and app install (PWA)","بلاطات الخرائط المخزنة محلياً للصحراء:":"Map tiles stored on this device for the desert:","يعمل تلقائياً بدون إنترنت بعد التثبيت أو فتح أي منطقة على الخريطة":"Works without internet after installing, or after opening any area on the map","📲 تثبيت كتطبيق (PWA)":"📲 Install as an app (PWA)","📥 تنزيل نسخة ملف واحد (.html)":"📥 Download single-file copy (.html)","🗑️ مسح كاش الخرائط":"🗑️ Clear map cache","🔄 التحديث وحالة النظام (ERT OS 4000)":"🔄 Update and system status (ERT OS 4000)","الإصدار الحالي: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)":"Current version: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)","• خريطة Google Maps 3D حقيقية (MapLibre WebGL + مباني 3D + GPS حي)":"• Real 3D map (MapLibre WebGL + 3D buildings + live GPS)","• قلب الخريطة وعرض صور العمق تحت السطح + شريحة العمق والشفافية":"• Flip the map to show the depth image + depth slice and transparency","• المصفوفة الشاملة حسب العمق المطلوب (WN + DP + SC + GR) + مدة الحقن":"• Full array by target depth (WN + DP + SC + GR) + injection time","• خطين أفقي ورأسي متحركين + تحديد البداية والنهاية والعرض والارتفاع":"• Moving horizontal and vertical lines + start, end, width and height","• شريط فحص وتشغيل وإيقاف مؤقت أسفل الخريطة + شريط مهام قابل للتوسيع":"• Check, run and pause bar under the map + expandable task bar","🔄 فحص وتحديث النسخة الآن (تحديث فوري)":"🔄 Check and update now (instant)","إغلاق":"Close","ℹ️ عن النظام — ERT OS 4000 & TerraMind AI":"ℹ️ About — ERT OS 4000 & TerraMind AI","منظومة ERT PRO AI 4000":"ERT PRO AI 4000 system","نظام تشغيل ميداني متكامل للتصوير الجيوفيزيائي بالمقاومة الكهربية والاستقطاب المستحث (ERT / IP) مع التكامل اللحظي على خرائط Google Maps 3D والـ GPS الفعلي، مصمم للعمل على الهواتف والأجهزة اللوحية ومحطة":"A complete field system for geophysical imaging by electrical resistivity and induced polarization (ERT / IP), linked live to 3D maps and real GPS, designed to run on phones, tablets and the station","الأمان والمعايير الهندسية":"Safety and engineering standards","• نموذج الأمان REV228 (7-State FSM — L0–L2 Sim)":"• REV228 safety model (7-State FSM — L0–L2 Sim)","• فاحص أرضي آمن 50V / 50mA (IEC 61557-5)":"• Safe earth tester 50V / 50mA (IEC 61557-5)","• تصدير قياسي: CSV / KML / Surfer .DAT":"• Standard export: CSV / KML / Surfer .DAT","• أرشفة محلية للمسوحات وإعدادات متعددة اللغات":"• Local survey archive and multi-language settings","الجهاز":"Device","💾 تم حفظ الملف \"{}\" ومواقع {} قطب في ملفات {}":"💾 File \"{}\" saved with {} electrode positions in the files of {}","📂 تم فتح المسح المحفوظ \"{}\"":"📂 Saved survey \"{}\" opened","⏳ جاري المزامنة...":"⏳ Syncing...","🌐 متزامن من الإنترنت ✓":"🌐 Synced from the internet ✓","🌐 تمت مزامنة الساعة من الإنترنت ({})":"🌐 Clock synced from the internet ({})","🕒 توقيت الجهاز (محلي)":"🕒 Device time (local)","🕒 تم استخدام ساعة النظام المحلية (تعذر الوصول لخادم الوقت)":"🕒 Local system clock used (time server not reachable)","⚙️ تم حفظ إعدادات {}":"⚙️ Settings of {} saved","⚠️ أضف مستخدماً واحداً على الأقل أولاً لتفعيل قفل الجهاز":"⚠️ Add at least one user first to enable the device lock","⚠️ أدخل اسم المستخدم وكلمة المرور":"⚠️ Enter username and password","🔒 تم إضافة المستخدم \"{}\" بملفاته وإعداداته المستقلة":"🔒 User \"{}\" added with separate files and settings","⚠️ أضف مستخدماً أولاً لقفل الجهاز":"⚠️ Add a user first to lock the device","حذف الاسم":"Delete name","آخر استخدام ({}): {} قطب • عمق {}m":"Last session ({}): {} electrodes • depth {}m","حساب جديد جاهز":"New account ready","⚠️ تم فحص الأقطاب: {} أقطاب حمراء (>5kΩ) — اضغط عليها أو اضغط (💧 إصلاح)":"⚠️ Electrodes checked: {} red electrodes (>5kΩ) — press them or press (💧 Fix)","✅ جميع الأقطاب ممتازة — اضغط (▶ بدء المسح)":"✅ All electrodes excellent — press (▶ Run survey)","الخط {}/{} •":"Line {}/{} •","▶ {}مصفوفة كاملة [{}/{}] • {} L{} • {}":"▶ {}Full Matrix [{}/{}] • {} L{} • {}","✅ اكتمل فحص المصفوفة الكاملة ({} قراءة • مدة حقن {}ms × {})":"✅ Full Matrix finished ({} readings • injection {}ms × {})","▼ التحكم":"▼ Control","• ▦ {}/{} خطوط":"• ▦ {}/{} lines","🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • {}{}":"🛟 Unsaved work — kept automatically • {}{}","⚡ فحص نواة ERT PRO AI 4000...":"⚡ Checking the ERT PRO AI 4000 core...","🗺️ جاري تحميل خرائط Google Maps 3D...":"🗺️ Loading 3D maps...","🔵 جاري تحديد الموقع الحالي (GPS)...":"🔵 Finding the current position (GPS)...","🛡️ تفعيل أمان REV228 — جاهز ✓":"🛡️ Enabling REV228 safety — ready ✓","— مربع {}/{} خطوط":"— square {}/{} lines","🛟 تم استرجاع عملك{}، القراءة {}/{}. اضغط ▶ للمتابعة":"🛟 Your work is restored{}, reading {}/{}. Press ▶ to continue","▶ إعادة فتح البرنامج":"▶ Reopen the program","⏻ جاري إيقاف تشغيل Windows Embedded بالكامل...":"⏻ Shutting down Windows Embedded...","تم حفظ جميع بيانات المسح والإعدادات بأمان":"All survey data and settings are saved","⏻ تم إيقاف تشغيل النظام بأمان":"⏻ System shut down safely","Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن":"Windows Embedded Shut Down Complete — you can close the window now","🔄 جاري إعادة تشغيل Windows Embedded...":"🔄 Restarting Windows Embedded...","حفظ الجلسة وإعادة تهيئة المنظومة":"Saving the session and preparing the system","🛡️ جاري فحص وتثبيت تحديثات Windows & ERT OS 4000...":"🛡️ Checking and installing Windows & ERT OS 4000 updates...","يرجى الانتظار — جاري تحديث الحزم والملفات":"Please wait — updating packages and files","✕ تم إغلاق برنامج ERT PRO AI 4000 بالكامل":"✕ ERT PRO AI 4000 is closed","تم حفظ آخر جلسة وإعدادات المستخدم بنجاح — يمكنك إغلاق التبويب الآن":"Last session and user settings saved — you can close the tab now","الموقع":"Site","🔗 تم تحميل محاكاة العميل: {} ({}m • {} قراءة)":"🔗 Client simulation loaded: {} ({}m • {} readings)","🟡 وضع أوفلاين":"🟡 Offline mode","✅ التطبيق مثبت":"✅ App installed","✅ التطبيق مثبت ويعمل بالفعل في وضع الأوفلاين المستقل.":"✅ The app is installed and already works in stand-alone offline mode.","لتثبيت التطبيق على Windows / Android / iOS: • Chrome/Edge: اضغط أيقونة التثبيت (+) في شريط العنوان أو القائمة ⋮ ← تثبيت التطبيق • Safari iOS: مشاركة ← إضافة إلى الشاشة الرئيسية • أو استخدم زر \"تنزيل نسخة ملف واحد (.html)\" من الإعدادات.":"To install the app on Windows / Android / iOS: • Chrome/Edge: press the install icon (+) in the address bar or menu ⋮ ← Install app • Safari iOS: Share ← Add to Home Screen • or use \"Download single-file copy (.html)\" in Settings.","{} بلاطة":"{} tiles","جاهز للتخزين التلقائي":"Ready for automatic storage","🗑️ تم مسح كاش بلاطات الخرائط المخزنة محلياً.":"🗑️ Local map tile cache cleared.","تعذر تصدير النسخة:":"Could not export the copy:","مهندس المسح":"Survey engineer","لا توجد قراءات كافية للتحليل بعد — قم بتشغيل المسح أولاً.":"Not enough readings to analyse yet — run the survey first.","ابدأ فحص الأقطاب ثم شغّل المسح لاستخراج الأهداف والشذوذات.":"Check the electrodes, then run the survey to find targets and anomalies.","فراغ / تجويف صخري عالي المقاومة":"High-resistivity void / rock cavity","نطاق مياه جوفية / تربة موصلة":"Groundwater zone / conductive soil","مسح محاكاة ({}/{})":"simulated survey ({}/{})","تحليل محاكاة المصفوفة ({} نقطة)":"array simulation analysis ({} points)","رصد محرك TerraMind AI عدد {} شذوذ(ات) جيوفيزيائية رئيسية ضمن {} بعمق مستهدف {}m. تراوحت المقاومة الظاهرية بين {} و {} Ω·m بمتوسط {} Ω·m ومتوسط الخطأ = {}%.":"The analysis engine found {} main geophysical anomalies in the {} at a target depth of {}m. Apparent resistivity ranged from {} to {} Ω·m, average {} Ω·m, misfit RMS = {}%.","تُظهر بيانات {} تدرجاً طبقياً منتظماً بمتوسط مقاومة {} Ω·m (من {} إلى {} Ω·m) بدون شذوذات حادة خارجة عن النطاق الطبيعي.":"The {} shows regular layering with an average resistivity of {} Ω·m (from {} to {} Ω·m) and no sharp anomalies outside the normal range.","التحقق الميداني أو الجس عند المسافة X = {}m وعمق Z ≈ {}m لاحتمال وجود فراغ أو تجويف.":"Field check or probing at X = {}m and depth Z ≈ {}m for a possible void or cavity.","لا توجد مؤشرات تجويف حادة عالية المقاومة.":"No sharp high-resistivity cavity signs.","رُصد نطاق منخفض المقاومة ({} Ω·m) عند X = {}m وعمق {}m — مؤشر واعد للرطوبة أو المياه الجوفية.":"Low-resistivity zone ({} Ω·m) at X = {}m and depth {}m — a promising sign of moisture or groundwater.","المقاومة المنخفضة ضمن الحدود الطبقية المعتادة.":"Low resistivity is within normal layer limits.","جودة تلامس الأقطاب ممتازة ({}% < 2kΩ) مما يعزز موثوقية التفسير.":"Electrode contact quality is excellent ({}% < 2kΩ), which supports the interpretation.","يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية {}%) وإعادة المسح لرفع الدقة.":"Wet the high-resistance electrodes (current contact quality {}%) and rescan for better accuracy.","هدف #{}: {} | العمق {}m | {} Ω·m | ثقة {}%":"Target #{}: {} | depth {}m | {} Ω·m | confidence {}%","📍 هدف #{} ({}) — X={}m | عمق Z={}m | ρa={} Ω·m | ثقة {}% | GPS: {}, {}":"📍 Target #{} ({}) — X={}m | depth Z={}m | ρa={} Ω·m | confidence {}% | GPS: {}, {}","🔗 تم نسخ رابط المحاكاة التفاعلي — يمكن للعميل فتحه من أي جهاز":"🔗 Interactive simulation link copied — the client can open it on any device","تربة مشبعة / مياه جوفية / طين موصل":"Saturated soil / groundwater / conductive clay","طمي رطب / تربة زراعية متوسطة التوصيل":"Moist silt / farm soil of medium conductivity","تربة رسوبية / رمل جاف متماسك":"Sedimentary soil / compact dry sand","صخر متماسك / تباين معدني محتمل":"Compact rock / possible mineral contrast","فراغ / تجويف / صخر جاف شديد الصلادة":"Void / cavity / very hard dry rock","لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس":"No clear anomalies found — the soil is uniform within the measured range","⚠️ محاكاة — ليست نتائج ميدانية. القراءات والأهداف والإحداثيات مولّدة من سيناريو برمجي، ولا يجوز الحفر أو الشراء أو التعاقد بناءً عليها.":"⚠️ Simulation — not field results. Readings, targets and coordinates are generated from a software scenario. Do not dig, buy or sign contracts based on them.","منظومة ERT PRO AI 4000 • TerraMind AI Report":"ERT PRO AI 4000 system • TerraMind AI report","صفحة {} من {}":"Page {} of {}","مقاومة التلامس":"Contact resistance","السجل الكامل لإحداثيات ومواقع الأقطاب ({} قطب){}":"Full electrode coordinate log ({} electrodes){}","📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة":"📱 Scan the QR code or open the link to view the interactive simulation","يفتح هذا الرابط نفس المسح الجيوفيزيائي بإحداثياته ودبابيس الأهداف على الخريطة الحية و 3D:":"This link opens the same survey with its coordinates and target pins on the live map and in 3D:","📋 نسخ اللينك":"📋 Copy link","🌐 فتح المحاكاة":"🌐 Open simulation","الغلاف الرسمي والتعريف بالمشروع":"Official cover and project details","— غير محدد —":"— not set —","مسح ميداني":"Field survey","📝 بيانات إضافية:":"📝 Extra details:","الملخص التنفيذي ومؤشرات الأداء (KPIs)":"Executive summary and key figures","منهجية المسح ومعايير الحقن الكهربائي والنبضة الثنائية":"Survey method, injection settings and bipolar pulse","خريطة الموقع وصور الـ GPS الحي ومخطط الدبابيس":"Site map, live GPS image and pin plan","🛰️ صورة خريطة الموقع الحية (Google Maps + GPS + الأقطاب)":"🛰️ Live site map image (map + GPS + electrodes)","📍 مخطط الـ GPS الجيوديسي ودبابيس الأهداف بإحداثياتها (T1..Tn)":"📍 Geodetic GPS plan and target pins with coordinates (T1..Tn)","المقطع الجيوفيزيائي ثنائي الأبعاد (2D Tomographic Section)":"2D geophysical section","التصوير الحجمي ثلاثي الأبعاد وتحليل العمق (3D Subsurface Model)":"3D volume image and depth analysis","المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)":"Four scientific curves (VES • Profile • RMS • IP)","جدول الأهداف والشذوذات المكتشفة بالذكاء الاصطناعي":"Targets and anomalies found by AI","التحليل الطبقي والجيولوجي للتربة (Resistivity Stratigraphy)":"Soil layering and geology (resistivity stratigraphy)","فحص جودة تلامس الأقطاب وموثوقية البيانات (QC Audit)":"Electrode contact quality and data reliability","مسح المربع ثلاثي الأبعاد — دمج الخطوط المتوازية":"3D square survey — merged parallel lines","خطة العمل الميدانية والتوصيات الختامية + باركود المحاكاة":"Field action plan, final recommendations and simulation QR code","ملاحظات إضافية:":"Extra notes:","⚡ التقرير الجيوفيزيائي الهندسي المتكامل (AI)":"⚡ Complete geophysical engineering report (AI)","الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000":"2D and 3D electrical subsurface exploration — ERT PRO AI 4000","رقم تقرير المحاكاة:":"Simulation report number:","• التاريخ:":"• Date:","• الساعة:":"• Time:","👤 اسم العميل:":"👤 Client name:","📞 رقم الهاتف:":"📞 Phone:","📍 الموقع / المشروع:":"📍 Site / project:","👷 المهندس المشرف:":"👷 Supervising engineer:","📏 طول الخط والأقطاب:":"📏 Line length and electrodes:","{} قطب × {} = {} m":"{} electrodes × {} = {} m","🎯 العمق والمصفوفة:":"🎯 Depth and array:","🧠 خلاصة التقرير:":"🧠 Report summary:","أعلى مقاومة (Max ρa)":"Highest resistivity (Max ρa)","أقل مقاومة (Min ρa)":"Lowest resistivity (Min ρa)","متوسط المقاومة":"Average resistivity","جودة الأقطاب / RMS":"Electrode quality / RMS","الأهداف المكتشفة":"Targets found","العمق الفعلي المحسوب":"Calculated real depth","التفسير التنفيذي للنتائج:":"Interpretation of the results:","المعيار الفني":"Technical item","القيمة المضبوطة":"Set value","الدلالة الهندسية":"Engineering meaning","نوع المصفوفة (Array)":"Array type","توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة":"Full set of electrode pairs for complete horizontal and vertical coverage","عدد الأقطاب والمسافة (a)":"Number of electrodes and spacing (a)","{} قطب × {}":"{} electrodes × {}","طول خط المسح الإجمالي {} متر":"Total survey line length {} metres","العمق المستهدف / الفعلي":"Target / real depth","نطاق الاختراق الجيوفيزيائي الفعال تحت سطح الأرض":"Effective geophysical penetration below ground","مدة الحقن (T_on) والتكديس":"Injection time (T_on) and stacking","نبضة ثنائية (+T_on / IP / -T_on) لإلغاء جهد الاستقطاب الذاتي":"Bipolar pulse (+T_on / IP / -T_on) to cancel self-potential","زاوية الخط (Azimuth)":"Line angle (azimuth)","اتجاه خط المسح الجيوديسي من نقطة البداية إلى النهاية":"Geodetic direction of the survey line from start to end","إجمالي نقاط القياس":"Total measuring points","{} قراءة":"{} readings","عدد القراءات في نموذج المحاكاة":"Number of readings in the simulation model","توضيح وشرح الخريطة اللونية للمقطع 2D:":"Colour map explained for the 2D section:","النطاق الأزرق (<45 Ω·m):":"Blue range (<45 Ω·m):","يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.":"Points to highly conductive zones such as water-saturated soil or wet clay.","النطاق الأخضر (45–500 Ω·m):":"Green range (45–500 Ω·m):","يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.":"Shows sedimentary layers and uniform natural soil.","النطاق الأصفر/الأحمر (>900 Ω·m):":"Yellow/red range (>900 Ω·m):","يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.":"Shows high-resistivity anomalies such as voids, cavities or hard dry rock.","تحليل العمق والمجسم ثلاثي الأبعاد:":"Depth analysis and 3D model:","يعرض المجسم ثلاثي الأبعاد الامتداد الفراغي للأجسام الشاذة حتى عمق":"The 3D model shows how far the anomalous bodies extend, down to","{} متر":"{} metres","مع إسقاط شريحة العمق المعروضة على الخريطة (":"with the depth slice shown on the map (",") لتحديد موقع الهدف أفقياً ورأسياً بدقة قبل الحفر.":") to locate the target horizontally and vertically before drilling.","1. منحنى VES:":"1. VES curve:","يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات. |":"shows resistivity change with depth to find layer limits. |","2. البروفيل الأفقي:":"2. Horizontal profile:","يرصد القمم والقيعان الحادة على طول المسار. |":"shows sharp highs and lows along the line. |","3. تقارب RMS:":"3. RMS convergence:","يؤكد استقرار الحل العكسي عند {}%. |":"confirms a stable inversion at {}%. |","4. موجة الحقن IP:":"4. IP injection wave:","توضح استجابة الشحن والتفريغ عند زمن حقن {}ms.":"shows charge and discharge response at an injection time of {}ms.","الدبوس":"Pin","التصنيف الجيوفيزيائي":"Geophysical class","المسافة X":"Distance X","الأبعاد التقديرية":"Estimated size","المقاومة ρa":"Resistivity ρa","إحداثيات GPS":"GPS coordinates","الثقة":"Confidence","شرح الأهداف المرصودة:":"About the targets found:","يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.":"The GPS coordinate of each pin is interpolated between the two nearest electrodes on the real path; width and thickness are estimated from the spread of the anomaly in the Full Matrix.","نطاق المقاومة":"Resistivity range","التفسير الجيولوجي":"Geological meaning","عدد القراءات":"Readings","النسبة":"Share","الاستنتاج الطبقي:":"Layering conclusion:","يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.":"The percentages above reflect the main geology of the site: a high share above 1200 Ω·m points to cavities or dry rock, while the range below 45 Ω·m points to water saturation.","نسبة الأقطاب الممتازة (<2kΩ)":"Excellent electrodes (<2kΩ)","متوسط الخطأ (RMS Error)":"Misfit (RMS)","إجمالي القراءات الفعالة":"Total active readings","🧠 التوصيات الهندسية وخطة التنفيذ الميداني:":"🧠 Engineering recommendations and field plan:","توقيع نقاط الأهداف (T1..Tn) على الأرض باستخدام جهاز الـ GPS وفق الإحداثيات المسجلة في الصفحة 8.":"Mark the target points (T1..Tn) on the ground with GPS using the coordinates on page 8.","الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.":"Keep a digital copy of the simulation file and coordinates for later engineering review.","توقيع المهندس المسؤول:":"Responsible engineer signature:","اعتماد العميل / المشرف:":"Client / supervisor approval:","📄 حفظ التقرير PDF ({} صفحة) باسم العميل":"📄 Save PDF report ({} pages) under the client's name","📥 تصدير ملف تقرير HTML للعميل":"📥 Export HTML report for the client","📍 عرض الدبابيس على الخريطة الحية":"📍 Show pins on the live map","✅ اكتمل":"✅ finished","🔊 التحكم في الصوت":"🔊 Sound control","كتم الصوت":"Mute","تشغيل الصوت":"Unmute","مستوى الصوت":"Volume","أصوات الأزرار":"Button sounds","أصوات الحقن وفحص الأقطاب":"Injection and electrode check sounds","التنبيهات والإنذارات":"Alerts and alarms","▶ تجربة":"▶ Test","🔇 الصوت مكتوم":"🔇 Sound is muted","✓ البرنامج يرسل الصوت الآن. إن لم تسمعه، ارفع صوت الوسائط في الجهاز وتأكد من السماعة أو البلوتوث.":"✓ Sound is being sent now. If you hear nothing, raise the media volume and check the speaker or Bluetooth.","⚠️ المتصفح أوقف الصوت — اضغط (▶ تجربة)":"⚠️ The browser paused sound — press (▶ Test)","🗺️ الخريطة غير متاحة على هذا الجهاز":"🗺️ The map is not available on this device","المسح والمقاطع والمجسم والتقرير تعمل كالمعتاد. حدد المربع بكتابة الطول والعرض.":"Survey, sections, 3D model and report work as usual. Set the square by typing its length and width.","▦ إعدادات المربع":"▦ Square settings","⚠️ الخريطة غير متاحة — اكتب طول المربع وعرضه بالمتر":"⚠️ Map not available — type the length and width of the square in metres","التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات والكنوز الأثرية":"3D geophysical imaging (ERT 3D) to explore raw gold, quartz, voids and buried archaeology","🌐 خرائط Google ثلاثية الأبعاد":"🌐 Google 3D maps","ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي":"ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active","آخر استخدام ({}): {} قطب":"Last session ({}): {} electrodes","عرض:{}m ارتفاع:{}m":"Width:{}m Height:{}m","بداية:{}m":"Start:{}m","🔄 تم قلب الخريطة 3D — شاهد صور العمق والمجسم 0m → {}m مباشرة تحت خريطة جوجل":"🔄 3D map flipped — see the depth image and model 0m → {}m directly under the map","تلقائي_غير_محفوظ{}":"Auto_unsaved{}","احفظ المربع كله":"Save the whole square"};
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
+  Object.assign(EN, ARR_GUIDE.txt, { "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الرص": "Array layout", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة رص المصفوفات": "Layout of the arrays", "📐 طريقة رص المصفوفات": "📐 Layout of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الرص": "📐 Layout", "📐 طريقة الرص:": "📐 Layout:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
@@ -13369,6 +13503,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ Le microcontrôleur n’est pas encore confirmé",
     "The serial number of the microcontroller is not the registered one": "Le numéro de série du microcontrôleur n’est pas celui enregistré",
     "The microcontroller did not send its serial number": "Le microcontrôleur n’a pas envoyé son numéro de série",
+    "Array layout": "Disposition",
+    "Array:": "Dispositif :",
+    "▦ All arrays": "▦ Tous les dispositifs",
+    "Layout of the arrays": "Disposition des dispositifs",
+    "📐 Layout of the arrays": "📐 Disposition des dispositifs",
+    "Moving drawing of each array: polarity, fixed and moving": "Dessin animé de chaque dispositif : polarité, fixe et mobile",
+    "Only to look at — the array of the survey does not change.": "Pour consultation — le dispositif du levé ne change pas.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "Les piquets restent en terre ; l’appareil déplace les rôles A, B, M et N de l’un à l’autre.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Rouge : courant ; bleu : tension. Le point blanc indique la position et la profondeur de la mesure.",
+    "📐 Layout": "📐 Disposition",
+    "📐 Layout:": "📐 Disposition :",
+    "Current array": "Dispositif actuel",
+    "▲ Fixed:": "▲ Fixe :",
+    "⇄ Moves:": "⇄ Mobile :",
+    "Choose an array to see its layout": "Choisir un dispositif pour voir sa disposition",
+    "🔁 Within one operation:": "🔁 Au cours d’une opération :",
+    "⚡ Polarity:": "⚡ Polarité :",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "A est positif et B négatif pendant l’impulsion positive ; ils s’inversent pendant l’impulsion négative. La tension mesurée est M moins N.",
+    "📌 Remote electrode:": "📌 Électrode éloignée :",
+    "On opposite sides.": "De part et d’autre.",
+    "A, then M, then N, then B, equally spaced.": "A, puis M, puis N, puis B, à distances égales.",
+    "B, then A, then M, then N, equally spaced.": "B, puis A, puis M, puis N, à distances égales.",
+    "A, then M, then B, then N, equally spaced.": "A, puis M, puis B, puis N, à distances égales.",
+    "All four move together. To go deeper all spacings grow equally.": "Les quatre se déplacent ensemble. Pour aller plus profond, tous les écartements augmentent également.",
+    "M and N close together in the middle, A and B outside.": "M et N rapprochés au milieu, A et B à l’extérieur.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M et N restent fixes ; A et B s’écartent pour aller plus profond.",
+    "B and A side by side, then M and N side by side farther along.": "B et A côte à côte, puis M et N côte à côte plus loin.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A et B restent fixes ; M et N s’éloignent ensemble pour aller plus profond.",
+    "A and B far apart, M and N side by side between them.": "A et B très écartés, M et N côte à côte entre eux.",
+    "A and B stay fixed; M and N walk together between them.": "A et B restent fixes ; M et N se déplacent ensemble entre eux.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M et N sur la ligne ; B loin, perpendiculairement à elle.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B reste fixe pendant tout le levé. A reste fixe pendant que M et N s’éloignent ensemble, puis la mesure est refaite en sens inverse.",
+    "A and M on the line; B and N far away on opposite sides.": "A et M sur la ligne ; B et N loin, de part et d’autre.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B et N restent fixes pendant tout le levé. A reste fixe pendant que M s’éloigne pour aller plus profond.",
+    "The places of the four electrodes do not change.": "Les emplacements des quatre électrodes ne changent pas.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Chaque mesure est faite deux fois : A et B échangent leurs rôles avec M et N.",
+    "Four arrays one after another on the same stakes.": "Quatre dispositifs l’un après l’autre sur les mêmes piquets.",
+    "During the survey the drawing shows the array being measured now.": "Pendant le levé, le dessin montre le dispositif en cours de mesure.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 fois la plus grande distance A–M = 2000 m : erreur d’environ 7.5%. 30 fois = 3000 m : environ 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distance de B : au moins 5 fois la plus grande distance A–M = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a est la distance entre deux piquets ; 3a signifie trois fois cette distance.",
     "💬 Help bubbles": "💬 Bulles d’aide",
     "On or off, waiting time and size": "Activation, délai et taille",
     "Show help bubbles": "Afficher les bulles d’aide",
@@ -15371,6 +15546,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ El microcontrolador aún no está confirmado",
     "The serial number of the microcontroller is not the registered one": "El número de serie del microcontrolador no es el registrado",
     "The microcontroller did not send its serial number": "El microcontrolador no envió su número de serie",
+    "Array layout": "Disposición",
+    "Array:": "Arreglo:",
+    "▦ All arrays": "▦ Todos los arreglos",
+    "Layout of the arrays": "Disposición de los arreglos",
+    "📐 Layout of the arrays": "📐 Disposición de los arreglos",
+    "Moving drawing of each array: polarity, fixed and moving": "Dibujo animado de cada arreglo: polaridad, fijo y móvil",
+    "Only to look at — the array of the survey does not change.": "Solo para ver — el arreglo del levantamiento no cambia.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "Las estacas quedan en el suelo; el equipo traslada las funciones A, B, M y N entre ellas.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Rojo: corriente; azul: tensión. El punto blanco es el lugar y la profundidad de la lectura.",
+    "📐 Layout": "📐 Disposición",
+    "📐 Layout:": "📐 Disposición:",
+    "Current array": "Arreglo actual",
+    "▲ Fixed:": "▲ Fijo:",
+    "⇄ Moves:": "⇄ Se mueve:",
+    "Choose an array to see its layout": "Elija un arreglo para ver su disposición",
+    "🔁 Within one operation:": "🔁 En una operación:",
+    "⚡ Polarity:": "⚡ Polaridad:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "A es positivo y B negativo en el pulso positivo; se invierten en el negativo. La tensión medida es M menos N.",
+    "📌 Remote electrode:": "📌 Electrodo lejano:",
+    "On opposite sides.": "En lados opuestos.",
+    "A, then M, then N, then B, equally spaced.": "A, luego M, luego N, luego B, a distancias iguales.",
+    "B, then A, then M, then N, equally spaced.": "B, luego A, luego M, luego N, a distancias iguales.",
+    "A, then M, then B, then N, equally spaced.": "A, luego M, luego B, luego N, a distancias iguales.",
+    "All four move together. To go deeper all spacings grow equally.": "Los cuatro se mueven juntos. Para mayor profundidad, todas las distancias crecen por igual.",
+    "M and N close together in the middle, A and B outside.": "M y N juntos en el centro, A y B en los extremos.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M y N quedan fijos; A y B se alejan para mayor profundidad.",
+    "B and A side by side, then M and N side by side farther along.": "B y A juntos, luego M y N juntos más lejos.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A y B quedan fijos; M y N se alejan juntos para mayor profundidad.",
+    "A and B far apart, M and N side by side between them.": "A y B muy separados, M y N juntos entre ellos.",
+    "A and B stay fixed; M and N walk together between them.": "A y B quedan fijos; M y N avanzan juntos entre ellos.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M y N en la línea; B lejos, perpendicular a ella.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B queda fijo durante todo el levantamiento. A queda fijo mientras M y N se alejan juntos; luego se repite la medición en sentido inverso.",
+    "A and M on the line; B and N far away on opposite sides.": "A y M en la línea; B y N lejos, en lados opuestos.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B y N quedan fijos durante todo el levantamiento. A queda fijo mientras M se aleja para mayor profundidad.",
+    "The places of the four electrodes do not change.": "Las posiciones de los cuatro electrodos no cambian.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Cada lectura se toma dos veces: A y B intercambian su función con M y N.",
+    "Four arrays one after another on the same stakes.": "Cuatro arreglos uno tras otro en las mismas estacas.",
+    "During the survey the drawing shows the array being measured now.": "Durante el levantamiento, el dibujo muestra el arreglo que se mide ahora.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 veces la mayor distancia A–M = 2000 m: error de cerca de 7.5%. 30 veces = 3000 m: cerca de 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distancia de B: al menos 5 veces la mayor distancia A–M = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a es la distancia entre dos estacas; 3a significa tres veces esa distancia.",
     "💬 Help bubbles": "💬 Globos de ayuda",
     "On or off, waiting time and size": "Activar, tiempo de espera y tamaño",
     "Show help bubbles": "Mostrar globos de ayuda",
@@ -17370,6 +17586,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ Der Mikrocontroller ist noch nicht bestätigt",
     "The serial number of the microcontroller is not the registered one": "Die Seriennummer des Mikrocontrollers ist nicht die eingetragene",
     "The microcontroller did not send its serial number": "Der Mikrocontroller hat keine Seriennummer gesendet",
+    "Array layout": "Aufbau",
+    "Array:": "Anordnung:",
+    "▦ All arrays": "▦ Alle Anordnungen",
+    "Layout of the arrays": "Aufbau der Anordnungen",
+    "📐 Layout of the arrays": "📐 Aufbau der Anordnungen",
+    "Moving drawing of each array: polarity, fixed and moving": "Bewegte Zeichnung jeder Anordnung: Polarität, fest und bewegt",
+    "Only to look at — the array of the survey does not change.": "Nur zur Ansicht — die Anordnung der Messung ändert sich nicht.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "Die Spieße bleiben im Boden; das Gerät verlegt die Rollen A, B, M und N zwischen ihnen.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Rot ist Strom, Blau Spannung. Der weiße Punkt zeigt Ort und Tiefe der Messung.",
+    "📐 Layout": "📐 Aufbau",
+    "📐 Layout:": "📐 Aufbau:",
+    "Current array": "Aktuelle Anordnung",
+    "▲ Fixed:": "▲ Fest:",
+    "⇄ Moves:": "⇄ Bewegt:",
+    "Choose an array to see its layout": "Anordnung wählen, um ihren Aufbau zu sehen",
+    "🔁 Within one operation:": "🔁 Innerhalb eines Messvorgangs:",
+    "⚡ Polarity:": "⚡ Polarität:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "A ist im positiven Puls positiv und B negativ; im negativen Puls ist es umgekehrt. Gemessen wird die Spannung M minus N.",
+    "📌 Remote electrode:": "📌 Ferne Elektrode:",
+    "On opposite sides.": "Auf entgegengesetzten Seiten.",
+    "A, then M, then N, then B, equally spaced.": "A, dann M, dann N, dann B in gleichen Abständen.",
+    "B, then A, then M, then N, equally spaced.": "B, dann A, dann M, dann N in gleichen Abständen.",
+    "A, then M, then B, then N, equally spaced.": "A, dann M, dann B, dann N in gleichen Abständen.",
+    "All four move together. To go deeper all spacings grow equally.": "Alle vier bewegen sich gemeinsam. Für mehr Tiefe wachsen alle Abstände gleich.",
+    "M and N close together in the middle, A and B outside.": "M und N dicht beieinander in der Mitte, A und B außen.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M und N bleiben fest; A und B rücken für mehr Tiefe nach außen.",
+    "B and A side by side, then M and N side by side farther along.": "B und A nebeneinander, weiter entfernt M und N nebeneinander.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A und B bleiben fest; M und N entfernen sich gemeinsam für mehr Tiefe.",
+    "A and B far apart, M and N side by side between them.": "A und B weit auseinander, M und N nebeneinander dazwischen.",
+    "A and B stay fixed; M and N walk together between them.": "A und B bleiben fest; M und N wandern gemeinsam dazwischen.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M und N auf der Linie; B weit entfernt, senkrecht dazu.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B bleibt während der ganzen Messung fest. A bleibt fest, während M und N sich gemeinsam entfernen; danach wird umgekehrt gemessen.",
+    "A and M on the line; B and N far away on opposite sides.": "A und M auf der Linie; B und N weit entfernt auf entgegengesetzten Seiten.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B und N bleiben während der ganzen Messung fest. A bleibt fest, während M sich für mehr Tiefe entfernt.",
+    "The places of the four electrodes do not change.": "Die Plätze der vier Elektroden ändern sich nicht.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Jede Messung erfolgt zweimal: A und B tauschen die Rollen mit M und N.",
+    "Four arrays one after another on the same stakes.": "Vier Anordnungen nacheinander an denselben Spießen.",
+    "During the survey the drawing shows the array being measured now.": "Während der Messung zeigt die Zeichnung die gerade gemessene Anordnung.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20-mal der größte Abstand A–M = 2000 m: Fehler etwa 7.5%. 30-mal = 3000 m: etwa 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Abstand von B: mindestens 5-mal der größte Abstand A–M = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a ist der Abstand zwischen zwei Spießen; 3a bedeutet das Dreifache.",
     "💬 Help bubbles": "💬 Hilfeblasen",
     "On or off, waiting time and size": "Ein/Aus, Wartezeit und Größe",
     "Show help bubbles": "Hilfeblasen anzeigen",
@@ -19369,6 +19626,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ Mikrodenetleyici henüz doğrulanmadı",
     "The serial number of the microcontroller is not the registered one": "Mikrodenetleyicinin seri numarası kayıtlı numara değil",
     "The microcontroller did not send its serial number": "Mikrodenetleyici seri numarasını göndermedi",
+    "Array layout": "Yerleşim",
+    "Array:": "Dizilim:",
+    "▦ All arrays": "▦ Tüm dizilimler",
+    "Layout of the arrays": "Dizilimlerin yerleşimi",
+    "📐 Layout of the arrays": "📐 Dizilimlerin yerleşimi",
+    "Moving drawing of each array: polarity, fixed and moving": "Her dizilimin hareketli çizimi: kutup, sabit ve hareketli",
+    "Only to look at — the array of the survey does not change.": "Yalnızca görüntüleme — ölçümün dizilimi değişmez.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "Kazıklar yerde kalır; cihaz A, B, M ve N görevlerini aralarında taşır.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Kırmızı akım, mavi gerilimdir. Beyaz nokta okumanın yeri ve derinliğidir.",
+    "📐 Layout": "📐 Yerleşim",
+    "📐 Layout:": "📐 Yerleşim:",
+    "Current array": "Geçerli dizilim",
+    "▲ Fixed:": "▲ Sabit:",
+    "⇄ Moves:": "⇄ Hareketli:",
+    "Choose an array to see its layout": "Yerleşimini görmek için bir dizilim seçin",
+    "🔁 Within one operation:": "🔁 Tek bir işlemde:",
+    "⚡ Polarity:": "⚡ Kutup:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "Pozitif darbede A pozitif, B negatiftir; negatif darbede tersine döner. Ölçülen gerilim M eksi N’dir.",
+    "📌 Remote electrode:": "📌 Uzak elektrot:",
+    "On opposite sides.": "Karşıt yönlerde.",
+    "A, then M, then N, then B, equally spaced.": "A, sonra M, sonra N, sonra B, eşit aralıklarla.",
+    "B, then A, then M, then N, equally spaced.": "B, sonra A, sonra M, sonra N, eşit aralıklarla.",
+    "A, then M, then B, then N, equally spaced.": "A, sonra M, sonra B, sonra N, eşit aralıklarla.",
+    "All four move together. To go deeper all spacings grow equally.": "Dördü birlikte hareket eder. Daha derine inmek için tüm aralıklar eşit büyür.",
+    "M and N close together in the middle, A and B outside.": "M ve N ortada yakın, A ve B dışta.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M ve N sabit kalır; daha derine inmek için A ve B dışa açılır.",
+    "B and A side by side, then M and N side by side farther along.": "B ve A yan yana, daha ileride M ve N yan yana.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A ve B sabit kalır; daha derine inmek için M ve N birlikte uzaklaşır.",
+    "A and B far apart, M and N side by side between them.": "A ve B birbirinden uzak, M ve N aralarında yan yana.",
+    "A and B stay fixed; M and N walk together between them.": "A ve B sabit kalır; M ve N aralarında birlikte ilerler.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M ve N hat üzerinde; B hatta dik yönde uzakta.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B tüm ölçüm boyunca sabit kalır. M ve N birlikte uzaklaşırken A sabit kalır, sonra ölçüm ters yönde tekrarlanır.",
+    "A and M on the line; B and N far away on opposite sides.": "A ve M hat üzerinde; B ve N karşıt yönlerde uzakta.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B ve N tüm ölçüm boyunca sabit kalır. Daha derine inmek için M uzaklaşırken A sabit kalır.",
+    "The places of the four electrodes do not change.": "Dört elektrodun yeri değişmez.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Her okuma iki kez alınır: A ve B, M ve N ile görev değiştirir.",
+    "Four arrays one after another on the same stakes.": "Aynı kazıklar üzerinde art arda dört dizilim.",
+    "During the survey the drawing shows the array being measured now.": "Ölçüm sırasında çizim o anda ölçülen dizilimi gösterir.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "En uzun A–M mesafesinin 20 katı = 2000 m: hata yaklaşık 7.5%. 30 katı = 3000 m: yaklaşık 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B’nin uzaklığı: en uzun A–M mesafesinin en az 5 katı = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a iki kazık arasındaki mesafedir; 3a bunun üç katıdır.",
     "💬 Help bubbles": "💬 Yardım balonları",
     "On or off, waiting time and size": "Açık/kapalı, bekleme süresi ve boyut",
     "Show help bubbles": "Yardım balonlarını göster",
@@ -21368,6 +21666,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ 微控制器尚未确认匹配",
     "The serial number of the microcontroller is not the registered one": "微控制器的序列号与已登记的不一致",
     "The microcontroller did not send its serial number": "微控制器未发送序列号",
+    "Array layout": "布置方式",
+    "Array:": "装置：",
+    "▦ All arrays": "▦ 所有装置",
+    "Layout of the arrays": "各装置的布置方式",
+    "📐 Layout of the arrays": "📐 各装置的布置方式",
+    "Moving drawing of each array: polarity, fixed and moving": "每种装置的动态图：极性、固定与移动",
+    "Only to look at — the array of the survey does not change.": "仅供查看 — 测量所用装置不变。",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "电极固定在地中，仪器在它们之间切换 A、B、M、N 的角色。",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "红色为电流，蓝色为电压。白点表示读数的位置和深度。",
+    "📐 Layout": "📐 布置方式",
+    "📐 Layout:": "📐 布置方式：",
+    "Current array": "当前装置",
+    "▲ Fixed:": "▲ 固定：",
+    "⇄ Moves:": "⇄ 移动：",
+    "Choose an array to see its layout": "选择装置以查看其布置方式",
+    "🔁 Within one operation:": "🔁 单次操作中：",
+    "⚡ Polarity:": "⚡ 极性：",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "正脉冲时 A 为正、B 为负，负脉冲时相反。测得的电压为 M 减 N。",
+    "📌 Remote electrode:": "📌 远极：",
+    "On opposite sides.": "位于相反两侧。",
+    "A, then M, then N, then B, equally spaced.": "依次为 A、M、N、B，间距相等。",
+    "B, then A, then M, then N, equally spaced.": "依次为 B、A、M、N，间距相等。",
+    "A, then M, then B, then N, equally spaced.": "依次为 A、M、B、N，间距相等。",
+    "All four move together. To go deeper all spacings grow equally.": "四个电极一起移动。要加大深度，所有间距同等增大。",
+    "M and N close together in the middle, A and B outside.": "M、N 在中间靠近，A、B 在两端。",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M、N 固定，A、B 向外移动以加大深度。",
+    "B and A side by side, then M and N side by side farther along.": "B、A 相邻，较远处 M、N 相邻。",
+    "A and B stay fixed; M and N move away together to go deeper.": "A、B 固定，M、N 一起远离以加大深度。",
+    "A and B far apart, M and N side by side between them.": "A、B 相距较远，M、N 在其间相邻。",
+    "A and B stay fixed; M and N walk together between them.": "A、B 固定，M、N 在其间一起移动。",
+    "A, M and N on the line; B far away at right angles to it.": "A、M、N 在测线上，B 在垂直于测线的远处。",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B 在整个测量中固定。A 固定时 M、N 一起远离，然后反向重复测量。",
+    "A and M on the line; B and N far away on opposite sides.": "A、M 在测线上，B、N 在相反两侧的远处。",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B、N 在整个测量中固定。A 固定，M 远离以加大深度。",
+    "The places of the four electrodes do not change.": "四个电极的位置不变。",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "每个读数测两次：A、B 与 M、N 互换作用。",
+    "Four arrays one after another on the same stakes.": "在相同的电极上依次测量四种装置。",
+    "During the survey the drawing shows the array being measured now.": "测量时，图中显示正在测量的装置。",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "最大 A–M 距离的 20 倍 = 2000 m：误差约 7.5%。30 倍 = 3000 m：约 5%。",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B 的距离：至少为最大 A–M 距离的 5 倍 = 500 m。",
+    "a is the distance between two stakes; 3a means three times that.": "a 是两个电极之间的距离，3a 表示其三倍。",
     "💬 Help bubbles": "💬 帮助气泡",
     "On or off, waiting time and size": "开关、等待时间和大小",
     "Show help bubbles": "显示帮助气泡",
@@ -23370,6 +23709,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ マイコンの適合はまだ確認されていません",
     "The serial number of the microcontroller is not the registered one": "マイコンのシリアル番号が登録したものと違います",
     "The microcontroller did not send its serial number": "マイコンがシリアル番号を送りませんでした",
+    "Array layout": "並べ方",
+    "Array:": "電極配置:",
+    "▦ All arrays": "▦ すべての電極配置",
+    "Layout of the arrays": "電極配置の並べ方",
+    "📐 Layout of the arrays": "📐 電極配置の並べ方",
+    "Moving drawing of each array: polarity, fixed and moving": "各配置の動く図: 極性、固定と移動",
+    "Only to look at — the array of the survey does not change.": "表示のみ — 測定の電極配置は変わりません。",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "電極棒は地面に固定したままで、装置が A、B、M、N の役割を切り替えます。",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "赤は電流、青は電圧です。白い点は測定の位置と深さです。",
+    "📐 Layout": "📐 並べ方",
+    "📐 Layout:": "📐 並べ方:",
+    "Current array": "現在の電極配置",
+    "▲ Fixed:": "▲ 固定:",
+    "⇄ Moves:": "⇄ 移動:",
+    "Choose an array to see its layout": "電極配置を選んで並べ方を表示",
+    "🔁 Within one operation:": "🔁 1 回の作業中:",
+    "⚡ Polarity:": "⚡ 極性:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "正のパルスでは A が正、B が負で、負のパルスでは逆になります。測定する電圧は M と N の差 (M − N) です。",
+    "📌 Remote electrode:": "📌 遠電極:",
+    "On opposite sides.": "互いに反対側に置きます。",
+    "A, then M, then N, then B, equally spaced.": "A、M、N、B の順に等間隔。",
+    "B, then A, then M, then N, equally spaced.": "B、A、M、N の順に等間隔。",
+    "A, then M, then B, then N, equally spaced.": "A、M、B、N の順に等間隔。",
+    "All four move together. To go deeper all spacings grow equally.": "4 本とも一緒に動きます。深くするには、すべての間隔を同じだけ広げます。",
+    "M and N close together in the middle, A and B outside.": "M と N は中央で近く、A と B は外側。",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M と N は固定し、A と B を外側へ広げて深くします。",
+    "B and A side by side, then M and N side by side farther along.": "B と A が隣り合い、離れて M と N が隣り合う。",
+    "A and B stay fixed; M and N move away together to go deeper.": "A と B は固定し、M と N を一緒に遠ざけて深くします。",
+    "A and B far apart, M and N side by side between them.": "A と B は遠く離れ、その間に M と N が隣り合う。",
+    "A and B stay fixed; M and N walk together between them.": "A と B は固定し、その間を M と N が一緒に動きます。",
+    "A, M and N on the line; B far away at right angles to it.": "A、M、N は測線上、B は測線に直角の方向の遠方。",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B は測定の間ずっと固定です。A を固定して M と N を一緒に遠ざけ、その後逆向きに測定を繰り返します。",
+    "A and M on the line; B and N far away on opposite sides.": "A と M は測線上、B と N は互いに反対側の遠方。",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B と N は測定の間ずっと固定です。A を固定し、M を遠ざけて深くします。",
+    "The places of the four electrodes do not change.": "4 本の電極の位置は変わりません。",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "各測定は 2 回行い、A・B と M・N の役割を入れ替えます。",
+    "Four arrays one after another on the same stakes.": "同じ電極棒で 4 種類の電極配置を順に測定します。",
+    "During the survey the drawing shows the array being measured now.": "測定中は、いま測定している電極配置を図に表示します。",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "最長の A–M 距離の 20 倍 = 2000 m: 誤差は約 7.5%。30 倍 = 3000 m: 約 5%。",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B までの距離: 最長の A–M 距離の 5 倍以上 = 500 m。",
+    "a is the distance between two stakes; 3a means three times that.": "a は 2 本の電極棒の間隔で、3a はその 3 倍です。",
     "💬 Help bubbles": "💬 ヘルプの吹き出し",
     "On or off, waiting time and size": "オン・オフ、待ち時間、大きさ",
     "Show help bubbles": "ヘルプの吹き出しを表示",
@@ -25372,6 +25752,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ 마이크로컨트롤러가 아직 확인되지 않았습니다",
     "The serial number of the microcontroller is not the registered one": "마이크로컨트롤러의 일련번호가 등록된 것과 다릅니다",
     "The microcontroller did not send its serial number": "마이크로컨트롤러가 일련번호를 보내지 않았습니다",
+    "Array layout": "배치 방법",
+    "Array:": "전극배열:",
+    "▦ All arrays": "▦ 모든 전극배열",
+    "Layout of the arrays": "전극배열 배치 방법",
+    "📐 Layout of the arrays": "📐 전극배열 배치 방법",
+    "Moving drawing of each array: polarity, fixed and moving": "전극배열별 움직이는 그림: 극성, 고정과 이동",
+    "Only to look at — the array of the survey does not change.": "보기 전용 — 측정의 전극배열은 바뀌지 않습니다.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "전극봉은 땅에 그대로 두고 장치가 A, B, M, N의 역할을 옮깁니다.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "빨강은 전류, 파랑은 전압입니다. 흰 점은 측정의 위치와 깊이입니다.",
+    "📐 Layout": "📐 배치 방법",
+    "📐 Layout:": "📐 배치 방법:",
+    "Current array": "현재 전극배열",
+    "▲ Fixed:": "▲ 고정:",
+    "⇄ Moves:": "⇄ 이동:",
+    "Choose an array to see its layout": "배치 방법을 볼 전극배열 선택",
+    "🔁 Within one operation:": "🔁 한 번의 작업에서:",
+    "⚡ Polarity:": "⚡ 극성:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "양의 펄스에서 A는 양극, B는 음극이며 음의 펄스에서는 반대가 됩니다. 측정 전압은 M에서 N을 뺀 값입니다.",
+    "📌 Remote electrode:": "📌 원거리 전극:",
+    "On opposite sides.": "서로 반대쪽에 둡니다.",
+    "A, then M, then N, then B, equally spaced.": "A, M, N, B 순서로 같은 간격.",
+    "B, then A, then M, then N, equally spaced.": "B, A, M, N 순서로 같은 간격.",
+    "A, then M, then B, then N, equally spaced.": "A, M, B, N 순서로 같은 간격.",
+    "All four move together. To go deeper all spacings grow equally.": "네 전극이 함께 이동합니다. 더 깊게 하려면 모든 간격을 똑같이 늘립니다.",
+    "M and N close together in the middle, A and B outside.": "M과 N은 가운데에 가까이, A와 B는 바깥쪽.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M과 N은 고정하고 A와 B를 바깥으로 벌려 더 깊게 합니다.",
+    "B and A side by side, then M and N side by side farther along.": "B와 A가 나란히, 떨어진 곳에 M과 N이 나란히.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A와 B는 고정하고 M과 N을 함께 멀리 옮겨 더 깊게 합니다.",
+    "A and B far apart, M and N side by side between them.": "A와 B는 멀리 떨어지고 그 사이에 M과 N이 나란히.",
+    "A and B stay fixed; M and N walk together between them.": "A와 B는 고정하고 그 사이에서 M과 N이 함께 이동합니다.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M, N은 측선 위에, B는 측선에 직각인 먼 곳에.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B는 측정 내내 고정됩니다. A를 고정한 채 M과 N을 함께 멀리 옮긴 뒤 반대 방향으로 다시 측정합니다.",
+    "A and M on the line; B and N far away on opposite sides.": "A와 M은 측선 위에, B와 N은 서로 반대쪽 먼 곳에.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B와 N은 측정 내내 고정됩니다. A를 고정한 채 M을 멀리 옮겨 더 깊게 합니다.",
+    "The places of the four electrodes do not change.": "네 전극의 위치는 바뀌지 않습니다.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "각 측정은 두 번 하며 A, B와 M, N의 역할을 서로 바꿉니다.",
+    "Four arrays one after another on the same stakes.": "같은 전극봉으로 네 가지 전극배열을 차례로 측정합니다.",
+    "During the survey the drawing shows the array being measured now.": "측정 중에는 지금 측정하는 전극배열을 그림에 표시합니다.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "가장 긴 A–M 거리의 20배 = 2000 m: 오차 약 7.5%. 30배 = 3000 m: 약 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B까지의 거리: 가장 긴 A–M 거리의 5배 이상 = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a는 전극봉 두 개 사이의 거리이고 3a는 그 세 배입니다.",
     "💬 Help bubbles": "💬 도움말 풍선",
     "On or off, waiting time and size": "켜기, 대기 시간, 크기",
     "Show help bubbles": "도움말 풍선 표시",
@@ -27374,6 +27795,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ O microcontrolador ainda não foi confirmado",
     "The serial number of the microcontroller is not the registered one": "O número de série do microcontrolador não é o registrado",
     "The microcontroller did not send its serial number": "O microcontrolador não enviou o número de série",
+    "Array layout": "Disposição",
+    "Array:": "Arranjo:",
+    "▦ All arrays": "▦ Todos os arranjos",
+    "Layout of the arrays": "Disposição dos arranjos",
+    "📐 Layout of the arrays": "📐 Disposição dos arranjos",
+    "Moving drawing of each array: polarity, fixed and moving": "Desenho animado de cada arranjo: polaridade, fixo e móvel",
+    "Only to look at — the array of the survey does not change.": "Apenas para ver — o arranjo do levantamento não muda.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "As estacas ficam no solo; o equipamento passa as funções A, B, M e N entre elas.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Vermelho é corrente, azul é tensão. O ponto branco é o lugar e a profundidade da leitura.",
+    "📐 Layout": "📐 Disposição",
+    "📐 Layout:": "📐 Disposição:",
+    "Current array": "Arranjo atual",
+    "▲ Fixed:": "▲ Fixo:",
+    "⇄ Moves:": "⇄ Move-se:",
+    "Choose an array to see its layout": "Escolha um arranjo para ver sua disposição",
+    "🔁 Within one operation:": "🔁 Em uma operação:",
+    "⚡ Polarity:": "⚡ Polaridade:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "A é positivo e B negativo no pulso positivo; invertem-se no negativo. A tensão medida é M menos N.",
+    "📌 Remote electrode:": "📌 Eletrodo remoto:",
+    "On opposite sides.": "Em lados opostos.",
+    "A, then M, then N, then B, equally spaced.": "A, depois M, depois N, depois B, a distâncias iguais.",
+    "B, then A, then M, then N, equally spaced.": "B, depois A, depois M, depois N, a distâncias iguais.",
+    "A, then M, then B, then N, equally spaced.": "A, depois M, depois B, depois N, a distâncias iguais.",
+    "All four move together. To go deeper all spacings grow equally.": "Os quatro se movem juntos. Para ir mais fundo, todas as distâncias crescem igualmente.",
+    "M and N close together in the middle, A and B outside.": "M e N próximos no meio, A e B nas pontas.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M e N ficam fixos; A e B se afastam para ir mais fundo.",
+    "B and A side by side, then M and N side by side farther along.": "B e A lado a lado, depois M e N lado a lado mais adiante.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A e B ficam fixos; M e N se afastam juntos para ir mais fundo.",
+    "A and B far apart, M and N side by side between them.": "A e B bem afastados, M e N lado a lado entre eles.",
+    "A and B stay fixed; M and N walk together between them.": "A e B ficam fixos; M e N caminham juntos entre eles.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M e N na linha; B longe, perpendicular a ela.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B fica fixo durante todo o levantamento. A fica fixo enquanto M e N se afastam juntos; depois a medição é repetida no sentido inverso.",
+    "A and M on the line; B and N far away on opposite sides.": "A e M na linha; B e N longe, em lados opostos.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B e N ficam fixos durante todo o levantamento. A fica fixo enquanto M se afasta para ir mais fundo.",
+    "The places of the four electrodes do not change.": "As posições dos quatro eletrodos não mudam.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Cada leitura é feita duas vezes: A e B trocam de função com M e N.",
+    "Four arrays one after another on the same stakes.": "Quatro arranjos um após o outro nas mesmas estacas.",
+    "During the survey the drawing shows the array being measured now.": "Durante o levantamento, o desenho mostra o arranjo medido agora.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 vezes a maior distância A–M = 2000 m: erro de cerca de 7.5%. 30 vezes = 3000 m: cerca de 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distância de B: pelo menos 5 vezes a maior distância A–M = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a é a distância entre duas estacas; 3a significa três vezes essa distância.",
     "💬 Help bubbles": "💬 Balões de ajuda",
     "On or off, waiting time and size": "Ativar, tempo de espera e tamanho",
     "Show help bubbles": "Mostrar balões de ajuda",
@@ -29376,6 +29838,47 @@ const L10N = (() => {
     "The serial number of the microcontroller is not the registered one": "Il numero di serie del microcontrollore non è quello registrato",
     "The microcontroller did not send its serial number": "Il microcontrollore non ha inviato il numero di serie",
     "Help bubbles": "Fumetti di aiuto",
+    "Array layout": "Disposizione",
+    "Array:": "Configurazione:",
+    "▦ All arrays": "▦ Tutte le configurazioni",
+    "Layout of the arrays": "Disposizione delle configurazioni",
+    "📐 Layout of the arrays": "📐 Disposizione delle configurazioni",
+    "Moving drawing of each array: polarity, fixed and moving": "Disegno animato di ogni configurazione: polarità, fisso e mobile",
+    "Only to look at — the array of the survey does not change.": "Solo per consultazione — la configurazione del rilievo non cambia.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "I picchetti restano nel terreno; lo strumento sposta i ruoli A, B, M e N tra di essi.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Rosso è corrente, blu è tensione. Il punto bianco è il luogo e la profondità della lettura.",
+    "📐 Layout": "📐 Disposizione",
+    "📐 Layout:": "📐 Disposizione:",
+    "Current array": "Configurazione attuale",
+    "▲ Fixed:": "▲ Fisso:",
+    "⇄ Moves:": "⇄ Mobile:",
+    "Choose an array to see its layout": "Scegliete una configurazione per vederne la disposizione",
+    "🔁 Within one operation:": "🔁 In una sola operazione:",
+    "⚡ Polarity:": "⚡ Polarità:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "A è positivo e B negativo nell’impulso positivo; si invertono in quello negativo. La tensione misurata è M meno N.",
+    "📌 Remote electrode:": "📌 Elettrodo remoto:",
+    "On opposite sides.": "Su lati opposti.",
+    "A, then M, then N, then B, equally spaced.": "A, poi M, poi N, poi B, a distanze uguali.",
+    "B, then A, then M, then N, equally spaced.": "B, poi A, poi M, poi N, a distanze uguali.",
+    "A, then M, then B, then N, equally spaced.": "A, poi M, poi B, poi N, a distanze uguali.",
+    "All four move together. To go deeper all spacings grow equally.": "I quattro si muovono insieme. Per andare più in profondità tutte le distanze crescono in modo uguale.",
+    "M and N close together in the middle, A and B outside.": "M e N vicini al centro, A e B all’esterno.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M e N restano fissi; A e B si allontanano per andare più in profondità.",
+    "B and A side by side, then M and N side by side farther along.": "B e A affiancati, poi M e N affiancati più lontano.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A e B restano fissi; M e N si allontanano insieme per andare più in profondità.",
+    "A and B far apart, M and N side by side between them.": "A e B molto distanti, M e N affiancati tra loro.",
+    "A and B stay fixed; M and N walk together between them.": "A e B restano fissi; M e N si spostano insieme tra loro.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M e N sulla linea; B lontano, perpendicolare ad essa.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B resta fisso per tutto il rilievo. A resta fisso mentre M e N si allontanano insieme, poi la misura si ripete in senso inverso.",
+    "A and M on the line; B and N far away on opposite sides.": "A e M sulla linea; B e N lontani, su lati opposti.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B e N restano fissi per tutto il rilievo. A resta fisso mentre M si allontana per andare più in profondità.",
+    "The places of the four electrodes do not change.": "Le posizioni dei quattro elettrodi non cambiano.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Ogni lettura si esegue due volte: A e B scambiano il ruolo con M e N.",
+    "Four arrays one after another on the same stakes.": "Quattro configurazioni una dopo l’altra sugli stessi picchetti.",
+    "During the survey the drawing shows the array being measured now.": "Durante il rilievo il disegno mostra la configurazione che si sta misurando.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 volte la massima distanza A–M = 2000 m: errore di circa 7.5%. 30 volte = 3000 m: circa 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distanza di B: almeno 5 volte la massima distanza A–M = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a è la distanza tra due picchetti; 3a significa tre volte tanto.",
     "💬 Help bubbles": "💬 Fumetti di aiuto",
     "On or off, waiting time and size": "Attivazione, attesa e dimensione",
     "Show help bubbles": "Mostra i fumetti di aiuto",
@@ -33297,6 +33800,47 @@ const L10N = (() => {
     "The serial number of the microcontroller is not the registered one": "Het serienummer van de microcontroller is niet het geregistreerde nummer",
     "The microcontroller did not send its serial number": "De microcontroller heeft zijn serienummer niet gestuurd",
     "Help bubbles": "Hulpballonnen",
+    "Array layout": "Plaatsing",
+    "Array:": "Opstelling:",
+    "▦ All arrays": "▦ Alle opstellingen",
+    "Layout of the arrays": "Plaatsing van de opstellingen",
+    "📐 Layout of the arrays": "📐 Plaatsing van de opstellingen",
+    "Moving drawing of each array: polarity, fixed and moving": "Bewegende tekening van elke opstelling: polariteit, vast en bewegend",
+    "Only to look at — the array of the survey does not change.": "Alleen ter inzage — de opstelling van de meting verandert niet.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "De pennen blijven in de grond; het apparaat verplaatst de rollen A, B, M en N ertussen.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Rood is stroom, blauw is spanning. De witte punt is de plaats en diepte van de meting.",
+    "📐 Layout": "📐 Plaatsing",
+    "📐 Layout:": "📐 Plaatsing:",
+    "Current array": "Huidige opstelling",
+    "▲ Fixed:": "▲ Vast:",
+    "⇄ Moves:": "⇄ Beweegt:",
+    "Choose an array to see its layout": "Kies een opstelling om de plaatsing te zien",
+    "🔁 Within one operation:": "🔁 Binnen één handeling:",
+    "⚡ Polarity:": "⚡ Polariteit:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "A is positief en B negatief in de positieve puls; in de negatieve is het omgekeerd. De gemeten spanning is M min N.",
+    "📌 Remote electrode:": "📌 Verre elektrode:",
+    "On opposite sides.": "Aan tegenovergestelde kanten.",
+    "A, then M, then N, then B, equally spaced.": "A, dan M, dan N, dan B, op gelijke afstanden.",
+    "B, then A, then M, then N, equally spaced.": "B, dan A, dan M, dan N, op gelijke afstanden.",
+    "A, then M, then B, then N, equally spaced.": "A, dan M, dan B, dan N, op gelijke afstanden.",
+    "All four move together. To go deeper all spacings grow equally.": "Alle vier bewegen samen. Voor meer diepte groeien alle afstanden evenveel.",
+    "M and N close together in the middle, A and B outside.": "M en N dicht bij elkaar in het midden, A en B aan de buitenkant.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M en N blijven vast; A en B gaan naar buiten voor meer diepte.",
+    "B and A side by side, then M and N side by side farther along.": "B en A naast elkaar, verderop M en N naast elkaar.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A en B blijven vast; M en N gaan samen verder weg voor meer diepte.",
+    "A and B far apart, M and N side by side between them.": "A en B ver uit elkaar, M en N naast elkaar ertussen.",
+    "A and B stay fixed; M and N walk together between them.": "A en B blijven vast; M en N schuiven samen ertussen op.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M en N op de lijn; B ver weg, haaks erop.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B blijft de hele meting vast. A blijft vast terwijl M en N samen verder weg gaan; daarna wordt omgekeerd gemeten.",
+    "A and M on the line; B and N far away on opposite sides.": "A en M op de lijn; B en N ver weg aan tegenovergestelde kanten.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B en N blijven de hele meting vast. A blijft vast terwijl M verder weg gaat voor meer diepte.",
+    "The places of the four electrodes do not change.": "De plaatsen van de vier elektroden veranderen niet.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Elke meting wordt twee keer gedaan: A en B wisselen van rol met M en N.",
+    "Four arrays one after another on the same stakes.": "Vier opstellingen na elkaar op dezelfde pennen.",
+    "During the survey the drawing shows the array being measured now.": "Tijdens de meting toont de tekening de opstelling die nu wordt gemeten.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 keer de grootste afstand A–M = 2000 m: fout ongeveer 7.5%. 30 keer = 3000 m: ongeveer 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Afstand van B: minstens 5 keer de grootste afstand A–M = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a is de afstand tussen twee pennen; 3a betekent drie keer zoveel.",
     "💬 Help bubbles": "💬 Hulpballonnen",
     "On or off, waiting time and size": "Aan of uit, wachttijd en grootte",
     "Show help bubbles": "Hulpballonnen tonen",
@@ -33380,6 +33924,47 @@ const L10N = (() => {
     "⛔ The microcontroller is not confirmed yet": "⛔ Микроконтроллер ещё не подтверждён",
     "The serial number of the microcontroller is not the registered one": "Серийный номер микроконтроллера не совпадает с записанным",
     "The microcontroller did not send its serial number": "Микроконтроллер не передал серийный номер",
+    "Array layout": "Расстановка",
+    "Array:": "Установка:",
+    "▦ All arrays": "▦ Все установки",
+    "Layout of the arrays": "Расстановка установок",
+    "📐 Layout of the arrays": "📐 Расстановка установок",
+    "Moving drawing of each array: polarity, fixed and moving": "Движущийся рисунок каждой установки: полярность, что неподвижно и что движется",
+    "Only to look at — the array of the survey does not change.": "Только для просмотра — установка съёмки не меняется.",
+    "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.": "Электроды остаются в земле; прибор переносит роли A, B, M и N между ними.",
+    "Red is current, blue is voltage. The white dot is the place and depth of the reading.": "Красный — ток, синий — напряжение. Белая точка — место и глубина отсчёта.",
+    "📐 Layout": "📐 Расстановка",
+    "📐 Layout:": "📐 Расстановка:",
+    "Current array": "Текущая установка",
+    "▲ Fixed:": "▲ Неподвижны:",
+    "⇄ Moves:": "⇄ Движутся:",
+    "Choose an array to see its layout": "Выберите установку, чтобы увидеть расстановку",
+    "🔁 Within one operation:": "🔁 В пределах одной операции:",
+    "⚡ Polarity:": "⚡ Полярность:",
+    "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.": "В положительном импульсе A положителен, B отрицателен; в отрицательном — наоборот. Измеряется напряжение M минус N.",
+    "📌 Remote electrode:": "📌 Удалённый электрод:",
+    "On opposite sides.": "В противоположных направлениях.",
+    "A, then M, then N, then B, equally spaced.": "A, затем M, затем N, затем B на равных расстояниях.",
+    "B, then A, then M, then N, equally spaced.": "B, затем A, затем M, затем N на равных расстояниях.",
+    "A, then M, then B, then N, equally spaced.": "A, затем M, затем B, затем N на равных расстояниях.",
+    "All four move together. To go deeper all spacings grow equally.": "Все четыре движутся вместе. Для большей глубины все расстояния растут одинаково.",
+    "M and N close together in the middle, A and B outside.": "M и N рядом в середине, A и B по краям.",
+    "M and N stay fixed; A and B move outwards to go deeper.": "M и N неподвижны; A и B раздвигаются для большей глубины.",
+    "B and A side by side, then M and N side by side farther along.": "B и A рядом, затем дальше M и N рядом.",
+    "A and B stay fixed; M and N move away together to go deeper.": "A и B неподвижны; M и N вместе удаляются для большей глубины.",
+    "A and B far apart, M and N side by side between them.": "A и B далеко друг от друга, M и N рядом между ними.",
+    "A and B stay fixed; M and N walk together between them.": "A и B неподвижны; M и N вместе перемещаются между ними.",
+    "A, M and N on the line; B far away at right angles to it.": "A, M и N на профиле; B далеко, перпендикулярно профилю.",
+    "B stays fixed for the whole survey. A stays fixed while M and N move away together, then the measurement is repeated in reverse.": "B неподвижен в течение всей съёмки. A неподвижен, пока M и N вместе удаляются, затем измерение повторяется в обратном направлении.",
+    "A and M on the line; B and N far away on opposite sides.": "A и M на профиле; B и N далеко в противоположных направлениях.",
+    "B and N stay fixed for the whole survey. A stays fixed while M moves away to go deeper.": "B и N неподвижны в течение всей съёмки. A неподвижен, пока M удаляется для большей глубины.",
+    "The places of the four electrodes do not change.": "Места четырёх электродов не меняются.",
+    "Each reading is taken twice: A and B exchange roles with M and N.": "Каждый отсчёт берётся дважды: A и B меняются ролями с M и N.",
+    "Four arrays one after another on the same stakes.": "Четыре установки по очереди на тех же электродах.",
+    "During the survey the drawing shows the array being measured now.": "Во время съёмки рисунок показывает измеряемую сейчас установку.",
+    "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 наибольших расстояний A–M = 2000 m: погрешность около 7.5%. 30 = 3000 m: около 5%.",
+    "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Расстояние до B: не менее 5 наибольших расстояний A–M = 500 m.",
+    "a is the distance between two stakes; 3a means three times that.": "a — расстояние между двумя электродами; 3a означает втрое больше.",
     "💬 Help bubbles": "💬 Всплывающие подсказки",
     "On or off, waiting time and size": "Включение, задержка и размер",
     "Show help bubbles": "Показывать подсказки",
