@@ -264,9 +264,10 @@ This book serves as the complete official operating reference for the **ERT PRO 
     tip: ['الشاشة السوداء تستهلك طاقة أقل بكثير من خرائط WebGL 3D وتطيل عمر بطارية الحاسوب الميداني في الصحراء.', 'Black Field Screen consumes significantly less GPU power than 3D WebGL maps, extending field battery life.']
   }));
 
-  sections.push(T(`### 7.2 «طريقة الرص»: رسم متحرك لكل مصفوفة
-اضغط زر «▼ طريقة الرص» (\`#btnArrGuide\`) أعلى الشاشة بجانب «المهام». الرسم يمر بكل قراءات المصفوفة على 14 وتدًا حتى يكتمل شكلها. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة رص المصفوفات».
-- **الدائرة الحمراء:** قطبا التيار A وB. **الدائرة الزرقاء:** قطبا قياس الجهد M وN.
+  sections.push(T(`### 7.2 «طريقة الحقن»: رسم متحرك لكل مصفوفة
+اضغط زر «▼ طريقة الحقن» (\`#btnArrGuide\`) أعلى الشاشة بجانب «المهام». الرسم يمر بكل قراءات المصفوفة على 14 وتدًا حتى يكتمل شكلها. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة حقن المصفوفات».
+- **الدائرة الحمراء (الحقن):** A = حقن +، وB = حقن −. **الدائرة الزرقاء (القياس):** M = قياس +، وN = قياس −.
+- **المسافات:** الأصفر مسافة ثابتة، والأخضر مسافة تكبر لزيادة العمق. الأرقام بالمتر محسوبة من مسافة مسحك الحالي.
 - **القطبية:** A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.
 - **المثلث الأصفر:** قطب ثابت في العملية الواحدة. **السهم الأخضر:** قطب يتحرك واتجاه حركته. **∞:** قطب بعيد عن الخط. **النقطة البيضاء:** مكان القراءة وعمقها المتوسط.
 - **العملية الواحدة:** سلسلة القراءات التي تزيد العمق من مكان واحد. الأوتاد نفسها لا تُنقل من الأرض، والجهاز هو الذي يبدّل أدوارها. البرنامج يرتب القراءات من الأقل عمقًا إلى الأعمق، فترتيب القراءات على الشاشة قد يختلف عن ترتيب العملية الواحدة.
@@ -275,9 +276,10 @@ ${guideTable()}
 - **Pole-Pole:** إذا كان B وN في جهتين متعاكستين على 20 مثل أطول مسافة بين A وM فالخطأ نحو 7.5% في أطول قراءة، وعلى 30 مثلًا نحو 5%.
 - **Pole-Dipole:** B على 5 أمثال أطول مسافة بين A وM على الأقل، ويفضل عموديًا على الخط.
 ! لا تلمس أي قطب أو سلك أثناء الحقن، ومنها الأقطاب البعيدة. يقف شخص عند كل قطب بعيد أو يوضع حوله تحذير.`,
-`### 7.2 "Array layout": a moving drawing of every array
-Press the "▼ Array layout" grip (\`#btnArrGuide\`) at the top of the screen beside Tasks. The drawing runs through every reading of the array on 14 stakes until its shape is complete. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Layout of the arrays".
-- **Red circle:** current electrodes A and B. **Blue circle:** voltage electrodes M and N.
+`### 7.2 "Injection method": a moving drawing of every array
+Press the "▼ Injection method" grip (\`#btnArrGuide\`) at the top of the screen beside Tasks. The drawing runs through every reading of the array on 14 stakes until its shape is complete. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Injection methods of the arrays".
+- **Red circle (injection):** A = injection +, B = injection −. **Blue circle (measuring):** M = measuring +, N = measuring −.
+- **Distances:** yellow stays fixed, green grows to go deeper. The metres come from the spacing of your present survey.
 - **Polarity:** A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.
 - **Yellow triangle:** stays fixed within one operation. **Green arrow:** moves, and in which direction. **∞:** remote electrode. **White dot:** place and median depth of the reading.
 - **One operation:** the series of readings that goes deeper from one place. The stakes themselves are not moved in the ground; the instrument changes their roles. The program orders the readings from shallow to deep, so the order of readings on the screen can differ from one operation.
