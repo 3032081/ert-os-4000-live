@@ -68,6 +68,16 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 ### بانتظار صاحب المشروع / Waiting for the owner
 - The fault PIN stays `4000` by default until the project is finished (owner, 2026-12-25); before delivery, decide whether every device must get its own.
 - A factory PIN chosen by the owner opens the fault lock and the login on every device (`isFactoryPin`, `checkPin`). Only its fingerprint is in `index.html`; never write the number in code, tests, commits, comments or here. The owner decided to keep this number as it is (2026-12-25, after being told that a short number can be found from the fingerprint): do not propose changing it again.
+- تجارب مطلوبة من صاحب المشروع على جهازه (Windows، Edge). طلب في 2026-12-26 ألا تُطلب منه واحدة واحدة: تُجمع هنا، وتُعطى له كلها مرة واحدة عندما يطلبها، وتُحذف بعد أن يؤكدها. (Tests for the owner: collect here, give all of them only when he asks.)
+  1. آخر إعداد: اختيار تخصص وعدد أقطاب ونوع خريطة، ثم القفل والفتح و«استكمال آخر استخدام»، ثم مرة أخرى مع «مسح جديد».
+  2. شاشة الفتح: أزرار التخصصات داخل الإطار، وزر الخريطة يظهر «مغلقة» إن كانت مغلقة (بعد نشر `claude/open-state`).
+  3. الإعدادات ثم «المهام»: شكل الكروت الجديد وحجمها.
+  4. توسيع لوحتي «المهام» و«التحكم» بالسحب: المحتوى يكبر معها، و«حجم تلقائي» يعيدها.
+  5. سحب زاوية نافذة: المحتوى يكبر، والنافذة لا تُغلق عند ترك الماوس خارجها.
+  6. المتحدث: السرعة ومستوى الصوت، وقراءة رد طويل حتى آخره، والإملاء بالميكروفون.
+  7. طباعة التقرير وحفظه PDF.
+  8. فتح ملفات RES2DINV وRES3DINV وSurfer المصدّرة في برامجها.
+  (تم التأكيد: لوحة المفاتيح، وصوت شاكر على Edge.)
 - New ideas go here with one line of explanation, and are not built before approval. When the free list is empty, the round only reviews; do not invent work.
 
 ## الملفات / Files
