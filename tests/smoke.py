@@ -70,6 +70,10 @@ ASK = {
            ('una grotta larga 2 m a 12 m di profondità', '(profondità 12 m • larghezza 2 m'), ('una galleria con larghezza di 2 metri e profondità di 12 metri', '(profondità 12 m • larghezza 2 m'), ('minerale di rame a 25,5 m', 'minerali metallici e solfuri (profondità 25.5 m'), ('Spiega la configurazione Pole-Pole', 'Studio della configurazione Pole-Pole'), ('configurazione polo-dipolo', 'Studio della configurazione Pole-Dipole (Fwd + Rev)'),
            ('Riepilogo del rilievo attuale', 'Stato dello strumento'), ('come va il mio rilievo', 'Stato dello strumento'), ('Confronta tutte le configurazioni', 'Guida rapida'), ('qual è la configurazione migliore', 'Guida rapida'), ('Risolvi elettrodi rossi e RMS alto', 'Manutenzione in campo'), ('Risolvi i guasti', 'Manutenzione in campo'), ('il blocco guasto', 'Manutenzione in campo'),
            ('sicurezza e tensione', 'Sicurezza elettrica'), ('il microcontrollore', 'Finestra del microcontrollore'), ('Come esporto per RES2DINV e Surfer', 'Esportazione e programmi'), ('stampare il rapporto', 'Esportazione e programmi'), ('il carattere e la lingua', 'Impostazioni, caratteri'), ("quale equazione", 'Leggi ed equazioni')],
+    'nl': [('Ik zoek goud en kwarts op een diepte van 15 m', '(diepte 15 m'), ('Ik zoek een holte op 20 meter diepte in gesteente', 'holten, grotten en tunnels (diepte 20 m'), ('grondwater op 45 meter', 'grondwater en watervoerende laag (diepte 45 m'), ('een breuk, diepte 30', 'spleten, breuken en richting van het gesteente (diepte 30 m'),
+           ('een grot van 2 m breed op 12 m diepte', '(diepte 12 m • breedte 2 m'), ('een tunnel met een breedte van 2 meter en een diepte van 12 meter', '(diepte 12 m • breedte 2 m'), ('kopererts op 25,5 m', 'metaalertsen en sulfiden (diepte 25.5 m'), ('Leg de opstelling Pole-Pole uit', 'Studie van de opstelling Pole-Pole'), ('opstelling pool-dipool', 'Studie van de opstelling Pole-Dipole (Fwd + Rev)'),
+           ('Overzicht van de huidige meting', 'Toestand van het apparaat'), ('hoe gaat mijn meting', 'Toestand van het apparaat'), ('Alle opstellingen vergelijken', 'Korte gids'), ('wat is de beste opstelling', 'Korte gids'), ('Rode elektroden en hoge RMS oplossen', 'Onderhoud in het veld'), ('Storingen oplossen', 'Onderhoud in het veld'), ('de storingsvergrendeling', 'Onderhoud in het veld'),
+           ('veiligheid en spanning', 'Elektrische veiligheid'), ('de microcontroller', 'Venster van microcontroller'), ('Hoe exporteer ik naar RES2DINV en Surfer', 'Export en analyseprogramma'), ('het rapport afdrukken', 'Export en analyseprogramma'), ('het lettertype en de taal', 'Instellingen, lettertypen'), ('welke vergelijking', 'geofysische wetten en vergelijkingen'), ('de wet van Ohm', 'geofysische wetten en vergelijkingen')],
 }
 # words of the voice page that are written the same in English
 SAME = {'es': ['⚖️ Natural'], 'pt': ['⚖️ Natural']}
@@ -127,7 +131,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -472,7 +476,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
