@@ -121,11 +121,7 @@ const SCR = (() => {
   .modal.wide.in-set.win #modalBody{zoom:var(--mk,1)}
   .set-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;align-items:start} .set-ctl .card{gap:10px} .set-ctl .btn,.set-ctl select,.set-ctl input,.set-ctl span{font-size:13px!important} .set-ctl .btn,.set-ctl select{min-height:38px!important}
   @media(max-width:820px){.modal.in-set.has-nav{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.modal.in-set.has-nav #setNav{flex-direction:row;overflow-x:auto;padding:6px;border-inline-end:0;border-bottom:1px solid rgba(56,189,248,.35)}#setNav button{width:auto;white-space:nowrap;min-height:38px;border-inline-start:0}.set-ctl{grid-template-columns:minmax(0,1fr)}}
-  /* tasks page: four rows of four large buttons that fill the window */
-  .task-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(96px,1fr);gap:14px;height:100%}
-  .task-grid .btn{flex-direction:column;gap:10px;padding:10px 12px;border-radius:16px;white-space:normal;text-align:center;line-height:1.3}
-  .task-grid .btn>span{font-size:clamp(30px,calc(5.2dvh / var(--ui,1)),54px);line-height:1.1} .task-grid .btn>b{font-size:clamp(16px,calc(2.3dvh / var(--ui,1)),23px);font-weight:900}
-  @media(max-width:820px){.task-grid{grid-template-columns:1fr 1fr;gap:10px;height:auto}.task-grid .btn>b{font-size:15px}}
+  @media(min-width:1000px){.modal.has-nav .hub{grid-template-columns:repeat(4,minmax(0,1fr))}} .hub button{min-width:0} @media(max-width:700px){.hub button>b{overflow-wrap:anywhere}}
   .hub button:hover{background:#18294a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55)} .hub button:active{transform:translateY(1px)}
   @media(min-width:1000px) and (max-height:950px){.modal.wide .hub{gap:10px}.modal.wide .hub button{gap:4px;padding:8px 12px;min-height:calc((94dvh / var(--ui,1) - 88px) / 1.14 / var(--mk,1) / 4 - 11px)}.modal.wide .hub button>span{font-size:32px}.modal.wide .hub button>small{font-size:12px;line-height:1.3}}
   .hub button>span{font-size:42px;line-height:1.1} .hub button>b{font-size:17px;font-weight:900;color:#fef08a} .hub button>small{font-size:13px;font-weight:700;color:#cbd5e1;line-height:1.45}
@@ -4191,7 +4187,7 @@ function setMiniHeightPx(px){
   if(!wrap || !ms) return;
   const maxH = Math.max(160, Math.floor(wrap.clientHeight * 0.76));
   const h = Math.max(82, Math.min(maxH, Math.round(px)));
-  ms.style.height = h + 'px';
+  ms.style.height = h + 'px'; S.miniFrac = +(h / wrap.clientHeight).toFixed(3);
   map.resize(); drawGeoDepthOverlay(); drawMiniSection();
 }
 function setMiniHeightPct(pct){
@@ -4886,7 +4882,7 @@ function openModal(id){
     </div>`;
   } else if(id === 'settings'){
     const spg = S.settingsPage || 'home';
-    const cfg = getAppSettings();
+    const cfg = mapNow(getAppSettings());
     const _prof = typeof getGmailProfile==='function' ? getGmailProfile() : null;
     const _drv = typeof getDriveConfig==='function' ? getDriveConfig() : {};
     const _backBar = () => ''; // the side list and the back button of the window do this now
@@ -5295,23 +5291,23 @@ function openModal(id){
       refreshTileStats();
     } else if(spg === 'tools'){
       t.textContent = '🧰 المهام والتقارير والأدوات';
-      b.innerHTML = `${_backBar('🧰 المهام والتقارير وأدوات المسح')}<div class="task-grid">
-        <button onclick="openModal('files')" class="btn btn-gold"><span>📂</span><b>الملفات والحفظ</b></button>
-        <button onclick="openModal('ai_report')" class="btn btn-purp"><span>🤖</span><b>التقرير الذكي والمشاركة</b></button>
-        <button onclick="openModal('crv')" class="btn btn-sky"><span>📈</span><b>المنحنيات</b></button>
-        <button onclick="openModal('tbl')" class="btn btn-sky"><span>📊</span><b>جدول القراءات</b></button>
-        <button onclick="openModal('elecs')" class="btn btn-green"><span>🔌</span><b>حالة الأقطاب</b></button>
-        <button onclick="openModal('safe')" class="btn btn-red"><span>🛡️</span><b>الأمان والمعايرة</b></button>
-        <button onclick="openModal('rc')" class="btn btn-sky"><span>⚡</span><b>مقاومة الأقطاب</b></button>
-        <button onclick="openModal('grid')" class="btn btn-purp"><span>▦</span><b>مسح المربعات</b></button>
-        <button onclick="openModal('tomo')" class="btn btn-gold"><span>🧊</span><b>المقطع والمجسم</b></button>
-        <button onclick="openModal('csv_read')" class="btn btn-sky"><span>📥</span><b>قراءات حقيقية من CSV</b></button>
-        <button onclick="openModal('saved_pins')" class="btn btn-purp"><span>🔖</span><b>الأماكن المحفوظة</b></button>
-        <button onclick="openModal('update')" class="btn btn-gold"><span>🔄</span><b>التحديث وحالة النظام</b></button>
-        <button onclick="openModal('mcu')" class="btn btn-sky"><span>🔌</span><b>الميكروكنترولر</b></button>
-        <button onclick="openModal('ai_voice')" class="btn btn-purp"><span>🎙️</span><b>المتحدث الذكي AI</b></button>
-        <button onclick="openModal('manual')" class="btn btn-gold"><span>📚</span><b>المكتبة والتعليمات</b></button>
-        <button onclick="openModal('about')" class="btn"><span>ℹ️</span><b>عنا</b></button>
+      b.innerHTML = `${_backBar('🧰 المهام والتقارير وأدوات المسح')}<div class="hub">
+        <button type="button" onclick="openModal('files')" style="--c:rgba(251,191,36,.7)"><span>📂</span><b>الملفات والحفظ</b><small>حفظ المسح وفتحه وتصدير الملفات</small></button>
+        <button type="button" onclick="openModal('ai_report')" style="--c:rgba(192,132,252,.82)"><span>🤖</span><b>التقرير الذكي والمشاركة</b><small>تقرير كامل للطباعة والإرسال</small></button>
+        <button type="button" onclick="openModal('crv')" style="--c:rgba(56,189,248,.85)"><span>📈</span><b>المنحنيات</b><small>رسوم القراءات مع العمق والمسافة</small></button>
+        <button type="button" onclick="openModal('tbl')" style="--c:rgba(56,189,248,.85)"><span>📊</span><b>جدول القراءات</b><small>كل قراءة بأقطابها وقيمها</small></button>
+        <button type="button" onclick="openModal('elecs')" style="--c:rgba(74,222,128,.6)"><span>🔌</span><b>حالة الأقطاب</b><small>موقع كل قطب وحالته</small></button>
+        <button type="button" onclick="openModal('safe')" style="--c:rgba(239,68,68,.75)"><span>🛡️</span><b>الأمان والمعايرة</b><small>قفل العطل والرقم السري والفحص الأرضي</small></button>
+        <button type="button" onclick="openModal('rc')" style="--c:rgba(56,189,248,.85)"><span>⚡</span><b>مقاومة الأقطاب</b><small>تلامس كل قطب مع الأرض</small></button>
+        <button type="button" onclick="openModal('grid')" style="--c:rgba(192,132,252,.82)"><span>▦</span><b>مسح المربعات</b><small>مسح مساحة كاملة خطًا بخط</small></button>
+        <button type="button" onclick="openModal('tomo')" style="--c:rgba(251,191,36,.7)"><span>🧊</span><b>المقطع والمجسم</b><small>صورة باطن الأرض من كل الاتجاهات</small></button>
+        <button type="button" onclick="openModal('csv_read')" style="--c:rgba(56,189,248,.85)"><span>📥</span><b>قراءات حقيقية من CSV</b><small>فتح ملف قراءات من جهاز آخر</small></button>
+        <button type="button" onclick="openModal('saved_pins')" style="--c:rgba(192,132,252,.82)"><span>🔖</span><b>الأماكن المحفوظة</b><small>الدبابيس والمواقع التي حفظتها</small></button>
+        <button type="button" onclick="openModal('update')" style="--c:rgba(251,191,36,.7)"><span>🔄</span><b>التحديث وحالة النظام</b><small>إصدار البرنامج وتحديثه</small></button>
+        <button type="button" onclick="openModal('mcu')" style="--c:rgba(56,189,248,.85)"><span>🔌</span><b>الميكروكنترولر</b><small>توصيل الجهاز بالكابل أو لاسلكيًا</small></button>
+        <button type="button" onclick="openModal('ai_voice')" style="--c:rgba(192,132,252,.82)"><span>🎙️</span><b>المتحدث الذكي AI</b><small>اسأل بالصوت أو الكتابة واطلب خطة مسح</small></button>
+        <button type="button" onclick="openModal('manual')" style="--c:rgba(251,191,36,.7)"><span>📚</span><b>المكتبة والتعليمات</b><small>كتب التشغيل والصيانة والشرح</small></button>
+        <button type="button" onclick="openModal('about')" style="--c:rgba(148,163,184,.6)"><span>ℹ️</span><b>عنا</b><small>الشركة والبرنامج ورقم الإصدار</small></button>
       </div>`;
     }
   } else if(id === 'mcu'){
@@ -6283,18 +6279,20 @@ function getAppSettings(){
     return Object.assign(uCfg, { lockEnabled: lc.lockEnabled, users: lc.users });
   }catch(_){ return Object.assign(base, { lockEnabled: lc.lockEnabled, users: lc.users }); }
 }
-function applyUserSettings(){
-  const cfg = getAppSettings();
+// The settings pages show the map and unit in use now, not as they were last saved
+const mapNow = cfg => ({ ...cfg, unit:S.unit, layer:curLayerKey, mapOp:Math.round(S.mapOpacity * 100) });
+function applyUserSettings(prev){ // prev: after saving, only what the user changed is applied
+  const cfg = getAppSettings(), ch = k => !prev || cfg[k] !== prev[k];
   applyFontSettings(cfg);
   setLanguage(cfg.lang || 'ar');
   const spL = document.getElementById('spLang'); if(spL) spL.value = cfg.lang || 'ar';
-  setGoogleLayer(cfg.layer || 'y');
-  setMapOpacity(cfg.mapOp ?? 100);
+  if(ch('layer')) setGoogleLayer(cfg.layer || 'y');
+  if(ch('mapOp')) setMapOpacity(cfg.mapOp ?? 100);
   if(!scanLocked()){ // a running survey keeps its own unit and depth
-    document.getElementById('selUnit').value = cfg.unit || 'm'; S.unit = cfg.unit || 'm';
-    document.getElementById('inpTargetDepth').value = cfg.depth || 30; S.targetDepthM = cfg.depth || 30;
+    if(ch('unit')){ document.getElementById('selUnit').value = cfg.unit || 'm'; S.unit = cfg.unit || 'm'; }
+    if(ch('depth')){ document.getElementById('inpTargetDepth').value = cfg.depth || 30; S.targetDepthM = cfg.depth || 30; }
   }
-  setQuickTon(cfg.ton || 1000);
+  if(ch('ton')) setQuickTon(cfg.ton || 1000);
 }
 const WIN_TIMEZONES = [
   { tz:'Etc/GMT+12', short:'UTC-12', label:'(UTC-12:00) International Date Line West' },
@@ -6453,9 +6451,9 @@ function saveAppSettings(){
     lc.lockEnabled = !!lockEl.checked && (lc.users || []).length > 0;
     saveLockCfg(lc);
   }
-  const locked = !!scanLocked();
-  applyUserSettings();
-  if(!locked) rebuildSurvey(false); // it would restart a running survey
+  const locked = !!scanLocked(), was = [S.unit, S.targetDepthM, S.tonMs].join();
+  applyUserSettings(prev);
+  if(!locked && was !== [S.unit, S.targetDepthM, S.tonMs].join()) rebuildSurvey(false); // it would restart a running survey
   closeModal();
   setStatus(`⚙️ تم حفظ إعدادات ${S.currentUser?.user || 'الجهاز'}`);
   if(locked && (cfg.depth !== S.targetDepthM || cfg.unit !== S.unit)) guardNote('⚙️ تم حفظ الإعدادات — لم يتغير عمق المسح الحالي ولا وحدته');
@@ -7054,6 +7052,33 @@ toggleFloatHud(true);
 toggleDrawer(true);
 window.addEventListener('resize', syncDrawerEdgeBtn);
 // ================= LAST-SESSION AUTO-SAVE ON CLOSE & STARTUP OPENING PAGE =================
+// How the screen was left: speciality, map view, size of the drawing. Saved with the session and put back on opening
+function viewState(){
+  let want = false, pre = null; try{ want = _entered ? !!S.map3D : _spWantMap3D; pre = _entered ? S.preset : _preset0; }catch(_){}
+  return { preset:pre || null, flipped:!!S.flipped, ug:S.ugStyle, cal:S.calOn !== false, map3D:want, yaw:S.mapYaw || 0, prevOp:S.prevMapOpacity, mini:S.miniFrac || null, det:{ traffic:GM_DETAILS.traffic, transit:GM_DETAILS.transit, bike:GM_DETAILS.bike } };
+}
+function markPreset(){
+  document.querySelectorAll('[data-sp-mode]').forEach(b => {
+    const m = b.getAttribute('data-sp-mode'), on = m === 'map3d' ? _spWantMap3D : m === S.preset;
+    b.classList.toggle('active', on); if(m !== 'map3d' && !b.classList.contains('sp-pill')) b.classList.toggle('on', on);
+  });
+}
+function restoreView(v){
+  _hadSession = true; if(!v) return;
+  S.preset = _preset0 = SP_PRESETS[v.preset] ? v.preset : null; _spWantMap3D = !!v.map3D; markPreset();
+  S.flipped = !!v.flipped; S.mapYaw = v.yaw || 0; if(typeof v.prevOp === 'number') S.prevMapOpacity = v.prevOp;
+  ['gBtnFlip','gmUg-flip'].forEach(k => document.getElementById(k)?.classList.toggle('on', S.flipped));
+  setUndergroundStyle(v.ug === '2d' ? '2d' : '3d');
+  S.calOn = v.cal !== false; document.getElementById('ms-cal')?.classList.toggle('on', S.calOn);
+  S.miniFrac = v.mini > .05 && v.mini < .95 ? v.mini : null; S._det = v.det || null;
+}
+function showRestoredView(){ // on entering the program, when the map has its size
+  if(S.miniFrac) setMiniHeightPct(S.miniFrac * 100);
+  if(S.flipped) map.easeTo({ pitch:76, bearing:S.mapYaw, duration:600 });
+  const D = S._det; S._det = null; if(!D) return;
+  const go = () => Object.keys(D).forEach(k => { if(k in GM_DETAILS && k !== '3d' && !!D[k] !== !!GM_DETAILS[k]) toggleGMapDetail(k); });
+  if(mapReady) go(); else map.once('load', () => setTimeout(go, 0));
+}
 function saveLastSession(){
   try{
     if(_restoring) return;
@@ -7066,7 +7091,7 @@ function saveLastSession(){
       layer: curLayerKey, miniMode: S.miniMode, tomoMode: S.tomoMode,
       scanIdx: S.scanIdx, isoOnly: S.isoOnly, flipLR: S.flipLR,
       calX: S.calX, calZ: S.calZ, calX1: S.calX1, calZ1: S.calZ1, calX2: S.calX2, calZ2: S.calZ2,
-      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes()
+      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), view: viewState()
     });
     const k = userKey('ert_os_last_session_v1'), prev = localStorage.getItem(k);
     if(prev && prev.endsWith('}')) localStorage.setItem(k + '_prev', prev); // second copy in case power is cut during a write
@@ -7105,6 +7130,7 @@ function restoreLastSession(){
   if(typeof d.mapOpacity === 'number') setMapOpacity(Math.round(d.mapOpacity * 100));
   if(d.miniMode) setMiniMode(d.miniMode);
   if(d.tomoMode) S.tomoMode = d.tomoMode;
+  restoreView(d.view);
   _restoring = true;
   try{
     applyLineShape(d); rebuildSurvey(true); if(d.bendMode) setBendMode(d.bendMode);
@@ -7173,7 +7199,7 @@ const SP_PRESETS = {
   water: { scen:'water',     depth:30, arr:'schlum',      msg:'🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m' },
   mine:  { scen:'gold_void', depth:30, arr:'full_matrix', msg:'⛏️ وضع التعدين: مصفوفة كاملة • عمق 30m' }
 };
-let _spPreset = null, _spWantMap3D = false;
+S.preset = S.preset || null; let _spWantMap3D = false, _preset0 = null, _hadSession = false, _entered = false; // _preset0: the speciality of the last use
 // A speciality rebuilds the survey from zero, so it waits while there is work that would be lost
 function presetBlocked(){
   if(S.scanning) return '🔒 المسح يعمل الآن — انتظر حتى يكتمل، ثم غيّر التخصص';
@@ -7222,18 +7248,18 @@ function applySplashPreset(mode, btn, insideApp){
     return;
   }
   if(!insideApp){
-    _spPreset = _spPreset === mode ? null : mode; // a second touch cancels the choice
+    S.preset = S.preset === mode ? null : mode; // a second touch cancels the choice
     document.querySelectorAll('[data-sp-mode]').forEach(b => {
       const m = b.getAttribute('data-sp-mode');
       if(m !== 'map3d'){
-        b.classList.toggle('active', m === _spPreset);
-        if(!b.classList.contains('sp-pill')) b.classList.toggle('on', m === _spPreset);
+        b.classList.toggle('active', m === S.preset);
+        if(!b.classList.contains('sp-pill')) b.classList.toggle('on', m === S.preset);
       }
     });
     return;
   }
   const p = SP_PRESETS[mode]; if(!p) return;
-  _spPreset = mode;
+  S.preset = mode;
   document.querySelectorAll('[data-sp-mode]').forEach(b => {
     const m = b.getAttribute('data-sp-mode');
     if(m !== 'map3d'){
@@ -7253,6 +7279,11 @@ function applySplashPreset(mode, btn, insideApp){
   if(typeof setStatus === 'function') setStatus(p.msg);
 }
 function enterApp(mode){
+  const picked = S.preset && S.preset !== _preset0 && SP_PRESETS[S.preset] ? S.preset : null; // chosen now on the opening page
+  if(mode === 'resume' && picked){ // work that is not finished keeps its own speciality
+    if(presetBlocked()){ S.preset = _preset0; markPreset(); } else setTimeout(() => applySplashPreset(picked, null, true), 450);
+  }
+  _preset0 = S.preset;
   document.getElementById('splashScreen').classList.add('hidden');
   setTimeout(() => {
     applyMapEnabledState();
@@ -7262,6 +7293,7 @@ function enterApp(mode){
     if(_spWantMap3D){
       map.easeTo({ pitch:62, bearing:S.mapYaw || 0, duration:750 });
     }
+    showRestoredView(); _entered = true;
     if(S.gpsLat !== null && (mode === 'resume' || mode === 'new_gps')){
       map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom:19, duration:700 });
     } else if(S.gpsLat === null && (mode === 'resume' || mode === 'new_gps')){
@@ -7269,10 +7301,10 @@ function enterApp(mode){
     }
   }, 60);
   if(mode === 'new_gps'){
-    document.getElementById('selCount').value = DEFAULT_ELECTRODES;
-    const p = SP_PRESETS[_spPreset];
+    if(!_hadSession) document.getElementById('selCount').value = DEFAULT_ELECTRODES;
+    const p = SP_PRESETS[picked], keep = _hadSession && !picked; _hadSession = true; // a new survey starts with the settings of the last use
     if(p){ document.getElementById('selScen').value = p.scen; document.getElementById('inpTargetDepth').value = p.depth; }
-    autoFitMatrixToDepth(); if(p && p.arr !== 'full_matrix'){ document.getElementById('selArray').value = p.arr; rebuildSurvey(true); } resetSurveyScan();
+    if(!keep) autoFitMatrixToDepth(); if(p && p.arr !== 'full_matrix'){ document.getElementById('selArray').value = p.arr; rebuildSurvey(true); } resetSurveyScan();
     if(S.gpsLat !== null) snapStartToGps(); else activateRealGps();
   } else if(mode === 'files'){
     openModal('files');
@@ -12142,7 +12174,7 @@ const L10N = (() => {
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
-  Object.assign(EN, { "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+  Object.assign(EN, { "حفظ المسح وفتحه وتصدير الملفات": "Save, open and export surveys", "تقرير كامل للطباعة والإرسال": "Full report to print and send", "رسوم القراءات مع العمق والمسافة": "Reading charts by depth and distance", "كل قراءة بأقطابها وقيمها": "Every reading with its electrodes and values", "موقع كل قطب وحالته": "Position and state of each electrode", "تلامس كل قطب مع الأرض": "Contact of each electrode with the ground", "مسح مساحة كاملة خطًا بخط": "Survey a whole area line by line", "صورة باطن الأرض من كل الاتجاهات": "The underground from every side", "فتح ملف قراءات من جهاز آخر": "Open a readings file from another device", "الدبابيس والمواقع التي حفظتها": "The pins and places you saved", "إصدار البرنامج وتحديثه": "Program version and update", "توصيل الجهاز بالكابل أو لاسلكيًا": "Connect the device by cable or wireless", "اسأل بالصوت أو الكتابة واطلب خطة مسح": "Ask by voice or text, or get a survey plan", "كتب التشغيل والصيانة والشرح": "Operation, maintenance and reference books", "الشركة والبرنامج ورقم الإصدار": "Company, program and version number", "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
     "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
@@ -13013,6 +13045,21 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   const OTHER = { fr:{
+    "Save, open and export surveys": "Enregistrer, ouvrir et exporter les levés",
+    "Full report to print and send": "Rapport complet à imprimer et envoyer",
+    "Reading charts by depth and distance": "Graphiques des mesures par profondeur et distance",
+    "Every reading with its electrodes and values": "Chaque mesure, ses électrodes et ses valeurs",
+    "Position and state of each electrode": "Position et état de chaque électrode",
+    "Contact of each electrode with the ground": "Contact de chaque électrode avec le sol",
+    "Survey a whole area line by line": "Lever toute une zone, ligne par ligne",
+    "The underground from every side": "Le sous-sol vu de tous les côtés",
+    "Open a readings file from another device": "Ouvrir un fichier de mesures d’un autre appareil",
+    "The pins and places you saved": "Les repères et lieux enregistrés",
+    "Program version and update": "Version et mise à jour du programme",
+    "Connect the device by cable or wireless": "Connecter l’appareil par câble ou sans fil",
+    "Ask by voice or text, or get a survey plan": "Demander par voix ou texte, obtenir un plan",
+    "Operation, maintenance and reference books": "Livres d’utilisation, d’entretien et de référence",
+    "Company, program and version number": "Société, programme et numéro de version",
     "Files and saving": "Fichiers et enregistrement",
     "AI report and sharing": "Rapport IA et partage",
     "Curves": "Courbes",
@@ -14918,6 +14965,21 @@ const L10N = (() => {
     "Open AI Voice": "Ouvrir l’assistant vocal",
     "Reset Defaults": "Valeurs par défaut"
   }, es:{
+    "Save, open and export surveys": "Guardar, abrir y exportar levantamientos",
+    "Full report to print and send": "Informe completo para imprimir y enviar",
+    "Reading charts by depth and distance": "Gráficos de lecturas por profundidad y distancia",
+    "Every reading with its electrodes and values": "Cada lectura con sus electrodos y valores",
+    "Position and state of each electrode": "Posición y estado de cada electrodo",
+    "Contact of each electrode with the ground": "Contacto de cada electrodo con el suelo",
+    "Survey a whole area line by line": "Levantar un área completa, línea a línea",
+    "The underground from every side": "El subsuelo desde todos los lados",
+    "Open a readings file from another device": "Abrir un archivo de lecturas de otro equipo",
+    "The pins and places you saved": "Los marcadores y lugares guardados",
+    "Program version and update": "Versión y actualización del programa",
+    "Connect the device by cable or wireless": "Conectar el equipo por cable o sin cable",
+    "Ask by voice or text, or get a survey plan": "Preguntar por voz o texto, pedir un plan",
+    "Operation, maintenance and reference books": "Libros de uso, mantenimiento y consulta",
+    "Company, program and version number": "Empresa, programa y número de versión",
     "Files and saving": "Archivos y guardado",
     "AI report and sharing": "Informe con IA y compartir",
     "Curves": "Curvas",
@@ -16820,6 +16882,21 @@ const L10N = (() => {
     "Open AI Voice": "Abrir el asistente de voz",
     "Reset Defaults": "Restablecer valores"
   }, de:{
+    "Save, open and export surveys": "Messungen speichern, öffnen, exportieren",
+    "Full report to print and send": "Vollständiger Bericht zum Drucken und Senden",
+    "Reading charts by depth and distance": "Messwerte nach Tiefe und Entfernung",
+    "Every reading with its electrodes and values": "Jede Messung mit Elektroden und Werten",
+    "Position and state of each electrode": "Position und Zustand jeder Elektrode",
+    "Contact of each electrode with the ground": "Bodenkontakt jeder Elektrode",
+    "Survey a whole area line by line": "Eine ganze Fläche Linie für Linie messen",
+    "The underground from every side": "Der Untergrund von allen Seiten",
+    "Open a readings file from another device": "Messwertdatei eines anderen Geräts öffnen",
+    "The pins and places you saved": "Ihre gespeicherten Markierungen und Orte",
+    "Program version and update": "Programmversion und Aktualisierung",
+    "Connect the device by cable or wireless": "Gerät per Kabel oder Funk verbinden",
+    "Ask by voice or text, or get a survey plan": "Per Sprache oder Text fragen, Messplan holen",
+    "Operation, maintenance and reference books": "Bücher zu Bedienung, Wartung und Grundlagen",
+    "Company, program and version number": "Firma, Programm und Versionsnummer",
     "Files and saving": "Dateien und Speichern",
     "AI report and sharing": "KI-Bericht und Teilen",
     "Curves": "Kurven",
@@ -18722,6 +18799,21 @@ const L10N = (() => {
     "Open AI Voice": "Sprachassistent öffnen",
     "Reset Defaults": "Standard wiederherstellen"
   }, tr:{
+    "Save, open and export surveys": "Ölçümleri kaydet, aç ve dışa aktar",
+    "Full report to print and send": "Yazdırılacak ve gönderilecek tam rapor",
+    "Reading charts by depth and distance": "Derinlik ve mesafeye göre okuma grafikleri",
+    "Every reading with its electrodes and values": "Her okuma, elektrotları ve değerleriyle",
+    "Position and state of each electrode": "Her elektrodun konumu ve durumu",
+    "Contact of each electrode with the ground": "Her elektrodun toprakla teması",
+    "Survey a whole area line by line": "Tüm alanı hat hat ölç",
+    "The underground from every side": "Yeraltının her yönden görünümü",
+    "Open a readings file from another device": "Başka bir cihazın okuma dosyasını aç",
+    "The pins and places you saved": "Kaydettiğiniz işaretler ve yerler",
+    "Program version and update": "Program sürümü ve güncelleme",
+    "Connect the device by cable or wireless": "Cihazı kablolu veya kablosuz bağla",
+    "Ask by voice or text, or get a survey plan": "Sesle veya yazıyla sor, ölçüm planı al",
+    "Operation, maintenance and reference books": "Kullanım, bakım ve başvuru kitapları",
+    "Company, program and version number": "Şirket, program ve sürüm numarası",
     "Files and saving": "Dosyalar ve kayıt",
     "AI report and sharing": "AI raporu ve paylaşım",
     "Curves": "Eğriler",
@@ -20624,6 +20716,21 @@ const L10N = (() => {
     "Open AI Voice": "Sesli asistanı aç",
     "Reset Defaults": "Varsayılana dön"
   }, zh:{
+    "Save, open and export surveys": "保存、打开和导出测量",
+    "Full report to print and send": "可打印和发送的完整报告",
+    "Reading charts by depth and distance": "按深度和距离绘制的读数图",
+    "Every reading with its electrodes and values": "每个读数及其电极和数值",
+    "Position and state of each electrode": "每个电极的位置和状态",
+    "Contact of each electrode with the ground": "每个电极与地面的接触",
+    "Survey a whole area line by line": "逐条测线测量整个区域",
+    "The underground from every side": "从各个方向查看地下",
+    "Open a readings file from another device": "打开其他设备的读数文件",
+    "The pins and places you saved": "您保存的图钉和地点",
+    "Program version and update": "程序版本与更新",
+    "Connect the device by cable or wireless": "通过线缆或无线连接设备",
+    "Ask by voice or text, or get a survey plan": "用语音或文字提问，获取测量方案",
+    "Operation, maintenance and reference books": "操作、维护和参考手册",
+    "Company, program and version number": "公司、程序和版本号",
     "Files and saving": "文件与保存",
     "AI report and sharing": "AI 报告与分享",
     "Curves": "曲线",
@@ -22529,6 +22636,21 @@ const L10N = (() => {
     "Open AI Voice": "打开语音助手",
     "Reset Defaults": "恢复默认"
   }, ja:{
+    "Save, open and export surveys": "測定の保存・読込・書き出し",
+    "Full report to print and send": "印刷・送信用の完全な報告書",
+    "Reading charts by depth and distance": "深さと距離ごとの測定値グラフ",
+    "Every reading with its electrodes and values": "各測定値と電極・数値",
+    "Position and state of each electrode": "各電極の位置と状態",
+    "Contact of each electrode with the ground": "各電極と地面の接触",
+    "Survey a whole area line by line": "区域全体を測線ごとに測定",
+    "The underground from every side": "地下をあらゆる方向から表示",
+    "Open a readings file from another device": "他の機器の測定ファイルを開く",
+    "The pins and places you saved": "保存したピンと場所",
+    "Program version and update": "プログラムのバージョンと更新",
+    "Connect the device by cable or wireless": "ケーブルまたは無線で機器を接続",
+    "Ask by voice or text, or get a survey plan": "音声や文字で質問、測定計画を作成",
+    "Operation, maintenance and reference books": "操作・保守・参考の説明書",
+    "Company, program and version number": "会社・プログラム・バージョン番号",
     "Files and saving": "ファイルと保存",
     "AI report and sharing": "AI 報告書と共有",
     "Curves": "曲線",
@@ -24434,6 +24556,21 @@ const L10N = (() => {
     "Open AI Voice": "音声アシスタントを開く",
     "Reset Defaults": "初期設定に戻す"
   }, ko:{
+    "Save, open and export surveys": "측정 저장, 열기, 내보내기",
+    "Full report to print and send": "인쇄하고 보낼 전체 보고서",
+    "Reading charts by depth and distance": "깊이와 거리별 측정값 그래프",
+    "Every reading with its electrodes and values": "각 측정값의 전극과 수치",
+    "Position and state of each electrode": "각 전극의 위치와 상태",
+    "Contact of each electrode with the ground": "각 전극과 지면의 접촉",
+    "Survey a whole area line by line": "전체 구역을 측선별로 측정",
+    "The underground from every side": "지하를 모든 방향에서 보기",
+    "Open a readings file from another device": "다른 장비의 측정 파일 열기",
+    "The pins and places you saved": "저장한 핀과 장소",
+    "Program version and update": "프로그램 버전과 업데이트",
+    "Connect the device by cable or wireless": "케이블 또는 무선으로 장비 연결",
+    "Ask by voice or text, or get a survey plan": "음성이나 글로 질문하고 측정 계획 받기",
+    "Operation, maintenance and reference books": "사용, 정비, 참고 설명서",
+    "Company, program and version number": "회사, 프로그램, 버전 번호",
     "Files and saving": "파일과 저장",
     "AI report and sharing": "AI 보고서와 공유",
     "Curves": "곡선",
@@ -26339,6 +26476,21 @@ const L10N = (() => {
     "Open AI Voice": "음성 도우미 열기",
     "Reset Defaults": "기본값으로 되돌리기"
   }, pt:{
+    "Save, open and export surveys": "Salvar, abrir e exportar levantamentos",
+    "Full report to print and send": "Relatório completo para imprimir e enviar",
+    "Reading charts by depth and distance": "Gráficos de leituras por profundidade e distância",
+    "Every reading with its electrodes and values": "Cada leitura com seus eletrodos e valores",
+    "Position and state of each electrode": "Posição e estado de cada eletrodo",
+    "Contact of each electrode with the ground": "Contato de cada eletrodo com o solo",
+    "Survey a whole area line by line": "Levantar uma área inteira, linha por linha",
+    "The underground from every side": "O subsolo visto de todos os lados",
+    "Open a readings file from another device": "Abrir um arquivo de leituras de outro aparelho",
+    "The pins and places you saved": "Os marcadores e lugares que você salvou",
+    "Program version and update": "Versão e atualização do programa",
+    "Connect the device by cable or wireless": "Conectar o aparelho por cabo ou sem fio",
+    "Ask by voice or text, or get a survey plan": "Perguntar por voz ou texto, pedir um plano",
+    "Operation, maintenance and reference books": "Livros de uso, manutenção e consulta",
+    "Company, program and version number": "Empresa, programa e número da versão",
     "Files and saving": "Arquivos e salvamento",
     "AI report and sharing": "Relatório de IA e compartilhamento",
     "Curves": "Curvas",
@@ -28244,6 +28396,21 @@ const L10N = (() => {
     "Open AI Voice": "Abrir o assistente de voz",
     "Reset Defaults": "Restaurar padrão"
   }, ru:{
+    "Save, open and export surveys": "Сохранить, открыть и выгрузить съёмку",
+    "Full report to print and send": "Полный отчёт для печати и отправки",
+    "Reading charts by depth and distance": "Графики по глубине и расстоянию",
+    "Every reading with its electrodes and values": "Каждое измерение, электроды и значения",
+    "Position and state of each electrode": "Положение и состояние каждого электрода",
+    "Contact of each electrode with the ground": "Контакт каждого электрода с грунтом",
+    "Survey a whole area line by line": "Съёмка всей площади линия за линией",
+    "The underground from every side": "Недра со всех сторон",
+    "Open a readings file from another device": "Открыть файл измерений другого прибора",
+    "The pins and places you saved": "Сохранённые вами метки и места",
+    "Program version and update": "Версия программы и обновление",
+    "Connect the device by cable or wireless": "Подключение прибора кабелем или без него",
+    "Ask by voice or text, or get a survey plan": "Вопросы голосом или текстом, план съёмки",
+    "Operation, maintenance and reference books": "Книги по работе, обслуживанию и справке",
+    "Company, program and version number": "Компания, программа и номер версии",
     "Files and saving": "Файлы и сохранение",
     "AI report and sharing": "Отчёт ИИ и отправка",
     "Curves": "Кривые",
@@ -30218,7 +30385,7 @@ const L10N = (() => {
   function attrs(e){ if(!e.getAttribute) return; digits(e); ATTR.forEach(a => { const v = e.getAttribute(a); if(!v || v === 'E4') return; const k = '_l' + a, m = e[k], src = m && m.out === v ? m.src : v, out = tx(src); e[k] = { src, out }; if(out !== v) e.setAttribute(a, out); }); }
   function walk(root){ if(root.nodeType === 3) return text(root); if(root.nodeType !== 1 && root.nodeType !== 11) return; if(root.nodeType === 1) attrs(root); const w = document.createTreeWalker(root, 5); let n; while((n = w.nextNode())) n.nodeType === 3 ? text(n) : attrs(n); }
   new MutationObserver(L => L.forEach(m => m.type === 'childList' ? m.addedNodes.forEach(walk) : m.type === 'characterData' ? text(m.target) : attrs(m.target))).observe(document.documentElement, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:ATTR });
-  const all = () => { cache.clear(); walk(document.body); const t = document.title; document.title = document._t0 = tx(document._t0 || t); };
+  const all = () => { cache.clear(); walk(document.body); const t = document.title; document.title = tx(document._t0 = document._t0 || t); /* always from the Arabic original */ };
   new MutationObserver(() => { all(); try{ drawMiniSection(); drawAllMapLayers(); refreshTomoViews(); }catch(_){} if(S.openModalId && document.getElementById('modalBg').classList.contains('open')) openModal(S.openModalId); }).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   // ---- drawings, dialogs, exported report ----
   const C = CanvasRenderingContext2D.prototype, ft = C.fillText, mt = C.measureText;

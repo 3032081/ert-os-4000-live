@@ -333,6 +333,17 @@ async def main():
             restored,
         )
         check('square/save/rename/restore: no page errors', not pg.er, pg.er)
+        q = "[S.preset,S.arr,S.scen,S.count,S.spacingVal,S.targetDepthM,S.tonMs,curLayerKey,S.mapOpacity,S.ugStyle,S.miniFrac].join()"
+        cx = await b.new_context(viewport={'width': 1366, 'height': 768}); kp = await cx.new_page()
+        await kp.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('file:', 'data:', 'blob:')) else r.abort())
+        await kp.goto(APP); await kp.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=40000)
+        await kp.evaluate("enterApp('new_gps')"); await kp.wait_for_timeout(700)
+        await kp.evaluate("""(()=>{applySplashPreset('water',null,true);const s=(i,v)=>{const e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};s('selCount','32');s('selArray','dipole');s('inpSpacing','6.5');s('inpTon','500');setGoogleLayer('s');setMapOpacity(60);setUndergroundStyle('2d');setMiniHeightPct(55)})()""")
+        want = await kp.evaluate(q); await kp.evaluate("openSettings('lang');saveAppSettings();closeModal(true)"); got = [await kp.evaluate(q)]
+        for how in ('resume', 'new_gps'):
+            await kp.reload(); await kp.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=40000)
+            await kp.evaluate(f"enterApp('{how}')"); await kp.wait_for_timeout(900); got.append(await kp.evaluate(q))
+        check('settings of the last use come back after closing (saving a page, resume, new survey)', all(x == want for x in got), str([want] + got)); await cx.close()
         await pg.context.close()
 
         # 4. Item 4 — Export bundle (8 files, SIM_MARK, B1 client meta guard, B2, B3 XSS/KML escaping, B4 EN HTML)
