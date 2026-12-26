@@ -110,7 +110,7 @@ window.ERT_BOOKS.res2dinvManual = function(ctx){
 - **السطر 1:** عنوان المسح بأحرف ASCII قياسية.
 - **السطر 2:** أصغر مسافة بين الأقطاب \`a\` بالمتر (بـ 4 خانات عشرية).
 - **السطر 3:** رقم نوع المصفوفة \`11\` (General Array — يقبل أي توليفة رباعية أو ثلاثية أو ثنائية وأي خط مختلط مثل Full Matrix!).
-- **السطر 4:** النوع الفرعي \`0\` (عام) ثم سطر تسمية \`Type of measurement (0=app. resistivity, 1=resistance)\` متبوعاً بـ \`0\`.
+- **السطر 4:** النوع الفرعي: رقم المصفوفة عندما تكون كل القراءات من نوع واحد (Wenner-Alpha = 1، Pole-Pole = 2، Dipole-Dipole = 3، Wenner-Beta = 4، Wenner-Gamma = 5، Pole-Dipole = 6، Wenner-Schlumberger = 7، Multi-Gradient = 15)، و\`0\` للخليط مثل Full Matrix وReciprocal QC. ثم سطر تسمية \`Type of measurement (0=app. resistivity, 1=resistance)\` متبوعاً بـ \`0\`.
 - **السطر التالي:** العدد الكلي للقراءات الصالحة (تُستبعد القراءات الصفرية أو المفقودة تلقائياً).
 - **صفوف البيانات:**
   - **للمصفوفات الرباعية** (Wenner, Schlumberger, Dipole-Dipole, Gradient, Full Matrix, Reciprocal): يبدأ الصف بالرقم \`4\` متبوعاً بإحداثيات \`(x, z)\` للأقطاب الأربعة \`A, B, M, N\` ثم المقاومة الظاهرية \`ρa\` (10 أرقام في الصف).
@@ -122,7 +122,7 @@ window.ERT_BOOKS.res2dinvManual = function(ctx){
 ## الفصل 2: خطوات العمل الاحترافية داخل RES2DINV من الاستيراد حتى المقطع المعكوس
 ### الخطوة 1: قراءة الملف وفحص البيانات الشاذة (Error Statistics)
 1. افتح RES2DINV ← **File → Read data file** ← اختر \`02_RES2DINV_*.dat\`.
-2. ملفنا من النوع العام (11) بالنوع الفرعي 0. دليل البرنامج يقول إن هذا النوع لا يُعرض كشبه مقطع، ولا يعمل معه أمر **Exterminate bad data points**. لذلك:
+2. ملف المصفوفة الواحدة يحمل رقمها في السطر 4، ودليل البرنامج يتيح معه عرض شبه المقطع وأمر **Exterminate bad data points**. أما ملف الخليط (Full Matrix وReciprocal QC) فنوعه الفرعي 0، ولا يُعرض كشبه مقطع ولا يعمل معه هذا الأمر. لذلك مع الخليط:
    - اعمل عكسًا أوليًا مع **robust data constraint**.
    - افتح أداة **Error Statistics**، وراجع النقاط ذات الخطأ الكبير (مثلًا فوق 100%). قارنها بقائمة الأقطاب الحمراء قبل استبعادها.
    - احفظ النسخة المنقّحة باسم جديد دون مسح الملف الأصلي، ثم أعد العكس.
@@ -157,12 +157,12 @@ window.ERT_BOOKS.res2dinvManual = function(ctx){
 ! Menu and command names may differ between versions, and the steps of this book have not been tried inside the program itself yet. Where they differ, follow the manual of its maker.
 
 ERT PRO AI 4000 exports **\`02_RES2DINV_*.dat\`** strictly conforming to the published **Geotomo RES2DINV General Array (Type 11)** specification, verified automatically by \`tests/formats.py\`:
-- Header: ASCII title, unit electrode spacing \`a\` (4 decimals), Array Type \`11\`, subtype \`0\`, apparent resistivity flag \`0\`, valid datum count (zero/missing values omitted), x-location flag \`1\`, IP flag \`0\`.
+- Header: ASCII title, unit electrode spacing \`a\` (4 decimals), Array Type \`11\`, sub-array number (Wenner-Alpha 1, Pole-Pole 2, Dipole-Dipole 3, Wenner-Beta 4, Wenner-Gamma 5, Pole-Dipole 6, Wenner-Schlumberger 7, Multi-Gradient 15; \`0\` for a mixture such as Full Matrix or Reciprocal QC), apparent resistivity flag \`0\`, valid datum count (zero/missing values omitted), x-location flag \`1\`, IP flag \`0\`.
 - Data rows: \`4\` electrodes (10 values) for standard 4-electrode & Full Matrix arrays; \`3\` electrodes (8 values: A, M, N) for **Pole-Dipole**; \`2\` electrodes (6 values: A, M) for **Pole-Pole**; terminated by five closing zeros.
 
 @@PAGEBREAK@@
 ## Chapter 2: Professional RES2DINV Workflow
-1. **Load & Clean:** **File → Read data file**. Our file is the general type (11) with sub-array type 0: the maker's manual says that this kind is not shown as a pseudosection and that **Exterminate bad data points** does not work with it. Run a first inversion with the **robust data constraint**, open **Error Statistics**, compare the points of large misfit (for example over 100%) with the red electrodes, save the trimmed data under a new filename and invert again.
+1. **Load & Clean:** **File → Read data file**. A file of one array carries its number on line 4, and the maker's manual then allows the pseudosection and **Exterminate bad data points**. A mixture (Full Matrix, Reciprocal QC) has sub-array type 0: it is not shown as a pseudosection and that command does not work with it. For a mixture, run a first inversion with the **robust data constraint**, open **Error Statistics**, compare the points of large misfit (for example over 100%) with the red electrodes, save the trimmed data under a new filename and invert again.
 2. **Choose L2 Smooth vs. L1 Robust Inversion (**Inversion → Select robust inversion**):**
    - **L2 Smooth (Occam):** Best for gradual groundwater transitions, sedimentary strata, and diffuse moisture plumes.
    - **L1 Robust (Blocky):** Essential for sharp cavities, caves, tunnels, buried walls, quartz veins, and abrupt faults; also strongly resistant to residual data outliers.

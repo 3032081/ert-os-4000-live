@@ -15,7 +15,7 @@ def read(txt, dim):
     txt.encode('ascii'); L = txt.split('\r\n'); it = iter(L); f = {'title': next(it)}
     if dim == 3: f['nx'], f['ny'], f['dx'], f['dy'] = int(next(it)), int(next(it)), float(next(it)), float(next(it))
     else: f['dx'] = float(next(it))
-    assert next(it) == '11' and next(it) == '0', 'array type'
+    assert next(it) == '11', 'array type'; f['sub'] = int(next(it)); assert dim == 2 or f['sub'] == 0, 'sub-array type'
     assert next(it).startswith('Type of measurement') and next(it) == '0', 'type of measurement'
     n = int(next(it))
     if dim == 2: assert next(it) == '1' and next(it) == '0', 'x-location and I.P. flags'
@@ -48,6 +48,10 @@ async def main():
             for arr, e in (('pole_dipole', 3), ('pole_pole', 2)): # remote electrodes are left out of the row
                 far = await pg.evaluate(f"(()=>{{const o=S.arr;selArray.value='{arr}';rebuildSurvey(false);S.scanIdx=S.readings.length;const t=[_buildRes2dinvDat('x'),S.readings.length];selArray.value=o;rebuildSurvey(false);return t}})()")
                 tried(t + arr + ', RES2DINV', far[0], 2, lambda f: len(f['rows']) == far[1] and all(r[0] == e for r in f['rows']))
+            # line 4: the number of the array when all readings are of one kind (Res2DInv manual, Appendix A), 0 for a mixture
+            for arr, sub in {'wenner': 1, 'pole_pole': 2, 'dipole': 3, 'wenner_beta': 4, 'wenner_gamma': 5, 'pole_dipole': 6, 'schlum': 7, 'gradient': 15, 'full_matrix': 0, 'reciprocal': 0}.items():
+                one = await pg.evaluate(f"(()=>{{const o=S.arr;selArray.value='{arr}';rebuildSurvey(false);S.scanIdx=S.readings.length;const t=_buildRes2dinvDat('x');selArray.value=o;rebuildSurvey(false);return t}})()")
+                tried(t + arr + f', sub-array {sub}', one, 2, lambda f: f['sub'] == sub)
             await pg.evaluate("gridApply('on',true);gridApply('n',3)")
             for i in range(2): # two of three lines, then stand on the empty third one
                 await pg.evaluate(SCAN); await pg.wait_for_function(DONE, timeout=60000); await pg.evaluate("gridSaveLine()"); await pg.wait_for_timeout(100)
