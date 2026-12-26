@@ -351,6 +351,11 @@ async def main():
             drag_res['len'] >= 1 and drag_res['wid'] >= 1 and abs(drag_res['wid'] - round(drag_res['wid'])) < 1e-6 and abs(drag_res['len'] - round(drag_res['len'])) < 0.15,
             drag_res,
         )
+        # A line stopped half way: its own button and the buttons of other lines must not lose its readings
+        half = await pg.evaluate("""(()=>{const o=[],B=i=>document.querySelector(`#modalBody button[onclick="gridPickLine(${i})"]`),st=()=>[S.grid.cur,S.scanIdx,getLastSession().scanIdx];
+          S.scanning=false;S.scanIdx=5;openModal('grid');for(const i of [0,1]){B(i).click();saveLastSession();saveLastSession();o.push(st())}
+          const why=document.getElementById('guardNote').textContent;gridRedoLine();B(1).click();o.push(st());B(0).click();return [o,why]})()""")
+        check('square: a line stopped half way keeps its readings', half[0] == [[0, 5, 5], [0, 5, 5], [1, 0, 0]] and '🔒' in half[1], half)
         # Scan line 1 & save, then scan line 2 & save
         await pg.evaluate("closeModal();S.simSpeed=999;S.checking=false;startSurveyScan()")
         await pg.wait_for_timeout(900)
@@ -387,6 +392,13 @@ async def main():
           return { ok: list[0]?.name === 'Renamed Square Alpha', first: list[0]?.name };
         })()""")
         check('rename: renameSavedSurvey persists new name', renamed.get('ok'), renamed)
+        # Full backup: the places of the offline maps come back once, without claiming that their pictures are there
+        area = await pg.evaluate("""(async()=>{const k=userKey('ert_os_offline_areas_v1'),old=localStorage.getItem(k),f=[],D=dl,g=()=>getOfflineMapAreas().map(a=>[a.id,a.tiles]);
+          localStorage.setItem(k,JSON.stringify([{id:'off_1',name:'A',lat:30,lon:31,layer:'y',tiles:68,mb:1.6},{id:"x');alert(1",name:'B',lat:30,lon:31}]));
+          dl=(n,t)=>f.push(t);exportFullBackup();dl=D;localStorage.removeItem(k);const o=[],inp=()=>({files:[new File([f[0]],'b.json')],value:''});
+          await importFullBackup(inp());o.push(g(),document.getElementById('guardNote').textContent);await importFullBackup(inp());o.push(g());
+          old===null?localStorage.removeItem(k):localStorage.setItem(k,old);closeModal(true);return o})()""")
+        check('backup: offline map areas restored once', area[0] == [['off_1', 0]] == area[2] and '1 منطقة خرائط' in area[1], area)
         # Restore after closing / page reload
         await pg.evaluate("saveLastSession()")
         await pg.reload()

@@ -52,6 +52,9 @@ window.ERT_BOOKS.REFS = [
     { t:"Occam's inversion: a practical algorithm for generating smooth models from electromagnetic sounding data", by:'S.C. Constable, R.L. Parker, C.G. Constable', y:'1987', in:'Geophysics 52(3), 289–300', read:'part', u:'https://mtnet.info/papers/ClassicPapers/Constable_etal_1987_Geophysics.pdf',
       p:['المعادلات 1 إلى 10: أنعم مقطع يطابق القراءات في حدود خطئها، واختيار مقدار التنعيم', 'Equations 1 to 10: the smoothest model that fits the readings within their error, and the choice of the amount of smoothing'],
       w:['المعالجة العكسية في كتاب المصفوفات.', 'The inversion in the arrays book.'], at:['arrays', 3] },
+    { t:'Electrical resistivity surveys and data interpretation', by:'M.H. Loke, D.F. Rucker, J.E. Chambers, P.B. Wilkinson, O. Kuras', y:'', in:'Encyclopedia of Solid Earth Geophysics, 2nd ed., Springer', read:'part', u:'https://nora.nerc.ac.uk/id/eprint/533865/1/Electrical%20resistivity%20surveys%20and%20data%20interpretation-2nd_ed_ver-2%20%28dfr%29.pdf',
+      p:['المقطع الظاهري: دليل أول وصورة مشوهة، ولماذا يلزم بعده معالجة عكسية', 'The pseudosection: a first guide and a distorted picture, and why an inversion must follow it'],
+      w:['ما يُعرض أثناء المسح وبعده عند تشغيل الحساب من المعادلات.', 'What is shown during and after the scan when the calculation from the equations is on.'], at:['arrays', 3] },
     { t:"Application de l'indice DOI à l'imagerie électrique 2D pour les sous-sols à forts contrastes de résistivité", by:'L. Marescot, M.H. Loke', y:'', in:'GEOFCAN 4', read:'part', u:'https://archives.irstea.fr/geofcan.inrae.fr/wp-content/uploads/2020/04/GF4-marescot2.pdf',
       p:['وزن الأرض المرجعية 0.01 من وزن التنعيم، ومقطع أعمق من القراءات بثلاث مرات أو أكثر', 'The weight of the reference ground, 0.01 of the smoothing, and a section three times deeper than the readings or more'],
       w:['حساب مؤشر عمق التحري في البرنامج.', 'The calculation of the depth of investigation index in the program.'], at:['arrays', 3] },
@@ -79,7 +82,7 @@ window.ERT_BOOKS.REFS = [
       w:['نموذج Waxman-Smits في كتاب القوانين. شرح فقط.', 'The Waxman-Smits model in the book of laws. Explanation only.'], at:['laws', 1] } ] },
   { g:['ملفات التصدير وبرامج التحليل', 'Export files and analysis programs'], list:[
     { t:'RES2DINV manual', by:'Seequent', y:'2025', read:'part', u:'https://help.seequent.com/ResXDinv/en-GB/Content/Resources/DownloadableAssets/Res2DInv_Manual.pdf',
-      p:['القسم 7.2: صيغة المصفوفة العامة، رقم 11', 'Section 7.2: general array format, number 11'],
+      p:['القسم 7.2 والملحق A: صيغة المصفوفة العامة رقم 11، وأرقام المصفوفات في السطر 4', 'Section 7.2 and Appendix A: general array format number 11, and the array numbers of line 4'],
       w:['ملف `02_RES2DINV`. لم يُجرب بعد فتحه في البرنامج نفسه.', 'The file `02_RES2DINV`. Opening it in the program itself has not been tried yet.'], at:['res2dinv_manual', 1] },
     { t:'RES3DINVx64 manual', by:'Seequent', y:'', read:'part', u:'https://help.seequent.com/ResXDinv/en-GB/Content/Resources/DownloadableAssets/Res3dinvx64.pdf',
       p:['القسم 7.1.1: شبكة المسح المنتظمة والمصفوفة رقم 11', 'Section 7.1.1: uniform survey grid and array number 11'],
