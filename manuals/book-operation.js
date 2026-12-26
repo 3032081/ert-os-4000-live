@@ -254,7 +254,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
 
   sections.push(ctrlCard('7.1', 'زر تفعيل/إغلاق الخريطة (#btnToggleMap) وأقسام الشاشة السوداء', 'Map Toggle (#btnToggleMap) & Black Field Screen Panels', {
     loc: ['في شريط التشغيل السريع أسفل مساحة العرض (#fieldActionBar) وكذلك على شاشة الدخول.', 'In the field action bar (#fieldActionBar) and on the splash entry screen.'],
-    fn: ['يبدّل بين عرض الخريطة الحية وعرض الشاشة السوداء الميدانية المقسمة إلى: (1) شريط الأقطاب E1..En وحالة حقن A–B وقياس M–N بالأسهم والأقواس، (2) موجة الحقن الثنائية الحية، (3) مخطط القراءات الجارية، (4) رسم طريقة الرص للمصفوفة، (5) مخطط المستخرجات السفلي 2D (في وضع الخط) أو 3D (في وضع المربع).', 'Switches between Live Map and the Split Black Field Screen: (1) Electrode strip E1..En with live A–B injection and M–N potential arcs, (2) Live bipolar pulse plot, (3) Live apparent resistivity stream, (4) Layout drawing of the array, and (5) Automatic 2D/3D subsurface results view below.'],
+    fn: ['يبدّل بين عرض الخريطة الحية وعرض الشاشة السوداء الميدانية المقسمة إلى: (1) شريط الأقطاب E1..En وحالة حقن A–B وقياس M–N بالأسهم والأقواس، (2) موجة الحقن الثنائية الحية، (3) مخطط القراءات الجارية، (4) مخطط المستخرجات السفلي 2D (في وضع الخط) أو 3D (في وضع المربع).', 'Switches between Live Map and the Split Black Field Screen: (1) Electrode strip E1..En with live A–B injection and M–N potential arcs, (2) Live bipolar pulse plot, (3) Live apparent resistivity stream, and (4) Automatic 2D/3D subsurface results view below.'],
     states: ['أخضر/سماوي «🗺️ الخريطة: مفعّلة» • داكن «⬛ الخريطة: مغلقة».', 'Active: "🗺️ Map: on" • Closed: "⬛ Map: closed".'],
     steps: [
       ['اضغط زر الخريطة لإغلاقها والدخول للشاشة السوداء المقسمة.', 'تابع شريط الأقطاب العلوي: الأقطاب الخضراء سليمة (<2kΩ)، الصفراء متوسطة (2–5kΩ)، والحمراء تحتاج ترطيباً (>5kΩ).', 'أثناء المسح راقب قوس الحقن الأحمر بين A وB وقوس القياس السماوي بين M وN لكل قراءة.', 'يمكنك في وضع الشاشة السوداء إجراء مسح خط كامل أو مسح مربع 3D كامل عبر إدخال الأبعاد رقمياً بدون أي حاجة للخريطة.'],
@@ -264,22 +264,22 @@ This book serves as the complete official operating reference for the **ERT PRO 
     tip: ['الشاشة السوداء تستهلك طاقة أقل بكثير من خرائط WebGL 3D وتطيل عمر بطارية الحاسوب الميداني في الصحراء.', 'Black Field Screen consumes significantly less GPU power than 3D WebGL maps, extending field battery life.']
   }));
 
-  sections.push(T(`### 7.2 رسم «📐 طريقة الرص» لكل مصفوفة
-يظهر في الشاشة السوداء بجانب الحقن والقراءة، ويتبع المصفوفة المختارة. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح.
+  sections.push(T(`### 7.2 «طريقة الرص»: رسم متحرك لكل مصفوفة
+اضغط زر «▲ طريقة الرص» (\`#btnArrGuide\`) أسفل الشاشة. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة رص المصفوفات».
 - **الدائرة الحمراء:** قطبا التيار A وB. **الدائرة الزرقاء:** قطبا قياس الجهد M وN.
 - **القطبية:** A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.
-- **المثلث الأصفر:** قطب ثابت في العملية الواحدة. **السهم الأخضر:** قطب يتحرك واتجاه حركته. **∞:** قطب بعيد عن الخط.
+- **المثلث الأصفر:** قطب ثابت في العملية الواحدة. **السهم الأخضر:** قطب يتحرك واتجاه حركته. **∞:** قطب بعيد عن الخط. **النقطة البيضاء:** مكان القراءة وعمقها المتوسط.
 - **العملية الواحدة:** سلسلة القراءات التي تزيد العمق من مكان واحد. الأوتاد نفسها لا تُنقل من الأرض، والجهاز هو الذي يبدّل أدوارها. البرنامج يرتب القراءات من الأقل عمقًا إلى الأعمق، فترتيب القراءات على الشاشة قد يختلف عن ترتيب العملية الواحدة.
 | المصفوفة | الترتيب على الخط | ثابت | يتحرك | في العملية الواحدة
 ${guideTable()}
 - **Pole-Pole:** إذا كان B وN في جهتين متعاكستين على 20 مثل أطول مسافة بين A وM فالخطأ نحو 7.5% في أطول قراءة، وعلى 30 مثلًا نحو 5%.
 - **Pole-Dipole:** B على 5 أمثال أطول مسافة بين A وM على الأقل، ويفضل عموديًا على الخط.
 ! لا تلمس أي قطب أو سلك أثناء الحقن، ومنها الأقطاب البعيدة. يقف شخص عند كل قطب بعيد أو يوضع حوله تحذير.`,
-`### 7.2 The "📐 Layout" drawing of every array
-It stands on the black screen beside injection and reading and follows the chosen array. The list (\`#fvGSel\`) shows any other array without changing the survey.
+`### 7.2 "Array layout": a moving drawing of every array
+Press the "▲ Array layout" grip (\`#btnArrGuide\`) at the bottom of the screen. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Layout of the arrays".
 - **Red circle:** current electrodes A and B. **Blue circle:** voltage electrodes M and N.
 - **Polarity:** A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.
-- **Yellow triangle:** stays fixed within one operation. **Green arrow:** moves, and in which direction. **∞:** remote electrode.
+- **Yellow triangle:** stays fixed within one operation. **Green arrow:** moves, and in which direction. **∞:** remote electrode. **White dot:** place and median depth of the reading.
 - **One operation:** the series of readings that goes deeper from one place. The stakes themselves are not moved in the ground; the instrument changes their roles. The program orders the readings from shallow to deep, so the order of readings on the screen can differ from one operation.
 | Array | Order on the line | Fixed | Moves | Within one operation
 ${guideTable()}
