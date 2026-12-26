@@ -92,6 +92,13 @@ async def main():
             if lang != 'ar':
                 left_main = await pg.evaluate(MAIN)
                 check(f'{lang}: main screen has no Arabic', not left_main, left_main[:8])
+            nm = await pg.evaluate(r"""(()=>{ const loc=/[Mm]atrice compl|[Mm]atriz compl|Vollmatrix|[Tt]am matris|матриц|Шлюмберже|[Дд]иполь|[Dd]ip[oô]lo?-[Dd]ip|شلمبرجير|فينر|مصفوفة كاملة|المصفوفة الكاملة|ثنائي القطب/, t=[];
+              for(const k of ['full_matrix','wenner','schlum','dipole','gradient','pole_dipole','pole_pole','reciprocal']) if(loc.test(ERT_LIBRARY.arrays[k].ar + ERT_LIBRARY.arrays[k].en)) t.push(k);
+              const m = document.body.innerText.match(loc); if(m) t.push(m[0]); const r = L10N.html(buildAiReportHtml(getClientMeta(), runAiInterpretation())).match(loc); if(r) t.push('report:' + r[0]); return t })()""")
+            check(f'{lang}: array names are English', not nm, nm)
+            dg = await pg.evaluate(r"""(()=>{ const bad=[...document.querySelectorAll('input')].filter(e=>/^(number|date|time)$/.test(e.type)&&/^(ar|fa|ur)/.test(e.closest('[lang]').lang)).map(e=>e.id); if(/[\u0660-\u0669\u06f0-\u06f9]/.test(document.body.innerText)) bad.push('text');
+              const i=document.createElement('input'); document.body.append(i); i.value='موقع ١٢'; i.dispatchEvent(new Event('input',{bubbles:true})); if(i.value!=='موقع 12') bad.push('typed'); i.remove(); return bad })()""")
+            check(f'{lang}: digits are English', not dg, dg)
             if lang == 'ru':
                 lat = await pg.evaluate(r"document.body.innerText.match(/\d ?(?:m|ms|cm|mA|mV)\b|Ω/g)||[]")
                 check('ru: units are written in Cyrillic', not lat, lat[:8])
