@@ -4116,8 +4116,41 @@ const INV_MAKE = () => {
     const at = (x, z) => rho[B.zs.slice(1, -1).filter(v => z >= v).length*X + Math.max(0, Math.min(X-1, Math.floor(x*per)))];
     return { X, Z, per, zs:B.zs, rho, sens, doi:doiOf(J, w, lam || lam0(J, w, n), X, Z), fit, at, rms:rmsOf(y), chi2:chi, iter:it, hist, used:nd, skipped:rhoa.length-nd };
   }
-  return { run, blocks, jacobian, calc, terms };
+  // Places of the section that differ from the ground beside them. Beside = the middle value (median) of the same layer of blocks, so flat layers are no bodies.
+  // f = smallest ratio that counts; the default is above what noise alone makes (docs/science/inversion-link.md). Outline = half of the peak, in ln(resistivity).
+  // open: the outline reaches the side or the bottom of the section, so its end there is not known. No material is named
+  function bodies(o, f = 1.5){
+    const { X, Z, per, zs, rho } = o, d = new Float64Array(X*Z), bg = [], used = new Uint8Array(X*Z), out = [], t = Math.log(f);
+    for(let j = 0; j < Z; j++){ const L = rho.slice(j*X, j*X+X).map(Math.log), q = L.slice().sort((a, b) => a-b), m = (q[(X-1)>>1] + q[X>>1])/2; bg.push(m); L.forEach((v, i) => d[j*X+i] = v - m); }
+    const flood = (p, ok) => { const seen = new Set([p]), st = [p]; while(st.length){ const a = st.pop(), i = a%X; for(const b of [i ? a-1 : -1, i < X-1 ? a+1 : -1, a-X, a+X]) if(b >= 0 && b < X*Z && !seen.has(b) && d[b]*d[p] > 0 && ok(Math.abs(d[b]), Math.abs(d[a]))){ seen.add(b); st.push(b); } } return [...seen]; };
+    for(const p of Array.from(d.keys()).filter(i => Math.abs(d[i]) >= t).sort((a, b) => Math.abs(d[b]) - Math.abs(d[a]))){ if(used[p]) continue;
+      const pk = Math.abs(d[p]), q = flood(p, v => v >= pk/2); flood(p, (v, w) => v >= t/2 && v <= w*1.1).concat(q).forEach(i => used[i] = 1); // its slopes belong to it
+      let w = 0, x = 0, x0 = X, x1 = 0, j0 = Z, j1 = 0; q.forEach(a => { const i = a%X, j = (a-i)/X, v = Math.abs(d[a])*(zs[j+1]-zs[j]); w += v; x += v*(i+.5)/per; x0 = Math.min(x0, i); x1 = Math.max(x1, i+1); j0 = Math.min(j0, j); j1 = Math.max(j1, j+1); });
+      const j = (p - p%X)/X; // depth = the block of the peak: the smoothing pulls the middle of the outline down
+      out.push({ high:d[p] > 0, x:x/w, z:(zs[j]+zs[j+1])/2, x0:x0/per, x1:x1/per, top:zs[j0], bot:zs[j1], rho:rho[p], around:Math.exp(bg[j]), ratio:Math.exp(pk), open:[x0 === 0 || x1 === X ? 'side' : '', j1 === Z ? 'bottom' : ''].filter(Boolean) }); }
+    return out;
+  }
+  return { run, blocks, jacobian, calc, terms, bodies };
 }, INV = INV_MAKE();
+
+// The same calculation beside the screen: INV_BG.run({ N, quads, rhoa, err, per }, (pass, rms) => …) gives a promise of the result of INV.run with its `bodies`.
+// One calculation at a time: a new one, or stop(), ends the one before, whose promise gives null. Without a worker it runs on the screen itself
+const INV_BG = (() => {
+  let W = null, end = null, url = '';
+  const src = () => `const medianOf=${medianOf};const arrTerms=${arrTerms};const medianDepth=${medianDepth};const FWD=(${FWD_MAKE})();const INV=(${INV_MAKE})();
+onmessage=e=>{try{const o=INV.run({...e.data,onStep:(i,r)=>postMessage({i,r})});if(o){delete o.at;o.bodies=INV.bodies(o)}postMessage({o})}catch(x){postMessage({x:String(x)})}}`;
+  const stop = () => { if(W) W.terminate(); W = null; if(end) end(null); end = null; };
+  const full = o => { if(o && !o.at) o.at = (x, z) => o.rho[o.zs.slice(1, -1).filter(v => z >= v).length*o.X + Math.max(0, Math.min(o.X-1, Math.floor(x*o.per)))]; return o; };
+  function run(job, onStep){
+    stop();
+    return new Promise((ok, no) => { const here = () => { const o = INV.run({ ...job, onStep }); if(o) o.bodies = INV.bodies(o); return o; }; let w;
+      try{ url = url || URL.createObjectURL(new Blob([src()], { type:'text/javascript' })); w = new Worker(url); }catch(_){ try{ ok(here()); }catch(x){ no(x); } return; }
+      W = w; end = ok; const done = f => { if(W !== w) return; w.terminate(); W = end = null; f(); };
+      w.onmessage = e => { const m = e.data; if(m.i){ if(W === w && onStep) onStep(m.i, m.r); } else done(() => m.x ? no(new Error(m.x)) : ok(full(m.o))); };
+      w.onerror = e => { e.preventDefault(); done(() => { try{ ok(here()); }catch(x){ no(x); } }); }; w.postMessage(job); });
+  }
+  return { run, stop, busy:() => !!W };
+})();
 
 // ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
 function updateQualityBar(){
