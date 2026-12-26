@@ -1,13 +1,13 @@
 // ERT PRO AI 4000 — the references booklet: every source, the part of it that was used, where that part is in the program, and its link.
 // Add a source here when a number, an equation or a file format is taken from it. `read` says honestly what was read:
 //   part = the named part was read; abstract = only the abstract; named = the books name it, its text was not read; tool = part of the program;
-//   term = the words named were seen in it; old = source of the cancelled high-voltage design, kept for the record
+//   term = the words named were seen in it; old = source of the cancelled high-voltage design, kept for the record; driver = download page of a driver
 // at:[booklet id, chapter] gives the button to that chapter. A link must be opened once before it is added. No text is copied from a source.
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 window.ERT_BOOKS.REFS = [
   { g:['المصفوفات والعمق والحساسية', 'Arrays, depth and sensitivity'], list:[
     { t:'Tutorial: 2-D and 3-D electrical imaging surveys', by:'M.H. Loke', y:'2015', read:'part', u:'https://www.geomatrix.co.uk/cms/resources/downloads/dc-resistivity-notes-2015.pdf',
-      p:['الجدول 2.1، والأقسام 2.4 و2.5', 'Table 2.1, sections 2.4 and 2.5'],
+      p:['الجدول 2.1، والأقسام 2.4 و2.5. طبعة أحدث من Loke (2004) المذكور في كتاب المصفوفات.', 'Table 2.1, sections 2.4 and 2.5. A later edition of the Loke (2004) named in the arrays book.'],
       w:['جدول المعامل K والعمق المتوسط لكل المصفوفات، وخرائط الحساسية، وقواعد القطب البعيد.', 'The table of K and median depth of every array, the sensitivity maps, and the rules for remote electrodes.'], at:['arrays', 3] },
     { t:'A modified pseudosection for resistivity and IP', by:'L.S. Edwards', y:'1977', in:'Geophysics 42(5), 1020–1036', read:'abstract', u:'https://scilit.com/publications/b278dff00535c6fe4e2c68461a2dbdb5',
       p:['تعريف العمق المتوسط. جدول الأعماق أُخذ عن Loke (2015).', 'The definition of median depth. Its table of depths was taken through Loke (2015).'],
@@ -21,11 +21,17 @@ window.ERT_BOOKS.REFS = [
     { t:'Multiple-gradient array measurements for multichannel 2D resistivity imaging', by:'T. Dahlin, B. Zhou', y:'2006', in:'Near Surface Geophysics 4(2), 113–123', read:'part', u:'https://lup.lub.lu.se/search/files/2863845/1290347.pdf',
       p:['الجدول 1', 'Table 1'],
       w:['أعماق مصفوفة Multi-Gradient ومعاملها، وعليها اختُبر البرنامج.', 'Depths and factors of the Multi-Gradient array; the program is tested against them.'], at:['arrays', 10] },
+    { t:'A tri-potential method of resistivity prospecting', by:'E.W. Carpenter, G.M. Habberjam', y:'1956', in:'Geophysics 21(2), 455–469', read:'abstract', u:'https://scilit.com/publications/cf6bdfd5ff6817d4066c5be36d8fb714',
+      p:['الملخص: ثلاثة ترتيبات لأربعة أقطاب متساوية المسافات', 'The abstract: three arrangements of four equally spaced electrodes'],
+      w:['المقارنة بين Wenner-Alpha وBeta وGamma.', 'The comparison of Wenner-Alpha, Beta and Gamma.'], at:['arrays', 7] },
+    { t:'Estimating depth of investigation in dc resistivity and IP surveys', by:'D.W. Oldenburg, Y. Li', y:'1999', in:'Geophysics 64(2), 403–416', read:'abstract', u:'https://basin.earth.ncu.edu.tw/download/courses/seminar_MSc/2009/0408-1_5Estimating%20depth%20of%20investigation%20in%20dc%20resistivity%20and%20IP%20surveys.pdf',
+      p:['الملخص: مؤشر DOI، أي العمق الذي لا تعود القراءات تؤثر في النموذج بعده', 'The abstract: the DOI index, the depth below which the readings no longer shape the model'],
+      w:['خطوة فحص DOI في كتالوج RES2DINV.', 'The DOI check in the RES2DINV catalogue.'], at:['res2dinv_manual', 3] },
     { t:'The 3D DC sensitivity for surface and subsurface sources', by:'K. Spitzer', y:'1998', in:'EMTF', read:'part', u:'https://gfzpublic.gfz-potsdam.de/pubman/item/item_5007958/component/file_5008038/EMTF_1998_NeustadtWeinstrasse_30_Spitzer.pdf',
       p:['شكل معادلة الحساسية ومعنى الإشارة السالبة', 'The form of the sensitivity equation and the meaning of a negative sign'],
       w:['خريطة الحساسية لكل مصفوفة.', 'The sensitivity map of every array.'], at:['arrays', 5] },
     { t:'Use of a square-array direct-current resistivity method to detect fractures in crystalline bedrock in New Hampshire', by:'J.W. Lane, F.P. Haeni, W.M. Watson (USGS)', y:'', read:'part', u:'https://water.usgs.gov/ogw/bgas/square/',
-      p:['وصف المصفوفة المربعة. معادلة K فيها صورة لم تُقرأ، فاشتُقت في المشروع.', 'The description of the square array. Its K equation is a picture that could not be read, so it was derived in this project.'],
+      p:['وصف المصفوفة المربعة، نقلًا عن Habberjam وWatkins (1967). معادلة K فيها صورة لم تُقرأ، فاشتُقت في المشروع.', 'The description of the square array, after Habberjam and Watkins (1967). Its K equation is a picture that could not be read, so it was derived in this project.'],
       w:['شرح Square Array. البرنامج يشرحها ولا يعرضها للمسح.', 'The explanation of the Square Array. The program explains it and does not offer it for a scan.'], at:['arrays', 14] } ] },
   { g:['القوانين والصخور', 'Laws and rocks'], list:[
     { t:'The electrical resistivity log as an aid in determining some reservoir characteristics', by:'G.E. Archie', y:'1942', read:'named', u:'https://personal.ems.psu.edu/~radovic/EME590_Archie_1942.pdf',
@@ -75,6 +81,13 @@ window.ERT_BOOKS.REFS = [
     { t:'Modbus specifications', by:'Modbus Organization', y:'', read:'named', u:'https://modbus.org/modbus-specifications',
       p:['مواصفة البروتوكول ودليل الخط التسلسلي', 'The protocol specification and the serial line guide'],
       w:['قناة RS485 في نافذة الميكروكنترولر، للقراءة فقط.', 'The RS485 channel of the microcontroller window, read only.'], at:['comms', 2] } ] },
+  { g:['تعريفات توصيل الميكروكنترولر', 'Drivers for the microcontroller links'], list:[
+    { t:'FTDI VCP drivers', by:'FTDI', y:'', read:'driver', u:'https://ftdichip.com/drivers/vcp-drivers/', p:['محولات USB من نوع FT232', 'USB adapters of the FT232 kind'], w:['خطوات التوصيل في نافذة الميكروكنترولر.', 'The connection steps of the microcontroller window.'], at:['comms', 2] },
+    { t:'CH341SER', by:'WCH', y:'', read:'driver', u:'https://www.wch-ic.com/downloads/CH341SER_EXE.html', p:['محولات USB من نوع CH340 وCH341', 'USB adapters of the CH340 and CH341 kind'], w:['خطوات التوصيل في نافذة الميكروكنترولر.', 'The connection steps of the microcontroller window.'], at:['comms', 2] },
+    { t:'CP210x USB to UART Bridge VCP Drivers', by:'Silicon Labs', y:'', read:'driver', u:'https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers', p:['محولات USB من نوع CP210x', 'USB adapters of the CP210x kind'], w:['خطوات التوصيل في نافذة الميكروكنترولر.', 'The connection steps of the microcontroller window.'], at:['comms', 2] },
+    { t:'STSW-STM32102: STM32 Virtual COM Port driver', by:'STMicroelectronics', y:'', read:'driver', u:'https://www.st.com/en/development-tools/stsw-stm32102.html', p:['منفذ USB في متحكمات STM32', 'The USB port of STM32 microcontrollers'], w:['خطوات التوصيل في نافذة الميكروكنترولر.', 'The connection steps of the microcontroller window.'], at:['comms', 2] },
+    { t:'Establish Serial Connection with ESP32-S3', by:'Espressif', y:'', read:'driver', u:'https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/get-started/establish-serial-connection.html', p:['توصيل ESP32 بالحاسوب', 'Connecting an ESP32 to the computer'], w:['خطوات التوصيل في نافذة الميكروكنترولر.', 'The connection steps of the microcontroller window.'], at:['comms', 2] },
+    { t:'CANable: USB to CAN adapter', by:'CANable', y:'', read:'driver', u:'https://canable.io/', p:['محول USB إلى CAN', 'A USB to CAN adapter'], w:['خطوات التوصيل في نافذة الميكروكنترولر.', 'The connection steps of the microcontroller window.'], at:['comms', 2] } ] },
   { g:['مكونات داخل البرنامج', 'Parts inside the program'], list:[
     { t:'MapLibre GL JS 4.7.1', by:'MapLibre', y:'', read:'tool', u:'https://github.com/maplibre/maplibre-gl-js', p:['المكتبة كاملة، رخصة BSD', 'The whole library, BSD licence'], w:['عرض الخريطة وتدويرها وإمالتها.', 'Showing, turning and tilting the map.'] },
     { t:'OpenFreeMap', by:'OpenFreeMap / OpenStreetMap', y:'', read:'tool', u:'https://openfreemap.org/', p:['بيانات المباني', 'Building data'], w:['المباني ثلاثية الأبعاد على الخريطة.', 'The 3D buildings on the map.'] },
@@ -111,7 +124,7 @@ window.ERT_BOOKS.REFS = [
 ];
 window.ERT_BOOKS.references = ({ T, isAr }) => {
   const i = isAr() ? 0 : 1, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), code = s => esc(s).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>');
-  const READ = { part:['✅ قُرئ الجزء المذكور', '✅ The part named was read'], abstract:['📄 قُرئ الملخص فقط', '📄 Only the abstract was read'], named:['📌 مرجع للقراءة، ولم يُراجع نصه كاملًا', '📌 For further reading; its full text was not checked'], tool:['⚙️ مستخدم داخل البرنامج', '⚙️ Used inside the program'], term:['🔤 ظهرت فيه الكلمات المذكورة', '🔤 The words named appear in it'], old:['🗄️ من تصميم قديم أُلغي، للتاريخ فقط', '🗄️ From an old cancelled design, for the record only'] };
+  const READ = { part:['✅ قُرئ الجزء المذكور', '✅ The part named was read'], abstract:['📄 قُرئ الملخص فقط', '📄 Only the abstract was read'], named:['📌 مرجع للقراءة، ولم يُراجع نصه كاملًا', '📌 For further reading; its full text was not checked'], tool:['⚙️ مستخدم داخل البرنامج', '⚙️ Used inside the program'], driver:['🔌 صفحة تنزيل، ولم يُجرَّب التعريف على جهاز حقيقي', '🔌 A download page; the driver was not tried on a real device'], term:['🔤 ظهرت فيه الكلمات المذكورة', '🔤 The words named appear in it'], old:['🗄️ من تصميم قديم أُلغي، للتاريخ فقط', '🗄️ From an old cancelled design, for the record only'] };
   let n = 0;
   const card = r => `@<div class="lib-ref"><p class="lib-ref-t"><b>${++n}.</b> <bdi dir="ltr">${esc(r.t)}</bdi></p><p class="lib-ref-by"><bdi dir="ltr">${esc([r.by, r.y, r.in].filter(Boolean).join(' · '))}</bdi></p><p><b>${T('الجزء الذي يخصنا', 'The part we use')}:</b> ${code(r.p[i])}</p><p><b>${T('مكانه في مشروعنا', 'Where it is in our project')}:</b> ${code(r.w[i])}</p><p class="lib-ref-r">${READ[r.read][i]}</p><div class="lib-ref-go"><a class="btn btn-gold" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">🔗 ${T('افتح المرجع', 'Open the reference')}</a>${r.at ? `<button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.go('${r.at[0]}',${r.at[1]})">📖 ${T('افتح مكانه في كتبنا', 'Open its place in our books')}</button>` : ''}</div><p class="lib-ref-u" dir="ltr">${esc(r.u)}</p></div>`;
   return window.ERT_BOOKS.REFS.map((s, k) => `## ${k + 1}. ${s.g[i]}\n${k ? '' : T('لكل مرجع: الجزء الذي استخدمناه منه، ومكانه في البرنامج، وزر يفتحه. فتح المراجع يحتاج إلى الإنترنت.', 'Each reference shows the part we used, its place in the program, and a button that opens it. Opening a reference needs the internet.')}\n${s.n ? '! ' + s.n[i] : ''}\n${s.list.map(card).join('\n')}`).join('\n');
