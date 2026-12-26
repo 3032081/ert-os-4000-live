@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf } = ctx;
+  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -42,8 +42,8 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. The finite remote-electrode error scales with the square of the ratio, (r_AM / r_BM)², requiring B at ≥ 5× maximum spread length perpendicular to the line.'
     ],
     pole_pole: [
-      'أبسط المصفوفات هندسياً: قطب تيار واحد A وقطب جهد واحد M على الخط بمسافة r_AM = na، بينما يوضع B وN بعيدين جداً في جهتين متعاكستين، فيصبح K = 2π·na والعمق الوسيط z_e = 0.867·na (الأكبر على الإطلاق لنفس طول الخط!). يثبت التحليل الرياضي أن خطأ البعد المحدود هو ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN، مما يفرض إبعاد B وN مسافة ≥ 20·a_max لإبقاء الخطأ الهندسي دون 5%.',
-      'Geometrically simplest array: one current electrode A and one potential electrode M on the line separated by r_AM = na, with remote B and N placed far away in opposite directions, yielding K = 2π·na and the greatest median depth of any collinear array (z_e = 0.867·na). Finite-distance error scales as ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN, dictating remote placement ≥ 20·a_max to hold geometric error under 5%.'
+      'أبسط المصفوفات هندسياً: قطب تيار واحد A وقطب جهد واحد M على الخط بمسافة r_AM = na، بينما يوضع B وN بعيدين جداً في جهتين متعاكستين، فيصبح K = 2π·na والعمق الوسيط z_e = 0.867·na (الأكبر على الإطلاق لنفس طول الخط!). يثبت التحليل الرياضي أن خطأ البعد المحدود هو ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN، أي نحو 7.5% لأطول قراءة إذا كان B وN في جهتين متعاكستين على 20·a_max، ونحو 5% على 30·a_max. ويزول هذا الخطأ إذا حُسب K من الموقعين الفعليين للقطبين B وN.',
+      'Geometrically simplest array: one current electrode A and one potential electrode M on the line separated by r_AM = na, with remote B and N placed far away in opposite directions, yielding K = 2π·na and the greatest median depth of any collinear array (z_e = 0.867·na). Finite-distance error scales as ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN, that is about 7.5% for the longest reading with B and N on opposite sides at 20·a_max, and about 5% at 30·a_max. The error disappears when K is worked out from the real positions of B and N.'
     ],
     reciprocal: [
       'تعتمد على نظرية التبادل لهلمهولتز (Helmholtz Reciprocity Theorem): في أي وسط خطي أومي مهما كان تعقيده ثلاثي الأبعاد، فإن المقاومة الانتقالية المقاسة بتبديل زوجي التيار والجهد متطابقة تماماً R(AB;MN) ≡ R(MN;AB) ولهما نفس دالة الحساسية ونفس العمق الوسيط. بالتالي فإن الفرق المئوي e_rec = 200·|R_N − R_R|/(R_N + R_R) يقيس بدقة الضوضاء العشوائية وأخطاء التلامس الحقيقية في الموقع، ويُستخدم لبناء أوزان الخطأ في برنامج RES2DINV.',
@@ -78,7 +78,15 @@ ${Object.keys(ARR).map(k => {
   const hr = { full_matrix:'ممتازة', wenner:'متوسطة', wenner_beta:'عالية', wenner_gamma:'متوسطة', schlum:'جيدة جداً', dipole:'الأعلى', gradient:'عالية', pole_dipole:'عالية جداً', pole_pole:'منخفضة', reciprocal:'مرجعية QC' }[k] || '—';
   const vr = { full_matrix:'ممتازة', wenner:'الأعلى', wenner_beta:'متوسطة', wenner_gamma:'عالية', schlum:'ممتازة', dipole:'متوسطة', gradient:'عالية', pole_dipole:'جيدة جداً', pole_pole:'متوسطة', reciprocal:'مرجعية QC' }[k] || '—';
   return `| ${nameOf(k)} | ${ARR[k].k} | ${snr} | ${hr} | ${vr} | ${q.length} | ${f(q.reach * a, 1)} م`;
-}).join('\n')}`,
+}).join('\n')}
+
+### جدول المعامل K والعمق الوسيط لكل مستوى
+الأعمدة من n = 1 إلى n = 6 هي العمق الوسيط مقسومًا على a (وعلى s في Square Array). العمود الأخير هو العمق مقسومًا على L عند n = 6، حيث L أكبر مسافة بين الأقطاب، دون القطب البعيد.
+| المصفوفة | K | n = 1 | n = 2 | n = 3 | n = 4 | n = 6 | العمق ÷ L
+${depthTable()}
+في Equatorial Dipole-Dipole تكون R = n a، وفي Square Array يكبر ضلع المربع مع n. في Multi-Gradient لا يوجد رقم واحد: إذا كان الطول من A إلى B يساوي 11a فالعمق من 0.048 من الطول قرب قطب التيار إلى 0.190 في الوسط.
+**حدود هذه الأرقام:** هي لأرض متجانسة وسطح مستوٍ وأقطاب صغيرة. طبقة قريبة شديدة التوصيل أو المقاومة تغير العمق الفعلي. وهي ليست أكبر عمق يُرى فيه الهدف.
+المصادر: Edwards (1977) عن طريق جدول Loke (2015)، وDahlin وZhou (2006) لمصفوفة Multi-Gradient.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -105,7 +113,15 @@ ${Object.keys(ARR).map(k => {
   const hr = { full_matrix:'Excellent', wenner:'Moderate', wenner_beta:'High', wenner_gamma:'Moderate', schlum:'Very Good', dipole:'Highest', gradient:'High', pole_dipole:'Very High', pole_pole:'Low', reciprocal:'QC Reference' }[k] || '—';
   const vr = { full_matrix:'Excellent', wenner:'Highest', wenner_beta:'Moderate', wenner_gamma:'High', schlum:'Excellent', dipole:'Moderate', gradient:'High', pole_dipole:'Very Good', pole_pole:'Moderate', reciprocal:'QC Reference' }[k] || '—';
   return `| ${nameOf(k)} | ${ARR[k].k} | ${snr} | ${hr} | ${vr} | ${q.length} | ${f(q.reach * a, 1)} m`;
-}).join('\n')}`));
+}).join('\n')}
+
+### Table of K and median depth for every level
+The columns n = 1 to n = 6 give the median depth divided by a (by s for the Square Array). The last column is the depth divided by L at n = 6, where L is the greatest distance between electrodes, without a remote electrode.
+| Array | K | n = 1 | n = 2 | n = 3 | n = 4 | n = 6 | Depth ÷ L
+${depthTable()}
+In the Equatorial Dipole-Dipole R = n a, and in the Square Array the side of the square grows with n. Multi-Gradient has no single value: with 11a from A to B, the depth goes from 0.048 of that length near a current electrode to 0.190 in the middle.
+**Limits of these values:** they hold for uniform ground, a flat surface and small electrodes. A very conductive or resistive layer near the surface changes the real depth. They are not the greatest depth at which a target can be seen.
+Sources: Edwards (1977) through the table of Loke (2015), and Dahlin and Zhou (2006) for Multi-Gradient.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
