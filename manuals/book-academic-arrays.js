@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, invFig } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -194,7 +194,24 @@ ${fwdTable()}
 - لذلك لا يُحكم على الهدف من رقم القراءة وحده، بل بعد المعالجة العكسية، ومعها معلومة أخرى مثل بئر أو كشف جيولوجي.
 ! القراءات التجريبية في هذا الإصدار ما زالت تقريبًا أبسط: تأخذ مقاومة الأرض عند نقطة القراءة مباشرة، فيظهر الهدف فيها أوضح كثيرًا مما يظهر في الحقل. لا تأخذ منها توقعًا لقوة الهدف في موقع حقيقي.
 حدود الحساب: خط مستقيم وسطح مستوٍ وجسم ممتد عموديًا على الخط. الفراغ الكروي أو القصير أضعف من ذلك.
-المصادر: Dey وMorrison (الطريقة ودليل البرنامج RESIS2D، 1976)؛ محاضرات Börner (حل الطبقتين الذي اختُبر عليه الحساب).`,
+المصادر: Dey وMorrison (الطريقة ودليل البرنامج RESIS2D، 1976)؛ محاضرات Börner (حل الطبقتين الذي اختُبر عليه الحساب).
+
+### من القراءات إلى المقطع: المعالجة العكسية
+القراءات خليط من كل الأرض. المعالجة العكسية تبحث عن مقطع يفسرها: تبدأ بأرض متجانسة، وتحسب ما كانت ستعطيه من قراءات، وتقارنها بالقراءات المقيسة، ثم تعدّل المقطع وتعيد الحساب حتى يصبح الفرق في حدود خطأ القياس.
+= (Jᵀ W J + λ F) · m = Jᵀ W · (d − f + J m)
+m لوغاريتم مقاومة كل خلية، وd لوغاريتم القراءات المقيسة، وf المحسوبة، وJ تأثير كل خلية في كل قراءة، وW وزن القراءة من خطئها، وF التنعيم بين الخلايا المتجاورة، وλ مقدار التنعيم.
+**المثال:** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر فيها أسطوانتان قطر كل منهما 7.5 متر ومنتصفها على عمق 7.5 متر: الأولى 5000 والثانية 10 أوم·متر. حُسبت القراءات بالنموذج الأمامي مع خطأ عشوائي 3%، ثم عُولجت دون أن يعرف الحساب شيئًا عن الأرض. الدوائر المتقطعة هي أماكن الجسمين الحقيقية، والألوان بالأوم·متر.
+@${invFig()}
+| المصفوفة | مدى القراءات | أعلى خلية في المقطع | أقل خلية في المقطع | خطأ المطابقة RMS
+${invTable()}
+**ماذا نتعلم؟**
+- مكان الجسمين يعود بوضوح مع Full Matrix وDipole-Dipole. ومع Wenner-Schlumberger يظهران عريضين وضعيفين، لأن قراءاتها هنا أقل وإحساسها بالتغير الأفقي أضعف.
+- قيمة الجسم لا تعود كاملة: جسم 5000 يظهر نحو 440. المعالجة تختار أنعم مقطع يفسر القراءات، فحدود الجسم تتسع وقيمته تقترب من الأرض حوله.
+- خطأ مطابقة صغير لا يعني أن المقطع صحيح: المقاطع الثلاثة تطابق قراءاتها بالخطأ نفسه تقريبًا، وهي مختلفة. أكثر من مقطع يفسر القراءات نفسها.
+- لا تُنزل الخطأ تحت خطأ القياس الحقيقي: ما ينزل بعد ذلك هو رسم للتشويش.
+! المقطع والأهداف والتقرير في هذا الإصدار ما زالت مرسومة من الأرض التجريبية، لا من هذه المعالجة. المثال هنا للشرح فقط.
+حدود الحساب: خط مستقيم وسطح مستوٍ وأرض لا تتغير عموديًا على الخط، وخلايا بعرض مسافة قطبين متجاورين. والمقاومة وحدها لا تحدد المادة.
+المصادر: Constable وParker وConstable (1987)؛ Loke (2015)، الأقسام 1.4 و4.3 و4.10.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -322,7 +339,24 @@ ${fwdTable()}
 - So a target is not judged from the value of a reading alone, but after inversion, and together with other information such as a borehole or an outcrop.
 ! The simulated readings of this version are still a simpler approximation: they take the resistivity of the ground at the point of the reading, so a target shows much more clearly in them than it would in the field. Do not expect the same strength of a target at a real site from them.
 Limits of the calculation: a straight line, a flat surface and a body that extends across the line. A round or short void is weaker than this.
-Sources: Dey and Morrison (the method, and the guide of the program RESIS2D, 1976); lecture notes of Börner (the two-layer solution that the calculation was tested against).`));
+Sources: Dey and Morrison (the method, and the guide of the program RESIS2D, 1976); lecture notes of Börner (the two-layer solution that the calculation was tested against).
+
+### From the readings to the section: inversion
+The readings are a mixture of all the ground. Inversion looks for a section that explains them: it starts with uniform ground, works out the readings that this would give, compares them with the measured ones, then changes the section and calculates again until the difference is within the error of the measurement.
+= (Jᵀ W J + λ F) · m = Jᵀ W · (d − f + J m)
+m is the logarithm of the resistivity of every cell, d the logarithm of the measured readings, f that of the calculated ones, J the effect of every cell on every reading, W the weight of a reading from its error, F the smoothing between neighbouring cells, and λ the amount of smoothing.
+**Example:** 16 electrodes every 5 m over ground of 100 Ω·m with two cylinders, each 7.5 m wide with its middle at a depth of 7.5 m: the first 5000 and the second 10 Ω·m. The readings were calculated with the forward model and given a random error of 3%, then inverted without telling the calculation anything about the ground. The dashed circles are the real places of the bodies, and the colours are in Ω·m.
+@${invFig()}
+| Array | Range of the readings | Highest cell of the section | Lowest cell of the section | Misfit RMS
+${invTable()}
+**What do we learn?**
+- The places of both bodies come back clearly with Full Matrix and Dipole-Dipole. With Wenner-Schlumberger they look wide and weak, because it has fewer readings here and feels changes along the line less.
+- The value of a body does not come back in full: the body of 5000 shows as about 440. Inversion chooses the smoothest section that explains the readings, so the edges of a body spread and its value moves towards the ground around it.
+- A small misfit does not mean that the section is right: the three sections fit their readings with almost the same error, and they differ. More than one section explains the same readings.
+- Do not push the misfit below the real error of the measurement: what is gained after that is a drawing of the noise.
+! The section, the targets and the report of this version are still drawn from the simulated ground, not from this inversion. The example here is for explanation only.
+Limits of the calculation: a straight line, a flat surface, ground that does not change across the line, and cells one electrode spacing wide. Resistivity alone does not tell what a material is.
+Sources: Constable, Parker and Constable (1987); Loke (2015), sections 1.4, 4.3 and 4.10.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
