@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable } = ctx;
+  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, guideBlock } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -141,6 +141,7 @@ Sources: Edwards (1977) through the table of Loke (2015), and Dahlin and Zhou (2
 @${m.svg}
 = ${m.k}
 ${m.order ? T('ترتيب الأقطاب على الخط المستقيم: ', 'Collinear electrode sequence: ') + '**' + m.order + '**' : ''}
+${guideBlock(k)}
 
 **${T('الاشتقاق الفيزيائي وتحليل الحساسية:', 'Physical Derivation & Sensitivity Analysis:')}**
 ${ACAD[k][ar ? 0 : 1]}
@@ -338,7 +339,7 @@ window.ERT_BOOKS.fieldAcademic = function(ctx){
 @@PAGEBREAK@@
 ## 3. قواعد نشر الأقطاب البعيدة (Remote Electrodes) في Pole-Dipole وPole-Pole
 - **في Pole-Dipole:** القطب البعيد **B** يوضع عمودياً على منتصف خط المسح بمسافة لا تقل عن **5 أمثال** أكبر مسافة A–M (مثلاً لخط 100 م يُبعد B مسافة 500 م)، وفي تربة رطبة جيدة التلامس (< 1 kΩ).
-- **في Pole-Pole:** القطبان البعيدان **B** و**N** يوضعان في **جهتين متعاكستين** وبمسافة لا تقل عن **20 ضعف** أكبر مسافة \`a_max\` بعيداً عن الخط (وأيضاً بعيدين عن بعضهما البعض) مع تجنب تقاطع سلك التيار B مع سلك الجهد N لمنع الاقتران الكهرومغناطيسي (EM Coupling).
+- **في Pole-Pole:** القطبان البعيدان **B** و**N** يوضعان في **جهتين متعاكستين** بعيداً عن الخط. على **20 مثل** أطول مسافة بين A وM يكون الخطأ نحو **7.5%** في أطول قراءة، وعلى **30 مثلًا** نحو **5%**. يختفي الخطأ إذا حُسب K من المواقع الحقيقية للقطبين، مع تجنب تقاطع سلك التيار B مع سلك الجهد N لمنع الاقتران الكهرومغناطيسي (EM Coupling).
 
 ## 4. الطبوغرافيا والمناخ وسلامة الفريق الميداني
 - **الطبوغرافيا:** إذا زاد ميل الأرض عن 10% سجّل ارتفاع كل قطب (بميزان القامة أو RTK GPS) وأدخله في ملف RES2DINV لأن التضاريس الحادة تخلق شذوذات زائفة (الوديان تبدو موصلة والقمم تبدو مقاومة!).
@@ -360,7 +361,7 @@ Before laying cables, walk the site to map cultural interference:
 @@PAGEBREAK@@
 ## 3. Remote Electrode Rules for Pole-Dipole & Pole-Pole
 - **Pole-Dipole:** Place remote electrode **B** perpendicular to the line midpoint at **≥ 5×** maximum spread length in low-resistance moist soil (< 1 kΩ).
-- **Pole-Pole:** Place remote **B** and **N** in **opposite directions** at **≥ 20× a_max** from the survey line (and far from each other), never running the current wire B parallel next to potential wire N to avoid inductive EM coupling.
+- **Pole-Pole:** Place remote **B** and **N** in **opposite directions** far from the line. At **20 times** the longest A–M distance the longest reading has an error of about **7.5%**; at **30 times**, about **5%**. The error disappears when K is worked out from the real positions of both. Never run the current wire B parallel next to potential wire N to avoid inductive EM coupling.
 
 ## 4. Topography, Weather & Crew Safety
 - **Topography:** Whenever terrain slope exceeds 10%, log elevation at each electrode (level or RTK GNSS) for RES2DINV topographic modeling — unmodeled valleys create fake conductive anomalies and ridges create fake resistive highs.
