@@ -3392,7 +3392,7 @@ function drawAllMapLayers(){
       const xN = (i + 0.5) / (S.electrodes.length - 1);
       for(let b=0; b<5; b++){
         const f0 = (b/5)*2 - 1, f1 = ((b+1)/5)*2 - 1, de = Math.abs((f0+f1)/2);
-        const rho = evalSubsurface(xN, Math.min(1, S.mapSliceFrac * (1 - de*0.12)));
+        const rho = shownRho(xN, Math.min(1, S.mapSliceFrac * (1 - de*0.12)));
         const c1 = offsetLL(e0.lat, e0.lon, perpR, halfW * f0);
         const c2 = offsetLL(e1.lat, e1.lon, perpR, halfW * f0);
         const c3 = offsetLL(e1.lat, e1.lon, perpR, halfW * f1);
@@ -3404,8 +3404,9 @@ function drawAllMapLayers(){
         });
       }
     }
-    if(prog > 0.65){
-      const tIdx = Math.min(S.electrodes.length-1, Math.floor(S.electrodes.length * (S.scen==='gold_void'?0.64:0.50)));
+    const own = REAL.marks();
+    if(own ? own.length : prog > 0.65){
+      const tIdx = Math.min(S.electrodes.length-1, Math.floor(S.electrodes.length * (own ? own[0].xN : S.scen==='gold_void'?0.64:0.50)));
       const te = S.electrodes[tIdx];
       targetFeatures.push({ type:'Feature', geometry:{ type:'LineString', coordinates:geoCircleRing(te.lat, te.lon, halfW*0.85, 32) } });
     }
@@ -3820,6 +3821,7 @@ function startSurveyScan(){
   if(S.grid.on && !gridPrepareStart()) return;
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
   if(S.scanIdx >= S.readings.length) S.scanIdx = 0;
+  if(!S.scanIdx && !S.grid.on && REAL.fits() !== !!REAL.cur()) rebuildSurvey(false); // the line was bent or made straight after the readings were calculated
   S.scanning = true; syncScanBtns();
   setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
 }
@@ -3939,6 +3941,7 @@ function rebuildSurvey(fitBounds=false){
   // SNR improvement factor from Injection Pulse Duration & Stacking
   const snrScale = 1 / Math.sqrt(Math.max(0.25, (S.tonMs / 1000) * S.stacks));
 
+  const noiseAmp = 0.032 * snrScale, real = REAL.source();
   const SIM_MA = 30, mv = v => +v.toFixed(v < 10 ? 4 : 2); // simulated current, inside the 5 to 100 mA of docs/hardware-spec.md; weak readings keep their digits
   const pushQuad = (tag, lvl, a, b, m, nn, xMid, zP, kFac) => {
     if([a, b, m, nn].some(e => e < 0 || e > S.count) || !a || !m) return; // 0 = remote electrode
@@ -3946,10 +3949,9 @@ function rebuildSurvey(fitBounds=false){
     const key = `${a}-${b}-${m}-${nn}`;
     if(seen.has(key)) return;
     seen.add(key);
-    const rhoT = evalSubsurface(xMid / Math.max(0.01, totalLen), Math.min(1, zP / maxD));
-    const noiseAmp = 0.032 * snrScale;
+    const rhoT = real ? real(a, b, m, nn) : evalSubsurface(xMid / Math.max(0.01, totalLen), Math.min(1, zP / maxD));
     const rhoApp = +(rhoT * (1 + Math.sin(seq * 12.7 + (S.grid.on ? S.grid.cur * 7.3 : 0)) * noiseAmp)).toFixed(1);
-    const rhoPred = +(rhoT * (1 + Math.cos(seq * 5.3) * (noiseAmp * 0.52))).toFixed(1);
+    const rhoPred = real ? null : +(rhoT * (1 + Math.cos(seq * 5.3) * (noiseAmp * 0.52))).toFixed(1);
     S.readings.push({
       seq: seq++, arrTag: tag, level: lvl, a, b, m, n: nn,
       k: +kFac.toFixed(kFac < 100 ? 3 : 1), x: +xMid.toFixed(2), z: +zP.toFixed(aM < 1 ? 3 : 2),
@@ -3968,6 +3970,7 @@ function rebuildSurvey(fitBounds=false){
     pushQuad(q.tag, q.lvl, q.a, q.b, q.m, q.n, q.x * aM, bent ? medianOf(T) : q.z * aM, g > 1e-9 ? 2 * Math.PI / g : 1e9);
   });
 
+  if(real) REAL.begin(noiseAmp);
   // Sort by depth level so scan builds cleanly from surface downward across the full matrix!
   S.readings.sort((p, q) => (p.z - q.z) || (p.x - q.x));
   S.readings.forEach((d, idx) => d.seq = idx + 1);
@@ -4164,6 +4167,83 @@ onmessage=e=>{try{const o=INV.run({...e.data,onStep:(i,r)=>postMessage({i,r})});
   return { run, stop, busy:() => !!W };
 })();
 
+// ================= SURVEY FROM THE EQUATIONS (trial, off until it is switched on in the settings, page Control) =================
+// On: the readings of a straight line come from the forward model over the ground of the simulation, and the section, the targets and the misfit come from
+// the readings alone (INV_BG), after the scan. Before that the drawings show the readings themselves (pseudosection). Off: nothing changes.
+// S.readings.real exists only for readings made this way. Study and limits: docs/science/inversion-scan.md. Tests: tests/inversion_scan.py
+const REAL = (() => {
+  const KEY = 'ert_os_real_v1', MIN = 8, MAX = 64, NX = 120, NZ = 48; let on = false, V = null, vKey = ''; try{ on = localStorage.getItem(KEY) === '1'; }catch(_){}
+  const fits = () => on && !S.grid.on && S.count >= MIN && S.count <= MAX && !S.electrodes.some(e => Math.abs(e.bendM) > .001), cur = () => S.readings.real || null;
+  function source(){ // for rebuildSurvey: apparent resistivity of a reading, or null when this survey is not made this way
+    INV_BG.stop(); if(!fits()) return null;
+    const N = S.count, D = effDepth() / spM(), k = [N, D.toFixed(6), S.scen].join();
+    if(k !== vKey){ V = FWD.potentials((x, z) => evalSubsurface(Math.max(0, Math.min(1, x / (N-1))), Math.min(1, z / D)), N); vKey = k; }
+    return (a, b, m, n) => { let u = 0, g = 0; for(const [q, c, p] of [[1, a, m], [-1, b, m], [-1, a, n], [1, b, n]]) if(c && p){ u += q*V(c, p); g += q/Math.abs(c-p); } return 2*Math.PI*u/g; };
+  }
+  const begin = noise => { S.readings.real = { N:S.count, a:spM(), D:effDepth(), err:Math.max(.01, noise / Math.SQRT2), key:null, state:'', pass:0 }; }; // noise = height of the sine that stands for it
+  const done = () => { const o = cur(); return o && o.state === 'done' && S.scanIdx >= S.readings.length ? o : null; };
+  const medOf = (v, nx, nz) => Array.from({ length:nz }, (_, k) => { const q = Array.from(v.slice(k*nx, k*nx+nx)).sort((a, b) => a-b); return q[nx >> 1]; });
+  function fine(r, o){ // the blocks of the section, smooth between their middles, for the drawings
+    const v = new Float64Array(NX*NZ), zc = r.zs.slice(1).map((z, j) => (z + r.zs[j]) / 2), L = r.rho.map(Math.log);
+    for(let k = 0; k < NZ; k++){ const z = (k+.5) / NZ * o.D / o.a; let j = 0; while(j < r.Z-2 && zc[j+1] < z) j++; const q = Math.max(0, Math.min(1, (z - zc[j]) / (zc[j+1] - zc[j])));
+      for(let i = 0; i < NX; i++){ const x = Math.max(0, Math.min(r.X-1, (i+.5) / NX * (o.N-1) * r.per - .5)), c = Math.min(r.X-2, Math.floor(x)), t = x - c, f = l => L[l*r.X+c]*(1-t) + L[l*r.X+c+1]*t; v[k*NX+i] = f(j)*(1-q) + f(j+1)*q; } }
+    return { nx:NX, nz:NZ, v, med:medOf(v, NX, NZ) };
+  }
+  function pseudo(){ // the readings at their place and median depth; a gap takes the value beside it
+    const nx = 44, nz = 22, v = gridPlane(S.readings.slice(0, S.scanIdx).filter(d => d.active), nx, nz).map(q => q * Math.LN10);
+    for(let k = 0; k < nz; k++){ const R = v.subarray(k*nx, k*nx+nx); for(let i = 1; i < nx; i++) if(isNaN(R[i])) R[i] = R[i-1]; for(let i = nx-2; i >= 0; i--) if(isNaN(R[i])) R[i] = R[i+1]; if(k && isNaN(R[0])) R.set(v.subarray((k-1)*nx, k*nx)); }
+    return { nx, nz, v, med:medOf(v, nx, nz) };
+  }
+  const plane = () => { const o = done(); if(o) return o.plane; const c = cur(); return c.pl || (c.pl = pseudo()); };
+  const row = (P, zN) => Math.max(0, Math.min(P.nz-1, Math.floor(zN * P.nz)));
+  const at = (xN, zN) => { const P = plane(); return Math.exp(P.v[row(P, zN)*P.nx + Math.max(0, Math.min(P.nx-1, Math.floor(xN * P.nx)))]); };
+  const beside = zN => { const P = plane(); return Math.exp(P.med[row(P, zN)]); };
+  const odd = (rho, zN) => !!done() && Math.abs(Math.log(rho / beside(zN))) >= Math.LN2; // the limit of INV.bodies
+  const NAME = { 1:'مقاومة أعلى من الجوار', 0:'مقاومة أقل من الجوار' };
+  // Same fields as the other targets; no material and no invented confidence. A weak one or one that cannot be told from a layer is not reported
+  function targets(){
+    const o = done(); if(!o) return []; const D = o.D / o.a;
+    return o.sec.bodies.filter(b => !b.weak && !b.open.includes('layer') && b.top < D).slice(0, 6).map(b => { const x = b.x*o.a, ll = interpCoordAtX(x), h = b.high ? 1 : 0;
+      return { kind:h ? 'void' : 'water', tag:h ? 'higher-than-around' : 'lower-than-around', label:NAME[h], badgeColor:h ? '#fde047' : '#38bdf8', x, z:Math.min(b.z, D)*o.a, lx:(b.x1-b.x0)*o.a, lz:(Math.min(b.bot, D)-b.top)*o.a, rho:Math.round(b.rho), lat:ll.lat, lon:ll.lon, conf:'—' }; });
+  }
+  const marks = () => { const o = cur(); return o && targets().map(t => ({ xN:t.x / ((o.N-1)*o.a), zN:t.z / o.D, col:t.badgeColor, lbl:t.label })); };
+  function redraw(){ updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); if(S.openModalId === 'ai_report') refreshAiReportPreview(); }
+  function sync(){ // after every change of the progress or of the readings in use: the section is calculated when the scan is complete
+    const R = S.readings, o = R.real; if(!o) return; o.pl = null; if(S.scanning || S.scanIdx < R.length) return;
+    const k = R.map(d => d.active ? 1 : 0).join(''); if(o.key === k) return;
+    const A = R.filter(d => d.active), mine = () => o.key === k && S.readings === R; Object.assign(o, { key:k, state:'run', pass:0, sec:null }); R.forEach(d => d.pred = null);
+    const fail = () => { if(!mine()) return; o.state = 'few'; setStatus('⚠️ القراءات لا تكفي لحساب المقطع'); redraw(); };
+    INV_BG.run({ N:o.N, quads:A.map(d => [d.a, d.b, d.m, d.n]), rhoa:A.map(d => d.rho), err:o.err, per:o.N > 48 ? 1 : 2 }, i => { if(mine()){ o.pass = i; drawMiniSection(); } }).then(r => {
+      if(!r) return fail(); if(o.key !== k) return;
+      A.forEach((d, i) => d.pred = r.fit[i] === null ? null : +r.fit[i].toFixed(1)); Object.assign(o, { sec:r, plane:fine(r, o), rms:r.rms, state:'done' });
+      if(mine()){ setStatus(`✅ اكتمل حساب المقطع من القراءات — متوسط الخطأ ${r.rms.toFixed(1)}%، وعدد الأهداف ${targets().length}`); redraw(); } }).catch(fail);
+  }
+  function caption(){ const o = cur(); if(!o || S.scanIdx <= 0) return ''; if(done()) return `مقطع محسوب من القراءات • متوسط الخطأ ${o.rms.toFixed(1)}%`; return o.state === 'run' && S.scanIdx >= S.readings.length ? `جاري حساب المقطع — الخطوة ${o.pass + 1}` : 'مقطع ظاهري قبل المعالجة'; }
+  function set(v){
+    const L = scanLocked(); if(L){ setStatus(L); return; } on = !!v; try{ on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); }catch(_){}
+    if(!S.grid.on){ // the same survey, its progress and electrodes; only the values change
+      const i = S.scanIdx, E = S.electrodes.map(e => ({ ...e })), A = S.readings.map(d => d.active), u = S.unsaved; _gridKeep = true; try{ rebuildSurvey(false); } finally { _gridKeep = false; }
+      applyElectrodes(E); S.readings.forEach((d, n) => d.active = A[n] !== false); S.scanIdx = i; S.unsaved = u; syncScanBtns(); redraw(); }
+    openModal('settings');
+  }
+  const card = () => `<div class="card sky" id="realCard" style="gap:8px"><div class="card-h" style="color:#7dd3fc"><span>🧮 القراءات والمقطع من المعادلات (تجربة)</span></div>
+    <div style="font-size:12.5px;line-height:1.8;color:#cbd5e1">تُحسب القراءات من الأرض الافتراضية بالمعادلة، ويُحسب المقطع والأهداف والخطأ من القراءات وحدها بعد اكتمال المسح. تظهر أهداف أقل وبقيم أضعف، كما يحدث في الحقل.</div>
+    <div style="font-size:12.5px;line-height:1.8;color:#fde68a">للخط المستقيم من 8 إلى 64 قطبًا. المربع والخط المنحني يبقيان على الطريقة الحالية.</div>
+    <button type="button" id="btnReal" onclick="REAL.set(${!on})" class="btn ${on ? 'btn-red' : 'btn-green'}">${on ? 'إيقاف الحساب من المعادلات' : 'تشغيل الحساب من المعادلات'}</button></div>`;
+  const NOTE = 'المقاومة وحدها لا تحدد المادة: يلزم قياس آخر أو جس قبل أي قرار.', WAIT = 'حساب المقطع والأهداف لم يكتمل بعد.', WEAK = 'المقطع محسوب من القراءات بالمعالجة العكسية، وقيمة الجسم فيه أضعف من قيمته الحقيقية.';
+  function words(lo, hi, avg, rms){ // summary and advice of the report
+    const T = targets(), rng = `المقاومة الظاهرية من ${lo} إلى ${hi} Ω·m بمتوسط ${avg} Ω·m.`; if(!done()) return { summary:`<span>${WAIT}</span> <span>${rng}</span>`, tips:[WAIT] };
+    const s = T.length ? `عدد الأجسام التي تختلف عن الأرض المجاورة لها في المقطع المحسوب: ${T.length}.` : 'لم يظهر في المقطع المحسوب جسم يختلف عن جواره مرتين أو أكثر. هذا لا يعني أن الأرض خالية: الجسم الصغير أو العميق قد لا يظهر.';
+    return { summary:`<span>${s}</span> <span>${rng}</span> <span>متوسط الخطأ ${rms.toFixed(1)}%.</span>`, tips:[...T.slice(0, 3).map(t => t.kind === 'void' ? `مقاومة أعلى من الجوار عند X = ${t.x.toFixed(1)}m وعمق ${t.z.toFixed(1)}m.` : `مقاومة أقل من الجوار عند X = ${t.x.toFixed(1)}m وعمق ${t.z.toFixed(1)}m.`), T.length ? NOTE : 'لرؤية جسم أصغر: قرّب الأقطاب من بعضها، أو كرر المسح بمصفوفة أخرى.'] };
+  }
+  return { fits, cur, source, begin, sync, done, at, beside, odd, targets, marks, caption, set, card, words, NOTE, WEAK, WAIT, isOn:() => on, use:v => { on = !!v; } }; // use = for this page only, not kept
+})();
+// Resistivity that the drawings show at a place of the section
+const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : evalSubsurface(xN, zN);
+const isOddRho = (rho, zN) => REAL.cur() ? REAL.odd(rho, zN) : rho > 1200 || rho < 35;
+const rhoTx = (v, d = 0) => isNaN(v) ? '—' : v.toFixed(d);
+const pctTx = (v, d) => isNaN(v) ? '—' : v.toFixed(d) + '%'; // the misfit is not known before the section is calculated
+
 // ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
 function updateQualityBar(){
   syncScanLock();
@@ -4171,9 +4251,10 @@ function updateQualityBar(){
   document.getElementById('livePct').textContent = pct + '%';
   document.getElementById('secStats').textContent = `${S.scanIdx} / ${S.readings.length} (${S.tonMs}ms × ${S.stacks})`;
   const sample = S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx).filter(d=>d.active) : S.readings.filter(d=>d.active);
+  const fitted = !sample.length || sample.some(d => d.pred != null);
   let errSqSum=0, rMin=1e9, rMax=0; const bins=[0,0,0,0,0];
   sample.forEach(d => {
-    const relPct = (d.rho - d.pred) / Math.max(1, d.rho) * 100;
+    const relPct = d.pred == null ? 0 : (d.rho - d.pred) / Math.max(1, d.rho) * 100;
     errSqSum += relPct * relPct;
     rMin = Math.min(rMin, d.rho); rMax = Math.max(rMax, d.rho);
     if(d.rho < 40) bins[0]++; else if(d.rho < 150) bins[1]++; else if(d.rho < 500) bins[2]++; else if(d.rho < 1500) bins[3]++; else bins[4]++;
@@ -4184,10 +4265,12 @@ function updateQualityBar(){
   const qual = Math.max(45, Math.min(99, Math.round(98 + matrixBonus - rms*2.6 - poor*35)));
   document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} ${rms.toFixed(1)}%`;
   document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} ${qual}% (${qual>=88?tr('qualExc','Excellent'):qual>=72?tr('qualGood','Very Good'):tr('qualCheck','Check Stakes')})`;
+  if(!fitted){ document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} —`; document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} —`; }
   document.getElementById('rhoRangeTxt').textContent = sample.length ? `${rMin.toFixed(0)} – ${rMax.toFixed(0)} Ω·m` : '—';
   const meta=[{t:tr('zWater','<40 Water'),bg:'#0284c7',fg:'#fff'},{t:tr('zMoist','40–150 Moist'),bg:'#10b981',fg:'#04140d'},{t:tr('zClay','150–500 Clay'),bg:'#eab308',fg:'#1a1200'},{t:tr('zRock','500–1.5k Rock'),bg:'#f97316',fg:'#fff'},{t:tr('zVoid','>1.5k Void'),bg:'#dc2626',fg:'#fff'}];
   const tot = Math.max(1, sample.length);
   document.getElementById('segBar').innerHTML = bins.map((c,i)=>{ const p=Math.round(c/tot*100); return `<div class="seg-z" style="flex:${Math.max(10,p)};background:${meta[i].bg};color:${meta[i].fg}">${meta[i].t} (${p}%)</div>`; }).join('');
+  REAL.sync();
 }
 
 // ================= TARGET DEPTH PLANNER =================
@@ -4402,8 +4485,8 @@ function drawGeoDepthOverlay(){
       for(let iz=0; iz<rows; iz++){
         const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
         if(!isCellMeasured(xN, zNm)) continue;
-        const rho = evalSubsurface(xN, zNm);
-        if(S.isoOnly && rho <= 1200 && rho >= 35) continue;
+        const rho = shownRho(xN, zNm);
+        if(S.isoOnly && !isOddRho(rho, zNm)) continue;
         const a0 = projUG(e0.lat, e0.lon, zN0 * zShow), a1 = projUG(e1.lat, e1.lon, zN0 * zShow);
         const b1 = projUG(e1.lat, e1.lon, zN1 * zShow), b0 = projUG(e0.lat, e0.lon, zN1 * zShow);
         ctx.fillStyle = ertColor(rho, 0.92 * S.heatAlpha);
@@ -4455,11 +4538,11 @@ function drawGeoDepthOverlay(){
     });
 
     // Glowing 3D Underground Targets suspended at their exact geo-location & depth!
-    const targets = S.scen === 'gold_void'
+    const targets = REAL.marks() || (S.scen === 'gold_void'
       ? [{ xN:0.64, zN:0.44, col:'#fde047', lbl:'عرق/فراغ' }, { xN:0.34, zN:0.36, col:'#38bdf8', lbl:'موصل' }]
       : S.scen === 'void'
       ? [{ xN:0.50, zN:0.42, col:'#fde047', lbl:'فراغ أثري' }]
-      : [{ xN:0.52, zN:0.50, col:'#38bdf8', lbl:'مياه جوفية' }];
+      : [{ xN:0.52, zN:0.50, col:'#38bdf8', lbl:'مياه جوفية' }]);
     targets.forEach(t => {
       const xUse = S.flipLR ? 1 - t.xN : t.xN;
       const idx = Math.min(N - 1, Math.max(0, Math.round(xUse * (N - 1))));
@@ -4543,8 +4626,8 @@ function updateCalReadout(){
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const xm = S.calX * Lm, zm = S.calZ * zE;
   const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
-  const rho = evalSubsurface(S.calX, S.calZ);
-  let txt = `X:${xm.toFixed(1)}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(L${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m ρ:${rho.toFixed(0)}Ω`;
+  const rho = shownRho(S.calX, S.calZ);
+  let txt = `X:${xm.toFixed(1)}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(L${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m ρ:${rhoTx(rho)}Ω`;
   if(S.calX1 !== null && S.calX2 !== null){
     const w = Math.abs(S.calX2 - S.calX1) * Lm, h = Math.abs(S.calZ2 - S.calZ1) * zE;
     txt += ` | عرض:${w.toFixed(1)}m ارتفاع:${h.toFixed(1)}m`;
@@ -4646,8 +4729,8 @@ function revealFrac(){
 }
 // 3D field: along-line x, across-line y (-0.5..0.5), depth z
 function evalVolume(xN, yN, zN){
-  const bg = (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
-  const r = evalSubsurface(xN, zN);
+  const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
+  const r = shownRho(xN, zN);
   return bg + (r - bg) * Math.exp(-Math.pow(yN / 0.3, 2));
 }
 
@@ -4674,8 +4757,8 @@ function draw2DSectionOn(c, detailed){
     for(let ix=0; ix<cols; ix++){
       let xN = (ix + 0.5) / cols; if(S.flipLR) xN = 1 - xN;
       if(!isCellMeasured(xN, zN)) continue;
-      const rho = evalSubsurface(xN, zN);
-      if(S.isoOnly && rho <= 1200 && rho >= 35) continue;
+      const rho = shownRho(xN, zN);
+      if(S.isoOnly && !isOddRho(rho, zN)) continue;
       ctx.fillStyle = ertColor(rho, 0.96);
       ctx.fillRect(pl + ix*gw/cols, pt + iz*gh/rows, gw/cols + 1, gh/rows + 1);
     }
@@ -4697,7 +4780,7 @@ function draw2DSectionOn(c, detailed){
   }
   // Anomaly outlines once measured
   if(!empty){
-    const targets = S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
+    const own = REAL.marks(), targets = own ? own.map(t => [t.xN, t.zN, t.col, t.lbl]) : S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
     targets.forEach(t => {
       if(!isCellMeasured(t[0], t[1])) return;
       const x = pl + (S.flipLR ? 1 - t[0] : t[0]) * gw, y = pt + t[1] * gh;
@@ -4736,6 +4819,8 @@ function draw2DSectionOn(c, detailed){
   ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + (compact ? 11 : 15));
   ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + (compact ? 11 : 15));
   c._plot = { pl, pt, gw, gh };
+  const cap = REAL.caption();
+  if(cap && gw > 300){ ctx.font = 'bold ' + (compact ? 8.5 : 10) + 'px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; if(ctx.measureText(cap).width < gw - 130) ctx.fillText(cap, pl + gw/2, pt + gh + (compact ? 11 : 15)); }
 
   // Start/End & Width/Height Caliper Box on 2D drawing
   const xToPx = x => pl + (S.flipLR ? 1 - x : x) * gw;
@@ -4784,7 +4869,7 @@ function draw2DSectionOn(c, detailed){
 
   if(c._hover){
     const hv = c._hover;
-    const rho = evalSubsurface(hv.xN, hv.zN);
+    const rho = shownRho(hv.xN, hv.zN);
     const xm = (hv.xN * Lm).toFixed(1), zm = (hv.zN * zE).toFixed(1);
     const eIdx = Math.min(S.count, Math.max(1, Math.round(hv.xN * (S.count - 1)) + 1));
     const tag = rho < 40 ? 'مياه' : (rho < 150 ? 'رطب' : (rho < 500 ? 'طمي' : (rho < 1500 ? 'صخر' : 'فراغ/عرق')));
@@ -4798,7 +4883,7 @@ function draw2DSectionOn(c, detailed){
     ctx.fillStyle = 'rgba(6,10,18,0.94)'; ctx.strokeStyle = ertColor(rho, 0.95); ctx.lineWidth = 1.4;
     ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
     ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px ui-monospace,monospace'; ctx.textAlign = 'left';
-    ctx.fillText(`ρa = ${rho.toFixed(1)} Ω·m (${tag})`, bx + 6, by + 13);
+    ctx.fillText(`ρa = ${rhoTx(rho, 1)} Ω·m${REAL.cur() ? '' : ` (${tag})`}`, bx + 6, by + 13);
     ctx.fillStyle = '#7dd3fc'; ctx.font = '9.5px ui-monospace,monospace';
     ctx.fillText(`X:${xm}m (E${eIdx}) | Z:${zm}m`, bx + 6, by + 27);
   }
@@ -4853,7 +4938,7 @@ function draw3DVolumeOn(c, interactive){
     let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5;
     if(!isCellMeasured(S.flipLR ? 1 - xN : xN, zN)) continue;
     const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
-    const anomaly = rho > 1200 || rho < 35;
+    const anomaly = isOddRho(rho, zN);
     if(S.isoOnly && !anomaly) continue;
     const shell = (ix===0||ix===nx-1||iy===0||iy===ny-1||iz===0||iz===nz-1);
     if(!S.isoOnly && !shell && !anomaly) continue;
@@ -4971,7 +5056,7 @@ function attachSectionPointer(c, getMode, redraw){
           c._hover = { xN, zN, px: lx, py: ly };
           const xm = (xN * (S.count - 1) * spM()).toFixed(1), zm = (zN * effDepth()).toFixed(1);
           const eIdx = Math.min(S.count, Math.max(1, Math.round(xN * (S.count - 1)) + 1));
-          const rho = evalSubsurface(xN, zN).toFixed(0);
+          const rho = rhoTx(shownRho(xN, zN));
           const el = document.getElementById('calReadout'); if(el) el.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
           const te = document.getElementById('tmCalReadout'); if(te) te.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
           requestAnimationFrame(redraw);
@@ -5122,8 +5207,8 @@ function openModal(id){
     t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
     const rows = S.readings.slice(0, Math.max(40, Math.min(250, S.scanIdx || 60))).map((d,idx)=>{
-      const err = (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1);
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
+      const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
   } else if(id === 'crv'){
@@ -5346,7 +5431,7 @@ function openModal(id){
       b.innerHTML = `<div class="set-ctl">${cards.map(c => c.outerHTML).join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
         <label style="font-size:13px;color:#cbd5e1">العمق المطلوب الافتراضي (m):<input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px"></label>
         <label style="font-size:13px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):<input id="cfgTon" type="number" min="100" max="10000" step="50" value="${cfg.ton}" style="width:100%;margin-top:4px"></label>
-        <button type="button" onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button></div></div>`;
+        <button type="button" onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button></div>${REAL.card()}</div>`;
       syncAllMirrors();
     } else if(spg === 'scan'){
       t.textContent = '⚡ إعدادات المسح والحقن';
@@ -5923,7 +6008,7 @@ function drawModalCurves(){
   const byZ = [...samp].sort((a,b)=>a.z-b.z).map(d=>Math.log10(Math.max(1,d.rho)));
   const byX = [...samp].sort((a,b)=>a.x-b.x).map(d=>d.rho);
   // misfit of the first readings, then of more and more of them
-  const act = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).filter(d => d.active), rmsIter = []; let sq = 0;
+  const act = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).filter(d => d.active && d.pred != null), rmsIter = []; let sq = 0;
   act.forEach((d, i) => { const e = (d.rho - d.pred) / Math.max(1, d.rho) * 100; sq += e * e; if(i === act.length - 1 || (i + 1) % Math.max(1, Math.floor(act.length / 40)) === 0) rmsIter.push(Math.sqrt(sq / (i + 1))); });
   const ipWave = [0, 100, 100, 42, 24, 14, 7, 0, -100, -100, -42, -24, -14, -7, 0];
   plot('c1', byZ.length?byZ:[1.8,2.1,2.9,3.5,2.7], '#38bdf8', ' log');
@@ -6972,7 +7057,7 @@ function exportKml(){
   dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey - SIMULATION</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
 }
 function exportCsv(){
-  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred},SIMULATION`)].join('\n'));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
 }
 
 // ================= REAL-TIME LOOP PACED BY INJECTION PULSE DURATION =================
@@ -7015,6 +7100,7 @@ setInterval(() => {
     else if(S.scanIdx >= S.readings.length){
       S.scanning = false; syncScanBtns(); saveLastSession();
       setStatus(`✅ اكتمل فحص المصفوفة الكاملة (${S.readings.length} قراءة • مدة حقن ${S.tonMs}ms × ${S.stacks})`);
+      REAL.sync(); drawMiniSection();
     }
   }
 }, 105);
@@ -8104,7 +8190,7 @@ function applySimFromUrl(){
     document.getElementById('inpTargetDepth').value = S.targetDepthM;
     document.getElementById('inpTon').value = S.tonMs;
     document.getElementById('selStacks').value = S.stacks;
-    rebuildSurvey(true);
+    REAL.use(p.r === 1); rebuildSurvey(true);
     if(p.g){ applyGridState(p.g, p.idx); S.unsaved = false; }
     if(!S.grid.on) S.scanIdx = Math.min(S.readings.length, p.idx || S.readings.length);
     syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
@@ -8274,13 +8360,18 @@ function runAiInterpretation(){
     if(d.rho < minR) minR = d.rho;
     if(d.rho > maxR) maxR = d.rho;
     sumR += d.rho;
-    const rel = (d.rho - d.pred) / Math.max(1, d.rho);
+    const rel = d.pred == null ? NaN : (d.rho - d.pred) / Math.max(1, d.rho);
     errSq += rel * rel;
   });
   const avgR = sumR / data.length;
   const rmsPct = Math.sqrt(errSq / data.length) * 100;
   const goodElec = S.electrodes.filter(e => e.rc < 2).length;
   const goodElecPct = S.electrodes.length ? Math.round((goodElec / S.electrodes.length) * 100) : 100;
+
+  const stakes = goodElecPct >= 85
+      ? `جودة تلامس الأقطاب ممتازة (${goodElecPct}% < 2kΩ) مما يعزز موثوقية التفسير.`
+      : `يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية ${goodElecPct}%) وإعادة المسح لرفع الدقة.`;
+  if(REAL.cur()){ const w = REAL.words(Math.round(minR), Math.round(maxR), Math.round(avgR), rmsPct); return { minRho: Math.round(minR), maxRho: Math.round(maxR), avgRho: Math.round(avgR), rmsPct, goodElecPct, anomalies:REAL.targets(), summary:w.summary, recommendations:[...w.tips, stakes] }; }
 
   // Cluster localized anomalies into distinct subsurface targets
   const targets = [];
@@ -8313,13 +8404,12 @@ function runAiInterpretation(){
     targets.some(t => t.kind === 'water')
       ? `رُصد نطاق منخفض المقاومة (${targets.find(t=>t.kind==='water').rho} Ω·m) عند X = ${targets.find(t=>t.kind==='water').x.toFixed(1)}m وعمق ${targets.find(t=>t.kind==='water').z.toFixed(1)}m — مؤشر واعد للرطوبة أو المياه الجوفية.`
       : 'المقاومة المنخفضة ضمن الحدود الطبقية المعتادة.',
-    goodElecPct >= 85
-      ? `جودة تلامس الأقطاب ممتازة (${goodElecPct}% < 2kΩ) مما يعزز موثوقية التفسير.`
-      : `يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية ${goodElecPct}%) وإعادة المسح لرفع الدقة.`
+    stakes
   ];
   return { minRho: Math.round(minR), maxRho: Math.round(maxR), avgRho: Math.round(avgR), rmsPct, goodElecPct, anomalies: targets, summary, recommendations };
 }
 
+const confTx = a => a.conf === '—' ? '—' : a.conf + '%';
 let _aiTargetMarkers = [];
 function renderAiTargetPinsOnMap(targets){
   try{
@@ -8331,10 +8421,10 @@ function renderAiTargetPinsOnMap(targets){
       const isVoid = a.kind === 'void';
       el.style.cssText = `display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translateY(-50%)`;
       el.innerHTML = `<div style="background:${isVoid?'linear-gradient(180deg,#fef08a,#d97706)':'linear-gradient(180deg,#7dd3fc,#0284c7)'};color:#050a14;font-weight:900;font-size:11px;padding:2px 7px;border-radius:999px;border:2px solid #ffffff;box-shadow:0 3px 12px rgba(0,0,0,.75);white-space:nowrap">📍 T${idx+1} (${a.z.toFixed(1)}m)</div><div style="background:rgba(5,10,20,.9);color:#fde047;font:700 9.5px monospace;padding:1px 5px;border-radius:5px;border:1px solid rgba(251,191,36,.5);margin-top:1px;white-space:nowrap">${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}</div><div style="width:3px;height:8px;background:#ffffff;box-shadow:0 2px 4px rgba(0,0,0,.7)"></div>`;
-      el.title = `هدف #${idx+1}: ${a.label} | العمق ${a.z.toFixed(1)}m | ${a.rho} Ω·m | ثقة ${a.conf}%`;
+      el.title = `هدف #${idx+1}: ${a.label} | العمق ${a.z.toFixed(1)}m | ${a.rho} Ω·m | ثقة ${confTx(a)}`;
       el.onclick = ev => {
         ev.stopPropagation();
-        setStatus(`📍 هدف #${idx+1} (${a.label}) — X=${a.x.toFixed(1)}m | عمق Z=${a.z.toFixed(1)}m | ρa=${a.rho} Ω·m | ثقة ${a.conf}% | GPS: ${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}`);
+        setStatus(`📍 هدف #${idx+1} (${a.label}) — X=${a.x.toFixed(1)}m | عمق Z=${a.z.toFixed(1)}m | ρa=${a.rho} Ω·m | ثقة ${confTx(a)} | GPS: ${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}`);
         map.flyTo({ center:[a.lon, a.lat], zoom:19.5, duration:700 });
       };
       const mk = new maplibregl.Marker({ element:el, anchor:'bottom' }).setLngLat([a.lon, a.lat]).addTo(map);
@@ -8386,13 +8476,13 @@ function repScale(x, l, y, w){
   for(let i = 0; i < w; i++){ x.fillStyle = ertColor(10 ** (1 + 3 * i / w), 1); x.fillRect(l + i, y, 1.5, 15); }
   x.strokeStyle = REP.soft; x.lineWidth = 1; x.strokeRect(l, y, w, 15);
   [10, 30, 100, 300, 1000, 3000, 10000].forEach(v => { const px = l + (Math.log10(v) - 1) / 3 * w; x.beginPath(); x.moveTo(px, y + 15); x.lineTo(px, y + 20); x.stroke(); repTxt(x, String(v), px, y + 32, 11, REP.soft); });
-  repTxt(x, 'المقاومة الظاهرية (أوم·م) — مقياس لوغاريتمي', l + w / 2, y + 49, 12, REP.navy);
+  repTxt(x, REAL.done() ? 'المقاومة المحسوبة (أوم·م) — مقياس لوغاريتمي' : 'المقاومة الظاهرية (أوم·م) — مقياس لوغاريتمي', l + w / 2, y + 49, 12, REP.navy);
 }
 function repSectionImg(T){
   return repFig(700, 500, (x, W, H) => {
     const l = 56, t = 44, r = 24, b = 70, A = repAxes(x, W, H, l, t, r, b), ins = A.gw * .14, path = () => { x.beginPath(); x.moveTo(l, t); x.lineTo(l + A.gw, t); x.lineTo(l + A.gw - ins, t + A.gh); x.lineTo(l + ins, t + A.gh); x.closePath(); };
     x.save(); path(); x.clip();
-    const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellMeasured(u, v)) continue; x.fillStyle = ertColor(evalSubsurface(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
+    const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellMeasured(u, v)) continue; x.fillStyle = ertColor(shownRho(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
     x.fillStyle = 'rgba(15,23,42,.45)'; repActive().forEach(d => x.fillRect(A.X(d.x) - .9, A.Z(d.z) - .9, 1.8, 1.8)); x.restore();
     path(); x.strokeStyle = REP.ink; x.lineWidth = 1.6; x.stroke();
     S.electrodes.forEach((e, i) => { const px = l + i / Math.max(1, S.count - 1) * A.gw; x.fillStyle = '#047857'; x.beginPath(); x.moveTo(px, t); x.lineTo(px - 3.5, t - 6); x.lineTo(px + 3.5, t - 6); x.fill(); });
@@ -8402,7 +8492,7 @@ function repSectionImg(T){
 function repTargetsImg(T){
   return repFig(700, 350, (x, W, H) => {
     const A = repAxes(x, W, H, 56, 44, 24, 16);
-    T.forEach(a => { x.fillStyle = a.kind === 'water' ? 'rgba(14,165,233,.25)' : 'rgba(239,68,68,.22)'; x.strokeStyle = a.kind === 'water' ? '#0369a1' : '#b91c1c'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(A.X(a.x), A.Z(a.z), spM() * .8 / A.Lm * A.gw, Math.max(1.5, a.z * .28) / 2 / A.zE * A.gh, 0, 0, 7); x.fill(); x.stroke(); });
+    T.forEach(a => { x.fillStyle = a.kind === 'water' ? 'rgba(14,165,233,.25)' : 'rgba(239,68,68,.22)'; x.strokeStyle = a.kind === 'water' ? '#0369a1' : '#b91c1c'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(A.X(a.x), A.Z(a.z), (a.lx ? a.lx / 2 : spM() * .8) / A.Lm * A.gw, (a.lz || Math.max(1.5, a.z * .28)) / 2 / A.zE * A.gh, 0, 0, 7); x.fill(); x.stroke(); });
     x.strokeStyle = REP.ink; x.lineWidth = 1.6; x.strokeRect(56, 44, A.gw, A.gh); repPins(x, T, a => ({ x:A.X(a.x), y:A.Z(a.z) }));
   });
 }
@@ -8419,7 +8509,7 @@ function repPulseImg(){
 }
 function repDepthLevels(n = 6){
   const zE = effDepth(), A = repActive();
-  return Array.from({ length:n }, (_, i) => { const a = zE * i / n, b = zE * (i + 1) / n, r = A.filter(d => d.z >= a && (d.z < b || (i === n - 1 && d.z <= b + 1e-6))), q = r.map(d => d.rho), er = r.map(d => ((d.rho - d.pred) / Math.max(1, d.rho)) ** 2);
+  return Array.from({ length:n }, (_, i) => { const a = zE * i / n, b = zE * (i + 1) / n, r = A.filter(d => d.z >= a && (d.z < b || (i === n - 1 && d.z <= b + 1e-6))), q = r.map(d => d.rho), er = r.map(d => d.pred == null ? NaN : ((d.rho - d.pred) / Math.max(1, d.rho)) ** 2);
     return { a, b, n:r.length, min:r.length ? Math.min(...q) : 0, max:r.length ? Math.max(...q) : 0, avg:r.length ? q.reduce((u, v) => u + v, 0) / r.length : 0, err:r.length ? Math.sqrt(er.reduce((u, v) => u + v, 0) / r.length) * 100 : 0, band:REP_STRATA.map((_, k) => q.filter(v => repBand(v) === k).length) }; });
 }
 function repStrataImg(){
@@ -8485,7 +8575,7 @@ function captureFourCurvesImg(){
     const on = S.tonMs, ip = Array.from({ length:41 }, (_, i) => { const t = i / 40 * on * 1.5; return [t, t <= on ? 100 : 32 * Math.exp(-(t - on) / (on * .16))]; });
     [['1. متوسط المقاومة مع العمق (أوم·م)', L.map(d => [(d.a + d.b) / 2, d.avg]), '#1d4ed8', 'العمق (م)'],
      ['2. متوسط المقاومة على طول الخط (أوم·م)', byX, '#047857', 'المسافة على الخط (م)'],
-     ['3. خطأ المطابقة مع العمق (%)', L.map(d => [(d.a + d.b) / 2, d.err]), '#be185d', 'العمق (م)'],
+     ['3. خطأ المطابقة مع العمق (%)', L.filter(d => !isNaN(d.err)).map(d => [(d.a + d.b) / 2, d.err]), '#be185d', 'العمق (م)'],
      ['4. شكل الحقن والتفريغ (رسم نظري، %)', ip, '#b45309', 'الزمن (م.ث)']].forEach((g, n) => {
       const ox = 4 + (n % 2) * 350, oy = 4 + (n >> 1) * 296, w = 342, h = 286, l = 52, t = 36, gw = w - l - 14, gh = h - t - 44, D = g[1]; if(!D.length) return;
       x.strokeStyle = '#94a3b8'; x.lineWidth = 1; x.strokeRect(ox, oy, w, h); repTxt(x, g[0], ox + w / 2, oy + 21, 13, REP.navy);
@@ -8503,7 +8593,7 @@ function buildSimulationShareUrl(cm){
     const payload = {
       lat: +S.startLat.toFixed(6), lon: +S.startLon.toFixed(6), c: S.count,
       sp: S.spacingVal, u: S.unit, a: S.arr, sc: S.scen, az: S.azDeg,
-      d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length, g: S.grid.on ? gridState() : undefined,
+      d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length, g: S.grid.on ? gridState() : undefined, r: REAL.cur() ? 1 : undefined,
       cl: cm?.clientName || '', si: cm?.siteName || ''
     };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -8586,7 +8676,7 @@ function buildAiReportHtml(cm, ai){
 
   const kindCol = a => a.kind === 'water' ? '#0369a1' : '#b91c1c';
   const anRows = ai.anomalies.length
-    ? ai.anomalies.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(spM()*1.6).toFixed(1)}×${(Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:11px">${a.lat.toFixed(6)}<br>${a.lon.toFixed(6)}</td><td class="mono"><b>${a.conf}%</b></td></tr>`).join('')
+    ? ai.anomalies.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(a.lx || spM()*1.6).toFixed(1)}×${(a.lz || Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:11px">${a.lat.toFixed(6)}<br>${a.lon.toFixed(6)}</td><td class="mono"><b>${confTx(a)}</b></td></tr>`).join('')
     : `<tr><td colspan="8" style="padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
   const rcCol = e => e.rc > 5 ? '#b91c1c' : e.rc >= 2 ? '#b45309' : '#15803d';
   const elecRow = e => `<tr><td><b>${e.id}</b></td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td></tr>`;
@@ -8615,12 +8705,12 @@ function buildAiReportHtml(cm, ai){
 
     ${page(2, `<div class="ai-kpi-grid">
         ${kpi('أعلى مقاومة (Max ρa)', `${ai.maxRho} Ω·m`)}${kpi('أقل مقاومة (Min ρa)', `${ai.minRho} Ω·m`)}${kpi('متوسط المقاومة', `${ai.avgRho} Ω·m`)}
-        ${kpi('الأقطاب الممتازة', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ', `${ai.rmsPct.toFixed(1)}%`)}${kpi('الأهداف المكتشفة', ai.anomalies.length)}
+        ${kpi('الأقطاب الممتازة', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ', pctTx(ai.rmsPct, 1))}${kpi('الأهداف المكتشفة', ai.anomalies.length)}
       </div>
       <div class="rep-box"><div class="rep-ttl">التفسير التنفيذي للنتائج:</div>${ai.summary}<ul>${ai.recommendations.map(r=>`<li>${r}</li>`).join('')}</ul></div>
       <div><div class="rep-ttl">توزيع القراءات حسب نوع التربة</div><div class="rep-bar">${strata.filter(b => b.cnt).map(b => `<i style="background:${b.col};width:${b.cnt / totalR * 100}%">${pct(b.cnt) >= 5 ? pct(b.cnt) + '%' : ''}</i>`).join('')}</div>
         <div class="rep-info" style="font-size:12.5px;gap:2px 18px;margin-top:7px">${strata.map(b => `<div>${dot(b.col)}<span>${b.name}</span></div>`).join('')}</div></div>
-      <div><div class="rep-ttl">أبرز الأهداف</div><table class="roomy"><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الثقة</th></tr></thead><tbody>${ai.anomalies.slice(0, 4).map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">${a.conf}%</td></tr>`).join('') || '<tr><td colspan="5">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>'}</tbody></table></div>`)}
+      <div><div class="rep-ttl">أبرز الأهداف</div><table class="roomy"><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الثقة</th></tr></thead><tbody>${ai.anomalies.slice(0, 4).map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">${confTx(a)}</td></tr>`).join('') || '<tr><td colspan="5">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>'}</tbody></table></div>`)}
 
     ${page(3, `<div class="rep-scroll"><table class="roomy">
         <thead><tr><th>المعيار الفني</th><th>القيمة المضبوطة</th><th>الدلالة الهندسية</th></tr></thead>
@@ -8645,14 +8735,14 @@ function buildAiReportHtml(cm, ai){
         <ul><li><b>النطاق الأزرق (&lt;45 Ω·m):</b> يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.</li>
         <li><b>النطاق الأخضر (45–500 Ω·m):</b> يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.</li>
         <li><b>النطاق الأصفر/الأحمر (&gt;900 Ω·m):</b> يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.</li></ul></div>
-      <div class="rep-box gold">النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.</div>`)}
+      <div class="rep-box gold">النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.</div>${REAL.cur() ? `<div class="rep-box gold"><span>${REAL.done() ? REAL.WEAK : REAL.WAIT}</span> <span>${REAL.NOTE}</span></div>` : ''}`)}
 
     ${page(6, `${fig(capture3dVolumeImg())}
       <div class="rep-box"><div class="rep-ttl">تحليل العمق والمجسم ثلاثي الأبعاد:</div>يعرض المجسم امتداد الأجسام الشاذة داخل النموذج حتى عمق ${effDepth().toFixed(1)} متر. المستوى المتقطع هو شريحة العمق المعروضة على الخريطة عند ${(effDepth()*S.mapSliceFrac).toFixed(1)} متر.</div>
       <div><div class="rep-ttl">المقاومة في كل مستوى عمق</div><table><thead><tr><th>العمق من → إلى (م)</th><th>عدد القراءات</th><th>الأقل (أوم·م)</th><th>المتوسط (أوم·م)</th><th>الأعلى (أوم·م)</th></tr></thead><tbody>${levels.map(d => `<tr><td class="mono">${d.a.toFixed(1)} – ${d.b.toFixed(1)}</td><td class="mono">${d.n}</td><td class="mono">${d.n ? Math.round(d.min) : '—'}</td><td class="mono"><b>${d.n ? Math.round(d.avg) : '—'}</b></td><td class="mono">${d.n ? Math.round(d.max) : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
 
     ${page(7, `${fig(captureFourCurvesImg())}
-      <div class="rep-box"><ul><li><b>المنحنى 1:</b> يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات.</li><li><b>المنحنى 2:</b> يرصد القمم والقيعان الحادة على طول المسار.</li><li><b>المنحنى 3:</b> الفرق بين القراءة والقيمة المحسوبة في كل عمق. متوسط الخطأ الكلي ${ai.rmsPct.toFixed(1)}%.</li><li><b>المنحنى 4:</b> رسم نظري لاستجابة الشحن والتفريغ عند زمن حقن ${S.tonMs}ms، وليس قياسًا.</li></ul></div>`)}
+      <div class="rep-box"><ul><li><b>المنحنى 1:</b> يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات.</li><li><b>المنحنى 2:</b> يرصد القمم والقيعان الحادة على طول المسار.</li><li><b>المنحنى 3:</b> ${isNaN(ai.rmsPct) ? REAL.WAIT : `الفرق بين القراءة والقيمة المحسوبة في كل عمق. متوسط الخطأ الكلي ${ai.rmsPct.toFixed(1)}%.`}</li><li><b>المنحنى 4:</b> رسم نظري لاستجابة الشحن والتفريغ عند زمن حقن ${S.tonMs}ms، وليس قياسًا.</li></ul></div>`)}
 
     ${page(8, `<div class="rep-scroll"><table><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الأبعاد التقديرية</th><th>المقاومة ρa</th><th>إحداثيات GPS</th><th>الثقة</th></tr></thead><tbody>${anRows}</tbody></table></div>
       ${fig(repTargetsImg(ai.anomalies), 'مواقع الأهداف على الخط وعمقها')}
@@ -8660,9 +8750,9 @@ function buildAiReportHtml(cm, ai){
 
     ${page(9, `<div class="rep-scroll"><table class="roomy"><thead><tr><th>نطاق المقاومة</th><th>التفسير الجيولوجي</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strata.map(b => `<tr><td class="mono">${dot(b.col)}<b>${b.rng}</b></td><td>${b.name}</td><td class="mono">${b.cnt}</td><td class="mono"><b>${pct(b.cnt)}%</b></td></tr>`).join('')}</tbody></table></div>
       ${fig(repStrataImg())}
-      <div class="rep-box"><b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.</div>`)}
+      <div class="rep-box">${REAL.cur() ? REAL.NOTE : `<b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.`}</div>`)}
 
-    ${page(10, `<div class="ai-kpi-grid">${kpi('نسبة الأقطاب الممتازة (&lt;2kΩ)', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ (RMS Error)', `${ai.rmsPct.toFixed(2)}%`)}${kpi('إجمالي القراءات الفعالة', active.length)}</div>
+    ${page(10, `<div class="ai-kpi-grid">${kpi('نسبة الأقطاب الممتازة (&lt;2kΩ)', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ (RMS Error)', pctTx(ai.rmsPct, 2))}${kpi('إجمالي القراءات الفعالة', active.length)}</div>
       ${fig(captureContactRcImg())}
       <div><div class="rep-ttl">أقطاب تحتاج مراجعة قبل المسح</div>${badE.length ? `<table><thead><tr><th>القطب</th><th>المسافة</th><th>مقاومة التلامس</th><th>الإجراء</th></tr></thead><tbody>${badE.slice(0, 7).map(e => `<tr><td><b>${e.id}</b></td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td><td>${e.rc > 5 ? 'رطّب التربة بماء مملّح وثبّت القطب ثم أعد الفحص' : 'رطّب التربة حول القطب إن أمكن'}</td></tr>`).join('')}</tbody></table>${badE.length > 7 ? `<div>وأقطاب أخرى: ${badE.length - 7}</div>` : ''}` : '<div class="rep-box">كل الأقطاب ضمن الحد الممتاز.</div>'}</div>
       <div class="rep-box gold">التلامس الجيد يسمح بمرور تيار كافٍ ويقلل التشويش. القطب ذو المقاومة العالية يضعف كل القراءات التي يشارك فيها.</div>`)}
@@ -9020,7 +9110,7 @@ function _buildUniversalTxt(cm, ai){
   let idx = 1;
   packLines().forEach(({ l, li, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); head.push(`${li + 1}\t${idx++}\t${r.a}\t${r.b}\t${r.m}\t${r.n}\t${r.x.toFixed(3)}\t${Y}\t${r.z.toFixed(3)}\t${r.rho.toFixed(3)}\t${q.lat}\t${q.lon}`); }); });
   const T = packTargets(ai);
-  if(T.length) head.push('', '--- TARGETS (SIMULATION) ---', ...T.map((t, i) => `T${i+1}\t${t.kind || '-'}\tX=${t.x.toFixed(2)}m\tY=${(t.y || 0).toFixed(2)}m\tDepth=${t.z.toFixed(2)}m\tRho=${Math.round(t.rho)} Ohm.m\tLat=${t.lat.toFixed(7)}\tLon=${t.lon.toFixed(7)}`));
+  if(T.length) head.push('', '--- TARGETS (SIMULATION) ---', ...T.map((t, i) => `T${i+1}\t${t.tag || t.kind || '-'}\tX=${t.x.toFixed(2)}m\tY=${(t.y || 0).toFixed(2)}m\tDepth=${t.z.toFixed(2)}m\tRho=${Math.round(t.rho)} Ohm.m\tLat=${t.lat.toFixed(7)}\tLon=${t.lon.toFixed(7)}`));
   return head.join('\r\n');
 }
 
@@ -9028,7 +9118,7 @@ function _buildSurveyKmlStr(title, ai){
   const x = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
   const pts = (S.electrodes || []).map(e => `${e.lon.toFixed(6)},${e.lat.toFixed(6)},0`).join(' ');
   const eMarks = (S.electrodes || []).map(e => `<Placemark><name>E${x(e.id)} (${(e.rc||0).toFixed(1)}k)</name><Point><coordinates>${e.lon.toFixed(6)},${e.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('');
-  const tMarks = packTargets(ai).map((t, i) => `<Placemark><name>T${i+1}: ${x(t.kind || 'Target')} (${t.z.toFixed(1)}m) - SIMULATION</name><Point><coordinates>${t.lon.toFixed(7)},${t.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
+  const tMarks = packTargets(ai).map((t, i) => `<Placemark><name>T${i+1}: ${x(t.tag || t.kind || 'Target')} (${t.z.toFixed(1)}m) - SIMULATION</name><Point><coordinates>${t.lon.toFixed(7)},${t.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(title)} - ${x(SIM_MARK)}</name><description>${x(SIM_MARK)}</description><Placemark><name>Survey Line</name><LineString><coordinates>${pts}</coordinates></LineString></Placemark>${eMarks}${tMarks}</Document></kml>`;
 }
 
@@ -11618,6 +11708,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   // newest first: date, Arabic, English
   const LOG = [
     ['2026-12-27', 'المسح المربع: الضغط على زر خط متوقف لا يضيّع قراءاته. النسخة الاحتياطية تعيد أماكن خرائط الأوفلاين. ملف RES2DINV يحمل رقم المصفوفة إذا كانت كل القراءات من نوع واحد', 'Square survey: pressing the button of a paused line no longer loses its readings. A backup brings back the places of the offline maps. The RES2DINV file carries the array number when all readings are of one kind'],
+    ['2026-12-27', 'تجربة مغلقة حتى تشغّلها من الإعدادات ثم «التحكم»: القراءات والمقطع والأهداف والخطأ من المعادلات، للخط المستقيم من 8 إلى 64 قطبًا', 'A trial, off until you turn it on in the settings, Control page: readings, section, targets and misfit from the equations, for a straight line of 8 to 64 electrodes'],
     ['2026-12-26', 'كتاب المصفوفات: أي جسم في المقطع نصدقه، وإلى أي عمق، بجدول محسوب لأربع مصفوفات', 'Arrays book: which body in a section to believe, and how deep, with a calculated table for four arrays'],
     ['2026-12-26', 'كتاب المصفوفات: من القراءات إلى المقطع، بمعالجة عكسية حقيقية محسوبة على مثال معروف. مقطع البرنامج نفسه لم يتغير بعد', 'Arrays book: from the readings to the section, with a real inversion calculated for a known example. The section of the program itself has not changed yet'],
     ['2026-12-26', 'فهرس ظاهر في أول كل كتاب: الضغط على العنوان ينقل إلى قسمه، و«رجوع للفهرس» عند كل قسم', 'Visible contents at the start of every book: a title goes to its section, and "Back to contents" stands at every section'],
@@ -12969,6 +13060,30 @@ const L10N = (() => {
   Object.assign(EN, {
     "فهرس الكتاب": "Book contents",
     "رجوع للفهرس": "Back to contents",
+    "القراءات والمقطع من المعادلات (تجربة)": "Readings and section from the equations (trial)",
+    "تُحسب القراءات من الأرض الافتراضية بالمعادلة، ويُحسب المقطع والأهداف والخطأ من القراءات وحدها بعد اكتمال المسح. تظهر أهداف أقل وبقيم أضعف، كما يحدث في الحقل.": "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.",
+    "للخط المستقيم من 8 إلى 64 قطبًا. المربع والخط المنحني يبقيان على الطريقة الحالية.": "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.",
+    "تشغيل الحساب من المعادلات": "Turn on calculation from the equations",
+    "إيقاف الحساب من المعادلات": "Turn off calculation from the equations",
+    "مقاومة أعلى من الجوار": "Higher resistivity than around it",
+    "مقاومة أقل من الجوار": "Lower resistivity than around it",
+    "اكتمل حساب المقطع من القراءات — متوسط الخطأ {}%، وعدد الأهداف {}": "Section calculated from the readings — misfit {}%, targets: {}",
+    "القراءات لا تكفي لحساب المقطع": "Too few readings to calculate the section",
+    "مقطع محسوب من القراءات": "Section calculated from the readings",
+    "متوسط الخطأ {}%": "Misfit {}%",
+    "جاري حساب المقطع — الخطوة {}": "Calculating the section — step {}",
+    "مقطع ظاهري قبل المعالجة": "Pseudosection, before inversion",
+    "المقاومة وحدها لا تحدد المادة: يلزم قياس آخر أو جس قبل أي قرار.": "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.",
+    "حساب المقطع والأهداف لم يكتمل بعد.": "The calculation of the section and targets is not complete yet.",
+    "المقطع محسوب من القراءات بالمعالجة العكسية، وقيمة الجسم فيه أضعف من قيمته الحقيقية.": "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.",
+    "عدد الأجسام التي تختلف عن الأرض المجاورة لها في المقطع المحسوب: {}.": "Bodies in the calculated section that differ from the ground beside them: {}.",
+    "لم يظهر في المقطع المحسوب جسم يختلف عن جواره مرتين أو أكثر. هذا لا يعني أن الأرض خالية: الجسم الصغير أو العميق قد لا يظهر.": "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.",
+    "المقاومة الظاهرية من {} إلى {} Ω·m بمتوسط {} Ω·m.": "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.",
+    "مقاومة أعلى من الجوار عند X = {}m وعمق {}m.": "Higher resistivity than around it at X = {}m, depth {}m.",
+    "مقاومة أقل من الجوار عند X = {}m وعمق {}m.": "Lower resistivity than around it at X = {}m, depth {}m.",
+    "لرؤية جسم أصغر: قرّب الأقطاب من بعضها، أو كرر المسح بمصفوفة أخرى.": "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.",
+    "المقاومة المحسوبة (أوم·م) — مقياس لوغاريتمي": "Calculated resistivity (Ω·m) — logarithmic scale",
+    "متوسط الخطأ {}%.": "Misfit {}%.",
   });
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
   Object.assign(EN, ARR_GUIDE.txt, { "⚠️ مساحة التخزين ممتلئة — نزل عملك غير المحفوظ في ملف ERT_Backup على جهازك": "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file", "سرعة العرض:": "Drawing speed:", "بطيء جدًا": "Very slow", "متوسط": "Medium", "سريع جدًا": "Very fast", "▲ ثابت": "▲ Fixed", "⇄ يتحرك": "⇄ Moves", "∞ بعيد وثابت": "∞ Remote and fixed", "حقن +": "Injection +", "حقن −": "Injection −", "قياس +": "Measuring +", "قياس −": "Measuring −", "المسافة الثابتة:": "Fixed distance:", "المسافة المتغيرة:": "Changing distance:", "ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.": "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.", "ثم ينتقل الترتيب ويتكرر حتى آخر الخط.": "Then the layout moves on and repeats to the end of the line.", "النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.": "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.", "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الحقن": "Injection method", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة حقن المصفوفات": "Injection methods of the arrays", "📐 طريقة حقن المصفوفات": "📐 Injection methods of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الحقن": "📐 Injection method", "📐 طريقة الحقن:": "📐 Injection method:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
@@ -13853,6 +13968,30 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   const OTHER = { fr:{
+    "Readings and section from the equations (trial)": "Mesures et section d’après les équations (essai)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Les mesures sont calculées à partir du sol simulé avec l’équation ; la section, les cibles et l’écart viennent des mesures seules, une fois le levé terminé. Les cibles sont moins nombreuses et plus faibles, comme sur le terrain.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Pour une ligne droite de 8 à 64 électrodes. Le carré et la ligne courbe gardent la méthode actuelle.",
+    "Turn on calculation from the equations": "Activer le calcul par les équations",
+    "Turn off calculation from the equations": "Arrêter le calcul par les équations",
+    "Higher resistivity than around it": "Résistivité plus forte qu’autour",
+    "Lower resistivity than around it": "Résistivité plus faible qu’autour",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Section calculée à partir des mesures — écart {} %, cibles : {}",
+    "Too few readings to calculate the section": "Trop peu de mesures pour calculer la section",
+    "Section calculated from the readings": "Section calculée à partir des mesures",
+    "Misfit {}%": "Écart {} %",
+    "Calculating the section — step {}": "Calcul de la section — étape {}",
+    "Pseudosection, before inversion": "Pseudo-section, avant inversion",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "La résistivité seule n’identifie pas le matériau : une autre mesure ou un sondage est nécessaire avant toute décision.",
+    "The calculation of the section and targets is not complete yet.": "Le calcul de la section et des cibles n’est pas encore terminé.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "La section est calculée à partir des mesures par inversion ; un corps y paraît plus faible qu’en réalité.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Corps de la section calculée qui diffèrent du sol voisin : {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Aucun corps de la section calculée ne diffère du sol voisin d’un facteur deux ou plus. Cela ne veut pas dire que le sol est vide : un corps petit ou profond peut ne pas apparaître.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Résistivité apparente de {} à {} Ω·m, moyenne {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Résistivité plus forte qu’autour à X = {}m, profondeur {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Résistivité plus faible qu’autour à X = {}m, profondeur {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Pour voir un corps plus petit : rapprochez les électrodes, ou refaites le levé avec un autre dispositif.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Résistivité calculée (Ω·m) — échelle logarithmique",
+    "Misfit {}%.": "Écart {} %.",
     "Book contents": "Sommaire",
     "Back to contents": "Retour au sommaire",
     "Help bubbles": "Bulles d’aide",
@@ -15921,6 +16060,30 @@ const L10N = (() => {
     "Open AI Voice": "Ouvrir l’assistant vocal",
     "Reset Defaults": "Valeurs par défaut"
   }, es:{
+    "Readings and section from the equations (trial)": "Lecturas y sección a partir de las ecuaciones (prueba)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Las lecturas se calculan a partir del terreno simulado con la ecuación; la sección, los objetivos y el desajuste salen solo de las lecturas al terminar el levantamiento. Aparecen menos objetivos y más débiles, como en el campo.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para una línea recta de 8 a 64 electrodos. El cuadrado y la línea curva siguen con el método actual.",
+    "Turn on calculation from the equations": "Activar el cálculo con las ecuaciones",
+    "Turn off calculation from the equations": "Detener el cálculo con las ecuaciones",
+    "Higher resistivity than around it": "Resistividad mayor que alrededor",
+    "Lower resistivity than around it": "Resistividad menor que alrededor",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Sección calculada a partir de las lecturas — desajuste {}%, objetivos: {}",
+    "Too few readings to calculate the section": "Muy pocas lecturas para calcular la sección",
+    "Section calculated from the readings": "Sección calculada a partir de las lecturas",
+    "Misfit {}%": "Desajuste {}%",
+    "Calculating the section — step {}": "Calculando la sección — paso {}",
+    "Pseudosection, before inversion": "Pseudosección, antes de la inversión",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "La resistividad sola no identifica el material: hace falta otra medición o un sondeo antes de cualquier decisión.",
+    "The calculation of the section and targets is not complete yet.": "El cálculo de la sección y de los objetivos aún no ha terminado.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "La sección se calcula a partir de las lecturas por inversión, y un cuerpo aparece en ella más débil de lo que es.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Cuerpos de la sección calculada que difieren del terreno vecino: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Ningún cuerpo de la sección calculada difiere del terreno vecino en un factor de dos o más. Esto no significa que el terreno esté vacío: un cuerpo pequeño o profundo puede no aparecer.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Resistividad aparente de {} a {} Ω·m, promedio {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Resistividad mayor que alrededor en X = {}m, profundidad {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Resistividad menor que alrededor en X = {}m, profundidad {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Para ver un cuerpo más pequeño: acerque los electrodos o repita el levantamiento con otro arreglo.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Resistividad calculada (Ω·m) — escala logarítmica",
+    "Misfit {}%.": "Desajuste {}%.",
     "Book contents": "Índice del libro",
     "Back to contents": "Volver al índice",
     "Help bubbles": "Globos de ayuda",
@@ -17986,6 +18149,30 @@ const L10N = (() => {
     "Open AI Voice": "Abrir el asistente de voz",
     "Reset Defaults": "Restablecer valores"
   }, de:{
+    "Readings and section from the equations (trial)": "Messwerte und Schnitt aus den Gleichungen (Versuch)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Die Messwerte werden mit der Gleichung aus dem simulierten Untergrund berechnet; Schnitt, Ziele und Anpassungsfehler kommen nach der Messung allein aus den Messwerten. Es erscheinen weniger und schwächere Ziele, wie im Feld.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Für eine gerade Linie mit 8 bis 64 Elektroden. Quadrat und gebogene Linie bleiben beim bisherigen Verfahren.",
+    "Turn on calculation from the equations": "Berechnung aus Gleichungen einschalten",
+    "Turn off calculation from the equations": "Berechnung aus Gleichungen ausschalten",
+    "Higher resistivity than around it": "Höherer Widerstand als daneben",
+    "Lower resistivity than around it": "Niedrigerer Widerstand als daneben",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Schnitt aus den Messwerten berechnet — Anpassungsfehler {}%, Ziele: {}",
+    "Too few readings to calculate the section": "Zu wenige Messwerte für die Berechnung des Schnitts",
+    "Section calculated from the readings": "Aus den Messwerten berechneter Schnitt",
+    "Misfit {}%": "Anpassungsfehler {}%",
+    "Calculating the section — step {}": "Schnitt wird berechnet — Schritt {}",
+    "Pseudosection, before inversion": "Pseudosektion, vor der Inversion",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Der spezifische Widerstand allein bestimmt das Material nicht: Vor jeder Entscheidung ist eine weitere Messung oder eine Bohrung nötig.",
+    "The calculation of the section and targets is not complete yet.": "Die Berechnung von Schnitt und Zielen ist noch nicht fertig.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Der Schnitt ist durch Inversion aus den Messwerten berechnet; ein Körper erscheint darin schwächer, als er ist.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Körper im berechneten Schnitt, die sich vom Boden daneben unterscheiden: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Kein Körper im berechneten Schnitt weicht um das Zweifache oder mehr vom Boden daneben ab. Das heißt nicht, dass der Untergrund leer ist: Ein kleiner oder tiefer Körper kann unsichtbar bleiben.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Scheinbarer spezifischer Widerstand von {} bis {} Ω·m, Mittel {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Höherer Widerstand als daneben bei X = {}m, Tiefe {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Niedrigerer Widerstand als daneben bei X = {}m, Tiefe {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Um einen kleineren Körper zu sehen: Elektroden enger setzen oder mit einer anderen Anordnung erneut messen.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Berechneter spezifischer Widerstand (Ω·m) — logarithmische Skala",
+    "Misfit {}%.": "Anpassungsfehler {}%.",
     "Book contents": "Inhaltsverzeichnis",
     "Back to contents": "Zurück zum Inhaltsverzeichnis",
     "Help bubbles": "Hilfeblasen",
@@ -20051,6 +20238,30 @@ const L10N = (() => {
     "Open AI Voice": "Sprachassistent öffnen",
     "Reset Defaults": "Standard wiederherstellen"
   }, tr:{
+    "Readings and section from the equations (trial)": "Denklemlerden ölçümler ve kesit (deneme)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Ölçümler benzetim zemininden denklemle hesaplanır; kesit, hedefler ve çakışmazlık ise tarama bitince yalnız ölçümlerden hesaplanır. Sahada olduğu gibi daha az ve daha zayıf hedef görünür.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8 ile 64 elektrotlu düz hat için. Kare ve bükük hat şimdiki yöntemde kalır.",
+    "Turn on calculation from the equations": "Denklemlerle hesaplamayı aç",
+    "Turn off calculation from the equations": "Denklemlerle hesaplamayı kapat",
+    "Higher resistivity than around it": "Çevresinden yüksek özdirenç",
+    "Lower resistivity than around it": "Çevresinden düşük özdirenç",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Kesit ölçümlerden hesaplandı — çakışmazlık {}%, hedef sayısı: {}",
+    "Too few readings to calculate the section": "Kesiti hesaplamak için ölçüm yetersiz",
+    "Section calculated from the readings": "Ölçümlerden hesaplanan kesit",
+    "Misfit {}%": "Çakışmazlık {}%",
+    "Calculating the section — step {}": "Kesit hesaplanıyor — adım {}",
+    "Pseudosection, before inversion": "Yapma kesit, ters çözümden önce",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Özdirenç tek başına malzemeyi belirlemez: karardan önce başka bir ölçüm veya sondaj gerekir.",
+    "The calculation of the section and targets is not complete yet.": "Kesit ve hedeflerin hesabı henüz bitmedi.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Kesit ölçümlerden ters çözümle hesaplandı; bir cisim burada gerçekte olduğundan daha zayıf görünür.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Hesaplanan kesitte yanındaki zeminden farklı cisim sayısı: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Hesaplanan kesitte yanındaki zeminden iki kat veya daha fazla farklı bir cisim yok. Bu, zeminin boş olduğu anlamına gelmez: küçük veya derin bir cisim görünmeyebilir.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Görünür özdirenç {} ile {} Ω·m arasında, ortalama {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Çevresinden yüksek özdirenç: X = {}m, derinlik {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Çevresinden düşük özdirenç: X = {}m, derinlik {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Daha küçük bir cismi görmek için elektrotları yaklaştırın veya taramayı başka bir dizilimle yineleyin.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Hesaplanan özdirenç (Ω·m) — logaritmik ölçek",
+    "Misfit {}%.": "Çakışmazlık {}%.",
     "Book contents": "İçindekiler",
     "Back to contents": "İçindekilere dön",
     "Help bubbles": "Yardım balonları",
@@ -22116,6 +22327,30 @@ const L10N = (() => {
     "Open AI Voice": "Sesli asistanı aç",
     "Reset Defaults": "Varsayılana dön"
   }, zh:{
+    "Readings and section from the equations (trial)": "由方程计算读数和剖面（试用）",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "读数由方程从模拟地层计算；测量完成后，剖面、目标和拟合误差仅由读数计算。目标会更少、更弱，与野外情况一致。",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "适用于 8 至 64 个电极的直线。方形测区和弯曲测线仍用现有方法。",
+    "Turn on calculation from the equations": "开启方程计算",
+    "Turn off calculation from the equations": "关闭方程计算",
+    "Higher resistivity than around it": "电阻率高于周围",
+    "Lower resistivity than around it": "电阻率低于周围",
+    "Section calculated from the readings — misfit {}%, targets: {}": "已由读数算出剖面 — 拟合误差 {}%，目标数：{}",
+    "Too few readings to calculate the section": "读数太少，无法计算剖面",
+    "Section calculated from the readings": "由读数计算的剖面",
+    "Misfit {}%": "拟合误差 {}%",
+    "Calculating the section — step {}": "正在计算剖面 — 第 {} 步",
+    "Pseudosection, before inversion": "视电阻率拟断面（反演前）",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "仅凭电阻率不能确定物质：做任何决定前需要其他测量或钻探。",
+    "The calculation of the section and targets is not complete yet.": "剖面和目标的计算尚未完成。",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "剖面由读数反演得到，其中的异常体比实际更弱。",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "计算剖面中与旁边地层不同的异常体数量：{}。",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "计算剖面中没有与旁边地层相差两倍或以上的异常体。这不表示地下没有东西：小的或深的异常体可能显示不出来。",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "视电阻率 {} 至 {} Ω·m，平均 {} Ω·m。",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "电阻率高于周围：X = {}m，深度 {}m。",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "电阻率低于周围：X = {}m，深度 {}m。",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "要看到更小的异常体：缩小电极距，或换一种装置重新测量。",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "计算电阻率 (Ω·m) — 对数刻度",
+    "Misfit {}%.": "拟合误差 {}%。",
     "Book contents": "目录",
     "Back to contents": "返回目录",
     "Help bubbles": "帮助气泡",
@@ -24184,6 +24419,30 @@ const L10N = (() => {
     "Open AI Voice": "打开语音助手",
     "Reset Defaults": "恢复默认"
   }, ja:{
+    "Readings and section from the equations (trial)": "方程式による測定値と断面（試用）",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "測定値は模擬地盤から方程式で計算し、断面・ターゲット・残差は測定完了後に測定値だけから計算します。現場と同じく、ターゲットは少なく弱く現れます。",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8～64 電極の直線測線用です。正方形と曲がった測線は今の方法のままです。",
+    "Turn on calculation from the equations": "方程式による計算をオンにする",
+    "Turn off calculation from the equations": "方程式による計算をオフにする",
+    "Higher resistivity than around it": "周囲より高い比抵抗",
+    "Lower resistivity than around it": "周囲より低い比抵抗",
+    "Section calculated from the readings — misfit {}%, targets: {}": "測定値から断面を計算しました — 残差 {}%、ターゲット数: {}",
+    "Too few readings to calculate the section": "測定値が少なすぎて断面を計算できません",
+    "Section calculated from the readings": "測定値から計算した断面",
+    "Misfit {}%": "残差 {}%",
+    "Calculating the section — step {}": "断面を計算中 — ステップ {}",
+    "Pseudosection, before inversion": "見かけ比抵抗の擬似断面（逆解析前）",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "比抵抗だけでは物質は決まりません。判断の前に別の測定かボーリングが必要です。",
+    "The calculation of the section and targets is not complete yet.": "断面とターゲットの計算はまだ終わっていません。",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "断面は測定値の逆解析で計算したもので、異常体は実際より弱く現れます。",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "計算した断面で隣の地盤と異なる異常体の数: {}。",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "計算した断面には、隣の地盤と 二倍以上異なる異常体はありません。地下に何もないという意味ではありません。小さい、または深い異常体は現れないことがあります。",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "見かけ比抵抗 {}～{} Ω·m、平均 {} Ω·m。",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "周囲より高い比抵抗: X = {}m、深度 {}m。",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "周囲より低い比抵抗: X = {}m、深度 {}m。",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "より小さい異常体を見るには、電極間隔を狭めるか、別の電極配置で測定し直してください。",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "計算した比抵抗 (Ω·m) — 対数目盛",
+    "Misfit {}%.": "残差 {}%。",
     "Book contents": "目次",
     "Back to contents": "目次に戻る",
     "Help bubbles": "ヘルプの吹き出し",
@@ -26252,6 +26511,30 @@ const L10N = (() => {
     "Open AI Voice": "音声アシスタントを開く",
     "Reset Defaults": "初期設定に戻す"
   }, ko:{
+    "Readings and section from the equations (trial)": "방정식으로 구한 측정값과 단면 (시험)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "측정값은 모의 지반에서 방정식으로 계산하고, 단면·목표·적합 오차는 측정이 끝난 뒤 측정값만으로 계산합니다. 현장처럼 목표가 더 적고 약하게 나타납니다.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "전극 8~64개의 직선 측선용입니다. 정사각형과 굽은 측선은 현재 방식을 그대로 씁니다.",
+    "Turn on calculation from the equations": "방정식 계산 켜기",
+    "Turn off calculation from the equations": "방정식 계산 끄기",
+    "Higher resistivity than around it": "주변보다 높은 비저항",
+    "Lower resistivity than around it": "주변보다 낮은 비저항",
+    "Section calculated from the readings — misfit {}%, targets: {}": "측정값으로 단면 계산 완료 — 적합 오차 {}%, 목표 수: {}",
+    "Too few readings to calculate the section": "측정값이 너무 적어 단면을 계산할 수 없습니다",
+    "Section calculated from the readings": "측정값으로 계산한 단면",
+    "Misfit {}%": "적합 오차 {}%",
+    "Calculating the section — step {}": "단면 계산 중 — {}단계",
+    "Pseudosection, before inversion": "겉보기비저항 가단면 (역산 전)",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "비저항만으로는 물질을 알 수 없습니다. 결정하기 전에 다른 측정이나 시추가 필요합니다.",
+    "The calculation of the section and targets is not complete yet.": "단면과 목표 계산이 아직 끝나지 않았습니다.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "단면은 측정값을 역산하여 계산했으며, 이상체는 실제보다 약하게 나타납니다.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "계산한 단면에서 옆 지반과 다른 이상체 수: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "계산한 단면에 옆 지반과 두 배 이상 다른 이상체가 없습니다. 지하가 비어 있다는 뜻은 아닙니다. 작거나 깊은 이상체는 나타나지 않을 수 있습니다.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "겉보기비저항 {}~{} Ω·m, 평균 {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "주변보다 높은 비저항: X = {}m, 깊이 {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "주변보다 낮은 비저항: X = {}m, 깊이 {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "더 작은 이상체를 보려면 전극 간격을 좁히거나 다른 전극배열로 다시 측정하세요.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "계산한 비저항 (Ω·m) — 로그 눈금",
+    "Misfit {}%.": "적합 오차 {}%.",
     "Book contents": "목차",
     "Back to contents": "목차로 돌아가기",
     "Help bubbles": "도움말 풍선",
@@ -28320,6 +28603,30 @@ const L10N = (() => {
     "Open AI Voice": "음성 도우미 열기",
     "Reset Defaults": "기본값으로 되돌리기"
   }, pt:{
+    "Readings and section from the equations (trial)": "Leituras e seção a partir das equações (teste)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "As leituras são calculadas do solo simulado com a equação; a seção, os alvos e o desajuste vêm só das leituras quando o levantamento termina. Aparecem menos alvos e mais fracos, como no campo.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para uma linha reta de 8 a 64 eletrodos. O quadrado e a linha curva continuam no método atual.",
+    "Turn on calculation from the equations": "Ligar o cálculo pelas equações",
+    "Turn off calculation from the equations": "Desligar o cálculo pelas equações",
+    "Higher resistivity than around it": "Resistividade maior que ao redor",
+    "Lower resistivity than around it": "Resistividade menor que ao redor",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Seção calculada das leituras — desajuste {}%, alvos: {}",
+    "Too few readings to calculate the section": "Leituras insuficientes para calcular a seção",
+    "Section calculated from the readings": "Seção calculada das leituras",
+    "Misfit {}%": "Desajuste {}%",
+    "Calculating the section — step {}": "Calculando a seção — passo {}",
+    "Pseudosection, before inversion": "Pseudosseção, antes da inversão",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "A resistividade sozinha não identifica o material: é preciso outra medição ou uma sondagem antes de qualquer decisão.",
+    "The calculation of the section and targets is not complete yet.": "O cálculo da seção e dos alvos ainda não terminou.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "A seção é calculada das leituras por inversão, e um corpo aparece nela mais fraco do que é.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Corpos na seção calculada que diferem do solo ao lado: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Nenhum corpo na seção calculada difere do solo ao lado em duas vezes ou mais. Isso não significa que o solo está vazio: um corpo pequeno ou profundo pode não aparecer.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Resistividade aparente de {} a {} Ω·m, média {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Resistividade maior que ao redor em X = {}m, profundidade {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Resistividade menor que ao redor em X = {}m, profundidade {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Para ver um corpo menor: aproxime os eletrodos ou repita o levantamento com outro arranjo.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Resistividade calculada (Ω·m) — escala logarítmica",
+    "Misfit {}%.": "Desajuste {}%.",
     "Book contents": "Sumário",
     "Back to contents": "Voltar ao sumário",
     "Help bubbles": "Balões de ajuda",
@@ -30388,6 +30695,30 @@ const L10N = (() => {
     "Open AI Voice": "Abrir o assistente de voz",
     "Reset Defaults": "Restaurar padrão"
   }, it:{
+    "Readings and section from the equations (trial)": "Letture e sezione dalle equazioni (prova)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Le letture sono calcolate dal terreno simulato con l’equazione; la sezione, gli obiettivi e lo scarto vengono dalle sole letture a rilievo finito. Appaiono meno obiettivi e più deboli, come sul campo.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Per una linea retta da 8 a 64 elettrodi. Il quadrato e la linea curva restano con il metodo attuale.",
+    "Turn on calculation from the equations": "Attiva il calcolo dalle equazioni",
+    "Turn off calculation from the equations": "Disattiva il calcolo dalle equazioni",
+    "Higher resistivity than around it": "Resistività maggiore che intorno",
+    "Lower resistivity than around it": "Resistività minore che intorno",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Sezione calcolata dalle letture — scarto {}%, obiettivi: {}",
+    "Too few readings to calculate the section": "Letture insufficienti per calcolare la sezione",
+    "Section calculated from the readings": "Sezione calcolata dalle letture",
+    "Misfit {}%": "Scarto {}%",
+    "Calculating the section — step {}": "Calcolo della sezione — passo {}",
+    "Pseudosection, before inversion": "Pseudosezione, prima dell’inversione",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "La resistività da sola non identifica il materiale: serve un’altra misura o un sondaggio prima di ogni decisione.",
+    "The calculation of the section and targets is not complete yet.": "Il calcolo della sezione e degli obiettivi non è ancora finito.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "La sezione è calcolata dalle letture per inversione e un corpo vi appare più debole di quanto sia.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Corpi della sezione calcolata diversi dal terreno accanto: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Nessun corpo della sezione calcolata differisce dal terreno accanto di due volte o più. Non significa che il terreno sia vuoto: un corpo piccolo o profondo può non apparire.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Resistività apparente da {} a {} Ω·m, media {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Resistività maggiore che intorno a X = {}m, profondità {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Resistività minore che intorno a X = {}m, profondità {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Per vedere un corpo più piccolo: avvicina gli elettrodi o ripeti il rilievo con un’altra configurazione.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Resistività calcolata (Ω·m) — scala logaritmica",
+    "Misfit {}%.": "Scarto {}%.",
     "Book contents": "Indice del libro",
     "Back to contents": "Torna all’indice",
     "Microcontroller compatibility": "Compatibilità del microcontrollore",
@@ -32456,6 +32787,30 @@ const L10N = (() => {
     "Open AI Voice": "Apri l'assistente vocale",
     "Reset Defaults": "Ripristina valori predefiniti"
   }, nl:{
+    "Readings and section from the equations (trial)": "Metingen en doorsnede uit de vergelijkingen (proef)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "De meetwaarden worden met de vergelijking uit de gesimuleerde grond berekend; de doorsnede, doelen en afwijking komen na de meting alleen uit de meetwaarden. Er verschijnen minder en zwakkere doelen, zoals in het veld.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Voor een rechte lijn van 8 tot 64 elektroden. Het vierkant en de gebogen lijn houden de huidige methode.",
+    "Turn on calculation from the equations": "Berekening uit vergelijkingen aanzetten",
+    "Turn off calculation from the equations": "Berekening uit vergelijkingen uitzetten",
+    "Higher resistivity than around it": "Hogere weerstand dan ernaast",
+    "Lower resistivity than around it": "Lagere weerstand dan ernaast",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Doorsnede uit de meetwaarden berekend — afwijking {}%, doelen: {}",
+    "Too few readings to calculate the section": "Te weinig meetwaarden om de doorsnede te berekenen",
+    "Section calculated from the readings": "Doorsnede berekend uit de meetwaarden",
+    "Misfit {}%": "Afwijking {}%",
+    "Calculating the section — step {}": "Doorsnede wordt berekend — stap {}",
+    "Pseudosection, before inversion": "Pseudosectie, vóór inversie",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Weerstand alleen bepaalt het materiaal niet: vóór elke beslissing is een andere meting of een boring nodig.",
+    "The calculation of the section and targets is not complete yet.": "De berekening van de doorsnede en de doelen is nog niet klaar.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "De doorsnede is door inversie uit de meetwaarden berekend; een lichaam lijkt erin zwakker dan het is.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Lichamen in de berekende doorsnede die verschillen van de grond ernaast: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Geen lichaam in de berekende doorsnede verschilt twee keer of meer van de grond ernaast. Dat betekent niet dat de grond leeg is: een klein of diep lichaam kan onzichtbaar blijven.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Schijnbare soortelijke weerstand van {} tot {} Ω·m, gemiddeld {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Hogere weerstand dan ernaast bij X = {}m, diepte {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Lagere weerstand dan ernaast bij X = {}m, diepte {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Om een kleiner lichaam te zien: zet de elektroden dichter bij elkaar of meet opnieuw met een andere opstelling.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Berekende soortelijke weerstand (Ω·m) — logaritmische schaal",
+    "Misfit {}%.": "Afwijking {}%.",
     "Book contents": "Inhoudsopgave",
     "Back to contents": "Terug naar de inhoudsopgave",
     "Save, open and export surveys": "Metingen opslaan, openen en exporteren",
@@ -34524,6 +34879,30 @@ const L10N = (() => {
     "↺ Original settings": "↺ Oorspronkelijke instellingen",
     "The settings are saved on this device by themselves.": "De instellingen worden vanzelf op dit apparaat opgeslagen."
   }, pl:{
+    "Readings and section from the equations (trial)": "Odczyty i przekrój z równań (próba)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Odczyty są liczone równaniem z symulowanego gruntu, a przekrój, cele i błąd dopasowania tylko z odczytów, po zakończeniu pomiaru. Celów jest mniej i są słabsze, jak w terenie.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dla prostej linii od 8 do 64 elektrod. Kwadrat i linia zakrzywiona pozostają przy obecnej metodzie.",
+    "Turn on calculation from the equations": "Włącz obliczenia z równań",
+    "Turn off calculation from the equations": "Wyłącz obliczenia z równań",
+    "Higher resistivity than around it": "Oporność wyższa niż obok",
+    "Lower resistivity than around it": "Oporność niższa niż obok",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Przekrój obliczony z odczytów — błąd dopasowania {}%, cele: {}",
+    "Too few readings to calculate the section": "Za mało odczytów, aby obliczyć przekrój",
+    "Section calculated from the readings": "Przekrój obliczony z odczytów",
+    "Misfit {}%": "Błąd dopasowania {}%",
+    "Calculating the section — step {}": "Obliczanie przekroju — krok {}",
+    "Pseudosection, before inversion": "Pseudoprzekrój, przed inwersją",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Sama oporność nie określa materiału: przed decyzją potrzebny jest inny pomiar lub wiercenie.",
+    "The calculation of the section and targets is not complete yet.": "Obliczenie przekroju i celów jeszcze się nie zakończyło.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Przekrój obliczono z odczytów przez inwersję; ciało wygląda w nim słabiej niż w rzeczywistości.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Ciała w obliczonym przekroju różne od gruntu obok: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Żadne ciało w obliczonym przekroju nie różni się od gruntu obok dwukrotnie lub więcej. Nie znaczy to, że grunt jest pusty: małe lub głębokie ciało może być niewidoczne.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Oporność pozorna od {} do {} Ω·m, średnio {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Oporność wyższa niż obok: X = {}m, głębokość {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Oporność niższa niż obok: X = {}m, głębokość {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Aby zobaczyć mniejsze ciało, ustaw elektrody bliżej siebie lub powtórz pomiar innym układem.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Oporność obliczona (Ω·m) — skala logarytmiczna",
+    "Misfit {}%.": "Błąd dopasowania {}%.",
     "Book contents": "Spis treści",
     "Back to contents": "Wróć do spisu treści",
     "Save, open and export surveys": "Zapis, otwieranie i eksport pomiarów",
@@ -36592,6 +36971,30 @@ const L10N = (() => {
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Niebieskie punkty to wykonane odczyty; blade czekają, aż kształt układu będzie pełny.",
     "a is the distance between two stakes; 3a means three times that.": "a to odległość między dwoma palikami; 3a oznacza trzy razy tyle."
   }, id:{
+    "Readings and section from the equations (trial)": "Bacaan dan penampang dari persamaan (uji coba)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Bacaan dihitung dari tanah simulasi dengan persamaan; penampang, target, dan galat pencocokan dihitung hanya dari bacaan setelah survei selesai. Target lebih sedikit dan lebih lemah, seperti di lapangan.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Untuk lintasan lurus dengan 8 sampai 64 elektroda. Persegi dan lintasan melengkung tetap memakai cara sekarang.",
+    "Turn on calculation from the equations": "Nyalakan hitungan dari persamaan",
+    "Turn off calculation from the equations": "Matikan hitungan dari persamaan",
+    "Higher resistivity than around it": "Resistivitas lebih tinggi dari sekitarnya",
+    "Lower resistivity than around it": "Resistivitas lebih rendah dari sekitarnya",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Penampang dihitung dari bacaan — galat pencocokan {}%, target: {}",
+    "Too few readings to calculate the section": "Bacaan terlalu sedikit untuk menghitung penampang",
+    "Section calculated from the readings": "Penampang dihitung dari bacaan",
+    "Misfit {}%": "Galat pencocokan {}%",
+    "Calculating the section — step {}": "Menghitung penampang — langkah {}",
+    "Pseudosection, before inversion": "Penampang semu, sebelum inversi",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Resistivitas saja tidak menentukan bahan: perlu pengukuran lain atau pengeboran sebelum mengambil keputusan.",
+    "The calculation of the section and targets is not complete yet.": "Hitungan penampang dan target belum selesai.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Penampang dihitung dari bacaan dengan inversi, dan benda di dalamnya tampak lebih lemah dari sebenarnya.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Benda di penampang hitungan yang berbeda dari tanah di sampingnya: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Tidak ada benda di penampang hitungan yang berbeda dua kali atau lebih dari tanah di sampingnya. Ini tidak berarti tanah itu kosong: benda kecil atau dalam bisa tidak tampak.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Resistivitas semu dari {} sampai {} Ω·m, rata-rata {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Resistivitas lebih tinggi dari sekitarnya di X = {}m, kedalaman {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Resistivitas lebih rendah dari sekitarnya di X = {}m, kedalaman {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Untuk melihat benda lebih kecil: rapatkan elektroda, atau ulangi survei dengan konfigurasi lain.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Resistivitas hasil hitungan (Ω·m) — skala logaritmik",
+    "Misfit {}%.": "Galat pencocokan {}%.",
     "Book contents": "Daftar isi",
     "Back to contents": "Kembali ke daftar isi",
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Penyimpanan penuh — pekerjaan yang belum disimpan telah diunduh sebagai berkas ERT_Backup",
@@ -38665,6 +39068,30 @@ const L10N = (() => {
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Jarak B: paling sedikit 5 kali jarak A–M terpanjang = 500 m.",
     "a is the distance between two stakes; 3a means three times that.": "a adalah jarak antara dua patok; 3a berarti tiga kalinya."
   }, uk:{
+    "Readings and section from the equations (trial)": "Вимірювання та розріз за рівняннями (проба)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Вимірювання розраховуються за рівнянням для модельного ґрунту, а розріз, цілі й нев’язка — лише за вимірюваннями після завершення зйомки. Цілей менше і вони слабші, як у полі.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямої лінії від 8 до 64 електродів. Квадрат і вигнута лінія лишаються на теперішньому способі.",
+    "Turn on calculation from the equations": "Увімкнути розрахунок за рівняннями",
+    "Turn off calculation from the equations": "Вимкнути розрахунок за рівняннями",
+    "Higher resistivity than around it": "Опір вищий, ніж поруч",
+    "Lower resistivity than around it": "Опір нижчий, ніж поруч",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Розріз розраховано за вимірюваннями — нев’язка {}%, цілей: {}",
+    "Too few readings to calculate the section": "Замало вимірювань для розрахунку розрізу",
+    "Section calculated from the readings": "Розріз, розрахований за вимірюваннями",
+    "Misfit {}%": "Нев’язка {}%",
+    "Calculating the section — step {}": "Розрахунок розрізу — крок {}",
+    "Pseudosection, before inversion": "Псевдорозріз, до інверсії",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Сам лише опір не визначає матеріал: перед рішенням потрібне інше вимірювання або свердловина.",
+    "The calculation of the section and targets is not complete yet.": "Розрахунок розрізу й цілей ще не завершено.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Розріз розраховано за вимірюваннями методом інверсії; тіло в ньому виглядає слабшим, ніж насправді.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Тіл у розрахованому розрізі, що відрізняються від ґрунту поруч: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "У розрахованому розрізі немає тіла, яке відрізняється від ґрунту поруч удвічі або більше. Це не означає, що там порожньо: мале або глибоке тіло може не проявитися.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Уявний опір від {} до {} Ω·m, середній {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Опір вищий, ніж поруч: X = {}m, глибина {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Опір нижчий, ніж поруч: X = {}m, глибина {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Щоб побачити менше тіло, поставте електроди ближче або повторіть зйомку іншою установкою.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Розрахований опір (Ω·m) — логарифмічна шкала",
+    "Misfit {}%.": "Нев’язка {}%.",
     "Book contents": "Зміст книги",
     "Back to contents": "Назад до змісту",
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Пам’ять заповнена — незбережену роботу завантажено у файл ERT_Backup",
@@ -40733,6 +41160,30 @@ const L10N = (() => {
     "(UTC+09:00) Osaka, Sapporo, Tokyo": "(UTC+09:00) Осака, Саппоро, Токіо",
     "(UTC+10:00) Canberra, Melbourne, Sydney": "(UTC+10:00) Канберра, Мельбурн, Сідней",
   }, vi:{
+    "Readings and section from the equations (trial)": "Số đo và mặt cắt từ phương trình (thử nghiệm)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Số đo được tính từ nền đất mô phỏng bằng phương trình; mặt cắt, mục tiêu và độ lệch chỉ được tính từ số đo sau khi đo xong. Mục tiêu ít hơn và yếu hơn, như ngoài thực địa.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dùng cho tuyến thẳng từ 8 đến 64 điện cực. Ô vuông và tuyến cong vẫn theo cách hiện nay.",
+    "Turn on calculation from the equations": "Bật tính toán từ phương trình",
+    "Turn off calculation from the equations": "Tắt tính toán từ phương trình",
+    "Higher resistivity than around it": "Điện trở suất cao hơn xung quanh",
+    "Lower resistivity than around it": "Điện trở suất thấp hơn xung quanh",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Đã tính mặt cắt từ số đo — độ lệch {}%, số mục tiêu: {}",
+    "Too few readings to calculate the section": "Quá ít số đo để tính mặt cắt",
+    "Section calculated from the readings": "Mặt cắt tính từ số đo",
+    "Misfit {}%": "Độ lệch {}%",
+    "Calculating the section — step {}": "Đang tính mặt cắt — bước {}",
+    "Pseudosection, before inversion": "Mặt cắt biểu kiến, trước nghịch đảo",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Chỉ điện trở suất thì không xác định được vật liệu: cần phép đo khác hoặc khoan trước khi quyết định.",
+    "The calculation of the section and targets is not complete yet.": "Việc tính mặt cắt và mục tiêu chưa xong.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Mặt cắt được tính từ số đo bằng nghịch đảo, và vật thể trong đó yếu hơn thực tế.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Số vật thể trong mặt cắt tính được khác với đất bên cạnh: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "Không có vật thể nào trong mặt cắt tính được khác đất bên cạnh từ hai lần trở lên. Điều này không có nghĩa là đất trống: vật thể nhỏ hoặc sâu có thể không hiện ra.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Điện trở suất biểu kiến từ {} đến {} Ω·m, trung bình {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Điện trở suất cao hơn xung quanh tại X = {}m, độ sâu {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Điện trở suất thấp hơn xung quanh tại X = {}m, độ sâu {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Để thấy vật thể nhỏ hơn: đặt điện cực gần nhau hơn, hoặc đo lại bằng hệ điện cực khác.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Điện trở suất tính được (Ω·m) — thang logarit",
+    "Misfit {}%.": "Độ lệch {}%.",
     "📡 Offline field mode and app install (PWA)": "📡 Chế độ thực địa ngoại tuyến và cài đặt ứng dụng (PWA)",
     "🔌 Microcontroller": "🔌 Vi điều khiển",
     "Microcontroller Link": "Kết nối vi điều khiển",
@@ -42801,6 +43252,30 @@ const L10N = (() => {
     "Back to contents": "Về mục lục",
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Bộ nhớ đã đầy — việc chưa lưu đã được tải về thành tệp ERT_Backup",
   }, ru:{
+    "Readings and section from the equations (trial)": "Измерения и разрез по уравнениям (проба)",
+    "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Измерения рассчитываются по уравнению для модельного грунта, а разрез, цели и невязка — только по измерениям после завершения съёмки. Целей меньше и они слабее, как в поле.",
+    "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямой линии от 8 до 64 электродов. Квадрат и изогнутая линия остаются на прежнем способе.",
+    "Turn on calculation from the equations": "Включить расчёт по уравнениям",
+    "Turn off calculation from the equations": "Выключить расчёт по уравнениям",
+    "Higher resistivity than around it": "Сопротивление выше, чем рядом",
+    "Lower resistivity than around it": "Сопротивление ниже, чем рядом",
+    "Section calculated from the readings — misfit {}%, targets: {}": "Разрез рассчитан по измерениям — невязка {}%, целей: {}",
+    "Too few readings to calculate the section": "Слишком мало измерений для расчёта разреза",
+    "Section calculated from the readings": "Разрез, рассчитанный по измерениям",
+    "Misfit {}%": "Невязка {}%",
+    "Calculating the section — step {}": "Расчёт разреза — шаг {}",
+    "Pseudosection, before inversion": "Псевдоразрез, до инверсии",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Одно сопротивление не определяет материал: до любого решения нужно другое измерение или скважина.",
+    "The calculation of the section and targets is not complete yet.": "Расчёт разреза и целей ещё не завершён.",
+    "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Разрез рассчитан по измерениям методом инверсии; тело в нём выглядит слабее, чем на самом деле.",
+    "Bodies in the calculated section that differ from the ground beside them: {}.": "Тел в рассчитанном разрезе, отличающихся от соседнего грунта: {}.",
+    "No body in the calculated section differs twofold or more from the ground beside it. This does not mean the ground is empty: a small or deep body may not show.": "В рассчитанном разрезе нет тела, которое отличается от соседнего грунта в два раза или больше. Это не значит, что там пусто: малое или глубокое тело может не проявиться.",
+    "Apparent resistivity from {} to {} Ω·m, average {} Ω·m.": "Кажущееся сопротивление от {} до {} Ω·m, среднее {} Ω·m.",
+    "Higher resistivity than around it at X = {}m, depth {}m.": "Сопротивление выше, чем рядом: X = {}m, глубина {}m.",
+    "Lower resistivity than around it at X = {}m, depth {}m.": "Сопротивление ниже, чем рядом: X = {}m, глубина {}m.",
+    "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Чтобы увидеть меньшее тело, поставьте электроды ближе или повторите съёмку другой установкой.",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Рассчитанное сопротивление (Ω·m) — логарифмическая шкала",
+    "Misfit {}%.": "Невязка {}%.",
     "Book contents": "Оглавление",
     "Back to contents": "Вернуться к оглавлению",
     "Help bubbles": "Всплывающие подсказки",
