@@ -96,7 +96,7 @@ window.ERT_BOOKS.REFS = [
       w:['نموذج Waxman-Smits في كتاب القوانين. شرح فقط.', 'The Waxman-Smits model in the book of laws. Explanation only.'], at:['laws', 1] } ] },
   { g:['ملفات التصدير وبرامج التحليل', 'Export files and analysis programs'], list:[
     { t:'RES2DINV manual', by:'Seequent', y:'2025', read:'part', u:'https://help.seequent.com/ResXDinv/en-GB/Content/Resources/DownloadableAssets/Res2DInv_Manual.pdf',
-      p:['القسم 7.2: صيغة المصفوفة العامة، رقم 11', 'Section 7.2: general array format, number 11'],
+      p:['القسم 7.2 والملحق A: صيغة المصفوفة العامة رقم 11، وأرقام المصفوفات في السطر 4', 'Section 7.2 and Appendix A: general array format number 11, and the array numbers of line 4'],
       w:['ملف `02_RES2DINV`. لم يُجرب بعد فتحه في البرنامج نفسه.', 'The file `02_RES2DINV`. Opening it in the program itself has not been tried yet.'], at:['res2dinv_manual', 1] },
     { t:'RES3DINVx64 manual', by:'Seequent', y:'', read:'part', u:'https://help.seequent.com/ResXDinv/en-GB/Content/Resources/DownloadableAssets/Res3dinvx64.pdf',
       p:['القسم 7.1.1: شبكة المسح المنتظمة والمصفوفة رقم 11', 'Section 7.1.1: uniform survey grid and array number 11'],
