@@ -7,8 +7,8 @@ window.ERT_BOOKS = window.ERT_BOOKS || {};
 window.ERT_BOOKS.REFS = [
   { g:['المصفوفات والعمق والحساسية', 'Arrays, depth and sensitivity'], list:[
     { t:'Tutorial: 2-D and 3-D electrical imaging surveys', by:'M.H. Loke', y:'2015', read:'part', u:'https://www.geomatrix.co.uk/cms/resources/downloads/dc-resistivity-notes-2015.pdf',
-      p:['الجدول 2.1، والأقسام 2.4 و2.5. طبعة أحدث من Loke (2004) المذكور في كتاب المصفوفات.', 'Table 2.1, sections 2.4 and 2.5. A later edition of the Loke (2004) named in the arrays book.'],
-      w:['جدول المعامل K والعمق المتوسط لكل المصفوفات، وخرائط الحساسية، وقواعد القطب البعيد.', 'The table of K and median depth of every array, the sensitivity maps, and the rules for remote electrodes.'], at:['arrays', 3] },
+      p:['الجدول 2.1، والأقسام 1.4 و2.4 و2.5 و4.3 و4.4 و4.7 و4.10. طبعة أحدث من Loke (2004) المذكور في كتاب المصفوفات.', 'Table 2.1, sections 1.4, 2.4, 2.5, 4.3, 4.4, 4.7 and 4.10. A later edition of the Loke (2004) named in the arrays book.'],
+      w:['جدول المعامل K والعمق المتوسط لكل المصفوفات، وخرائط الحساسية، وقواعد القطب البعيد، ومعادلة المعالجة العكسية.', 'The table of K and median depth of every array, the sensitivity maps, the rules for remote electrodes, and the equation of the inversion.'], at:['arrays', 3] },
     { t:'A modified pseudosection for resistivity and IP', by:'L.S. Edwards', y:'1977', in:'Geophysics 42(5), 1020–1036', read:'abstract', u:'https://scilit.com/publications/b278dff00535c6fe4e2c68461a2dbdb5',
       p:['تعريف العمق المتوسط. جدول الأعماق أُخذ عن Loke (2015).', 'The definition of median depth. Its table of depths was taken through Loke (2015).'],
       w:['عمق كل قراءة في الشاشة والتقرير والملفات.', 'The depth of every reading on the screen, in the report and in the files.'], at:['arrays', 2] },
@@ -49,6 +49,12 @@ window.ERT_BOOKS.REFS = [
     { t:'2.5-D Electrical Resistivity Forward Modelling with Undulating Topography', by:'Naveen K, M.C. Koch, K. Fujisawa, A. Dey, Sreedeep S', y:'2026', in:'arXiv 2604.03273', read:'part', u:'https://arxiv.org/pdf/2604.03273',
       p:['معادلة 2.5D وشرط الحافة. مسودة لم تُنشر في مجلة بعد.', 'The 2.5D equation and the condition at the edges. A draft, not yet published in a journal.'],
       w:['معادلة النموذج الأمامي وعامل المصدر فيها.', 'The equation of the forward model and its source term.'], at:['arrays', 3] },
+    { t:"Occam's inversion: a practical algorithm for generating smooth models from electromagnetic sounding data", by:'S.C. Constable, R.L. Parker, C.G. Constable', y:'1987', in:'Geophysics 52(3), 289–300', read:'part', u:'https://mtnet.info/papers/ClassicPapers/Constable_etal_1987_Geophysics.pdf',
+      p:['المعادلات 1 إلى 10: أنعم مقطع يطابق القراءات في حدود خطئها، واختيار مقدار التنعيم', 'Equations 1 to 10: the smoothest model that fits the readings within their error, and the choice of the amount of smoothing'],
+      w:['المعالجة العكسية في كتاب المصفوفات.', 'The inversion in the arrays book.'], at:['arrays', 3] },
+    { t:'Efficient inversion of 2.5D electrical resistivity data using the discrete adjoint method', by:'D. Domenzain, J. Bradford, J. Mead', y:'2021', in:'Geophysics 86(3), E225–E237', read:'part', u:'https://jodimead.github.io/files/papers/ER-25D.pdf',
+      p:['المعادلات 13 إلى 26: تأثير كل خلية في القراءة لكل عدد موجة', 'Equations 13 to 26: the effect of every cell on a reading, for every wavenumber'],
+      w:['حساب مصفوفة التأثير J في المعالجة العكسية.', 'The calculation of the matrix J of the inversion.'], at:['arrays', 3] },
     { t:'Potential Theory: applications of boundary value problems', by:'R.-U. Börner', y:'', read:'part', u:'https://ruboerner.github.io/Potential_Theory/bvp-applications.html',
       p:['جهد قطب نقطي فوق طبقتين (سلسلة الصور)', 'The potential of a point electrode over two layers (image series)'],
       w:['الحل المعروف الذي اختُبر عليه النموذج الأمامي.', 'The known solution that the forward model was tested against.'], at:['arrays', 3] },

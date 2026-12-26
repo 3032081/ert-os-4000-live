@@ -60,5 +60,5 @@ async def main():
             w = ('كم يظهر من الجسم في القراءة نفسها؟', 'ما زالت تقريبًا أبسط') if l == 'ar' else ('How much of a body do the readings themselves show?', 'still a simpler approximation')
             check(f'book ({l}): section and its warning, also in print', all(x in t['t'] and x in t['p'] for x in w) and not t['nan'] and not t['wide'])
         check('no page errors', not err, err); await b.close()
-asyncio.run(main())
-print('\nfailed:', bad or 'none'); sys.exit(1 if bad else 0)
+if __name__ == '__main__': # tests/inversion.py uses the known solutions above
+    asyncio.run(main()); print('\nfailed:', bad or 'none'); sys.exit(1 if bad else 0)
