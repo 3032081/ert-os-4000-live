@@ -86,6 +86,13 @@ const SCR = (() => {
   #lineToolsBody.dock-panel{width:min(1240px,calc(100% - 24px));grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13.5px;font-weight:800}
   @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:13px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
   .dock-panel.rz-active,.dock-panel.rz-custom{animation:none!important;transition:none!important;transform:none!important}
+  /* a panel resized by hand: its content takes the size that fills it (dockFit) */
+  .dock-panel.rz-custom>*{zoom:var(--dk,1)} .dock-panel.rz-custom>.dock-h{zoom:min(var(--dk,1),1.5)}
+  #botTaskbarBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,4),minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(40px,1fr);align-content:stretch} #botTaskbarBody.dock-panel.rz-custom>.btn{min-height:0}
+  #lineToolsBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,5),minmax(0,1fr))}
+  /* the place of the keyboard, drawn only while keys are used */
+  :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(56,189,248,.85)!important}
+  [data-kedit]:focus{outline:3px solid #facc15!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(250,204,21,.45)!important} /* the arrows change its value now */
   .dock-rz{position:absolute;z-index:1460;display:none;touch-action:none;user-select:none}
   .dock-rz-l,.dock-rz-r{width:14px;cursor:ew-resize;display:none;align-items:center;justify-content:center}
   .dock-rz-l::after,.dock-rz-r::after{content:"";width:4px;height:44px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
@@ -99,9 +106,9 @@ const SCR = (() => {
   .dock-rz-bl::after{border-left:2.5px solid rgba(251,191,36,.75)}
   .dock-rz-br::after{border-right:2.5px solid rgba(251,191,36,.75)}
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
-  @media(min-width:1000px){.modal.wide #modalBody{zoom:1.14}}
+  @media(min-width:1000px){.modal.wide #modalBody{zoom:calc(1.14 * var(--mk,1))}}
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
-  .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:max(112px,calc(17dvh / var(--ui,1) / 1.14));padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,#111d36,#090f1d);border:2px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+  .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:max(112px,calc(17dvh / var(--ui,1) / 1.14 / var(--mk,1)));padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,#111d36,#090f1d);border:2px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
   @media(max-width:700px){.hub{grid-template-columns:1fr 1fr;gap:10px}.hub button{min-height:124px;padding:12px 10px}}
   /* Settings are a place of their own: side list, own colours; nothing pressed inside leads out */
   #setNav{display:none}
@@ -111,11 +118,16 @@ const SCR = (() => {
   .modal.in-set.has-nav #setNav{display:flex;flex-direction:column;gap:4px;padding:10px 8px;overflow-y:auto;background:#081329;border-inline-end:1px solid rgba(56,189,248,.35);scrollbar-width:thin}
   #setNav button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 11px;border:0;border-inline-start:4px solid transparent;border-radius:9px;background:transparent;color:#cbd5e1;font:inherit;font-size:14px;font-weight:700;text-align:start;cursor:pointer;flex-shrink:0}
   #setNav button>span{font-size:19px;width:25px;text-align:center;flex-shrink:0} #setNav button:hover{background:#12264a;color:#fff} #setNav button.on{background:#16386b;border-inline-start-color:#38bdf8;color:#fff}
-  .modal.wide.in-set.win #modalBody{zoom:1}
+  .modal.wide.in-set.win #modalBody{zoom:var(--mk,1)}
   .set-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;align-items:start} .set-ctl .card{gap:10px} .set-ctl .btn,.set-ctl select,.set-ctl input,.set-ctl span{font-size:13px!important} .set-ctl .btn,.set-ctl select{min-height:38px!important}
   @media(max-width:820px){.modal.in-set.has-nav{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.modal.in-set.has-nav #setNav{flex-direction:row;overflow-x:auto;padding:6px;border-inline-end:0;border-bottom:1px solid rgba(56,189,248,.35)}#setNav button{width:auto;white-space:nowrap;min-height:38px;border-inline-start:0}.set-ctl{grid-template-columns:minmax(0,1fr)}}
+  /* tasks page: four rows of four large buttons that fill the window */
+  .task-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(96px,1fr);gap:14px;height:100%}
+  .task-grid .btn{flex-direction:column;gap:10px;padding:10px 12px;border-radius:16px;white-space:normal;text-align:center;line-height:1.3}
+  .task-grid .btn>span{font-size:clamp(30px,calc(5.2dvh / var(--ui,1)),54px);line-height:1.1} .task-grid .btn>b{font-size:clamp(16px,calc(2.3dvh / var(--ui,1)),23px);font-weight:900}
+  @media(max-width:820px){.task-grid{grid-template-columns:1fr 1fr;gap:10px;height:auto}.task-grid .btn>b{font-size:15px}}
   .hub button:hover{background:#18294a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55)} .hub button:active{transform:translateY(1px)}
-  @media(min-width:1000px) and (max-height:950px){.modal.wide .hub{gap:10px}.modal.wide .hub button{gap:4px;padding:8px 12px;min-height:calc((94dvh / var(--ui,1) - 88px) / 1.14 / 4 - 11px)}.modal.wide .hub button>span{font-size:32px}.modal.wide .hub button>small{font-size:12px;line-height:1.3}}
+  @media(min-width:1000px) and (max-height:950px){.modal.wide .hub{gap:10px}.modal.wide .hub button{gap:4px;padding:8px 12px;min-height:calc((94dvh / var(--ui,1) - 88px) / 1.14 / var(--mk,1) / 4 - 11px)}.modal.wide .hub button>span{font-size:32px}.modal.wide .hub button>small{font-size:12px;line-height:1.3}}
   .hub button>span{font-size:42px;line-height:1.1} .hub button>b{font-size:17px;font-weight:900;color:#fef08a} .hub button>small{font-size:13px;font-weight:700;color:#cbd5e1;line-height:1.45}
   .os-clock{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(15,27,52,.96),rgba(23,37,68,.9));border:1.5px solid rgba(56,189,248,.55);box-shadow:0 2px 12px rgba(14,165,233,.22);cursor:pointer;transition:.15s;flex-shrink:0}
   .os-clock:hover{border-color:#fef08a;box-shadow:0 0 14px rgba(251,191,36,.35)}
@@ -260,6 +272,7 @@ const SCR = (() => {
   .modal{position:relative;zoom:var(--ui,1);width:960px;max-width:calc(98vw / var(--ui,1));min-width:300px;min-height:240px;max-height:calc(94dvh / var(--ui,1));background:#0b1426;border:1.5px solid var(--gold);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 18px 60px rgba(0,0,0,.8)}
   .modal-h{padding:9px 14px;background:#101a2e;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--gold2);font-size:15px;gap:8px;flex-wrap:wrap;cursor:move;user-select:none}
   .modal-b{padding:10px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;font-size:14px;font-weight:600;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab}
+  #modalBody{zoom:var(--mk,1)} .modal.rz .tomo-fill,.modal.rz .curves-grid{height:100%!important;min-height:300px} /* --mk: the window was resized by hand */
   .modal-b.dragging{cursor:grabbing;user-select:none}
   table{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
   th{position:sticky;top:0;background:#142038;color:var(--gold2);padding:6px 5px;border-bottom:1px solid var(--border);text-align:center}
@@ -399,9 +412,9 @@ const SCR = (() => {
   @container (max-height:245px){.g-ctrls{zoom:.56}}
   .splash-card{zoom:var(--ui-splash,1)}
   /* Computer screens that are not tall: the same opening card, scaled to be seen whole */
-  @media(min-width:701px) and (max-height:860px){.splash-card{zoom:.88}}
-  @media(min-width:701px) and (max-height:765px){.splash-card{zoom:.82}}
-  @media(min-width:701px) and (max-height:700px){.splash-card{zoom:.73}}
+  @media(min-width:701px) and (max-height:920px){.splash-card{zoom:.88}}
+  @media(min-width:701px) and (max-height:800px){.splash-card{zoom:.76}}
+  @media(min-width:701px) and (max-height:700px){.splash-card{zoom:.68}}
   @media(min-width:701px){.drawer-edge-btn{top:27%}}
   @media(max-width:600px){.brand-txt b{font-size:clamp(8px,2.45vw,13px)!important}}
   #guardNote{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:2900;width:max-content;max-width:min(88vw,420px);padding:12px 16px;border-radius:12px;background:#3b0d0d;border:2px solid #f87171;color:#fff;font-size:14px;font-weight:800;line-height:1.7;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.7);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
@@ -452,7 +465,8 @@ const SCR = (() => {
   [data-sp-mode].btn.on{background:linear-gradient(180deg,rgba(217,119,6,.55) 0%,rgba(251,191,36,.32) 100%);border:1.5px solid #fde047;border-bottom-width:1.5px;transform:translateY(1.5px);box-shadow:inset 0 3px 7px rgba(0,0,0,.68),0 0 14px rgba(251,191,36,.55);color:#fffbeb}
   .sp-pills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:8px}
   .sp-pill{font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:12px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:1px solid rgba(148,163,184,.45);border-bottom:3.5px solid #020617;color:#f1f5f9;box-shadow:0 5px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
-  @media(min-width:640px){#splashScreen .sp-pills{gap:5px;flex-wrap:nowrap}#splashScreen .sp-pill{font-size:12px;padding:6px 9px;white-space:nowrap}}
+  /* two rows, three and two, as wide as the buttons below them: one row left the card where the Windows font is wider */
+  @media(min-width:640px){#splashScreen .sp-pills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 9px}#splashScreen .sp-pill{grid-column:span 2;font-size:13px;padding:8px 6px;min-width:0;white-space:normal;line-height:1.3}#splashScreen .sp-pill:nth-child(n+4){grid-column:span 3}.splash-card{padding-bottom:40px}}
   #bootPanel,#powerPanel{display:flex;flex-direction:column;gap:9px;padding:12px 13px;border-radius:16px;background:linear-gradient(180deg,rgba(20,34,66,.6),rgba(4,8,20,.75));border:1px solid rgba(253,224,71,.35);border-bottom:4px solid #5e3d02;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.5)}
   .boot-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .boot-msg{font-size:14px;font-weight:900;color:#ffe680;text-align:start;text-shadow:0 1px 0 #a87508,0 2px 0 #5e3d02,0 3px 5px rgba(0,0,0,.8)}
@@ -4690,7 +4704,7 @@ function openModal(id){
   const t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn'), key = id + (id === 'settings' ? pg : ''), nav = document.getElementById('setNav'), list = inSet && !(id === 'settings' && pg === 'home');
   if(S._modalKey !== key){ S._modalKey = key; b.scrollTop = 0; }
   document.getElementById('modalBackSettingsBtn').style.display = list ? 'inline-flex' : 'none';
-  act.style.display = 'none'; box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
+  act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
   if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
@@ -4698,7 +4712,7 @@ function openModal(id){
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
-    b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
+    b.innerHTML = `<div class="tomo-fill" style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
       <div class="row" style="flex-wrap:wrap;gap:5px">
         <button id="tm-3d" onclick="setTomoMode('3d')" class="btn btn-purp ${S.tomoMode==='3d'?'on':''}">🧊 مجسم 3D</button>
         <button id="tm-2d" onclick="setTomoMode('2d')" class="btn ${S.tomoMode==='2d'?'on':''}">📊 مقطع 2D</button>
@@ -5281,23 +5295,23 @@ function openModal(id){
       refreshTileStats();
     } else if(spg === 'tools'){
       t.textContent = '🧰 المهام والتقارير والأدوات';
-      b.innerHTML = `${_backBar('🧰 المهام والتقارير وأدوات المسح')}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-        <button onclick="openModal('files')" class="btn btn-gold" style="min-height:58px">📂 الملفات والحفظ</button>
-        <button onclick="openModal('ai_report')" class="btn btn-purp" style="min-height:58px">🤖 التقرير الذكي والمشاركة</button>
-        <button onclick="openModal('crv')" class="btn btn-sky" style="min-height:58px">📈 المنحنيات</button>
-        <button onclick="openModal('tbl')" class="btn btn-sky" style="min-height:58px">📊 جدول القراءات</button>
-        <button onclick="openModal('elecs')" class="btn btn-green" style="min-height:58px">🔌 حالة الأقطاب</button>
-        <button onclick="openModal('safe')" class="btn btn-red" style="min-height:58px">🛡️ الأمان والمعايرة</button>
-        <button onclick="openModal('rc')" class="btn btn-sky" style="min-height:58px">⚡ مقاومة الأقطاب</button>
-        <button onclick="openModal('grid')" class="btn btn-purp" style="min-height:58px">▦ مسح المربعات</button>
-        <button onclick="openModal('tomo')" class="btn btn-gold" style="min-height:58px">🧊 المقطع والمجسم</button>
-        <button onclick="openModal('csv_read')" class="btn btn-sky" style="min-height:58px">📥 قراءات حقيقية من CSV</button>
-        <button onclick="openModal('saved_pins')" class="btn btn-purp" style="min-height:58px">🔖 الأماكن المحفوظة</button>
-        <button onclick="openModal('update')" class="btn btn-gold" style="min-height:58px">🔄 التحديث وحالة النظام</button>
-        <button onclick="openModal('mcu')" class="btn btn-sky" style="min-height:58px">🔌 الميكروكنترولر</button>
-        <button onclick="openModal('ai_voice')" class="btn btn-purp" style="min-height:58px">🎙️ المتحدث الذكي AI</button>
-        <button onclick="openModal('manual')" class="btn btn-gold" style="min-height:58px">📚 المكتبة والتعليمات</button>
-        <button onclick="openModal('about')" class="btn" style="min-height:58px">ℹ️ عنا</button>
+      b.innerHTML = `${_backBar('🧰 المهام والتقارير وأدوات المسح')}<div class="task-grid">
+        <button onclick="openModal('files')" class="btn btn-gold"><span>📂</span><b>الملفات والحفظ</b></button>
+        <button onclick="openModal('ai_report')" class="btn btn-purp"><span>🤖</span><b>التقرير الذكي والمشاركة</b></button>
+        <button onclick="openModal('crv')" class="btn btn-sky"><span>📈</span><b>المنحنيات</b></button>
+        <button onclick="openModal('tbl')" class="btn btn-sky"><span>📊</span><b>جدول القراءات</b></button>
+        <button onclick="openModal('elecs')" class="btn btn-green"><span>🔌</span><b>حالة الأقطاب</b></button>
+        <button onclick="openModal('safe')" class="btn btn-red"><span>🛡️</span><b>الأمان والمعايرة</b></button>
+        <button onclick="openModal('rc')" class="btn btn-sky"><span>⚡</span><b>مقاومة الأقطاب</b></button>
+        <button onclick="openModal('grid')" class="btn btn-purp"><span>▦</span><b>مسح المربعات</b></button>
+        <button onclick="openModal('tomo')" class="btn btn-gold"><span>🧊</span><b>المقطع والمجسم</b></button>
+        <button onclick="openModal('csv_read')" class="btn btn-sky"><span>📥</span><b>قراءات حقيقية من CSV</b></button>
+        <button onclick="openModal('saved_pins')" class="btn btn-purp"><span>🔖</span><b>الأماكن المحفوظة</b></button>
+        <button onclick="openModal('update')" class="btn btn-gold"><span>🔄</span><b>التحديث وحالة النظام</b></button>
+        <button onclick="openModal('mcu')" class="btn btn-sky"><span>🔌</span><b>الميكروكنترولر</b></button>
+        <button onclick="openModal('ai_voice')" class="btn btn-purp"><span>🎙️</span><b>المتحدث الذكي AI</b></button>
+        <button onclick="openModal('manual')" class="btn btn-gold"><span>📚</span><b>المكتبة والتعليمات</b></button>
+        <button onclick="openModal('about')" class="btn"><span>ℹ️</span><b>عنا</b></button>
       </div>`;
     }
   } else if(id === 'mcu'){
@@ -6695,7 +6709,7 @@ function dockApplySize(id){
   if(!el || !app) return;
   const W = app.offsetWidth, H = app.offsetHeight, T = (dockEl('topHdr')?.offsetHeight || 72) + 6;
   const sz = _loadDockSizes()[id];
-  if(!sz || !W){ el.classList.remove('rz-custom'); el.style.left = ''; el.style.right = ''; el.style.transform = ''; el.style.width = ''; el.style.height = ''; el.style.maxHeight = ''; return; }
+  if(!sz || !W){ el.classList.remove('rz-custom'); el.style.left = ''; el.style.right = ''; el.style.transform = ''; el.style.width = ''; el.style.height = ''; el.style.maxHeight = ''; dockFit(id); return; }
   const minW = Math.min(290, W - 16), maxW = Math.max(minW, W - 16);
   const w = Math.max(minW, Math.min(maxW, sz.w));
   const l = Math.max(8, Math.min(W - w - 8, sz.l));
@@ -6704,6 +6718,37 @@ function dockApplySize(id){
   el.classList.add('rz-custom');
   el.style.left = l + 'px'; el.style.right = 'auto'; el.style.transform = 'none';
   el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.maxHeight = 'none';
+  dockFit(id);
+}
+// The size of the content follows the size the user gave the panel: the largest that fits without scrolling
+function dockFit(id){
+  const el = dockEl(id); if(!el || el.style.display === 'none') return;
+  if(!el.classList.contains('rz-custom')){ el.style.removeProperty('--dk'); el.style.removeProperty('--dk-cols'); return; }
+  const set = k => el.style.setProperty('--dk', k.toFixed(3)), fits = () => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+  if(id === 'botTaskbarBody'){ // columns and size that give the largest buttons
+    const n = [...el.children].filter(c => c.matches('.btn') && c.style.display !== 'none').length, W = el.clientWidth - 40, H = el.clientHeight - 32;
+    let best = { v:0, k:1, c:4 };
+    for(let c = 1; c <= 7; c++){
+      const rows = Math.ceil(n / c), w = (W - (c - 1) * 10) / c / 178, h = (rh => (H - rows * 10 - 40 * Math.min(1.5, Math.max(1, rh / 58))) / rows / 58)((H - 60) / rows), k = Math.min(w, h), v = k * Math.pow(n / (c * rows), .35);
+      if(v > best.v) best = { v, k, c };
+    }
+    el.style.setProperty('--dk-cols', best.c);
+    let k = Math.max(.75, Math.min(3, best.k)); set(k);
+    for(let i = 0; i < 6 && k > .75 && !fits(); i++) set(k = Math.max(.75, k * .94));
+    return;
+  }
+  // cards of different heights: try each number of columns and keep the one that gives the largest content
+  const cards = [...el.children].filter(c => !c.matches('.dock-h') && c.style.display !== 'none').length, W = el.clientWidth - 40;
+  let best = 0, col = 0;
+  for(let c = Math.min(cards, 6); c >= 1; c--){
+    let hi = Math.min(2.4, (W - (c - 1) * 10) / c / 236), lo = Math.max(.8, best); if(hi <= lo) continue;
+    el.style.setProperty('--dk-cols', c);
+    set(hi); if(fits()){ best = hi; col = c; continue; }
+    set(lo); if(!fits()) continue;
+    for(let i = 0; i < 5; i++){ const k = (lo + hi) / 2; set(k); if(fits()) lo = k; else hi = k; }
+    best = lo; col = c;
+  }
+  el.style.setProperty('--dk-cols', col || Math.max(1, Math.min(cards, Math.floor((W + 10) / (236 * .8 + 10))))); set(best || .8); // too small even so: it scrolls
 }
 function dockResetSize(id){
   _saveDockSize(id, null);
@@ -6817,6 +6862,7 @@ function dockSync(){
         el.style.left = nl + 'px'; el.style.width = nw + 'px'; el.style.height = nh + 'px';
         st.cur = { l: Math.round(nl), w: Math.round(nw), h: Math.round(nh) };
         dockSyncHandles(id);
+        if(!st.raf) st.raf = requestAnimationFrame(() => { if(st) st.raf = 0; dockFit(id); });
       });
       const finish = () => {
         if(!st) return;
@@ -6850,6 +6896,121 @@ document.addEventListener('pointerdown', e => {
   if(e.target.closest('.dock-panel,.dock-grip,.dock-rz')) return;
   Object.keys(DOCK).forEach(k => { if(dockEl(k).style.display !== 'none') dockOpen(k, false); });
 }, true);
+
+// ================= KEYBOARD =================
+// Arrows move between the controls of the open window, menu or screen by their place on it; Enter or Space presses; Esc goes one step back.
+// They only move: nothing starts, stops or changes without Enter or Space. A list, number or slider changes with the arrows after Enter (or a mouse click) on it, until Enter or Esc.
+const KEYS = (() => {
+  const SEL = 'button,a[href],input:not([type=hidden]),select,textarea,summary,.lib-doc,.ai-msgs';
+  const DIR = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] };
+  let last = null, lastKey = '', edit = null; const places = {}; // the last place on each page
+  const VAL = 'select,input[type=range],input[type=number],input[type=date],input[type=time]';
+  const keyOf = L => (L.el.id || L.el.className.split(' ')[0]) + (L.el.matches('.modal') ? S._modalKey : '');
+  const setEdit = e => { if(edit) edit.removeAttribute('data-kedit'); edit = e; if(e) e.setAttribute('data-kedit', ''); };
+  const shown = id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' ? e : null; };
+  // the layer on top: what is behind it is not reached
+  function layer(){
+    const menu = document.querySelector('.lang-menu.open'); if(menu && menu.offsetParent) return { el:menu, in:true };
+    const snd = document.getElementById('sndPanel'); if(snd && !snd.hidden) return { el:snd, in:true };
+    if(document.getElementById('modalBg').classList.contains('open')) return { el:document.querySelector('#modalBg .modal'), in:true };
+    const sp = document.getElementById('splashScreen'); if(sp && !sp.classList.contains('hidden') && getComputedStyle(sp).display !== 'none') return { el:sp, in:false };
+    for(const id of Object.keys(DOCK)) if(shown(id)) return { el:dockEl(id), in:true };
+    return { el:document.querySelector('.app'), in:false };
+  }
+  function list(L){
+    return [...L.el.querySelectorAll(SEL)].filter(e => {
+      if(e.disabled || e.closest('[inert]') || e.checkVisibility && !e.checkVisibility()) return false;
+      const r = e.getBoundingClientRect(); if(r.width < 4 || r.height < 4 || getComputedStyle(e).visibility === 'hidden') return false;
+      if(L.in || e.closest('.drawer:not(.closed)')) return true; // the rest of a scrolled window can be reached
+      const x = r.left + r.width / 2, y = r.top + r.height / 2; if(x < 0 || y < 0 || x > innerWidth || y > innerHeight) return !!e.closest('#splashScreen') && x > 0 && x < innerWidth;
+      const top = document.elementFromPoint(x, y); return !!top && (e.contains(top) || top.contains(e)); // not covered
+    });
+  }
+  function first(L, A){
+    const key = keyOf(L), seen = places[key];
+    if(key !== lastKey && !seen && document.getElementById('setNav')?._used){ const n = A.find(e => e.matches('#setNav .on')); if(n) return n; }
+    if(seen){ const last = seen; // the page was drawn again or opened again: the control now standing nearest to the last place
+      const d = e => { const r = e.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - last[0], r.top + r.height / 2 - last[1]); };
+      return A.reduce((m, e) => d(e) < d(m) ? e : m, A[0]);
+    }
+    const q = s => A.find(e => e.matches(s));
+    if(L.el.matches('.modal')) return q('#modalBody *') || A[0];
+    return q('.active') || q('#splashActions button') || q('.dock-panel>.btn,.dock-panel .card button') || q('#fieldActionBar button') || A[0];
+  }
+  function next(from, A, [dx, dy]){
+    const a = from.getBoundingClientRect(); let best = null, bs = 1e9;
+    for(const e of A){
+      if(e === from || e.contains(from) || from.contains(e)) continue;
+      if(dy && !!e.closest('#setNav') !== !!from.closest('#setNav')) continue; // up and down stay in the list or in the page
+      const b = e.getBoundingClientRect();
+      const go = dx ? dx * ((b.left + b.right) - (a.left + a.right)) / 2 : dy * ((b.top + b.bottom) - (a.top + a.bottom)) / 2; if(go < 3) continue;
+      const gap = dx ? Math.max(0, dx > 0 ? b.left - a.right : a.left - b.right) : Math.max(0, dy > 0 ? b.top - a.bottom : a.top - b.bottom);
+      const side = dx ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right);
+      const over = dx ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) : Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      if(over <= 2 && gap < 1 && go < 12) continue; // stands beside, not in this direction
+      const mid = dx ? Math.abs((a.top + a.bottom) - (b.top + b.bottom)) / 2 : Math.abs((a.left + a.right) - (b.left + b.right)) / 2;
+      const sc = gap + go * .1 + side * 4 + (over > 2 ? 0 : 60) + mid * .12;
+      if(sc < bs){ bs = sc; best = e; }
+    }
+    return best;
+  }
+  function mark(e, L){ const r = e.getBoundingClientRect(); last = places[lastKey = keyOf(L)] = [r.left + r.width / 2, r.top + r.height / 2]; const n = document.getElementById('setNav'); if(n) n._used = n.contains(e); }
+  function go(e, L){
+    if(e.matches('.lib-doc,.ai-msgs') && !e.hasAttribute('tabindex')) e.tabIndex = 0;
+    e.focus({ preventScroll:true, focusVisible:true }); e.scrollIntoView({ block:'nearest', inline:'nearest' }); mark(e, L);
+  }
+  const boxOf = e => { for(let p = e; p && p !== document.body; p = p.parentElement) if(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return p; return null; };
+  // keys that belong to the control itself
+  function own(e, key){
+    if(!e || e === document.body) return false; const up = key === 'ArrowUp' || key === 'ArrowDown';
+    if(e.closest('#map')) return true; // the map moves with the arrows
+    if(e.matches('textarea') || e.isContentEditable || e === edit) return true;
+    if(e.matches(VAL)) return false;
+    if(e.matches('input')) return !/^(checkbox|radio|button|submit|file|color)$/.test(e.type) && !up; // the caret
+    if(e.matches('.lib-doc,.ai-msgs')) return up;
+    return false;
+  }
+  function escape(L){
+    const c = L.el;
+    if(c.matches('.lang-menu')){ c.classList.remove('open'); const b = c.parentElement.querySelector('.lang-btn'); if(b) go(b, layer()); return true; }
+    if(c.id === 'sndPanel'){ c.hidden = true; return true; }
+    if(c.matches('.modal')){ if(S._inSet && !(S._setTrail || []).length && S.settingsPage === 'home' && S.openModalId === 'settings') closeModal(true); else if(S._inSet) settingsBack(); else closeModal(); return true; }
+    if(c.matches('.dock-panel')){ const id = c.id; dockOpen(id, false); go(dockEl(DOCK[id].btn), layer()); return true; }
+    const sh = document.getElementById('gLayersSheet'); if(sh && sh.classList.contains('open')){ sh.classList.remove('open'); return true; }
+    const pin = document.getElementById('gPinCard'); if(pin && pin.classList.contains('open')){ closePinCard(); return true; }
+    return false;
+  }
+  document.addEventListener('pointerdown', e => { const v = e.target.closest && e.target.closest(VAL); setEdit(null); if(v){ edit = v; } }, true); // chosen by the mouse: its own arrows work, as usual
+  document.addEventListener('focusout', e => { if(e.target === edit) setEdit(null); });
+  document.addEventListener('change', e => { if(e.target === edit && e.target.matches('select')) setEdit(null); });
+  document.addEventListener('focusin', e => { const L = layer(); if(L.el.contains(e.target)) mark(e.target, L); });
+  document.addEventListener('keydown', e => {
+    if(e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    const L = layer(), at = document.activeElement, here = at && at !== document.body && L.el.contains(at);
+    const settle = () => setTimeout(() => { const n = document.activeElement, M = layer(); if(M.in && (!n || n === document.body || !M.el.contains(n))){ const A = list(M); if(A.length) go(first(M, A), M); } }, 60); // the page was drawn again: do not lose the place
+    if(e.key === 'Escape'){ if(edit){ setEdit(null); return; } if(escape(L)){ e.preventDefault(); settle(); } return; }
+    if((e.key === 'Enter' || e.key === ' ') && here){
+      if(at.matches(VAL)){
+        if(e.key === ' ' && !at.matches('select')) return;
+        if(at === edit){ setEdit(null); return; }
+        setEdit(at); if(at.matches('select')){ e.preventDefault(); try{ at.showPicker(); }catch(_){} } return;
+      }
+      if(at.matches('.lib-doc,.ai-msgs') && e.key === 'Enter'){ const D = at.getBoundingClientRect(), n = list(L).find(x => x !== at && at.contains(x) && x.getBoundingClientRect().top >= D.top - 2); if(n){ e.preventDefault(); go(n, L); } return; }
+      if(e.key === 'Enter' && at.matches('input[type=checkbox],input[type=radio]')){ e.preventDefault(); at.click(); }
+      settle(); return;
+    }
+    if(e.key === 'Tab' && L.in){ // Tab stays inside the open window
+      const A = list(L).filter(x => x.tabIndex >= 0); if(!A.length) return; const i = A.indexOf(at);
+      if(!here || (e.shiftKey ? i === 0 : i === A.length - 1)){ e.preventDefault(); go(here ? A[e.shiftKey ? A.length - 1 : 0] : first(L, A), L); } return;
+    }
+    const d = DIR[e.key]; if(!d || e.shiftKey || here && own(at, e.key)) return;
+    const A = list(L); if(!A.length) return; e.preventDefault();
+    if(!here){ go(first(L, A), L); return; }
+    const n = next(at, A, d); if(n){ go(n, L); return; }
+    const b = d[1] && boxOf(at); if(b) b.scrollBy({ top:d[1] * 90 }); // nothing further: show the rest of the page
+  });
+  return { layer, list };
+})();
 
 function syncFromMirror(el){
   const id = el && el.getAttribute('data-sync');
@@ -7288,6 +7449,20 @@ enableDragScroll(document.getElementById('hdrExtra'));
     box.style.transform = `translate(${tx}px, ${ty}px)`;
   });
   window.addEventListener('mouseup', () => { down = false; });
+  // a window made larger or smaller by its corner takes its content with it
+  let last = '', tm = 0;
+  // the mouse is often released outside after pulling the corner: that click must not close the window
+  let grab = null;
+  document.addEventListener('pointerdown', e => { grab = box.contains(e.target) ? [box.style.width, box.style.height] : null; }, true);
+  document.addEventListener('click', e => { const g = grab; grab = null; if(g && e.target.id === 'modalBg' && (g[0] !== box.style.width || g[1] !== box.style.height)){ e.stopPropagation(); e.preventDefault(); } }, true);
+  if(window.ResizeObserver) new ResizeObserver(() => {
+    if(!box.offsetWidth) return; // closed
+    const own = !!box.style.width || !!box.style.height, w0 = Math.min(box.classList.contains('wide') ? 1500 : 960, innerWidth * (box.classList.contains('wide') ? .97 : .98) / SCR.ui());
+    const k = box.style.width ? Math.max(.8, Math.min(2, box.offsetWidth / w0)) : 1, key = `${own}|${box.offsetWidth}|${box.offsetHeight}`;
+    if(key === last) return; last = key;
+    box.classList.toggle('rz', own); box.style.setProperty('--mk', k.toFixed(3));
+    if(own){ clearTimeout(tm); tm = setTimeout(() => { if(S.openModalId && typeof screenRedraw === 'function') screenRedraw(); }, 120); }
+  }).observe(box);
   const origOpenModal = window.openModal;
   if(typeof origOpenModal === 'function'){
     window.openModal = function(id){ tx = 0; ty = 0; box.style.transform = ''; return origOpenModal(id); };
@@ -10912,40 +11087,42 @@ window.ERT_AI_VOICE = (() => {
   const history = [];
   const arUi = () => (document.documentElement.lang || 'ar') === 'ar', two = () => arUi() ? 0 : 1; // the texts are Arabic here; other languages come from the phrase tables of L10N
   const say = h => arUi() ? h : L10N.html(h);
-  let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _speakSeq = 0;
+  let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _speakSeq = 0, _utt = null;
 
   const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const langBcp = () => ({ ar:'ar-EG', en:'en-US', fr:'fr-FR', es:'es-ES', de:'de-DE', tr:'tr-TR', ru:'ru-RU', zh:'zh-CN', ja:'ja-JP', ko:'ko-KR', pt:'pt-BR' }[document.documentElement.lang || 'ar'] || 'en-US');
 
-  const FEM_RX = /(?<![a-z])(?:female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(?:1|3|f))(?![a-z])/i; // whole names only: «German» holds «man», «Italian» holds «ali»
-  const MALE_RX = /(?<![a-z])(?:male|man|boy|shakir|naayf|maged|tarik|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(?:2|4|m))(?![a-z])/i;
+  const FEM_RX = /(?<![a-z])(?:female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|layla|amina|sana|noura|iman|mouna|aysha|amal|zariyah|amany|reem|maryam|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(?:1|3|f))(?![a-z])/i; // whole names only: «German» holds «man», «Italian» holds «ali»
+  const MALE_RX = /(?<![a-z])(?:male|man|boy|shakir|naayf|maged|majed|tarik|ismael|bassel|taim|fahed|rami|jamal|abdullah|moaz|laith|hedi|hamdan|saleh|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(?:2|4|m))(?![a-z])/i;
 
   function detectVoiceGender(v){
     const n = ((v && v.name) || '') + ' ' + ((v && v.voiceURI) || '');
-    if(FEM_RX.test(n)) return 'female';
-    if(MALE_RX.test(n)) return 'male';
+    if(FEM_RX.test(n) || /[أا]نث/.test(n)) return 'female';
+    if(MALE_RX.test(n) || /ذكر/.test(n)) return 'male';
     return 'unknown';
   }
 
+  let _voicePage = null; // the browser loads its voices late: draw the open voice page again when they arrive
+  try{ window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if(_voicePage) _voicePage(); }); }catch(_){}
   function listVoices(){
     try{ return (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; }catch(_){ return []; }
   }
 
   function pickBestVoice(cfg){
-    const voices = listVoices();
+    // the language comes first: a voice of another language cannot read the text, whatever its gender
+    const wantLang = langBcp().slice(0, 2).toLowerCase(), region = langBcp().toLowerCase();
+    const voices = listVoices().filter(v => (v.lang || '').toLowerCase().startsWith(wantLang));
     if(!voices.length) return { voice: null, genderMatched: false };
     if(cfg.voiceURI){
       const exact = voices.find(v => v.voiceURI === cfg.voiceURI || v.name === cfg.voiceURI);
       if(exact) return { voice: exact, genderMatched: true };
     }
-    const wantLang = langBcp().slice(0, 2).toLowerCase();
     let best = null, bestScore = -999, bestGenderMatch = false;
     voices.forEach(v => {
       let sc = 0;
       const vl = (v.lang || '').toLowerCase();
       const vn = (v.name || '') + ' ' + (v.voiceURI || '');
-      if(vl.startsWith(wantLang)) sc += 60;
-      else if(vl.startsWith('en')) sc += 10;
+      if(vl.replace('_', '-') === region) sc += 8;
       const g = detectVoiceGender(v);
       let gMatch = false;
       if(cfg.gender === 'female'){
@@ -10964,7 +11141,7 @@ window.ERT_AI_VOICE = (() => {
         if(cfg.andOfflineFirst && v.localService) sc += 15;
       }
       if(v.default) sc += 3;
-      if(sc > bestScore){ bestScore = sc; best = v; bestGenderMatch = gMatch; }
+      if(sc > bestScore){ bestScore = sc; best = v; bestGenderMatch = gMatch || (cfg.gender !== 'auto' && g !== 'unknown' ? 'opposite' : false); }
     });
     return { voice: best, genderMatched: bestGenderMatch };
   }
@@ -11012,7 +11189,7 @@ window.ERT_AI_VOICE = (() => {
   function setOrb(state, statusText){
     const orb = document.getElementById('aiVoiceOrb');
     const st = document.getElementById('aiCallStatus');
-    if(orb){ orb.classList.toggle('listening', state === 'listening'); orb.classList.toggle('speaking', state === 'speaking'); }
+    if(orb){ orb.classList.toggle('listening', state === 'listening'); orb.classList.toggle('speaking', state === 'speaking' && !!vCfg.iosHighlightWords); }
     if(st && statusText) st.textContent = statusText;
   }
 
@@ -11053,7 +11230,8 @@ window.ERT_AI_VOICE = (() => {
     let pitch = +cfg.pitch || 1.0;
     let rate = +cfg.rate || 1.0;
     let vol = Math.max(0.1, Math.min(1.0, (+cfg.volume || 100) / 100));
-    if(!genderMatched && cfg.gender === 'female') pitch = Math.min(1.85, pitch + 0.14);
+    if(genderMatched === 'opposite' && cfg.gender === 'male') pitch = Math.max(0.50, pitch - 0.30);
+    else if(!genderMatched && cfg.gender === 'female') pitch = Math.min(1.85, pitch + 0.14);
     else if(!genderMatched && cfg.gender === 'male') pitch = Math.max(0.50, pitch - 0.14);
     if(cfg.profile === 'android'){
       if(cfg.andIntonation === 'field'){ rate = Math.max(0.55, rate * 0.90); vol = Math.min(1.0, vol * 1.15); }
@@ -11067,6 +11245,7 @@ window.ERT_AI_VOICE = (() => {
     if(!window.speechSynthesis || (!forceSpeak && !autoSpeak && !callActive)){ if(onDone) onDone(); return; }
     const seq = ++_speakSeq;
     try{
+      const busy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
       window.speechSynthesis.cancel();
       restoreDuck();
       if(vCfg.iosDuckAudio && typeof SND !== 'undefined'){
@@ -11077,7 +11256,7 @@ window.ERT_AI_VOICE = (() => {
       const { voice, genderMatched } = pickBestVoice(vCfg);
       const eff = computeEffectiveParams(vCfg, genderMatched);
       const pauseMs = vCfg.profile === 'ios' ? (+vCfg.iosSentencePauseMs || 0) : 0;
-      const chunks = pauseMs > 0 ? String(text).split(/(?<=[.!؟?\n])\s+/).filter(Boolean) : [String(text)];
+      const chunks = String(text).split(/(?<=[.!؟?。\n])\s+/).flatMap(p => p.length > 170 ? p.match(/.{1,170}(?=[\s،,؛;]|$)|.{1,170}/gs) : [p]).map(p => p.trim()).filter(Boolean);
       let idx = 0;
       const next = () => {
         if(seq !== _speakSeq) return;
@@ -11087,7 +11266,7 @@ window.ERT_AI_VOICE = (() => {
           if(onDone) onDone();
           return;
         }
-        const u = new SpeechSynthesisUtterance(chunks[idx++]);
+        const u = _utt = new SpeechSynthesisUtterance(chunks[idx++]); // kept in _utt: Chrome can drop it before its end event
         u.lang = (voice && voice.lang) || bcp;
         u.rate = eff.rate;
         u.pitch = eff.pitch;
@@ -11101,7 +11280,7 @@ window.ERT_AI_VOICE = (() => {
         };
         window.speechSynthesis.speak(u);
       };
-      next();
+      if(busy) setTimeout(next, 120); else next(); // a new text right after cancel() is lost in Chrome and Edge
     }catch(_){ restoreDuck(); if(onDone) onDone(); }
   }
 
@@ -11112,6 +11291,24 @@ window.ERT_AI_VOICE = (() => {
         ? 'مرحباً بك في منظومة ERT PRO AI 4000. هذا اختبار مباشر لصوت المتحدث الذكي مع ضبط الجنس ونبرة الصوت وسرعة الكلام.'
         : 'Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.');
     speakText(expandUnitsForSpeech(sample), null, true);
+  }
+
+  function speakMessage(el){ speakText(cleanForSpeech(el.innerHTML), null, true); }
+
+  const pitchFixed = v => !!v && /online \(natural\)/i.test(v.name || ''); // these voices of Edge ignore pitch
+  // what the user must know about the voice in use: '' when all is well
+  function voiceNote(cfg, T){
+    const win = /Windows/i.test(navigator.userAgent), isAr = (document.documentElement.lang || 'ar') === 'ar';
+    const { voice, genderMatched } = pickBestVoice(cfg), out = [];
+    const how = win
+      ? (isAr ? 'لإضافته: افتح البرنامج من متصفح Microsoft Edge مع وجود الإنترنت واختر الصوت Shakir. أو من Windows: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات ← العربية (السعودية)، ثم أعد فتح البرنامج.'
+              : 'To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.')
+      : T('لإضافته: من إعدادات الجهاز، في قسم تحويل النص إلى كلام، نزّل صوتًا جديدًا ثم أعد فتح البرنامج.', 'To add one: download a voice in the text-to-speech settings of the device, then reopen the program.');
+    if(!voice) out.push(T('⚠️ لا يوجد صوت عربي على هذا الجهاز، فقد لا يُنطق الكلام العربي.', '⚠️ This device has no voice for this language, so the text may not be spoken.') + ' ' + how);
+    else if(!cfg.voiceURI && cfg.gender !== 'auto' && genderMatched !== true && detectVoiceGender(voice) !== 'unknown')
+      out.push((cfg.gender === 'male' ? T('⚠️ لا يوجد صوت رجل عربي على هذا الجهاز. المستخدم الآن:', '⚠️ This device has no male voice for this language. In use now:') : T('⚠️ لا يوجد صوت أنثى عربي على هذا الجهاز. المستخدم الآن:', '⚠️ This device has no female voice for this language. In use now:')) + ` ${voice.name}. ` + how);
+    if(pitchFixed(voice)) out.push(T('ℹ️ هذا الصوت لا يقبل تغيير السُمك أو الطبقة. السرعة ومستوى الصوت يعملان.', 'ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.'));
+    return out;
   }
 
   function startListening(forCall){
@@ -11693,7 +11890,8 @@ window.ERT_AI_VOICE = (() => {
     const isAr = (document.documentElement.lang || 'ar') === 'ar';
     const T = (a, e) => isAr ? a : e;
     const c = getVoiceCfg();
-    const voices = listVoices();
+    const voices = listVoices().filter(v => (v.lang || '').toLowerCase().startsWith(langBcp().slice(0, 2).toLowerCase()));
+    const typed = document.getElementById('aiVoiceTestTxt')?.value, notes = voiceNote(c, T), fixed = pitchFixed(pickBestVoice(c).voice);
     const activePick = pickBestVoice(c);
     const activeName = activePick.voice ? `${activePick.voice.name} (${activePick.voice.lang})` : T('صوت المتصفح التلقائي', 'Automatic browser voice');
     const eff = computeEffectiveParams(c, activePick.genderMatched);
@@ -11743,6 +11941,8 @@ window.ERT_AI_VOICE = (() => {
             ${pillBtn(c.gender === 'female', "_aiVoiceSet({gender:'female',voiceURI:''},true)", T('👩 أنثى', '👩 Female'), 'btn-purp')}
             ${pillBtn(c.gender === 'male', "_aiVoiceSet({gender:'male',voiceURI:''},true)", T('👨 ذكر', '👨 Male'), 'btn-sky')}
           </div>
+          ${notes.map(n => `<div class="ai-voice-note" style="font-size:12.5px;line-height:1.6;color:#fde68a;background:rgba(120,53,15,.35);border:1px solid rgba(251,191,36,.45);border-radius:9px;padding:7px 10px">${escH(n)}</div>`).join('')}
+          <div style="display:flex;flex-direction:column;gap:10px;${fixed ? 'opacity:.45;pointer-events:none' : ''}" ${fixed ? 'inert' : ''}>
           <div style="font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:4px">🎚️ ${T('سُمك ونبرة الصوت (رفيع ↔ تخين):', 'Voice Thickness & Timbre (Thin ↔ Deep):')}</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px">
             ${pillBtn(c.tone === 'thin', "_aiVoiceSet({tone:'thin'},true)", T('🔹 رفيع حاد', '🔹 High / Thin'), 'btn-sky')}
@@ -11759,6 +11959,7 @@ window.ERT_AI_VOICE = (() => {
               <span style="font-size:11px;color:#94a3b8">${T('رفيع', 'Thin')}</span>
             </div>
           </label>
+          </div>
         </div>
 
         <div class="card sky" style="gap:10px">
@@ -11852,6 +12053,8 @@ window.ERT_AI_VOICE = (() => {
         </div>
       </div>
     </div>`;
+    if(typed){ const el = document.getElementById('aiVoiceTestTxt'); if(el) el.value = typed; }
+    _voicePage = () => { if(document.getElementById('aiVCfgSummary') && container.contains(document.getElementById('aiVCfgSummary'))) refresh(); };
   }
 
   function open(t, b){
@@ -11875,7 +12078,7 @@ window.ERT_AI_VOICE = (() => {
           </label>
           <button type="button" class="btn" style="min-height:34px;padding:4px 9px;font-size:12px" onclick="ERT_AI_VOICE.clearChat()">🗑️</button>
         </div>
-        <div id="aiChatMsgs" class="ai-msgs" onclick="if(ERT_AI_VOICE.getVoiceCfg().iosSpeakSelection && !event.target.closest('button')){const m=event.target.closest('.ai-msg.bot');if(m)ERT_AI_VOICE.testVoice(m.innerText);}"></div>
+        <div id="aiChatMsgs" class="ai-msgs" onclick="if(ERT_AI_VOICE.getVoiceCfg().iosSpeakSelection && !event.target.closest('button')){const m=event.target.closest('.ai-msg.bot');if(m)ERT_AI_VOICE.speakMessage(m);}"></div>
         <div class="ai-chips">
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('ملخص المسح الحالي')">📊 ملخص مسحي الآن</button>
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('عاوز أبحث عن ذهب وكوارتز على عمق 15 متر')">🥇 خطة ذهب 15م</button>
@@ -11931,7 +12134,7 @@ window.ERT_AI_VOICE = (() => {
     if(!history.length) addWelcome(); else renderMessages();
   }
 
-  return { open, ask, runAdvisorForm, applyLastPlan, toggleDictation, toggleVoiceCall, toggleAutoSpeak, stopSpeaking, stopAll, clearChat, computePlan, generateAnswer, getVoiceCfg, setVoiceCfg, resetVoiceCfg, testVoice, renderVoiceSettings, listVoices };
+  return { open, ask, runAdvisorForm, applyLastPlan, toggleDictation, toggleVoiceCall, toggleAutoSpeak, stopSpeaking, stopAll, clearChat, computePlan, generateAnswer, getVoiceCfg, setVoiceCfg, resetVoiceCfg, testVoice, speakMessage, renderVoiceSettings, listVoices, pickBestVoice };
 })();
 </script>
 <script>
@@ -11944,7 +12147,7 @@ const L10N = (() => {
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
-  Object.assign(EN, {"◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+  Object.assign(EN, { "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
     "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
@@ -12749,6 +12952,17 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   const OTHER = { fr:{
+    "Files and saving": "Fichiers et enregistrement",
+    "AI report and sharing": "Rapport IA et partage",
+    "Curves": "Courbes",
+    "Electrode state": "État des électrodes",
+    "Safety and calibration": "Sécurité et étalonnage",
+    "Electrode resistance": "Résistance des électrodes",
+    "Square survey": "Levé en carré",
+    "Section and 3D model": "Coupe et modèle 3D",
+    "Real readings from CSV": "Mesures réelles (CSV)",
+    "Saved places": "Lieux enregistrés",
+    "Update and system state": "Mise à jour et état",
     "AI Spokesperson Voice": "Voix de l’assistant IA",
     "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Homme/femme, aiguë/grave, vitesse, réglages iPhone iOS et Android",
     "🎙️ AI Spokesperson Voice Settings": "🎙️ Voix de l’assistant IA",
@@ -14577,6 +14791,17 @@ const L10N = (() => {
     "Current survey summary": "Résumé du levé actuel",
     "Compare all arrays": "Comparer tous les dispositifs"
   }, es:{
+    "Files and saving": "Archivos y guardado",
+    "AI report and sharing": "Informe con IA y compartir",
+    "Curves": "Curvas",
+    "Electrode state": "Estado de los electrodos",
+    "Safety and calibration": "Seguridad y calibración",
+    "Electrode resistance": "Resistencia de electrodos",
+    "Square survey": "Levantamiento cuadrado",
+    "Section and 3D model": "Sección y modelo 3D",
+    "Real readings from CSV": "Lecturas reales desde CSV",
+    "Saved places": "Lugares guardados",
+    "Update and system state": "Actualización y estado",
     "AI Spokesperson Voice": "Voz del asistente IA",
     "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Hombre/mujer, aguda/grave, velocidad, ajustes de iPhone iOS y Android",
     "🎙️ AI Spokesperson Voice Settings": "🎙️ Voz del asistente IA",
@@ -16402,6 +16627,17 @@ const L10N = (() => {
     "Current survey summary": "Resumen del levantamiento actual",
     "Compare all arrays": "Comparar todos los arreglos"
   }, de:{
+    "Files and saving": "Dateien und Speichern",
+    "AI report and sharing": "KI-Bericht und Teilen",
+    "Curves": "Kurven",
+    "Electrode state": "Elektrodenzustand",
+    "Safety and calibration": "Schutz, Kalibrierung",
+    "Electrode resistance": "Elektrodenwiderstand",
+    "Square survey": "Quadratmessung",
+    "Section and 3D model": "Schnitt und 3D-Modell",
+    "Real readings from CSV": "Echte Messwerte (CSV)",
+    "Saved places": "Gespeicherte Orte",
+    "Update and system state": "Update und Systemstatus",
     "AI Spokesperson Voice": "Stimme des KI-Assistenten",
     "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Mann/Frau, hoch/tief, Tempo, Einstellungen für iPhone iOS und Android",
     "🎙️ AI Spokesperson Voice Settings": "🎙️ Stimme des KI-Assistenten",
@@ -18227,6 +18463,17 @@ const L10N = (() => {
     "Current survey summary": "Zusammenfassung der aktuellen Messung",
     "Compare all arrays": "Alle Anordnungen vergleichen"
   }, tr:{
+    "Files and saving": "Dosyalar ve kayıt",
+    "AI report and sharing": "AI raporu ve paylaşım",
+    "Curves": "Eğriler",
+    "Electrode state": "Elektrot durumu",
+    "Safety and calibration": "Güvenlik, kalibrasyon",
+    "Electrode resistance": "Elektrot direnci",
+    "Square survey": "Kare etüt",
+    "Section and 3D model": "Kesit ve 3D model",
+    "Real readings from CSV": "CSV'den gerçek okumalar",
+    "Saved places": "Kayıtlı yerler",
+    "Update and system state": "Güncelleme ve durum",
     "AI Spokesperson Voice": "Yapay zekâ asistanının sesi",
     "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Erkek/kadın, ince/kalın, hız, iPhone iOS ve Android ayarları",
     "🎙️ AI Spokesperson Voice Settings": "🎙️ Yapay zekâ asistanının sesi",
@@ -20052,6 +20299,17 @@ const L10N = (() => {
     "Current survey summary": "Mevcut tarama özeti",
     "Compare all arrays": "Tüm dizilimleri karşılaştır"
   }, zh:{
+    "Files and saving": "文件与保存",
+    "AI report and sharing": "AI 报告与分享",
+    "Curves": "曲线",
+    "Electrode state": "电极状态",
+    "Safety and calibration": "安全与校准",
+    "Electrode resistance": "接地电阻",
+    "Square survey": "方形测量",
+    "Section and 3D model": "剖面与 3D 模型",
+    "Real readings from CSV": "从 CSV 导入真实读数",
+    "Saved places": "已存地点",
+    "Update and system state": "更新与系统状态",
     "AI Spokesperson Voice": "AI 助手语音",
     "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "男声/女声、高/低音、语速、iPhone iOS 与 Android 设置",
     "🎙️ AI Spokesperson Voice Settings": "🎙️ AI 助手语音设置",
@@ -21880,6 +22138,17 @@ const L10N = (() => {
     "Current survey summary": "当前测量摘要",
     "Compare all arrays": "比较所有阵列"
   }, ja:{
+    "Files and saving": "ファイルと保存",
+    "AI report and sharing": "AI 報告書と共有",
+    "Curves": "曲線",
+    "Electrode state": "電極の状態",
+    "Safety and calibration": "安全と校正",
+    "Electrode resistance": "接地抵抗",
+    "Square survey": "正方形探査",
+    "Section and 3D model": "断面と 3D モデル",
+    "Real readings from CSV": "CSV の実測値",
+    "Saved places": "保存した場所",
+    "Update and system state": "更新とシステムの状態",
     "📡 Offline field mode and app install (PWA)": "📡 オフライン現場モードとアプリのインストール (PWA)",
     "🔌 Microcontroller": "🔌 マイコン",
     "Microcontroller Link": "マイコン接続",
@@ -23708,6 +23977,17 @@ const L10N = (() => {
     "Current survey summary": "現在の測定のまとめ",
     "Compare all arrays": "すべての配置を比較"
   }, ko:{
+    "Files and saving": "파일과 저장",
+    "AI report and sharing": "AI 보고서와 공유",
+    "Curves": "곡선",
+    "Electrode state": "전극 상태",
+    "Safety and calibration": "안전과 교정",
+    "Electrode resistance": "전극 저항",
+    "Square survey": "사각형 탐사",
+    "Section and 3D model": "단면과 3D 모델",
+    "Real readings from CSV": "CSV의 실제 측정값",
+    "Saved places": "저장한 장소",
+    "Update and system state": "업데이트와 시스템 상태",
     "📡 Offline field mode and app install (PWA)": "📡 오프라인 현장 모드 및 앱 설치 (PWA)",
     "🔌 Microcontroller": "🔌 마이크로컨트롤러",
     "Microcontroller Link": "마이크로컨트롤러 연결",
@@ -25536,6 +25816,17 @@ const L10N = (() => {
     "Current survey summary": "현재 측정 요약",
     "Compare all arrays": "모든 배열 비교"
   }, pt:{
+    "Files and saving": "Arquivos e salvamento",
+    "AI report and sharing": "Relatório de IA e compartilhamento",
+    "Curves": "Curvas",
+    "Electrode state": "Estado dos eletrodos",
+    "Safety and calibration": "Segurança e calibração",
+    "Electrode resistance": "Resistência dos eletrodos",
+    "Square survey": "Levantamento em quadrado",
+    "Section and 3D model": "Seção e modelo 3D",
+    "Real readings from CSV": "Leituras reais de CSV",
+    "Saved places": "Lugares salvos",
+    "Update and system state": "Atualização e estado do sistema",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo offline e instalação do app (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
     "Microcontroller Link": "Conexão com microcontrolador",
@@ -27364,6 +27655,17 @@ const L10N = (() => {
     "Current survey summary": "Resumo do levantamento atual",
     "Compare all arrays": "Comparar todos os arranjos"
   }, ru:{
+    "Files and saving": "Файлы и сохранение",
+    "AI report and sharing": "Отчёт ИИ и отправка",
+    "Curves": "Кривые",
+    "Electrode state": "Состояние электродов",
+    "Safety and calibration": "Безопасность",
+    "Electrode resistance": "Контакт электродов",
+    "Square survey": "Съёмка квадрата",
+    "Section and 3D model": "Разрез и 3D-модель",
+    "Real readings from CSV": "Реальные данные CSV",
+    "Saved places": "Сохранённые места",
+    "Update and system state": "Обновление системы",
     "AI Spokesperson Voice": "Голос ИИ-помощника",
     "Male/Female, thin/deep, speed, iPhone iOS & Android settings": "Мужской/женский, высокий/низкий, скорость, настройки iPhone iOS и Android",
     "🎙️ AI Spokesperson Voice Settings": "🎙️ Голос ИИ-помощника",
