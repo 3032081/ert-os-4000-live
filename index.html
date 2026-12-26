@@ -93,6 +93,11 @@ const SCR = (() => {
   /* the place of the keyboard, drawn only while keys are used */
   :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(56,189,248,.85)!important}
   [data-kedit]:focus{outline:3px solid #facc15!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(250,204,21,.45)!important} /* the arrows change its value now */
+  /* help bubble (HELP) */
+  #helpBubble{position:fixed;left:0;top:0;z-index:5000;max-width:340px;padding:10px 13px;border-radius:12px;background:linear-gradient(180deg,#13284a,#0a1730);border:1.5px solid #38bdf8;color:#e2e8f0;box-shadow:0 14px 36px rgba(0,0,0,.75);font-size:calc(13.5px * var(--hs,1));line-height:1.6;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .14s;zoom:var(--ui,1);text-align:start}
+  #helpBubble.show{opacity:1;visibility:visible} #helpBubble b{display:block;color:#fde047;font-size:1.06em;font-weight:900;margin-bottom:2px} #helpBubble b:empty{display:none}
+  #helpBubble i{position:absolute;width:12px;height:12px;background:#13284a;border:1.5px solid #38bdf8;border-right:0;border-bottom:0;transform:rotate(45deg);top:-7px;margin-left:-6px} #helpBubble.up i{top:auto;bottom:-7px;background:#0a1730;transform:rotate(225deg)}
+  @media(prefers-reduced-motion:reduce){#helpBubble{transition:none}}
   .dock-rz{position:absolute;z-index:1460;display:none;touch-action:none;user-select:none}
   .dock-rz-l,.dock-rz-r{width:14px;cursor:ew-resize;display:none;align-items:center;justify-content:center}
   .dock-rz-l::after,.dock-rz-r::after{content:"";width:4px;height:44px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
@@ -3573,7 +3578,7 @@ function saveNameModal(t, b){
     <label style="font-weight:800;color:#fde047">اكتب اسم الملف<input id="saveNameInp" type="text" maxlength="80" autocomplete="off" dir="auto" style="width:100%;min-height:48px;font-size:17px;margin-top:6px"></label>
     <label style="display:flex;align-items:center;gap:8px;color:#cbd5e1"><input id="saveNameStamp" type="checkbox" checked style="width:20px;height:20px;accent-color:#fbbf24">أضف التاريخ والوقت إلى الاسم</label>
     <div id="saveNameView" class="mono" style="font-size:13px;color:#7dd3fc;min-height:20px;overflow-wrap:anywhere" dir="auto"></div>
-    <div class="grid2" style="gap:10px"><button type="submit" class="btn btn-gold" style="min-height:48px;font-size:15px">💾 حفظ</button><button type="button" onclick="closeModal()" class="btn" style="min-height:48px;font-size:15px">إلغاء</button></div></form>`;
+    <div class="grid2" style="gap:10px"><button data-help-key="#saveNameOk" type="submit" class="btn btn-gold" style="min-height:48px;font-size:15px">💾 حفظ</button><button type="button" onclick="closeModal()" class="btn" style="min-height:48px;font-size:15px">إلغاء</button></div></form>`;
   document.getElementById('modalBg').classList.add('open');
   const i = document.getElementById('saveNameInp'), c = document.getElementById('saveNameStamp'), v = document.getElementById('saveNameView'), show = () => { v.textContent = finalSaveName(i.value, c.checked); };
   i.value = suggestSaveName(); i.oninput = c.onchange = show; show(); i.focus(); i.select();
@@ -4683,7 +4688,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -4896,6 +4901,7 @@ function openModal(id){
         ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
         ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح ونقرات الأزرار','rgba(250,204,21,.6)')}
+        ${_hubCard('help','💬','فقاعات المساعدة','تشغيلها ومدة الانتظار والحجم','rgba(56,189,248,.7)')}
         ${_hubCard('ai_voice_cfg','🎙️','صوت المتحدث AI','ذكر/أنثى، رفيع/تخين، السرعة، وإعدادات آيفون وأندرويد','rgba(192,132,252,.82)')}
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
@@ -5040,6 +5046,8 @@ function openModal(id){
     } else if(spg === 'screen'){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
+    } else if(spg === 'help'){
+      t.textContent = '💬 فقاعات المساعدة'; b.innerHTML = HELP.page();
     } else if(spg === 'maps'){
       t.textContent = '🗺️ إعدادات الخريطة والموقع الكاملة';
       b.innerHTML = `${_backBar('🗺️ إعدادات الخريطة والملاحة والـ GPS الكاملة')}
@@ -5377,7 +5385,7 @@ function openModal(id){
               <span style="font-size:18px">${l.icon}</span>
               <span><b style="display:block;font-size:13px;color:#0f172a">${l.name}</b><small style="color:#64748b;font-size:11px">${l.priv||'خاصة'} • ${cnt} مكاناً</small></span>
             </span>
-            <input class="pin-list-chk" type="checkbox" value="${l.id}" ${selLists.has(l.id)?'checked':''} style="width:18px;height:18px;accent-color:#0f766e;cursor:pointer">
+            <input class="pin-list-chk" data-help-key="#pinListBox" type="checkbox" value="${l.id}" ${selLists.has(l.id)?'checked':''} style="width:18px;height:18px;accent-color:#0f766e;cursor:pointer">
           </label>`;
         }).join('')}
       </div>
@@ -7008,6 +7016,112 @@ const KEYS = (() => {
     const b = d[1] && boxOf(at); if(b) b.scrollBy({ top:d[1] * 90 }); // nothing further: show the rest of the page
   });
   return { layer, list };
+})();
+
+// ================= HELP BUBBLES =================
+// Rest on a control for the time set by the user and a bubble explains it. The texts are in manuals/help-bubbles.js; a new control needs a line there.
+const HELP = (() => {
+  const KEY = 'ert_os_help_v1', DEF = { on:true, delay:1, stay:0, size:100, keys:true, touch:true, areas:true };
+  let c = { ...DEF }; try{ Object.assign(c, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(_){}
+  c.delay = Math.max(.2, Math.min(5, +c.delay || 1)); c.size = Math.max(80, Math.min(160, +c.size || 100)); c.stay = +c.stay || 0;
+  const CTL = 'button,a[href],input:not([type=hidden]),select,textarea,summary', T = () => window.ERT_HELP || { keys:{}, areas:{} };
+  let cur = null, tm = 0, end = 0, watch = 0, at = [0, 0], shown = false, byKey = false, hold = 0, swallow = false, hid = [], calls = null;
+  const box = () => { let e = document.getElementById('helpBubble'); if(!e){ e = document.createElement('div'); e.id = 'helpBubble'; e.setAttribute('role', 'tooltip'); e.setAttribute('data-raw', '1'); e.innerHTML = '<b></b><span></span><i></i>'; document.body.appendChild(e); } return e; };
+  const lang = () => document.documentElement.lang || 'ar';
+  const pick = (v, key, own) => lang() === 'ar' ? v[0] : (T()[own] || {})[key] || v[1];
+  // which line of the table belongs to this control
+  function keyOf(e){
+    const K = T().keys; if(e.dataset.helpKey) return e.dataset.helpKey;
+    for(const i of [e.id, e.dataset.sync]) if(i && K['#' + i]) return '#' + i;
+    const code = ['onclick', 'onchange', 'oninput'].map(a => e.getAttribute(a) || (e[a] ? String(e[a]) : '')).join(' '); const tag = '@' + e.tagName.toLowerCase(), rest = K[tag] ? tag : ''; if(!code.trim()) return rest;
+    calls = calls || Object.keys(K).filter(k => !/^[#@]/.test(k)).sort((a, b) => b.length - a.length);
+    return calls.find(k => code.includes(k)) || rest;
+  }
+  const short = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+  function nameOf(e){
+    const tip = e._ht || e.title || e.getAttribute('aria-label') || '';
+    if(!e.matches('input,select,textarea')){ const b = e.querySelector(':scope > b'), t = short(b ? b.textContent : e.innerText); return t.replace(/[^\p{L}\p{N}]/gu, '').length > 1 ? t : short(tip); }
+    const l = e.closest('label') || (e.id && document.querySelector(`label[for="${e.id}"]`)); if(!l) return short(e.placeholder || tip);
+    const n = l.cloneNode(true); n.querySelectorAll('select,input,textarea,button,b').forEach(x => x.remove()); return short(n.textContent).replace(/[:：]\s*$/, '') || short(e.placeholder || tip);
+  }
+  function target(n){
+    if(!n || !n.closest || n.closest('#helpBubble')) return null;
+    let e = n.closest(CTL); if(!e){ const l = n.closest('label'); e = l && l.querySelector(CTL); }
+    if(!e && n.closest('#osClockWidget')) e = n.closest('#osClockWidget');
+    if(e) return { e };
+    if(c.areas) for(const k in T().areas){ const a = n.closest(k); if(a) return { e:a, area:k }; }
+    return null;
+  }
+  function textOf(t){
+    if(t.area){ const a = T().areas[t.area], o = (T()[lang() + 'Areas'] || {})[t.area]; return o ? o : lang() === 'ar' ? [a[0][0], a[1][0]] : [a[0][1], a[1][1]]; }
+    const k = keyOf(t.e), v = k && T().keys[k]; if(v) return [nameOf(t.e), pick(v, k, lang())];
+    const tip = t.e._ht || t.e.title; return tip ? ['', tip] : null;
+  }
+  // the browser's own small label must not stand over the bubble
+  const mute = e => { for(let n = e; n && n !== document.body; n = n.parentElement) if(n.title){ n._ht = n.title; n.removeAttribute('title'); hid.push(n); } };
+  const unmute = () => { hid.forEach(n => { if(!n.title && n._ht) n.title = n._ht; n._ht = ''; }); hid = []; };
+  function hide(){ clearTimeout(tm); clearTimeout(end); clearInterval(watch); shown = false; const e = document.getElementById('helpBubble'); if(e) e.classList.remove('show'); }
+  function leave(){ hide(); if(cur && cur.e.getAttribute('aria-describedby') === 'helpBubble') cur.e.removeAttribute('aria-describedby'); cur = null; unmute(); }
+  function show(){
+    if(!cur || !cur.e.isConnected) return; const x = textOf(cur); if(!x || !x[1]) return;
+    const e = box(), z = SCR.ui(), r = cur.e.getBoundingClientRect(), ar = lang() === 'ar';
+    if(!r.width || r.bottom < 0 || r.top > innerHeight) return;
+    e.style.setProperty('--hs', c.size / 100); e.dir = 'auto'; e.children[0].textContent = x[0] === x[1] ? '' : x[0]; e.children[1].textContent = x[1]; e.children[1].dir = ar ? 'rtl' : 'auto'; e.dir = ar ? 'rtl' : document.documentElement.dir || 'ltr';
+    e.style.left = e.style.top = '0px'; const b = e.getBoundingClientRect(), big = r.width > innerWidth * .5 || r.height > innerHeight * .4, cx = big && !byKey ? at[0] : (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2;
+    let up = false, y = big && !byKey ? at[1] + 24 : r.bottom + 11; if(y + b.height > innerHeight - 6){ const above = (big && !byKey ? at[1] - 16 : r.top - 11) - b.height; if(above >= 4){ y = above; up = true; } else y = Math.max(4, innerHeight - b.height - 6); }
+    const left = Math.max(8, Math.min(innerWidth - b.width - 8, cx - b.width / 2));
+    e.style.left = left / z + 'px'; e.style.top = y / z + 'px'; e.classList.toggle('up', up); e.children[2].style.left = Math.max(16, Math.min(b.width - 16, cx - left)) / z + 'px';
+    e.classList.add('show'); shown = true; cur.e.setAttribute('aria-describedby', 'helpBubble');
+    const s = c.stay || (hold ? 7 : 0); if(s) end = setTimeout(hide, s * 1000);
+    watch = setInterval(() => { if(!cur || !cur.e.isConnected || !cur.e.getClientRects().length) leave(); }, 250);
+  }
+  const wait = ms => { clearTimeout(tm); tm = setTimeout(show, ms); };
+  function enter(t, ms){ leave(); cur = t; if(t){ mute(t.e); wait(ms); } }
+  document.addEventListener('pointerover', e => { if(!c.on || e.pointerType === 'touch') return; const t = target(e.target); if(t && cur && t.e === cur.e) return; if(!t){ if(cur && !byKey) leave(); return; } byKey = false; hold = 0; at = [e.clientX, e.clientY]; enter(t, c.delay * 1000); }, true);
+  document.addEventListener('pointermove', e => {
+    if(hold && e.pointerType === 'touch' && !shown && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10){ leave(); hold = 0; return; }
+    if(!cur || byKey || e.pointerType === 'touch') return; const far = Math.hypot(e.clientX - at[0], e.clientY - at[1]);
+    if(!shown && far > 5){ at = [e.clientX, e.clientY]; if(!cur.used) wait(c.delay * 1000); } // the time counts from when the hand rests
+    else if(shown && cur.area && far > 40){ hide(); at = [e.clientX, e.clientY]; wait(c.delay * 1000); }
+  }, { capture:true, passive:true });
+  document.addEventListener('pointerdown', e => {
+    swallow = false; hide(); if(cur) cur.used = true; if(!c.on || !c.touch || e.pointerType !== 'touch') return;
+    const t = target(e.target); if(!t || t.area || t.e.matches('input:not([type=checkbox]):not([type=radio]),textarea')) return;
+    byKey = false; hold = 1; at = [e.clientX, e.clientY]; leave(); cur = t; mute(t.e); clearTimeout(tm); tm = setTimeout(() => { show(); swallow = shown; }, Math.max(600, c.delay * 1000));
+  }, true);
+  document.addEventListener('pointerup', e => { if(e.pointerType === 'touch' && !shown){ leave(); hold = 0; } }, true);
+  document.addEventListener('pointercancel', () => { if(!shown) leave(); }, true);
+  document.addEventListener('click', e => { if(swallow && e.isTrusted){ swallow = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // a long press explains, it does not press
+  document.addEventListener('contextmenu', e => { if(swallow || hold && cur) e.preventDefault(); }, true);
+  document.documentElement.addEventListener('pointerleave', () => { if(!byKey && !hold) leave(); });
+  document.addEventListener('keydown', () => { byKey = true; hide(); }, true);
+  document.addEventListener('focusin', e => { if(!c.on || !c.keys || !byKey || e.target.id === 'helpBubble') return; const t = target(e.target); if(t) enter(t, c.delay * 1000); });
+  document.addEventListener('focusout', () => { if(byKey) leave(); });
+  for(const n of ['wheel', 'scroll']) document.addEventListener(n, () => { if(shown) hide(); }, { capture:true, passive:true });
+  addEventListener('blur', leave); addEventListener('resize', hide);
+  function set(p, again){ Object.assign(c, p); try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(_){} if(!c.on) leave(); const l = document.getElementById('helpDelayLbl'); if(l) l.textContent = c.delay.toFixed(1); if(again) openModal('settings'); }
+  function page(){
+    const chk = (k, t) => `<label style="display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer"><input type="checkbox" ${c[k] ? 'checked' : ''} onchange="helpSet({${k}:this.checked},${k === 'on'})" style="width:18px;height:18px;accent-color:#38bdf8"><span>${t}</span></label>`;
+    const sel = (k, L) => `<select onchange="helpSet({${k}:+this.value})" style="width:100%;margin-top:5px">${L.map(([v, t]) => `<option value="${v}" ${+c[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`, off = c.on ? '' : 'opacity:.45';
+    return `<div class="card sky" style="gap:12px">
+      ${chk('on', 'تشغيل فقاعات المساعدة')}
+      <div style="font-size:13px;color:#cbd5e1;line-height:1.7">قف بالماوس على أي زر أو خانة، وبعد المدة التي تحددها يظهر شرح وظيفتها.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;${off}" ${c.on ? '' : 'inert'}>
+        <label style="font-size:13px;color:#e2e8f0"><span style="display:flex;justify-content:space-between"><span>مدة الوقوف قبل ظهور الشرح:</span><b class="mono" style="color:#7dd3fc"><span id="helpDelayLbl">${c.delay.toFixed(1)}</span> <span>ثانية</span></b></span><input type="range" min="0.2" max="5" step="0.1" value="${c.delay}" oninput="helpSet({delay:+this.value})" style="width:100%;margin-top:6px;accent-color:#38bdf8"></label>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[.5, 1, 1.5, 2, 3].map(v => `<button type="button" class="btn ${Math.abs(c.delay - v) < .05 ? 'btn-sky' : ''}" onclick="helpSet({delay:${v}},true)">${v}</button>`).join('')}</div>
+        <div class="grid2" style="gap:10px">
+          <label style="font-size:13px;color:#e2e8f0"><span>اختفاء الفقاعة:</span>${sel('stay', [[0, 'عندما أبتعد عنها'], [4, 'بعد 4 ثوانٍ'], [8, 'بعد 8 ثوانٍ'], [15, 'بعد 15 ثانية']])}</label>
+          <label style="font-size:13px;color:#e2e8f0"><span>حجم الكلام في الفقاعة:</span>${sel('size', [[90, '90%'], [100, '100%'], [115, '115%'], [130, '130%'], [150, '150%']])}</label>
+        </div>
+        ${chk('keys', 'إظهار الشرح عند التنقل بالأسهم')}${chk('touch', 'إظهار الشرح بالضغط المطول على شاشة اللمس')}${chk('areas', 'شرح المؤشرات والرسومات أيضًا')}
+      </div>
+    </div>
+    <div class="card gold" style="gap:10px;margin-top:10px"><div class="card-h"><span>جرّب هنا</span></div>
+      <div class="grid2" style="gap:8px"><button type="button" class="btn btn-gold" data-help-key="#helpDemo">قف على هذا الزر</button><button type="button" class="btn" onclick="helpReset()">↺ الإعدادات الأصلية</button></div>
+      <div style="font-size:12.5px;color:#94a3b8">الإعدادات تُحفظ تلقائيًا على هذا الجهاز.</div></div>`;
+  }
+  window.helpSet = set; window.helpReset = () => set({ ...DEF }, true);
+  return { page, cfg:() => ({ ...c }), set, target, textOf, keyOf };
 })();
 
 function syncFromMirror(el){
@@ -9974,6 +10088,7 @@ const SND = (() => {
   return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, duck: k => { if(master) master.gain.setTargetAtTime(level() * k, ctx.currentTime, .05); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
 </script>
+<script src="manuals/help-bubbles.js"></script>
 <script src="manuals/book-operation.js"></script>
 <script src="manuals/book-academic-arrays.js"></script>
 <script src="manuals/book-software-catalogs.js"></script>
@@ -12180,7 +12295,7 @@ const L10N = (() => {
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
-  Object.assign(EN, { "حفظ المسح وفتحه وتصدير الملفات": "Save, open and export surveys", "تقرير كامل للطباعة والإرسال": "Full report to print and send", "رسوم القراءات مع العمق والمسافة": "Reading charts by depth and distance", "كل قراءة بأقطابها وقيمها": "Every reading with its electrodes and values", "موقع كل قطب وحالته": "Position and state of each electrode", "تلامس كل قطب مع الأرض": "Contact of each electrode with the ground", "مسح مساحة كاملة خطًا بخط": "Survey a whole area line by line", "صورة باطن الأرض من كل الاتجاهات": "The underground from every side", "فتح ملف قراءات من جهاز آخر": "Open a readings file from another device", "الدبابيس والمواقع التي حفظتها": "The pins and places you saved", "إصدار البرنامج وتحديثه": "Program version and update", "توصيل الجهاز بالكابل أو لاسلكيًا": "Connect the device by cable or wireless", "اسأل بالصوت أو الكتابة واطلب خطة مسح": "Ask by voice or text, or get a survey plan", "كتب التشغيل والصيانة والشرح": "Operation, maintenance and reference books", "الشركة والبرنامج ورقم الإصدار": "Company, program and version number", "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
+  Object.assign(EN, { "فقاعات المساعدة": "Help bubbles", "💬 فقاعات المساعدة": "💬 Help bubbles", "تشغيلها ومدة الانتظار والحجم": "On or off, waiting time and size", "تشغيل فقاعات المساعدة": "Show help bubbles", "قف بالماوس على أي زر أو خانة، وبعد المدة التي تحددها يظهر شرح وظيفتها.": "Rest the mouse on any button or box. After the time you set, its purpose is explained.", "مدة الوقوف قبل ظهور الشرح:": "Waiting time before the explanation:", "ثانية": "s", "اختفاء الفقاعة:": "The bubble goes away:", "عندما أبتعد عنها": "When I move away", "بعد 4 ثوانٍ": "After 4 seconds", "بعد 8 ثوانٍ": "After 8 seconds", "بعد 15 ثانية": "After 15 seconds", "حجم الكلام في الفقاعة:": "Text size in the bubble:", "إظهار الشرح عند التنقل بالأسهم": "Show it also when moving with the arrow keys", "إظهار الشرح بالضغط المطول على شاشة اللمس": "Show it by a long press on a touch screen", "شرح المؤشرات والرسومات أيضًا": "Explain readouts and drawings too", "جرّب هنا": "Try it here", "قف على هذا الزر": "Rest on this button", "↺ الإعدادات الأصلية": "↺ Original settings", "الإعدادات تُحفظ تلقائيًا على هذا الجهاز.": "The settings are saved on this device by themselves.", "حفظ المسح وفتحه وتصدير الملفات": "Save, open and export surveys", "تقرير كامل للطباعة والإرسال": "Full report to print and send", "رسوم القراءات مع العمق والمسافة": "Reading charts by depth and distance", "كل قراءة بأقطابها وقيمها": "Every reading with its electrodes and values", "موقع كل قطب وحالته": "Position and state of each electrode", "تلامس كل قطب مع الأرض": "Contact of each electrode with the ground", "مسح مساحة كاملة خطًا بخط": "Survey a whole area line by line", "صورة باطن الأرض من كل الاتجاهات": "The underground from every side", "فتح ملف قراءات من جهاز آخر": "Open a readings file from another device", "الدبابيس والمواقع التي حفظتها": "The pins and places you saved", "إصدار البرنامج وتحديثه": "Program version and update", "توصيل الجهاز بالكابل أو لاسلكيًا": "Connect the device by cable or wireless", "اسأل بالصوت أو الكتابة واطلب خطة مسح": "Ask by voice or text, or get a survey plan", "كتب التشغيل والصيانة والشرح": "Operation, maintenance and reference books", "الشركة والبرنامج ورقم الإصدار": "Company, program and version number", "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
     "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
@@ -12985,6 +13100,26 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   const OTHER = { fr:{
+    "Help bubbles": "Bulles d’aide",
+    "💬 Help bubbles": "💬 Bulles d’aide",
+    "On or off, waiting time and size": "Activation, délai et taille",
+    "Show help bubbles": "Afficher les bulles d’aide",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Laissez la souris sur un bouton ou un champ : après le délai choisi, son rôle est expliqué.",
+    "Waiting time before the explanation:": "Délai avant l’explication :",
+    "s": "s",
+    "The bubble goes away:": "La bulle disparaît :",
+    "When I move away": "Quand je m’éloigne",
+    "After 4 seconds": "Après 4 secondes",
+    "After 8 seconds": "Après 8 secondes",
+    "After 15 seconds": "Après 15 secondes",
+    "Text size in the bubble:": "Taille du texte de la bulle :",
+    "Show it also when moving with the arrow keys": "Afficher aussi avec les flèches du clavier",
+    "Show it by a long press on a touch screen": "Afficher par un appui long sur écran tactile",
+    "Explain readouts and drawings too": "Expliquer aussi les indicateurs et les dessins",
+    "Try it here": "Essayez ici",
+    "Rest on this button": "Restez sur ce bouton",
+    "↺ Original settings": "↺ Réglages d’origine",
+    "The settings are saved on this device by themselves.": "Les réglages sont enregistrés automatiquement sur cet appareil.",
     "Save, open and export surveys": "Enregistrer, ouvrir et exporter les levés",
     "Full report to print and send": "Rapport complet à imprimer et envoyer",
     "Reading charts by depth and distance": "Graphiques des mesures par profondeur et distance",
@@ -14839,6 +14974,26 @@ const L10N = (() => {
     "Current survey summary": "Résumé du levé actuel",
     "Compare all arrays": "Comparer tous les dispositifs"
   }, es:{
+    "Help bubbles": "Globos de ayuda",
+    "💬 Help bubbles": "💬 Globos de ayuda",
+    "On or off, waiting time and size": "Activar, tiempo de espera y tamaño",
+    "Show help bubbles": "Mostrar globos de ayuda",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Deje el ratón sobre un botón o campo: tras el tiempo elegido se explica su función.",
+    "Waiting time before the explanation:": "Tiempo antes de la explicación:",
+    "s": "s",
+    "The bubble goes away:": "El globo desaparece:",
+    "When I move away": "Al alejarme",
+    "After 4 seconds": "Tras 4 segundos",
+    "After 8 seconds": "Tras 8 segundos",
+    "After 15 seconds": "Tras 15 segundos",
+    "Text size in the bubble:": "Tamaño del texto del globo:",
+    "Show it also when moving with the arrow keys": "Mostrar también al moverse con las flechas",
+    "Show it by a long press on a touch screen": "Mostrar con pulsación larga en pantalla táctil",
+    "Explain readouts and drawings too": "Explicar también indicadores y dibujos",
+    "Try it here": "Pruebe aquí",
+    "Rest on this button": "Quédese sobre este botón",
+    "↺ Original settings": "↺ Ajustes originales",
+    "The settings are saved on this device by themselves.": "Los ajustes se guardan solos en este equipo.",
     "Save, open and export surveys": "Guardar, abrir y exportar levantamientos",
     "Full report to print and send": "Informe completo para imprimir y enviar",
     "Reading charts by depth and distance": "Gráficos de lecturas por profundidad y distancia",
@@ -16690,6 +16845,26 @@ const L10N = (() => {
     "Current survey summary": "Resumen del levantamiento actual",
     "Compare all arrays": "Comparar todos los arreglos"
   }, de:{
+    "Help bubbles": "Hilfeblasen",
+    "💬 Help bubbles": "💬 Hilfeblasen",
+    "On or off, waiting time and size": "Ein/Aus, Wartezeit und Größe",
+    "Show help bubbles": "Hilfeblasen anzeigen",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Maus auf einer Schaltfläche oder einem Feld ruhen lassen: Nach der gewählten Zeit wird die Funktion erklärt.",
+    "Waiting time before the explanation:": "Wartezeit bis zur Erklärung:",
+    "s": "s",
+    "The bubble goes away:": "Die Blase verschwindet:",
+    "When I move away": "Wenn ich mich entferne",
+    "After 4 seconds": "Nach 4 Sekunden",
+    "After 8 seconds": "Nach 8 Sekunden",
+    "After 15 seconds": "Nach 15 Sekunden",
+    "Text size in the bubble:": "Textgröße in der Blase:",
+    "Show it also when moving with the arrow keys": "Auch beim Bewegen mit den Pfeiltasten zeigen",
+    "Show it by a long press on a touch screen": "Durch langes Drücken auf dem Touchscreen zeigen",
+    "Explain readouts and drawings too": "Auch Anzeigen und Zeichnungen erklären",
+    "Try it here": "Hier ausprobieren",
+    "Rest on this button": "Auf dieser Schaltfläche ruhen",
+    "↺ Original settings": "↺ Ursprüngliche Einstellungen",
+    "The settings are saved on this device by themselves.": "Die Einstellungen werden auf diesem Gerät automatisch gespeichert.",
     "Save, open and export surveys": "Messungen speichern, öffnen, exportieren",
     "Full report to print and send": "Vollständiger Bericht zum Drucken und Senden",
     "Reading charts by depth and distance": "Messwerte nach Tiefe und Entfernung",
@@ -18541,6 +18716,26 @@ const L10N = (() => {
     "Current survey summary": "Zusammenfassung der aktuellen Messung",
     "Compare all arrays": "Alle Anordnungen vergleichen"
   }, tr:{
+    "Help bubbles": "Yardım balonları",
+    "💬 Help bubbles": "💬 Yardım balonları",
+    "On or off, waiting time and size": "Açık/kapalı, bekleme süresi ve boyut",
+    "Show help bubbles": "Yardım balonlarını göster",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Fareyi bir düğme veya kutu üzerinde bekletin: seçtiğiniz süre sonunda işlevi açıklanır.",
+    "Waiting time before the explanation:": "Açıklamadan önceki süre:",
+    "s": "sn",
+    "The bubble goes away:": "Balon kaybolur:",
+    "When I move away": "Uzaklaştığımda",
+    "After 4 seconds": "4 saniye sonra",
+    "After 8 seconds": "8 saniye sonra",
+    "After 15 seconds": "15 saniye sonra",
+    "Text size in the bubble:": "Balondaki yazı boyutu:",
+    "Show it also when moving with the arrow keys": "Ok tuşlarıyla gezinirken de göster",
+    "Show it by a long press on a touch screen": "Dokunmatik ekranda uzun basınca göster",
+    "Explain readouts and drawings too": "Göstergeleri ve çizimleri de açıkla",
+    "Try it here": "Burada deneyin",
+    "Rest on this button": "Bu düğmenin üzerinde bekleyin",
+    "↺ Original settings": "↺ Özgün ayarlar",
+    "The settings are saved on this device by themselves.": "Ayarlar bu cihazda kendiliğinden kaydedilir.",
     "Save, open and export surveys": "Ölçümleri kaydet, aç ve dışa aktar",
     "Full report to print and send": "Yazdırılacak ve gönderilecek tam rapor",
     "Reading charts by depth and distance": "Derinlik ve mesafeye göre okuma grafikleri",
@@ -20392,6 +20587,26 @@ const L10N = (() => {
     "Current survey summary": "Mevcut tarama özeti",
     "Compare all arrays": "Tüm dizilimleri karşılaştır"
   }, zh:{
+    "Help bubbles": "帮助气泡",
+    "💬 Help bubbles": "💬 帮助气泡",
+    "On or off, waiting time and size": "开关、等待时间和大小",
+    "Show help bubbles": "显示帮助气泡",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "将鼠标停在按钮或输入框上，经过设定时间后会显示其用途。",
+    "Waiting time before the explanation:": "显示说明前的等待时间：",
+    "s": "秒",
+    "The bubble goes away:": "气泡消失：",
+    "When I move away": "移开时",
+    "After 4 seconds": "4 秒后",
+    "After 8 seconds": "8 秒后",
+    "After 15 seconds": "15 秒后",
+    "Text size in the bubble:": "气泡文字大小：",
+    "Show it also when moving with the arrow keys": "用方向键移动时也显示",
+    "Show it by a long press on a touch screen": "在触摸屏上长按时显示",
+    "Explain readouts and drawings too": "同时说明指标和图形",
+    "Try it here": "在此试用",
+    "Rest on this button": "停在此按钮上",
+    "↺ Original settings": "↺ 恢复原始设置",
+    "The settings are saved on this device by themselves.": "设置会自动保存在此设备上。",
     "Save, open and export surveys": "保存、打开和导出测量",
     "Full report to print and send": "可打印和发送的完整报告",
     "Reading charts by depth and distance": "按深度和距离绘制的读数图",
@@ -22246,6 +22461,26 @@ const L10N = (() => {
     "Current survey summary": "当前测量摘要",
     "Compare all arrays": "比较所有阵列"
   }, ja:{
+    "Help bubbles": "ヘルプの吹き出し",
+    "💬 Help bubbles": "💬 ヘルプの吹き出し",
+    "On or off, waiting time and size": "オン・オフ、待ち時間、大きさ",
+    "Show help bubbles": "ヘルプの吹き出しを表示",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "ボタンや入力欄にマウスを置くと、設定した時間の後に説明が表示されます。",
+    "Waiting time before the explanation:": "説明が出るまでの時間：",
+    "s": "秒",
+    "The bubble goes away:": "吹き出しが消える時：",
+    "When I move away": "離れたとき",
+    "After 4 seconds": "4 秒後",
+    "After 8 seconds": "8 秒後",
+    "After 15 seconds": "15 秒後",
+    "Text size in the bubble:": "吹き出しの文字の大きさ：",
+    "Show it also when moving with the arrow keys": "矢印キーで移動したときも表示",
+    "Show it by a long press on a touch screen": "タッチ画面の長押しで表示",
+    "Explain readouts and drawings too": "表示値と図も説明する",
+    "Try it here": "ここで試す",
+    "Rest on this button": "このボタンの上で止める",
+    "↺ Original settings": "↺ 元の設定",
+    "The settings are saved on this device by themselves.": "設定はこの機器に自動で保存されます。",
     "Save, open and export surveys": "測定の保存・読込・書き出し",
     "Full report to print and send": "印刷・送信用の完全な報告書",
     "Reading charts by depth and distance": "深さと距離ごとの測定値グラフ",
@@ -24100,6 +24335,26 @@ const L10N = (() => {
     "Current survey summary": "現在の測定のまとめ",
     "Compare all arrays": "すべての配置を比較"
   }, ko:{
+    "Help bubbles": "도움말 풍선",
+    "💬 Help bubbles": "💬 도움말 풍선",
+    "On or off, waiting time and size": "켜기, 대기 시간, 크기",
+    "Show help bubbles": "도움말 풍선 표시",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "버튼이나 입력란에 마우스를 올려 두면 설정한 시간 뒤에 기능 설명이 나타납니다.",
+    "Waiting time before the explanation:": "설명이 나타나기까지의 시간:",
+    "s": "초",
+    "The bubble goes away:": "풍선이 사라지는 때:",
+    "When I move away": "벗어날 때",
+    "After 4 seconds": "4초 후",
+    "After 8 seconds": "8초 후",
+    "After 15 seconds": "15초 후",
+    "Text size in the bubble:": "풍선 글자 크기:",
+    "Show it also when moving with the arrow keys": "방향키로 이동할 때도 표시",
+    "Show it by a long press on a touch screen": "터치 화면에서 길게 누르면 표시",
+    "Explain readouts and drawings too": "표시값과 그림도 설명",
+    "Try it here": "여기서 시험",
+    "Rest on this button": "이 버튼 위에 머무르기",
+    "↺ Original settings": "↺ 원래 설정",
+    "The settings are saved on this device by themselves.": "설정은 이 장치에 자동으로 저장됩니다.",
     "Save, open and export surveys": "측정 저장, 열기, 내보내기",
     "Full report to print and send": "인쇄하고 보낼 전체 보고서",
     "Reading charts by depth and distance": "깊이와 거리별 측정값 그래프",
@@ -25954,6 +26209,26 @@ const L10N = (() => {
     "Current survey summary": "현재 측정 요약",
     "Compare all arrays": "모든 배열 비교"
   }, pt:{
+    "Help bubbles": "Balões de ajuda",
+    "💬 Help bubbles": "💬 Balões de ajuda",
+    "On or off, waiting time and size": "Ativar, tempo de espera e tamanho",
+    "Show help bubbles": "Mostrar balões de ajuda",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Deixe o mouse sobre um botão ou campo: após o tempo definido, a função é explicada.",
+    "Waiting time before the explanation:": "Tempo antes da explicação:",
+    "s": "s",
+    "The bubble goes away:": "O balão desaparece:",
+    "When I move away": "Quando eu me afastar",
+    "After 4 seconds": "Após 4 segundos",
+    "After 8 seconds": "Após 8 segundos",
+    "After 15 seconds": "Após 15 segundos",
+    "Text size in the bubble:": "Tamanho do texto no balão:",
+    "Show it also when moving with the arrow keys": "Mostrar também ao mover com as setas",
+    "Show it by a long press on a touch screen": "Mostrar com toque longo na tela sensível",
+    "Explain readouts and drawings too": "Explicar também indicadores e desenhos",
+    "Try it here": "Experimente aqui",
+    "Rest on this button": "Fique sobre este botão",
+    "↺ Original settings": "↺ Configurações originais",
+    "The settings are saved on this device by themselves.": "As configurações são salvas automaticamente neste aparelho.",
     "Save, open and export surveys": "Salvar, abrir e exportar levantamentos",
     "Full report to print and send": "Relatório completo para imprimir e enviar",
     "Reading charts by depth and distance": "Gráficos de leituras por profundidade e distância",
@@ -27808,6 +28083,26 @@ const L10N = (() => {
     "Current survey summary": "Resumo do levantamento atual",
     "Compare all arrays": "Comparar todos os arranjos"
   }, ru:{
+    "Help bubbles": "Всплывающие подсказки",
+    "💬 Help bubbles": "💬 Всплывающие подсказки",
+    "On or off, waiting time and size": "Включение, задержка и размер",
+    "Show help bubbles": "Показывать подсказки",
+    "Rest the mouse on any button or box. After the time you set, its purpose is explained.": "Задержите мышь на кнопке или поле: через заданное время появится пояснение.",
+    "Waiting time before the explanation:": "Задержка перед пояснением:",
+    "s": "с",
+    "The bubble goes away:": "Подсказка исчезает:",
+    "When I move away": "Когда я отвожу курсор",
+    "After 4 seconds": "Через 4 секунды",
+    "After 8 seconds": "Через 8 секунд",
+    "After 15 seconds": "Через 15 секунд",
+    "Text size in the bubble:": "Размер текста подсказки:",
+    "Show it also when moving with the arrow keys": "Показывать и при переходе стрелками",
+    "Show it by a long press on a touch screen": "Показывать долгим нажатием на сенсорном экране",
+    "Explain readouts and drawings too": "Пояснять также показатели и рисунки",
+    "Try it here": "Попробуйте здесь",
+    "Rest on this button": "Задержитесь на этой кнопке",
+    "↺ Original settings": "↺ Исходные настройки",
+    "The settings are saved on this device by themselves.": "Настройки сохраняются на этом устройстве автоматически.",
     "Save, open and export surveys": "Сохранить, открыть и выгрузить съёмку",
     "Full report to print and send": "Полный отчёт для печати и отправки",
     "Reading charts by depth and distance": "Графики по глубине и расстоянию",

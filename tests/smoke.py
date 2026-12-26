@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
 WINDOWS = [
-    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:ai_voice_cfg', 'S:google',
+    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:help', 'S:ai_voice_cfg', 'S:google',
     'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
     'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
     'about', 'safe', 'update', 'power', 'tomo', 'save_name',
@@ -220,6 +220,10 @@ async def main():
               for(const k of ['home','tools','ctl','lang','sound','W:safe']){openSettings(k);const L=KEYS.layer(),A=KEYS.list(L),v=vals(),seen=new Set(),q=[];document.activeElement.blur();ev('ArrowDown');q.push(document.activeElement);seen.add(document.activeElement);while(q.length){const e=q.shift();for(const d of ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight']){e.focus({preventScroll:true});ev(d);const n=document.activeElement;if(!seen.has(n)){seen.add(n);q.push(n)}}}const miss=A.filter(e=>!seen.has(e)).length;if(miss||v!==vals())o[k]=[miss,v===vals()]}
               openSettings('home');openSettings('tools');ev('Escape');o.back=S.settingsPage;ev('Escape');o.open=S.openModalId;return o})()""")
             check(f'{lang}: arrows reach every control and change nothing, Esc goes back', keys == {'back': 'home', 'open': None}, str(keys))
+            helpless = await pg.evaluate("""(()=>{const o=new Set(),see=()=>document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<4||r.height<4||e.matches('.lang-opt'))return;const t=HELP.textOf({e});if(!HELP.keyOf(e)||!t||!t[1])o.add((e.id||e.innerText||e.type).slice(0,30)+' '+(e.getAttribute('onclick')||'').slice(0,40))});closeModal(true);see();for(const d of ['botTaskbarBody','lineToolsBody']){dockOpen(d,true);see();dockOpen(d,false)}for(const p of SET_NAV.map(x=>x[0])){openSettings(p);see()}for(const m of ['files','ai_report','tbl','elecs','rc','tomo','csv_read','saved_pins','save_pin','update','mcu','ai_voice','manual','g_account','grid','save_name']){closeModal(true);openModal(m);see()}closeModal(true);return [...o]})()""")
+            check(f'{lang}: every button and field has its help text (manuals/help-bubbles.js)', not helpless, str(helpless[:12]))
+            bub = await pg.evaluate("""(async()=>{const was=HELP.cfg(),w=t=>new Promise(r=>setTimeout(r,t)),b=()=>document.getElementById('helpBubble')?.classList.contains('show')||false,e=document.getElementById('btnRunBelow'),ov=x=>x.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse',clientX:300,clientY:300}));HELP.set({on:true,delay:.4,areas:true,stay:0});ov(e);await w(150);const a=b();await w(450);const c=b(),r=c&&document.getElementById('helpBubble').getBoundingClientRect();ov(document.body);await w(60);const d=b();HELP.set({on:false});ov(e);await w(550);const f=b();HELP.set(was);ov(document.body);return [a,c,d,f,!!r&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight]})()""")
+            check(f'{lang}: the help bubble waits, shows inside the screen, leaves, and can be turned off', bub == [False, True, False, False, True], str(bub))
             # Verify power modal has 4 real action buttons
             await pg.evaluate("openModal('power')")
             await pg.wait_for_timeout(120)
@@ -230,7 +234,7 @@ async def main():
 
         # 2b. Settings are a window of their own: nothing pressed in them may lead out, and every page has a way back
         pg = await new_page(1366, 768, 'ar'); lost = []
-        for k in ('home', 'ctl', 'tools', 'lang', 'maps', 'screen', 'sound', 'ai_voice_cfg', 'time', 'lock', 'google', 'offline', 'W:safe', 'W:saved_pins'):
+        for k in ('home', 'ctl', 'tools', 'lang', 'maps', 'screen', 'sound', 'help', 'ai_voice_cfg', 'time', 'lock', 'google', 'offline', 'W:safe', 'W:saved_pins'):
             go = f"closeModal(true);openSettings('{k}')" if k[:2] != 'W:' or k == 'W:safe' else f"closeModal(true);openSettings('tools');openModal('{k[2:]}')"
             await pg.evaluate(go); n = await pg.evaluate("document.querySelectorAll('#modalBody button').length")
             for i in range(n):
