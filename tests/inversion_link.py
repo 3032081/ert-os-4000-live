@@ -1,6 +1,6 @@
 """What the inversion needs before the survey can use it (INV, INV_BG in index.html): python3 tests/inversion_link.py
 1. Depth of investigation index against two whole inversions. 2. Blocks of half a spacing on two known layers. 3. The finder of bodies: none in uniform or layered
-   ground whose readings come from the image series, the right ones in the grounds of the program. 4. The background worker: same numbers, progress, stop, fallback.
+   ground whose readings come from the image series, the right ones in the grounds of the program. 4. The table of the arrays book. 5. The background worker: same numbers, progress, stop, fallback.
 Method, sources and limits: docs/science/inversion-link.md. Exit code 1 = failed."""
 import asyncio, math, random, sys
 from playwright.async_api import async_playwright
@@ -39,6 +39,12 @@ async def main():
             B = [q for q in B if not q['weak']]; w = WANT[c]; hit = [any(q['high'] == bool(h) and abs(q['x'] / 15 - x) < .1 and abs(q['z'] / D - z) < .35 for q in B) for h, x, z in w]
             need = 0 if (c, k) == ('water', 'wenner') else 1 if k in ('schlum', 'wenner') else len(w) # these two blur the second body of the first ground, and Wenner-Alpha the wide one
             check(f'ground of the program {c}, {k}: its bodies and no other', same and sum(hit) >= need and len(B) == sum(hit), [('high' if q['high'] else 'low', round(q['x'], 1), round(q['z'], 1), round(q['ratio'], 1)) for q in B])
+        r = await pg.evaluate("""()=>{let s=7;const u=()=>(s=s*16807%2147483647)/2147483647,F=ERT_LIBRARY.FIND,R={};let extra=0;for(const k in F.res){const Q=arrayQuads(k,16).map(q=>[q.a,q.b,q.m,q.n]);R[k]=F.body.map(([z,w])=>[1000,10].map(v=>[6,7.5,9].reduce((n,x0)=>{
+          const r=FWD.apparent((x,y)=>Math.hypot(x-x0,y-z)<w/2?v:100,16,Q).map(q=>q*(1+.03*Math.sqrt(-2*Math.log(u()))*Math.cos(6.2832*u()))),b=INV.bodies(INV.run({N:16,quads:Q,rhoa:r,err:.03,per:2})).filter(q=>!q.weak&&!q.open.includes('layer')),h=b.some(q=>q.high===(v>100)&&Math.abs(q.x-x0)<1);extra+=b.length-h;return n+h},0)))}return [R,F.res,extra]}""")
+        check('book: how often a body is found, within one of three', all(abs(u - v) <= 1 for k in r[1] for A, B in zip(r[0][k], r[1][k]) for u, v in zip(A, B)), r[0]); check('  and no body that is not there', r[2] == 0, r[2])
+        for l, w in (('ar', ('أي جسم في المقطع نصدقه؟', 'لم تُجرّب على أرض حقيقية')), ('en', ('Which body in the section can be believed?', 'not tried on real ground'))):
+            t = await pg.evaluate("async l=>{setLanguage(l);openModal('manual');ERT_LIBRARY.select('arrays');await new Promise(r=>setTimeout(r,300));const b=document.getElementById('libDocBody'),o={t:b.innerText,bad:/NaN|undefined|\\$\\{/.test(b.innerHTML),wide:b.scrollWidth>b.clientWidth+1,p:ERT_LIBRARY.buildPrintableHtml(true)};closeModal(true);return o}", l)
+            check(f'book ({l}): section with its table and warning, also in print', all(x in t['t'] and x in t['p'] for x in w) and '3 / 3' in t['t'] and not t['bad'] and not t['wide'], [t['bad'], t['wide']])
         r = await pg.evaluate("""async()=>{const Q=arrayQuads('full_matrix',16).map(q=>[q.a,q.b,q.m,q.n]),r=FWD.apparent((x,z)=>Math.hypot(x-4.5,z-1.5)<.75?10:100,16,Q),J={N:16,quads:Q,rhoa:r,err:.03,per:2},st=[];
           const a=INV_BG.run(J),b=INV_BG.run(J,(i,v)=>st.push(v)),busy=INV_BG.busy();let gap=0,t=performance.now();const iv=setInterval(()=>{gap=Math.max(gap,performance.now()-t);t=performance.now()},10),o=await b;clearInterval(iv);const m=INV.run(J),c=INV_BG.run(J);INV_BG.stop();
           const W=window.Worker;window.Worker=function(){throw 1};const f=await INV_BG.run(J);window.Worker=W;const few=await INV_BG.run({...J,quads:Q.slice(0,3),rhoa:r.slice(0,3)});let e='';try{await INV_BG.run({...J,quads:null})}catch(x){e=String(x)}

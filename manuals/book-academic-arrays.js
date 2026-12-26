@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, invFig } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -211,7 +211,23 @@ ${invTable()}
 - لا تُنزل الخطأ تحت خطأ القياس الحقيقي: ما ينزل بعد ذلك هو رسم للتشويش.
 ! المقطع والأهداف والتقرير في هذا الإصدار ما زالت مرسومة من الأرض التجريبية، لا من هذه المعالجة. المثال هنا للشرح فقط.
 حدود الحساب: خط مستقيم وسطح مستوٍ وأرض لا تتغير عموديًا على الخط، وخلايا بعرض مسافة قطبين متجاورين. والمقاومة وحدها لا تحدد المادة.
-المصادر: Constable وParker وConstable (1987)؛ Loke (2015)، الأقسام 1.4 و4.3 و4.10.`,
+المصادر: Constable وParker وConstable (1987)؛ Loke (2015)، الأقسام 1.4 و4.3 و4.10.
+
+### أي جسم في المقطع نصدقه؟
+كل مقطع محسوب فيه بقع. بعضها جسم حقيقي، وبعضها من التشويش أو من التنعيم. هذه القواعد جُرّبت على أراضٍ معروفة:
+- **قارن بالأرض المجاورة، لا برقم ثابت.** نقارن كل خلية بالقيمة الوسطى لطبقتها. الفرق الأقل من مرتين لا يُحسب جسمًا، لأن التشويش وحدود الطبقات تصنع في هذه التجارب فروقًا تصل إلى نحو 1.9 مرة، ومرة واحدة نحو مرتين مع Wenner-Beta.
+- **اترك الركنين السفليين.** لا تصل إليهما القراءات. في أرض من طبقتين دون أي جسم ظهرت فيهما فروق حتى 10 مرات.
+- **احذر البقعة الأضعف بجانب جسم قوي**، خاصة إذا كانت بعكس لونه: قد تكون أثرًا جانبيًا له.
+- **انتبه إلى Multi-Gradient وحدها:** قراءاتها العميقة في وسط الخط فقط، فتظهر الطبقة كأنها جسم في الوسط.
+**كم مرة وُجد الجسم؟** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر، وخطأ 3%، وجسم مستدير في ثلاثة أماكن على الخط. الرقم الأول لجسم 1000 أوم·متر، والثاني لجسم 10 أوم·متر، من 3 مرات. ولم يظهر في أي مرة جسم غير موجود.
+| عمق المنتصف (م) | القطر (م) | Full Matrix | Dipole-Dipole | Wenner-Schlumberger | Wenner-Alpha
+${findTable()}
+- عدم ظهور جسم لا يعني أنه غير موجود: جسم قطره 10 أمتار على عمق 15 مترًا لم يظهر بأي مصفوفة، مع أن القراءات تصل إلى هذا العمق.
+- الجسم الموصل أسهل ظهورًا من المقاوم.
+- عرض الجسم يظهر أكبر من حقيقته غالبًا، وعمق قاعه لا يُعرف من هذا المقطع.
+**إلى أي عمق؟** مؤشر عمق التحري (DOI) يقيس هل قيمة الخلية من القراءات أم من نقطة البداية: قرب الصفر من القراءات، وقرب الواحد من البداية. الحد المعتاد 0.1 إلى 0.2. في مقطع يقف بعد أعمق قراءة بقليل بقي المؤشر أقل من 0.1، وارتفع فوقه في مقطع أعمق ثلاث مرات. المؤشر الصغير لا يعني أن الجسم الصغير سيظهر.
+! هذه القواعد لم تُجرّب على أرض حقيقية، والمقطع والأهداف في هذا الإصدار لا تستخدمها بعد. والمقاومة وحدها لا تحدد المادة: يُكتب «مقاومة عالية» أو «منخفضة»، لا اسم المادة.
+المصادر: Oldenburg وLi (1999)، وMarescot وLoke (GEOFCAN 4) لمؤشر العمق؛ Loke (2015)، القسمان 4.4 و4.7. حد «مرتين» وجدول الظهور من تجاربنا المحسوبة.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -356,7 +372,23 @@ ${invTable()}
 - Do not push the misfit below the real error of the measurement: what is gained after that is a drawing of the noise.
 ! The section, the targets and the report of this version are still drawn from the simulated ground, not from this inversion. The example here is for explanation only.
 Limits of the calculation: a straight line, a flat surface, ground that does not change across the line, and cells one electrode spacing wide. Resistivity alone does not tell what a material is.
-Sources: Constable, Parker and Constable (1987); Loke (2015), sections 1.4, 4.3 and 4.10.`));
+Sources: Constable, Parker and Constable (1987); Loke (2015), sections 1.4, 4.3 and 4.10.
+
+### Which body in the section can be believed?
+Every calculated section has patches. Some are real bodies, others come from noise or from the smoothing. These rules were tried on known grounds:
+- **Compare with the ground beside it, not with a fixed value.** Every cell is compared with the middle value of its layer. A difference of less than two times does not count as a body, because noise and the borders of layers made differences of up to about 1.9 times in these trials, and once about two times with Wenner-Beta.
+- **Leave out the two lower corners.** The readings do not reach them. Over two layers without any body, differences of up to 10 times appeared there.
+- **Be careful with a weaker patch beside a strong body**, above all when it is of the opposite kind: it can be a side effect of it.
+- **Take care with Multi-Gradient alone:** its deep readings are in the middle of the line only, so a layer looks like a body in the middle.
+**How often was the body found?** 16 electrodes every 5 m, ground of 100 Ω·m, an error of 3%, and a round body at three places along the line. The first number is for a body of 1000 Ω·m and the second for one of 10 Ω·m, out of 3. No body that was not there appeared in any of them.
+| Depth of its middle (m) | Width (m) | Full Matrix | Dipole-Dipole | Wenner-Schlumberger | Wenner-Alpha
+${findTable()}
+- A body that does not show may still be there: a body 10 m wide at a depth of 15 m did not show with any array, although the readings reach that depth.
+- A conductive body shows more easily than a resistive one.
+- A body mostly looks wider than it is, and the depth of its base cannot be known from this section.
+**How deep?** The depth of investigation index (DOI) tells whether the value of a cell comes from the readings or from the starting point: near zero from the readings, near one from the start. The usual limit is 0.1 to 0.2. In a section that ends a little below the deepest reading the index stayed below 0.1, and it rose above it in a section three times deeper. A small index does not mean that a small body will show.
+! These rules were not tried on real ground, and the section and the targets of this version do not use them yet. Resistivity alone does not tell what a material is: write "high" or "low resistivity", not the name of a material.
+Sources: Oldenburg and Li (1999) and Marescot and Loke (GEOFCAN 4) for the index; Loke (2015), sections 4.4 and 4.7. The limit of two times and the table are from our own calculated trials.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {

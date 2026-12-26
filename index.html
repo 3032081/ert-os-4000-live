@@ -10708,6 +10708,10 @@ window.ERT_LIBRARY = (() => {
     return `<svg class="lib-sens" data-inv="1" viewBox="0 0 560 260" style="width:100%;max-width:620px;height:auto;display:block;margin:6px auto;background:#0b1220;border-radius:8px" xmlns="http://www.w3.org/2000/svg">${one(0, T('الأرض نفسها', 'The ground itself'), real)}${Object.keys(INV_DEMO.res).map((k, i) => one(i+1, nameOf(k), invBlocks(k).map((v, b) => box(b%15*P, z[Math.floor(b/15)]*P, P, (z[Math.floor(b/15)+1] - z[Math.floor(b/15)])*P, v)).join(''))).join('')}${lg}</svg>`;
   }
   const invTable = () => Object.keys(INV_DEMO.res).map(k => { const [lo, hi, rms] = INV_DEMO.res[k], v = invBlocks(k); return `| ${nameOf(k)} | ${lo} – ${hi} | ${Math.max(...v)} | ${Math.min(...v)} | ${rms}%`; }).join('\n');
+  // How many of three places of one round body (1000 or 10 in ground of 100 Ω·m, 16 electrodes, error 3%) INV.bodies finds: [high, low] for every size and depth of
+  // FIND.body = [depth of its middle, width] in spacings. Takes minutes, so it is kept here; tests/inversion_link.py calculates it again
+  const FIND = { body:[[1, 1], [1.5, 1.5], [2, 2], [2.5, 2], [3, 2]], res:{ full_matrix:[[1, 3], [3, 3], [3, 3], [1, 3], [0, 0]], dipole:[[3, 3], [3, 3], [3, 3], [0, 3], [0, 0]], schlum:[[0, 1], [0, 2], [0, 1], [0, 0], [0, 0]], wenner:[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] } };
+  const findTable = () => FIND.body.map(([z, w], i) => `| ${z*5} | ${w*5} | ${Object.values(FIND.res).map(r => r[i].join(' / ')).join(' | ')}`).join('\n');
   const pickNoise = () => pickArrays({ d:15, w:7.5 }).map(o => `| ${nameOf(o.k)} | ${[.02, PICK.u, .5].map(u => pc(pickOne(o.k, { d:15, w:7.5, u }).rec)).join(' | ')} | ${o.an.toFixed(1)}% | ${o.n}`).join('\n');
   // how the electrodes are laid out, for the books
   const guideBlock = k => { const g = ARR_GUIDE.info(k), i = isAr() ? 0 : 1; return `- **${T('ترتيب الأقطاب', 'Order')}:** ${g.lay[i]}
@@ -11598,6 +11602,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-26', 'كتاب المصفوفات: أي جسم في المقطع نصدقه، وإلى أي عمق، بجدول محسوب لأربع مصفوفات', 'Arrays book: which body in a section to believe, and how deep, with a calculated table for four arrays'],
     ['2026-12-26', 'كتاب المصفوفات: من القراءات إلى المقطع، بمعالجة عكسية حقيقية محسوبة على مثال معروف. مقطع البرنامج نفسه لم يتغير بعد', 'Arrays book: from the readings to the section, with a real inversion calculated for a known example. The section of the program itself has not changed yet'],
     ['2026-12-26', 'فهرس ظاهر في أول كل كتاب: الضغط على العنوان ينقل إلى قسمه، و«رجوع للفهرس» عند كل قسم', 'Visible contents at the start of every book: a title goes to its section, and "Back to contents" stands at every section'],
     ['2026-12-26', 'كتاب المصفوفات: كم يظهر من الجسم في القراءة نفسها، محسوبًا بنموذج أمامي للأرض. القراءات التجريبية للبرنامج لم تتغير', 'Arrays book: how much of a body the readings themselves show, calculated with a forward model of the ground. The simulated readings of the program have not changed'],
@@ -11623,7 +11628,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, invFig });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11750,7 +11755,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
