@@ -6933,7 +6933,7 @@ const KEYS = (() => {
     }
     const q = s => A.find(e => e.matches(s));
     if(L.el.matches('.modal')) return q('#modalBody *') || A[0];
-    return q('.active') || q('#splashActions button') || q('.dock-panel>.btn,.dock-panel .card button') || q('#fieldActionBar button') || A[0];
+    return q('.lang-opt.active') || q('#splashActions button') || q('.dock-panel>.btn,.dock-panel .card button') || q('#fieldActionBar button') || A[0];
   }
   function next(from, A, [dx, dy]){
     const a = from.getBoundingClientRect(); let best = null, bs = 1e9;
@@ -7580,6 +7580,7 @@ function applySimFromUrl(){
 }
 if(!applySimFromUrl()){
   if(!restoreLastSession()) rebuildSurvey(true);
+  applyMapEnabledState(); // the opening page shows whether the map is closed
   openSplash(true);
 }
 
