@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -313,7 +313,7 @@ Sources: Dahlin and Zhou (2004); the cavity study in Applied Sciences 11(7), 314
     }
     const pb = idx % 2 === 0 ? '\n@@PAGEBREAK@@\n' : '\n';
     parts.push(`${pb}## ${T(`الدراسة الأكاديمية ${idx + 1}: `, `Academic Study ${idx + 1}: `)}${nameOf(k)}
-@${m.svg}
+@${withRoles(m.svg)}
 = ${m.k}
 ${m.order ? T('ترتيب الأقطاب على الخط المستقيم: ', 'Collinear electrode sequence: ') + '**' + m.order + '**' : ''}
 ${guideBlock(k)}
