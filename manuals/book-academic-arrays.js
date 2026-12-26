@@ -1,0 +1,353 @@
+// ================= VOLUME 2: ACADEMIC ERT ARRAYS, MATHEMATICAL PHYSICS, INTERPRETATION & FIELD ENGINEERING =================
+// Graduate-level bilingual (AR + EN) academic reference for ERT PRO AI 4000 (NORTH NAVIGER P).
+window.ERT_BOOKS = window.ERT_BOOKS || {};
+
+window.ERT_BOOKS.arraysAcademic = function(ctx){
+  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf } = ctx;
+  const ar = isAr();
+  const N = S.count, a = spM(), I = 0.03, rho = 100;
+
+  // Academic enrichment per array (rigorous physics, SNR scaling, resolution lobes, field rules)
+  const ACAD = {
+    full_matrix: [
+      'يجمع مصفوفات Wenner-Alpha وDipole-Dipole وWenner-Schlumberger وMulti-Gradient في مصفوفة قياس واحدة مع إزالة أي رباعية مكررة (A,B,M,N). رياضياً يرفع هذا الدمج رتبة مصفوفة ياكوبيان الحساسية (Jacobian Sensitivity Matrix J) مما يقلل غموض الحل العكسي (Non-uniqueness) في كل من الاتجاهين الأفقي والرأسي معاً.',
+      'Combines Wenner-Alpha, Dipole-Dipole, Wenner-Schlumberger, and Multi-Gradient into a deduplicated quad sequence. Mathematically, this increases the singular-value rank of the Jacobian sensitivity matrix J, reducing inversion non-uniqueness in both lateral and vertical directions simultaneously.'
+    ],
+    wenner: [
+      'أربعة أقطاب متساوية التباعد (AM = MN = NB = na). باشتقاق دالة الجهد في نصف فضاء متجانس: ΔV = (Iρ/2π)[1/na − 1/2na − 1/2na + 1/na] = Iρ/(2πna) ← ومنها K = 2πna. تتميز دالة حساسية فريشيه (Fréchet Sensitivity) لفينر ألفا بخطوط تساوي حساسية أفقية تقريباً أسفل المركز، ما يمنحها أعلى حساسية للطبقات الأفقية وأضعف تدهور في نسبة الإشارة للضوضاء (SNR ∝ 1/n فقط).',
+      'Four equally spaced collinear electrodes (AM = MN = NB = na). From half-space potential superposition: ΔV = (Iρ/2π)[1/na − 1/2na − 1/2na + 1/na] = Iρ/(2πna), giving K = 2πna. Its Fréchet sensitivity contours are predominantly horizontal beneath the midpoint, delivering superior vertical resolution of flat strata and the slowest signal decay (SNR ∝ 1/n).'
+    ],
+    wenner_beta: [
+      'تمثل الحالة الخاصة من Dipole-Dipole عند معامل فصل n = 1 مع تكبير المسافة الأساسية (BA = AM = MN = na). بالتعويض في قانون التراكب: 1/rAM − 1/rBM − 1/rAN + 1/rBN = 1/na − 1/2na − 1/2na + 1/3na = 1/(3na) ← ومنها K = 6πna. تزداد حساسية المصفوفة للتغيرات الجانبية الحادة مع انخفاض الإشارة إلى ثلث Wenner-Alpha والعمق الوسيط إلى 0.416na.',
+      'Special case of Dipole-Dipole with separation index n = 1 and expanding dipole length (BA = AM = MN = na). Substituting into the superposition law yields 1/na − 1/2na − 1/2na + 1/3na = 1/(3na), so K = 6πna. Sensitivity lobes tilt steeply, boosting lateral contrast at one-third the signal amplitude of Wenner-Alpha and a median depth of 0.416 na.'
+    ],
+    wenner_gamma: [
+      'تتناوب فيها أقطاب التيار والجهد (A–M–B–N بمسافات متساوية na). بالتعويض: 1/na − 1/na − 1/3na + 1/na = 2/(3na) ← ومنها K = 3πna. تحقق عمق تحرٍّ وسيطاً (0.594na) أكبر بـ 14.4% من Wenner-Alpha بنفس طول الانتشار. علاوة على ذلك يربط قانون التطابق الجبري بين المصفوفات الثلاث: ΔV_α = ΔV_β + ΔV_γ، وهو فحص جبري شهير لجودة القياس الحقلي (Carpenter & Habberjam 1956).',
+      'Interleaved current and potential electrodes (A–M–B–N, equal spacing na). Superposition gives 1/na − 1/na − 1/3na + 1/na = 2/(3na), hence K = 3πna. Its median depth (0.594 na) exceeds Wenner-Alpha by 14.4% for the same spread. Moreover, the classic algebraic identity ΔV_α = ΔV_β + ΔV_γ provides an independent field-quality consistency check (Carpenter & Habberjam 1956).'
+    ],
+    schlum: [
+      'يظل ثنائي الجهد M–N قصيراً في المركز (a) بينما يتباعد قطبا التيار A–B بمسافة na على الجانبين (إجمالي الطول (2n+1)a). ينتج المعامل الهندسي الدقيق K = π·n(n+1)·a. تتناقص الإشارة تقريباً مع 1/n² (أقوى بكثير من Dipole-Dipole)، وتحقق دالة حساسيتها توازناً ممتازاً بين الطبقات الأفقية والحدود الجانبية؛ لذا تُعد المعيار العالمي الأول للسبر الرأسي VES والمسح الهيدروجيولوجي.',
+      'The inner potential dipole M–N remains fixed at spacing a while current electrodes A and B expand outward by na on each side (total spread (2n+1)a), giving K = π·n(n+1)·a. Signal decays roughly as 1/n² (much stronger than Dipole-Dipole), and its balanced Fréchet sensitivity resolves both flat aquifers and moderate lateral structures, making it the global standard for VES and hydrogeology.'
+    ],
+    dipole: [
+      'ثنائي تيار (B–A) طوله a منفصل عن ثنائي جهد (M–N) طوله a بمسافة na. يعطي التراكب الدقيق K = π·n(n+1)(n+2)·a. تتمركز فصوص الحساسية بشكل شبه رأسي أسفل الفجوة، ما يمنحها أعلى دقة أفقية بين جميع المصفوفات الخطية لرصد الجدران والكهوف والعروق الرأسية. لكن الجهد المقاس يتضاءل مع مكعب المستوى (ΔV ∝ 1/n³)، لذا ينهار SNR سريعاً فوق n = 6..8 ما لم يُرفع التكديس وتُخفّض مقاومة التلامس.',
+      'A current dipole (B–A) of length a separated by na from a potential dipole (M–N) of length a yields K = π·n(n+1)(n+2)·a. Sensitivity lobes stand nearly vertical beneath the dipoles, giving the highest lateral resolution of any collinear array for walls, cavities, and vertical veins. However, ΔV decays as 1/n³, causing rapid SNR drop beyond n = 6..8 without high stacking and low contact resistance.'
+    ],
+    gradient: [
+      'يثبّت قطبي التيار A–B على امتداد واسع s·a ويقيس الجهد عبر أزواج M–N متعددة تتحرك داخل المسافة بينهما. يُحسب المعامل الهندسي والعمق الوسيط بدقة لكل موقع لـ M–N عبر الصيغة العامة لأن العمق يتغير مع موضع الزوج (أعمق في المنتصف وأضحَل قرب A وB). مثالية للأجهزة متعددة القنوات لإنتاج كثافة بيانات فائقة بسرعة عالية مع نسبة إشارة/ضوضاء متفوقة على Dipole-Dipole.',
+      'Fixes current electrodes A–B across a wide span s·a while recording multiple M–N potential dipoles moving between them. Both K and median depth are evaluated individually for every quad because sensitivity depth peaks at the center and shallows near A and B. Ideal for multi-channel instruments delivering rapid, high-density coverage with superior SNR over Dipole-Dipole.'
+    ],
+    pole_dipole: [
+      'تُبعد القطب الثاني للتيار B إلى مسافة كبيرة جداً (r_BM, r_BN ≫ na) فتؤول حدوده إلى الصفر ويبقى K = 2π·n(n+1)·a. لأن التركيب غير متماثل هندسياً، تسبب القراءة الأمامية وحدها انحرافاً ظاهرياً في ميل الشذوذات؛ ولذلك يجمع البرنامج تلقائياً القياس الأمامي (PDF: A–M–N) مع العكسي (PDR: M–N–A) لإلغاء عدم التماثل بالكامل. خطأ المسافة المحدودة للقطب البعيد يساوي تقريباً ε ≈ r_AM / r_BM، لذا يشترط إبعاد B مسافة ≥ 5 × أكبر طول خط عمودياً.',
+      'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. Finite remote-electrode error scales as ε ≈ r_AM / r_BM, requiring B at ≥ 5× maximum spread length perpendicular to the line.'
+    ],
+    pole_pole: [
+      'أبسط المصفوفات هندسياً: قطب تيار واحد A وقطب جهد واحد M على الخط بمسافة r_AM = na، بينما يوضع B وN بعيدين جداً في جهتين متعاكستين، فيصبح K = 2π·na والعمق الوسيط z_e = 0.867·na (الأكبر على الإطلاق لنفس طول الخط!). يثبت التحليل الرياضي أن خطأ البعد المحدود هو ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN، مما يفرض إبعاد B وN مسافة ≥ 20·a_max لإبقاء الخطأ الهندسي دون 5%.',
+      'Geometrically simplest array: one current electrode A and one potential electrode M on the line separated by r_AM = na, with remote B and N placed far away in opposite directions, yielding K = 2π·na and the greatest median depth of any collinear array (z_e = 0.867·na). Finite-distance error scales as ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN, dictating remote placement ≥ 20·a_max to hold geometric error under 5%.'
+    ],
+    reciprocal: [
+      'تعتمد على نظرية التبادل لهلمهولتز (Helmholtz Reciprocity Theorem): في أي وسط خطي أومي مهما كان تعقيده ثلاثي الأبعاد، فإن المقاومة الانتقالية المقاسة بتبديل زوجي التيار والجهد متطابقة تماماً R(AB;MN) ≡ R(MN;AB) ولهما نفس دالة الحساسية ونفس العمق الوسيط. بالتالي فإن الفرق المئوي e_rec = 200·|R_N − R_R|/(R_N + R_R) يقيس بدقة الضوضاء العشوائية وأخطاء التلامس الحقيقية في الموقع، ويُستخدم لبناء أوزان الخطأ في برنامج RES2DINV.',
+      'Grounded in Helmholtz Reciprocity: in any linear ohmic 3D heterogeneous earth, swapping current and potential electrode pairs yields identical transfer resistance R(AB;MN) ≡ R(MN;AB) and identical sensitivity depth. Thus the reciprocal discrepancy e_rec = 200·|R_N − R_R|/(R_N + R_R) directly quantifies true field noise and contact error, providing empirical data weights for RES2DINV inversion.'
+    ]
+  };
+
+  const parts = [];
+  parts.push(T(`## 1. الأساس النظري والرياضي لتصوير المقاومة الكهربية (ERT Theory)
+تنطلق جميع معادلات المصفوفات في الاستكشاف الجيوفيزيائي من قانون أوم التفاضلي في وسط متصل ومعادلة الاستمرارية للتيار المستمر (حالة الاستقرار):
+= J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
+في نصف فضاء متجانس موصل مقاومته النوعية ρ وحدوده العلوية عازلة (الهواء، حيث المركبة الرأسية للتيار عند السطح z=0 تساوي صفراً)، يكون حل معادلة لابلاس (∇²V = 0) لقطب تيار نقطي وحيد يحقن تياراً I عند السطح:
+= V(r) = (I · ρ) / (2π · r)
+وبتطبيق مبدأ التراكب الخطي (Superposition Principle) لأربعة أقطاب على السطح — قطبا حقن (+I عند A و−I عند B) وقطبا قياس جهد (M وN) — يكون فرق الجهد المقاس ΔV = V_M − V_N:
+= ΔV = (I · ρ / 2π) · [ (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) ]
+ومنه يُشتق القانون العام للمقاومة الظاهرية (Apparent Resistivity) والمعامل الهندسي العام K (بالمتر):
+= ρₐ = K · (ΔV / I)    |    K = 2π / | (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) |
+
+## 2. نظرية عمق التحري الوسيط ودالة حساسية فريشيه (Edwards 1977 & Roy-Apparao 1971)
+لا «يرى» تيار الكهرباء حتى عمق حاد ينتهي عنده فجأة؛ بل تسهم كل طبقة رقيقة سمكها dz على عمق z بنصيب من الجهد المقاس يُعبّر عنه بدالة الحساسية الرأسية المتكاملة F(z) (دالة فريشيه التكاملية للوسط المتجانس):
+= F(z) = (2 / π) · Σ [ gᵢ · z / (rᵢ² + 4z²)^(3/2) ]    حيث gᵢ ∈ {+1, −1}
+وقد أثبت **Edwards (1977)** و**Barker (1989)** و**Loke (2004)** أن أدق تمثيل علمي لعمق القراءة هو **العمق الوسيط للتحري (Median Depth of Investigation z_e)** الذي ينصف المساحة تحت منحنى الحساسية:
+= ∫[0 → z_e] F(z) dz = ∫[z_e → ∞] F(z) dz = 0.5
+بمعنى أن نصف الإشارة المقاسة يأتي من فوق العمق z_e والنصف الآخر من تحته. يحسب برنامج ERT PRO AI 4000 هذا التكامل عددياً لكل قراءة في كل مصفوفة (بما في ذلك الخطوط المنحنية عبر المسافات الجيوديسية الحقيقية \`distanceLL\`)، وهو ما يتحقق منه الاختبار الآلي \`tests/arrays.py\` بدقة أفضل من 2%.
+
+@@PAGEBREAK@@
+## 3. جدول مقارنة أكاديمي شامل بين المصفوفات العلمية الـ 10 (بإعداداتك الحالية: ${N} قطباً، a = ${f(a)} م)
+| المصفوفة العلمية | المعامل الهندسي K | تدهور SNR | الدقة الأفقية | الدقة الرأسية | عدد القراءات الآن | أقصى عمق متوسط الآن
+${Object.keys(ARR).map(k => {
+  const q = arrayQuads(k, N);
+  const snr = { full_matrix:'مرتفع/متنوع', wenner:'1/n (الأقوى)', wenner_beta:'1/n (ثلث ألفا)', wenner_gamma:'1/n (قوي)', schlum:'1/n² (جيد جداً)', dipole:'1/n³ (الأضعف)', gradient:'قوي جداً', pole_dipole:'1/n² (قوي)', pole_pole:'1/n (قوي/ضوضاء تيلورية)', reciprocal:'مضاعف للتحقق' }[k] || '—';
+  const hr = { full_matrix:'ممتازة', wenner:'متوسطة', wenner_beta:'عالية', wenner_gamma:'متوسطة', schlum:'جيدة جداً', dipole:'الأعلى', gradient:'عالية', pole_dipole:'عالية جداً', pole_pole:'منخفضة', reciprocal:'مرجعية QC' }[k] || '—';
+  const vr = { full_matrix:'ممتازة', wenner:'الأعلى', wenner_beta:'متوسطة', wenner_gamma:'عالية', schlum:'ممتازة', dipole:'متوسطة', gradient:'عالية', pole_dipole:'جيدة جداً', pole_pole:'متوسطة', reciprocal:'مرجعية QC' }[k] || '—';
+  return `| ${nameOf(k)} | ${ARR[k].k} | ${snr} | ${hr} | ${vr} | ${q.length} | ${f(q.reach * a, 1)} م`;
+}).join('\n')}`,
+`## 1. Theoretical & Mathematical Foundation of ERT
+All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
+= J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
+For a homogeneous conductive half-space of resistivity ρ bounded above by insulating air (zero vertical current density at z = 0), solving Laplace's equation (∇²V = 0) for a single surface point electrode injecting current I gives:
+= V(r) = (I · ρ) / (2π · r)
+Applying linear superposition to four surface electrodes — current source (+I at A), current sink (−I at B), and potential electrodes (M, N) — yields the measured voltage ΔV = V_M − V_N:
+= ΔV = (I · ρ / 2π) · [ (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) ]
+Rearranging gives the universal Apparent Resistivity equation and General Geometric Factor K (metres):
+= ρₐ = K · (ΔV / I)    |    K = 2π / | (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) |
+
+## 2. Fréchet Sensitivity & Edwards (1977) Median Depth of Investigation
+Electrical current does not terminate abruptly at a sharp depth ceiling; each thin horizontal slice dz at depth z contributes to the measured potential according to the integrated vertical Fréchet sensitivity function F(z) (Roy & Apparao 1971):
+= F(z) = (2 / π) · Σ [ gᵢ · z / (rᵢ² + 4z²)^(3/2) ]    where gᵢ ∈ {+1, −1}
+**Edwards (1977)**, **Barker (1989)**, and **Loke (2004)** demonstrated that the most physically faithful pseudodepth is the **Median Depth of Investigation z_e**, dividing the total sensitivity area into two equal halves:
+= ∫[0 → z_e] F(z) dz = ∫[z_e → ∞] F(z) dz = 0.5
+Exactly half of the measured voltage arises above z_e and half below. ERT PRO AI 4000 evaluates this integral numerically for every single reading in every array — including curved lines via geodesic \`distanceLL\` — verified to within 2% by \`tests/arrays.py\`.
+
+@@PAGEBREAK@@
+## 3. Comprehensive Academic Comparison of All 10 Collinear Arrays (Current Setup: ${N} electrodes, a = ${f(a)} m)
+| Scientific Array | Geometric Factor K | SNR Scaling | Lateral Resolution | Vertical Resolution | Readings Now | Greatest Median Depth
+${Object.keys(ARR).map(k => {
+  const q = arrayQuads(k, N);
+  const snr = { full_matrix:'High/Hybrid', wenner:'1/n (Strongest)', wenner_beta:'1/n (1/3 Alpha)', wenner_gamma:'1/n (Strong)', schlum:'1/n² (Very Good)', dipole:'1/n³ (Weakest)', gradient:'Very Strong', pole_dipole:'1/n² (Strong)', pole_pole:'1/n (Telluric sensitive)', reciprocal:'Doubled for QC' }[k] || '—';
+  const hr = { full_matrix:'Excellent', wenner:'Moderate', wenner_beta:'High', wenner_gamma:'Moderate', schlum:'Very Good', dipole:'Highest', gradient:'High', pole_dipole:'Very High', pole_pole:'Low', reciprocal:'QC Reference' }[k] || '—';
+  const vr = { full_matrix:'Excellent', wenner:'Highest', wenner_beta:'Moderate', wenner_gamma:'High', schlum:'Excellent', dipole:'Moderate', gradient:'High', pole_dipole:'Very Good', pole_pole:'Moderate', reciprocal:'QC Reference' }[k] || '—';
+  return `| ${nameOf(k)} | ${ARR[k].k} | ${snr} | ${hr} | ${vr} | ${q.length} | ${f(q.reach * a, 1)} m`;
+}).join('\n')}`));
+
+  // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
+  Object.keys(ARR).forEach((k, idx) => {
+    const m = ARR[k], q = arrayQuads(k, N);
+    const deep = q.reduce((p, c) => c.z > p.z ? c : p);
+    const t = arrTerms(deep.a, deep.b, deep.m, deep.n);
+    const K = 2 * Math.PI * a / Math.abs(t.reduce((s, [g, r]) => s + g / r, 0));
+    const lv = {};
+    if(!['full_matrix', 'gradient', 'reciprocal'].includes(k)){
+      q.forEach(c => {
+        const w = Math.min(...[c.a, c.b, c.m, c.n].filter(Boolean).flatMap((x, i, L) => L.slice(i + 1).map(y => Math.abs(x - y))));
+        if((w === 1 || k.startsWith('wenner') || k === 'pole_pole') && !lv[c.lvl] && c.lvl <= 8) lv[c.lvl] = c.z;
+      });
+    }
+    const pb = idx % 2 === 0 ? '\n@@PAGEBREAK@@\n' : '\n';
+    parts.push(`${pb}## ${T(`الدراسة الأكاديمية ${idx + 1}: `, `Academic Study ${idx + 1}: `)}${nameOf(k)}
+@${m.svg}
+= ${m.k}
+${m.order ? T('ترتيب الأقطاب على الخط المستقيم: ', 'Collinear electrode sequence: ') + '**' + m.order + '**' : ''}
+
+**${T('الاشتقاق الفيزيائي وتحليل الحساسية:', 'Physical Derivation & Sensitivity Analysis:')}**
+${ACAD[k][ar ? 0 : 1]}
+
+- **${T('الفكرة العملية:', 'Operational Principle:')}** ${m.idea[ar ? 0 : 1]}
+- **${T('المزايا العلمية:', 'Scientific Strengths:')}** ${m.strong[ar ? 0 : 1]}
+- **${T('الحدود والقيود:', 'Limitations & Noise Profile:')}** ${m.weak[ar ? 0 : 1]}
+- **${T('التطبيقات الجيوفيزيائية المثلى:', 'Optimal Geophysical Applications:')}** ${m.use[ar ? 0 : 1]}
+${Object.keys(lv).length ? `\n| ${T('المستوى', 'Level')} n | ${Object.keys(lv).join(' | ')}\n| ${T('العمق الوسيط z_e ÷ a', 'Median depth z_e ÷ a')} | ${Object.values(lv).map(v => f(v, 3)).join(' | ')}` : ''}
+
+| ${T('الحساب الحي بإعداداتك الحالية', 'Live Calculation for Current Setup')} | ${T('القيمة المحسوبة', 'Computed Value')}
+| ${T('عدد القراءات الكامل', 'Total Readings')} | ${q.length}
+| ${T('أقصى عمق متوسط فعلي', 'Greatest Median Depth')} | ${f(q.reach * a, 1)} ${T('م', 'm')}
+| ${T('طول الخط اللازم لعمق 30 م', 'Line Length Required for 30 m Depth')} | ${f(30 / q.reach * (N - 1), 0)} ${T('م', 'm')}
+| ${T('طول الخط اللازم لعمق 60 م', 'Line Length Required for 60 m Depth')} | ${f(60 / q.reach * (N - 1), 0)} ${T('م', 'm')}
+| ${T('المعامل K لأعمق قراءة', 'Geometric Factor K (Deepest Reading)')} | ${f(K, 0)} ${T('م', 'm')}
+| ${T('فرق الجهد المتوقع عند 30 mA و100 Ω·m', 'Expected ΔV at 30 mA and 100 Ω·m')} | ${f(rho * I / K * 1000, 2)} ${T('مللي فولت', 'mV')}
+
+@<button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.applyArray('${k}')">${T('⚡ استخدم هذه المصفوفة', '⚡ Use this array')}</button>`);
+  });
+
+  // Off-line 2D arrays explained academically (honestly noting non-collinear placement)
+  parts.push(`\n@@PAGEBREAK@@\n## ${T('المصفوفات غير الخطية (ثنائية الأبعاد — شرح أكاديمي مرجعي فقط)', 'Off-Line 2D Planar Arrays (Academic Reference Only)')}`);
+  Object.keys(OFF).forEach(k => {
+    const m = OFF[k];
+    const extra = k === 'square_array'
+      ? T('أثبت Habberjam & Watkins (1967) أن قياس المربع في ثلاثة اتجاهات (Alpha α، Beta β، وGamma γ) يحقق شرط الإغلاق ΔV_γ = ΔV_α − ΔV_β ويكشف معامل التباين الاتجاهي λ للشقوق الصخرية بدقة فائقة، كما يبلغ عمقها الوسيط الصحيح 0.451·s.', 'Habberjam & Watkins (1967) proved that measuring a square in Alpha (α), Beta (β), and Gamma (γ) orientations satisfies ΔV_γ = ΔV_α − ΔV_β and accurately quantifies rock-fracture anisotropy λ, with a true median depth of 0.451·s.')
+      : T('تُستخدم بين خطين متوازيين على مسافة عمودية R، وعندما R = a تتطابق هندسياً مع المصفوفة المربعة تماماً وتوفر رؤية عرضية للشذوذات الممتدة بين الخطين.', 'Deployed across two parallel lines separated by perpendicular distance R; at R = a it reduces identically to the Square Array and provides strong cross-line sensitivity.');
+    parts.push(`### ${nameOf(k)} — ${T('شرح أكاديمي فقط', 'Academic Explanation Only')}
+= ${m.k}
+${m.t[ar ? 0 : 1]}
+${extra}
+| n | 1 | 2 | 3 | 4 | 5 | 6
+| ${T('العمق الوسيط ÷ ', 'Median depth ÷ ')}${k === 'square_array' ? 's' : 'a'} | ${[1,2,3,4,5,6].map(n => f(medianOf(m.d(n)) / (k === 'square_array' ? n : 1), 3)).join(' | ')}
+
+! ${T('أقطابها ليست على خط مستقيم واحد، ولذلك لا يقيسها البرنامج على كابل خطي واحد.', 'Its electrodes do not lie on a single straight line, so the software does not offer it for collinear line scanning.')}`);
+  });
+
+  return parts.join('\n\n');
+};
+
+window.ERT_BOOKS.lawsAcademic = function(ctx){
+  const { T, S, spM, f } = ctx;
+  const a = spM();
+  return T(`## 1. معادلات المقاومة الكهربية والفيزياء الصخرية (Petrophysics & Archie's Law)
+لا تقتصر الجيوفيزياء الكهربائية على حساب المقاومة الظاهرية فقط، بل تربط المقاومة بالمسامية والتشبع والملوحة عبر **قانون أرتشي (Archie's Law, 1942)** للصخور الخالية من الطين:
+= ρ_t = a_A · ρ_w · φ^(−m) · S_w^(−n)
+- **ρ_t:** المقاومة الحقيقية للطبقة الصخرية (Ω·m).
+- **ρ_w:** مقاومة الماء المسامي داخل الصخر (Ω·m)؛ تنخفض بزيادة الأملاح المذابة TDS وبزيادة درجة الحرارة.
+- **φ:** المسامية الفعالة (كسر عشري 0.01 – 0.45).
+- **m:** أس التلاحم (Cementation exponent ≈ 1.3 للرمل المفكك، 1.8–2.2 للحجر الرملي والجيري).
+- **S_w:** نسبة التشبع المائي (1.0 للطبقة المشبعة تماماً أسفل منسوب المياه)، و**n ≈ 2** أس التشبع.
+
+### تصحيح الطين — نموذج Waxman-Smits
+عند وجود معادن طينية (شحنة سطحية موجبة/سالبة عالية CEC) تضاف موصلية سطحية موازية للموصلية المسامية، مما يخفض المقاومة بشدة حتى لو كانت المياه عذبة. لذلك لا يُحكم على ملوحة البئر من انخفاض المقاومة وحده دون تفريق الطين عن الماء المالح عبر منحنى IP أو البيانات الجيولوجية.
+
+### تصحيح درجة الحرارة لمقاومة المياه (Arps Formula)
+= ρ_w(T₂) = ρ_w(T₁) · (T₁ + 21.5) / (T₂ + 21.5)    [°C]
+ارتفاع حرارة المياه الجوفية بـ 10°C يخفض مقاومتها بنحو 22%، وهو أمر مهم في الآبار العميقة والينابيع الحارة.
+
+@@PAGEBREAK@@
+## 2. الاستقطاب المستحث في النطاق الزمني (Time-Domain IP & Chargeability)
+عند حقن نبضة تيار ثنائية القطب (+I لفترة T_on، ثم قطع التيار OFF، ثم −I لفترة T_on):
+- يلغي تبديل القطبية جهد الاستقطاب الذاتي الطبيعي للأرض (Self-Potential SP) والانجراف الخطي للأقطاب.
+- في فترة السكون OFF ينخفض الجهد تدريجياً بدل الهبوط الفوري إذا وُجدت معادن كبريتيدية (بيريت، كالكوبيريت، جالينا، عروق ذهب كبريتيدية) أو طين غشائي:
+= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms أو mV/V]
+حيث **V_p** الجهد الأولي قبل القطع مباشرة، و**V_s(t)** الجهد الثانوي المضمحل بين الزمنين t₁ وt₂.
+
+## 3. معادلات الخط المنحني والضوضاء والتكديس ومعيار Nyquist
+### أ. الخط المنحني بالمسافات الجيوديسية الفعلية
+عند انحناء خط الأقطاب لتفادي عائق، يحسب البرنامج المسافة الحقيقية بين كل قطبين من إحداثياتهما الجغرافية (\`distanceLL\`، صيغة هافرساين/الكروية المحلية) ثم يعوض بها مباشرة في معادلة K العامة وفي تكامل العمق الوسيط. استخدام المسافة الخطية المستقيمة في خط منحني يسبب خطأً كبيراً في المقاومة الظاهرية قد يتجاوز 15–30%.
+
+### ب. معادلة متوسط الخطأ النسبي (RMS Misfit) وتحسين الإشارة بالتكديس
+= RMS% = √[ (1 / N) · Σ ((ρ_obs − ρ_pred) / ρ_obs)² ] × 100%
+= σ_noise(stacked) = σ_noise(single) / √(N_stacks)
+مضاعفة عدد التكرارات أربع مرات (Stack ×4) تخفض الضوضاء العشوائية إلى النصف تماماً، ورفعها إلى ×8 يخفضها إلى 35%.
+
+### ج. معيار أخذ العينات المكاني (Spatial Nyquist Criterion)
+لتمييز هدف عرضه الأفقي W على عمق Z، يجب ألا تتجاوز المسافة بين الأقطاب \`a\` ثلثي عرض الهدف:
+= a_max ≤ W / 1.5    |    L_line ≥ Z_target / (z_e / L)
+
+## 4. تطبيق عددي مباشر على مسافتك الحالية (a = ${f(a)} م)
+| المصفوفة | K عند n=1 | K عند n=3 | K عند n=6 | ΔV عند n=1 (30 mA, 100 Ω·m)
+| Wenner-Alpha | ${f(2*Math.PI*a, 1)} م | ${f(6*Math.PI*a, 1)} م | ${f(12*Math.PI*a, 1)} م | ${f(3000/(2*Math.PI*a), 2)} mV
+| Wenner-Schlumberger | ${f(2*Math.PI*a, 1)} م | ${f(12*Math.PI*a, 1)} م | ${f(42*Math.PI*a, 1)} م | ${f(3000/(2*Math.PI*a), 2)} mV
+| Dipole-Dipole | ${f(6*Math.PI*a, 1)} م | ${f(60*Math.PI*a, 1)} م | ${f(336*Math.PI*a, 1)} م | ${f(3000/(6*Math.PI*a), 2)} mV
+| Pole-Dipole | ${f(4*Math.PI*a, 1)} م | ${f(24*Math.PI*a, 1)} م | ${f(84*Math.PI*a, 1)} م | ${f(3000/(4*Math.PI*a), 2)} mV
+| Pole-Pole | ${f(2*Math.PI*a, 1)} م | ${f(6*Math.PI*a, 1)} م | ${f(12*Math.PI*a, 1)} م | ${f(3000/(2*Math.PI*a), 2)} mV`,
+`## 1. Petrophysics & Archie's Law
+Geophysical resistivity links electrical measurements to porosity, saturation, and pore-water salinity via **Archie's Law (1942)** in clay-free formations:
+= ρ_t = a_A · ρ_w · φ^(−m) · S_w^(−n)
+- **ρ_t:** True formation resistivity (Ω·m).
+- **ρ_w:** Pore-water resistivity (Ω·m), decreasing with higher TDS salinity and higher temperature.
+- **φ:** Effective porosity (fractional, 0.01–0.45).
+- **m:** Cementation exponent (≈1.3 unconsolidated sand; 1.8–2.2 sandstone/limestone).
+- **S_w:** Water saturation fraction (1.0 below the water table), with saturation exponent **n ≈ 2**.
+
+### Clay Conductivity — Waxman-Smits Model
+Clay minerals contribute parallel surface electrical conduction due to high cation-exchange capacity (CEC), lowering bulk resistivity even with fresh water. Low resistivity alone therefore never distinguishes saline aquifers from clay without IP data or borehole/geological context.
+
+### Temperature Correction (Arps Formula)
+= ρ_w(T₂) = ρ_w(T₁) · (T₁ + 21.5) / (T₂ + 21.5)    [°C]
+A 10 °C rise in aquifer temperature reduces water resistivity by roughly 22%.
+
+@@PAGEBREAK@@
+## 2. Time-Domain Induced Polarization (IP) & Chargeability
+Bipolar current cycles (+I for T_on, OFF window, −I for T_on) automatically cancel natural earth Self-Potential (SP) and linear electrode drift. During the OFF window, disseminated sulfides (pyrite, chalcopyrite, galena, mineralized quartz veins) or membrane clays sustain a measurable secondary decay voltage:
+= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms or mV/V]
+
+## 3. Bent-Line Geodesic K, Stacking Noise Law & Spatial Nyquist
+- **Bent-Line Correction:** Inter-electrode distances on curved lines are calculated directly from true geographic coordinates (\`distanceLL\`) inside both K and the median-depth integral; ignoring line curvature can distort apparent resistivity by 15–30%.
+- **Stacking & Misfit:**
+= RMS% = √[ (1 / N) · Σ ((ρ_obs − ρ_pred) / ρ_obs)² ] × 100%
+= σ_noise(stacked) = σ_noise(single) / √(N_stacks)
+- **Spatial Sampling:** Keep electrode spacing \`a ≤ W / 1.5\` to laterally resolve a target of width W.
+
+## 4. Worked Numerical Table for Current Spacing (a = ${f(a)} m)
+| Scientific Array | K at n=1 | K at n=3 | K at n=6 | ΔV at n=1 (30 mA, 100 Ω·m)
+| Wenner-Alpha | ${f(2*Math.PI*a, 1)} m | ${f(6*Math.PI*a, 1)} m | ${f(12*Math.PI*a, 1)} m | ${f(3000/(2*Math.PI*a), 2)} mV
+| Wenner-Schlumberger | ${f(2*Math.PI*a, 1)} m | ${f(12*Math.PI*a, 1)} m | ${f(42*Math.PI*a, 1)} m | ${f(3000/(2*Math.PI*a), 2)} mV
+| Dipole-Dipole | ${f(6*Math.PI*a, 1)} m | ${f(60*Math.PI*a, 1)} m | ${f(336*Math.PI*a, 1)} m | ${f(3000/(6*Math.PI*a), 2)} mV
+| Pole-Dipole | ${f(4*Math.PI*a, 1)} m | ${f(24*Math.PI*a, 1)} m | ${f(84*Math.PI*a, 1)} m | ${f(3000/(4*Math.PI*a), 2)} mV
+| Pole-Pole | ${f(2*Math.PI*a, 1)} m | ${f(6*Math.PI*a, 1)} m | ${f(12*Math.PI*a, 1)} m | ${f(3000/(2*Math.PI*a), 2)} mV`);
+};
+
+window.ERT_BOOKS.analysisAcademic = function(ctx){
+  const { T } = ctx;
+  return T(`## 1. الفرق الجوهري بين شبه المقطع (Pseudosection) والنموذج المعكوس (Inverted Model)
+! تنبيه علمي حاسم: شبه المقطع يرسم المقاومة الظاهرية ρₐ عند موضع هندسي تقريبي، ويشوّه شكل الأجسام (مثلاً يظهر الجسم الصغير كشكل «بنطلون مقلوب» في Dipole-Dipole). أما **العكس الرياضي الحقيقي (Inversion)** فيُجرى في برامج **RES2DINV** و**RES3DINV** لإيجاد توزيع المقاومة الحقيقية ρ(x,z) التي تفسر القراءات بأقل خطأ RMS. هذا الإصدار يعرض محاكاة من نموذج أرضي ولا يجري عكساً رياضياً كاملاً.
+
+## 2. جدول النطاقات الجيولوجية المرجعية (إرشادي وليس قاطعاً دون جيولوجيا الموقع)
+| المادة أو البنية الجيولوجية | نطاق المقاومة النموذجي (Ω·m) | استجابة IP المتوقعة | ملاحظة التفسير العلمي
+| مياه مالحة جداً / سبخة | 0.5 – 5 | منخفضة جداً | تتداخل رقمياً مع الخامات الموصلة الكثيفة
+| طين مشبع / مارل | 5 – 25 | منخفضة إلى متوسطة | انخفاض المقاومة لا يعني ماءً صالحاً للشرب
+| مياه جوفية عذبة في رمل وحصى | 20 – 120 | منخفضة | يُؤكَّد ببيانات الآبار المجاورة ومنحنى VES
+| تربة زراعية جافة / طمي جاف | 100 – 450 | منخفضة | تعتمد بشدة على الرطوبة الموسمية
+| حجر رملي / جيري متشقق | 250 – 1,500 | منخفضة | تنخفض المقاومة داخل الشقوق المبللة
+| صخر جيري صلد / جرانيت / بازلت / كوارتز نقي | 1,000 – 10,000+ | منخفضة (مرتفعة مع الكبريتيدات) | يتشابه الصخر الجاف الصلد رقمياً مع الفراغ الهوائي
+| فراغ هوائي جاف / كهف / نفق مفرغ | > 1,500 – 100,000+ | معدومة | إذا امتلأ الفراغ بالماء أو الطين تنقلب مقاومته لمنخفضة جداً
+| عروق كبريتيدية / تمعدن فلزي | 1 – 50 (أو مرتفعة في الكوارتز) | مرتفعة جداً (بطء اضمحلال) | الدليل الأقوى هو اجتماع شذوذ المقاومة مع شذوذ IP
+
+@@PAGEBREAK@@
+## 3. ظاهرتا التكافؤ (Equivalence) والإخفاء (Suppression) والتأثيرات الجانبية 3D
+- **مبدأ التكافؤ (Dar Zarrouk Parameters):** في الطبقات الأفقية الرقيقة، قد تنتج طبقة موصلة سمكها h ومقاومتها ρ نفس منحنى القياس لطبقة أخرى لها نفس الموصلية الطولية \`S = h / ρ\`. وبالمثل للطبقة المقاومة العازلة بنفس المقاومة العرضية \`T = h · ρ\`. لا يُكسر التكافؤ إلا بمعرفة سُمك طبقة واحدة من بئر أو حفر اختباري.
+- **الإخفاء (Suppression):** الطبقة الرقيقة جداً مقارنة بعمقها (مثلاً سمك 1 م على عمق 25 م) قد لا تظهر بوضوح في القياس السطحي.
+- **التأثيرات الجانبية ثلاثية الأبعاد (3D Off-Line Artifacts):** وجود صخرة ضخمة أو جدار أو كهف بجانب الخط (وليس تحته) قد يُسقط شذوذاً وهمياً في المقطع ثنائي الأبعاد 2D. الحل العلمي الوحيد هو تنفيذ **خط متعامد** أو **مسح مربع 3D**.
+
+## 4. المنهج العلمي المنضبط للتفسير قبل أي قرار حفر
+1. افحص جودة البيانات أولاً: استبعد الأقطاب الحمراء وقراءات الضوضاء العالية وراجع Reciprocal QC.
+2. قارن المقطع مع جيولوجيا السطح والآبار والمكاشف الصخرية القريبة (اللون وحده لا يثبت وجود ذهب أو مياه أو آثار).
+3. صدّر الملف إلى RES2DINV وجرّب كلاً من العكس السلس L2 والعكس الحاد L1 Robust وراقب خريطة الحساسية DOI.
+4. أكّد كل شذوذ مهم بخط متعامد 90° أو بمسح مربع 3D قبل تحديد نقطة الحفر.`,
+`## 1. Pseudosection vs. True Inverted Resistivity Model
+! Crucial Scientific Note: A pseudosection plots apparent resistivity ρₐ at an approximate geometric coordinate and distorts subsurface shapes (e.g., inverted-pant-leg artifacts in Dipole-Dipole). True mathematical **inversion** must be performed in **RES2DINV** or **RES3DINV** to solve true resistivity ρ(x,z) minimizing RMS misfit. This release simulates a synthetic ground model and does not perform full mathematical inversion.
+
+## 2. Reference Geological Resistivity Ranges (Indicative Only — Requires Site Geology)
+| Geological Material / Structure | Typical Resistivity (Ω·m) | Expected IP Response | Scientific Interpretation Note
+| Saline water / Sabkha brine | 0.5 – 5 | Very Low | Overlaps numerically with massive sulfides
+| Saturated clay / Marl | 5 – 25 | Low to Moderate | Low resistivity does not guarantee potable water
+| Fresh groundwater in sand/gravel | 20 – 120 | Low | Confirm with nearby wells and VES curve
+| Dry topsoil / dry silt | 100 – 450 | Low | Strongly sensitive to seasonal moisture
+| Fractured sandstone / limestone | 250 – 1,500 | Low | Resistivity drops inside wet fracture zones
+| Tight limestone / granite / quartz | 1,000 – 10,000+ | Low (High if sulfide-bearing) | Massive dry rock overlaps numerically with air voids
+| Air-filled dry cavity / cave / tunnel | > 1,500 – 100,000+ | Near Zero | Water- or clay-filled cavities invert to very low resistivity
+| Sulfide veins / metallic mineralization | 1 – 50 (or high inside quartz) | Very High (Slow decay) | Coincident resistivity + IP anomaly is the strongest diagnostic
+
+@@PAGEBREAK@@
+## 3. Equivalence, Suppression & 3D Off-Line Artifacts
+- **Equivalence (Dar Zarrouk):** Thin conductive layers with identical longitudinal conductance \`S = h / ρ\`, or resistive layers with identical transverse resistance \`T = h · ρ\`, produce nearly indistinguishable curves unless constrained by a borehole.
+- **Suppression:** A thin target buried much deeper than its thickness (e.g., 1 m thick at 25 m depth) may fall below surface resolution.
+- **3D Off-Line Artifacts:** Large structures beside (rather than beneath) a 2D line project phantom anomalies into the 2D section. Always confirm key targets with an **orthogonal cross-line** or **3D Square Survey**.
+
+## 4. Disciplined Interpretation Workflow Before Drilling
+1. Audit data quality first: verify contact resistance, remove noisy outliers, and review Reciprocal QC.
+2. Integrate surface geology, outcrops, and nearby borehole logs (color alone never proves gold, water, or cavities).
+3. Invert in RES2DINV comparing L2 Smooth vs. L1 Robust models and inspect the DOI sensitivity map.
+4. Confirm every critical target with a perpendicular line or 3D Square Survey prior to excavation.`);
+};
+
+window.ERT_BOOKS.fieldAcademic = function(ctx){
+  const { T } = ctx;
+  return T(`## 1. استطلاع الموقع وتجنب مصادر التشويش الثقافي (Cultural Noise)
+قبل فرد الكابلات، امسح المنطقة بصرياً لتحديد مصادر التشويش:
+- **خطوط الضغط العالي وأبراج الكهرباء:** ابتعد عنها قدر الإمكان أو وجّه خط المسح متعامداً عليها مع ضبط \`T_on = 1000 ms\` وتكديس \`×4–×8\`.
+- **الأنابيب المعدنية والأسوار الحديدية المدفونة:** تخلق مساراً قصيراً للتيار (Short-circuit) وتشوّه المقطع بشدة؛ مرّ عمودياً فوق الأنبوب لا موازياً له، وسجّل موقعه في الملاحظات الميدانية.
+- **التربة المتشققة والجافة جداً:** خطّط لجلب كمية كافية من الماء والملح أو طين البنتونيت.
+
+## 2. فن غرس الأقطاب وخفض مقاومة التلامس (Contact Resistance Engineering)
+| نوع التربة | طريقة الغرس المثلى | خفض المقاومة
+| طمي أو تربة زراعية رطبة | غرس 20 سم مباشرة | مقاومة طبيعية ممتازة (< 0.5 – 1.5 kΩ)
+| رمل صحراوي جاف | غرس 30–35 سم + 0.5 لتر ماء مملح (30 جم ملح/لتر) + انتظار 5 دقائق | يخفض Rc من >15 kΩ إلى < 2 kΩ
+| صخر جيري أو جرانيت مكشوف | حفر ثقب صغير أو استخدام إسفنجة/طين بنتونيت مبلل بمحلول ملحي + وضع صخرة للتثبيت | يضمن اتصالاً مستقراً دون قفزات ضوضاء
+| تربة حصوية مفككة | غرس وتدين متوازيين على بعد 15 سم وربطهما معاً بنفس مشبك الكابل | يخفض مقاومة التلامس إلى النصف
+
+@@PAGEBREAK@@
+## 3. قواعد نشر الأقطاب البعيدة (Remote Electrodes) في Pole-Dipole وPole-Pole
+- **في Pole-Dipole:** القطب البعيد **B** يوضع عمودياً على منتصف خط المسح بمسافة لا تقل عن **5 أمثال** أكبر مسافة A–M (مثلاً لخط 100 م يُبعد B مسافة 500 م)، وفي تربة رطبة جيدة التلامس (< 1 kΩ).
+- **في Pole-Pole:** القطبان البعيدان **B** و**N** يوضعان في **جهتين متعاكستين** وبمسافة لا تقل عن **20 ضعف** أكبر مسافة \`a_max\` بعيداً عن الخط (وأيضاً بعيدين عن بعضهما البعض) مع تجنب تقاطع سلك التيار B مع سلك الجهد N لمنع الاقتران الكهرومغناطيسي (EM Coupling).
+
+## 4. الطبوغرافيا والمناخ وسلامة الفريق الميداني
+- **الطبوغرافيا:** إذا زاد ميل الأرض عن 10% سجّل ارتفاع كل قطب (بميزان القامة أو RTK GPS) وأدخله في ملف RES2DINV لأن التضاريس الحادة تخلق شذوذات زائفة (الوديان تبدو موصلة والقمم تبدو مقاومة!).
+- **الطقس والرعد:** أوقف المسح فوراً وافصل الكابلات عند اقتراب عاصفة رعدية؛ كابلات الأقطاب الطويلة تعمل كموصلات صواعق خطيرة.
+- **التوثيق الميداني:** التقط صورة للخط واحفظ دبابيس GPS للقطب الأول والأخير ولكل عائق أو معلم سطحي.`,
+`## 1. Site Reconnaissance & Avoiding Cultural Noise
+Before laying cables, walk the site to map cultural interference:
+- **Overhead Powerlines:** Keep distance or orient survey lines perpendicular to powerlines using \`T_on = 1000 ms\` and \`4×–8×\` stacking.
+- **Buried Metal Pipes & Fences:** Act as low-resistance current shunts that severely distort sections; cross pipes perpendicularly rather than running parallel, and log their exact position.
+- **Very Dry Ground:** Carry sufficient water, salt, and bentonite slurry before mobilization.
+
+## 2. Electrode Coupling & Contact Resistance Engineering
+| Soil / Terrain | Optimal Placement Technique | Expected Coupling Improvement
+| Moist clay / farmland | Drive stainless stake 20 cm | Naturally low Rc (< 0.5 – 1.5 kΩ)
+| Dry desert sand | Drive 30–35 cm + 0.5 L brine (30 g salt/L) + wait 5 min | Drops Rc from >15 kΩ to < 2 kΩ
+| Exposed limestone / granite | Wet bentonite/salt sponge pad weighted with stone | Stable contact without erratic noise spikes
+| Loose gravel / cobbles | Drive two stakes 15 cm apart and jumper together | Cuts contact resistance roughly in half
+
+@@PAGEBREAK@@
+## 3. Remote Electrode Rules for Pole-Dipole & Pole-Pole
+- **Pole-Dipole:** Place remote electrode **B** perpendicular to the line midpoint at **≥ 5×** maximum spread length in low-resistance moist soil (< 1 kΩ).
+- **Pole-Pole:** Place remote **B** and **N** in **opposite directions** at **≥ 20× a_max** from the survey line (and far from each other), never running the current wire B parallel next to potential wire N to avoid inductive EM coupling.
+
+## 4. Topography, Weather & Crew Safety
+- **Topography:** Whenever terrain slope exceeds 10%, log elevation at each electrode (level or RTK GNSS) for RES2DINV topographic modeling — unmodeled valleys create fake conductive anomalies and ridges create fake resistive highs.
+- **Lightning:** Suspend work immediately and disconnect cables on any approaching thunderstorm; long multi-core cables act as lightning collectors.
+- **Field Documentation:** Save GPS pins for START, END, and any surface features directly inside the app.`);
+};

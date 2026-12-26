@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 SIZES = [(1280, 720), (1366, 768), (1920, 1080), (400, 800), (390, 844)]
 WINDOWS = [
-    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:google',
+    'S:home', 'S:ctl', 'S:lang', 'S:scan', 'S:screen', 'S:maps', 'S:sound', 'S:ai_voice_cfg', 'S:google',
     'S:time', 'S:lock', 'S:offline', 'S:tools', 'mcu', 'manual', 'g_account', 'saved_pins',
     'save_pin', 'files', 'ai_report', 'csv_read', 'grid', 'rc', 'tbl', 'crv',
     'about', 'safe', 'update', 'power', 'tomo', 'save_name',
@@ -159,7 +159,7 @@ async def main():
 
         # 2b. Settings are a window of their own: nothing pressed in them may lead out, and every page has a way back
         pg = await new_page(1366, 768, 'ar'); lost = []
-        for k in ('home', 'ctl', 'tools', 'lang', 'maps', 'screen', 'sound', 'time', 'lock', 'google', 'offline', 'W:safe', 'W:saved_pins'):
+        for k in ('home', 'ctl', 'tools', 'lang', 'maps', 'screen', 'sound', 'ai_voice_cfg', 'time', 'lock', 'google', 'offline', 'W:safe', 'W:saved_pins'):
             go = f"closeModal(true);openSettings('{k}')" if k[:2] != 'W:' or k == 'W:safe' else f"closeModal(true);openSettings('tools');openModal('{k[2:]}')"
             await pg.evaluate(go); n = await pg.evaluate("document.querySelectorAll('#modalBody button').length")
             for i in range(n):
