@@ -289,6 +289,10 @@ async def main():
             mcu_wide and mcu_res['afterBlocked'] == mcu_res['beforeSent'] and mcu_res['blockLogs'] >= 3 and (not mcu_res['live']) and mcu_res['instAfter'] == mcu_res['instBefore'],
             (mcu_wide, mcu_res),
         )
+        # Assistant: a plan cannot change a running survey
+        plan_ok = await pg.evaluate("""(()=>{ closeModal(); S.simSpeed=1; S.checking=false; startSurveyScan(); S.scanIdx=20; const k=()=>JSON.stringify([S.arr,S.count,S.targetDepthM,S.scen,S.tonMs,S.stacks,S.readings.length]), was=k();
+          ERT_AI_VOICE.computePlan({target:'water',depth:50,width:9,soil:'tight',count:64}); ERT_AI_VOICE.applyLastPlan(); const ok=was===k()&&S.scanIdx>=20; S.scanning=false; S.scanIdx=0; rebuildSurvey(false); return ok })()""")
+        check('assistant: a plan is refused during a scan', plan_ok)
         # B8: startPickBendZone invokes mapNeed() when map is off (auto-enables map when WebGL is available)
         b8_ok = await pg.evaluate("(()=>{ if(!MAP_OFF) toggleMapEnabled(); S.pickMode=null; startPickBendZone(); return !MAP_OFF && S.pickMode === 'bend1'; })()")
         check('map guard: startPickBendZone calls mapNeed() when map is off (B8)', b8_ok)

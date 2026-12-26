@@ -12,7 +12,7 @@
 <title>ERT OS 4000 — خريطة Google Maps الحية والـ GPS الفعلي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <script>
 // ================= SCREEN SETTINGS =================
 // Drawing resolution (up to 4K), interface size, motion and picture. A web page cannot change the monitor's own mode, only how finely it draws.
@@ -45,9 +45,11 @@ const SCR = (() => {
     --bg:#050a14; --panel:#0c162b; --panel2:#14223e;
     --gold:#fbbf24; --gold2:#fef08a; --border:rgba(251,191,36,0.44);
     --txt:#ffffff; --mut:#cbd5e1; --sky:#38bdf8; --ok:#22c55e; --err:#f87171;
+    --ui-font:"Cairo","Segoe UI",Tahoma,sans-serif; --ui-fweight:700; --ui-fstyle:normal; --ui-ftrack:0px; --ui-fline:1.45;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;font-size:14px;font-weight:700;text-rendering:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
+  html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:var(--ui-font);font-size:14px;font-weight:var(--ui-fweight);font-style:var(--ui-fstyle);letter-spacing:var(--ui-ftrack);line-height:var(--ui-fline);text-rendering:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
+  button,input,select,textarea{font-family:var(--ui-font)}
   .app{display:flex;flex-direction:column;height:calc(100dvh / var(--ui,1));width:calc(100vw / var(--ui,1));zoom:var(--ui,1)}
   .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:11.5px!important;font-weight:800!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:90px!important}.ui-tight #selLangWrap{min-width:0}.ui-tight .float-top{max-width:min(344px,calc(100vw / var(--ui,1) - 24px))}
   #map,#geoDepthCanvas{zoom:calc(1 / var(--ui,1))} /* the map keeps true screen pixels, so touches and GPS points stay exact */
@@ -83,13 +85,26 @@ const SCR = (() => {
   #botTaskbarBody.dock-panel{width:min(920px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px} #botTaskbarBody.dock-panel>.btn{min-height:60px;font-size:14.5px;font-weight:800;white-space:normal}
   #lineToolsBody.dock-panel{width:min(1240px,calc(100% - 24px));grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:10px} #lineToolsBody.dock-panel .btn{min-height:38px;font-size:13.5px;font-weight:800}
   @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:13px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
+  .dock-panel.rz-active,.dock-panel.rz-custom{animation:none!important;transition:none!important;transform:none!important}
+  .dock-rz{position:absolute;z-index:1460;display:none;touch-action:none;user-select:none}
+  .dock-rz-l,.dock-rz-r{width:14px;cursor:ew-resize;display:none;align-items:center;justify-content:center}
+  .dock-rz-l::after,.dock-rz-r::after{content:"";width:4px;height:44px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
+  .dock-rz-l:hover::after,.dock-rz-r:hover::after,.dock-rz.drag::after{background:#fde047;transform:scaleY(1.18);box-shadow:0 0 12px rgba(251,191,36,.9)}
+  .dock-rz-b{height:14px;cursor:ns-resize;display:none;align-items:center;justify-content:center}
+  .dock-rz-b::after{content:"";width:60px;height:4px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
+  .dock-rz-b:hover::after,.dock-rz-b.drag::after{background:#fde047;transform:scaleX(1.18);box-shadow:0 0 12px rgba(251,191,36,.9)}
+  .dock-rz-bl{width:18px;height:18px;cursor:nesw-resize}
+  .dock-rz-br{width:18px;height:18px;cursor:nwse-resize}
+  .dock-rz-bl::after,.dock-rz-br::after{content:"";position:absolute;inset:4px;border-bottom:2.5px solid rgba(251,191,36,.75);border-radius:2px}
+  .dock-rz-bl::after{border-left:2.5px solid rgba(251,191,36,.75)}
+  .dock-rz-br::after{border-right:2.5px solid rgba(251,191,36,.75)}
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
   @media(min-width:1000px){.modal.wide #modalBody{zoom:1.14}}
-  .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-  .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:max(118px,calc(21dvh / var(--ui,1) / 1.14));padding:12px 10px;border-radius:14px;background:linear-gradient(160deg,#0f172a,#090f1d);border:1.5px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-  @media(max-width:700px){.hub{grid-template-columns:1fr 1fr}.hub button{min-height:118px}}
-  .hub button:hover{background:#16233f} .hub button:active{transform:translateY(2px)}
-  .hub button>span{font-size:34px;line-height:1.1} .hub button>b{font-size:15px;color:#fef08a} .hub button>small{font-size:11.5px;color:#cbd5e1;line-height:1.4}
+  .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
+  .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:max(142px,calc(19.5dvh / var(--ui,1) / 1.14));padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,#111d36,#090f1d);border:2px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+  @media(max-width:700px){.hub{grid-template-columns:1fr 1fr;gap:10px}.hub button{min-height:124px;padding:12px 10px}}
+  .hub button:hover{background:#18294a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55)} .hub button:active{transform:translateY(1px)}
+  .hub button>span{font-size:42px;line-height:1.1} .hub button>b{font-size:17px;font-weight:900;color:#fef08a} .hub button>small{font-size:13px;font-weight:700;color:#cbd5e1;line-height:1.45}
   .os-clock{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(15,27,52,.96),rgba(23,37,68,.9));border:1.5px solid rgba(56,189,248,.55);box-shadow:0 2px 12px rgba(14,165,233,.22);cursor:pointer;transition:.15s;flex-shrink:0}
   .os-clock:hover{border-color:#fef08a;box-shadow:0 0 14px rgba(251,191,36,.35)}
   .os-clock-t{font-size:14.5px;font-weight:700;color:#fef08a;letter-spacing:.3px}
@@ -277,6 +292,27 @@ const SCR = (() => {
   .lib-warn{padding:10px 12px;border-radius:9px;background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.55);color:#fecaca;margin:8px 0;font-size:13px}
   .lib-tip{padding:10px 12px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.45);color:#a7f3d0;margin:8px 0;font-size:13px}
   @media(max-width:860px){.lib-shell{grid-template-columns:1fr;height:auto}.lib-nav{flex-direction:row;overflow-x:auto;overflow-y:hidden}.lib-nav-item{min-width:190px;flex-shrink:0}}
+  /* AI VOICE SPOKESPERSON & SCIENTIFIC ADVISOR (.ai-*) */
+  .ai-shell{display:grid;grid-template-columns:minmax(0,1.4fr) 335px;gap:12px;height:calc(75dvh / var(--ui,1));min-height:440px}
+  .ai-chat-col{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;background:linear-gradient(180deg,#091224,#050a14);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:11px}
+  .ai-call-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(14,165,233,.16),rgba(124,58,237,.16) 55%,rgba(251,191,36,.14));border:1px solid rgba(251,191,36,.4)}
+  .ai-orb{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:21px;background:radial-gradient(circle at 35% 30%,#7dd3fc,#1d4ed8 55%,#0f172a 100%);border:2px solid #fde047;box-shadow:0 0 14px rgba(56,189,248,.55);transition:transform .2s,box-shadow .2s}
+  .ai-orb.listening{background:radial-gradient(circle at 35% 30%,#86efac,#16a34a 55%,#052e16 100%);border-color:#4ade80;animation:aiPulse 1.1s infinite}
+  .ai-orb.speaking{background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 55%,#78350f 100%);border-color:#fde047;animation:aiPulse .75s infinite}
+  @keyframes aiPulse{0%{transform:scale(1);box-shadow:0 0 12px rgba(251,191,36,.55)}50%{transform:scale(1.1);box-shadow:0 0 26px rgba(56,189,248,.95)}100%{transform:scale(1);box-shadow:0 0 12px rgba(251,191,36,.55)}}
+  .ai-msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:4px 2px}
+  .ai-msg{max-width:92%;padding:11px 14px;border-radius:13px;line-height:1.7;font-size:13.5px;font-weight:600;word-wrap:break-word}
+  .ai-msg.user{align-self:flex-start;background:linear-gradient(135deg,#1e3a8a,#172554);border:1px solid rgba(96,165,250,.55);color:#f8fafc;border-start-start-radius:4px}
+  .ai-msg.bot{align-self:flex-end;background:linear-gradient(180deg,#0f1c35,#0a1324);border:1px solid rgba(251,191,36,.38);color:#f1f5f9;border-start-end-radius:4px;width:96%}
+  .ai-msg-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(148,163,184,.2)}
+  .ai-chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+  .ai-chip{flex-shrink:0;padding:5px 10px;border-radius:999px;border:1px solid rgba(56,189,248,.42);background:rgba(15,27,52,.9);color:#bae6fd;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .ai-chip:hover{border-color:#fde047;color:#fef08a;background:#1a2e55}
+  .ai-input-row{display:flex;gap:6px;align-items:center}
+  .ai-input-row input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1.5px solid rgba(251,191,36,.45);background:#050b16;color:#fff;font-size:14px;font-weight:700}
+  .ai-side-col{display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#0d1930,#070e1c);border:1px solid rgba(251,191,36,.38);border-radius:14px;padding:12px;overflow-y:auto}
+  .ai-side-col label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:800;color:#cbd5e1}
+  @media(max-width:920px){.ai-shell{grid-template-columns:1fr;height:auto}.ai-msgs{max-height:320px}}
 
   /* PULSING GOOGLE-STYLE LIVE GPS BLUE DOT */
   .gps-dot-wrap{position:relative;width:24px;height:24px;pointer-events:none}
@@ -659,6 +695,7 @@ const SCR = (() => {
       <span style="width:1px;height:24px;background:rgba(212,175,55,.28);margin:0 2px"></span>
       <button onclick="S.settingsPage='home';openModal('settings')" id="btnSetTop" data-i18n="set" class="btn">⚙️ الإعدادات</button>
       <button onclick="openModal('update')" id="btnUpdTop" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+      <button onclick="openModal('ai_voice')" id="btnAiVoiceTop" class="btn btn-purp">🎙️ المتحدث الذكي AI</button>
       <button onclick="openModal('manual')" id="btnManualTop" class="btn btn-gold">📚 المكتبة والتعليمات</button>
       <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
       <button onclick="openModal('safe')" id="btnSafeTop" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
@@ -1150,6 +1187,7 @@ const SCR = (() => {
           <button onclick="openModal('mcu')" class="btn btn-sky">🔌 الميكروكنترولر</button>
           <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
           <button onclick="openModal('update')" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
+          <button onclick="openModal('ai_voice')" class="btn btn-purp">🎙️ المتحدث الذكي AI</button>
           <button onclick="openModal('manual')" class="btn btn-gold">📚 المكتبة والتعليمات</button>
           <button onclick="openModal('about')" data-i18n="about" class="btn">ℹ️ عنا</button>
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
@@ -1419,6 +1457,7 @@ const SCR = (() => {
     <div class="modal-h">
       <span id="modalTitle">جدول القياسات</span>
       <div style="display:flex;gap:6px">
+        <button id="modalBackSettingsBtn" type="button" onclick="returnToSettingsFromModal()" class="btn btn-sky" style="display:none">◀ رجوع للإعدادات</button>
         <button id="modalActionBtn" class="btn btn-gold" style="display:none"></button>
         <button onclick="closeModal()" data-i18n="closeBtn" class="btn">✕ إغلاق</button>
       </div>
@@ -4613,11 +4652,23 @@ function drawTomoCanvas(){
 }
 
 // ================= MODALS (TABLE, 4 CURVES, CONTACT R, SAFETY) =================
+function returnToSettingsFromModal(){
+  const pg = S._backToSettings || 'home';
+  S._backToSettings = null;
+  S.settingsPage = pg;
+  openModal('settings');
+}
 function openModal(id){
+  const prevId = S.openModalId;
+  if(id === 'settings') S._backToSettings = null;
+  else if(prevId === 'settings') S._backToSettings = S.settingsPage || 'home';
+  else if(prevId !== id) S._backToSettings = null;
   S.openModalId = id;
   const bg = document.getElementById('modalBg'), t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn');
-  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu' || id === 'manual');
+  const bk = document.getElementById('modalBackSettingsBtn'); if(bk) bk.style.display = S._backToSettings ? 'inline-flex' : 'none';
+  act.style.display = 'none'; bg.querySelector('.modal').classList.toggle('wide', id === 'settings' || id === 'mcu' || id === 'manual' || id === 'ai_voice');
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
+  if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
@@ -4807,53 +4858,127 @@ function openModal(id){
       t.textContent = '⚙️ الإعدادات';
       const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" onclick="${/\(/.test(go) ? go : `S.settingsPage='${go}';openModal('settings')`}" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
       b.innerHTML = `<div class="hub">
-        ${_hubCard("closeModal();toggleLineTools(true)",'🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء','rgba(56,189,248,.75)')}
+        ${_hubCard("closeModal();S._dockBackSettings='lineToolsBody';toggleLineTools(true)",'🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
+        ${_hubCard("closeModal();S._dockBackSettings='botTaskbarBody';toggleBottomTaskbar(true)",'🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والميكروكنترولر','rgba(245,158,11,.85)')}
         ${_hubCard("openModal('safe')",'🛡️','الأمان','حالة الحماية والأعطال واختبار النظام','rgba(248,113,113,.75)')}
-        ${_hubCard("openModal('mcu')",'🔌','الميكروكنترولر','الاتصال بالجهاز وقراءة حالته','rgba(56,189,248,.75)')}
-        ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.55)')}
-        ${_hubCard('scan','⚡','المسح والحقن','العمق ومدة الحقن وشفافية الخريطة','rgba(56,189,248,.55)')}
-        ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع وحجم الواجهة','rgba(125,211,252,.55)')}
-        ${_hubCard('lang','🌐','اللغة والوحدات','لغة الواجهة ووحدة المسافة ونوع الخريطة','rgba(251,191,36,.55)')}
-        ${_hubCard('maps','🗺️','الخرائط والموقع','تفعيل الخريطة والموقع والطبقات','rgba(34,211,238,.55)')}
-        ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح والنقرات','rgba(250,204,21,.55)')}
-        ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.55)')}
-        ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات','rgba(74,222,128,.55)')}
-        ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.55)')}
-        ${_hubCard('tools','🧰','الملفات والتقارير والأدوات','الملفات والتقرير والجدول والمنحنيات','rgba(245,158,11,.55)')}
-        ${_hubCard("openModal('power')",'⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله','rgba(96,165,250,.55)')}
-        ${_hubCard("openModal('manual')",'📚','المكتبة والتعليمات','كتالوجات التشغيل والصيانة والمعادلات والتحليل','rgba(251,191,36,.85)')}
-        ${_hubCard("openModal('about')",'ℹ️','عن البرنامج','الإصدار والشركة والمواصفات','rgba(148,163,184,.55)')}
+        ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
+        ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
+        ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
+        ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح ونقرات الأزرار','rgba(250,204,21,.6)')}
+        ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
+        ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
+        ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات على Drive','rgba(74,222,128,.6)')}
+        ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.6)')}
+        ${_hubCard("openModal('power')",'⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله أو التحديث','rgba(96,165,250,.6)')}
       </div>`;
     } else if(spg === 'lang'){
-      t.textContent = '🌐 اللغة والوحدات';
-      b.innerHTML = `${_backBar('🌐 اللغة والوحدات ونوع الخريطة')}<div id="cfgSecLang" class="card gold" style="gap:10px">
-        <label style="font-size:11.5px;color:#cbd5e1">لغة الواجهة / Language:
-          <input type="hidden" id="cfgLang" value="${cfg.lang || 'ar'}">
-          <div id="cfgLangWrap" class="lang-pick" style="width:100%;margin-top:4px"></div>
-        </label>
-        <label style="font-size:11.5px;color:#cbd5e1">وحدة المسافة الافتراضية:
-          <select id="cfgUnit" style="width:100%;margin-top:4px">
-            <option value="m" ${cfg.unit==='m'?'selected':''}>متر (m)</option>
-            <option value="cm" ${cfg.unit==='cm'?'selected':''}>سنتيمتر (cm)</option>
-          </select>
-        </label>
-        <label style="font-size:11.5px;color:#cbd5e1">نوع الخريطة الافتراضي:
-          <select id="cfgLayer" style="width:100%;margin-top:4px">
-            <option value="y" ${cfg.layer==='y'?'selected':''}>هجين (Hybrid)</option>
-            <option value="s" ${cfg.layer==='s'?'selected':''}>قمر صناعي (Satellite)</option>
-            <option value="p" ${cfg.layer==='p'?'selected':''}>تضاريس (Terrain)</option>
-            <option value="m" ${cfg.layer==='m'?'selected':''}>شوارع (Streets)</option>
-          </select>
-        </label>
-        <div class="grid2" style="margin-top:6px">
-          <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
-          <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
+      t.textContent = '🌐 اللغة والخطوط والوحدات';
+      const fFam = cfg.fontFamily || 'cairo', fSz = cfg.fontSize || 100, fWt = String(cfg.fontWeight || 700), fSt = cfg.fontStyle || 'normal', fTr = String(cfg.letterSpacing ?? 0), fLh = String(cfg.lineHeight ?? 1.45), fCl = cfg.textClarity || 'crisp';
+      b.innerHTML = `${_backBar('🌐 اللغة والخطوط والوحدات')}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px">
+        <div id="cfgSecLang" class="card gold" style="gap:10px">
+          <div class="card-h" style="color:var(--gold2)"><span>🌐 اللغة ووحدة المسافة</span></div>
+          <label style="font-size:12px;color:#cbd5e1">لغة الواجهة / Language:
+            <input type="hidden" id="cfgLang" value="${cfg.lang || 'ar'}">
+            <div id="cfgLangWrap" class="lang-pick" style="width:100%;margin-top:4px"></div>
+          </label>
+          <label style="font-size:12px;color:#cbd5e1">وحدة المسافة الافتراضية:
+            <select id="cfgUnit" style="width:100%;margin-top:4px">
+              <option value="m" ${cfg.unit==='m'?'selected':''}>متر (m)</option>
+              <option value="cm" ${cfg.unit==='cm'?'selected':''}>سنتيمتر (cm)</option>
+            </select>
+          </label>
+          <div style="margin-top:4px;padding:11px 12px;border-radius:10px;background:#060c18;border:1px solid rgba(251,191,36,.4)" id="fontPreviewBox">
+            <div style="font-size:11.5px;color:#94a3b8;margin-bottom:5px">👁️ معاينة حية للخط (تُطبق فوراً على كامل البرنامج):</div>
+            <div id="fontPreviewTxt" style="color:var(--txt)">ERT PRO AI 4000 • عمق 30.0 م • المقاومة 1,450 Ω·m • فحص الأقطاب والخطوط الحية ⚡</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto">
+            <button type="button" onclick="applyFontPreset('sun')" class="btn btn-yellow" style="font-size:12px">☀️ وضع الشمس الميداني</button>
+            <button type="button" onclick="applyFontPreset('night')" class="btn btn-purp" style="font-size:12px">🌙 قراءة ليلية مريحة</button>
+            <button type="button" onclick="applyFontPreset('tech')" class="btn btn-sky" style="font-size:12px">⚙️ وضع هندسي دقيق</button>
+            <button type="button" onclick="applyFontPreset('default')" class="btn" style="font-size:12px">↺ استعادة الخط الافتراضي</button>
+          </div>
         </div>
+        <div id="cfgSecFonts" class="card sky" style="gap:9px">
+          <div class="card-h" style="color:#7dd3fc"><span>🔤 الخطوط والحجم والشكل والسمك</span></div>
+          <label style="font-size:12px;color:#cbd5e1">نوع الخط (Font Family):
+            <select id="cfgFontFamily" onchange="previewFontLive()" style="width:100%;margin-top:4px">
+              <option value="cairo" ${fFam==='cairo'?'selected':''}>Cairo — كايرو (افتراضي حاد وعصري)</option>
+              <option value="almarai" ${fFam==='almarai'?'selected':''}>Almarai — المراعي (واضح جداً للشاشات)</option>
+              <option value="tajawal" ${fFam==='tajawal'?'selected':''}>Tajawal — تجوال (هندسي متوازن)</option>
+              <option value="ibm" ${fFam==='ibm'?'selected':''}>IBM Plex Arabic — تقني صناعي</option>
+              <option value="noto" ${fFam==='noto'?'selected':''}>Noto Kufi — كوفي هندسي بارز</option>
+              <option value="amiri" ${fFam==='amiri'?'selected':''}>Amiri — أميري (نسخي كلاسيكي فخم)</option>
+              <option value="segoe" ${fFam==='segoe'?'selected':''}>Segoe UI — خط ويندوز (بدون إنترنت)</option>
+              <option value="tahoma" ${fFam==='tahoma'?'selected':''}>Tahoma — تاهوما (أوفلاين فائق الوضوح)</option>
+              <option value="arial" ${fFam==='arial'?'selected':''}>Arial — أريال (سميك ومباشر أوفلاين)</option>
+              <option value="mono" ${fFam==='mono'?'selected':''}>Consolas / Mono — خط رقمي هندسي</option>
+            </select>
+          </label>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:4px">
+              <span>حجم الخط (Font Size):</span><b id="cfgFontSizeVal" style="color:var(--gold2)">${fSz}%</b>
+            </div>
+            <input id="cfgFontSize" type="range" min="85" max="140" step="5" value="${fSz}" oninput="previewFontLive()" style="width:100%">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px">
+              <button type="button" class="btn" style="min-height:28px;font-size:11.5px;padding:3px" onclick="document.getElementById('cfgFontSize').value=90;previewFontLive()">90%</button>
+              <button type="button" class="btn" style="min-height:28px;font-size:11.5px;padding:3px" onclick="document.getElementById('cfgFontSize').value=100;previewFontLive()">100%</button>
+              <button type="button" class="btn" style="min-height:28px;font-size:11.5px;padding:3px" onclick="document.getElementById('cfgFontSize').value=115;previewFontLive()">115%</button>
+              <button type="button" class="btn" style="min-height:28px;font-size:11.5px;padding:3px" onclick="document.getElementById('cfgFontSize').value=130;previewFontLive()">130%</button>
+            </div>
+          </div>
+          <div class="grid2">
+            <label style="font-size:12px;color:#cbd5e1">سُمك الخط (Weight):
+              <select id="cfgFontWeight" onchange="previewFontLive()" style="width:100%;margin-top:4px">
+                <option value="400" ${fWt==='400'?'selected':''}>عادي (400)</option>
+                <option value="600" ${fWt==='600'?'selected':''}>متوسط سميك (600)</option>
+                <option value="700" ${fWt==='700'?'selected':''}>سميك — افتراضي (700)</option>
+                <option value="800" ${fWt==='800'?'selected':''}>سميك جداً (800)</option>
+                <option value="900" ${fWt==='900'?'selected':''}>فائق السماكة (900)</option>
+              </select>
+            </label>
+            <label style="font-size:12px;color:#cbd5e1">شكل الخط (Style):
+              <select id="cfgFontStyle" onchange="previewFontLive()" style="width:100%;margin-top:4px">
+                <option value="normal" ${fSt==='normal'?'selected':''}>مستقيم قياسي</option>
+                <option value="italic" ${fSt==='italic'?'selected':''}>مائل (Italic)</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label style="font-size:12px;color:#cbd5e1">تباعد الأحرف:
+              <select id="cfgLetterSpacing" onchange="previewFontLive()" style="width:100%;margin-top:4px">
+                <option value="0" ${fTr==='0'?'selected':''}>عادي (0px)</option>
+                <option value="0.3" ${fTr==='0.3'?'selected':''}>مريح (+0.3px)</option>
+                <option value="0.7" ${fTr==='0.7'?'selected':''}>واسع (+0.7px)</option>
+              </select>
+            </label>
+            <label style="font-size:12px;color:#cbd5e1">تباعد الأسطر:
+              <select id="cfgLineHeight" onchange="previewFontLive()" style="width:100%;margin-top:4px">
+                <option value="1.25" ${fLh==='1.25'?'selected':''}>مضغوط (1.25)</option>
+                <option value="1.45" ${fLh==='1.45'?'selected':''}>متوازن (1.45)</option>
+                <option value="1.7" ${fLh==='1.7'?'selected':''}>مريح للقراءة (1.7)</option>
+              </select>
+            </label>
+          </div>
+          <label style="font-size:12px;color:#cbd5e1">وضوح وتباين النص:
+            <select id="cfgTextClarity" onchange="previewFontLive()" style="width:100%;margin-top:4px">
+              <option value="crisp" ${fCl==='crisp'?'selected':''}>حاد ونقي (بدون تشوش — افتراضي)</option>
+              <option value="high_contrast" ${fCl==='high_contrast'?'selected':''}>تباين ميداني فائق (للشمس الساطعة)</option>
+              <option value="warm_gold" ${fCl==='warm_gold'?'selected':''}>ذهبي دافئ مريح للعين ليلاً</option>
+              <option value="soft_outline" ${fCl==='soft_outline'?'selected':''}>تحديد حروف واضح فوق الخريطة</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
+        <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
       </div>`;
       renderLangPicker('cfgLangWrap', cfg.lang || 'ar', code => {
         const h = document.getElementById('cfgLang'); if(h) h.value = code;
         setLanguage(code);
       });
+      previewFontLive(true);
     } else if(spg === 'scan'){
       t.textContent = '⚡ إعدادات المسح والحقن';
       b.innerHTML = `${_backBar('⚡ إعدادات المسح والحقن')}<div id="cfgSecScan" class="card sky" style="gap:10px">
@@ -4875,22 +5000,58 @@ function openModal(id){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
     } else if(spg === 'maps'){
-      t.textContent = '🗺️ إعدادات الخرائط والـ GPS';
-      b.innerHTML = `${_backBar('🗺️ الخرائط والملاحة والـ GPS')}<div class="card sky" style="gap:10px">
-        <div class="grid2" style="gap:8px">
-          <button type="button" onclick="toggleMapEnabled();openModal('settings')" class="btn ${!MAP_OFF?'btn-green':'btn-red'}">${!MAP_OFF?'🗺️ الخريطة: مفعّلة ✓':'🚫 الخريطة: معطّلة'}</button>
-          <button type="button" onclick="activateRealGps()" class="btn btn-sky">📡 تشغيل GPS الحي</button>
-          <button type="button" onclick="snapStartToGps()" class="btn btn-gold">📍 تثبيت البداية على GPS</button>
-          <button type="button" onclick="precacheAreaTiles()" class="btn btn-purp">⬇️ حفظ المنطقة أوفلاين</button>
+      t.textContent = '🗺️ إعدادات الخريطة والموقع الكاملة';
+      b.innerHTML = `${_backBar('🗺️ إعدادات الخريطة والملاحة والـ GPS الكاملة')}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px">
+        <div class="card sky" style="gap:10px">
+          <div class="card-h" style="color:#7dd3fc"><span>🗺️ وضع الخريطة والطبقات و3D والشفافية</span></div>
+          <div class="grid2" style="gap:8px">
+            <button type="button" onclick="toggleMapEnabled();openModal('settings')" class="btn ${!MAP_OFF?'btn-green':'btn-red'}">${!MAP_OFF?'🗺️ الخريطة: مفعّلة ✓':'🚫 الخريطة: معطّلة'}</button>
+            <button type="button" onclick="toggle3DMap();setStatus('🌐 تم تبديل عرض الخريطة 3D')" class="btn btn-purp">🌐 تفعيل / إيقاف 3D</button>
+            <button type="button" onclick="toggleUndergroundFlip()" class="btn btn-gold">🔄 قلب الخريطة (عرض العمق)</button>
+            <button type="button" onclick="if(typeof gmResetNorth==='function')gmResetNorth()" class="btn">🧭 تثبيت الشمال</button>
+          </div>
+          <label style="font-size:12px;color:#cbd5e1">نوع الخريطة الافتراضي:
+            <select id="cfgLayer" onchange="setGoogleLayer(this.value)" style="width:100%;margin-top:4px">
+              <option value="y" ${cfg.layer==='y'?'selected':''}>هجين (Hybrid)</option>
+              <option value="s" ${cfg.layer==='s'?'selected':''}>قمر صناعي (Satellite)</option>
+              <option value="p" ${cfg.layer==='p'?'selected':''}>تضاريس (Terrain)</option>
+              <option value="m" ${cfg.layer==='m'?'selected':''}>شوارع (Streets)</option>
+            </select>
+          </label>
+          <div class="grid2" style="gap:6px">
+            <button type="button" onclick="setGoogleLayer('y')" class="btn btn-gold">🛰️ هجين</button>
+            <button type="button" onclick="setGoogleLayer('s')" class="btn btn-sky">🌍 قمر صناعي</button>
+            <button type="button" onclick="setGoogleLayer('p')" class="btn btn-green">⛰️ تضاريس</button>
+            <button type="button" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:4px">
+              <span>شفافية الخريطة (%):</span><b id="cfgMapOpVal" style="color:var(--gold2)">${cfg.mapOp ?? 100}%</b>
+            </div>
+            <input id="cfgMapOp" type="range" min="0" max="100" step="5" value="${cfg.mapOp ?? 100}" oninput="setMapOpacity(+this.value);document.getElementById('cfgMapOpVal').textContent=this.value+'%'" style="width:100%">
+          </div>
         </div>
-        <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px">طبقة الخريطة الحالية:</div>
-        <div class="grid2" style="gap:8px">
-          <button type="button" onclick="setGoogleLayer('y')" class="btn btn-gold">🛰️ هجين</button>
-          <button type="button" onclick="setGoogleLayer('s')" class="btn btn-sky">🌍 قمر صناعي</button>
-          <button type="button" onclick="setGoogleLayer('p')" class="btn btn-green">⛰️ تضاريس</button>
-          <button type="button" onclick="setGoogleLayer('m')" class="btn">🛣️ شوارع</button>
+        <div class="card gold" style="gap:10px">
+          <div class="card-h" style="color:var(--gold2)"><span>📡 الموقع GPS والأوفلاين والدبابيس المحفوظة</span></div>
+          <div class="grid2" style="gap:8px">
+            <button type="button" onclick="activateRealGps()" class="btn btn-sky">📡 تشغيل GPS الحي</button>
+            <button type="button" onclick="snapStartToGps()" class="btn btn-gold">📍 تثبيت البداية على GPS</button>
+            <button type="button" onclick="connectExternalGps()" class="btn">🔌 GPS خارجي (USB/COM)</button>
+            <button type="button" onclick="openModal('elecs')" class="btn btn-purp">📍 سجل مواقع الأقطاب</button>
+          </div>
+          <div class="grid2" style="gap:8px">
+            <button type="button" onclick="precacheAreaTiles()" class="btn btn-green">⬇️ حفظ المنطقة أوفلاين</button>
+            <button type="button" onclick="clearOfflineMapCache()" class="btn btn-red">🗑️ مسح كاش الخرائط</button>
+            <button type="button" onclick="openModal('saved_pins')" class="btn btn-sky">📌 الدبابيس المحفوظة</button>
+            <button type="button" onclick="openModal('save_pin')" class="btn">📍 حفظ دبوس جديد</button>
+          </div>
+          <button type="button" onclick="openModal('g_account')" class="btn btn-gold" style="margin-top:auto">⭐ المحفوظات والمفضلات والخرائط الأوفلاين</button>
         </div>
-        <button type="button" onclick="openModal('g_account')" class="btn btn-gold" style="margin-top:4px">⭐ المحفوظات والمفضلات والخرائط الأوفلاين</button>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
+        <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
       </div>`;
     } else if(spg === 'sound'){
       t.textContent = '🔊 إعدادات الصوت والنغمات';
@@ -5335,7 +5496,7 @@ function openModal(id){
   }
   bg.classList.add('open');
 }
-function closeModal(){ document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; }
+function closeModal(){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; S._backToSettings = null; const bk = document.getElementById('modalBackSettingsBtn'); if(bk) bk.style.display = 'none'; }
 function drawModalCurves(){
   const plot=(id,pts,col,yLbl)=>{
     const c=document.getElementById(id); if(!c)return;
@@ -5958,16 +6119,112 @@ function getLockCfg(){
   catch(_){ return { lockEnabled:false, users:[] }; }
 }
 function saveLockCfg(lc){ localStorage.setItem('ert_os_lock_v1', JSON.stringify(lc)); }
+const FONT_FAMILIES = {
+  cairo:   '"Cairo","Segoe UI",Tahoma,sans-serif',
+  almarai: '"Almarai","Cairo","Segoe UI",Tahoma,sans-serif',
+  tajawal: '"Tajawal","Cairo","Segoe UI",Tahoma,sans-serif',
+  ibm:     '"IBM Plex Sans Arabic","Cairo","Segoe UI",Tahoma,sans-serif',
+  noto:    '"Noto Kufi Arabic","Cairo","Segoe UI",Tahoma,sans-serif',
+  amiri:   '"Amiri","Traditional Arabic",Georgia,serif',
+  segoe:   '"Segoe UI",Tahoma,Arial,sans-serif',
+  tahoma:  'Tahoma,"Segoe UI",Arial,sans-serif',
+  arial:   'Arial,Tahoma,sans-serif',
+  mono:    'Consolas,"Cascadia Code",ui-monospace,monospace'
+};
+const FONT_DEF = { fontFamily:'cairo', fontSize:100, fontWeight:700, fontStyle:'normal', letterSpacing:0, lineHeight:1.45, textClarity:'crisp' };
+function applyFontSettings(cfg){
+  const f = Object.assign({}, FONT_DEF, cfg || {});
+  const root = document.documentElement;
+  const fam = FONT_FAMILIES[f.fontFamily] || FONT_FAMILIES.cairo;
+  const sz = Math.max(85, Math.min(140, parseInt(f.fontSize, 10) || 100));
+  const wt = Math.max(400, Math.min(900, parseInt(f.fontWeight, 10) || 700));
+  const st = f.fontStyle === 'italic' ? 'italic' : 'normal';
+  const tr = Number.isFinite(+f.letterSpacing) ? Math.max(0, Math.min(2, +f.letterSpacing)) : 0;
+  const lh = Number.isFinite(+f.lineHeight) ? Math.max(1.15, Math.min(2, +f.lineHeight)) : 1.45;
+  const cl = f.textClarity || 'crisp';
+  root.style.setProperty('--ui-font', fam);
+  root.style.setProperty('--ui-fweight', String(wt));
+  root.style.setProperty('--ui-fstyle', st);
+  root.style.setProperty('--ui-ftrack', tr + 'px');
+  root.style.setProperty('--ui-fline', String(lh));
+  root.style.setProperty('--txt', cl === 'warm_gold' ? '#fef9c3' : '#ffffff');
+  let sty = document.getElementById('ertFontDynStyle');
+  if(!sty){ sty = document.createElement('style'); sty.id = 'ertFontDynStyle'; document.head.appendChild(sty); }
+  const k = sz / 100;
+  const rules = [];
+  if(sz !== 100){
+    rules.push(
+      `html,body{font-size:${(14*k).toFixed(1)}px}`,
+      `.btn{font-size:${(13.5*k).toFixed(1)}px}`,
+      `.hdr-acts .btn{font-size:${(13*k).toFixed(1)}px}`,
+      `select,input{font-size:${(13.5*k).toFixed(1)}px}`,
+      `.card-h{font-size:${(14.5*k).toFixed(1)}px}`,
+      `.modal-b,.lib-doc{font-size:${(14*k).toFixed(1)}px}`,
+      `.dock-grip{font-size:${(13*k).toFixed(1)}px}`,
+      `.field-act-bar .btn{font-size:${(14*k).toFixed(1)}px}`,
+      `table,.lib-tbl{font-size:${(12.5*k).toFixed(1)}px}`
+    );
+  }
+  if(wt !== 700){
+    const bw = Math.min(900, wt + 100);
+    rules.push(`html,body,.modal-b,.lib-doc,.card,td{font-weight:${wt}} .btn,.card-h,th,.dock-grip,select,input{font-weight:${bw}}`);
+  }
+  if(st === 'italic') rules.push(`body,.btn,select,input,.card,.modal-b,.lib-doc{font-style:italic}`);
+  if(tr > 0) rules.push(`body,.btn,select,input,.modal-b,.lib-doc{letter-spacing:${tr}px}`);
+  if(cl === 'high_contrast') rules.push(`body,.btn,.card,.modal-b,.lib-doc{color:#ffffff!important} .btn-gold,.btn-yellow,.btn-gps.gps-yellow{color:#060a12!important} .card{border-color:rgba(251,191,36,.75)}`);
+  else if(cl === 'soft_outline') rules.push(`.btn,.card-h,.float-bot,.dock-grip{text-shadow:0 1px 0 #000,0 0 3px rgba(0,0,0,.95)}`);
+  sty.textContent = rules.join('\n');
+}
+function previewFontLive(initOnly){
+  const famEl = document.getElementById('cfgFontFamily');
+  if(!famEl) return;
+  const f = {
+    fontFamily: famEl.value || 'cairo',
+    fontSize: parseInt(document.getElementById('cfgFontSize')?.value, 10) || 100,
+    fontWeight: parseInt(document.getElementById('cfgFontWeight')?.value, 10) || 700,
+    fontStyle: document.getElementById('cfgFontStyle')?.value || 'normal',
+    letterSpacing: parseFloat(document.getElementById('cfgLetterSpacing')?.value) || 0,
+    lineHeight: parseFloat(document.getElementById('cfgLineHeight')?.value) || 1.45,
+    textClarity: document.getElementById('cfgTextClarity')?.value || 'crisp'
+  };
+  const szLbl = document.getElementById('cfgFontSizeVal'); if(szLbl) szLbl.textContent = f.fontSize + '%';
+  const pv = document.getElementById('fontPreviewTxt');
+  if(pv){
+    pv.style.fontFamily = FONT_FAMILIES[f.fontFamily] || FONT_FAMILIES.cairo;
+    pv.style.fontSize = (14 * f.fontSize / 100).toFixed(1) + 'px';
+    pv.style.fontWeight = String(f.fontWeight);
+    pv.style.fontStyle = f.fontStyle;
+    pv.style.letterSpacing = f.letterSpacing + 'px';
+    pv.style.lineHeight = String(f.lineHeight);
+    pv.style.color = f.textClarity === 'warm_gold' ? '#fef9c3' : '#ffffff';
+    pv.style.textShadow = f.textClarity === 'soft_outline' ? '0 1px 0 #000,0 0 3px rgba(0,0,0,.95)' : 'none';
+  }
+  if(!initOnly) applyFontSettings(f);
+}
+function applyFontPreset(name){
+  const P = {
+    sun:     { fontFamily:'almarai', fontSize:115, fontWeight:900, fontStyle:'normal', letterSpacing:0.3, lineHeight:1.45, textClarity:'high_contrast' },
+    night:   { fontFamily:'cairo',   fontSize:105, fontWeight:700, fontStyle:'normal', letterSpacing:0,   lineHeight:1.7,  textClarity:'warm_gold' },
+    tech:    { fontFamily:'ibm',     fontSize:100, fontWeight:700, fontStyle:'normal', letterSpacing:0,   lineHeight:1.45, textClarity:'crisp' },
+    default: { ...FONT_DEF }
+  }[name] || FONT_DEF;
+  const setV = (id, v) => { const e = document.getElementById(id); if(e) e.value = String(v); };
+  setV('cfgFontFamily', P.fontFamily); setV('cfgFontSize', P.fontSize); setV('cfgFontWeight', P.fontWeight);
+  setV('cfgFontStyle', P.fontStyle); setV('cfgLetterSpacing', P.letterSpacing); setV('cfgLineHeight', P.lineHeight); setV('cfgTextClarity', P.textClarity);
+  previewFontLive(false);
+}
 function getAppSettings(){
   const lc = getLockCfg();
   const defLang = localStorage.getItem('ert_os_lang_v1') || 'ar';
+  const base = Object.assign({ lang:defLang, unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }, FONT_DEF);
   try{
-    const uCfg = Object.assign({ lang:defLang, unit:'m', layer:'y', depth:30, ton:1000, mapOp:100 }, JSON.parse(localStorage.getItem(userKey('ert_os_settings_v1')) || '{}'));
+    const uCfg = Object.assign(base, JSON.parse(localStorage.getItem(userKey('ert_os_settings_v1')) || '{}'));
     return Object.assign(uCfg, { lockEnabled: lc.lockEnabled, users: lc.users });
-  }catch(_){ return { lang:defLang, unit:'m', layer:'y', depth:30, ton:1000, mapOp:100, lockEnabled: lc.lockEnabled, users: lc.users }; }
+  }catch(_){ return Object.assign(base, { lockEnabled: lc.lockEnabled, users: lc.users }); }
 }
 function applyUserSettings(){
   const cfg = getAppSettings();
+  applyFontSettings(cfg);
   setLanguage(cfg.lang || 'ar');
   const spL = document.getElementById('spLang'); if(spL) spL.value = cfg.lang || 'ar';
   setGoogleLayer(cfg.layer || 'y');
@@ -6104,7 +6361,14 @@ function saveAppSettings(){
     layer: document.getElementById('cfgLayer')?.value ?? prev.layer,
     depth: parseFloat(document.getElementById('cfgDepth')?.value) || prev.depth || 30,
     ton: parseInt(document.getElementById('cfgTon')?.value, 10) || prev.ton || 1000,
-    mapOp: document.getElementById('cfgMapOp') ? (parseInt(document.getElementById('cfgMapOp').value, 10) || 100) : (prev.mapOp ?? 100)
+    mapOp: document.getElementById('cfgMapOp') ? (parseInt(document.getElementById('cfgMapOp').value, 10) || 100) : (prev.mapOp ?? 100),
+    fontFamily: document.getElementById('cfgFontFamily')?.value ?? prev.fontFamily ?? 'cairo',
+    fontSize: document.getElementById('cfgFontSize') ? (parseInt(document.getElementById('cfgFontSize').value, 10) || 100) : (prev.fontSize ?? 100),
+    fontWeight: document.getElementById('cfgFontWeight') ? (parseInt(document.getElementById('cfgFontWeight').value, 10) || 700) : (prev.fontWeight ?? 700),
+    fontStyle: document.getElementById('cfgFontStyle')?.value ?? prev.fontStyle ?? 'normal',
+    letterSpacing: document.getElementById('cfgLetterSpacing') ? (parseFloat(document.getElementById('cfgLetterSpacing').value) || 0) : (prev.letterSpacing ?? 0),
+    lineHeight: document.getElementById('cfgLineHeight') ? (parseFloat(document.getElementById('cfgLineHeight').value) || 1.45) : (prev.lineHeight ?? 1.45),
+    textClarity: document.getElementById('cfgTextClarity')?.value ?? prev.textClarity ?? 'crisp'
   };
   localStorage.setItem(userKey('ert_os_settings_v1'), JSON.stringify(cfg));
   if(document.getElementById('cfgTz')){
@@ -6302,7 +6566,7 @@ function loginAs(found, p, factory){ // the factory PIN is never remembered on t
   const d = getLastSession(), box = document.getElementById('spLastBox');
   if(box) box.textContent = `👤 ${found.user} (${L10N.txt(found.role)}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
 }
-function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); setLanguage('ar'); openModal('settings'); }
+function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); applyFontSettings(FONT_DEF); setLanguage('ar'); openModal('settings'); }
 function forceHardRefresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
 
 // ================= EXPORTS =================
@@ -6371,13 +6635,61 @@ function toggleFloatHud(forceMin){
 // Each grip can be dragged along and between the four sides; its panel fills the work area, coming from that side
 const DOCK = { lineToolsBody:{ btn:'btnLineToolsToggle', lbl:'التحكم', side:'top', at:.5 }, botTaskbarBody:{ btn:'btnTaskbarBelow', lbl:'المهام', side:'top', at:.5 } };
 const DOCK_LEN = 148, DOCK_THICK = 26;
+const DOCK_RZ = {};
 const dockEl = id => document.getElementById(id);
+function _loadDockSizes(){ try{ return JSON.parse(localStorage.getItem('ert_os_dock_size_v1') || '{}') || {}; }catch(_){ return {}; } }
+function _saveDockSize(id, sz){
+  const all = _loadDockSizes();
+  if(sz) all[id] = sz; else delete all[id];
+  try{ localStorage.setItem('ert_os_dock_size_v1', JSON.stringify(all)); }catch(_){}
+}
+function dockApplySize(id){
+  const el = dockEl(id), app = document.querySelector('.app');
+  if(!el || !app) return;
+  const W = app.offsetWidth, H = app.offsetHeight, T = (dockEl('topHdr')?.offsetHeight || 72) + 6;
+  const sz = _loadDockSizes()[id];
+  if(!sz || !W){ el.classList.remove('rz-custom'); el.style.left = ''; el.style.right = ''; el.style.transform = ''; el.style.width = ''; el.style.height = ''; el.style.maxHeight = ''; return; }
+  const minW = Math.min(290, W - 16), maxW = Math.max(minW, W - 16);
+  const w = Math.max(minW, Math.min(maxW, sz.w));
+  const l = Math.max(8, Math.min(W - w - 8, sz.l));
+  const minH = 140, maxH = Math.max(minH, H - T - 8);
+  const h = Math.max(minH, Math.min(maxH, sz.h));
+  el.classList.add('rz-custom');
+  el.style.left = l + 'px'; el.style.right = 'auto'; el.style.transform = 'none';
+  el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.maxHeight = 'none';
+}
+function dockResetSize(id){
+  _saveDockSize(id, null);
+  dockApplySize(id);
+  requestAnimationFrame(() => dockSyncHandles(id));
+}
+function dockSyncHandles(id){
+  const handles = DOCK_RZ[id], el = dockEl(id), app = document.querySelector('.app');
+  if(!handles || !el || !app) return;
+  const open = el.style.display !== 'none';
+  if(!open){ Object.values(handles).forEach(h => h.style.display = 'none'); return; }
+  const ar = SCR.rect(app), er = el.getBoundingClientRect();
+  if(!er.width || !er.height){ Object.values(handles).forEach(h => h.style.display = 'none'); return; }
+  const l = (er.left - ar.left) / ar.z, t = (er.top - ar.top) / ar.z, w = er.width / ar.z, h = er.height / ar.z;
+  const set = (k, css) => { const n = handles[k]; if(n){ n.style.display = (k === 'bl' || k === 'br') ? 'block' : 'flex'; Object.assign(n.style, css); } };
+  set('l',  { left:(l - 7) + 'px',      top:(t + 10) + 'px', height:Math.max(24, h - 22) + 'px' });
+  set('r',  { left:(l + w - 7) + 'px',  top:(t + 10) + 'px', height:Math.max(24, h - 22) + 'px' });
+  set('b',  { left:(l + 14) + 'px',     top:(t + h - 7) + 'px', width:Math.max(40, w - 28) + 'px' });
+  set('bl', { left:(l - 6) + 'px',      top:(t + h - 12) + 'px' });
+  set('br', { left:(l + w - 12) + 'px', top:(t + h - 12) + 'px' });
+}
 function toggleLineTools(forceOpen){ dockOpen('lineToolsBody', forceOpen); }
 function dockOpen(id, want){
   const el = dockEl(id); if(!el) return; const open = typeof want === 'boolean' ? want : el.style.display === 'none';
-  if(open) Object.keys(DOCK).forEach(k => { if(k !== id) dockEl(k).style.display = 'none'; });
-  el.style.display = open ? 'grid' : 'none'; if(open) el.scrollTop = 0;
+  if(open) Object.keys(DOCK).forEach(k => { if(k !== id){ dockEl(k).style.display = 'none'; dockSyncHandles(k); } });
+  el.style.display = open ? 'grid' : 'none';
+  const bk = document.getElementById('dockBack_' + id);
+  if(bk) bk.style.display = (open && S._dockBackSettings === id) ? 'inline-flex' : 'none';
+  if(!open && S._dockBackSettings === id) S._dockBackSettings = null;
+  if(open){ dockApplySize(id); el.scrollTop = 0; }
   document.body.classList.toggle('tools-open', dockEl('lineToolsBody').style.display !== 'none'); dockSync();
+  requestAnimationFrame(() => dockSyncHandles(id));
+  if(open) setTimeout(() => dockSyncHandles(id), 210);
 }
 function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
@@ -6407,13 +6719,70 @@ function dockSync(){
     b.style.left = (flat ? L : d.side === 'left' ? 0 : W - DOCK_THICK) + 'px'; b.style.top = (!flat ? L : d.side === 'top' ? T : H - DOCK_THICK) + 'px';
     const open = dockEl(id).style.display !== 'none', ar = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' }[d.side][+open], h = `<i style="font-style:normal">${ar}</i><span>${typeof L10N === 'undefined' ? d.lbl : L10N.txt(d.lbl)}</span>`;
     if(b._h !== h){ b._h = h; b.innerHTML = h; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = d.side;
+    if(open){ dockApplySize(id); dockSyncHandles(id); } else dockSyncHandles(id);
   });
 }
 (function(){
   const app = document.querySelector('.app'); let sv = {}; try{ sv = JSON.parse(localStorage.getItem('ert_os_dock_v1')) || {}; }catch(_){}
   Object.entries(DOCK).forEach(([id, d]) => {
     const q = sv[id]; if(q && ['top','bottom','left','right'].includes(q.side) && q.at >= 0 && q.at <= 1) Object.assign(d, { side:q.side, at:q.at });
-    const el = dockEl(id), b = dockEl(d.btn), h = document.createElement('div'); h.className = 'dock-h'; h.innerHTML = `<span>${d.lbl}</span><button class="btn btn-red" onclick="dockOpen('${id}', false)">✕ إغلاق</button>`; el.prepend(h); app.append(el);
+    const el = dockEl(id), b = dockEl(d.btn), h = document.createElement('div'); h.className = 'dock-h'; h.innerHTML = `<span>${d.lbl}</span><button id="dockBack_${id}" type="button" class="btn btn-sky" style="display:none;min-height:30px;padding:3px 10px;font-size:12px" onclick="dockOpen('${id}',false);S.settingsPage='home';openModal('settings')">◀ رجوع للإعدادات</button><button type="button" class="btn" style="min-height:30px;padding:3px 9px;font-size:11.5px" onclick="dockResetSize('${id}')">↺ حجم تلقائي</button><button class="btn btn-red" onclick="dockOpen('${id}', false)">✕ إغلاق</button>`; el.prepend(h); app.append(el);
+    // 3-sided drag-resize handles (Left, Right, Bottom + Bottom-Left & Bottom-Right corners)
+    DOCK_RZ[id] = {};
+    ['l', 'r', 'b', 'bl', 'br'].forEach(edge => {
+      const rz = document.createElement('div');
+      rz.className = `dock-rz dock-rz-${edge}`;
+      rz.dataset.for = id; rz.dataset.edge = edge;
+      rz.title = 'اسحب لتغيير الحجم • نقر مزدوج للحجم التلقائي';
+      let st = null;
+      rz.addEventListener('dblclick', e => { e.stopPropagation(); dockResetSize(id); });
+      rz.addEventListener('pointerdown', e => {
+        if(e.button) return;
+        e.preventDefault(); e.stopPropagation();
+        const ar = SCR.rect(app), er = el.getBoundingClientRect();
+        st = {
+          sx: e.clientX, sy: e.clientY, z: ar.z || 1,
+          appW: app.offsetWidth, appH: app.offsetHeight,
+          l: (er.left - ar.left) / (ar.z || 1), t: (er.top - ar.top) / (ar.z || 1),
+          w: er.width / (ar.z || 1), h: er.height / (ar.z || 1)
+        };
+        el.classList.add('rz-active', 'rz-custom'); rz.classList.add('drag');
+        el.style.left = st.l + 'px'; el.style.right = 'auto'; el.style.transform = 'none';
+        el.style.width = st.w + 'px'; el.style.height = st.h + 'px'; el.style.maxHeight = 'none';
+        rz.setPointerCapture(e.pointerId);
+      });
+      rz.addEventListener('pointermove', e => {
+        if(!st) return;
+        const dx = (e.clientX - st.sx) / st.z, dy = (e.clientY - st.sy) / st.z;
+        const minW = Math.min(290, st.appW - 16), minH = 140;
+        let nl = st.l, nw = st.w, nh = st.h;
+        if(edge === 'r' || edge === 'br'){
+          nw = Math.max(minW, Math.min(st.appW - st.l - 8, st.w + dx));
+        }
+        if(edge === 'l' || edge === 'bl'){
+          const rightEdge = st.l + st.w;
+          nl = Math.max(8, Math.min(rightEdge - minW, st.l + dx));
+          nw = rightEdge - nl;
+        }
+        if(edge === 'b' || edge === 'bl' || edge === 'br'){
+          nh = Math.max(minH, Math.min(st.appH - st.t - 8, st.h + dy));
+        }
+        el.style.left = nl + 'px'; el.style.width = nw + 'px'; el.style.height = nh + 'px';
+        st.cur = { l: Math.round(nl), w: Math.round(nw), h: Math.round(nh) };
+        dockSyncHandles(id);
+      });
+      const finish = () => {
+        if(!st) return;
+        el.classList.remove('rz-active'); rz.classList.remove('drag');
+        if(st.cur) _saveDockSize(id, st.cur);
+        st = null;
+        dockSyncHandles(id);
+      };
+      rz.addEventListener('pointerup', finish);
+      rz.addEventListener('pointercancel', finish);
+      app.append(rz);
+      DOCK_RZ[id][edge] = rz;
+    });
     let from = null, moved = false;
     b.addEventListener('pointerdown', e => { if(e.button) return; from = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); });
     b.addEventListener('pointermove', e => {
@@ -6431,7 +6800,7 @@ function dockSync(){
   window.addEventListener('resize', () => dockSync()); if(window.ResizeObserver) new ResizeObserver(() => dockSync()).observe(dockEl('topHdr'));
 })();
 document.addEventListener('pointerdown', e => {
-  if(e.target.closest('.dock-panel,.dock-grip')) return;
+  if(e.target.closest('.dock-panel,.dock-grip,.dock-rz')) return;
   Object.keys(DOCK).forEach(k => { if(dockEl(k).style.display !== 'none') dockOpen(k, false); });
 }, true);
 
@@ -10323,11 +10692,592 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     b.innerHTML = `<div class="lib-shell"><div id="libNavList" class="lib-nav" data-raw="1"></div><div class="lib-main"><div class="lib-bar">
       <input type="search" class="lib-search" placeholder="🔍 ابحث في كل الكتيبات" oninput="ERT_LIBRARY.onSearch(this.value)">
       <button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.printManual(true)">🖨️ طباعة الكتيب</button><button type="button" class="btn btn-gold" onclick="ERT_LIBRARY.printManual(false)">🖨️ طباعة الكل</button>
-      <button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(true)">📥 تحميل الكتيب</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(false)">📦 تحميل المكتبة كاملة</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadTxt(false)">📄 نسخة نصية</button>
+      <button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(true)">📥 تحميل الكتيب</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(false)">📦 تحميل المكتبة كاملة</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadTxt(false)">📄 نسخة نصية</button><button type="button" class="btn btn-purp" onclick="openModal('ai_voice')">🎙️ المتحدث الذكي AI</button>
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
   return { open, select, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR };
+})();
+
+// ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
+window.ERT_AI_VOICE = (() => {
+  const history = [];
+  let autoSpeak = true, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null;
+
+  const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const langBcp = () => ({ ar:'ar-EG', en:'en-US', fr:'fr-FR', es:'es-ES', de:'de-DE' }[document.documentElement.lang || 'ar'] || 'ar-EG');
+
+  function cleanForSpeech(html){
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    tmp.querySelectorAll('button,svg,.ai-msg-acts').forEach(e => e.remove());
+    return (tmp.innerText || '').replace(/[🔬🎯⚡📐🛠️🛡️🔌📤🌊🥇🕳️🏺⛏️🪨📞🎤🔊📘📖💡⚠️✅❌•★☆]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 720);
+  }
+
+  function setOrb(state, statusText){
+    const orb = document.getElementById('aiVoiceOrb');
+    const st = document.getElementById('aiCallStatus');
+    if(orb){ orb.classList.toggle('listening', state === 'listening'); orb.classList.toggle('speaking', state === 'speaking'); }
+    if(st && statusText) st.textContent = statusText;
+  }
+
+  function stopSpeaking(){
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(_){}
+    if(!callActive) setOrb('idle', 'جاهز للكتابة أو الإملاء الصوتي أو الاتصال المباشر');
+  }
+
+  function stopRecognition(){
+    dictating = false;
+    try{ if(rec){ rec.onend = null; rec.abort(); rec = null; } }catch(_){}
+    const btn = document.getElementById('aiMicBtn');
+    if(btn){ btn.classList.remove('on'); btn.textContent = '🎤 فويس يكتب'; }
+  }
+
+  function stopAll(){
+    callActive = false;
+    if(callTimer){ clearInterval(callTimer); callTimer = null; }
+    callSec = 0;
+    stopRecognition();
+    stopSpeaking();
+    const cb = document.getElementById('aiCallBtn');
+    if(cb){ cb.classList.remove('btn-red'); cb.classList.add('btn-green'); cb.textContent = '📞 اتصال صوتي مباشر'; }
+    const tm = document.getElementById('aiCallTimer'); if(tm) tm.textContent = '';
+    setOrb('idle', 'جاهز للكتابة أو الإملاء الصوتي أو الاتصال المباشر');
+  }
+
+  function speakText(text, onDone){
+    if(!window.speechSynthesis || (!autoSpeak && !callActive)){ if(onDone) onDone(); return; }
+    try{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const bcp = langBcp();
+      u.lang = bcp; u.rate = 1.02; u.pitch = 1.0;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const v = voices.find(x => x.lang && x.lang.toLowerCase().startsWith(bcp.slice(0, 2))) || voices[0];
+      if(v) u.voice = v;
+      u.onstart = () => setOrb('speaking', callActive ? '🔊 المتحدث الذكي يجيبك الآن...' : '🔊 جاري القراءة الصوتية...');
+      u.onend = u.onerror = () => {
+        setOrb(callActive ? 'listening' : 'idle', callActive ? '🎧 تفضل بسؤالك التالي...' : 'جاهز للحوار');
+        if(onDone) onDone();
+      };
+      window.speechSynthesis.speak(u);
+    }catch(_){ if(onDone) onDone(); }
+  }
+
+  function startListening(forCall){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){
+      addBotMsg('⚠️ <b>المتصفح الحالي لا يدعم التعرف الصوتي المباشر (Web Speech API).</b><br>يعمل الإملاء والاتصال الصوتي بسلاسة على <b>Google Chrome / Microsoft Edge</b> مع تفعيل إذن الميكروفون، ويمكنك الاستمرار بالكتابة الفورية هنا في أي وقت.', []);
+      if(forCall) stopAll();
+      return;
+    }
+    stopRecognition();
+    const r = new SR();
+    rec = r;
+    r.lang = langBcp();
+    r.interimResults = true;
+    r.continuous = false;
+    dictating = !forCall;
+    const micBtn = document.getElementById('aiMicBtn');
+    if(micBtn && !forCall){ micBtn.classList.add('on'); micBtn.textContent = '🔴 جاري الاستماع...'; }
+    setOrb('listening', forCall ? '🎧 الاتصال نشط — تفضل بالتحدث الآن...' : '🎤 تحدث الآن وسيتم كتابة كلامك تلقائياً...');
+    let finalTxt = '';
+    r.onresult = ev => {
+      let interim = '';
+      for(let i = ev.resultIndex; i < ev.results.length; i++){
+        const tr = ev.results[i][0].transcript;
+        if(ev.results[i].isFinal) finalTxt += tr + ' '; else interim += tr;
+      }
+      const inp = document.getElementById('aiChatInput');
+      if(inp) inp.value = (finalTxt + interim).trim();
+    };
+    r.onerror = ev => {
+      const code = ev && ev.error ? ev.error : 'mic';
+      if(code === 'not-allowed' || code === 'service-not-allowed'){
+        addBotMsg('🎙️ يرجى السماح بإذن الميكروفون في المتصفح لتشغيل الفويس والاتصال الصوتي المباشر.', []);
+        stopAll();
+      } else if(forCall && callActive && code === 'no-speech'){
+        setTimeout(() => { if(callActive) startListening(true); }, 350);
+      } else {
+        setOrb('idle', 'انتهى الاستماع — يمكنك المحاولة مرة أخرى');
+        stopRecognition();
+      }
+    };
+    r.onend = () => {
+      const spoken = (finalTxt || document.getElementById('aiChatInput')?.value || '').trim();
+      if(micBtn){ micBtn.classList.remove('on'); micBtn.textContent = '🎤 فويس يكتب'; }
+      dictating = false;
+      if(forCall && callActive){
+        if(spoken){
+          const inp = document.getElementById('aiChatInput'); if(inp) inp.value = '';
+          ask(spoken, true);
+        } else {
+          setTimeout(() => { if(callActive) startListening(true); }, 450);
+        }
+      } else {
+        setOrb('idle', spoken ? '✓ تم تحويل صوتك إلى نص — اضغط إرسال أو عدّل النص' : 'جاهز للحوار');
+      }
+    };
+    try{ r.start(); }catch(_){ stopRecognition(); }
+  }
+
+  function toggleDictation(){
+    if(callActive) stopAll();
+    if(dictating){ stopRecognition(); setOrb('idle', 'تم إيقاف الإملاء الصوتي'); return; }
+    startListening(false);
+  }
+
+  function toggleVoiceCall(){
+    if(callActive){ stopAll(); return; }
+    callActive = true; callSec = 0;
+    const cb = document.getElementById('aiCallBtn');
+    if(cb){ cb.classList.remove('btn-green'); cb.classList.add('btn-red'); cb.textContent = '📵 إنهاء الاتصال'; }
+    const tm = document.getElementById('aiCallTimer');
+    callTimer = setInterval(() => {
+      callSec++;
+      if(tm) tm.textContent = `${String(Math.floor(callSec/60)).padStart(2,'0')}:${String(callSec%60).padStart(2,'0')}`;
+    }, 1000);
+    const greet = 'أهلاً بك، أنا المتحدث الذكي لمنظومة ERT PRO AI 4000. تفضل بسؤالك عن أي مصفوفة أو معادلة أو هدف تريد استكشافه.';
+    speakText(greet, () => { if(callActive) startListening(true); });
+  }
+
+  const arrLbl = k => window.ERT_LIBRARY?.arrays[k]?.en || k;
+
+  // ---- SCIENTIFIC TARGET PLANNER ENGINE ----
+  function computePlan({ target='gold', depth=15, width=3, soil='dry', count=32 }){
+    const d = Math.max(1, Math.min(250, +depth || 15));
+    const w = Math.max(0.5, Math.min(80, +width || 3));
+    const N = Math.max(8, Math.min(128, parseInt(count, 10) || S.count || 32));
+    const mapInfo = {
+      gold:     { lbl:'عروق ذهب وكوارتز', arr: d > 25 ? 'pole_dipole' : 'dipole', alt:'full_matrix', rho:'900 – 4,000+ Ω·m (كوارتز) + IP مرتفع للكبريتيدات المصاحبة', scen:'gold_void' },
+      void:     { lbl:'فراغات وكهوف وأنفاق', arr: d > 22 ? 'pole_dipole' : 'dipole', alt:'full_matrix', rho:'> 1,500 Ω·m (فراغ هوائي عالي المقاومة)', scen:'void' },
+      arch:     { lbl:'آثار وغرف وجدران مدفونة', arr: d <= 12 ? 'dipole' : 'pole_dipole', alt:'full_matrix', rho:'600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D', scen:'void' },
+      water:    { lbl:'مياه جوفية وخزان مائي', arr: d > 45 ? 'pole_dipole' : 'schlum', alt:'wenner', rho:'< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض', scen:'water' },
+      ore:      { lbl:'خامات معدنية وكبريتيدات', arr: d > 30 ? 'pole_dipole' : 'gradient', alt:'full_matrix', rho:'< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع', scen:'gold_void' },
+      fracture: { lbl:'شقوق وفوالق واتجاه صخري', arr:'dipole', alt:'wenner_beta', rho:'تغير جانبي حاد عند الشق. اتجاه الشقوق يحتاج خطين متعامدين أو مصفوفة مربعة في الحقل', scen:'void' }
+    }[target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'15 – 3,000 Ω·m', scen:'gold_void' };
+
+    let chosen = mapInfo.arr;
+    if(soil === 'tight') chosen = d > 25 ? 'pole_pole' : 'pole_dipole';
+    else if(soil === 'wet' && (chosen === 'dipole' || chosen === 'wenner_beta')) chosen = 'schlum';
+
+    const depthFactor = +(arrayQuads(chosen, N).reach / (N - 1)).toFixed(3); // the same depth the survey uses, as a share of the line
+    const reqLen = d / depthFactor;
+    const rawA = reqLen / Math.max(1, N - 1);
+    const nyquistA = Math.max(0.5, +(w / 1.5).toFixed(2));
+    const recA = Math.max(0.5, +(Math.ceil(rawA * 4) / 4).toFixed(2));
+    const lineLen = +((N - 1) * recA).toFixed(1);
+    const actualReach = +(lineLen * depthFactor).toFixed(1);
+    const nyquistWarn = recA > nyquistA
+      ? `⚠️ <b>تنبيه دقة أفقية (Nyquist):</b> المسافة المطلوبة للعمق (${recA}م) أكبر من الحد المثالي لعرض الهدف (${nyquistA}م). لالتقاط هدف بعرض ${w}م على عمق ${d}م يُنصح بزيادة الأقطاب إلى <b>${Math.min(128, Math.ceil(reqLen / nyquistA) + 1)} قطب</b> أو استخدام <b>Pole-Dipole / Pole-Pole</b>.`
+      : `✅ <b>تغطية أفقية ممتازة:</b> المسافة <code>a = ${recA}م</code> تحقق معيار أخذ العينات المكاني (≤ ${nyquistA}م) لرصد هدف بعرض ${w}م بوضوح.`;
+
+    const ton = (soil === 'dry' || soil === 'rock' || d > 25) ? 1500 : 1000;
+    const stacks = (chosen === 'dipole' || soil === 'dry' || soil === 'rock' || soil === 'wet') ? 4 : 2;
+    const gridRec = (target === 'arch' || target === 'void' || target === 'gold')
+      ? `يفضل <b>مسح مربع 3D</b> (5 إلى 7 خطوط متوازية بمسافة بينية <code>${Math.max(1, +(recA * 1.25).toFixed(1))}م</code>) لتحديد أبعاد الهدف (الطول × العرض × العمق) بدقة.`
+      : `يكفي <b>خط 2D رئيسي</b> متعامد على الامتداد الجيولوجي، مع خط ثانٍ متعامد للتأكيد قبل الحفر.`;
+    const remoteNote = chosen === 'pole_dipole'
+      ? `📌 <b>شرط القطب البعيد B:</b> اغرس القطب B عمودياً على منتصف الخط على مسافة لا تقل عن <b>${Math.round(lineLen * 5)}م</b> في تربة رطبة.`
+      : chosen === 'pole_pole'
+        ? `📌 <b>شرط القطبين البعيدين B وN:</b> أبعدهما في اتجاهين متعاكسين مسافة لا تقل عن <b>${Math.round(recA * 20)}م</b> عن خط المسح.`
+        : '';
+
+    const plan = { arr: chosen, arrName: arrLbl(chosen), alt: mapInfo.alt, depth: d, count: N, spacing: recA, lineLen, reach: actualReach, ton, stacks, scen: mapInfo.scen, targetLbl: mapInfo.lbl };
+    lastPlan = plan;
+
+    const html = `<div style="border-bottom:1px solid rgba(251,191,36,.35);padding-bottom:6px;margin-bottom:7px"><b style="color:#fde047;font-size:15px">🎯 الخطة المقترحة: ${mapInfo.lbl} (عمق ${d}م • عرض ${w}م)</b></div>
+      <div class="lib-eq" style="font-size:13px;padding:7px 9px;margin:5px 0">Array: ${plan.arrName}  |  N = ${N}  |  a = ${recA} m  |  L = ${lineLen} m  |  Reach = ${actualReach} m</div>
+      <ul style="margin:5px 0;padding-inline-start:18px">
+        <li><b>المصفوفة العلمية المثلى:</b> <b dir="ltr" style="color:#7dd3fc">${plan.arrName}</b> (والبديل الثاني للتأكيد: <b dir="ltr">${arrLbl(mapInfo.alt)}</b>).</li>
+        <li><b>المسافة وطول الخط:</b> <code>a = ${recA}م</code> × <code>${N} قطب</code> ← طول كلي <b>${lineLen}م</b> يحقق اختراقاً حتى <b>${actualReach}م</b> (معامل العمق <code>${depthFactor}</code>).</li>
+        <li><b>إعداد الحقن والتكديس:</b> زمن نبضة ثنائية <code>T_on = ${ton}ms</code> × <code>تكديس ×${stacks}</code> لرفع نسبة الإشارة/الضوضاء.</li>
+        <li><b>تخطيط الخطوط:</b> ${gridRec}</li>
+        <li><b>مؤشر التفسير المتوقع:</b> ${mapInfo.rho}.</li>
+      </ul>
+      <div style="margin-top:6px;font-size:12.5px">${nyquistWarn}</div>
+      ${remoteNote ? `<div style="margin-top:5px;font-size:12.5px;color:#fde68a">${remoteNote}</div>` : ''}`;
+    return { plan, html };
+  }
+
+  function applyLastPlan(){
+    if(!lastPlan) return;
+    const p = lastPlan;
+    const setV = (id, v) => { const e = document.getElementById(id); if(e) e.value = String(v); };
+    const why = scanLocked(); if(why){ closeModal(); guardNote(why); return; }
+    S.count = p.count; setV('selCount', p.count);
+    S.targetDepthM = p.depth; setV('inpTargetDepth', p.depth);
+    S.unit = 'm'; setV('selUnit', 'm');
+    S.spacingVal = p.spacing; setV('inpSpacing', p.spacing.toFixed(2));
+    S.arr = p.arr; setV('selArray', p.arr);
+    document.querySelectorAll('[data-sync="selArray"]').forEach(el => el.value = p.arr);
+    S.scen = p.scen; setV('selScen', p.scen);
+    S.tonMs = p.ton; setV('inpTon', p.ton);
+    S.stacks = p.stacks; setV('selStacks', p.stacks);
+    rebuildSurvey(false);
+    closeModal();
+    setStatus(`🎯 تم تطبيق خطة TerraMind AI: ${p.arrName} • ${p.count} قطب • a=${p.spacing}م • عمق ${p.depth}م (${S.readings.length} قراءة)`);
+  }
+
+  function runAdvisorForm(){
+    const target = document.getElementById('aiAdvTarget')?.value || 'gold';
+    const depth = parseFloat(document.getElementById('aiAdvDepth')?.value) || 15;
+    const width = parseFloat(document.getElementById('aiAdvWidth')?.value) || 3;
+    const soil = document.getElementById('aiAdvSoil')?.value || 'dry';
+    const count = parseInt(document.getElementById('aiAdvCount')?.value, 10) || S.count || 32;
+    const targetTxt = document.getElementById('aiAdvTarget')?.selectedOptions[0]?.textContent || target;
+    addUserMsg(`🎯 خطط لي مسحاً علمياً: ${targetTxt} • عمق ${depth}م • حجم ${width}م • ${count} قطب`);
+    const { html } = computePlan({ target, depth, width, soil, count });
+    addBotMsg(html, [
+      { lbl:'⚡ تطبيق الخطة العلمية على الجهاز الآن', cls:'btn-gold', fn:'ERT_AI_VOICE.applyLastPlan()' },
+      { lbl:'📐 كتيب المصفوفات', cls:'btn-sky', fn:"openModal('manual');ERT_LIBRARY.select('arrays')" }
+    ], true);
+  }
+
+  // ---- COMPREHENSIVE KNOWLEDGE & TELEMETRY BRAIN ----
+  function generateAnswer(rawQ){
+    const q = (rawQ || '').trim(), ql = q.toLowerCase();
+    const arrays = window.ERT_LIBRARY?.arrays || {}, SIM = '<p style="margin:4px 0;color:#fca5a5">⚠️ محاكاة — ليست نتائج ميدانية.</p>';
+
+    // 1. Live telemetry / current survey status
+    if(/(الحالي|الحالية|ملخص المسح|كم قراءة|كم قطب|حالة المسح|النتائج|تقرير سريع|current survey|status|telemetry)/.test(ql)){
+      const red = S.electrodes.filter(e => e.rc > 5).length;
+      const done = S.scanIdx, tot = S.readings.length;
+      const sample = S.readings.slice(0, done); // only what has been scanned
+      const rhos = sample.map(r => r.rho).filter(v => v > 0);
+      const rMin = rhos.length ? Math.min(...rhos).toFixed(0) : '—', rMax = rhos.length ? Math.max(...rhos).toFixed(0) : '—';
+      const highCnt = sample.filter(r => r.rho > 1200).length, lowCnt = sample.filter(r => r.rho < 40).length;
+      const mcuOnline = window.MCU_HUB?.getState?.()?.live ? 'متصل ✓ (قراءة فقط)' : 'غير متصل';
+      return {
+        html: `<b style="color:#fde047">📊 حالة المسح الحالي:</b>${SIM}
+          <ul style="margin:6px 0;padding-inline-start:18px">
+            <li><b>المصفوفة النشطة:</b> <b dir="ltr" style="color:#7dd3fc">${S.arr}</b> • <b>عدد الأقطاب:</b> ${S.count} قطب • <b>المسافة a:</b> ${spM().toFixed(2)}م • <b>طول الخط:</b> ${((S.count-1)*spM()).toFixed(1)}م.</li>
+            <li><b>العمق المستهدف / الفعلي / الأقصى:</b> ${S.targetDepthM}م / <b>${effDepth().toFixed(1)}م</b> / أقصى وصول ${maxReachM().toFixed(1)}م.</li>
+            <li><b>التقدم:</b> ${done} / ${tot} قراءة (${tot ? Math.round(done/tot*100) : 0}%) • زمن الحقن: <code>${S.tonMs}ms × ${S.stacks}</code>.</li>
+            <li><b>تلامس الأقطاب:</b> ${red ? `<span style="color:#f87171">${red} أقطاب حمراء (&gt;5kΩ) تحتاج ترطيب/إصلاح</span>` : '<span style="color:#4ade80">جميع الأقطاب ممتازة ✓</span>'}.</li>
+            <li><b>نطاق المقاومة المرصود:</b> <b>${rMin} – ${rMax} Ω·m</b> (${highCnt} قراءة عالية &gt;1200 Ω·m، و${lowCnt} قراءة منخفضة &lt;40 Ω·m).</li>
+            <li><b>الميكروكنترولر:</b> ${mcuOnline} • <b>وضع المربع 3D:</b> ${S.grid.on ? `مفعّل (${gridDone()}/${S.grid.n} خطوط)` : 'خط واحد'}.</li>
+          </ul>`,
+        acts: [
+          red ? { lbl:'💧 إصلاح الأقطاب الحمراء', cls:'btn-sky', fn:'fixAllRedStakes();closeModal()' } : { lbl:'⚡ فحص الأقطاب الآن', cls:'btn-sky', fn:'closeModal();runContactCheck()' },
+          { lbl:'🤖 فتح تقرير AI الكامل', cls:'btn-gold', fn:"openModal('ai_report')" }
+        ]
+      };
+    }
+
+    // 2. Specific ERT Array study query
+    const arrMatch = [
+      ['pole_dipole', /pole[\s-]*dipole|قطب[\s-]*ثنائي|بول[\s-]*دايبول/],
+      ['pole_pole',   /pole[\s-]*pole|قطب[\s-]*قطب|بول[\s-]*بول/],
+      ['reciprocal',  /reciprocal|متبادل|هلمهولتز|helmholtz/],
+      ['wenner_beta', /wenner[\s-]*beta|فينر[\s-]*بيتا|بيتا/],
+      ['wenner_gamma',/wenner[\s-]*gamma|فينر[\s-]*جاما|جاما/],
+      ['schlum',      /schlum|شلمبرجير|سبر/],
+      ['dipole',      /dipole|ثنائي[\s-]*القطب|دايبول/],
+      ['gradient',    /gradient|تدرج|جرادينت/],
+      ['wenner',      /wenner|فينر|ألفا|alpha/],
+      ['full_matrix', /full[\s_-]*matrix|المصفوفة[\s-]*الكاملة/]
+    ].find(([, rx]) => rx.test(ql));
+    if(arrMatch && !/(أبحث|ابحث|ادور|أدور|اريد|أريد|هدف|عمق\s*\d+)/.test(ql)){
+      const m = arrays[arrMatch[0]];
+      if(m){
+        return {
+          html: `<b style="color:#fde047;font-size:15px">📐 ${m.ar} (${m.en})</b>
+            ${m.svg}
+            <div class="lib-eq" style="font-size:13px;padding:6px 8px;margin:6px 0">${m.k}</div>
+            <p style="margin:5px 0"><b>📏 أقصى عمق متوسط بإعداداتك الحالية:</b> ${(arrayQuads(arrMatch[0], S.count).reach * spM()).toFixed(1)}م</p>
+            <p style="margin:5px 0"><b>🔬 الفكرة:</b> ${m.idea[0]}</p>
+            <p style="margin:5px 0;color:#86efac"><b>القوة:</b> ${m.strong[0]}</p>
+            <p style="margin:5px 0;color:#fde68a"><b>الضعف:</b> ${m.weak[0]}</p>
+            <p style="margin:5px 0"><b>🎯 متى تستخدم:</b> ${m.use[0]}</p>`,
+          acts: [
+            { lbl:`⚡ تطبيق ${m.ar} الآن`, cls:'btn-gold', fn:`ERT_LIBRARY.applyArray('${arrMatch[0]}')` },
+            { lbl:'📖 فتح موسوعة المصفوفات', cls:'btn-sky', fn:"openModal('manual');ERT_LIBRARY.select('arrays')" }
+          ]
+        };
+      }
+    }
+
+    // 3. Free-text target planning ("أريد البحث عن ذهب / فراغ / مياه / آثار على عمق X متر...")
+    const targetHit = [
+      ['gold',     /ذهب|كوارتز|عرق|gold|quartz|vein/],
+      ['void',     /فراغ|كهف|نفق|سرداب|تجويف|void|cave|tunnel|cavity/],
+      ['arch',     /أثر|اثار|آثار|مقبر|غرف|جدار|أثري|archaeol|tomb|chamber|wall/],
+      ['water',    /مياه|ماء|بئر|آبار|خزان|جوفي|water|aquifer|well/],
+      ['ore',      /معدن|خام|نحاس|حديد|كبريتيد|تعدين|ore|mineral|sulfide/],
+      ['fracture', /شقوق|فالق|فوالق|تباين|fracture|fault/]
+    ].find(([, rx]) => rx.test(ql));
+    if(targetHit){
+      const dMatch = ql.match(/(\d+(?:\.\d+)?)\s*(?:متر|م\b|m\b)/) || ql.match(/عمق\s*(\d+(?:\.\d+)?)/);
+      const wMatch = ql.match(/(?:عرض|حجم|قطر)\s*(\d+(?:\.\d+)?)/);
+      const depth = dMatch ? parseFloat(dMatch[1]) : (targetHit[0] === 'water' ? 35 : targetHit[0] === 'arch' ? 8 : 15);
+      const width = wMatch ? parseFloat(wMatch[1]) : (targetHit[0] === 'water' ? 12 : 3);
+      const soil = /ضيق|مباني|محصور|tight/.test(ql) ? 'tight' : /صخر|صلد|rock/.test(ql) ? 'rock' : /رطب|طين|ضوضاء|زراع|wet/.test(ql) ? 'wet' : 'dry';
+      const { html } = computePlan({ target: targetHit[0], depth, width, soil, count: S.count || 32 });
+      return {
+        html,
+        acts: [
+          { lbl:'⚡ تطبيق الخطة العلمية على الجهاز الآن', cls:'btn-gold', fn:'ERT_AI_VOICE.applyLastPlan()' },
+          { lbl:'🔬 كتيب التفسير والتحليل', cls:'btn-sky', fn:"openModal('manual');ERT_LIBRARY.select('analysis')" }
+        ]
+      };
+    }
+
+    // 4. Compare all arrays
+    if(/(قارن|مقارنة|كل المصفوفات|جميع المصفوفات|افضل مصفوفة|أفضل مصفوفة|compare|arrays)/.test(ql)){
+      return {
+        html: `<b style="color:#fde047">📐 دليل الاختيار السريع بين المصفوفات:</b>
+          <ul style="margin:6px 0;padding-inline-start:18px">
+            <li><b>🥇 ذهب وكوارتز وفراغات وأثار ضحلة (&lt;15م):</b> <b dir="ltr">Dipole-Dipole</b> أو <b dir="ltr">Full Matrix</b> (أعلى دقة أفقية).</li>
+            <li><b>🕳️ فراغات وعروق عميقة (15–80م):</b> <b dir="ltr">Pole-Dipole (Fwd + Rev)</b> (عمق حتى 0.52 L وإشارة قوية).</li>
+            <li><b>📏 مساحات ضيقة جداً أو أعماق فائقة (&gt;50م):</b> <b dir="ltr">Pole-Pole</b> (عمق حتى 0.867 L).</li>
+            <li><b>🌊 مياه جوفية وطبقات أفقية:</b> <b dir="ltr">Wenner-Schlumberger</b> أو <b dir="ltr">Wenner-Alpha</b> (أعلى SNR).</li>
+            <li><b>🪨 الشقوق والفوالق:</b> <b dir="ltr">Dipole-Dipole</b> أو <b dir="ltr">Wenner-Beta</b> على خطين متعامدين.</li>
+            <li><b>✅ فحص جودة البيانات وفرز الضوضاء:</b> <b dir="ltr">Reciprocal QC</b> (نظرية هلمهولتز).</li>
+          </ul>`,
+        acts: [{ lbl:'📐 فتح موسوعة المصفوفات الكاملة', cls:'btn-gold', fn:"openModal('manual');ERT_LIBRARY.select('arrays')" }]
+      };
+    }
+
+    // 5. Equations & physics laws
+    if(/(معادل|قانون|قوانين|حساب|rms|edwards|إدواردز|معامل|اوم|أوم|chargeability|استقطاب|equation|formula)/.test(ql)){
+      const a = spM().toFixed(2);
+      return {
+        html: `<b style="color:#fde047">⚖️ القوانين والمعادلات الجيوفيزيائية المعتمدة (مع تطبيق فوري على مسافتك a = ${a}م):</b>
+          <div class="lib-eq" style="font-size:12.5px">ρₐ = K · (ΔV / I)   |   K = 2π / |1/r_AM − 1/r_BM − 1/r_AN + 1/r_BN|</div>
+          <div class="lib-eq" style="font-size:12.5px">RMS% = √[ (1/N) · Σ ((ρ_obs − ρ_pred) / ρ_obs)² ] × 100%</div>
+          <ul style="margin:5px 0;padding-inline-start:18px">
+            <li><b>عند المسافة الحالية <code>a = ${a}م</code> (المستوى n=1):</b> Wenner-Alpha: <code>K = ${(2*Math.PI*spM()).toFixed(1)}م</code> • Dipole-Dipole: <code>K = ${(6*Math.PI*spM()).toFixed(1)}م</code> • Pole-Dipole: <code>K = ${(4*Math.PI*spM()).toFixed(1)}م</code> • Pole-Pole: <code>K = ${(2*Math.PI*spM()).toFixed(1)}م</code>.</li>
+            <li><b>تحسين الضوضاء بالتكديس:</b> <code>σ_noise ∝ 1 / √(T_on · N_stacks)</code>.</li>
+          </ul>`,
+        acts: [{ lbl:'📖 عرض كل المعادلات وجدول Edwards', cls:'btn-sky', fn:"openModal('manual');ERT_LIBRARY.select('arrays')" }]
+      };
+    }
+
+    // 6. Maintenance & contact resistance / faults
+    if(/(صيان|عطل|أعطال|تلامس|قطب أحمر|أقطاب حمراء|ضوضاء|مشكلة|rc|maintenance|fault|trouble)/.test(ql)){
+      return {
+        html: `<b style="color:#fde047">🛠️ الصيانة الميدانية وحل أعطال التلامس والضوضاء:</b>
+          <ul style="margin:6px 0;padding-inline-start:18px">
+            <li><b>الأقطاب الحمراء (&gt;5 kΩ):</b> اغرس القطب 20–30 سم واسكب كوب ماء بملح أو بنتونيت حول القطب، وفي الصخر استخدم إسفنجة مبللة بالمحلول الملحي أو قطبين متوازيين ثم اضغط <b>💧 إصلاح</b>.</li>
+            <li><b>ارتفاع خطأ RMS (&gt;10%):</b> ارفع التكديس إلى <code>×4</code> أو <code>×8</code>، واضبط <code>T_on = 1000ms</code> لرفض تداخل 50/60Hz، واستبعد القراءات الشاذة من جدول القياسات.</li>
+            <li><b>قفل FAULT_LATCHED:</b> افحص العزل والكابل ثم نفّذ التصفير اليدوي ذو الـ 3 خطوات من نافذة الأمان REV228.</li>
+          </ul>`,
+        acts: [
+          { lbl:'🛠️ فتح كتالوج الصيانة الكامل', cls:'btn-gold', fn:"openModal('manual');ERT_LIBRARY.select('maintenance')" },
+          { lbl:'⚡ فحص مقاومة الأقطاب', cls:'btn-sky', fn:"openModal('rc')" }
+        ]
+      };
+    }
+
+    // 7. Safety REV228
+    if(/(أمان|امان|سلامة|1200|rev228|desat|imd|أرضي|ارضي|جهد عالي|safety)/.test(ql)){
+      return {
+        html: `<b style="color:#fde047">🛡️ السلامة:</b>
+          <p style="margin:5px 0">هذا الإصدار محاكاة: لا يرسل أمر حقن ولا يتحكم في أي خرج كهربائي، ونافذة الأمان نموذج للتدريب.</p>
+          <p style="margin:4px 0;color:#fca5a5">⚠️ لا يُشغَّل جهاز حقن حقيقي قبل أن يراجعه مهندس سلامة كهربائية مؤهل ويعتمده. لا يلمس أحد قطبًا أو كابلًا أثناء الحقن.</p>`,
+        acts: [
+          { lbl:'🛡️ فتح لوحة الأمان REV228', cls:'btn-red', fn:"openModal('safe')" },
+          { lbl:'📖 دليل الأمان الكامل', cls:'btn-sky', fn:"openModal('manual');ERT_LIBRARY.select('safety')" }
+        ]
+      };
+    }
+
+    // 8. MCU & Comms
+    if(/(ميكرو|كنترولر|اتصال|usb|rs485|rs232|bluetooth|بلوتوث|واي فاي|wifi|can|فايبر|تعريف|mcu|port|driver)/.test(ql)){
+      return {
+        html: `<b style="color:#fde047">🔌 الاتصال بالميكروكنترولر:</b>
+          <p style="margin:5px 0">يبحث البرنامج عن الجهاز عبر <b>USB / RS232 / RS485 / Bluetooth / Wi-Fi / Ethernet / CAN / Fiber / Remote</b>، ويعرض ما يرسله الجهاز. الاتصال للقراءة فقط، ولا يرسل البرنامج أي أمر تشغيل.</p>`,
+        acts: [
+          { lbl:'🔌 فتح وحدة الميكروكنترولر', cls:'btn-sky', fn:"openModal('mcu')" },
+          { lbl:'📖 دليل المنافذ والتعريفات', cls:'btn-gold', fn:"openModal('manual');ERT_LIBRARY.select('comms')" }
+        ]
+      };
+    }
+
+    // 9. Exports & external software
+    if(/(تصدير|res2d|res3d|سيرفر|surfer|kml|google earth|drive|درايف|تقرير|pdf|طباعة|export)/.test(ql)){
+      return {
+        html: `<b style="color:#fde047">📤 التصدير وبرامج التحليل:</b>${SIM}
+          <p style="margin:5px 0">تخرج الحزمة دفعة واحدة: <b>تقرير PDF/HTML</b>، و<b>RES2DINV</b>، و<b>RES3DINV</b> عند مسح خطين أو أكثر، و<b>Surfer</b>، و<b>KML</b>، و<b>CSV</b>، و<b>TXT</b>، ونسخة المشروع.</p>`,
+        acts: [
+          { lbl:'🤖 فتح التقرير والتصدير', cls:'btn-gold', fn:"openModal('ai_report')" },
+          { lbl:'📖 كتيب التصدير وبرامج التحليل', cls:'btn-sky', fn:"openModal('manual');ERT_LIBRARY.select('exports')" }
+        ]
+      };
+    }
+
+    // 10. Settings / Fonts / Maps / GPS / Resize
+    if(/(خط|خطوط|حجم|سمك|لون|إعداد|اعداد|خريطة|gps|موقع|أوفلاين|اوفلاين|font|map|settings)/.test(ql)){
+      return {
+        html: `<b style="color:#fde047">⚙️ الإعدادات والخطوط والخرائط والـ GPS:</b>
+          <ul style="margin:6px 0;padding-inline-start:18px">
+            <li><b>الخطوط والحجم والسمك:</b> من (الإعدادات ← 🌐 اللغة والخطوط والوحدات) يمكنك اختيار من 10 خطوط، وحجم 85–140%، وسمك 400–900، ووضع الشمس الميداني.</li>
+            <li><b>الخريطة والشاشة السوداء:</b> يمكنك تفعيل/إغلاق الخريطة في أي وقت للعمل بالشاشة السوداء المقسمة، وحفظ الخرائط أوفلاين، وتثبيت الدبابيس.</li>
+            <li><b>تغيير حجم مربعي التحكم والمهام:</b> اسحب من أي من الـ 3 جهات (يمين / يسار / أسفل / الزاويتين) أو اضغط <b>↺ حجم تلقائي</b>.</li>
+          </ul>`,
+        acts: [
+          { lbl:'🌐 فتح إعدادات اللغة والخطوط', cls:'btn-gold', fn:"S.settingsPage='lang';openModal('settings')" },
+          { lbl:'🗺️ إعدادات الخرائط والموقع', cls:'btn-sky', fn:"S.settingsPage='maps';openModal('settings')" }
+        ]
+      };
+    }
+
+    // 11. Dynamic full-library search fallback (automatically covers any future chapters!)
+    const docs = window.ERT_LIBRARY?.docs || [];
+    const tokens = ql.split(/\s+/).filter(w => w.length >= 2);
+    let bestDoc = null, bestScore = 0;
+    docs.forEach(d => {
+      const text = (d.t[0] + ' ' + d.s[0] + ' ' + ERT_LIBRARY.toText(d)).toLowerCase();
+      const score = tokens.reduce((s, t) => s + (text.includes(t) ? 1 : 0), 0);
+      if(score > bestScore){ bestScore = score; bestDoc = d; }
+    });
+    if(bestDoc && bestScore > 0){
+      return {
+        html: `<b style="color:#fde047">📚 أقرب كتيب لسؤالك «${bestDoc.icon} ${bestDoc.t[0]}»:</b>
+          <p style="margin:6px 0">${bestDoc.s[0]} — يمكنك فتح الكتيب مباشرة للقراءة الكاملة أو التحميل والطباعة، أو صياغة سؤالك بشكل أدق (مثل ذكر نوع الهدف والعمق المطلوب لأحسب لك خطة علمية جاهزة للتطبيق).</p>`,
+        acts: [
+          { lbl:`📖 فتح «${bestDoc.t[0]}»`, cls:'btn-gold', fn:`openModal('manual');ERT_LIBRARY.select('${bestDoc.id}')` },
+          { lbl:'📊 عرض ملخص المسح الحالي', cls:'btn-sky', fn:"ERT_AI_VOICE.ask('ملخص المسح الحالي')" }
+        ]
+      };
+    }
+
+    return {
+      html: `<b style="color:#fde047">🤖 أهلاً بك في المتحدث الذكي الشامل (TerraMind AI):</b>
+        <p style="margin:5px 0">يمكنك سؤالي كتابياً أو بالصوت أو عبر الاتصال المباشر عن أي موضوع:</p>
+        <ul style="margin:4px 0;padding-inline-start:18px">
+          <li><b>تخطيط الاستكشاف العلمي:</b> اكتب مثلاً <i>«عاوز أبحث عن فراغ على عمق 20 متر في أرض صخرية»</i> أو استخدم لوحة <b>🎯 مخطط الاستكشاف الذكي</b> على اليسار.</li>
+          <li><b>دراسة أي مصفوفة:</b> اسأل عن <code>Pole-Dipole</code> أو <code>Pole-Pole</code> أو <code>Dipole-Dipole</code>.</li>
+          <li><b>حالة مسحك الآن:</b> اسأل <i>«ملخص المسح الحالي»</i> أو عن الصيانة والأمان والميكروكنترولر والتصدير.</li>
+        </ul>`,
+      acts: [{ lbl:'📚 فتح المكتبة الهندسية الكاملة', cls:'btn-sky', fn:"openModal('manual')" }]
+    };
+  }
+
+  function renderMessages(){
+    const box = document.getElementById('aiChatMsgs');
+    if(!box) return;
+    box.innerHTML = history.map(m => {
+      if(m.role === 'user') return `<div class="ai-msg user">${escH(m.text)}</div>`;
+      const actsHtml = (m.acts && m.acts.length) ? `<div class="ai-msg-acts">${m.acts.map(a => `<button type="button" class="btn ${a.cls||''}" style="min-height:32px;font-size:12px;padding:4px 10px" onclick="${a.fn}">${a.lbl}</button>`).join('')}</div>` : '';
+      return `<div class="ai-msg bot">${m.html}${actsHtml}</div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function addUserMsg(text){ history.push({ role:'user', text }); renderMessages(); }
+  function addBotMsg(html, acts, shouldSpeak){
+    history.push({ role:'bot', html, acts: acts || [] });
+    renderMessages();
+    if(shouldSpeak && (autoSpeak || callActive)){
+      speakText(cleanForSpeech(html), () => { if(callActive) startListening(true); });
+    }
+  }
+
+  function ask(textOverride, fromVoice){
+    const inp = document.getElementById('aiChatInput');
+    const q = (textOverride !== undefined ? textOverride : (inp ? inp.value : '')).trim();
+    if(!q) return;
+    if(inp && textOverride === undefined) inp.value = '';
+    addUserMsg(q);
+    const ans = generateAnswer(q);
+    addBotMsg(ans.html, ans.acts, fromVoice || autoSpeak || callActive);
+  }
+
+  function clearChat(){ history.length = 0; addWelcome(); }
+  function addWelcome(){
+    history.push({
+      role:'bot',
+      html:`<b style="color:#fde047;font-size:15px">🎙️ أهلاً بك في المتحدث الذكي الشامل — TerraMind AI</b>
+        <p style="margin:5px 0">أنا مستشارك الجيوفيزيائي والهندسي المتكامل لمنظومة <b>ERT PRO AI 4000</b>. يمكنك التحدث معي <b>كتابياً</b> أو عبر <b>🎤 فويس يكتب</b> أو بدء <b>📞 اتصال صوتي مباشر</b> للسؤال عن أي مصفوفة أو معادلة أو عطل أو حالة مسحك الحالي.</p>
+        <p style="margin:4px 0;color:#86efac">🎯 <b>جديد:</b> أعطني مواصفات الهدف في لوحة «مخطط الاستكشاف الذكي» (أو اكتبها هنا) لأحسب لك خطة علمية متكاملة قابلة للتطبيق الفوري بضغطة واحدة!</p>`,
+      acts:[
+        { lbl:'📊 ملخص المسح الحالي', cls:'btn-sky', fn:"ERT_AI_VOICE.ask('ملخص المسح الحالي')" },
+        { lbl:'📐 قارن بين المصفوفات', cls:'btn-gold', fn:"ERT_AI_VOICE.ask('قارن بين كل المصفوفات')" }
+      ]
+    });
+    renderMessages();
+  }
+
+  function toggleAutoSpeak(el){ autoSpeak = !!el.checked; if(!autoSpeak) stopSpeaking(); }
+
+  function open(t, b){
+    t.textContent = '🎙️ المتحدث الذكي الشامل ومخطط الاستكشاف العلمي — TerraMind AI';
+    b.innerHTML = `<div class="ai-shell" data-raw="1">
+      <div class="ai-chat-col">
+        <div class="ai-call-bar">
+          <div id="aiVoiceOrb" class="ai-orb">🎙️</div>
+          <div style="flex:1;min-width:160px">
+            <div style="font-size:14.5px;font-weight:900;color:#fef08a;display:flex;align-items:center;gap:8px">
+              <span>TerraMind AI • المتحدث والمستشار الهندسي</span>
+              <span id="aiCallTimer" style="font-size:12px;color:#4ade80;direction:ltr"></span>
+            </div>
+            <div id="aiCallStatus" style="font-size:12px;color:#cbd5e1">جاهز للكتابة أو الإملاء الصوتي أو الاتصال المباشر</div>
+          </div>
+          <button id="aiCallBtn" type="button" class="btn btn-green" onclick="ERT_AI_VOICE.toggleVoiceCall()">📞 اتصال صوتي مباشر</button>
+          <button type="button" class="btn" style="min-height:34px;padding:4px 9px;font-size:12px" onclick="ERT_AI_VOICE.stopSpeaking()">⏹ إيقاف الصوت</button>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#e2e8f0;cursor:pointer">
+            <input type="checkbox" ${autoSpeak?'checked':''} onchange="ERT_AI_VOICE.toggleAutoSpeak(this)" style="width:16px;height:16px"> 🔊 نطق الرد
+          </label>
+          <button type="button" class="btn" style="min-height:34px;padding:4px 9px;font-size:12px" onclick="ERT_AI_VOICE.clearChat()">🗑️</button>
+        </div>
+        <div id="aiChatMsgs" class="ai-msgs"></div>
+        <div class="ai-chips">
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('ملخص المسح الحالي')">📊 ملخص مسحي الآن</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('عاوز أبحث عن ذهب وكوارتز على عمق 15 متر')">🥇 خطة ذهب 15م</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('عاوز أبحث عن فراغ أثري على عمق 18 متر في أرض صخرية')">🕳️ فراغ صخري 18م</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('عاوز أبحث عن مياه جوفية على عمق 45 متر')">🌊 مياه جوفية 45م</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('اشرح مصفوفة Pole-Dipole')">📐 Pole-Dipole</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('اشرح مصفوفة Pole-Pole')">📐 Pole-Pole</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('حل الأقطاب الحمراء وارتفاع RMS')">🛠️ حل الأعطال</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('شرح نظام الأمان REV228')">🛡️ أمان REV228</button>
+          <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('كيف أصدر إلى RES2DINV و Surfer')">📤 التصدير</button>
+        </div>
+        <div style="font-size:11.5px;color:#94a3b8">الردود من قواعد ثابتة داخل البرنامج. عند استخدام الميكروفون قد يرسل المتصفح صوتك إلى خدمة تعرف صوتي على الإنترنت؛ الكتابة لا ترسل شيئًا.</div>
+        <div class="ai-input-row">
+          <input id="aiChatInput" type="text" placeholder="✍️ اكتب سؤالك هنا أو اضغط «🎤 فويس يكتب» أو «📞 اتصال صوتي»..." onkeydown="if(event.key==='Enter'){event.preventDefault();ERT_AI_VOICE.ask();}">
+          <button id="aiMicBtn" type="button" class="btn btn-sky" onclick="ERT_AI_VOICE.toggleDictation()">🎤 فويس يكتب</button>
+          <button type="button" class="btn btn-gold" onclick="ERT_AI_VOICE.ask()">📤 إرسال</button>
+        </div>
+      </div>
+      <div class="ai-side-col">
+        <div style="font-size:15px;font-weight:900;color:#fde047;border-bottom:1px solid rgba(251,191,36,.3);padding-bottom:6px">🎯 مخطط الاستكشاف الذكي</div>
+        <div style="font-size:12px;color:#94a3b8;line-height:1.5">أدخل مواصفات الهدف المطلوب البحث عنه لتحصل على خطة علمية مدروسة (المصفوفة، المسافة، العمق، الحقن) وتطبقها فوراً:</div>
+        <label>نوع الهدف المطلوب:
+          <select id="aiAdvTarget">
+            <option value="gold">🥇 عروق ذهب وكوارتز</option>
+            <option value="void">🕳️ فراغات وكهوف وأنفاق</option>
+            <option value="arch">🏺 آثار وغرف وجدران مدفونة</option>
+            <option value="water">🌊 مياه جوفية / خزان مائي</option>
+            <option value="ore">⛏️ خامات معدنية وكبريتيدات</option>
+            <option value="fracture">🪨 شقوق وفوالق واتجاه صخري</option>
+          </select>
+        </label>
+        <div class="grid2">
+          <label>العمق المتوقع (م):<input id="aiAdvDepth" type="number" min="1" max="250" value="${S.targetDepthM || 15}"></label>
+          <label>عرض الهدف (م):<input id="aiAdvWidth" type="number" min="0.5" max="80" step="0.5" value="3"></label>
+        </div>
+        <label>طبيعة الأرض والموقع:
+          <select id="aiAdvSoil">
+            <option value="dry">🏜️ تربة جافة / صحراوية</option>
+            <option value="rock">🪨 صخر جيري / صلد</option>
+            <option value="wet">🌿 تربة رطبة / زراعية / ضوضاء عالية</option>
+            <option value="tight">🧱 مساحة ضيقة محصورة بين مباني</option>
+          </select>
+        </label>
+        <label>عدد الأقطاب المتاح:
+          <select id="aiAdvCount">
+            ${[16,24,32,48,64,96,128].map(n => `<option value="${n}" ${(S.count||32)===n?'selected':''}>${n} قطب</option>`).join('')}
+          </select>
+        </label>
+        <button type="button" class="btn btn-gold" style="margin-top:4px;min-height:42px" onclick="ERT_AI_VOICE.runAdvisorForm()">🧠 احسب الخطة العلمية المقترحة</button>
+        <button type="button" class="btn btn-sky" style="min-height:36px;font-size:12.5px" onclick="openModal('manual')">📚 فتح المكتبة والكتالوجات</button>
+      </div>
+    </div>`;
+    if(!history.length) addWelcome(); else renderMessages();
+  }
+
+  return { open, ask, runAdvisorForm, applyLastPlan, toggleDictation, toggleVoiceCall, toggleAutoSpeak, stopSpeaking, stopAll, clearChat, computePlan, generateAnswer };
 })();
 </script>
 <script>
@@ -10344,6 +11294,78 @@ const L10N = (() => {
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
     "🔍 ابحث في كل الكتيبات":"🔍 Search all booklets", "📥 تم تنزيل الملف":"📥 File downloaded", "📐 المصفوفة الآن: {} — {} قراءة، وأقصى عمق {}m":"📐 Array now: {} — {} readings, greatest depth {}m",
+    "اللغة والخطوط والوحدات":"Language, Fonts & Units",
+    "اللغة ونوع الخط وحجمه وسمكه وشكله والوحدات":"Language, font family, size, weight, style & units",
+    "🌐 اللغة والخطوط والوحدات":"🌐 Language, Fonts & Units",
+    "🌐 اللغة والخطوط والوحدات ونوع الخريطة":"🌐 Language, Fonts, Units & Map Type",
+    "🌐 اللغة والوحدات والخريطة":"🌐 Language, Units & Map",
+    "🔤 الخطوط والحجم والشكل والسمك":"🔤 Fonts, Size, Style & Weight",
+    "👁️ معاينة حية للخط (تُطبق فوراً على كامل البرنامج):":"👁️ Live font preview (applies instantly across the app):",
+    "ERT PRO AI 4000 • عمق 30.0 م • المقاومة 1,450 Ω·m • فحص الأقطاب والخطوط الحية ⚡":"ERT PRO AI 4000 • Depth 30.0 m • Resistivity 1,450 Ω·m • Electrodes & Live Lines ⚡",
+    "☀️ وضع الشمس الميداني":"☀️ Sunlight Field Mode",
+    "🌙 قراءة ليلية مريحة":"🌙 Night Reading Mode",
+    "⚙️ وضع هندسي دقيق":"⚙️ Technical Precision Mode",
+    "↺ استعادة الخط الافتراضي":"↺ Reset Default Font",
+    "نوع الخط (Font Family):":"Font Family:",
+    "Cairo — كايرو (افتراضي حاد وعصري)":"Cairo (Default Crisp Modern)",
+    "Almarai — المراعي (واضح جداً للشاشات)":"Almarai (Ultra-Clear Screen Font)",
+    "Tajawal — تجوال (هندسي متوازن)":"Tajawal (Balanced Geometric)",
+    "IBM Plex Arabic — تقني صناعي":"IBM Plex Arabic (Industrial Technical)",
+    "Noto Kufi — كوفي هندسي بارز":"Noto Kufi (Bold Geometric Kufi)",
+    "Amiri — أميري (نسخي كلاسيكي فخم)":"Amiri (Classic Serif)",
+    "Segoe UI — خط ويندوز (بدون إنترنت)":"Segoe UI (Windows Offline)",
+    "Tahoma — تاهوما (أوفلاين فائق الوضوح)":"Tahoma (High-Clarity Offline)",
+    "Arial — أريال (سميك ومباشر أوفلاين)":"Arial (Direct Bold Offline)",
+    "Consolas / Mono — خط رقمي هندسي":"Consolas / Mono (Engineering Monospace)",
+    "حجم الخط (Font Size):":"Font Size:",
+    "سُمك الخط (Weight):":"Font Weight:",
+    "عادي (400)":"Regular (400)",
+    "متوسط سميك (600)":"Semi-Bold (600)",
+    "سميك — افتراضي (700)":"Bold — Default (700)",
+    "سميك جداً (800)":"Extra-Bold (800)",
+    "فائق السماكة (900)":"Black / Ultra-Bold (900)",
+    "شكل الخط (Style):":"Font Style:",
+    "مستقيم قياسي":"Normal (Upright)",
+    "مائل (Italic)":"Italic",
+    "تباعد الأحرف:":"Letter Spacing:",
+    "عادي (0px)":"Normal (0px)",
+    "مريح (+0.3px)":"Comfortable (+0.3px)",
+    "واسع (+0.7px)":"Wide (+0.7px)",
+    "تباعد الأسطر:":"Line Height:",
+    "مضغوط (1.25)":"Compact (1.25)",
+    "متوازن (1.45)":"Balanced (1.45)",
+    "مريح للقراءة (1.7)":"Reading Comfort (1.7)",
+    "وضوح وتباين النص:":"Text Clarity & Contrast:",
+    "حاد ونقي (بدون تشوش — افتراضي)":"Crisp & Pure (No Blur — Default)",
+    "تباين ميداني فائق (للشمس الساطعة)":"Ultra Field Contrast (Bright Sunlight)",
+    "ذهبي دافئ مريح للعين ليلاً":"Warm Gold (Night Eye Comfort)",
+    "تحديد حروف واضح فوق الخريطة":"Crisp Outline (Over Map)",
+    "◀ رجوع للإعدادات":"◀ Back to Settings",
+    "↺ حجم تلقائي":"↺ Auto Size",
+    "اسحب لتغيير الحجم • نقر مزدوج للحجم التلقائي":"Drag to resize • double-click for auto size",
+    "🎙️ المتحدث الذكي AI":"🎙️ AI Voice Assistant",
+    "المتحدث الذكي AI":"AI Voice Assistant",
+    "🎙️ المتحدث الذكي الشامل ومخطط الاستكشاف العلمي — TerraMind AI":"🎙️ TerraMind AI Voice Assistant & Scientific Planner",
+    "العمق والمصفوفة والحقن والخط والانحناء والـ GPS":"Depth, array, injection, line, bend & GPS",
+    "المهام":"Tasks",
+    "الملفات والتقارير والمكتبة والمتحدث AI والأمان والميكروكنترولر":"Files, reports, library, AI assistant, safety & MCU",
+    "اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة":"Language, font family, size, weight, style & distance unit",
+    "إعدادات الخريطة والموقع":"Map & GPS Settings",
+    "كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس":"All map layers, 3D, opacity, GPS & saved pins settings",
+    "الدقة والسطوع والتباين وحجم الواجهة":"Resolution, brightness, contrast & UI scale",
+    "مستوى الصوت ونغمة الفتح ونقرات الأزرار":"Volume, startup chime & button clicks",
+    "تسجيل الدخول ورفع الملفات على Drive":"Sign in & backup files to Google Drive",
+    "إيقاف الجهاز أو إعادة تشغيله أو التحديث":"Shut down, restart or update device",
+    "🌐 اللغة ووحدة المسافة":"🌐 Language & Distance Unit",
+    "🗺️ إعدادات الخريطة والموقع الكاملة":"🗺️ Complete Map & GPS Settings",
+    "🗺️ إعدادات الخريطة والملاحة والـ GPS الكاملة":"🗺️ Complete Map, Navigation & GPS Settings",
+    "🗺️ وضع الخريطة والطبقات و3D والشفافية":"🗺️ Map Mode, Layers, 3D & Opacity",
+    "🌐 تفعيل / إيقاف 3D":"🌐 Toggle 3D View",
+    "🧭 تثبيت الشمال":"🧭 Reset North",
+    "📡 الموقع GPS والأوفلاين والدبابيس المحفوظة":"📡 Live GPS, Offline Tiles & Saved Pins",
+    "📍 سجل مواقع الأقطاب":"📍 Electrode Coordinates Log",
+    "📌 الدبابيس المحفوظة":"📌 Saved Pins",
+    "📍 حفظ دبوس جديد":"📍 Save New Pin",
     "اختر التخصص لضبط العمق والمصفوفة عند بدء مسح جديد":"Choose a speciality to set the depth and array for a new scan",
     "🥇 عروق ذهب وكوارتز: مصفوفة كاملة • عمق 12 م • اضغط «مسح جديد» للتطبيق":"🥇 Gold and quartz veins: full matrix • depth 12 m • press New Scan to apply",
     "🕳️ الفراغات والكهوف: مصفوفة كاملة • عمق 15 م • اضغط «مسح جديد» للتطبيق":"🕳️ Voids and caves: full matrix • depth 15 m • press New Scan to apply",
@@ -18318,7 +19340,7 @@ const L10N = (() => {
     return s;
   }
   // ---- Arabic only ----
-  const KEEP = /ERT PRO AI 4000|ERT OS 4000|TerraMind AI|NORTH NAVIGER P|Microsoft|Windows Embedded|Windows(?! Style)|Google Maps|Google Earth|Google|Android|Safari|iOS|Chrome\s?\/\s?Edge|Linux|Excel|https?:\/\/\S+|\S*_\d{4}-\d\d-\d\d\S*|\S+@\S+|\bPDF\b|\bCSV\b|\bKML\b|\bHTML\b/g;
+  const KEEP = /ERT PRO AI 4000|ERT OS 4000|TerraMind AI|NORTH NAVIGER P|Cairo —|Microsoft|Windows Embedded|Windows(?! Style)|Google Maps|Google Earth|Google|Android|Safari|iOS|Chrome\s?\/\s?Edge|Linux|Excel|https?:\/\/\S+|\S*_\d{4}-\d\d-\d\d\S*|\S+@\S+|\bPDF\b|\bCSV\b|\bKML\b|\bHTML\b/g;
   const R = [
     [/\(WebGL 3D \+ /g, '('],
     [/نظام الأمان REV228/g, 'نظام الأمان'], [/الموقع الحالي \(?GPS\)?/g, 'الموقع الحالي'],
