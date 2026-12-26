@@ -139,8 +139,11 @@ async def main():
             await pg.wait_for_timeout(200)
             left, out, xov, ttl = await pg.evaluate(LEFT)
             check(f'{lang}: assistant opens inside the window', not out and not xov and bool(ttl), (out, xov, ttl))
-            if lang != 'ar' and left:
-                print(f'note {lang}: the assistant still shows Arabic', left[:3])
+            if lang != 'ar':
+                await pg.evaluate("ERT_AI_VOICE.runAdvisorForm()")
+                await pg.wait_for_timeout(150)
+                left += (await pg.evaluate(LEFT))[0] + await pg.evaluate("""(()=>{const o=[];for(const q of ['Current survey summary','Compare all arrays','equation','red electrodes','safety','usb','how do I export','font','Explain the Pole-Pole array','equatorial','zzqq']){const a=ERT_AI_VOICE.generateAnswer(q),d=document.createElement('div');d.innerHTML=L10N.html(a.html+a.acts.map(x=>'<p>'+x.lbl+'</p>').join(''));const m=/[\\u0600-\\u06ff][^\\n]*/.exec(d.textContent);if(m)o.push(q+': '+m[0].slice(0,60))}return o})()""")
+                check(f'{lang}: the assistant has no Arabic', not left, left[:5])
             if lang == 'ar':
                 acts = await pg.evaluate("""(()=>{const f=new Set();for(const q of ['ملخص المسح الحالي','اشرح مصفوفة Pole-Dipole','قارن بين كل المصفوفات','معادلة RMS','حل الأقطاب الحمراء وارتفاع RMS','شرح نظام الأمان REV228','الميكروكنترولر','كيف أصدر إلى Surfer','إعدادات الخريطة','عاوز أبحث عن ذهب على عمق 15 متر'])
                   for(const red of [0,9]){S.electrodes[0].rc=red;for(const a of ERT_AI_VOICE.generateAnswer(q).acts)for(const m of a.fn.matchAll(/(?<![.\\w'])([A-Za-z_]\\w*)\\s*\\(/g))if(eval('typeof '+m[1])!=='function')f.add(m[1])}
