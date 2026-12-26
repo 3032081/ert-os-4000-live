@@ -10917,40 +10917,42 @@ window.ERT_AI_VOICE = (() => {
   const history = [];
   const arUi = () => (document.documentElement.lang || 'ar') === 'ar', two = () => arUi() ? 0 : 1; // the texts are Arabic here; other languages come from the phrase tables of L10N
   const say = h => arUi() ? h : L10N.html(h);
-  let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _speakSeq = 0;
+  let autoSpeak = !!vCfg.iosAutoSpeak, callActive = false, dictating = false, rec = null, callTimer = null, callSec = 0, lastPlan = null, _duckPrev = null, _speakSeq = 0, _utt = null;
 
   const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const langBcp = () => ({ ar:'ar-EG', en:'en-US', fr:'fr-FR', es:'es-ES', de:'de-DE', tr:'tr-TR', ru:'ru-RU', zh:'zh-CN', ja:'ja-JP', ko:'ko-KR' }[document.documentElement.lang || 'ar'] || 'en-US');
 
-  const FEM_RX = /(?<![a-z])(?:female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(?:1|3|f))(?![a-z])/i; // whole names only: «German» holds «man», «Italian» holds «ali»
-  const MALE_RX = /(?<![a-z])(?:male|man|boy|shakir|naayf|maged|tarik|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(?:2|4|m))(?![a-z])/i;
+  const FEM_RX = /(?<![a-z])(?:female|woman|girl|hoda|laila|mariam|salma|amira|rana|fatima|zainab|zira|samantha|victoria|karen|moira|tessa|fiona|veena|layla|amina|sana|noura|iman|mouna|aysha|amal|zariyah|amany|reem|maryam|allison|ava|susan|helena|sabina|amelie|audrey|aurelie|pauline|monica|paulina|anna|petra|yelda|nora|sara|aria|jenny|siri.*(?:1|3|f))(?![a-z])/i; // whole names only: «German» holds «man», «Italian» holds «ali»
+  const MALE_RX = /(?<![a-z])(?:male|man|boy|shakir|naayf|maged|majed|tarik|ismael|bassel|taim|fahed|rami|jamal|abdullah|moaz|laith|hedi|hamdan|saleh|hamed|hassan|omar|ali|david|mark|alex|daniel|fred|george|oliver|arthur|thomas|nicolas|jorge|diego|carlos|stefan|markus|yannick|tolga|guy|ryan|andrew|siri.*(?:2|4|m))(?![a-z])/i;
 
   function detectVoiceGender(v){
     const n = ((v && v.name) || '') + ' ' + ((v && v.voiceURI) || '');
-    if(FEM_RX.test(n)) return 'female';
-    if(MALE_RX.test(n)) return 'male';
+    if(FEM_RX.test(n) || /[أا]نث/.test(n)) return 'female';
+    if(MALE_RX.test(n) || /ذكر/.test(n)) return 'male';
     return 'unknown';
   }
 
+  let _voicePage = null; // the browser loads its voices late: draw the open voice page again when they arrive
+  try{ window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if(_voicePage) _voicePage(); }); }catch(_){}
   function listVoices(){
     try{ return (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; }catch(_){ return []; }
   }
 
   function pickBestVoice(cfg){
-    const voices = listVoices();
+    // the language comes first: a voice of another language cannot read the text, whatever its gender
+    const wantLang = langBcp().slice(0, 2).toLowerCase(), region = langBcp().toLowerCase();
+    const voices = listVoices().filter(v => (v.lang || '').toLowerCase().startsWith(wantLang));
     if(!voices.length) return { voice: null, genderMatched: false };
     if(cfg.voiceURI){
       const exact = voices.find(v => v.voiceURI === cfg.voiceURI || v.name === cfg.voiceURI);
       if(exact) return { voice: exact, genderMatched: true };
     }
-    const wantLang = langBcp().slice(0, 2).toLowerCase();
     let best = null, bestScore = -999, bestGenderMatch = false;
     voices.forEach(v => {
       let sc = 0;
       const vl = (v.lang || '').toLowerCase();
       const vn = (v.name || '') + ' ' + (v.voiceURI || '');
-      if(vl.startsWith(wantLang)) sc += 60;
-      else if(vl.startsWith('en')) sc += 10;
+      if(vl.replace('_', '-') === region) sc += 8;
       const g = detectVoiceGender(v);
       let gMatch = false;
       if(cfg.gender === 'female'){
@@ -10969,7 +10971,7 @@ window.ERT_AI_VOICE = (() => {
         if(cfg.andOfflineFirst && v.localService) sc += 15;
       }
       if(v.default) sc += 3;
-      if(sc > bestScore){ bestScore = sc; best = v; bestGenderMatch = gMatch; }
+      if(sc > bestScore){ bestScore = sc; best = v; bestGenderMatch = gMatch || (cfg.gender !== 'auto' && g !== 'unknown' ? 'opposite' : false); }
     });
     return { voice: best, genderMatched: bestGenderMatch };
   }
@@ -11016,7 +11018,7 @@ window.ERT_AI_VOICE = (() => {
   function setOrb(state, statusText){
     const orb = document.getElementById('aiVoiceOrb');
     const st = document.getElementById('aiCallStatus');
-    if(orb){ orb.classList.toggle('listening', state === 'listening'); orb.classList.toggle('speaking', state === 'speaking'); }
+    if(orb){ orb.classList.toggle('listening', state === 'listening'); orb.classList.toggle('speaking', state === 'speaking' && !!vCfg.iosHighlightWords); }
     if(st && statusText) st.textContent = statusText;
   }
 
@@ -11057,7 +11059,8 @@ window.ERT_AI_VOICE = (() => {
     let pitch = +cfg.pitch || 1.0;
     let rate = +cfg.rate || 1.0;
     let vol = Math.max(0.1, Math.min(1.0, (+cfg.volume || 100) / 100));
-    if(!genderMatched && cfg.gender === 'female') pitch = Math.min(1.85, pitch + 0.14);
+    if(genderMatched === 'opposite' && cfg.gender === 'male') pitch = Math.max(0.50, pitch - 0.30);
+    else if(!genderMatched && cfg.gender === 'female') pitch = Math.min(1.85, pitch + 0.14);
     else if(!genderMatched && cfg.gender === 'male') pitch = Math.max(0.50, pitch - 0.14);
     if(cfg.profile === 'android'){
       if(cfg.andIntonation === 'field'){ rate = Math.max(0.55, rate * 0.90); vol = Math.min(1.0, vol * 1.15); }
@@ -11071,6 +11074,7 @@ window.ERT_AI_VOICE = (() => {
     if(!window.speechSynthesis || (!forceSpeak && !autoSpeak && !callActive)){ if(onDone) onDone(); return; }
     const seq = ++_speakSeq;
     try{
+      const busy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
       window.speechSynthesis.cancel();
       restoreDuck();
       if(vCfg.iosDuckAudio && typeof SND !== 'undefined'){
@@ -11081,7 +11085,7 @@ window.ERT_AI_VOICE = (() => {
       const { voice, genderMatched } = pickBestVoice(vCfg);
       const eff = computeEffectiveParams(vCfg, genderMatched);
       const pauseMs = vCfg.profile === 'ios' ? (+vCfg.iosSentencePauseMs || 0) : 0;
-      const chunks = pauseMs > 0 ? String(text).split(/(?<=[.!؟?\n])\s+/).filter(Boolean) : [String(text)];
+      const chunks = String(text).split(/(?<=[.!؟?。\n])\s+/).flatMap(p => p.length > 170 ? p.match(/.{1,170}(?=[\s،,؛;]|$)|.{1,170}/gs) : [p]).map(p => p.trim()).filter(Boolean);
       let idx = 0;
       const next = () => {
         if(seq !== _speakSeq) return;
@@ -11091,7 +11095,7 @@ window.ERT_AI_VOICE = (() => {
           if(onDone) onDone();
           return;
         }
-        const u = new SpeechSynthesisUtterance(chunks[idx++]);
+        const u = _utt = new SpeechSynthesisUtterance(chunks[idx++]); // kept in _utt: Chrome can drop it before its end event
         u.lang = (voice && voice.lang) || bcp;
         u.rate = eff.rate;
         u.pitch = eff.pitch;
@@ -11105,7 +11109,7 @@ window.ERT_AI_VOICE = (() => {
         };
         window.speechSynthesis.speak(u);
       };
-      next();
+      if(busy) setTimeout(next, 120); else next(); // a new text right after cancel() is lost in Chrome and Edge
     }catch(_){ restoreDuck(); if(onDone) onDone(); }
   }
 
@@ -11116,6 +11120,24 @@ window.ERT_AI_VOICE = (() => {
         ? 'مرحباً بك في منظومة ERT PRO AI 4000. هذا اختبار مباشر لصوت المتحدث الذكي مع ضبط الجنس ونبرة الصوت وسرعة الكلام.'
         : 'Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.');
     speakText(expandUnitsForSpeech(sample), null, true);
+  }
+
+  function speakMessage(el){ speakText(cleanForSpeech(el.innerHTML), null, true); }
+
+  const pitchFixed = v => !!v && /online \(natural\)/i.test(v.name || ''); // these voices of Edge ignore pitch
+  // what the user must know about the voice in use: '' when all is well
+  function voiceNote(cfg, T){
+    const win = /Windows/i.test(navigator.userAgent), isAr = (document.documentElement.lang || 'ar') === 'ar';
+    const { voice, genderMatched } = pickBestVoice(cfg), out = [];
+    const how = win
+      ? (isAr ? 'لإضافته: افتح البرنامج من متصفح Microsoft Edge مع وجود الإنترنت واختر الصوت Shakir. أو من Windows: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات ← العربية (السعودية)، ثم أعد فتح البرنامج.'
+              : 'To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.')
+      : T('لإضافته: من إعدادات الجهاز، في قسم تحويل النص إلى كلام، نزّل صوتًا جديدًا ثم أعد فتح البرنامج.', 'To add one: download a voice in the text-to-speech settings of the device, then reopen the program.');
+    if(!voice) out.push(T('⚠️ لا يوجد صوت عربي على هذا الجهاز، فقد لا يُنطق الكلام العربي.', '⚠️ This device has no voice for this language, so the text may not be spoken.') + ' ' + how);
+    else if(!cfg.voiceURI && cfg.gender !== 'auto' && genderMatched !== true && detectVoiceGender(voice) !== 'unknown')
+      out.push((cfg.gender === 'male' ? T('⚠️ لا يوجد صوت رجل عربي على هذا الجهاز. المستخدم الآن:', '⚠️ This device has no male voice for this language. In use now:') : T('⚠️ لا يوجد صوت أنثى عربي على هذا الجهاز. المستخدم الآن:', '⚠️ This device has no female voice for this language. In use now:')) + ` ${voice.name}. ` + how);
+    if(pitchFixed(voice)) out.push(T('ℹ️ هذا الصوت لا يقبل تغيير السُمك أو الطبقة. السرعة ومستوى الصوت يعملان.', 'ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.'));
+    return out;
   }
 
   function startListening(forCall){
@@ -11686,7 +11708,8 @@ window.ERT_AI_VOICE = (() => {
     const isAr = (document.documentElement.lang || 'ar') === 'ar';
     const T = (a, e) => isAr ? a : e;
     const c = getVoiceCfg();
-    const voices = listVoices();
+    const voices = listVoices().filter(v => (v.lang || '').toLowerCase().startsWith(langBcp().slice(0, 2).toLowerCase()));
+    const typed = document.getElementById('aiVoiceTestTxt')?.value, notes = voiceNote(c, T), fixed = pitchFixed(pickBestVoice(c).voice);
     const activePick = pickBestVoice(c);
     const activeName = activePick.voice ? `${activePick.voice.name} (${activePick.voice.lang})` : T('صوت المتصفح التلقائي', 'Automatic browser voice');
     const eff = computeEffectiveParams(c, activePick.genderMatched);
@@ -11736,6 +11759,8 @@ window.ERT_AI_VOICE = (() => {
             ${pillBtn(c.gender === 'female', "_aiVoiceSet({gender:'female',voiceURI:''},true)", T('👩 أنثى', '👩 Female'), 'btn-purp')}
             ${pillBtn(c.gender === 'male', "_aiVoiceSet({gender:'male',voiceURI:''},true)", T('👨 ذكر', '👨 Male'), 'btn-sky')}
           </div>
+          ${notes.map(n => `<div class="ai-voice-note" style="font-size:12.5px;line-height:1.6;color:#fde68a;background:rgba(120,53,15,.35);border:1px solid rgba(251,191,36,.45);border-radius:9px;padding:7px 10px">${escH(n)}</div>`).join('')}
+          <div style="display:flex;flex-direction:column;gap:10px;${fixed ? 'opacity:.45;pointer-events:none' : ''}" ${fixed ? 'inert' : ''}>
           <div style="font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:4px">🎚️ ${T('سُمك ونبرة الصوت (رفيع ↔ تخين):', 'Voice Thickness & Timbre (Thin ↔ Deep):')}</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px">
             ${pillBtn(c.tone === 'thin', "_aiVoiceSet({tone:'thin'},true)", T('🔹 رفيع حاد', '🔹 High / Thin'), 'btn-sky')}
@@ -11752,6 +11777,7 @@ window.ERT_AI_VOICE = (() => {
               <span style="font-size:11px;color:#94a3b8">${T('رفيع', 'Thin')}</span>
             </div>
           </label>
+          </div>
         </div>
 
         <div class="card sky" style="gap:10px">
@@ -11845,6 +11871,8 @@ window.ERT_AI_VOICE = (() => {
         </div>
       </div>
     </div>`;
+    if(typed){ const el = document.getElementById('aiVoiceTestTxt'); if(el) el.value = typed; }
+    _voicePage = () => { if(document.getElementById('aiVCfgSummary') && container.contains(document.getElementById('aiVCfgSummary'))) refresh(); };
   }
 
   function open(t, b){
@@ -11868,7 +11896,7 @@ window.ERT_AI_VOICE = (() => {
           </label>
           <button type="button" class="btn" style="min-height:34px;padding:4px 9px;font-size:12px" onclick="ERT_AI_VOICE.clearChat()">🗑️</button>
         </div>
-        <div id="aiChatMsgs" class="ai-msgs" onclick="if(ERT_AI_VOICE.getVoiceCfg().iosSpeakSelection && !event.target.closest('button')){const m=event.target.closest('.ai-msg.bot');if(m)ERT_AI_VOICE.testVoice(m.innerText);}"></div>
+        <div id="aiChatMsgs" class="ai-msgs" onclick="if(ERT_AI_VOICE.getVoiceCfg().iosSpeakSelection && !event.target.closest('button')){const m=event.target.closest('.ai-msg.bot');if(m)ERT_AI_VOICE.speakMessage(m);}"></div>
         <div class="ai-chips">
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('ملخص المسح الحالي')">📊 ملخص مسحي الآن</button>
           <button type="button" class="ai-chip" onclick="ERT_AI_VOICE.ask('عاوز أبحث عن ذهب وكوارتز على عمق 15 متر')">🥇 خطة ذهب 15م</button>
@@ -11924,7 +11952,7 @@ window.ERT_AI_VOICE = (() => {
     if(!history.length) addWelcome(); else renderMessages();
   }
 
-  return { open, ask, runAdvisorForm, applyLastPlan, toggleDictation, toggleVoiceCall, toggleAutoSpeak, stopSpeaking, stopAll, clearChat, computePlan, generateAnswer, getVoiceCfg, setVoiceCfg, resetVoiceCfg, testVoice, renderVoiceSettings, listVoices };
+  return { open, ask, runAdvisorForm, applyLastPlan, toggleDictation, toggleVoiceCall, toggleAutoSpeak, stopSpeaking, stopAll, clearChat, computePlan, generateAnswer, getVoiceCfg, setVoiceCfg, resetVoiceCfg, testVoice, speakMessage, renderVoiceSettings, listVoices, pickBestVoice };
 })();
 </script>
 <script>
