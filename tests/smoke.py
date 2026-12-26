@@ -67,6 +67,8 @@ ASK = {
            ('Resumo do levantamento atual', 'Estado do equipamento'), ('como está meu levantamento', 'Estado do equipamento'), ('Comparar todos os arranjos', 'Guia rápido'), ('qual é o melhor arranjo', 'Guia rápido'), ('Resolver eletrodos vermelhos e RMS alto', 'Manutenção em campo'), ('Resolver falhas', 'Manutenção em campo'), ('a trava de falha', 'Manutenção em campo'), ('falha de contato', 'Manutenção em campo'),
            ('segurança e tensão', 'Segurança elétrica'), ('o microcontrolador', 'Janela do microcontrolador'), ('Como exportar para RES2DINV e Surfer', 'Exportação e programas'), ('imprimir o relatório', 'Exportação e programas'), ('a fonte e o idioma', 'Configurações, fontes'), ('qual equação', 'Leis e equações')],
 }
+# words of the voice page that are written the same in English
+SAME = {'es': ['⚖️ Natural'], 'pt': ['⚖️ Natural']}
 bad = []
 
 
@@ -192,6 +194,13 @@ async def main():
                 check(f'{lang}: the assistant understands questions in its language', not wrong, wrong)
                 said = await pg.evaluate("(()=>{const y=speechSynthesis,f=y.speak,o=[];y.speak=u=>o.push(u.text);ERT_AI_VOICE.ask('red electrodes',true);y.speak=f;return o.join(' ')})()")
                 check(f'{lang}: the voice gets words, no pictures or units as symbols', said and not any(ord(c) > 0xffff or 0xd800 <= ord(c) < 0xe000 or c == '\ufffd' for c in said) and 'k\u03a9' not in said and 'кОм' not in said, said)
+                eng = await pg.evaluate("""(()=>{const l=document.documentElement.lang,box=document.createElement('div'),was=ERT_AI_VOICE.getVoiceCfg().profile,o=[];document.body.append(box);
+                  const V=n=>({name:n,lang:({zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',pt:'pt-BR'})[l]||l,voiceURI:n,localService:true}),f=speechSynthesis.getVoices,read=()=>{ERT_AI_VOICE.renderVoiceSettings(box,'');const w=document.createTreeWalker(box,4),r=[];let n;while(n=w.nextNode())if(/[A-Za-z]{2}/.test(n.data))r.push(n.data.trim());box.querySelectorAll('[title]').forEach(e=>r.push(e.title));r.push(box.querySelector('#aiVoiceTestTxt').defaultValue);return r};
+                  for(const p of ['ios','android'])for(const v of [[],[V('Voice male')],[V('Voice female')],[V('X Online (Natural)')]]){speechSynthesis.getVoices=()=>v;ERT_AI_VOICE.setVoiceCfg({profile:p,gender:v[0]&&/ male/.test(v[0].name)?'female':'male'});const mine=read();
+                    Object.defineProperty(document.documentElement,'lang',{value:'en',configurable:true});const en=new Set(read());delete document.documentElement.lang;o.push(...mine.filter(x=>en.has(x)||/[\u0600-\u06ff]/.test(x)))}
+                  speechSynthesis.getVoices=f;ERT_AI_VOICE.setVoiceCfg({profile:was,gender:'auto'});box.remove();return [...new Set(o)]})()""")
+                eng = [x for x in eng if x not in SAME.get(lang, []) + ['Google Speech Services']]
+                check(f'{lang}: the voice settings page is only in its language', not eng, eng)
                 gap = await pg.evaluate("['how do I export','red electrodes'].flatMap(q=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return d.textContent.match(/\\S+\\s+[,，。、](?=\\s|$|[^\\x00-\\x7f])/g)||[]})")
                 check(f'{lang}: no space before a comma in the answers', not gap, gap)
                 if lang == 'ru':

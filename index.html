@@ -11285,11 +11285,8 @@ window.ERT_AI_VOICE = (() => {
   }
 
   function testVoice(customText){
-    const isAr = (document.documentElement.lang || 'ar') === 'ar';
     const sample = (customText || document.getElementById('aiVoiceTestTxt')?.value || '').trim()
-      || (isAr
-        ? 'مرحباً بك في منظومة ERT PRO AI 4000. هذا اختبار مباشر لصوت المتحدث الذكي مع ضبط الجنس ونبرة الصوت وسرعة الكلام.'
-        : 'Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.');
+      || L10N.txt('مرحباً بك في منظومة ERT PRO AI 4000. هذا اختبار مباشر لصوت المتحدث الذكي مع ضبط الجنس ونبرة الصوت وسرعة الكلام.');
     speakText(expandUnitsForSpeech(sample), null, true);
   }
 
@@ -11298,16 +11295,15 @@ window.ERT_AI_VOICE = (() => {
   const pitchFixed = v => !!v && /online \(natural\)/i.test(v.name || ''); // these voices of Edge ignore pitch
   // what the user must know about the voice in use: '' when all is well
   function voiceNote(cfg, T){
-    const win = /Windows/i.test(navigator.userAgent), isAr = (document.documentElement.lang || 'ar') === 'ar';
+    const win = /Windows/i.test(navigator.userAgent);
     const { voice, genderMatched } = pickBestVoice(cfg), out = [];
     const how = win
-      ? (isAr ? 'لإضافته: افتح البرنامج من متصفح Microsoft Edge مع وجود الإنترنت واختر الصوت Shakir. أو من Windows: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات ← العربية (السعودية)، ثم أعد فتح البرنامج.'
-              : 'To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.')
-      : T('لإضافته: من إعدادات الجهاز، في قسم تحويل النص إلى كلام، نزّل صوتًا جديدًا ثم أعد فتح البرنامج.', 'To add one: download a voice in the text-to-speech settings of the device, then reopen the program.');
-    if(!voice) out.push(T('⚠️ لا يوجد صوت عربي على هذا الجهاز، فقد لا يُنطق الكلام العربي.', '⚠️ This device has no voice for this language, so the text may not be spoken.') + ' ' + how);
+      ? T('لإضافته: افتح البرنامج من متصفح Microsoft Edge مع وجود الإنترنت واختر الصوت Shakir. أو من Windows: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات ← العربية (السعودية)، ثم أعد فتح البرنامج.')
+      : T('لإضافته: من إعدادات الجهاز، في قسم تحويل النص إلى كلام، نزّل صوتًا جديدًا ثم أعد فتح البرنامج.');
+    if(!voice) out.push(T('⚠️ لا يوجد صوت عربي على هذا الجهاز، فقد لا يُنطق الكلام العربي.') + ' ' + how);
     else if(!cfg.voiceURI && cfg.gender !== 'auto' && genderMatched !== true && detectVoiceGender(voice) !== 'unknown')
-      out.push((cfg.gender === 'male' ? T('⚠️ لا يوجد صوت رجل عربي على هذا الجهاز. المستخدم الآن:', '⚠️ This device has no male voice for this language. In use now:') : T('⚠️ لا يوجد صوت أنثى عربي على هذا الجهاز. المستخدم الآن:', '⚠️ This device has no female voice for this language. In use now:')) + ` ${voice.name}. ` + how);
-    if(pitchFixed(voice)) out.push(T('ℹ️ هذا الصوت لا يقبل تغيير السُمك أو الطبقة. السرعة ومستوى الصوت يعملان.', 'ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.'));
+      out.push((cfg.gender === 'male' ? T('⚠️ لا يوجد صوت رجل عربي على هذا الجهاز. المستخدم الآن:') : T('⚠️ لا يوجد صوت أنثى عربي على هذا الجهاز. المستخدم الآن:')) + ` ${voice.name}. ` + how);
+    if(pitchFixed(voice)) out.push(T('ℹ️ هذا الصوت لا يقبل تغيير السُمك أو الطبقة. السرعة ومستوى الصوت يعملان.'));
     return out;
   }
 
@@ -11887,21 +11883,20 @@ window.ERT_AI_VOICE = (() => {
   function toggleAutoSpeak(el){ setVoiceCfg({ iosAutoSpeak: !!el.checked }); if(!autoSpeak) stopSpeaking(); }
 
   function renderVoiceSettings(container, backBarHtml){
-    const isAr = (document.documentElement.lang || 'ar') === 'ar';
-    const T = (a, e) => isAr ? a : e;
+    const T = arUi() ? a => a : a => L10N.txt(a); // Arabic here, the other languages in the tables of L10N
     const c = getVoiceCfg();
     const voices = listVoices().filter(v => (v.lang || '').toLowerCase().startsWith(langBcp().slice(0, 2).toLowerCase()));
-    const typed = document.getElementById('aiVoiceTestTxt')?.value, notes = voiceNote(c, T), fixed = pitchFixed(pickBestVoice(c).voice);
+    const box = document.getElementById('aiVoiceTestTxt'), typed = box && box.value !== box.defaultValue ? box.value : '', notes = voiceNote(c, T), fixed = pitchFixed(pickBestVoice(c).voice);
     const activePick = pickBestVoice(c);
-    const activeName = activePick.voice ? `${activePick.voice.name} (${activePick.voice.lang})` : T('صوت المتصفح التلقائي', 'Automatic browser voice');
     const eff = computeEffectiveParams(c, activePick.genderMatched);
+    const summary = (cfg, v, e) => `${cfg.profile === 'ios' ? '🍎 iOS' : '🤖 Android'} • ${v ? v.name : T('صوت المتصفح التلقائي')} • ${T(`الطبقة ${e.pitch} • السرعة ${e.rate}× • الصوت ${Math.round(e.vol*100)}%`)}`;
     const pillBtn = (active, fn, lbl, col) => `<button type="button" class="btn ${active ? (col || 'btn-gold') : ''}" style="min-height:38px;font-size:13px;${active ? 'box-shadow:0 0 0 2px rgba(251,191,36,.65);font-weight:900' : ''}" onclick="${fn}">${lbl}</button>`;
-    const voiceOpts = `<option value="" ${!c.voiceURI ? 'selected' : ''}>${T('✨ اختيار تلقائي حسب اللغة والجنس', '✨ Auto-select by language & gender')}</option>` +
+    const voiceOpts = `<option value="" ${!c.voiceURI ? 'selected' : ''}>${T('✨ اختيار تلقائي حسب اللغة والجنس')}</option>` +
       voices.map(v => {
         const g = detectVoiceGender(v);
         const tag = g === 'female' ? '👩 ' : g === 'male' ? '👨 ' : '🔊 ';
         const sel = (c.voiceURI === v.voiceURI || c.voiceURI === v.name) ? 'selected' : '';
-        return `<option value="${escH(v.voiceURI || v.name)}" ${sel}>${tag}${escH(v.name)} (${escH(v.lang)})${v.localService ? ' • Offline' : ''}</option>`;
+        return `<option value="${escH(v.voiceURI || v.name)}" ${sel}>${tag}${escH(v.name)} (${escH(v.lang)})${v.localService ? ' • ' + T('بدون إنترنت') : ''}</option>`;
       }).join('');
 
     const refresh = () => renderVoiceSettings(container, backBarHtml);
@@ -11916,7 +11911,7 @@ window.ERT_AI_VOICE = (() => {
         if(elP) elP.textContent = nc.pitch.toFixed(2);
         if(elR) elR.textContent = nc.rate.toFixed(2) + '×';
         if(elV) elV.textContent = nc.volume + '%';
-        if(elSum) elSum.textContent = `${nc.profile === 'ios' ? '🍎 iOS' : '🤖 Android'} • ${ap.voice ? ap.voice.name : T('تلقائي', 'Auto')} • Pitch ${ef.pitch} • Rate ${ef.rate}× • Vol ${Math.round(ef.vol*100)}%`;
+        if(elSum) elSum.textContent = summary(nc, ap.voice, ef);
       }
     };
     window._aiVoiceReset = () => { resetVoiceCfg(); refresh(); };
@@ -11924,62 +11919,62 @@ window.ERT_AI_VOICE = (() => {
     container.innerHTML = `${backBarHtml || ''}<div data-raw="1" style="display:flex;flex-direction:column;gap:12px">
       <div class="card" style="border-color:rgba(192,132,252,.55);gap:10px;background:linear-gradient(135deg,rgba(30,27,75,.55),rgba(15,23,42,.92))">
         <div class="card-h" style="color:#e9d5ff;flex-wrap:wrap;gap:6px">
-          <span>🎙️ ${T('استوديو صوت المتحدث الذكي AI', 'AI Spokesperson Voice Studio')}</span>
-          <span id="aiVCfgSummary" class="mono" style="font-size:11.5px;color:#fde047">${c.profile === 'ios' ? '🍎 iOS' : '🤖 Android'} • ${escH(activeName)} • Pitch ${eff.pitch} • Rate ${eff.rate}×</span>
+          <span>🎙️ ${T('استوديو صوت المتحدث الذكي AI')}</span>
+          <span id="aiVCfgSummary" class="mono" style="font-size:11.5px;color:#fde047;white-space:normal;flex-shrink:1">${escH(summary(c, activePick.voice, eff))}</span>
         </div>
         <div class="grid2" style="gap:8px">
-          ${pillBtn(c.profile === 'ios', "_aiVoiceSet({profile:'ios'},true)", T('🍎 نمط آيفون (iOS / Siri)', '🍎 iPhone Style (iOS / Siri)'), 'btn-sky')}
-          ${pillBtn(c.profile === 'android', "_aiVoiceSet({profile:'android'},true)", T('🤖 نمط أندرويد (Android / Google TTS)', '🤖 Android Style (Google TTS)'), 'btn-green')}
+          ${pillBtn(c.profile === 'ios', "_aiVoiceSet({profile:'ios'},true)", T('🍎 نمط آيفون (iOS / Siri)'), 'btn-sky')}
+          ${pillBtn(c.profile === 'android', "_aiVoiceSet({profile:'android'},true)", T('🤖 نمط أندرويد (Android / Google TTS)'), 'btn-green')}
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px">
         <div class="card gold" style="gap:10px">
-          <div class="card-h" style="color:var(--gold2)"><span>👤 ${T('نوع الصوت والجنس (ذكر / أنثى)', 'Voice Gender (Male / Female)')}</span></div>
+          <div class="card-h" style="color:var(--gold2)"><span>👤 ${T('نوع الصوت والجنس (ذكر / أنثى)')}</span></div>
           <div class="grid3" style="gap:7px">
-            ${pillBtn(c.gender === 'auto', "_aiVoiceSet({gender:'auto',voiceURI:''},true)", T('🔄 تلقائي', '🔄 Auto'))}
-            ${pillBtn(c.gender === 'female', "_aiVoiceSet({gender:'female',voiceURI:''},true)", T('👩 أنثى', '👩 Female'), 'btn-purp')}
-            ${pillBtn(c.gender === 'male', "_aiVoiceSet({gender:'male',voiceURI:''},true)", T('👨 ذكر', '👨 Male'), 'btn-sky')}
+            ${pillBtn(c.gender === 'auto', "_aiVoiceSet({gender:'auto',voiceURI:''},true)", T('🔄 تلقائي'))}
+            ${pillBtn(c.gender === 'female', "_aiVoiceSet({gender:'female',voiceURI:''},true)", T('👩 أنثى'), 'btn-purp')}
+            ${pillBtn(c.gender === 'male', "_aiVoiceSet({gender:'male',voiceURI:''},true)", T('👨 ذكر'), 'btn-sky')}
           </div>
           ${notes.map(n => `<div class="ai-voice-note" style="font-size:12.5px;line-height:1.6;color:#fde68a;background:rgba(120,53,15,.35);border:1px solid rgba(251,191,36,.45);border-radius:9px;padding:7px 10px">${escH(n)}</div>`).join('')}
           <div style="display:flex;flex-direction:column;gap:10px;${fixed ? 'opacity:.45;pointer-events:none' : ''}" ${fixed ? 'inert' : ''}>
-          <div style="font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:4px">🎚️ ${T('سُمك ونبرة الصوت (رفيع ↔ تخين):', 'Voice Thickness & Timbre (Thin ↔ Deep):')}</div>
+          <div style="font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:4px">🎚️ ${T('سُمك ونبرة الصوت (رفيع ↔ تخين):')}</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px">
-            ${pillBtn(c.tone === 'thin', "_aiVoiceSet({tone:'thin'},true)", T('🔹 رفيع حاد', '🔹 High / Thin'), 'btn-sky')}
-            ${pillBtn(c.tone === 'light', "_aiVoiceSet({tone:'light'},true)", T('🔸 رفيع ناعم', '🔸 Light / Soft'), 'btn-sky')}
-            ${pillBtn(c.tone === 'normal', "_aiVoiceSet({tone:'normal'},true)", T('⚖️ طبيعي', '⚖️ Natural'), 'btn-gold')}
-            ${pillBtn(c.tone === 'warm', "_aiVoiceSet({tone:'warm'},true)", T('🟠 متوسط تخين', '🟠 Warm / Full'), 'btn-gold')}
-            ${pillBtn(c.tone === 'deep', "_aiVoiceSet({tone:'deep'},true)", T('🟤 تخين جهوري', '🟤 Deep / Bass'), 'btn-purp')}
+            ${pillBtn(c.tone === 'thin', "_aiVoiceSet({tone:'thin'},true)", T('🔹 رفيع حاد'), 'btn-sky')}
+            ${pillBtn(c.tone === 'light', "_aiVoiceSet({tone:'light'},true)", T('🔸 رفيع ناعم'), 'btn-sky')}
+            ${pillBtn(c.tone === 'normal', "_aiVoiceSet({tone:'normal'},true)", T('⚖️ طبيعي'), 'btn-gold')}
+            ${pillBtn(c.tone === 'warm', "_aiVoiceSet({tone:'warm'},true)", T('🟠 متوسط تخين'), 'btn-gold')}
+            ${pillBtn(c.tone === 'deep', "_aiVoiceSet({tone:'deep'},true)", T('🟤 تخين جهوري'), 'btn-purp')}
           </div>
           <label style="font-size:12px;color:#e2e8f0">
-            <div style="display:flex;justify-content:space-between"><span>🎵 ${T('ضبط دقيق لطبقة الصوت (Pitch):', 'Fine Pitch Control:')}</span><b id="aiVCfgPitchLbl" class="mono" style="color:#fde047">${c.pitch.toFixed(2)}</b></div>
+            <div style="display:flex;justify-content:space-between"><span>🎵 ${T('ضبط دقيق لطبقة الصوت (Pitch):')}</span><b id="aiVCfgPitchLbl" class="mono" style="color:#fde047">${c.pitch.toFixed(2)}</b></div>
             <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
-              <span style="font-size:11px;color:#94a3b8">${T('تخين', 'Deep')}</span>
+              <span style="font-size:11px;color:#94a3b8">${T('تخين')}</span>
               <input type="range" min="0.50" max="1.80" step="0.02" value="${c.pitch}" oninput="_aiVoiceSet({pitch:+this.value,tone:'custom'},false)" style="flex:1;accent-color:#c084fc">
-              <span style="font-size:11px;color:#94a3b8">${T('رفيع', 'Thin')}</span>
+              <span style="font-size:11px;color:#94a3b8">${T('رفيع')}</span>
             </div>
           </label>
           </div>
         </div>
 
         <div class="card sky" style="gap:10px">
-          <div class="card-h" style="color:#7dd3fc"><span>⚡ ${T('السرعة ومستوى الصوت وصوت النظام', 'Speaking Rate, Volume & System Voice')}</span></div>
+          <div class="card-h" style="color:#7dd3fc"><span>⚡ ${T('السرعة ومستوى الصوت وصوت النظام')}</span></div>
           <label style="font-size:12px;color:#e2e8f0">
-            <div style="display:flex;justify-content:space-between"><span>${T('معدل سرعة الكلام (Speed):', 'Speaking Rate (Speed):')}</span><b id="aiVCfgRateLbl" class="mono" style="color:#7dd3fc">${c.rate.toFixed(2)}×</b></div>
+            <div style="display:flex;justify-content:space-between"><span>${T('معدل سرعة الكلام (Speed):')}</span><b id="aiVCfgRateLbl" class="mono" style="color:#7dd3fc">${c.rate.toFixed(2)}×</b></div>
             <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
-              <span title="${T('بطيء', 'Slow')}">🐢</span>
+              <span title="${T('بطيء')}">🐢</span>
               <input id="aiVCfgRateRng" type="range" min="0.50" max="2.00" step="0.05" value="${c.rate}" oninput="_aiVoiceSet({rate:+this.value},false)" style="flex:1;accent-color:#38bdf8">
-              <span title="${T('سريع', 'Fast')}">🐇</span>
+              <span title="${T('سريع')}">🐇</span>
             </div>
           </label>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
             ${[0.75, 0.90, 1.00, 1.25, 1.50].map(r => `<button type="button" class="btn ${Math.abs(c.rate - r) < 0.03 ? 'btn-sky' : ''}" style="min-height:30px;font-size:11.5px;padding:2px 4px" onclick="_aiVoiceSet({rate:${r}},true)">${r}×</button>`).join('')}
           </div>
           <label style="font-size:12px;color:#e2e8f0">
-            <div style="display:flex;justify-content:space-between"><span>🔊 ${T('مستوى صوت المتحدث:', 'Speaker Volume:')}</span><b id="aiVCfgVolLbl" class="mono" style="color:#4ade80">${c.volume}%</b></div>
+            <div style="display:flex;justify-content:space-between"><span>🔊 ${T('مستوى صوت المتحدث:')}</span><b id="aiVCfgVolLbl" class="mono" style="color:#4ade80">${c.volume}%</b></div>
             <input type="range" min="10" max="100" step="5" value="${c.volume}" oninput="_aiVoiceSet({volume:+this.value},false)" style="width:100%;margin-top:4px;accent-color:#4ade80">
           </label>
-          <label style="font-size:12px;color:#cbd5e1">${T('اختيار صوت مثبّت من الجهاز:', 'Choose Installed System Voice:')}
+          <label style="font-size:12px;color:#cbd5e1">${T('اختيار صوت مثبّت من الجهاز:')}
             <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({voiceURI:this.value},true)">${voiceOpts}</select>
           </label>
         </div>
@@ -11987,69 +11982,69 @@ window.ERT_AI_VOICE = (() => {
 
       ${c.profile === 'ios' ? `
       <div class="card" style="border-color:rgba(56,189,248,.5);gap:10px">
-        <div class="card-h" style="color:#7dd3fc"><span>🍎 ${T('إعدادات آيفون (iOS — Siri & Spoken Content)', 'iPhone Settings (iOS — Siri & Spoken Content)')}</span></div>
+        <div class="card-h" style="color:#7dd3fc"><span>🍎 ${T('إعدادات آيفون (iOS — Siri & Spoken Content)')}</span></div>
         <div class="grid2" style="gap:8px">
-          <label style="font-size:12px;color:#cbd5e1">${T('جودة صوت Siri / Spoken Content:', 'Siri / Spoken Content Voice Quality:')}
+          <label style="font-size:12px;color:#cbd5e1">${T('جودة صوت Siri / Spoken Content:')}
             <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({iosQuality:this.value},true)">
-              <option value="standard" ${c.iosQuality==='standard'?'selected':''}>${T('قياسي (سريع وخفيف)', 'Standard (Fast & Light)')}</option>
-              <option value="enhanced" ${c.iosQuality==='enhanced'?'selected':''}>${T('محسّن Enhanced (موصى به)', 'Enhanced (Recommended)')}</option>
-              <option value="premium" ${c.iosQuality==='premium'?'selected':''}>${T('ممتاز Premium / Neural (أعلى طبيعية)', 'Premium / Neural (Highest Naturalness)')}</option>
+              <option value="standard" ${c.iosQuality==='standard'?'selected':''}>${T('قياسي (سريع وخفيف)')}</option>
+              <option value="enhanced" ${c.iosQuality==='enhanced'?'selected':''}>${T('محسّن Enhanced (موصى به)')}</option>
+              <option value="premium" ${c.iosQuality==='premium'?'selected':''}>${T('ممتاز Premium / Neural (أعلى طبيعية)')}</option>
             </select>
           </label>
-          <label style="font-size:12px;color:#cbd5e1">${T('التوقف الطبيعي بين الجمل:', 'Natural Pause Between Sentences:')}
+          <label style="font-size:12px;color:#cbd5e1">${T('التوقف الطبيعي بين الجمل:')}
             <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({iosSentencePauseMs:+this.value},false)">
-              <option value="0" ${c.iosSentencePauseMs===0?'selected':''}>${T('متصل بدون توقف (0ms)', 'Continuous (0ms)')}</option>
-              <option value="180" ${c.iosSentencePauseMs===180?'selected':''}>${T('طبيعي كآيفون (180ms)', 'Natural iOS (180ms)')}</option>
-              <option value="320" ${c.iosSentencePauseMs===320?'selected':''}>${T('واضح متأنٍ (320ms)', 'Clear & Measured (320ms)')}</option>
-              <option value="500" ${c.iosSentencePauseMs===500?'selected':''}>${T('بطيء للشرح الهندسي (500ms)', 'Slow Study Pace (500ms)')}</option>
+              <option value="0" ${c.iosSentencePauseMs===0?'selected':''}>${T('متصل بدون توقف (0ms)')}</option>
+              <option value="180" ${c.iosSentencePauseMs===180?'selected':''}>${T('طبيعي كآيفون (180ms)')}</option>
+              <option value="320" ${c.iosSentencePauseMs===320?'selected':''}>${T('واضح متأنٍ (320ms)')}</option>
+              <option value="500" ${c.iosSentencePauseMs===500?'selected':''}>${T('بطيء للشرح الهندسي (500ms)')}</option>
             </select>
           </label>
         </div>
         <div class="grid2" style="gap:8px;font-size:12.5px;color:#e2e8f0">
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosAutoSpeak?'checked':''} onchange="_aiVoiceSet({iosAutoSpeak:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('نطق ردود المتحدث تلقائياً (Speak Responses)', 'Auto-speak replies (Speak Responses)')}</span></label>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosSpeakSelection?'checked':''} onchange="_aiVoiceSet({iosSpeakSelection:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('نطق أي رسالة عند الضغط عليها (Speak Selection)', 'Speak any message on tap (Speak Selection)')}</span></label>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosDuckAudio?'checked':''} onchange="_aiVoiceSet({iosDuckAudio:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('خفض أصوات التطبيق أثناء الحديث (Audio Ducking)', 'Duck app sounds while speaking')}</span></label>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosHighlightWords?'checked':''} onchange="_aiVoiceSet({iosHighlightWords:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('تفعيل نبض المؤشر أثناء النطق (Highlight Content)', 'Animate voice orb while speaking')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosAutoSpeak?'checked':''} onchange="_aiVoiceSet({iosAutoSpeak:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('نطق ردود المتحدث تلقائياً (Speak Responses)')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosSpeakSelection?'checked':''} onchange="_aiVoiceSet({iosSpeakSelection:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('نطق أي رسالة عند الضغط عليها (Speak Selection)')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosDuckAudio?'checked':''} onchange="_aiVoiceSet({iosDuckAudio:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('خفض أصوات التطبيق أثناء الحديث (Audio Ducking)')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.iosHighlightWords?'checked':''} onchange="_aiVoiceSet({iosHighlightWords:this.checked},false)" style="width:17px;height:17px;accent-color:#38bdf8"><span>${T('تفعيل نبض المؤشر أثناء النطق (Highlight Content)')}</span></label>
         </div>
       </div>` : `
       <div class="card" style="border-color:rgba(74,222,128,.5);gap:10px">
-        <div class="card-h" style="color:#86efac"><span>🤖 ${T('إعدادات أندرويد (Android — Google Text-to-Speech)', 'Android Settings (Google Text-to-Speech Engine)')}</span></div>
+        <div class="card-h" style="color:#86efac"><span>🤖 ${T('إعدادات أندرويد (Android — Google Text-to-Speech)')}</span></div>
         <div class="grid3" style="gap:8px">
-          <label style="font-size:12px;color:#cbd5e1">${T('المحرك المفضل (Preferred Engine):', 'Preferred TTS Engine:')}
+          <label style="font-size:12px;color:#cbd5e1">${T('المحرك المفضل (Preferred Engine):')}
             <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({andEngine:this.value},true)">
-              <option value="auto" ${c.andEngine==='auto'?'selected':''}>${T('محرك النظام التلقائي', 'System Default Engine')}</option>
-              <option value="google" ${c.andEngine==='google'?'selected':''}>${T('Google Speech Services', 'Google Speech Services')}</option>
-              <option value="neural" ${c.andEngine==='neural'?'selected':''}>${T('أصوات Neural / Samsung / MS', 'Neural / Samsung / MS Voices')}</option>
+              <option value="auto" ${c.andEngine==='auto'?'selected':''}>${T('محرك النظام التلقائي')}</option>
+              <option value="google" ${c.andEngine==='google'?'selected':''}>Google Speech Services</option>
+              <option value="neural" ${c.andEngine==='neural'?'selected':''}>${T('أصوات Neural / Samsung / MS')}</option>
             </select>
           </label>
-          <label style="font-size:12px;color:#cbd5e1">${T('أسلوب النبرة (Intonation):', 'Intonation Style:')}
+          <label style="font-size:12px;color:#cbd5e1">${T('أسلوب النبرة (Intonation):')}
             <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({andIntonation:this.value},false)">
-              <option value="natural" ${c.andIntonation==='natural'?'selected':''}>${T('طبيعي حواري', 'Natural Conversational')}</option>
-              <option value="formal" ${c.andIntonation==='formal'?'selected':''}>${T('رسمي علمي', 'Formal Scientific')}</option>
-              <option value="field" ${c.andIntonation==='field'?'selected':''}>${T('ميداني واضح وبطيء', 'Clear Slow Field Mode')}</option>
+              <option value="natural" ${c.andIntonation==='natural'?'selected':''}>${T('طبيعي حواري')}</option>
+              <option value="formal" ${c.andIntonation==='formal'?'selected':''}>${T('رسمي علمي')}</option>
+              <option value="field" ${c.andIntonation==='field'?'selected':''}>${T('ميداني واضح وبطيء')}</option>
             </select>
           </label>
-          <label style="font-size:12px;color:#cbd5e1">${T('نطق الوحدات الهندسية:', 'Engineering Units Speech:')}
+          <label style="font-size:12px;color:#cbd5e1">${T('نطق الوحدات الهندسية:')}
             <select style="width:100%;margin-top:4px" onchange="_aiVoiceSet({andUnitsMode:this.value},false)">
-              <option value="full" ${c.andUnitsMode==='full'?'selected':''}>${T('نطق كامل (أوم متر / مللي ثانية)', 'Full Spoken Units (ohm meters)')}</option>
-              <option value="short" ${c.andUnitsMode==='short'?'selected':''}>${T('مختصر كما هو مكتوب', 'Short As Written')}</option>
+              <option value="full" ${c.andUnitsMode==='full'?'selected':''}>${T('نطق كامل (أوم متر / مللي ثانية)')}</option>
+              <option value="short" ${c.andUnitsMode==='short'?'selected':''}>${T('مختصر كما هو مكتوب')}</option>
             </select>
           </label>
         </div>
         <div class="grid2" style="gap:8px;font-size:12.5px;color:#e2e8f0">
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.andAmplify?'checked':''} onchange="_aiVoiceSet({andAmplify:this.checked},false)" style="width:17px;height:17px;accent-color:#4ade80"><span>${T('تضخيم صوت الكلام في الميدان (Amplify Speech Volume)', 'Amplify speech volume in the field')}</span></label>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.andOfflineFirst?'checked':''} onchange="_aiVoiceSet({andOfflineFirst:this.checked},true)" style="width:17px;height:17px;accent-color:#4ade80"><span>${T('تفضيل الأصوات المحلية بدون إنترنت (Offline Voices)', 'Prefer local offline voices')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.andAmplify?'checked':''} onchange="_aiVoiceSet({andAmplify:this.checked},false)" style="width:17px;height:17px;accent-color:#4ade80"><span>${T('تضخيم صوت الكلام في الميدان (Amplify Speech Volume)')}</span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" ${c.andOfflineFirst?'checked':''} onchange="_aiVoiceSet({andOfflineFirst:this.checked},true)" style="width:17px;height:17px;accent-color:#4ade80"><span>${T('تفضيل الأصوات المحلية بدون إنترنت (Offline Voices)')}</span></label>
         </div>
       </div>`}
 
       <div class="card" style="border-color:rgba(251,191,36,.45);gap:8px">
-        <div class="card-h" style="color:#fde047"><span>🔊 ${T('تجربة الصوت مباشرة', 'Live Voice Preview & Test')}</span></div>
-        <input id="aiVoiceTestTxt" type="text" value="${escH(T('مرحباً بك في منظومة ERT PRO AI 4000. عمق المسح 30 متر والمقاومة 1250 Ω·m.', 'Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.'))}" style="width:100%">
+        <div class="card-h" style="color:#fde047"><span>🔊 ${T('تجربة الصوت مباشرة')}</span></div>
+        <input id="aiVoiceTestTxt" type="text" value="${escH(T('مرحباً بك في منظومة ERT PRO AI 4000. عمق المسح 30 متر والمقاومة 1250 Ω·m.'))}" style="width:100%">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-gold" style="flex:1;min-width:170px;min-height:40px" onclick="ERT_AI_VOICE.testVoice()">▶ ${T('استمع لتجربة الصوت الآن', 'Play Live Voice Test')}</button>
-          <button type="button" class="btn" style="min-height:40px" onclick="ERT_AI_VOICE.stopSpeaking()">⏹ ${T('إيقاف', 'Stop')}</button>
-          <button type="button" class="btn btn-sky" style="min-height:40px" onclick="openModal('ai_voice')">🎙️ ${T('فتح المتحدث الذكي', 'Open AI Voice')}</button>
-          <button type="button" class="btn" style="min-height:40px" onclick="_aiVoiceReset()">↺ ${T('استعادة الافتراضي', 'Reset Defaults')}</button>
+          <button type="button" class="btn btn-gold" style="flex:1;min-width:170px;min-height:40px" onclick="ERT_AI_VOICE.testVoice()">▶ ${T('استمع لتجربة الصوت الآن')}</button>
+          <button type="button" class="btn" style="min-height:40px" onclick="ERT_AI_VOICE.stopSpeaking()">⏹ ${T('إيقاف')}</button>
+          <button type="button" class="btn btn-sky" style="min-height:40px" onclick="openModal('ai_voice')">🎙️ ${T('فتح المتحدث الذكي')}</button>
+          <button type="button" class="btn" style="min-height:40px" onclick="_aiVoiceReset()">↺ ${T('استعادة الافتراضي')}</button>
         </div>
       </div>
     </div>`;
@@ -12947,7 +12942,73 @@ const L10N = (() => {
    "🔄 إعادة تشغيل البرنامج": "🔄 Restart program",
    "⬇️ تحديث البرنامج": "⬇️ Update program",
    "💾 تم حفظ الجلسة والإعدادات بأمان": "💾 Session and settings saved safely",
-   "المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن": "The browser cannot shut down Windows directly — you can shut down from the Windows menu now"
+   "المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن": "The browser cannot shut down Windows directly — you can shut down from the Windows menu now",
+   "لإضافته: افتح البرنامج من متصفح Microsoft Edge مع وجود الإنترنت واختر الصوت Shakir. أو من Windows: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات ← العربية (السعودية)، ثم أعد فتح البرنامج.": "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.",
+   "لإضافته: من إعدادات الجهاز، في قسم تحويل النص إلى كلام، نزّل صوتًا جديدًا ثم أعد فتح البرنامج.": "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.",
+   "⚠️ لا يوجد صوت عربي على هذا الجهاز، فقد لا يُنطق الكلام العربي.": "⚠️ This device has no voice for this language, so the text may not be spoken.",
+   "⚠️ لا يوجد صوت رجل عربي على هذا الجهاز. المستخدم الآن:": "⚠️ This device has no male voice for this language. In use now:",
+   "⚠️ لا يوجد صوت أنثى عربي على هذا الجهاز. المستخدم الآن:": "⚠️ This device has no female voice for this language. In use now:",
+   "ℹ️ هذا الصوت لا يقبل تغيير السُمك أو الطبقة. السرعة ومستوى الصوت يعملان.": "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.",
+   "صوت المتصفح التلقائي": "Automatic browser voice",
+   "الطبقة {} • السرعة {}× • الصوت {}%": "Pitch {} • Rate {}× • Volume {}%",
+   "بدون إنترنت": "Offline",
+   "✨ اختيار تلقائي حسب اللغة والجنس": "✨ Auto-select by language & gender",
+   "استوديو صوت المتحدث الذكي AI": "AI Spokesperson Voice Studio",
+   "🍎 نمط آيفون (iOS / Siri)": "🍎 iPhone Style (iOS / Siri)",
+   "🤖 نمط أندرويد (Android / Google TTS)": "🤖 Android Style (Google TTS)",
+   "نوع الصوت والجنس (ذكر / أنثى)": "Voice Gender (Male / Female)",
+   "🔄 تلقائي": "🔄 Auto",
+   "👩 أنثى": "👩 Female",
+   "👨 ذكر": "👨 Male",
+   "سُمك ونبرة الصوت (رفيع ↔ تخين):": "Voice Thickness & Timbre (Thin ↔ Deep):",
+   "🔹 رفيع حاد": "🔹 High / Thin",
+   "🔸 رفيع ناعم": "🔸 Light / Soft",
+   "⚖️ طبيعي": "⚖️ Natural",
+   "🟠 متوسط تخين": "🟠 Warm / Full",
+   "🟤 تخين جهوري": "🟤 Deep / Bass",
+   "ضبط دقيق لطبقة الصوت (Pitch):": "Fine Pitch Control:",
+   "تخين": "Deep",
+   "رفيع": "Thin",
+   "السرعة ومستوى الصوت وصوت النظام": "Speaking Rate, Volume & System Voice",
+   "معدل سرعة الكلام (Speed):": "Speaking Rate (Speed):",
+   "بطيء": "Slow",
+   "سريع": "Fast",
+   "مستوى صوت المتحدث:": "Speaker Volume:",
+   "اختيار صوت مثبّت من الجهاز:": "Choose Installed System Voice:",
+   "إعدادات آيفون (iOS — Siri & Spoken Content)": "iPhone Settings (iOS — Siri & Spoken Content)",
+   "جودة صوت Siri / Spoken Content:": "Siri / Spoken Content Voice Quality:",
+   "قياسي (سريع وخفيف)": "Standard (Fast & Light)",
+   "محسّن Enhanced (موصى به)": "Enhanced (Recommended)",
+   "ممتاز Premium / Neural (أعلى طبيعية)": "Premium / Neural (Highest Naturalness)",
+   "التوقف الطبيعي بين الجمل:": "Natural Pause Between Sentences:",
+   "متصل بدون توقف (0ms)": "Continuous (0ms)",
+   "طبيعي كآيفون (180ms)": "Natural iOS (180ms)",
+   "واضح متأنٍ (320ms)": "Clear & Measured (320ms)",
+   "بطيء للشرح الهندسي (500ms)": "Slow Study Pace (500ms)",
+   "نطق ردود المتحدث تلقائياً (Speak Responses)": "Auto-speak replies (Speak Responses)",
+   "نطق أي رسالة عند الضغط عليها (Speak Selection)": "Speak any message on tap (Speak Selection)",
+   "خفض أصوات التطبيق أثناء الحديث (Audio Ducking)": "Duck app sounds while speaking",
+   "تفعيل نبض المؤشر أثناء النطق (Highlight Content)": "Animate voice orb while speaking",
+   "إعدادات أندرويد (Android — Google Text-to-Speech)": "Android Settings (Google Text-to-Speech Engine)",
+   "المحرك المفضل (Preferred Engine):": "Preferred TTS Engine:",
+   "محرك النظام التلقائي": "System Default Engine",
+   "أصوات Neural / Samsung / MS": "Neural / Samsung / MS Voices",
+   "أسلوب النبرة (Intonation):": "Intonation Style:",
+   "طبيعي حواري": "Natural Conversational",
+   "رسمي علمي": "Formal Scientific",
+   "ميداني واضح وبطيء": "Clear Slow Field Mode",
+   "نطق الوحدات الهندسية:": "Engineering Units Speech:",
+   "نطق كامل (أوم متر / مللي ثانية)": "Full Spoken Units (ohm meters)",
+   "مختصر كما هو مكتوب": "Short As Written",
+   "تضخيم صوت الكلام في الميدان (Amplify Speech Volume)": "Amplify speech volume in the field",
+   "تفضيل الأصوات المحلية بدون إنترنت (Offline Voices)": "Prefer local offline voices",
+   "تجربة الصوت مباشرة": "Live Voice Preview & Test",
+   "مرحباً بك في منظومة ERT PRO AI 4000. عمق المسح 30 متر والمقاومة 1250 Ω·m.": "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.",
+   "مرحباً بك في منظومة ERT PRO AI 4000. هذا اختبار مباشر لصوت المتحدث الذكي مع ضبط الجنس ونبرة الصوت وسرعة الكلام.": "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.",
+   "استمع لتجربة الصوت الآن": "Play Live Voice Test",
+   "إيقاف": "Stop",
+   "فتح المتحدث الذكي": "Open AI Voice",
+   "استعادة الافتراضي": "Reset Defaults"
   });
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
@@ -14789,7 +14850,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "Résoudre les électrodes rouges et un RMS élevé",
     "How do I export to RES2DINV and Surfer": "Comment exporter vers RES2DINV et Surfer",
     "Current survey summary": "Résumé du levé actuel",
-    "Compare all arrays": "Comparer tous les dispositifs"
+    "Compare all arrays": "Comparer tous les dispositifs",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "Pour en ajouter une : ouvrez le programme dans Microsoft Edge avec Internet, ou dans Windows : Paramètres → Heure et langue → Voix → Ajouter des voix, puis rouvrez le programme.",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "Pour en ajouter une : téléchargez une voix dans les réglages de synthèse vocale de l’appareil, puis rouvrez le programme.",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ Cet appareil n’a pas de voix pour cette langue : le texte ne sera peut-être pas lu.",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ Cet appareil n’a pas de voix d’homme pour cette langue. Voix utilisée :",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ Cet appareil n’a pas de voix de femme pour cette langue. Voix utilisée :",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ Cette voix n’accepte pas de changement de timbre ni de hauteur. La vitesse et le volume fonctionnent.",
+    "Automatic browser voice": "Voix automatique du navigateur",
+    "Pitch {} • Rate {}× • Volume {}%": "Hauteur {} • Vitesse {}× • Volume {}%",
+    "Offline": "Hors ligne",
+    "✨ Auto-select by language & gender": "✨ Choix automatique selon la langue et le genre",
+    "AI Spokesperson Voice Studio": "Studio vocal de l’assistant IA",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 Style iPhone (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Style Android (Google TTS)",
+    "Voice Gender (Male / Female)": "Genre de la voix (homme / femme)",
+    "🔄 Auto": "🔄 Automatique",
+    "👩 Female": "👩 Femme",
+    "👨 Male": "👨 Homme",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "Timbre de la voix (aigu ↔ grave) :",
+    "🔹 High / Thin": "🔹 Aigu",
+    "🔸 Light / Soft": "🔸 Léger / doux",
+    "⚖️ Natural": "⚖️ Naturel",
+    "🟠 Warm / Full": "🟠 Chaud / plein",
+    "🟤 Deep / Bass": "🟤 Grave",
+    "Fine Pitch Control:": "Réglage fin de la hauteur :",
+    "Deep": "Grave",
+    "Thin": "Aigu",
+    "Speaking Rate, Volume & System Voice": "Vitesse, volume et voix du système",
+    "Speaking Rate (Speed):": "Vitesse de la parole :",
+    "Slow": "Lent",
+    "Fast": "Rapide",
+    "Speaker Volume:": "Volume de la voix :",
+    "Choose Installed System Voice:": "Choisir une voix installée sur l’appareil :",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "Réglages iPhone (iOS — Siri et contenu énoncé)",
+    "Siri / Spoken Content Voice Quality:": "Qualité de la voix (Siri / contenu énoncé) :",
+    "Standard (Fast & Light)": "Standard (rapide et légère)",
+    "Enhanced (Recommended)": "Améliorée (conseillée)",
+    "Premium / Neural (Highest Naturalness)": "Premium / neuronale (la plus naturelle)",
+    "Natural Pause Between Sentences:": "Pause naturelle entre les phrases :",
+    "Continuous (0ms)": "Sans pause (0 ms)",
+    "Natural iOS (180ms)": "Naturelle, comme iOS (180 ms)",
+    "Clear & Measured (320ms)": "Claire et posée (320 ms)",
+    "Slow Study Pace (500ms)": "Lente, pour étudier (500 ms)",
+    "Auto-speak replies (Speak Responses)": "Lire les réponses automatiquement",
+    "Speak any message on tap (Speak Selection)": "Lire un message quand on le touche",
+    "Duck app sounds while speaking": "Baisser les sons du programme pendant la parole",
+    "Animate voice orb while speaking": "Animer le témoin vocal pendant la parole",
+    "Android Settings (Google Text-to-Speech Engine)": "Réglages Android (synthèse vocale Google)",
+    "Preferred TTS Engine:": "Moteur vocal préféré :",
+    "System Default Engine": "Moteur par défaut du système",
+    "Neural / Samsung / MS Voices": "Voix neuronales / Samsung / MS",
+    "Intonation Style:": "Style d’intonation :",
+    "Natural Conversational": "Naturel, conversation",
+    "Formal Scientific": "Formel, scientifique",
+    "Clear Slow Field Mode": "Terrain : clair et lent",
+    "Engineering Units Speech:": "Lecture des unités :",
+    "Full Spoken Units (ohm meters)": "En entier (ohms mètres)",
+    "Short As Written": "Abrégée, comme écrite",
+    "Amplify speech volume in the field": "Amplifier la voix sur le terrain",
+    "Prefer local offline voices": "Préférer les voix locales hors ligne",
+    "Live Voice Preview & Test": "Essai de la voix en direct",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "Bienvenue dans ERT PRO AI 4000. La profondeur du levé est de 30 mètres et la résistivité de 1250 Ω·m.",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "Bienvenue dans ERT PRO AI 4000. Ceci est un essai de la voix avec le genre, la hauteur et la vitesse choisis.",
+    "Play Live Voice Test": "Écouter la voix maintenant",
+    "Stop": "Arrêter",
+    "Open AI Voice": "Ouvrir l’assistant vocal",
+    "Reset Defaults": "Valeurs par défaut"
   }, es:{
     "Files and saving": "Archivos y guardado",
     "AI report and sharing": "Informe con IA y compartir",
@@ -16625,7 +16752,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "Resolver electrodos rojos y RMS alto",
     "How do I export to RES2DINV and Surfer": "Cómo exportar a RES2DINV y Surfer",
     "Current survey summary": "Resumen del levantamiento actual",
-    "Compare all arrays": "Comparar todos los arreglos"
+    "Compare all arrays": "Comparar todos los arreglos",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "Para añadir una: abra el programa en Microsoft Edge con internet, o en Windows: Configuración → Hora e idioma → Voz → Agregar voces, y vuelva a abrir el programa.",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "Para añadir una: descargue una voz en los ajustes de texto a voz del dispositivo y vuelva a abrir el programa.",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ Este dispositivo no tiene voz para este idioma, por lo que quizá no se lea el texto.",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ Este dispositivo no tiene voz masculina para este idioma. En uso ahora:",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ Este dispositivo no tiene voz femenina para este idioma. En uso ahora:",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ Esta voz no admite cambios de timbre ni de tono. La velocidad y el volumen sí funcionan.",
+    "Automatic browser voice": "Voz automática del navegador",
+    "Pitch {} • Rate {}× • Volume {}%": "Tono {} • Velocidad {}× • Volumen {}%",
+    "Offline": "Sin conexión",
+    "✨ Auto-select by language & gender": "✨ Selección automática por idioma y género",
+    "AI Spokesperson Voice Studio": "Estudio de voz del asistente de IA",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 Estilo iPhone (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Estilo Android (Google TTS)",
+    "Voice Gender (Male / Female)": "Género de la voz (masculina / femenina)",
+    "🔄 Auto": "🔄 Automática",
+    "👩 Female": "👩 Femenina",
+    "👨 Male": "👨 Masculina",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "Timbre de la voz (aguda ↔ grave):",
+    "🔹 High / Thin": "🔹 Aguda",
+    "🔸 Light / Soft": "🔸 Suave",
+    "⚖️ Natural": "⚖️ Natural",
+    "🟠 Warm / Full": "🟠 Cálida / llena",
+    "🟤 Deep / Bass": "🟤 Grave / profunda",
+    "Fine Pitch Control:": "Ajuste fino del tono:",
+    "Deep": "Grave",
+    "Thin": "Aguda",
+    "Speaking Rate, Volume & System Voice": "Velocidad, volumen y voz del sistema",
+    "Speaking Rate (Speed):": "Velocidad del habla:",
+    "Slow": "Lento",
+    "Fast": "Rápido",
+    "Speaker Volume:": "Volumen de la voz:",
+    "Choose Installed System Voice:": "Elegir una voz instalada en el dispositivo:",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "Ajustes de iPhone (iOS — Siri y contenido leído)",
+    "Siri / Spoken Content Voice Quality:": "Calidad de la voz (Siri / contenido leído):",
+    "Standard (Fast & Light)": "Estándar (rápida y ligera)",
+    "Enhanced (Recommended)": "Mejorada (recomendada)",
+    "Premium / Neural (Highest Naturalness)": "Premium / neuronal (la más natural)",
+    "Natural Pause Between Sentences:": "Pausa natural entre frases:",
+    "Continuous (0ms)": "Sin pausa (0 ms)",
+    "Natural iOS (180ms)": "Natural, como iOS (180 ms)",
+    "Clear & Measured (320ms)": "Clara y pausada (320 ms)",
+    "Slow Study Pace (500ms)": "Lenta, para estudiar (500 ms)",
+    "Auto-speak replies (Speak Responses)": "Leer las respuestas automáticamente",
+    "Speak any message on tap (Speak Selection)": "Leer un mensaje al tocarlo",
+    "Duck app sounds while speaking": "Bajar los sonidos del programa mientras habla",
+    "Animate voice orb while speaking": "Animar el indicador de voz mientras habla",
+    "Android Settings (Google Text-to-Speech Engine)": "Ajustes de Android (texto a voz de Google)",
+    "Preferred TTS Engine:": "Motor de voz preferido:",
+    "System Default Engine": "Motor predeterminado del sistema",
+    "Neural / Samsung / MS Voices": "Voces neuronales / Samsung / MS",
+    "Intonation Style:": "Estilo de entonación:",
+    "Natural Conversational": "Natural, conversación",
+    "Formal Scientific": "Formal, científico",
+    "Clear Slow Field Mode": "Campo: claro y lento",
+    "Engineering Units Speech:": "Lectura de las unidades:",
+    "Full Spoken Units (ohm meters)": "Completa (ohmios metro)",
+    "Short As Written": "Abreviada, como está escrita",
+    "Amplify speech volume in the field": "Amplificar la voz en el campo",
+    "Prefer local offline voices": "Preferir voces locales sin conexión",
+    "Live Voice Preview & Test": "Prueba de la voz en directo",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "Bienvenido a ERT PRO AI 4000. La profundidad del levantamiento es de 30 metros y la resistividad de 1250 Ω·m.",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "Bienvenido a ERT PRO AI 4000. Esta es una prueba de la voz con el género, el tono y la velocidad elegidos.",
+    "Play Live Voice Test": "Escuchar la voz ahora",
+    "Stop": "Detener",
+    "Open AI Voice": "Abrir el asistente de voz",
+    "Reset Defaults": "Restablecer valores"
   }, de:{
     "Files and saving": "Dateien und Speichern",
     "AI report and sharing": "KI-Bericht und Teilen",
@@ -18461,7 +18654,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "Rote Elektroden und hohen RMS beheben",
     "How do I export to RES2DINV and Surfer": "Wie exportiere ich nach RES2DINV und Surfer",
     "Current survey summary": "Zusammenfassung der aktuellen Messung",
-    "Compare all arrays": "Alle Anordnungen vergleichen"
+    "Compare all arrays": "Alle Anordnungen vergleichen",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "So fügen Sie eine hinzu: Öffnen Sie das Programm in Microsoft Edge mit Internet oder in Windows: Einstellungen → Zeit und Sprache → Spracherkennung → Stimmen hinzufügen, und öffnen Sie das Programm dann neu.",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "So fügen Sie eine hinzu: Laden Sie in den Sprachausgabe-Einstellungen des Geräts eine Stimme herunter und öffnen Sie das Programm neu.",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ Auf diesem Gerät gibt es keine Stimme für diese Sprache; der Text wird möglicherweise nicht gesprochen.",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ Auf diesem Gerät gibt es keine Männerstimme für diese Sprache. Jetzt verwendet:",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ Auf diesem Gerät gibt es keine Frauenstimme für diese Sprache. Jetzt verwendet:",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ Bei dieser Stimme lassen sich Klangfarbe und Tonhöhe nicht ändern. Tempo und Lautstärke funktionieren.",
+    "Automatic browser voice": "Automatische Browserstimme",
+    "Pitch {} • Rate {}× • Volume {}%": "Tonhöhe {} • Tempo {}× • Lautstärke {}%",
+    "Offline": "Offline",
+    "✨ Auto-select by language & gender": "✨ Automatisch nach Sprache und Geschlecht",
+    "AI Spokesperson Voice Studio": "Stimmstudio des KI-Assistenten",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 iPhone-Stil (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Android-Stil (Google TTS)",
+    "Voice Gender (Male / Female)": "Geschlecht der Stimme (Mann / Frau)",
+    "🔄 Auto": "🔄 Automatisch",
+    "👩 Female": "👩 Frau",
+    "👨 Male": "👨 Mann",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "Klangfarbe der Stimme (hell ↔ tief):",
+    "🔹 High / Thin": "🔹 Hoch / hell",
+    "🔸 Light / Soft": "🔸 Leicht / sanft",
+    "⚖️ Natural": "⚖️ Natürlich",
+    "🟠 Warm / Full": "🟠 Warm / voll",
+    "🟤 Deep / Bass": "🟤 Tief / Bass",
+    "Fine Pitch Control:": "Feineinstellung der Tonhöhe:",
+    "Deep": "Tief",
+    "Thin": "Hell",
+    "Speaking Rate, Volume & System Voice": "Tempo, Lautstärke und Systemstimme",
+    "Speaking Rate (Speed):": "Sprechtempo:",
+    "Slow": "Langsam",
+    "Fast": "Schnell",
+    "Speaker Volume:": "Lautstärke der Stimme:",
+    "Choose Installed System Voice:": "Installierte Systemstimme wählen:",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "iPhone-Einstellungen (iOS — Siri und gesprochene Inhalte)",
+    "Siri / Spoken Content Voice Quality:": "Stimmqualität (Siri / gesprochene Inhalte):",
+    "Standard (Fast & Light)": "Standard (schnell und klein)",
+    "Enhanced (Recommended)": "Erweitert (empfohlen)",
+    "Premium / Neural (Highest Naturalness)": "Premium / neuronal (am natürlichsten)",
+    "Natural Pause Between Sentences:": "Natürliche Pause zwischen Sätzen:",
+    "Continuous (0ms)": "Ohne Pause (0 ms)",
+    "Natural iOS (180ms)": "Natürlich wie iOS (180 ms)",
+    "Clear & Measured (320ms)": "Klar und ruhig (320 ms)",
+    "Slow Study Pace (500ms)": "Langsam zum Lernen (500 ms)",
+    "Auto-speak replies (Speak Responses)": "Antworten automatisch vorlesen",
+    "Speak any message on tap (Speak Selection)": "Nachricht beim Antippen vorlesen",
+    "Duck app sounds while speaking": "Programmtöne beim Sprechen leiser stellen",
+    "Animate voice orb while speaking": "Sprachanzeige beim Sprechen animieren",
+    "Android Settings (Google Text-to-Speech Engine)": "Android-Einstellungen (Google Sprachausgabe)",
+    "Preferred TTS Engine:": "Bevorzugte Sprach-Engine:",
+    "System Default Engine": "Standard-Engine des Systems",
+    "Neural / Samsung / MS Voices": "Neuronale / Samsung- / MS-Stimmen",
+    "Intonation Style:": "Art der Betonung:",
+    "Natural Conversational": "Natürlich, im Gespräch",
+    "Formal Scientific": "Förmlich, wissenschaftlich",
+    "Clear Slow Field Mode": "Gelände: klar und langsam",
+    "Engineering Units Speech:": "Aussprache der Einheiten:",
+    "Full Spoken Units (ohm meters)": "Ausgesprochen (Ohmmeter)",
+    "Short As Written": "Kurz, wie geschrieben",
+    "Amplify speech volume in the field": "Stimme im Gelände verstärken",
+    "Prefer local offline voices": "Lokale Offline-Stimmen bevorzugen",
+    "Live Voice Preview & Test": "Stimme direkt testen",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "Willkommen bei ERT PRO AI 4000. Die Messtiefe beträgt 30 Meter und der spezifische Widerstand 1250 Ω·m.",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "Willkommen bei ERT PRO AI 4000. Dies ist ein Stimmtest mit dem gewählten Geschlecht, der Tonhöhe und dem Sprechtempo.",
+    "Play Live Voice Test": "Stimme jetzt anhören",
+    "Stop": "Stopp",
+    "Open AI Voice": "Sprachassistent öffnen",
+    "Reset Defaults": "Standard wiederherstellen"
   }, tr:{
     "Files and saving": "Dosyalar ve kayıt",
     "AI report and sharing": "AI raporu ve paylaşım",
@@ -20297,7 +20556,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "Kırmızı elektrotları ve yüksek RMS değerini düzelt",
     "How do I export to RES2DINV and Surfer": "RES2DINV ve Surfer için nasıl dışa aktarırım",
     "Current survey summary": "Mevcut tarama özeti",
-    "Compare all arrays": "Tüm dizilimleri karşılaştır"
+    "Compare all arrays": "Tüm dizilimleri karşılaştır",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "Eklemek için: programı internet varken Microsoft Edge ile açın veya Windows'ta: Ayarlar → Zaman ve dil → Konuşma → Ses ekle, ardından programı yeniden açın.",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "Eklemek için: cihazın metin okuma ayarlarından bir ses indirin, ardından programı yeniden açın.",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ Bu cihazda bu dil için ses yok; metin okunmayabilir.",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ Bu cihazda bu dil için erkek sesi yok. Şu an kullanılan:",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ Bu cihazda bu dil için kadın sesi yok. Şu an kullanılan:",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ Bu seste kalınlık ve perde değiştirilemez. Hız ve ses düzeyi çalışır.",
+    "Automatic browser voice": "Tarayıcının otomatik sesi",
+    "Pitch {} • Rate {}× • Volume {}%": "Perde {} • Hız {}× • Ses {}%",
+    "Offline": "Çevrimdışı",
+    "✨ Auto-select by language & gender": "✨ Dile ve cinsiyete göre otomatik seçim",
+    "AI Spokesperson Voice Studio": "Yapay zekâ asistanı ses stüdyosu",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 iPhone tarzı (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Android tarzı (Google TTS)",
+    "Voice Gender (Male / Female)": "Sesin cinsiyeti (erkek / kadın)",
+    "🔄 Auto": "🔄 Otomatik",
+    "👩 Female": "👩 Kadın",
+    "👨 Male": "👨 Erkek",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "Sesin kalınlığı ve tınısı (ince ↔ kalın):",
+    "🔹 High / Thin": "🔹 Tiz / ince",
+    "🔸 Light / Soft": "🔸 Hafif / yumuşak",
+    "⚖️ Natural": "⚖️ Doğal",
+    "🟠 Warm / Full": "🟠 Sıcak / dolgun",
+    "🟤 Deep / Bass": "🟤 Kalın / bas",
+    "Fine Pitch Control:": "Perde ince ayarı:",
+    "Deep": "Kalın",
+    "Thin": "İnce",
+    "Speaking Rate, Volume & System Voice": "Hız, ses düzeyi ve sistem sesi",
+    "Speaking Rate (Speed):": "Konuşma hızı:",
+    "Slow": "Yavaş",
+    "Fast": "Hızlı",
+    "Speaker Volume:": "Konuşma ses düzeyi:",
+    "Choose Installed System Voice:": "Cihazda yüklü bir ses seçin:",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "iPhone ayarları (iOS — Siri ve seslendirilen içerik)",
+    "Siri / Spoken Content Voice Quality:": "Ses kalitesi (Siri / seslendirilen içerik):",
+    "Standard (Fast & Light)": "Standart (hızlı ve hafif)",
+    "Enhanced (Recommended)": "Geliştirilmiş (önerilen)",
+    "Premium / Neural (Highest Naturalness)": "Premium / nöral (en doğal)",
+    "Natural Pause Between Sentences:": "Cümleler arası doğal duraklama:",
+    "Continuous (0ms)": "Duraklamasız (0 ms)",
+    "Natural iOS (180ms)": "iOS gibi doğal (180 ms)",
+    "Clear & Measured (320ms)": "Net ve sakin (320 ms)",
+    "Slow Study Pace (500ms)": "Çalışma için yavaş (500 ms)",
+    "Auto-speak replies (Speak Responses)": "Yanıtları otomatik seslendir",
+    "Speak any message on tap (Speak Selection)": "Dokunulan mesajı seslendir",
+    "Duck app sounds while speaking": "Konuşurken program seslerini kıs",
+    "Animate voice orb while speaking": "Konuşurken ses göstergesini canlandır",
+    "Android Settings (Google Text-to-Speech Engine)": "Android ayarları (Google metin okuma)",
+    "Preferred TTS Engine:": "Tercih edilen ses motoru:",
+    "System Default Engine": "Sistemin varsayılan motoru",
+    "Neural / Samsung / MS Voices": "Nöral / Samsung / MS sesleri",
+    "Intonation Style:": "Tonlama biçimi:",
+    "Natural Conversational": "Doğal sohbet",
+    "Formal Scientific": "Resmî, bilimsel",
+    "Clear Slow Field Mode": "Saha: net ve yavaş",
+    "Engineering Units Speech:": "Birimlerin okunuşu:",
+    "Full Spoken Units (ohm meters)": "Tam okunuş (ohm metre)",
+    "Short As Written": "Yazıldığı gibi kısa",
+    "Amplify speech volume in the field": "Sahada konuşma sesini yükselt",
+    "Prefer local offline voices": "Yerel çevrimdışı sesleri tercih et",
+    "Live Voice Preview & Test": "Sesi canlı deneyin",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "ERT PRO AI 4000'e hoş geldiniz. Ölçüm derinliği 30 metre, özdirenç 1250 Ω·m.",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "ERT PRO AI 4000'e hoş geldiniz. Bu, seçtiğiniz cinsiyet, perde ve konuşma hızıyla yapılan bir ses denemesidir.",
+    "Play Live Voice Test": "Sesi şimdi dinle",
+    "Stop": "Durdur",
+    "Open AI Voice": "Sesli asistanı aç",
+    "Reset Defaults": "Varsayılana dön"
   }, zh:{
     "Files and saving": "文件与保存",
     "AI report and sharing": "AI 报告与分享",
@@ -22136,7 +22461,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "解决红色电极和 RMS 过高",
     "How do I export to RES2DINV and Surfer": "如何导出到 RES2DINV 和 Surfer",
     "Current survey summary": "当前测量摘要",
-    "Compare all arrays": "比较所有装置"
+    "Compare all arrays": "比较所有装置",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "添加方法：联网时用 Microsoft Edge 打开本程序；或在 Windows 中依次进入：设置 → 时间和语言 → 语音 → 添加语音，然后重新打开程序。",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "添加方法：在设备的文字转语音设置中下载语音，然后重新打开程序。",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ 此设备没有该语言的语音，文字可能无法朗读。",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ 此设备没有该语言的男声。当前使用：",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ 此设备没有该语言的女声。当前使用：",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ 此语音不支持调整音色或音高。语速和音量可以调整。",
+    "Automatic browser voice": "浏览器自动语音",
+    "Pitch {} • Rate {}× • Volume {}%": "音高 {} • 语速 {}× • 音量 {}%",
+    "Offline": "离线",
+    "✨ Auto-select by language & gender": "✨ 按语言和性别自动选择",
+    "AI Spokesperson Voice Studio": "AI 助手语音工作室",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 iPhone 风格 (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Android 风格 (Google TTS)",
+    "Voice Gender (Male / Female)": "语音性别（男声 / 女声）",
+    "🔄 Auto": "🔄 自动",
+    "👩 Female": "👩 女声",
+    "👨 Male": "👨 男声",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "音色（细 ↔ 低沉）：",
+    "🔹 High / Thin": "🔹 尖细",
+    "🔸 Light / Soft": "🔸 轻柔",
+    "⚖️ Natural": "⚖️ 自然",
+    "🟠 Warm / Full": "🟠 温暖饱满",
+    "🟤 Deep / Bass": "🟤 低沉",
+    "Fine Pitch Control:": "音高微调：",
+    "Deep": "低沉",
+    "Thin": "尖细",
+    "Speaking Rate, Volume & System Voice": "语速、音量与系统语音",
+    "Speaking Rate (Speed):": "语速：",
+    "Slow": "慢",
+    "Fast": "快",
+    "Speaker Volume:": "语音音量：",
+    "Choose Installed System Voice:": "选择设备上已安装的语音：",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "iPhone 设置（iOS — Siri 与朗读内容）",
+    "Siri / Spoken Content Voice Quality:": "语音质量（Siri / 朗读内容）：",
+    "Standard (Fast & Light)": "标准（快速、轻量）",
+    "Enhanced (Recommended)": "增强（推荐）",
+    "Premium / Neural (Highest Naturalness)": "高级 / 神经网络（最自然）",
+    "Natural Pause Between Sentences:": "句间自然停顿：",
+    "Continuous (0ms)": "连续 (0 ms)",
+    "Natural iOS (180ms)": "自然，如 iOS (180 ms)",
+    "Clear & Measured (320ms)": "清晰从容 (320 ms)",
+    "Slow Study Pace (500ms)": "慢速，适合学习 (500 ms)",
+    "Auto-speak replies (Speak Responses)": "自动朗读回答",
+    "Speak any message on tap (Speak Selection)": "点击消息即可朗读",
+    "Duck app sounds while speaking": "朗读时降低程序音量",
+    "Animate voice orb while speaking": "朗读时显示语音动画",
+    "Android Settings (Google Text-to-Speech Engine)": "Android 设置（Google 文字转语音）",
+    "Preferred TTS Engine:": "首选语音引擎：",
+    "System Default Engine": "系统默认引擎",
+    "Neural / Samsung / MS Voices": "神经网络 / Samsung / MS 语音",
+    "Intonation Style:": "语调风格：",
+    "Natural Conversational": "自然对话",
+    "Formal Scientific": "正式科学",
+    "Clear Slow Field Mode": "野外：清晰缓慢",
+    "Engineering Units Speech:": "单位读法：",
+    "Full Spoken Units (ohm meters)": "完整读出（欧姆米）",
+    "Short As Written": "按书写简读",
+    "Amplify speech volume in the field": "在野外增大语音音量",
+    "Prefer local offline voices": "优先使用本地离线语音",
+    "Live Voice Preview & Test": "实时试听",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "欢迎使用 ERT PRO AI 4000。测量深度为 30 米，电阻率为 1250 Ω·m。",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "欢迎使用 ERT PRO AI 4000。这是按您选择的性别、音高和语速进行的语音测试。",
+    "Play Live Voice Test": "立即试听",
+    "Stop": "停止",
+    "Open AI Voice": "打开语音助手",
+    "Reset Defaults": "恢复默认"
   }, ja:{
     "Files and saving": "ファイルと保存",
     "AI report and sharing": "AI 報告書と共有",
@@ -23975,7 +24366,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "赤い電極と高い RMS を解決",
     "How do I export to RES2DINV and Surfer": "RES2DINV と Surfer への出力方法",
     "Current survey summary": "現在の測定のまとめ",
-    "Compare all arrays": "すべての配置を比較"
+    "Compare all arrays": "すべての配置を比較",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "追加方法：インターネットに接続して Microsoft Edge でプログラムを開くか、Windows の 設定 → 時刻と言語 → 音声認識 → 音声の追加 で追加し、プログラムを開き直してください。",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "追加方法：端末のテキスト読み上げ設定で音声をダウンロードし、プログラムを開き直してください。",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ この端末にはこの言語の音声がないため、読み上げられないことがあります。",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ この端末にはこの言語の男性の声がありません。使用中：",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ この端末にはこの言語の女性の声がありません。使用中：",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ この音声では声の太さと高さを変更できません。速度と音量は変更できます。",
+    "Automatic browser voice": "ブラウザーの自動音声",
+    "Pitch {} • Rate {}× • Volume {}%": "高さ {} • 速度 {}× • 音量 {}%",
+    "Offline": "オフライン",
+    "✨ Auto-select by language & gender": "✨ 言語と性別で自動選択",
+    "AI Spokesperson Voice Studio": "AI アシスタント音声スタジオ",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 iPhone 風 (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Android 風 (Google TTS)",
+    "Voice Gender (Male / Female)": "声の性別（男性 / 女性）",
+    "🔄 Auto": "🔄 自動",
+    "👩 Female": "👩 女性",
+    "👨 Male": "👨 男性",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "声の太さと音色（細い ↔ 太い）：",
+    "🔹 High / Thin": "🔹 高く細い",
+    "🔸 Light / Soft": "🔸 軽く柔らか",
+    "⚖️ Natural": "⚖️ 自然",
+    "🟠 Warm / Full": "🟠 温かく豊か",
+    "🟤 Deep / Bass": "🟤 低く太い",
+    "Fine Pitch Control:": "高さの微調整：",
+    "Deep": "太い",
+    "Thin": "細い",
+    "Speaking Rate, Volume & System Voice": "速度・音量・システム音声",
+    "Speaking Rate (Speed):": "話す速度：",
+    "Slow": "遅い",
+    "Fast": "速い",
+    "Speaker Volume:": "音声の音量：",
+    "Choose Installed System Voice:": "端末にある音声を選択：",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "iPhone の設定（iOS — Siri と読み上げコンテンツ）",
+    "Siri / Spoken Content Voice Quality:": "音声の品質（Siri / 読み上げコンテンツ）：",
+    "Standard (Fast & Light)": "標準（速くて軽い）",
+    "Enhanced (Recommended)": "拡張（推奨）",
+    "Premium / Neural (Highest Naturalness)": "プレミアム / ニューラル（最も自然）",
+    "Natural Pause Between Sentences:": "文と文の間の自然な休止：",
+    "Continuous (0ms)": "休止なし (0 ms)",
+    "Natural iOS (180ms)": "iOS のように自然 (180 ms)",
+    "Clear & Measured (320ms)": "はっきり落ち着いて (320 ms)",
+    "Slow Study Pace (500ms)": "学習向けにゆっくり (500 ms)",
+    "Auto-speak replies (Speak Responses)": "回答を自動で読み上げる",
+    "Speak any message on tap (Speak Selection)": "メッセージを押すと読み上げる",
+    "Duck app sounds while speaking": "読み上げ中はプログラムの音を下げる",
+    "Animate voice orb while speaking": "読み上げ中に音声マークを動かす",
+    "Android Settings (Google Text-to-Speech Engine)": "Android の設定（Google テキスト読み上げ）",
+    "Preferred TTS Engine:": "優先する音声エンジン：",
+    "System Default Engine": "システム標準のエンジン",
+    "Neural / Samsung / MS Voices": "ニューラル / Samsung / MS の音声",
+    "Intonation Style:": "抑揚のスタイル：",
+    "Natural Conversational": "自然な会話調",
+    "Formal Scientific": "改まった科学調",
+    "Clear Slow Field Mode": "現場向け：はっきりゆっくり",
+    "Engineering Units Speech:": "単位の読み方：",
+    "Full Spoken Units (ohm meters)": "省略せずに読む（オームメートル）",
+    "Short As Written": "表記どおりに短く",
+    "Amplify speech volume in the field": "現場で音声を大きくする",
+    "Prefer local offline voices": "端末内のオフライン音声を優先",
+    "Live Voice Preview & Test": "音声をすぐに試す",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "ERT PRO AI 4000 へようこそ。測定深度は 30 メートル、比抵抗は 1250 Ω·m です。",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "ERT PRO AI 4000 へようこそ。選択した性別、高さ、速度での音声テストです。",
+    "Play Live Voice Test": "今すぐ聞いてみる",
+    "Stop": "停止",
+    "Open AI Voice": "音声アシスタントを開く",
+    "Reset Defaults": "初期設定に戻す"
   }, ko:{
     "Files and saving": "파일과 저장",
     "AI report and sharing": "AI 보고서와 공유",
@@ -25814,7 +26271,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "빨간 전극과 높은 RMS 해결",
     "How do I export to RES2DINV and Surfer": "RES2DINV와 Surfer로 내보내는 방법",
     "Current survey summary": "현재 측정 요약",
-    "Compare all arrays": "모든 배열 비교"
+    "Compare all arrays": "모든 배열 비교",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "추가 방법: 인터넷에 연결하여 Microsoft Edge에서 프로그램을 열거나, Windows의 설정 → 시간 및 언어 → 음성 → 음성 추가에서 추가한 뒤 프로그램을 다시 여세요.",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "추가 방법: 기기의 텍스트 음성 변환 설정에서 음성을 내려받은 뒤 프로그램을 다시 여세요.",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ 이 기기에는 이 언어의 음성이 없어 텍스트를 읽지 못할 수 있습니다.",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ 이 기기에는 이 언어의 남성 음성이 없습니다. 현재 사용 중:",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ 이 기기에는 이 언어의 여성 음성이 없습니다. 현재 사용 중:",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ 이 음성은 음색과 높낮이를 바꿀 수 없습니다. 속도와 음량은 조절됩니다.",
+    "Automatic browser voice": "브라우저 자동 음성",
+    "Pitch {} • Rate {}× • Volume {}%": "높낮이 {} • 속도 {}× • 음량 {}%",
+    "Offline": "오프라인",
+    "✨ Auto-select by language & gender": "✨ 언어와 성별에 따라 자동 선택",
+    "AI Spokesperson Voice Studio": "AI 도우미 음성 스튜디오",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 iPhone 스타일 (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Android 스타일 (Google TTS)",
+    "Voice Gender (Male / Female)": "음성 성별 (남성 / 여성)",
+    "🔄 Auto": "🔄 자동",
+    "👩 Female": "👩 여성",
+    "👨 Male": "👨 남성",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "음색 (가는 ↔ 굵은):",
+    "🔹 High / Thin": "🔹 높고 가늘게",
+    "🔸 Light / Soft": "🔸 가볍고 부드럽게",
+    "⚖️ Natural": "⚖️ 자연스럽게",
+    "🟠 Warm / Full": "🟠 따뜻하고 풍부하게",
+    "🟤 Deep / Bass": "🟤 낮고 굵게",
+    "Fine Pitch Control:": "높낮이 미세 조정:",
+    "Deep": "굵게",
+    "Thin": "가늘게",
+    "Speaking Rate, Volume & System Voice": "속도, 음량, 시스템 음성",
+    "Speaking Rate (Speed):": "말하기 속도:",
+    "Slow": "느리게",
+    "Fast": "빠르게",
+    "Speaker Volume:": "음성 음량:",
+    "Choose Installed System Voice:": "기기에 설치된 음성 선택:",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "iPhone 설정 (iOS — Siri 및 말하기 콘텐츠)",
+    "Siri / Spoken Content Voice Quality:": "음성 품질 (Siri / 말하기 콘텐츠):",
+    "Standard (Fast & Light)": "표준 (빠르고 가벼움)",
+    "Enhanced (Recommended)": "고품질 (권장)",
+    "Premium / Neural (Highest Naturalness)": "프리미엄 / 신경망 (가장 자연스러움)",
+    "Natural Pause Between Sentences:": "문장 사이 자연스러운 쉼:",
+    "Continuous (0ms)": "쉼 없음 (0 ms)",
+    "Natural iOS (180ms)": "iOS처럼 자연스럽게 (180 ms)",
+    "Clear & Measured (320ms)": "또렷하고 차분하게 (320 ms)",
+    "Slow Study Pace (500ms)": "학습용으로 느리게 (500 ms)",
+    "Auto-speak replies (Speak Responses)": "답변 자동으로 읽기",
+    "Speak any message on tap (Speak Selection)": "메시지를 누르면 읽기",
+    "Duck app sounds while speaking": "말하는 동안 프로그램 소리 줄이기",
+    "Animate voice orb while speaking": "말하는 동안 음성 표시 움직이기",
+    "Android Settings (Google Text-to-Speech Engine)": "Android 설정 (Google 텍스트 음성 변환)",
+    "Preferred TTS Engine:": "선호 음성 엔진:",
+    "System Default Engine": "시스템 기본 엔진",
+    "Neural / Samsung / MS Voices": "신경망 / Samsung / MS 음성",
+    "Intonation Style:": "억양 방식:",
+    "Natural Conversational": "자연스러운 대화체",
+    "Formal Scientific": "격식 있는 과학체",
+    "Clear Slow Field Mode": "현장용: 또렷하고 느리게",
+    "Engineering Units Speech:": "단위 읽기:",
+    "Full Spoken Units (ohm meters)": "전체로 읽기 (옴미터)",
+    "Short As Written": "표기대로 짧게",
+    "Amplify speech volume in the field": "현장에서 음성 크게 하기",
+    "Prefer local offline voices": "기기의 오프라인 음성 우선",
+    "Live Voice Preview & Test": "음성 바로 들어 보기",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "ERT PRO AI 4000에 오신 것을 환영합니다. 측정 깊이는 30미터, 비저항은 1250 Ω·m입니다.",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "ERT PRO AI 4000에 오신 것을 환영합니다. 선택한 성별, 높낮이, 속도로 들려 드리는 음성 시험입니다.",
+    "Play Live Voice Test": "지금 들어 보기",
+    "Stop": "중지",
+    "Open AI Voice": "음성 도우미 열기",
+    "Reset Defaults": "기본값으로 되돌리기"
   }, pt:{
     "Files and saving": "Arquivos e salvamento",
     "AI report and sharing": "Relatório de IA e compartilhamento",
@@ -27653,7 +28176,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "Resolver eletrodos vermelhos e RMS alto",
     "How do I export to RES2DINV and Surfer": "Como exportar para RES2DINV e Surfer",
     "Current survey summary": "Resumo do levantamento atual",
-    "Compare all arrays": "Comparar todos os arranjos"
+    "Compare all arrays": "Comparar todos os arranjos",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "Para adicionar uma: abra o programa no Microsoft Edge com internet, ou no Windows: Configurações → Hora e idioma → Fala → Adicionar vozes, e abra o programa de novo.",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "Para adicionar uma: baixe uma voz nas configurações de texto para fala do dispositivo e abra o programa de novo.",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ Este dispositivo não tem voz para este idioma, então o texto pode não ser falado.",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ Este dispositivo não tem voz masculina para este idioma. Em uso agora:",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ Este dispositivo não tem voz feminina para este idioma. Em uso agora:",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ Esta voz não aceita mudanças de timbre nem de tom. A velocidade e o volume funcionam.",
+    "Automatic browser voice": "Voz automática do navegador",
+    "Pitch {} • Rate {}× • Volume {}%": "Tom {} • Velocidade {}× • Volume {}%",
+    "Offline": "Offline",
+    "✨ Auto-select by language & gender": "✨ Seleção automática por idioma e gênero",
+    "AI Spokesperson Voice Studio": "Estúdio de voz do assistente de IA",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 Estilo iPhone (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Estilo Android (Google TTS)",
+    "Voice Gender (Male / Female)": "Gênero da voz (masculina / feminina)",
+    "🔄 Auto": "🔄 Automática",
+    "👩 Female": "👩 Feminina",
+    "👨 Male": "👨 Masculina",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "Timbre da voz (fina ↔ grave):",
+    "🔹 High / Thin": "🔹 Aguda / fina",
+    "🔸 Light / Soft": "🔸 Leve / suave",
+    "⚖️ Natural": "⚖️ Natural",
+    "🟠 Warm / Full": "🟠 Quente / cheia",
+    "🟤 Deep / Bass": "🟤 Grave / baixa",
+    "Fine Pitch Control:": "Ajuste fino do tom:",
+    "Deep": "Grave",
+    "Thin": "Fina",
+    "Speaking Rate, Volume & System Voice": "Velocidade, volume e voz do sistema",
+    "Speaking Rate (Speed):": "Velocidade da fala:",
+    "Slow": "Lenta",
+    "Fast": "Rápida",
+    "Speaker Volume:": "Volume da voz:",
+    "Choose Installed System Voice:": "Escolher uma voz instalada no dispositivo:",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "Ajustes do iPhone (iOS — Siri e conteúdo falado)",
+    "Siri / Spoken Content Voice Quality:": "Qualidade da voz (Siri / conteúdo falado):",
+    "Standard (Fast & Light)": "Padrão (rápida e leve)",
+    "Enhanced (Recommended)": "Aprimorada (recomendada)",
+    "Premium / Neural (Highest Naturalness)": "Premium / neural (a mais natural)",
+    "Natural Pause Between Sentences:": "Pausa natural entre frases:",
+    "Continuous (0ms)": "Sem pausa (0 ms)",
+    "Natural iOS (180ms)": "Natural, como no iOS (180 ms)",
+    "Clear & Measured (320ms)": "Clara e pausada (320 ms)",
+    "Slow Study Pace (500ms)": "Lenta, para estudo (500 ms)",
+    "Auto-speak replies (Speak Responses)": "Falar as respostas automaticamente",
+    "Speak any message on tap (Speak Selection)": "Falar a mensagem ao tocar nela",
+    "Duck app sounds while speaking": "Baixar os sons do programa durante a fala",
+    "Animate voice orb while speaking": "Animar o indicador de voz durante a fala",
+    "Android Settings (Google Text-to-Speech Engine)": "Configurações do Android (texto para fala do Google)",
+    "Preferred TTS Engine:": "Mecanismo de voz preferido:",
+    "System Default Engine": "Mecanismo padrão do sistema",
+    "Neural / Samsung / MS Voices": "Vozes neurais / Samsung / MS",
+    "Intonation Style:": "Estilo de entonação:",
+    "Natural Conversational": "Natural, de conversa",
+    "Formal Scientific": "Formal, científico",
+    "Clear Slow Field Mode": "Campo: claro e lento",
+    "Engineering Units Speech:": "Leitura das unidades:",
+    "Full Spoken Units (ohm meters)": "Por extenso (ohms metro)",
+    "Short As Written": "Abreviada, como está escrita",
+    "Amplify speech volume in the field": "Amplificar a voz em campo",
+    "Prefer local offline voices": "Preferir vozes locais offline",
+    "Live Voice Preview & Test": "Teste da voz ao vivo",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "Bem-vindo ao ERT PRO AI 4000. A profundidade do levantamento é de 30 metros e a resistividade é de 1250 Ω·m.",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "Bem-vindo ao ERT PRO AI 4000. Este é um teste da voz com o gênero, o tom e a velocidade escolhidos.",
+    "Play Live Voice Test": "Ouvir a voz agora",
+    "Stop": "Parar",
+    "Open AI Voice": "Abrir o assistente de voz",
+    "Reset Defaults": "Restaurar padrão"
   }, ru:{
     "Files and saving": "Файлы и сохранение",
     "AI report and sharing": "Отчёт ИИ и отправка",
@@ -29489,7 +30078,73 @@ const L10N = (() => {
     "Solve red electrodes and high RMS": "Устранить красные электроды и высокий RMS",
     "How do I export to RES2DINV and Surfer": "Как экспортировать в RES2DINV и Surfer",
     "Current survey summary": "Сводка текущей съёмки",
-    "Compare all arrays": "Сравнить все установки"
+    "Compare all arrays": "Сравнить все установки",
+    "To add one: open the program in Microsoft Edge with internet, or in Windows: Settings → Time & language → Speech → Add voices, then reopen the program.": "Как добавить: откройте программу в Microsoft Edge при включённом интернете или в Windows: Параметры → Время и язык → Речь → Добавить голоса, затем снова откройте программу.",
+    "To add one: download a voice in the text-to-speech settings of the device, then reopen the program.": "Как добавить: загрузите голос в настройках синтеза речи устройства, затем снова откройте программу.",
+    "⚠️ This device has no voice for this language, so the text may not be spoken.": "⚠️ На этом устройстве нет голоса для этого языка, поэтому текст может не прозвучать.",
+    "⚠️ This device has no male voice for this language. In use now:": "⚠️ На этом устройстве нет мужского голоса для этого языка. Сейчас используется:",
+    "⚠️ This device has no female voice for this language. In use now:": "⚠️ На этом устройстве нет женского голоса для этого языка. Сейчас используется:",
+    "ℹ️ This voice does not accept thickness or pitch changes. Speed and volume work.": "ℹ️ У этого голоса нельзя изменить тембр и высоту. Скорость и громкость работают.",
+    "Automatic browser voice": "Автоматический голос браузера",
+    "Pitch {} • Rate {}× • Volume {}%": "Высота {} • Скорость {}× • Громкость {}%",
+    "Offline": "Офлайн",
+    "✨ Auto-select by language & gender": "✨ Автовыбор по языку и полу",
+    "AI Spokesperson Voice Studio": "Студия голоса ИИ-помощника",
+    "🍎 iPhone Style (iOS / Siri)": "🍎 Стиль iPhone (iOS / Siri)",
+    "🤖 Android Style (Google TTS)": "🤖 Стиль Android (Google TTS)",
+    "Voice Gender (Male / Female)": "Пол голоса (мужской / женский)",
+    "🔄 Auto": "🔄 Авто",
+    "👩 Female": "👩 Женский",
+    "👨 Male": "👨 Мужской",
+    "Voice Thickness & Timbre (Thin ↔ Deep):": "Тембр голоса (тонкий ↔ низкий):",
+    "🔹 High / Thin": "🔹 Высокий",
+    "🔸 Light / Soft": "🔸 Мягкий",
+    "⚖️ Natural": "⚖️ Обычный",
+    "🟠 Warm / Full": "🟠 Тёплый",
+    "🟤 Deep / Bass": "🟤 Низкий / бас",
+    "Fine Pitch Control:": "Точная настройка высоты:",
+    "Deep": "Низкий",
+    "Thin": "Тонкий",
+    "Speaking Rate, Volume & System Voice": "Скорость, громкость и системный голос",
+    "Speaking Rate (Speed):": "Скорость речи:",
+    "Slow": "Медленно",
+    "Fast": "Быстро",
+    "Speaker Volume:": "Громкость голоса:",
+    "Choose Installed System Voice:": "Выбрать установленный голос:",
+    "iPhone Settings (iOS — Siri & Spoken Content)": "Настройки iPhone (iOS — Siri и устный контент)",
+    "Siri / Spoken Content Voice Quality:": "Качество голоса (Siri / устный контент):",
+    "Standard (Fast & Light)": "Стандартное (быстро и легко)",
+    "Enhanced (Recommended)": "Улучшенное (рекомендуется)",
+    "Premium / Neural (Highest Naturalness)": "Премиум / нейросетевое (самое естественное)",
+    "Natural Pause Between Sentences:": "Естественная пауза между фразами:",
+    "Continuous (0ms)": "Без паузы (0 ms)",
+    "Natural iOS (180ms)": "Естественная, как в iOS (180 ms)",
+    "Clear & Measured (320ms)": "Чёткая, неспешная (320 ms)",
+    "Slow Study Pace (500ms)": "Медленная, для учёбы (500 ms)",
+    "Auto-speak replies (Speak Responses)": "Озвучивать ответы автоматически",
+    "Speak any message on tap (Speak Selection)": "Озвучивать сообщение по нажатию",
+    "Duck app sounds while speaking": "Приглушать звуки программы во время речи",
+    "Animate voice orb while speaking": "Анимировать индикатор голоса во время речи",
+    "Android Settings (Google Text-to-Speech Engine)": "Настройки Android (синтез речи Google)",
+    "Preferred TTS Engine:": "Предпочитаемый движок речи:",
+    "System Default Engine": "Системный движок по умолчанию",
+    "Neural / Samsung / MS Voices": "Нейросетевые / Samsung / MS голоса",
+    "Intonation Style:": "Стиль интонации:",
+    "Natural Conversational": "Естественный разговорный",
+    "Formal Scientific": "Официальный научный",
+    "Clear Slow Field Mode": "Полевой: чётко и медленно",
+    "Engineering Units Speech:": "Чтение единиц измерения:",
+    "Full Spoken Units (ohm meters)": "Полностью (ом-метры)",
+    "Short As Written": "Кратко, как написано",
+    "Amplify speech volume in the field": "Усиливать громкость речи в поле",
+    "Prefer local offline voices": "Предпочитать локальные голоса без интернета",
+    "Live Voice Preview & Test": "Проверка голоса",
+    "Welcome to ERT PRO AI 4000. Survey depth is 30 meters and resistivity is 1250 Ω·m.": "Добро пожаловать в ERT PRO AI 4000. Глубина съёмки 30 метров, удельное сопротивление 1250 Ω·m.",
+    "Welcome to ERT PRO AI 4000. This is a live voice test with your chosen gender, pitch tone, and speaking rate.": "Добро пожаловать в ERT PRO AI 4000. Это проверка голоса с выбранными полом, высотой и скоростью речи.",
+    "Play Live Voice Test": "Прослушать голос",
+    "Stop": "Стоп",
+    "Open AI Voice": "Открыть голосового помощника",
+    "Reset Defaults": "Сбросить настройки"
   } };
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   for(const k in EN){
