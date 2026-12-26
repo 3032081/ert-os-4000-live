@@ -1,6 +1,7 @@
 // ERT PRO AI 4000 — the references booklet: every source, the part of it that was used, where that part is in the program, and its link.
 // Add a source here when a number, an equation or a file format is taken from it. `read` says honestly what was read:
-//   part = the named part was read; abstract = only the abstract; named = the books name it, its text was not read; tool = part of the program
+//   part = the named part was read; abstract = only the abstract; named = the books name it, its text was not read; tool = part of the program;
+//   term = the words named were seen in it; old = source of the cancelled high-voltage design, kept for the record
 // at:[booklet id, chapter] gives the button to that chapter. A link must be opened once before it is added. No text is copied from a source.
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 window.ERT_BOOKS.REFS = [
@@ -56,6 +57,21 @@ window.ERT_BOOKS.REFS = [
     { t:'AD7124-4: 4-channel, 24-bit sigma-delta ADC', by:'Analog Devices', y:'', read:'named', u:'https://www.analog.com/en/products/ad7124-4.html',
       p:['صفحة القطعة وورقة بياناتها', 'The page of the part and its data sheet'],
       w:['المحول الرقمي المرشح للجهاز. مرشح فقط، ولم يُعتمد.', 'The candidate digital converter of the instrument. A candidate only, not approved.'], at:['hardware', 1] },
+    { t:'AD8220: JFET input instrumentation amplifier', by:'Analog Devices', y:'', read:'named', u:'https://www.analog.com/en/products/ad8220.html',
+      p:['صفحة القطعة وورقة بياناتها', 'The page of the part and its data sheet'],
+      w:['مرشح لمكبر الدخل، من دراسة جهاز قياس الأرضي. لم يُعتمد.', 'A candidate for the input amplifier, from the study of the earth tester. Not approved.'], at:['hardware', 1] },
+    { t:'INA333: low-power, zero-drift instrumentation amplifier', by:'Texas Instruments', y:'', read:'named', u:'https://www.ti.com/product/INA333',
+      p:['صفحة القطعة: استهلاكها القليل يناسب جهازًا ببطارية', 'The page of the part: its low consumption suits a battery instrument'],
+      w:['المرشح الثاني لمكبر الدخل. لم يُعتمد.', 'The second candidate for the input amplifier. Not approved.'], at:['hardware', 1] },
+    { t:'STM32L4 series', by:'STMicroelectronics', y:'', read:'named', u:'https://www.st.com/en/microcontrollers-microprocessors/stm32l4-series.html',
+      p:['صفحة عائلة المتحكمات قليلة الاستهلاك', 'The page of the low-power microcontroller family'],
+      w:['المتحكم المرشح للجهاز. لم يُعتمد.', 'The candidate microcontroller of the instrument. Not approved.'], at:['hardware', 1] },
+    { t:'IEC 61557-5:2019, Resistance to earth', by:'IEC', y:'2019', read:'named', u:'https://webstore.iec.ch/en/publication/65554',
+      p:['صفحة المعيار. النص الكامل مدفوع ولم يُقرأ.', 'The page of the standard. Its full text is sold and was not read.'],
+      w:['فكرة جهاز قياس الأرضي بجهد منخفض، المذكور في نافذة «عنا». لم يُختبر الجهاز عليه.', 'The idea of the low-voltage earth tester named in the about window. The instrument has not been tested against it.'], at:['hardware', 1] },
+    { t:'ICF-1170I: CAN to fiber converters', by:'Moxa', y:'', read:'named', u:'https://www.moxa.com/en/products/industrial-edge-connectivity/serial-converters/fieldbus-to-fiber-converters/icf-1170i-series',
+      p:['مثال صناعي على نقل CAN عبر الألياف الضوئية', 'An industrial example of CAN over optical fiber'],
+      w:['فكرة قناة الألياف الضوئية في نافذة الميكروكنترولر.', 'The idea of the optical fiber channel in the microcontroller window.'], at:['comms', 2] },
     { t:'Modbus specifications', by:'Modbus Organization', y:'', read:'named', u:'https://modbus.org/modbus-specifications',
       p:['مواصفة البروتوكول ودليل الخط التسلسلي', 'The protocol specification and the serial line guide'],
       w:['قناة RS485 في نافذة الميكروكنترولر، للقراءة فقط.', 'The RS485 channel of the microcontroller window, read only.'], at:['comms', 2] } ] },
@@ -64,16 +80,39 @@ window.ERT_BOOKS.REFS = [
     { t:'OpenFreeMap', by:'OpenFreeMap / OpenStreetMap', y:'', read:'tool', u:'https://openfreemap.org/', p:['بيانات المباني', 'Building data'], w:['المباني ثلاثية الأبعاد على الخريطة.', 'The 3D buildings on the map.'] },
     { t:'qrcode-generator 2.0.4', by:'Kazuhiko Arase', y:'', read:'tool', u:'https://github.com/kazuhikoarase/qrcode-generator', p:['المكتبة كاملة، رخصة MIT', 'The whole library, MIT licence'], w:['رمز QR في التقرير.', 'The QR code of the report.'] },
     { t:'d3-celestial', by:'Olaf Frohn', y:'2015', read:'tool', u:'https://github.com/ofrohn/d3-celestial', p:['مواقع النجوم وسطوعها، رخصة BSD', 'Positions and brightness of the stars, BSD licence'], w:['السماء الحقيقية في شاشة الفتح.', 'The real sky of the opening page.'] } ] },
-  { g:['مصطلحات اللغات', 'Terms of the languages'], list:[
+  { g:['مصطلحات اللغات', 'Terms of the languages'],
+    n:['مصادر تأكدنا منها من كلمات بعينها، وليست مراجعة للترجمة كلها. روابط الفرنسية والروسية والصينية واليابانية والكورية والبرتغالية لم تُحفظ بعد.', 'Sources where single words were confirmed; they are not a check of the whole translation. Links for French, Russian, Chinese, Japanese, Korean and Portuguese have not been saved yet.'], list:[
     { t:'O metodach geofizycznych w praktyce I: Katalog metod geofizycznych', by:'G. Pacanowski, E. Majer (PIG-PIB)', y:'2022', read:'part', u:'https://www.pgi.gov.pl/docman-tree-all/geologia-inzynierska/polecane-publikacje/10827-2-katalog-metod-geofizycznych/file.html',
       p:['أسماء الطرق الجيوفيزيائية بالبولندية', 'Polish names of the geophysical methods'], w:['مراجعة مصطلحات الشاشات البولندية.', 'Checking the terms of the Polish screens.'] },
     { t:'Techniki pomiarowe metody elektrooporowej', by:'B. Pasierb', y:'', read:'part', u:'https://ejournals.eu/pliki_artykulu_czasopisma/pelny_tekst/ff48cb3e-ad36-4c85-bda4-5cced9942cf5/pobierz',
-      p:['مصطلحات القياس والمصفوفات بالبولندية', 'Polish terms of measuring and of arrays'], w:['مراجعة مصطلحات الشاشات البولندية.', 'Checking the terms of the Polish screens.'] } ] }
+      p:['مصطلحات القياس والمصفوفات بالبولندية', 'Polish terms of measuring and of arrays'], w:['مراجعة مصطلحات الشاشات البولندية.', 'Checking the terms of the Polish screens.'] },
+    { t:'Lexikon der Geowissenschaften: Gleichstromgeoelektrik', by:'Spektrum Akademischer Verlag', y:'', read:'term', u:'https://www.spektrum.de/lexikon/geowissenschaften/gleichstromgeoelektrik/6005',
+      p:['Anordnung وTiefensondierung وElektrodenabstand', 'Anordnung, Tiefensondierung, Elektrodenabstand'], w:['مراجعة مصطلحات الشاشات الألمانية.', 'Checking the terms of the German screens.'] },
+    { t:'Filtro Savitzky y Golay de segundo grado en datos de tomografía', by:'UNAM', y:'', read:'term', u:'https://ru.dgb.unam.mx/server/api/core/bitstreams/81b159ad-5616-42e2-bb86-8ab319f07198/content',
+      p:['arreglo electródico وdispositivo electródico وsondeo eléctrico vertical', 'arreglo electródico, dispositivo electródico, sondeo eléctrico vertical'], w:['مراجعة مصطلحات الشاشات الإسبانية.', 'Checking the terms of the Spanish screens.'] },
+    { t:'Tavsiye edilen asgari birim ücret tarifesi 2026', by:'TMMOB Jeofizik Mühendisleri Odası', y:'2026', read:'term', u:'https://www.jeofizik.org.tr/uploads/ContentFiles/2026-02-03-17-52-35-821087.pdf',
+      p:['elektrot dizilimi وDES وyapay uçlaşma', 'elektrot dizilimi, DES, yapay uçlaşma'], w:['مراجعة مصطلحات الشاشات التركية.', 'Checking the terms of the Turkish screens.'] },
+    { t:'Geo-elektrisch onderzoek in het dijkvak van de Maas, Appeltern', by:'WUR e-depot', y:'', read:'term', u:'https://edepot.wur.nl/156500',
+      p:['opstelling وelektrodenafstand وschijnbare soortelijke weerstand', 'opstelling, elektrodenafstand, schijnbare soortelijke weerstand'], w:['مراجعة مصطلحات الشاشات الهولندية.', 'Checking the terms of the Dutch screens.'] } ] },
+  { g:['مراجع أول المشروع: التصميم القديم REV228 (أُلغي)', 'References of the first design, REV228 (cancelled)'],
+    n:['هذه مراجع التصميم القديم عالي الجهد، محفوظة للتاريخ فقط. أُلغي هذا التصميم، ولا يُصنع منه شيء، والجهاز الحالي 24 فولت بخرج لا يتجاوز 120 فولت بعد اعتماد مهندس السلامة.', 'These are the references of the old high-voltage design, kept for the record only. That design was cancelled and nothing is to be built from it. The present instrument is 24 V with an output of no more than 120 V, after approval by the safety engineer.'], list:[
+    { t:'C3M0030170K: 1700 V silicon carbide MOSFET', by:'Wolfspeed', y:'', read:'old', u:'https://www.wolfspeed.com/products/power/sic-mosfets/1700v-silicon-carbide-mosfets/c3m0030170k/',
+      p:['صفحة الترانزستور وحدوده', 'The page of the transistor and its limits'], w:['مرحلة القدرة القديمة. أُلغيت.', 'The old power stage. Cancelled.'], at:['hardware', 1] },
+    { t:'PRD-08296: SiC MOSFET Short Circuit Application Note', by:'Wolfspeed', y:'2023', read:'old', u:'https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_PRD-08296_SiC_MOSFET_Short_Circuit_Application_Note.pdf',
+      p:['زمن الحماية من القصر', 'The time of short-circuit protection'], w:['تصحيح زمن الحماية في المراجعة REV222. أُلغي مع التصميم.', 'The correction of the protection time in REV222. Cancelled with the design.'], at:['hardware', 1] },
+    { t:'UCC21750: isolated gate driver', by:'Texas Instruments', y:'', read:'old', u:'https://www.ti.com/product/UCC21750',
+      p:['أزمنة الحماية والعزل في ورقة البيانات', 'Protection times and insulation in the data sheet'], w:['دائرة قيادة الترانزستور القديمة. أُلغيت.', 'The old transistor driver. Cancelled.'], at:['hardware', 1] },
+    { t:'AMC3311: isolated amplifier', by:'Texas Instruments', y:'', read:'old', u:'https://www.ti.com/product/AMC3311',
+      p:['حدود العزل في صفحة القطعة', 'Insulation limits on the page of the part'], w:['قياس الجهد العالي القديم. أُلغي.', 'The old high-voltage measurement. Cancelled.'], at:['hardware', 1] },
+    { t:'IEC 60664-1:2020, Insulation coordination', by:'IEC', y:'2020', read:'old', u:'https://webstore.iec.ch/en/publication/59671',
+      p:['مسافات العزل. النص الكامل مدفوع.', 'Insulation distances. The full text is sold.'], w:['مراجعة عزل المحول القديم. قد يلزم المعيار للجهاز الجديد أيضًا؛ يحدده مهندس السلامة.', 'The review of the old transformer insulation. The standard may apply to the new instrument too; the safety engineer decides.'], at:['safety', 1] },
+    { t:'IEC 61557-8:2014, Insulation monitoring devices for IT systems', by:'IEC', y:'2014', read:'old', u:'https://webstore.iec.ch/en/publication/5582',
+      p:['مراقبة العزل. النص الكامل مدفوع.', 'Insulation monitoring. The full text is sold.'], w:['مراقب العزل في التصميم القديم.', 'The insulation monitor of the old design.'], at:['safety', 1] } ] }
 ];
 window.ERT_BOOKS.references = ({ T, isAr }) => {
   const i = isAr() ? 0 : 1, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), code = s => esc(s).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>');
-  const READ = { part:['✅ قُرئ الجزء المذكور', '✅ The part named was read'], abstract:['📄 قُرئ الملخص فقط', '📄 Only the abstract was read'], named:['📌 مرجع للقراءة، ولم يُراجع نصه كاملًا', '📌 For further reading; its full text was not checked'], tool:['⚙️ مستخدم داخل البرنامج', '⚙️ Used inside the program'] };
+  const READ = { part:['✅ قُرئ الجزء المذكور', '✅ The part named was read'], abstract:['📄 قُرئ الملخص فقط', '📄 Only the abstract was read'], named:['📌 مرجع للقراءة، ولم يُراجع نصه كاملًا', '📌 For further reading; its full text was not checked'], tool:['⚙️ مستخدم داخل البرنامج', '⚙️ Used inside the program'], term:['🔤 ظهرت فيه الكلمات المذكورة', '🔤 The words named appear in it'], old:['🗄️ من تصميم قديم أُلغي، للتاريخ فقط', '🗄️ From an old cancelled design, for the record only'] };
   let n = 0;
   const card = r => `@<div class="lib-ref"><p class="lib-ref-t"><b>${++n}.</b> <bdi dir="ltr">${esc(r.t)}</bdi></p><p class="lib-ref-by"><bdi dir="ltr">${esc([r.by, r.y, r.in].filter(Boolean).join(' · '))}</bdi></p><p><b>${T('الجزء الذي يخصنا', 'The part we use')}:</b> ${code(r.p[i])}</p><p><b>${T('مكانه في مشروعنا', 'Where it is in our project')}:</b> ${code(r.w[i])}</p><p class="lib-ref-r">${READ[r.read][i]}</p><div class="lib-ref-go"><a class="btn btn-gold" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">🔗 ${T('افتح المرجع', 'Open the reference')}</a>${r.at ? `<button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.go('${r.at[0]}',${r.at[1]})">📖 ${T('افتح مكانه في كتبنا', 'Open its place in our books')}</button>` : ''}</div><p class="lib-ref-u" dir="ltr">${esc(r.u)}</p></div>`;
-  return window.ERT_BOOKS.REFS.map((s, k) => `## ${k + 1}. ${s.g[i]}\n${k ? '' : T('لكل مرجع: الجزء الذي استخدمناه منه، ومكانه في البرنامج، وزر يفتحه. فتح المراجع يحتاج إلى الإنترنت.', 'Each reference shows the part we used, its place in the program, and a button that opens it. Opening a reference needs the internet.')}\n${s.list.map(card).join('\n')}`).join('\n');
+  return window.ERT_BOOKS.REFS.map((s, k) => `## ${k + 1}. ${s.g[i]}\n${k ? '' : T('لكل مرجع: الجزء الذي استخدمناه منه، ومكانه في البرنامج، وزر يفتحه. فتح المراجع يحتاج إلى الإنترنت.', 'Each reference shows the part we used, its place in the program, and a button that opens it. Opening a reference needs the internet.')}\n${s.n ? '! ' + s.n[i] : ''}\n${s.list.map(card).join('\n')}`).join('\n');
 };

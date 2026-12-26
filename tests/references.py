@@ -19,9 +19,9 @@ async def main():
             for l in ('ar', 'en'):
                 t = f'{w} {l}: '; await pg.evaluate("l=>{setLanguage(l);openModal('manual');ERT_LIBRARY.select('references')}", l); await pg.wait_for_timeout(250)
                 r = await pg.evaluate("""()=>{const d=document.getElementById('libDocBody'),R=ERT_BOOKS.REFS.flatMap(g=>g.list),c=[...d.querySelectorAll('.lib-ref')],A=[...d.querySelectorAll('.lib-ref a')];
-                  return {n:R.length,c:c.length,miss:R.filter(r=>!r.t||!r.by||!r.p[0]||!r.p[1]||!r.w[0]||!r.w[1]||!['part','abstract','named','tool'].includes(r.read)||!/^https:\\/\\/\\S+$/.test(r.u)).map(r=>r.t),same:A.every((a,i)=>a.getAttribute('href')===R[i].u&&a.target==='_blank'&&a.rel.includes('noopener')),dup:R.length-new Set(R.map(r=>r.u)).size,
+                  return {n:R.length,c:c.length,miss:R.filter(r=>!r.t||!r.by||!r.p[0]||!r.p[1]||!r.w[0]||!r.w[1]||!['part','abstract','named','tool','term','old'].includes(r.read)||!/^https:\\/\\/\\S+$/.test(r.u)).map(r=>r.t),same:A.every((a,i)=>a.getAttribute('href')===R[i].u&&a.target==='_blank'&&a.rel.includes('noopener')),dup:R.length-new Set(R.map(r=>r.u)).size,
                   txt:d.innerText,wide:d.scrollWidth-d.clientWidth,out:c.some(x=>x.scrollWidth>x.clientWidth+1),heads:d.querySelectorAll('.lib-sec').length,g:ERT_BOOKS.REFS.length,print:ERT_LIBRARY.buildPrintableHtml(true)}}""")
-                check(t + 'every reference is shown once, complete, with its own link', r['n'] == r['c'] and r['n'] >= 15 and not r['miss'] and r['same'] and not r['dup'] and r['heads'] == r['g'], {k: v for k, v in r.items() if k not in ('txt', 'print')})
+                check(t + 'every reference is shown once, complete, with its own link', r['n'] == r['c'] and r['n'] >= 30 and not r['miss'] and r['same'] and not r['dup'] and r['heads'] == r['g'], {k: v for k, v in r.items() if k not in ('txt', 'print')})
                 check(t + 'nothing leaves its card', r['wide'] <= 1 and not r['out'], [r['wide'], r['out']])
                 if l == 'en': check(t + 'no Arabic', not re.search('[\u0600-\u06ff]', r['txt']))
                 check(t + 'print keeps all links', r['print'].count('<a class="btn btn-gold" href="https://') == r['n'])
