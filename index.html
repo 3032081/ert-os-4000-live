@@ -11002,7 +11002,7 @@ window.ERT_AI_VOICE = (() => {
   function cleanForSpeech(html){
     const tmp = document.createElement('div'); tmp.innerHTML = say(html);
     tmp.querySelectorAll('button,svg,.ai-msg-acts').forEach(e => e.remove());
-    const raw = (tmp.innerText || '').replace(/[🔬🎯⚡📐🛠️🛡️🔌📤🌊🥇🕳️🏺⛏️🪨📞🎤🔊📘📖💡⚠️✅❌•★☆🍎🤖🐢🐇]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 760);
+    const raw = (tmp.innerText || '').replace(/[\p{Extended_Pictographic}\ufe0f•★☆]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 760);
     return expandUnitsForSpeech(raw);
   }
 

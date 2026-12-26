@@ -180,6 +180,8 @@ async def main():
                 check(f'{lang}: every phrase is translated', left == 0, left)
                 wrong = await pg.evaluate("L=>L.filter(([q,a])=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return !d.textContent.includes(a)})", ASK[lang])
                 check(f'{lang}: the assistant understands questions in its language', not wrong, wrong)
+                said = await pg.evaluate("(()=>{const y=speechSynthesis,f=y.speak,o=[];y.speak=u=>o.push(u.text);ERT_AI_VOICE.ask('red electrodes',true);y.speak=f;return o.join(' ')})()")
+                check(f'{lang}: the voice gets words, no pictures or units as symbols', said and not any(ord(c) > 0xffff or 0xd800 <= ord(c) < 0xe000 or c == '\ufffd' for c in said) and 'k\u03a9' not in said and 'кОм' not in said, said)
                 gap = await pg.evaluate("['how do I export','red electrodes'].flatMap(q=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return d.textContent.match(/\\S+\\s+[,，。、](?=\\s|$|[^\\x00-\\x7f])/g)||[]})")
                 check(f'{lang}: no space before a comma in the answers', not gap, gap)
                 if lang == 'ru':
