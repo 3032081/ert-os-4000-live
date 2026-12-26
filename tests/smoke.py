@@ -66,6 +66,10 @@ ASK = {
            ('caverna de 2 m de largura a 12 m de profundidade', '(profundidade 12 m • largura 2 m'), ('um túnel com largura de 2 metros e profundidade de 12 metros', '(profundidade 12 m • largura 2 m'), ('minério de cobre a 25 m', 'minérios metálicos e sulfetos (profundidade 25 m'), ('Explique o arranjo Pole-Pole', 'Estudo do arranjo Pole-Pole'), ('arranjo polo-dipolo', 'Estudo do arranjo Pole-Dipole (Fwd + Rev)'),
            ('Resumo do levantamento atual', 'Estado do equipamento'), ('como está meu levantamento', 'Estado do equipamento'), ('Comparar todos os arranjos', 'Guia rápido'), ('qual é o melhor arranjo', 'Guia rápido'), ('Resolver eletrodos vermelhos e RMS alto', 'Manutenção em campo'), ('Resolver falhas', 'Manutenção em campo'), ('a trava de falha', 'Manutenção em campo'), ('falha de contato', 'Manutenção em campo'),
            ('segurança e tensão', 'Segurança elétrica'), ('o microcontrolador', 'Janela do microcontrolador'), ('Como exportar para RES2DINV e Surfer', 'Exportação e programas'), ('imprimir o relatório', 'Exportação e programas'), ('a fonte e o idioma', 'Configurações, fontes'), ('qual equação', 'Leis e equações')],
+    'it': [("Cerco oro e quarzo a una profondità di 15 m", '(profondità 15 m'), ('Cerco un vuoto a 20 metri di profondità nella roccia', 'vuoti, grotte e gallerie (profondità 20 m'), ("l'acqua di falda a 45 metri", 'acqua di falda e acquifero (profondità 45 m'), ('una faglia, profondità 30', 'fratture, faglie e direzione della roccia (profondità 30 m'),
+           ('una grotta larga 2 m a 12 m di profondità', '(profondità 12 m • larghezza 2 m'), ('una galleria con larghezza di 2 metri e profondità di 12 metri', '(profondità 12 m • larghezza 2 m'), ('minerale di rame a 25,5 m', 'minerali metallici e solfuri (profondità 25.5 m'), ('Spiega la configurazione Pole-Pole', 'Studio della configurazione Pole-Pole'), ('configurazione polo-dipolo', 'Studio della configurazione Pole-Dipole (Fwd + Rev)'),
+           ('Riepilogo del rilievo attuale', 'Stato dello strumento'), ('come va il mio rilievo', 'Stato dello strumento'), ('Confronta tutte le configurazioni', 'Guida rapida'), ('qual è la configurazione migliore', 'Guida rapida'), ('Risolvi elettrodi rossi e RMS alto', 'Manutenzione in campo'), ('Risolvi i guasti', 'Manutenzione in campo'), ('il blocco guasto', 'Manutenzione in campo'),
+           ('sicurezza e tensione', 'Sicurezza elettrica'), ('il microcontrollore', 'Finestra del microcontrollore'), ('Come esporto per RES2DINV e Surfer', 'Esportazione e programmi'), ('stampare il rapporto', 'Esportazione e programmi'), ('il carattere e la lingua', 'Impostazioni, caratteri'), ("quale equazione", 'Leggi ed equazioni')],
 }
 # words of the voice page that are written the same in English
 SAME = {'es': ['⚖️ Natural'], 'pt': ['⚖️ Natural']}
@@ -123,7 +127,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -460,7 +464,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it'):
             pg = await new_page(1280, 720, lang)
             for ui_val in ('125', '150'):
                 await pg.evaluate(f"if(MAP_OFF) toggleMapEnabled(); SCR.set({{ui:'{ui_val}'}})")
