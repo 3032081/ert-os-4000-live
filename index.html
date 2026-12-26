@@ -10808,7 +10808,7 @@ window.ERT_LIBRARY = (() => {
     ['كبريتيدات منتشرة، مقاومتها كالأرض', 'Scattered sulphides, resistivity as the ground', 100, 150, { dipole:[100, 100, .6, 33.5], schlum:[100, 100, 5.1, 36], wenner:[100, 100, 5.1, 19.8] }],
     ['كبريتيدات موصلة', 'Conductive sulphides', 10, 150, { dipole:[57, 107, -.5, 50.1], schlum:[63, 100, 5.1, 30], wenner:[81, 100, 5.1, 17.1] }],
     ['طين', 'Clay', 10, 30, { dipole:[57, 107, 4.1, 12.5], schlum:[63, 100, 5, 9], wenner:[81, 100, 5, 7] }],
-    ['صخر مقاوم فيه كبريتيدات', 'Resistive rock with sulphides', 5000, 150, { dipole:[90, 144, 2.8, 9.3], schlum:[98, 150, 4.4, 9.7], wenner:[100, 122, 4.8, 7.5] }]];
+    ['صخر مقاوم فيه كبريتيدات', 'Resistive rock with sulphides', 5000, 150, { dipole:[90, 144, 2.8, 9.2], schlum:[98, 150, 4.4, 9.7], wenner:[100, 122, 4.8, 7.5] }]];
   const ipTable = () => IP_DEMO.map(([ar, en, r, e, o]) => `| ${T(ar, en)} | ${r} | ${e} | ${o.dipole[0]} – ${o.dipole[1]} | ${o.dipole[3]} | ${o.schlum[3]} | ${o.wenner[3]}`).join('\n');
   // Voltage left just after the current stops, in microvolts, for an apparent chargeability of 10 mV/V at the present spacing: ten thousandths of dV = rho I / K
   const ipRows = () => sigRows().map(r => [r[0], [0, 2, 4].map(i => r[1][i] * 10)]), ipSignal = () => ipRows().map(([k, v]) => `| ${nameOf(k)} | ${v.map(f3).join(' | ')}`).join('\n');
