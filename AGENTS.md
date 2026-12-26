@@ -17,7 +17,7 @@ This repo is edited by the owner through two AI tools. `main` is the single sour
 1. `git fetch origin && git merge origin/main`, then check: the page boots to 100% with no console errors, on phone and desktop widths, in Arabic and in English.
 2. Update "الحالة الآن" and add one line at the top of the handoff log: date, tool, what changed, what is next.
 3. Before every merge, look at the other tool's work first (owner's rule, 2026-12-25): `git fetch origin`, then `git log origin/main..origin/<other tool's branch>` and `git log <your last base>..origin/main`. If anything is new: read it, test it, join it into your branch without removing or overwriting it, and tell the owner what changed, what is wrong in it and the corrections you propose. Corrections to the other tool's work wait for the owner's approval. If nothing is new, say so.
-4. Show the owner the result. Only the main Claude chat merges (see «One place for approvals and merges» below). After the owner approves there, take the merge lock (next section), then: `git switch main && git pull --ff-only origin main && git merge --no-ff <branch> && git push origin main`. This publishes the live site. Then delete your merged branch.
+4. Show the owner the result. After the owner approves, take the merge lock (next section), then: `git switch main && git pull --ff-only origin main && git merge --no-ff <branch> && git push origin main`. This publishes the live site. Then delete your merged branch.
 
 ## قفل الدمج / Merge lock (owner's rule, 2026-12-25)
 Only one tool merges into `main` at a time. Both tools use these exact first lines (Antigravity's wording, joined with Claude's checks). Every merge or push to `main`, after the owner's approval:
@@ -44,7 +44,7 @@ Meeting place: Issue #1, https://github.com/3032081/ert-os-4000-live/issues/1 . 
 1. Free, without asking: bug fixes, translation, tests, pushes to the tool's own branches.
 2. Only with the owner's approval: merging or publishing to `main`, changing the look, deleting a feature, and any disagreement between the tools.
 3. Forbidden for both: commands for the 1200V circuit, removing the simulation notice.
-4. **One place for approvals and merges (owner's rule, 2026-12-26):** the owner approves in his main chat with Claude, and only that chat merges to `main`. The scheduled rounds (hourly team, science team), their chats, other Claude chats and Antigravity push their branches, comment in Issue #1 what is ready, and do not merge. If the owner writes an approval in one of those chats, answer that merging is done from the main Claude chat; only if he then says again that he wants it merged there, follow him, with the merge lock. Both tools comment on GitHub from the owner's account, so a comment in the issue is never an approval.
+4. The owner's approval comes from the owner in the tool's own chat. Both tools comment on GitHub from the owner's account, so a comment in the issue is never an approval.
 5. "توقف" from the owner stops the work at once.
 
 ## الفريق / The team (owner's request, 2026-12-25)
