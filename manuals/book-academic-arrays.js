@@ -219,7 +219,7 @@ ${invTable()}
 - **اترك الركنين السفليين.** لا تصل إليهما القراءات. في أرض من طبقتين دون أي جسم ظهرت فيهما فروق حتى 5 مرات.
 - **احذر البقعة الأضعف بجانب جسم قوي**، خاصة إذا كانت بعكس لونه: قد تكون أثرًا جانبيًا له.
 - **انتبه إلى Multi-Gradient وحدها:** قراءاتها العميقة في وسط الخط فقط، فتظهر الطبقة كأنها جسم في الوسط.
-**كم مرة وُجد الجسم؟** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر، وخطأ 3%، وجسم مستدير في ثلاثة أماكن على الخط. الرقم الأول لجسم 1000 أوم·متر، والثاني لجسم 10 أوم·متر، من 3 مرات. ولم يظهر في أي مرة جسم غير موجود.
+**كم مرة وُجد الجسم؟** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر، وخطأ 3%، وجسم مستدير في ثلاثة أماكن على الخط. الرقم الأول لجسم 1000 أوم·متر، والثاني لجسم 10 أوم·متر، وكل رقم من 3 مرات. ولم يظهر في أي مرة جسم غير موجود.
 | عمق المنتصف (م) | القطر (م) | Full Matrix | Dipole-Dipole | Wenner-Schlumberger | Wenner-Alpha
 ${findTable()}
 - عدم ظهور جسم لا يعني أنه غير موجود: جسم قطره 10 أمتار على عمق 15 مترًا لم يظهر بأي مصفوفة، مع أن القراءات تصل إلى هذا العمق.
@@ -380,7 +380,7 @@ Every calculated section has patches. Some are real bodies, others come from noi
 - **Leave out the two lower corners.** The readings do not reach them. Over two layers without any body, differences of up to 5 times appeared there.
 - **Be careful with a weaker patch beside a strong body**, above all when it is of the opposite kind: it can be a side effect of it.
 - **Take care with Multi-Gradient alone:** its deep readings are in the middle of the line only, so a layer looks like a body in the middle.
-**How often was the body found?** 16 electrodes every 5 m, ground of 100 Ω·m, an error of 3%, and a round body at three places along the line. The first number is for a body of 1000 Ω·m and the second for one of 10 Ω·m, out of 3. No body that was not there appeared in any of them.
+**How often was the body found?** 16 electrodes every 5 m, ground of 100 Ω·m, an error of 3%, and a round body at three places along the line. The first number is for a body of 1000 Ω·m and the second for one of 10 Ω·m, each out of 3. No body that was not there appeared in any of them.
 | Depth of its middle (m) | Width (m) | Full Matrix | Dipole-Dipole | Wenner-Schlumberger | Wenner-Alpha
 ${findTable()}
 - A body that does not show may still be there: a body 10 m wide at a depth of 15 m did not show with any array, although the readings reach that depth.
