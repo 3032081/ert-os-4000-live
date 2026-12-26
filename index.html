@@ -3385,7 +3385,7 @@ function drawAllMapLayers(){
       const xN = (i + 0.5) / (S.electrodes.length - 1);
       for(let b=0; b<5; b++){
         const f0 = (b/5)*2 - 1, f1 = ((b+1)/5)*2 - 1, de = Math.abs((f0+f1)/2);
-        const rho = evalSubsurface(xN, Math.min(1, S.mapSliceFrac * (1 - de*0.12)));
+        const rho = shownRho(xN, Math.min(1, S.mapSliceFrac * (1 - de*0.12)));
         const c1 = offsetLL(e0.lat, e0.lon, perpR, halfW * f0);
         const c2 = offsetLL(e1.lat, e1.lon, perpR, halfW * f0);
         const c3 = offsetLL(e1.lat, e1.lon, perpR, halfW * f1);
@@ -3397,8 +3397,9 @@ function drawAllMapLayers(){
         });
       }
     }
-    if(prog > 0.65){
-      const tIdx = Math.min(S.electrodes.length-1, Math.floor(S.electrodes.length * (S.scen==='gold_void'?0.64:0.50)));
+    const own = REAL.marks();
+    if(own ? own.length : prog > 0.65){
+      const tIdx = Math.min(S.electrodes.length-1, Math.floor(S.electrodes.length * (own ? own[0].xN : S.scen==='gold_void'?0.64:0.50)));
       const te = S.electrodes[tIdx];
       targetFeatures.push({ type:'Feature', geometry:{ type:'LineString', coordinates:geoCircleRing(te.lat, te.lon, halfW*0.85, 32) } });
     }
@@ -3813,6 +3814,7 @@ function startSurveyScan(){
   if(S.grid.on && !gridPrepareStart()) return;
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
   if(S.scanIdx >= S.readings.length) S.scanIdx = 0;
+  if(!S.scanIdx && !S.grid.on && REAL.fits() !== !!REAL.cur()) rebuildSurvey(false); // the line was bent or made straight after the readings were calculated
   S.scanning = true; syncScanBtns();
   setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
 }
@@ -3932,6 +3934,7 @@ function rebuildSurvey(fitBounds=false){
   // SNR improvement factor from Injection Pulse Duration & Stacking
   const snrScale = 1 / Math.sqrt(Math.max(0.25, (S.tonMs / 1000) * S.stacks));
 
+  const noiseAmp = 0.032 * snrScale, real = REAL.source();
   const SIM_MA = 30, mv = v => +v.toFixed(v < 10 ? 4 : 2); // simulated current, inside the 5 to 100 mA of docs/hardware-spec.md; weak readings keep their digits
   const pushQuad = (tag, lvl, a, b, m, nn, xMid, zP, kFac) => {
     if([a, b, m, nn].some(e => e < 0 || e > S.count) || !a || !m) return; // 0 = remote electrode
@@ -3939,10 +3942,9 @@ function rebuildSurvey(fitBounds=false){
     const key = `${a}-${b}-${m}-${nn}`;
     if(seen.has(key)) return;
     seen.add(key);
-    const rhoT = evalSubsurface(xMid / Math.max(0.01, totalLen), Math.min(1, zP / maxD));
-    const noiseAmp = 0.032 * snrScale;
+    const rhoT = real ? real(a, b, m, nn) : evalSubsurface(xMid / Math.max(0.01, totalLen), Math.min(1, zP / maxD));
     const rhoApp = +(rhoT * (1 + Math.sin(seq * 12.7 + (S.grid.on ? S.grid.cur * 7.3 : 0)) * noiseAmp)).toFixed(1);
-    const rhoPred = +(rhoT * (1 + Math.cos(seq * 5.3) * (noiseAmp * 0.52))).toFixed(1);
+    const rhoPred = real ? null : +(rhoT * (1 + Math.cos(seq * 5.3) * (noiseAmp * 0.52))).toFixed(1);
     S.readings.push({
       seq: seq++, arrTag: tag, level: lvl, a, b, m, n: nn,
       k: +kFac.toFixed(kFac < 100 ? 3 : 1), x: +xMid.toFixed(2), z: +zP.toFixed(aM < 1 ? 3 : 2),
@@ -3961,6 +3963,7 @@ function rebuildSurvey(fitBounds=false){
     pushQuad(q.tag, q.lvl, q.a, q.b, q.m, q.n, q.x * aM, bent ? medianOf(T) : q.z * aM, g > 1e-9 ? 2 * Math.PI / g : 1e9);
   });
 
+  if(real) REAL.begin(noiseAmp);
   // Sort by depth level so scan builds cleanly from surface downward across the full matrix!
   S.readings.sort((p, q) => (p.z - q.z) || (p.x - q.x));
   S.readings.forEach((d, idx) => d.seq = idx + 1);
@@ -4157,6 +4160,83 @@ onmessage=e=>{try{const o=INV.run({...e.data,onStep:(i,r)=>postMessage({i,r})});
   return { run, stop, busy:() => !!W };
 })();
 
+// ================= SURVEY FROM THE EQUATIONS (trial, off until it is switched on in the scan settings) =================
+// On: the readings of a straight line come from the forward model over the ground of the simulation, and the section, the targets and the misfit come from
+// the readings alone (INV_BG), after the scan. Before that the drawings show the readings themselves (pseudosection). Off: nothing changes.
+// S.readings.real exists only for readings made this way. Study and limits: docs/science/inversion-scan.md. Tests: tests/inversion_scan.py
+const REAL = (() => {
+  const KEY = 'ert_os_real_v1', MIN = 8, MAX = 64, NX = 120, NZ = 48; let on = false, V = null, vKey = ''; try{ on = localStorage.getItem(KEY) === '1'; }catch(_){}
+  const fits = () => on && !S.grid.on && S.count >= MIN && S.count <= MAX && !S.electrodes.some(e => Math.abs(e.bendM) > .001), cur = () => S.readings.real || null;
+  function source(){ // for rebuildSurvey: apparent resistivity of a reading, or null when this survey is not made this way
+    INV_BG.stop(); if(!fits()) return null;
+    const N = S.count, D = effDepth() / spM(), k = [N, D.toFixed(6), S.scen].join();
+    if(k !== vKey){ V = FWD.potentials((x, z) => evalSubsurface(Math.max(0, Math.min(1, x / (N-1))), Math.min(1, z / D)), N); vKey = k; }
+    return (a, b, m, n) => { let u = 0, g = 0; for(const [q, c, p] of [[1, a, m], [-1, b, m], [-1, a, n], [1, b, n]]) if(c && p){ u += q*V(c, p); g += q/Math.abs(c-p); } return 2*Math.PI*u/g; };
+  }
+  const begin = noise => { S.readings.real = { N:S.count, a:spM(), D:effDepth(), err:Math.max(.01, noise / Math.SQRT2), key:null, state:'', pass:0 }; }; // noise = height of the sine that stands for it
+  const done = () => { const o = cur(); return o && o.state === 'done' && S.scanIdx >= S.readings.length ? o : null; };
+  const medOf = (v, nx, nz) => Array.from({ length:nz }, (_, k) => { const q = Array.from(v.slice(k*nx, k*nx+nx)).sort((a, b) => a-b); return q[nx >> 1]; });
+  function fine(r, o){ // the blocks of the section, smooth between their middles, for the drawings
+    const v = new Float64Array(NX*NZ), zc = r.zs.slice(1).map((z, j) => (z + r.zs[j]) / 2), L = r.rho.map(Math.log);
+    for(let k = 0; k < NZ; k++){ const z = (k+.5) / NZ * o.D / o.a; let j = 0; while(j < r.Z-2 && zc[j+1] < z) j++; const q = Math.max(0, Math.min(1, (z - zc[j]) / (zc[j+1] - zc[j])));
+      for(let i = 0; i < NX; i++){ const x = Math.max(0, Math.min(r.X-1, (i+.5) / NX * (o.N-1) * r.per - .5)), c = Math.min(r.X-2, Math.floor(x)), t = x - c, f = l => L[l*r.X+c]*(1-t) + L[l*r.X+c+1]*t; v[k*NX+i] = f(j)*(1-q) + f(j+1)*q; } }
+    return { nx:NX, nz:NZ, v, med:medOf(v, NX, NZ) };
+  }
+  function pseudo(){ // the readings at their place and median depth; a gap takes the value beside it
+    const nx = 44, nz = 22, v = gridPlane(S.readings.slice(0, S.scanIdx).filter(d => d.active), nx, nz).map(q => q * Math.LN10);
+    for(let k = 0; k < nz; k++){ const R = v.subarray(k*nx, k*nx+nx); for(let i = 1; i < nx; i++) if(isNaN(R[i])) R[i] = R[i-1]; for(let i = nx-2; i >= 0; i--) if(isNaN(R[i])) R[i] = R[i+1]; if(k && isNaN(R[0])) R.set(v.subarray((k-1)*nx, k*nx)); }
+    return { nx, nz, v, med:medOf(v, nx, nz) };
+  }
+  const plane = () => { const o = done(); if(o) return o.plane; const c = cur(); return c.pl || (c.pl = pseudo()); };
+  const row = (P, zN) => Math.max(0, Math.min(P.nz-1, Math.floor(zN * P.nz)));
+  const at = (xN, zN) => { const P = plane(); return Math.exp(P.v[row(P, zN)*P.nx + Math.max(0, Math.min(P.nx-1, Math.floor(xN * P.nx)))]); };
+  const beside = zN => { const P = plane(); return Math.exp(P.med[row(P, zN)]); };
+  const odd = (rho, zN) => !!done() && Math.abs(Math.log(rho / beside(zN))) >= Math.LN2; // the limit of INV.bodies
+  const NAME = { 1:'مقاومة أعلى من الجوار', 0:'مقاومة أقل من الجوار' };
+  // Same fields as the other targets; no material and no invented confidence. A weak one or one that cannot be told from a layer is not reported
+  function targets(){
+    const o = done(); if(!o) return []; const D = o.D / o.a;
+    return o.sec.bodies.filter(b => !b.weak && !b.open.includes('layer') && b.top < D).slice(0, 6).map(b => { const x = b.x*o.a, ll = interpCoordAtX(x), h = b.high ? 1 : 0;
+      return { kind:h ? 'void' : 'water', tag:h ? 'higher-than-around' : 'lower-than-around', label:NAME[h], badgeColor:h ? '#fde047' : '#38bdf8', x, z:Math.min(b.z, D)*o.a, lx:(b.x1-b.x0)*o.a, lz:(Math.min(b.bot, D)-b.top)*o.a, rho:Math.round(b.rho), lat:ll.lat, lon:ll.lon, conf:'—' }; });
+  }
+  const marks = () => { const o = cur(); return o && targets().map(t => ({ xN:t.x / ((o.N-1)*o.a), zN:t.z / o.D, col:t.badgeColor, lbl:t.label })); };
+  function redraw(){ updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); if(S.openModalId === 'ai_report') refreshAiReportPreview(); }
+  function sync(){ // after every change of the progress or of the readings in use: the section is calculated when the scan is complete
+    const R = S.readings, o = R.real; if(!o) return; o.pl = null; if(S.scanning || S.scanIdx < R.length) return;
+    const k = R.map(d => d.active ? 1 : 0).join(''); if(o.key === k) return;
+    const A = R.filter(d => d.active), mine = () => o.key === k && S.readings === R; Object.assign(o, { key:k, state:'run', pass:0, sec:null }); R.forEach(d => d.pred = null);
+    const fail = () => { if(!mine()) return; o.state = 'few'; setStatus('⚠️ القراءات لا تكفي لحساب المقطع'); redraw(); };
+    INV_BG.run({ N:o.N, quads:A.map(d => [d.a, d.b, d.m, d.n]), rhoa:A.map(d => d.rho), err:o.err, per:o.N > 48 ? 1 : 2 }, i => { if(mine()){ o.pass = i; drawMiniSection(); } }).then(r => {
+      if(!r) return fail(); if(o.key !== k) return;
+      A.forEach((d, i) => d.pred = r.fit[i] === null ? null : +r.fit[i].toFixed(1)); Object.assign(o, { sec:r, plane:fine(r, o), rms:r.rms, state:'done' });
+      if(mine()){ setStatus(`✅ اكتمل حساب المقطع من القراءات — متوسط الخطأ ${r.rms.toFixed(1)}%، وعدد الأهداف ${targets().length}`); redraw(); } }).catch(fail);
+  }
+  function caption(){ const o = cur(); if(!o || S.scanIdx <= 0) return ''; if(done()) return `مقطع محسوب من القراءات • متوسط الخطأ ${o.rms.toFixed(1)}%`; return o.state === 'run' && S.scanIdx >= S.readings.length ? `جاري حساب المقطع — الخطوة ${o.pass + 1}` : 'مقطع ظاهري قبل المعالجة'; }
+  function set(v){
+    const L = scanLocked(); if(L){ setStatus(L); return; } on = !!v; try{ on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); }catch(_){}
+    if(!S.grid.on){ // the same survey, its progress and electrodes; only the values change
+      const i = S.scanIdx, E = S.electrodes.map(e => ({ ...e })), A = S.readings.map(d => d.active), u = S.unsaved; _gridKeep = true; try{ rebuildSurvey(false); } finally { _gridKeep = false; }
+      applyElectrodes(E); S.readings.forEach((d, n) => d.active = A[n] !== false); S.scanIdx = i; S.unsaved = u; syncScanBtns(); redraw(); }
+    openModal('settings');
+  }
+  const card = () => `<div class="card sky" id="realCard" style="gap:8px;margin-top:10px"><div class="card-h" style="color:#7dd3fc"><span>🧮 القراءات والمقطع من المعادلات (تجربة)</span></div>
+    <div style="font-size:12.5px;line-height:1.8;color:#cbd5e1">تُحسب القراءات من الأرض الافتراضية بالمعادلة، ويُحسب المقطع والأهداف والخطأ من القراءات وحدها بعد اكتمال المسح. تظهر أهداف أقل وبقيم أضعف، كما يحدث في الحقل.</div>
+    <div style="font-size:12.5px;line-height:1.8;color:#fde68a">للخط المستقيم من 8 إلى 64 قطبًا. المربع والخط المنحني يبقيان على الطريقة الحالية.</div>
+    <button type="button" id="btnReal" onclick="REAL.set(${!on})" class="btn ${on ? 'btn-red' : 'btn-green'}">${on ? 'إيقاف الحساب من المعادلات' : 'تشغيل الحساب من المعادلات'}</button></div>`;
+  const NOTE = 'المقاومة وحدها لا تحدد المادة: يلزم قياس آخر أو جس قبل أي قرار.', WAIT = 'حساب المقطع والأهداف لم يكتمل بعد.', WEAK = 'المقطع محسوب من القراءات بالمعالجة العكسية، وقيمة الجسم فيه أضعف من قيمته الحقيقية.';
+  function words(lo, hi, avg, rms){ // summary and advice of the report
+    const T = targets(), rng = `المقاومة الظاهرية من ${lo} إلى ${hi} Ω·m بمتوسط ${avg} Ω·m.`; if(!done()) return { summary:`<span>${WAIT}</span> <span>${rng}</span>`, tips:[WAIT] };
+    const s = T.length ? `عدد الأجسام التي تختلف عن الأرض المجاورة لها في المقطع المحسوب: ${T.length}.` : 'لم يظهر في المقطع المحسوب جسم يختلف عن جواره مرتين أو أكثر. هذا لا يعني أن الأرض خالية: الجسم الصغير أو العميق قد لا يظهر.';
+    return { summary:`<span>${s}</span> <span>${rng}</span> <span>متوسط الخطأ ${rms.toFixed(1)}%.</span>`, tips:[...T.slice(0, 3).map(t => t.kind === 'void' ? `مقاومة أعلى من الجوار عند X = ${t.x.toFixed(1)}m وعمق ${t.z.toFixed(1)}m.` : `مقاومة أقل من الجوار عند X = ${t.x.toFixed(1)}m وعمق ${t.z.toFixed(1)}m.`), T.length ? NOTE : 'لرؤية جسم أصغر: قرّب الأقطاب من بعضها، أو كرر المسح بمصفوفة أخرى.'] };
+  }
+  return { fits, cur, source, begin, sync, done, at, beside, odd, targets, marks, caption, set, card, words, NOTE, WEAK, WAIT, isOn:() => on, use:v => { on = !!v; } }; // use = for this page only, not kept
+})();
+// Resistivity that the drawings show at a place of the section
+const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : evalSubsurface(xN, zN);
+const isOddRho = (rho, zN) => REAL.cur() ? REAL.odd(rho, zN) : rho > 1200 || rho < 35;
+const rhoTx = (v, d = 0) => isNaN(v) ? '—' : v.toFixed(d);
+const pctTx = (v, d) => isNaN(v) ? '—' : v.toFixed(d) + '%'; // the misfit is not known before the section is calculated
+
 // ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
 function updateQualityBar(){
   syncScanLock();
@@ -4164,9 +4244,10 @@ function updateQualityBar(){
   document.getElementById('livePct').textContent = pct + '%';
   document.getElementById('secStats').textContent = `${S.scanIdx} / ${S.readings.length} (${S.tonMs}ms × ${S.stacks})`;
   const sample = S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx).filter(d=>d.active) : S.readings.filter(d=>d.active);
+  const fitted = !sample.length || sample.some(d => d.pred != null);
   let errSqSum=0, rMin=1e9, rMax=0; const bins=[0,0,0,0,0];
   sample.forEach(d => {
-    const relPct = (d.rho - d.pred) / Math.max(1, d.rho) * 100;
+    const relPct = d.pred == null ? 0 : (d.rho - d.pred) / Math.max(1, d.rho) * 100;
     errSqSum += relPct * relPct;
     rMin = Math.min(rMin, d.rho); rMax = Math.max(rMax, d.rho);
     if(d.rho < 40) bins[0]++; else if(d.rho < 150) bins[1]++; else if(d.rho < 500) bins[2]++; else if(d.rho < 1500) bins[3]++; else bins[4]++;
@@ -4177,10 +4258,12 @@ function updateQualityBar(){
   const qual = Math.max(45, Math.min(99, Math.round(98 + matrixBonus - rms*2.6 - poor*35)));
   document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} ${rms.toFixed(1)}%`;
   document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} ${qual}% (${qual>=88?tr('qualExc','Excellent'):qual>=72?tr('qualGood','Very Good'):tr('qualCheck','Check Stakes')})`;
+  if(!fitted){ document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} —`; document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} —`; }
   document.getElementById('rhoRangeTxt').textContent = sample.length ? `${rMin.toFixed(0)} – ${rMax.toFixed(0)} Ω·m` : '—';
   const meta=[{t:tr('zWater','<40 Water'),bg:'#0284c7',fg:'#fff'},{t:tr('zMoist','40–150 Moist'),bg:'#10b981',fg:'#04140d'},{t:tr('zClay','150–500 Clay'),bg:'#eab308',fg:'#1a1200'},{t:tr('zRock','500–1.5k Rock'),bg:'#f97316',fg:'#fff'},{t:tr('zVoid','>1.5k Void'),bg:'#dc2626',fg:'#fff'}];
   const tot = Math.max(1, sample.length);
   document.getElementById('segBar').innerHTML = bins.map((c,i)=>{ const p=Math.round(c/tot*100); return `<div class="seg-z" style="flex:${Math.max(10,p)};background:${meta[i].bg};color:${meta[i].fg}">${meta[i].t} (${p}%)</div>`; }).join('');
+  REAL.sync();
 }
 
 // ================= TARGET DEPTH PLANNER =================
@@ -4395,8 +4478,8 @@ function drawGeoDepthOverlay(){
       for(let iz=0; iz<rows; iz++){
         const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
         if(!isCellMeasured(xN, zNm)) continue;
-        const rho = evalSubsurface(xN, zNm);
-        if(S.isoOnly && rho <= 1200 && rho >= 35) continue;
+        const rho = shownRho(xN, zNm);
+        if(S.isoOnly && !isOddRho(rho, zNm)) continue;
         const a0 = projUG(e0.lat, e0.lon, zN0 * zShow), a1 = projUG(e1.lat, e1.lon, zN0 * zShow);
         const b1 = projUG(e1.lat, e1.lon, zN1 * zShow), b0 = projUG(e0.lat, e0.lon, zN1 * zShow);
         ctx.fillStyle = ertColor(rho, 0.92 * S.heatAlpha);
@@ -4448,11 +4531,11 @@ function drawGeoDepthOverlay(){
     });
 
     // Glowing 3D Underground Targets suspended at their exact geo-location & depth!
-    const targets = S.scen === 'gold_void'
+    const targets = REAL.marks() || (S.scen === 'gold_void'
       ? [{ xN:0.64, zN:0.44, col:'#fde047', lbl:'عرق/فراغ' }, { xN:0.34, zN:0.36, col:'#38bdf8', lbl:'موصل' }]
       : S.scen === 'void'
       ? [{ xN:0.50, zN:0.42, col:'#fde047', lbl:'فراغ أثري' }]
-      : [{ xN:0.52, zN:0.50, col:'#38bdf8', lbl:'مياه جوفية' }];
+      : [{ xN:0.52, zN:0.50, col:'#38bdf8', lbl:'مياه جوفية' }]);
     targets.forEach(t => {
       const xUse = S.flipLR ? 1 - t.xN : t.xN;
       const idx = Math.min(N - 1, Math.max(0, Math.round(xUse * (N - 1))));
@@ -4536,8 +4619,8 @@ function updateCalReadout(){
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const xm = S.calX * Lm, zm = S.calZ * zE;
   const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
-  const rho = evalSubsurface(S.calX, S.calZ);
-  let txt = `X:${xm.toFixed(1)}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(L${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m ρ:${rho.toFixed(0)}Ω`;
+  const rho = shownRho(S.calX, S.calZ);
+  let txt = `X:${xm.toFixed(1)}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(L${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m ρ:${rhoTx(rho)}Ω`;
   if(S.calX1 !== null && S.calX2 !== null){
     const w = Math.abs(S.calX2 - S.calX1) * Lm, h = Math.abs(S.calZ2 - S.calZ1) * zE;
     txt += ` | عرض:${w.toFixed(1)}m ارتفاع:${h.toFixed(1)}m`;
@@ -4639,8 +4722,8 @@ function revealFrac(){
 }
 // 3D field: along-line x, across-line y (-0.5..0.5), depth z
 function evalVolume(xN, yN, zN){
-  const bg = (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
-  const r = evalSubsurface(xN, zN);
+  const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
+  const r = shownRho(xN, zN);
   return bg + (r - bg) * Math.exp(-Math.pow(yN / 0.3, 2));
 }
 
@@ -4667,8 +4750,8 @@ function draw2DSectionOn(c, detailed){
     for(let ix=0; ix<cols; ix++){
       let xN = (ix + 0.5) / cols; if(S.flipLR) xN = 1 - xN;
       if(!isCellMeasured(xN, zN)) continue;
-      const rho = evalSubsurface(xN, zN);
-      if(S.isoOnly && rho <= 1200 && rho >= 35) continue;
+      const rho = shownRho(xN, zN);
+      if(S.isoOnly && !isOddRho(rho, zN)) continue;
       ctx.fillStyle = ertColor(rho, 0.96);
       ctx.fillRect(pl + ix*gw/cols, pt + iz*gh/rows, gw/cols + 1, gh/rows + 1);
     }
@@ -4690,7 +4773,7 @@ function draw2DSectionOn(c, detailed){
   }
   // Anomaly outlines once measured
   if(!empty){
-    const targets = S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
+    const own = REAL.marks(), targets = own ? own.map(t => [t.xN, t.zN, t.col, t.lbl]) : S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
     targets.forEach(t => {
       if(!isCellMeasured(t[0], t[1])) return;
       const x = pl + (S.flipLR ? 1 - t[0] : t[0]) * gw, y = pt + t[1] * gh;
@@ -4729,6 +4812,8 @@ function draw2DSectionOn(c, detailed){
   ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + (compact ? 11 : 15));
   ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + (compact ? 11 : 15));
   c._plot = { pl, pt, gw, gh };
+  const cap = REAL.caption();
+  if(cap && gw > 300){ ctx.font = 'bold ' + (compact ? 8.5 : 10) + 'px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; if(ctx.measureText(cap).width < gw - 130) ctx.fillText(cap, pl + gw/2, pt + gh + (compact ? 11 : 15)); }
 
   // Start/End & Width/Height Caliper Box on 2D drawing
   const xToPx = x => pl + (S.flipLR ? 1 - x : x) * gw;
@@ -4777,7 +4862,7 @@ function draw2DSectionOn(c, detailed){
 
   if(c._hover){
     const hv = c._hover;
-    const rho = evalSubsurface(hv.xN, hv.zN);
+    const rho = shownRho(hv.xN, hv.zN);
     const xm = (hv.xN * Lm).toFixed(1), zm = (hv.zN * zE).toFixed(1);
     const eIdx = Math.min(S.count, Math.max(1, Math.round(hv.xN * (S.count - 1)) + 1));
     const tag = rho < 40 ? 'مياه' : (rho < 150 ? 'رطب' : (rho < 500 ? 'طمي' : (rho < 1500 ? 'صخر' : 'فراغ/عرق')));
@@ -4791,7 +4876,7 @@ function draw2DSectionOn(c, detailed){
     ctx.fillStyle = 'rgba(6,10,18,0.94)'; ctx.strokeStyle = ertColor(rho, 0.95); ctx.lineWidth = 1.4;
     ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
     ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px ui-monospace,monospace'; ctx.textAlign = 'left';
-    ctx.fillText(`ρa = ${rho.toFixed(1)} Ω·m (${tag})`, bx + 6, by + 13);
+    ctx.fillText(`ρa = ${rhoTx(rho, 1)} Ω·m${REAL.cur() ? '' : ` (${tag})`}`, bx + 6, by + 13);
     ctx.fillStyle = '#7dd3fc'; ctx.font = '9.5px ui-monospace,monospace';
     ctx.fillText(`X:${xm}m (E${eIdx}) | Z:${zm}m`, bx + 6, by + 27);
   }
@@ -4846,7 +4931,7 @@ function draw3DVolumeOn(c, interactive){
     let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5;
     if(!isCellMeasured(S.flipLR ? 1 - xN : xN, zN)) continue;
     const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
-    const anomaly = rho > 1200 || rho < 35;
+    const anomaly = isOddRho(rho, zN);
     if(S.isoOnly && !anomaly) continue;
     const shell = (ix===0||ix===nx-1||iy===0||iy===ny-1||iz===0||iz===nz-1);
     if(!S.isoOnly && !shell && !anomaly) continue;
@@ -4964,7 +5049,7 @@ function attachSectionPointer(c, getMode, redraw){
           c._hover = { xN, zN, px: lx, py: ly };
           const xm = (xN * (S.count - 1) * spM()).toFixed(1), zm = (zN * effDepth()).toFixed(1);
           const eIdx = Math.min(S.count, Math.max(1, Math.round(xN * (S.count - 1)) + 1));
-          const rho = evalSubsurface(xN, zN).toFixed(0);
+          const rho = rhoTx(shownRho(xN, zN));
           const el = document.getElementById('calReadout'); if(el) el.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
           const te = document.getElementById('tmCalReadout'); if(te) te.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
           requestAnimationFrame(redraw);
@@ -5115,8 +5200,8 @@ function openModal(id){
     t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
     const rows = S.readings.slice(0, Math.max(40, Math.min(250, S.scanIdx || 60))).map((d,idx)=>{
-      const err = (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1);
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred}</td><td>${err}%</td></tr>`;
+      const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
   } else if(id === 'crv'){
@@ -5357,7 +5442,7 @@ function openModal(id){
           <button onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button>
           <button onclick="resetAppSettings()" class="btn">↺ افتراضي</button>
         </div>
-      </div>`;
+      </div>${REAL.card()}`;
     } else if(spg === 'screen'){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
@@ -5916,7 +6001,7 @@ function drawModalCurves(){
   const byZ = [...samp].sort((a,b)=>a.z-b.z).map(d=>Math.log10(Math.max(1,d.rho)));
   const byX = [...samp].sort((a,b)=>a.x-b.x).map(d=>d.rho);
   // misfit of the first readings, then of more and more of them
-  const act = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).filter(d => d.active), rmsIter = []; let sq = 0;
+  const act = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).filter(d => d.active && d.pred != null), rmsIter = []; let sq = 0;
   act.forEach((d, i) => { const e = (d.rho - d.pred) / Math.max(1, d.rho) * 100; sq += e * e; if(i === act.length - 1 || (i + 1) % Math.max(1, Math.floor(act.length / 40)) === 0) rmsIter.push(Math.sqrt(sq / (i + 1))); });
   const ipWave = [0, 100, 100, 42, 24, 14, 7, 0, -100, -100, -42, -24, -14, -7, 0];
   plot('c1', byZ.length?byZ:[1.8,2.1,2.9,3.5,2.7], '#38bdf8', ' log');
@@ -6965,7 +7050,7 @@ function exportKml(){
   dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey - SIMULATION</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
 }
 function exportCsv(){
-  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred},SIMULATION`)].join('\n'));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
 }
 
 // ================= REAL-TIME LOOP PACED BY INJECTION PULSE DURATION =================
@@ -7008,6 +7093,7 @@ setInterval(() => {
     else if(S.scanIdx >= S.readings.length){
       S.scanning = false; syncScanBtns(); saveLastSession();
       setStatus(`✅ اكتمل فحص المصفوفة الكاملة (${S.readings.length} قراءة • مدة حقن ${S.tonMs}ms × ${S.stacks})`);
+      REAL.sync(); drawMiniSection();
     }
   }
 }, 105);
@@ -8097,7 +8183,7 @@ function applySimFromUrl(){
     document.getElementById('inpTargetDepth').value = S.targetDepthM;
     document.getElementById('inpTon').value = S.tonMs;
     document.getElementById('selStacks').value = S.stacks;
-    rebuildSurvey(true);
+    REAL.use(p.r === 1); rebuildSurvey(true);
     if(p.g){ applyGridState(p.g, p.idx); S.unsaved = false; }
     if(!S.grid.on) S.scanIdx = Math.min(S.readings.length, p.idx || S.readings.length);
     syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
@@ -8267,13 +8353,18 @@ function runAiInterpretation(){
     if(d.rho < minR) minR = d.rho;
     if(d.rho > maxR) maxR = d.rho;
     sumR += d.rho;
-    const rel = (d.rho - d.pred) / Math.max(1, d.rho);
+    const rel = d.pred == null ? NaN : (d.rho - d.pred) / Math.max(1, d.rho);
     errSq += rel * rel;
   });
   const avgR = sumR / data.length;
   const rmsPct = Math.sqrt(errSq / data.length) * 100;
   const goodElec = S.electrodes.filter(e => e.rc < 2).length;
   const goodElecPct = S.electrodes.length ? Math.round((goodElec / S.electrodes.length) * 100) : 100;
+
+  const stakes = goodElecPct >= 85
+      ? `جودة تلامس الأقطاب ممتازة (${goodElecPct}% < 2kΩ) مما يعزز موثوقية التفسير.`
+      : `يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية ${goodElecPct}%) وإعادة المسح لرفع الدقة.`;
+  if(REAL.cur()){ const w = REAL.words(Math.round(minR), Math.round(maxR), Math.round(avgR), rmsPct); return { minRho: Math.round(minR), maxRho: Math.round(maxR), avgRho: Math.round(avgR), rmsPct, goodElecPct, anomalies:REAL.targets(), summary:w.summary, recommendations:[...w.tips, stakes] }; }
 
   // Cluster localized anomalies into distinct subsurface targets
   const targets = [];
@@ -8306,13 +8397,12 @@ function runAiInterpretation(){
     targets.some(t => t.kind === 'water')
       ? `رُصد نطاق منخفض المقاومة (${targets.find(t=>t.kind==='water').rho} Ω·m) عند X = ${targets.find(t=>t.kind==='water').x.toFixed(1)}m وعمق ${targets.find(t=>t.kind==='water').z.toFixed(1)}m — مؤشر واعد للرطوبة أو المياه الجوفية.`
       : 'المقاومة المنخفضة ضمن الحدود الطبقية المعتادة.',
-    goodElecPct >= 85
-      ? `جودة تلامس الأقطاب ممتازة (${goodElecPct}% < 2kΩ) مما يعزز موثوقية التفسير.`
-      : `يُنصح بترطيب الأقطاب ذات المقاومة المرتفعة (جودة التلامس الحالية ${goodElecPct}%) وإعادة المسح لرفع الدقة.`
+    stakes
   ];
   return { minRho: Math.round(minR), maxRho: Math.round(maxR), avgRho: Math.round(avgR), rmsPct, goodElecPct, anomalies: targets, summary, recommendations };
 }
 
+const confTx = a => a.conf === '—' ? '—' : a.conf + '%';
 let _aiTargetMarkers = [];
 function renderAiTargetPinsOnMap(targets){
   try{
@@ -8324,10 +8414,10 @@ function renderAiTargetPinsOnMap(targets){
       const isVoid = a.kind === 'void';
       el.style.cssText = `display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translateY(-50%)`;
       el.innerHTML = `<div style="background:${isVoid?'linear-gradient(180deg,#fef08a,#d97706)':'linear-gradient(180deg,#7dd3fc,#0284c7)'};color:#050a14;font-weight:900;font-size:11px;padding:2px 7px;border-radius:999px;border:2px solid #ffffff;box-shadow:0 3px 12px rgba(0,0,0,.75);white-space:nowrap">📍 T${idx+1} (${a.z.toFixed(1)}m)</div><div style="background:rgba(5,10,20,.9);color:#fde047;font:700 9.5px monospace;padding:1px 5px;border-radius:5px;border:1px solid rgba(251,191,36,.5);margin-top:1px;white-space:nowrap">${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}</div><div style="width:3px;height:8px;background:#ffffff;box-shadow:0 2px 4px rgba(0,0,0,.7)"></div>`;
-      el.title = `هدف #${idx+1}: ${a.label} | العمق ${a.z.toFixed(1)}m | ${a.rho} Ω·m | ثقة ${a.conf}%`;
+      el.title = `هدف #${idx+1}: ${a.label} | العمق ${a.z.toFixed(1)}m | ${a.rho} Ω·m | ثقة ${confTx(a)}`;
       el.onclick = ev => {
         ev.stopPropagation();
-        setStatus(`📍 هدف #${idx+1} (${a.label}) — X=${a.x.toFixed(1)}m | عمق Z=${a.z.toFixed(1)}m | ρa=${a.rho} Ω·m | ثقة ${a.conf}% | GPS: ${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}`);
+        setStatus(`📍 هدف #${idx+1} (${a.label}) — X=${a.x.toFixed(1)}m | عمق Z=${a.z.toFixed(1)}m | ρa=${a.rho} Ω·m | ثقة ${confTx(a)} | GPS: ${a.lat.toFixed(6)}, ${a.lon.toFixed(6)}`);
         map.flyTo({ center:[a.lon, a.lat], zoom:19.5, duration:700 });
       };
       const mk = new maplibregl.Marker({ element:el, anchor:'bottom' }).setLngLat([a.lon, a.lat]).addTo(map);
@@ -8379,13 +8469,13 @@ function repScale(x, l, y, w){
   for(let i = 0; i < w; i++){ x.fillStyle = ertColor(10 ** (1 + 3 * i / w), 1); x.fillRect(l + i, y, 1.5, 15); }
   x.strokeStyle = REP.soft; x.lineWidth = 1; x.strokeRect(l, y, w, 15);
   [10, 30, 100, 300, 1000, 3000, 10000].forEach(v => { const px = l + (Math.log10(v) - 1) / 3 * w; x.beginPath(); x.moveTo(px, y + 15); x.lineTo(px, y + 20); x.stroke(); repTxt(x, String(v), px, y + 32, 11, REP.soft); });
-  repTxt(x, 'المقاومة الظاهرية (أوم·م) — مقياس لوغاريتمي', l + w / 2, y + 49, 12, REP.navy);
+  repTxt(x, REAL.done() ? 'المقاومة المحسوبة (أوم·م) — مقياس لوغاريتمي' : 'المقاومة الظاهرية (أوم·م) — مقياس لوغاريتمي', l + w / 2, y + 49, 12, REP.navy);
 }
 function repSectionImg(T){
   return repFig(700, 500, (x, W, H) => {
     const l = 56, t = 44, r = 24, b = 70, A = repAxes(x, W, H, l, t, r, b), ins = A.gw * .14, path = () => { x.beginPath(); x.moveTo(l, t); x.lineTo(l + A.gw, t); x.lineTo(l + A.gw - ins, t + A.gh); x.lineTo(l + ins, t + A.gh); x.closePath(); };
     x.save(); path(); x.clip();
-    const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellMeasured(u, v)) continue; x.fillStyle = ertColor(evalSubsurface(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
+    const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellMeasured(u, v)) continue; x.fillStyle = ertColor(shownRho(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
     x.fillStyle = 'rgba(15,23,42,.45)'; repActive().forEach(d => x.fillRect(A.X(d.x) - .9, A.Z(d.z) - .9, 1.8, 1.8)); x.restore();
     path(); x.strokeStyle = REP.ink; x.lineWidth = 1.6; x.stroke();
     S.electrodes.forEach((e, i) => { const px = l + i / Math.max(1, S.count - 1) * A.gw; x.fillStyle = '#047857'; x.beginPath(); x.moveTo(px, t); x.lineTo(px - 3.5, t - 6); x.lineTo(px + 3.5, t - 6); x.fill(); });
@@ -8395,7 +8485,7 @@ function repSectionImg(T){
 function repTargetsImg(T){
   return repFig(700, 350, (x, W, H) => {
     const A = repAxes(x, W, H, 56, 44, 24, 16);
-    T.forEach(a => { x.fillStyle = a.kind === 'water' ? 'rgba(14,165,233,.25)' : 'rgba(239,68,68,.22)'; x.strokeStyle = a.kind === 'water' ? '#0369a1' : '#b91c1c'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(A.X(a.x), A.Z(a.z), spM() * .8 / A.Lm * A.gw, Math.max(1.5, a.z * .28) / 2 / A.zE * A.gh, 0, 0, 7); x.fill(); x.stroke(); });
+    T.forEach(a => { x.fillStyle = a.kind === 'water' ? 'rgba(14,165,233,.25)' : 'rgba(239,68,68,.22)'; x.strokeStyle = a.kind === 'water' ? '#0369a1' : '#b91c1c'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(A.X(a.x), A.Z(a.z), (a.lx ? a.lx / 2 : spM() * .8) / A.Lm * A.gw, (a.lz || Math.max(1.5, a.z * .28)) / 2 / A.zE * A.gh, 0, 0, 7); x.fill(); x.stroke(); });
     x.strokeStyle = REP.ink; x.lineWidth = 1.6; x.strokeRect(56, 44, A.gw, A.gh); repPins(x, T, a => ({ x:A.X(a.x), y:A.Z(a.z) }));
   });
 }
@@ -8412,7 +8502,7 @@ function repPulseImg(){
 }
 function repDepthLevels(n = 6){
   const zE = effDepth(), A = repActive();
-  return Array.from({ length:n }, (_, i) => { const a = zE * i / n, b = zE * (i + 1) / n, r = A.filter(d => d.z >= a && (d.z < b || (i === n - 1 && d.z <= b + 1e-6))), q = r.map(d => d.rho), er = r.map(d => ((d.rho - d.pred) / Math.max(1, d.rho)) ** 2);
+  return Array.from({ length:n }, (_, i) => { const a = zE * i / n, b = zE * (i + 1) / n, r = A.filter(d => d.z >= a && (d.z < b || (i === n - 1 && d.z <= b + 1e-6))), q = r.map(d => d.rho), er = r.map(d => d.pred == null ? NaN : ((d.rho - d.pred) / Math.max(1, d.rho)) ** 2);
     return { a, b, n:r.length, min:r.length ? Math.min(...q) : 0, max:r.length ? Math.max(...q) : 0, avg:r.length ? q.reduce((u, v) => u + v, 0) / r.length : 0, err:r.length ? Math.sqrt(er.reduce((u, v) => u + v, 0) / r.length) * 100 : 0, band:REP_STRATA.map((_, k) => q.filter(v => repBand(v) === k).length) }; });
 }
 function repStrataImg(){
@@ -8478,7 +8568,7 @@ function captureFourCurvesImg(){
     const on = S.tonMs, ip = Array.from({ length:41 }, (_, i) => { const t = i / 40 * on * 1.5; return [t, t <= on ? 100 : 32 * Math.exp(-(t - on) / (on * .16))]; });
     [['1. متوسط المقاومة مع العمق (أوم·م)', L.map(d => [(d.a + d.b) / 2, d.avg]), '#1d4ed8', 'العمق (م)'],
      ['2. متوسط المقاومة على طول الخط (أوم·م)', byX, '#047857', 'المسافة على الخط (م)'],
-     ['3. خطأ المطابقة مع العمق (%)', L.map(d => [(d.a + d.b) / 2, d.err]), '#be185d', 'العمق (م)'],
+     ['3. خطأ المطابقة مع العمق (%)', L.filter(d => !isNaN(d.err)).map(d => [(d.a + d.b) / 2, d.err]), '#be185d', 'العمق (م)'],
      ['4. شكل الحقن والتفريغ (رسم نظري، %)', ip, '#b45309', 'الزمن (م.ث)']].forEach((g, n) => {
       const ox = 4 + (n % 2) * 350, oy = 4 + (n >> 1) * 296, w = 342, h = 286, l = 52, t = 36, gw = w - l - 14, gh = h - t - 44, D = g[1]; if(!D.length) return;
       x.strokeStyle = '#94a3b8'; x.lineWidth = 1; x.strokeRect(ox, oy, w, h); repTxt(x, g[0], ox + w / 2, oy + 21, 13, REP.navy);
@@ -8496,7 +8586,7 @@ function buildSimulationShareUrl(cm){
     const payload = {
       lat: +S.startLat.toFixed(6), lon: +S.startLon.toFixed(6), c: S.count,
       sp: S.spacingVal, u: S.unit, a: S.arr, sc: S.scen, az: S.azDeg,
-      d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length, g: S.grid.on ? gridState() : undefined,
+      d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length, g: S.grid.on ? gridState() : undefined, r: REAL.cur() ? 1 : undefined,
       cl: cm?.clientName || '', si: cm?.siteName || ''
     };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -8579,7 +8669,7 @@ function buildAiReportHtml(cm, ai){
 
   const kindCol = a => a.kind === 'water' ? '#0369a1' : '#b91c1c';
   const anRows = ai.anomalies.length
-    ? ai.anomalies.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(spM()*1.6).toFixed(1)}×${(Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:11px">${a.lat.toFixed(6)}<br>${a.lon.toFixed(6)}</td><td class="mono"><b>${a.conf}%</b></td></tr>`).join('')
+    ? ai.anomalies.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(a.lx || spM()*1.6).toFixed(1)}×${(a.lz || Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:11px">${a.lat.toFixed(6)}<br>${a.lon.toFixed(6)}</td><td class="mono"><b>${confTx(a)}</b></td></tr>`).join('')
     : `<tr><td colspan="8" style="padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
   const rcCol = e => e.rc > 5 ? '#b91c1c' : e.rc >= 2 ? '#b45309' : '#15803d';
   const elecRow = e => `<tr><td><b>${e.id}</b></td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td></tr>`;
@@ -8608,12 +8698,12 @@ function buildAiReportHtml(cm, ai){
 
     ${page(2, `<div class="ai-kpi-grid">
         ${kpi('أعلى مقاومة (Max ρa)', `${ai.maxRho} Ω·m`)}${kpi('أقل مقاومة (Min ρa)', `${ai.minRho} Ω·m`)}${kpi('متوسط المقاومة', `${ai.avgRho} Ω·m`)}
-        ${kpi('الأقطاب الممتازة', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ', `${ai.rmsPct.toFixed(1)}%`)}${kpi('الأهداف المكتشفة', ai.anomalies.length)}
+        ${kpi('الأقطاب الممتازة', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ', pctTx(ai.rmsPct, 1))}${kpi('الأهداف المكتشفة', ai.anomalies.length)}
       </div>
       <div class="rep-box"><div class="rep-ttl">التفسير التنفيذي للنتائج:</div>${ai.summary}<ul>${ai.recommendations.map(r=>`<li>${r}</li>`).join('')}</ul></div>
       <div><div class="rep-ttl">توزيع القراءات حسب نوع التربة</div><div class="rep-bar">${strata.filter(b => b.cnt).map(b => `<i style="background:${b.col};width:${b.cnt / totalR * 100}%">${pct(b.cnt) >= 5 ? pct(b.cnt) + '%' : ''}</i>`).join('')}</div>
         <div class="rep-info" style="font-size:12.5px;gap:2px 18px;margin-top:7px">${strata.map(b => `<div>${dot(b.col)}<span>${b.name}</span></div>`).join('')}</div></div>
-      <div><div class="rep-ttl">أبرز الأهداف</div><table class="roomy"><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الثقة</th></tr></thead><tbody>${ai.anomalies.slice(0, 4).map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">${a.conf}%</td></tr>`).join('') || '<tr><td colspan="5">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>'}</tbody></table></div>`)}
+      <div><div class="rep-ttl">أبرز الأهداف</div><table class="roomy"><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الثقة</th></tr></thead><tbody>${ai.anomalies.slice(0, 4).map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">${confTx(a)}</td></tr>`).join('') || '<tr><td colspan="5">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>'}</tbody></table></div>`)}
 
     ${page(3, `<div class="rep-scroll"><table class="roomy">
         <thead><tr><th>المعيار الفني</th><th>القيمة المضبوطة</th><th>الدلالة الهندسية</th></tr></thead>
@@ -8638,14 +8728,14 @@ function buildAiReportHtml(cm, ai){
         <ul><li><b>النطاق الأزرق (&lt;45 Ω·m):</b> يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.</li>
         <li><b>النطاق الأخضر (45–500 Ω·m):</b> يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.</li>
         <li><b>النطاق الأصفر/الأحمر (&gt;900 Ω·m):</b> يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.</li></ul></div>
-      <div class="rep-box gold">النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.</div>`)}
+      <div class="rep-box gold">النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.</div>${REAL.cur() ? `<div class="rep-box gold"><span>${REAL.done() ? REAL.WEAK : REAL.WAIT}</span> <span>${REAL.NOTE}</span></div>` : ''}`)}
 
     ${page(6, `${fig(capture3dVolumeImg())}
       <div class="rep-box"><div class="rep-ttl">تحليل العمق والمجسم ثلاثي الأبعاد:</div>يعرض المجسم امتداد الأجسام الشاذة داخل النموذج حتى عمق ${effDepth().toFixed(1)} متر. المستوى المتقطع هو شريحة العمق المعروضة على الخريطة عند ${(effDepth()*S.mapSliceFrac).toFixed(1)} متر.</div>
       <div><div class="rep-ttl">المقاومة في كل مستوى عمق</div><table><thead><tr><th>العمق من → إلى (م)</th><th>عدد القراءات</th><th>الأقل (أوم·م)</th><th>المتوسط (أوم·م)</th><th>الأعلى (أوم·م)</th></tr></thead><tbody>${levels.map(d => `<tr><td class="mono">${d.a.toFixed(1)} – ${d.b.toFixed(1)}</td><td class="mono">${d.n}</td><td class="mono">${d.n ? Math.round(d.min) : '—'}</td><td class="mono"><b>${d.n ? Math.round(d.avg) : '—'}</b></td><td class="mono">${d.n ? Math.round(d.max) : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
 
     ${page(7, `${fig(captureFourCurvesImg())}
-      <div class="rep-box"><ul><li><b>المنحنى 1:</b> يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات.</li><li><b>المنحنى 2:</b> يرصد القمم والقيعان الحادة على طول المسار.</li><li><b>المنحنى 3:</b> الفرق بين القراءة والقيمة المحسوبة في كل عمق. متوسط الخطأ الكلي ${ai.rmsPct.toFixed(1)}%.</li><li><b>المنحنى 4:</b> رسم نظري لاستجابة الشحن والتفريغ عند زمن حقن ${S.tonMs}ms، وليس قياسًا.</li></ul></div>`)}
+      <div class="rep-box"><ul><li><b>المنحنى 1:</b> يوضح تغير المقاومة مع العمق لتحديد حدود الطبقات.</li><li><b>المنحنى 2:</b> يرصد القمم والقيعان الحادة على طول المسار.</li><li><b>المنحنى 3:</b> ${isNaN(ai.rmsPct) ? REAL.WAIT : `الفرق بين القراءة والقيمة المحسوبة في كل عمق. متوسط الخطأ الكلي ${ai.rmsPct.toFixed(1)}%.`}</li><li><b>المنحنى 4:</b> رسم نظري لاستجابة الشحن والتفريغ عند زمن حقن ${S.tonMs}ms، وليس قياسًا.</li></ul></div>`)}
 
     ${page(8, `<div class="rep-scroll"><table><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الأبعاد التقديرية</th><th>المقاومة ρa</th><th>إحداثيات GPS</th><th>الثقة</th></tr></thead><tbody>${anRows}</tbody></table></div>
       ${fig(repTargetsImg(ai.anomalies), 'مواقع الأهداف على الخط وعمقها')}
@@ -8653,9 +8743,9 @@ function buildAiReportHtml(cm, ai){
 
     ${page(9, `<div class="rep-scroll"><table class="roomy"><thead><tr><th>نطاق المقاومة</th><th>التفسير الجيولوجي</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strata.map(b => `<tr><td class="mono">${dot(b.col)}<b>${b.rng}</b></td><td>${b.name}</td><td class="mono">${b.cnt}</td><td class="mono"><b>${pct(b.cnt)}%</b></td></tr>`).join('')}</tbody></table></div>
       ${fig(repStrataImg())}
-      <div class="rep-box"><b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.</div>`)}
+      <div class="rep-box">${REAL.cur() ? REAL.NOTE : `<b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.`}</div>`)}
 
-    ${page(10, `<div class="ai-kpi-grid">${kpi('نسبة الأقطاب الممتازة (&lt;2kΩ)', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ (RMS Error)', `${ai.rmsPct.toFixed(2)}%`)}${kpi('إجمالي القراءات الفعالة', active.length)}</div>
+    ${page(10, `<div class="ai-kpi-grid">${kpi('نسبة الأقطاب الممتازة (&lt;2kΩ)', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ (RMS Error)', pctTx(ai.rmsPct, 2))}${kpi('إجمالي القراءات الفعالة', active.length)}</div>
       ${fig(captureContactRcImg())}
       <div><div class="rep-ttl">أقطاب تحتاج مراجعة قبل المسح</div>${badE.length ? `<table><thead><tr><th>القطب</th><th>المسافة</th><th>مقاومة التلامس</th><th>الإجراء</th></tr></thead><tbody>${badE.slice(0, 7).map(e => `<tr><td><b>${e.id}</b></td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td><td>${e.rc > 5 ? 'رطّب التربة بماء مملّح وثبّت القطب ثم أعد الفحص' : 'رطّب التربة حول القطب إن أمكن'}</td></tr>`).join('')}</tbody></table>${badE.length > 7 ? `<div>وأقطاب أخرى: ${badE.length - 7}</div>` : ''}` : '<div class="rep-box">كل الأقطاب ضمن الحد الممتاز.</div>'}</div>
       <div class="rep-box gold">التلامس الجيد يسمح بمرور تيار كافٍ ويقلل التشويش. القطب ذو المقاومة العالية يضعف كل القراءات التي يشارك فيها.</div>`)}
@@ -9006,7 +9096,7 @@ function _buildUniversalTxt(cm, ai){
   let idx = 1;
   packLines().forEach(({ l, li, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); head.push(`${li + 1}\t${idx++}\t${r.a}\t${r.b}\t${r.m}\t${r.n}\t${r.x.toFixed(3)}\t${Y}\t${r.z.toFixed(3)}\t${r.rho.toFixed(3)}\t${q.lat}\t${q.lon}`); }); });
   const T = packTargets(ai);
-  if(T.length) head.push('', '--- TARGETS (SIMULATION) ---', ...T.map((t, i) => `T${i+1}\t${t.kind || '-'}\tX=${t.x.toFixed(2)}m\tY=${(t.y || 0).toFixed(2)}m\tDepth=${t.z.toFixed(2)}m\tRho=${Math.round(t.rho)} Ohm.m\tLat=${t.lat.toFixed(7)}\tLon=${t.lon.toFixed(7)}`));
+  if(T.length) head.push('', '--- TARGETS (SIMULATION) ---', ...T.map((t, i) => `T${i+1}\t${t.tag || t.kind || '-'}\tX=${t.x.toFixed(2)}m\tY=${(t.y || 0).toFixed(2)}m\tDepth=${t.z.toFixed(2)}m\tRho=${Math.round(t.rho)} Ohm.m\tLat=${t.lat.toFixed(7)}\tLon=${t.lon.toFixed(7)}`));
   return head.join('\r\n');
 }
 
@@ -9014,7 +9104,7 @@ function _buildSurveyKmlStr(title, ai){
   const x = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
   const pts = (S.electrodes || []).map(e => `${e.lon.toFixed(6)},${e.lat.toFixed(6)},0`).join(' ');
   const eMarks = (S.electrodes || []).map(e => `<Placemark><name>E${x(e.id)} (${(e.rc||0).toFixed(1)}k)</name><Point><coordinates>${e.lon.toFixed(6)},${e.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('');
-  const tMarks = packTargets(ai).map((t, i) => `<Placemark><name>T${i+1}: ${x(t.kind || 'Target')} (${t.z.toFixed(1)}m) - SIMULATION</name><Point><coordinates>${t.lon.toFixed(7)},${t.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
+  const tMarks = packTargets(ai).map((t, i) => `<Placemark><name>T${i+1}: ${x(t.tag || t.kind || 'Target')} (${t.z.toFixed(1)}m) - SIMULATION</name><Point><coordinates>${t.lon.toFixed(7)},${t.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(title)} - ${x(SIM_MARK)}</name><description>${x(SIM_MARK)}</description><Placemark><name>Survey Line</name><LineString><coordinates>${pts}</coordinates></LineString></Placemark>${eMarks}${tMarks}</Document></kml>`;
 }
 
