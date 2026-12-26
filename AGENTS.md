@@ -104,6 +104,7 @@ Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity"
 - Digits are English (0–9) everywhere, also on the Arabic screen (owner, 2026-12-26). A new number, date or time box gets this from `digits` in `L10N`.
 - Never mix languages in one screen, drawing or report. Write new text in Arabic and add its English line to the `EN` table inside `L10N`. Logos, company and product names stay in English.
 - This repo is public: never commit passwords, API keys or client data.
+- The repo stays public (owner, 2026-12-26): on the free plan, making it private stops the live site, and making it public again does not bring the site back by itself (Settings → Pages → `main` / root, then a new publish).
 
 ## رغبات صاحب المشروع / Owner's wishes
 - This project is the **computer program** (Windows desktop screens). A separate phone app will come later. Design and test for 1280×720, 1366×768 and 1920×1080 first; keep the phone layout working, but do not redesign it here.
