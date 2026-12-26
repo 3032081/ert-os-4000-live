@@ -49,6 +49,13 @@ ASK = {
            ('25 m derinlikte bakır cevheri', 'metal cevherleri ve sülfürler (derinlik 25 m'), ('Pole-Pole dizilimini açıkla', 'Pole-Pole dizilimi incelemesi'),
            ('Mevcut tarama özeti', 'Cihazın ve mevcut'), ('Şu anki tarama', 'Cihazın ve mevcut'), ('Tüm dizilimleri karşılaştır', 'kısa kılavuz'), ('Kırmızı elektrotları ve yüksek RMS değerini düzelt', 'Saha bakımı'),
            ('güvenlik ve gerilim', 'Elektrik güvenliği'), ('mikrodenetleyici', 'Mikrodenetleyici ve bağlantı penceresi'), ('RES2DINV ve Surfer için nasıl dışa aktarırım', 'Dışa aktarma ve analiz'), ('yazı tipi ve dil', 'Ayarlar, yazı tipleri'), ('hangi denklem', 'jeofizik yasaları ve denklemleri')],
+    'ru': [('Ищу золото и кварц на глубине 15 м', '(глубина 15 м'), ('Ищу пустоту на глубине 20 м в скале', 'пустоты, пещеры и туннели (глубина 20 м'), ('подземные воды на 45 метрах', 'подземные воды и водоносный горизонт (глубина 45 м'),
+           ('разлом, глубина 30', 'трещины, разломы и направление пород (глубина 30 м'), ('пещера шириной 2 м на глубине 12 м', '(глубина 12 м • ширина 2 м'), ('медная руда на 25,5 м', 'металлические руды и сульфиды (глубина 25.5 м'),
+           ('Объясните установку Pole-Pole', 'Обзор установки Pole-Pole'), ('установка Шлюмберже', 'Обзор установки Wenner-Schlumberger'), ('Сводка текущей съёмки', 'Состояние прибора'), ('Моя съёмка сейчас', 'Состояние прибора'), ('Сравнить все установки', 'Краткое руководство'),
+           ('Устранить красные электроды и высокий RMS', 'Обслуживание в поле'), ('безопасность и напряжение', 'Электробезопасность'), ('микроконтроллер', 'Окно микроконтроллера'), ('Как экспортировать в RES2DINV и Surfer', 'Экспорт и программы'), ('шрифт и язык', 'Настройки, шрифты'), ('какое уравнение', 'законы и уравнения')],
+    'zh': [('寻找 15 m 深处的金和石英', '（深度 15 m'), ('在岩石中寻找20米深的空洞', '空洞、洞穴与隧道（深度 20 m'), ('地下水，深度45米', '地下水与含水层（深度 45 m'), ('断层，深度30', '裂隙、断层与岩石走向（深度 30 m'),
+           ('12米深、2米宽的洞穴', '（深度 12 m • 宽度 2 m'), ('洞穴宽2米，深12米', '（深度 12 m • 宽度 2 m'), ('25米深的铜矿', '金属矿与硫化物（深度 25 m'), ('讲解 Pole-Pole 阵列', 'Pole-Pole 阵列说明'), ('温纳贝塔阵列', 'Wenner-Beta 阵列说明'),
+           ('当前测量摘要', '设备与当前测量状态'), ('我的测量现状', '设备与当前测量状态'), ('比较所有阵列', '阵列选择速查'), ('解决红色电极和 RMS 过高', '野外维护'), ('安全和电压', '电气安全'), ('微控制器', '微控制器与连接窗口'), ('如何导出到 RES2DINV 和 Surfer', '导出与分析软件'), ('字体和语言', '设置、字体'), ('用什么公式', '定律与公式')],
 }
 bad = []
 
@@ -173,6 +180,11 @@ async def main():
                 check(f'{lang}: every phrase is translated', left == 0, left)
                 wrong = await pg.evaluate("L=>L.filter(([q,a])=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return !d.textContent.includes(a)})", ASK[lang])
                 check(f'{lang}: the assistant understands questions in its language', not wrong, wrong)
+                gap = await pg.evaluate("['how do I export','red electrodes'].flatMap(q=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return d.textContent.match(/\\S+\\s+[,，。、](?=\\s|$|[^\\x00-\\x7f])/g)||[]})")
+                check(f'{lang}: no space before a comma in the answers', not gap, gap)
+                if lang == 'ru':
+                    pl = await pg.evaluate("[1,4,11,22,47,128].map(n=>L10N.tx(n+' قطب'))")
+                    check('ru: number of electrodes takes the right ending', pl == ['1 электрод', '4 электрода', '11 электродов', '22 электрода', '47 электродов', '128 электродов'], pl)
                 same = await pg.evaluate("L10N.tx('A')")
                 check(f'{lang}: electrode letter A stays A', same == 'A', same)
                 far = await pg.evaluate("(()=>{const r=ERT_AI_VOICE.computePlan({target:'void',depth:30,soil:'tight',count:16});return [r.plan.arr,r.html.includes('<b>'+Math.round(r.plan.lineLen*20)+'م</b>')]})()")
