@@ -78,6 +78,10 @@ ASK = {
            ('jaskinia o szerokości 2 m na głębokości 12 m', '(głębokość 12 m • szerokość 2 m'), ('tunel, szerokość 2 metry, głębokość 12 metrów', '(głębokość 12 m • szerokość 2 m'), ('ruda miedzi na 25,5 m', 'rudy metali i siarczki (głębokość 25.5 m'), ('zakopane mury na głębokości 4 m', 'zakopane komory, mury i budowle (głębokość 4 m'), ('Objaśnij układ Pole-Pole', 'Omówienie układu Pole-Pole'), ('układ biegun-dipol', 'Omówienie układu Pole-Dipole (Fwd + Rev)'), ('układ Wennera beta', 'Omówienie układu Wenner-Beta'),
            ('Podsumowanie bieżącego pomiaru', 'Stan urządzenia'), ('jaki jest mój pomiar', 'Stan urządzenia'), ('Porównaj wszystkie układy', 'Krótki przewodnik'), ('jaki jest najlepszy układ', 'Krótki przewodnik'), ('Napraw czerwone elektrody i wysoki RMS', 'Konserwacja w terenie'), ('Rozwiąż usterki', 'Konserwacja w terenie'), ('blokada usterki', 'Konserwacja w terenie'),
            ('bezpieczeństwo i napięcie', 'Bezpieczeństwo elektryczne'), ('mikrokontroler', 'Mikrokontroler i okno'), ('Jak eksportować do RES2DINV i Surfer', 'Eksport i programy'), ('wydrukować raport', 'Eksport i programy'), ('czcionka i język', 'Ustawienia, czcionki'), ('jakie równanie', 'prawa i równania'), ('prawo Ohma', 'prawa i równania')],
+    'uk': [('Шукаю золото й кварц на глибині 15 м', '(глибина 15 м'), ('Шукаю порожнину на глибині 20 метрів у скелі', 'порожнини, печери й тунелі (глибина 20 м'), ('підземні води на 45 метрах', 'підземні води й водоносний горизонт (глибина 45 м'), ('розлом, глибина 30', 'тріщини, розломи й напрямок порід (глибина 30 м'),
+           ('печера завширшки 2 м на глибині 12 м', '(глибина 12 м • ширина 2 м'), ('тунель, ширина 2 метри, глибина 12 метрів', '(глибина 12 м • ширина 2 м'), ('мідна руда на 25,5 м', 'металеві руди й сульфіди (глибина 25.5 м'), ('поховані стіни на глибині 4 м', 'поховані камери, стіни й споруди (глибина 4 м'), ('Поясніть установку Pole-Pole', 'Огляд установки Pole-Pole'), ('установка полюс-диполь', 'Огляд установки Pole-Dipole (Fwd + Rev)'), ('установка Веннера бета', 'Огляд установки Wenner-Beta'), ('установка Шлюмберже', 'Огляд установки Wenner-Schlumberger'),
+           ('Підсумок поточної зйомки', 'Стан пристрою'), ('Моя зйомка зараз', 'Стан пристрою'), ('Порівняти всі установки', 'Короткий посібник'), ('яка найкраща установка', 'Короткий посібник'), ('Усунути червоні електроди й високий RMS', 'Обслуговування в полі'), ('Усунути несправності', 'Обслуговування в полі'), ('аварійне блокування', 'Обслуговування в полі'),
+           ('безпека й напруга', 'Електробезпека'), ('мікроконтролер', 'Вікно мікроконтролера'), ('Як експортувати в RES2DINV і Surfer', 'Експорт і програми'), ('надрукувати звіт', 'Експорт і програми'), ('шрифт і мова', 'Налаштування, шрифти'), ('яке рівняння', 'закони й рівняння'), ("закон Ома", 'закони й рівняння')],
     'id': [('Saya mencari emas dan kuarsa pada kedalaman 15 m', '(kedalaman 15 m'), ('Saya mencari rongga pada kedalaman 20 meter di batuan', 'rongga, gua, dan terowongan (kedalaman 20 m'), ('air tanah pada 45 meter', 'air tanah dan akuifer (kedalaman 45 m'), ('sesar, kedalaman 30', 'rekahan, sesar, dan arah batuan (kedalaman 30 m'),
            ('gua selebar 2 m pada kedalaman 12 m', '(kedalaman 12 m • lebar 2 m'), ('terowongan dengan lebar 2 meter dan kedalaman 12 meter', '(kedalaman 12 m • lebar 2 m'), ('bijih tembaga pada 25,5 m', 'bijih logam dan sulfida (kedalaman 25.5 m'), ('dinding terkubur sedalam 4 m', 'ruang, dinding, dan bangunan terkubur (kedalaman 4 m'), ('Jelaskan konfigurasi Pole-Pole', 'Studi konfigurasi Pole-Pole'), ('konfigurasi kutub-dipol', 'Studi konfigurasi Pole-Dipole (Fwd + Rev)'), ('konfigurasi Wenner beta', 'Studi konfigurasi Wenner-Beta'),
            ('Ringkasan survei saat ini', 'Keadaan alat'), ('bagaimana survei saya', 'Keadaan alat'), ('Bandingkan semua konfigurasi', 'Panduan singkat'), ('konfigurasi apa yang terbaik', 'Panduan singkat'), ('Atasi elektroda merah dan RMS tinggi', 'Perawatan lapangan'), ('Atasi gangguan', 'Perawatan lapangan'), ('kunci gangguan', 'Perawatan lapangan'),
@@ -139,7 +143,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -155,9 +159,9 @@ async def main():
             dg = await pg.evaluate(r"""(()=>{ const bad=[...document.querySelectorAll('input')].filter(e=>/^(number|date|time)$/.test(e.type)&&/^(ar|fa|ur)/.test(e.closest('[lang]').lang)).map(e=>e.id); if(/[\u0660-\u0669\u06f0-\u06f9]/.test(document.body.innerText)) bad.push('text');
               const i=document.createElement('input'); document.body.append(i); i.value='موقع ١٢'; i.dispatchEvent(new Event('input',{bubbles:true})); if(i.value!=='موقع 12') bad.push('typed'); i.remove(); return bad })()""")
             check(f'{lang}: digits are English', not dg, dg)
-            if lang == 'ru':
+            if lang in ('ru', 'uk'):
                 lat = await pg.evaluate(r"document.body.innerText.match(/\d ?(?:m|ms|cm|mA|mV)\b|Ω/g)||[]")
-                check('ru: units are written in Cyrillic', not lat, lat[:8])
+                check(f'{lang}: units are written in Cyrillic', not lat, lat[:8])
             check(f'{lang}: product name is not cut in the header', await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('.brand-txt'))"))
             if lang not in ('ar', 'en'):
                 miss = await pg.evaluate(f"L10N.missing('{lang}')")
@@ -223,6 +227,9 @@ async def main():
                 if lang == 'ru':
                     pl = await pg.evaluate("[1,4,11,22,47,128].map(n=>L10N.tx(n+' قطب'))")
                     check('ru: number of electrodes takes the right ending', pl == ['1 электрод', '4 электрода', '11 электродов', '22 электрода', '47 электродов', '128 электродов'], pl)
+                if lang == 'uk':
+                    pl = await pg.evaluate("[1,4,11,22,47,128].map(n=>L10N.tx(n+' قطب'))")
+                    check('uk: number of electrodes takes the right ending', pl == ['1 електрод', '4 електроди', '11 електродів', '22 електроди', '47 електродів', '128 електродів'], pl)
                 if lang == 'pl':
                     pl = await pg.evaluate("[1,4,12,16,24,64,128].map(n=>L10N.tx(n+' قطب'))")
                     check('pl: number of electrodes takes the right ending', pl == ['1 elektroda', '4 elektrody', '12 elektrod', '16 elektrod', '24 elektrody', '64 elektrody', '128 elektrod'], pl)
@@ -509,7 +516,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk'):
             pg = await new_page(1280, 720, lang)
             over = await pg.evaluate("(()=>{const n=document.querySelector('.brand-txt b').getBoundingClientRect();return [...document.querySelectorAll('#topHdr button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left<n.right-1&&r.right>n.left+1&&r.top<n.bottom&&r.bottom>n.top}).map(e=>e.textContent.trim())})()")
             check(f'1280x720 {lang}: no button covers the product name', not over, over)
