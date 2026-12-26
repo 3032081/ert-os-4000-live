@@ -4008,7 +4008,7 @@ const FWD = (() => {
     return { N, sub, x, z, e:Array.from({ length:N }, (_, i) => e0 + i*sub) };
   }
   // Potentials between all electrodes (N x N) for one wavenumber; s = conductivity of the cells, column by column
-  function solveK(M, s, k){
+  function solveK(M, s, k, full){ // full = the potentials of every node too, one array for each current electrode
     const { x, z, e, N } = M, nx = x.length, nz = z.length, n = nx*nz, w = nz+1, C = nz-1, U = new Float64Array(n*w), xc = (x[0]+x[nx-1])/2;
     const S = (i, j) => i < 0 || j < 0 || i > nx-2 || j > nz-2 ? 0 : s[i*C+j], link = (p, o, v) => { U[p*w] += v; U[(p+o)*w] += v; U[p*w+o] -= v; };
     const edge = (X, Z, c) => { const r = Math.hypot(X, Z), K = k*r < 300 ? K01(k*r) : [1, 1]; return k*K[1]/K[0]*c/r; };
@@ -4018,8 +4018,8 @@ const FWD = (() => {
       U[p*w] += k*k*(a*l*u + b*r*u + c*l*d + f*r*d)/4 + (i ? 0 : edge(X, z[j], -X)*(b*u + f*d)/2) + (r ? 0 : edge(X, z[j], X)*(a*u + c*d)/2) + (d ? 0 : edge(X, z[j], z[j])*(a*l + b*r)/2);
     }
     for(let p = 0; p < n; p++){ const P = p*w, D = U[P], m = Math.min(nz, n-1-p); for(let q = 1; q <= m; q++){ const v = U[P+q]; if(v === 0) continue; const f = v/D, Q = (p+q)*w - q; for(let r = q; r <= m; r++) U[Q+r] -= f*U[P+r]; } }
-    const G = new Float64Array(N*N), y = new Float64Array(n), last = e[0]*nz;
-    for(let c = 0; c < N; c++){ y.fill(0); y[e[c]*nz] = .5;
+    const G = new Float64Array(N*N), last = full ? 0 : e[0]*nz; let y = new Float64Array(n); if(full) G.all = [];
+    for(let c = 0; c < N; c++){ if(full) G.all.push(y = new Float64Array(n)); else y.fill(0); y[e[c]*nz] = .5;
       for(let p = e[c]*nz; p < n; p++){ const v = y[p]/U[p*w], m = Math.min(nz, n-1-p), P = p*w; for(let q = 1; q <= m; q++) y[p+q] -= U[P+q]*v; }
       for(let p = n-1; p >= last; p--){ const P = p*w, m = Math.min(nz, n-1-p); let v = y[p]; for(let q = 1; q <= m; q++) v -= U[P+q]*y[p+q]; y[p] = v/U[P]; }
       for(let q = 0; q < N; q++) G[c*N+q] = y[e[q]*nz]; }
@@ -4028,15 +4028,81 @@ const FWD = (() => {
   const sum = (M, s) => { const N = M.N, V = new Float64Array(N*N); waves(4*Math.max(N-1, 8)).forEach(([k, w]) => solveK(M, s, k).forEach((v, i) => V[i] += w*v)); return V; };
   // rho(x, z) = resistivity of the ground, x from the first electrode. Returns V(c, p): potential at electrode p for 1 A at electrode c.
   // The same mesh over uniform ground shows the error of the mesh itself; dividing by it takes most of that error away
-  function potentials(rho, N, sub = N > 64 ? 2 : N > 32 ? 3 : 4){
+  const subOf = N => N > 64 ? 2 : N > 32 ? 3 : 4, unit = (M, n) => _h[M.N+'-'+M.sub] || (_h[M.N+'-'+M.sub] = sum(M, new Float64Array(n).fill(1)));
+  function potentials(rho, N, sub = subOf(N)){
     const M = mesh(N, sub), C = M.z.length-1, s = new Float64Array((M.x.length-1)*C);
     for(let i = 0; i < M.x.length-1; i++) for(let j = 0; j < C; j++){ let g = 0; for(const u of [.25, .75]) for(const v of [.25, .75]) g += Math.log(rho(M.x[i] + u*(M.x[i+1]-M.x[i]), M.z[j] + v*(M.z[j+1]-M.z[j]))); s[i*C+j] = Math.exp(-g/4); }
-    const V = sum(M, s), H = _h[N+'-'+sub] || (_h[N+'-'+sub] = sum(M, new Float64Array(s.length).fill(1)));
+    const V = sum(M, s), H = unit(M, s.length);
     return (c, p) => { const i = (c-1)*N + p-1; return V[i] / (2*Math.PI*Math.abs(c-p)*H[i]); };
   }
   // Apparent resistivity of every reading [a, b, m, n]; 0 = remote electrode
   function apparent(rho, N, quads, sub){ const V = potentials(rho, N, sub); return quads.map(([a, b, m, n]) => { let u = 0, g = 0; for(const [s, c, p] of [[1, a, m], [-1, b, m], [-1, a, n], [1, b, n]]) if(c && p){ u += s*V(c, p); g += s/Math.abs(c-p); } return 2*Math.PI*u/g; }); }
-  return { K01, waves, mesh, potentials, apparent };
+  return { K01, waves, mesh, potentials, apparent, solveK, sum, unit, subOf };
+})();
+
+// ================= INVERSION: FROM THE READINGS TO THE SECTION =================
+// Smoothness-constrained least squares on ln(resistivity) with the forward model above: the smoothest section that explains the readings within their
+// error (Constable and others 1987; Loke 2015). It sees the readings only, never the ground of the simulation.
+// Method, checks and limits: docs/science/inversion.md. Tests: tests/inversion.py. Lengths in electrode spacings
+const INV = (() => {
+  const _j = {};
+  // Blocks one spacing wide; layers from half a spacing, each 15% thicker, on the nodes of the mesh. The outer blocks go on to the edges of the mesh
+  function blocks(N, zMax){
+    const M = FWD.mesh(N, FWD.subOf(N)), C = M.z.length-1, zs = [0], zi = [0]; let t = .5;
+    while(zs[zs.length-1] < zMax){ const w = zs[zs.length-1] + t; let j = zi[zi.length-1] + 1; while(j < C && Math.abs(M.z[j+1] - w) < Math.abs(M.z[j] - w)) j++; zi.push(j); zs.push(M.z[j]); t *= 1.15; }
+    const X = N-1, Z = zs.length-1, of = new Int32Array((M.x.length-1)*C);
+    for(let i = 0; i < M.x.length-1; i++) for(let j = 0, l = 0; j < C; j++){ while(l < Z-1 && j >= zi[l+1]) l++; of[i*C+j] = l*X + Math.max(0, Math.min(X-1, Math.floor((M.x[i]+M.x[i+1])/2))); }
+    return { M, C, X, Z, zs, of, n:X*Z };
+  }
+  const terms = q => [[1, q[0], q[2]], [-1, q[1], q[2]], [-1, q[0], q[3]], [1, q[1], q[3]]].filter(t => t[1] && t[2]).map(([g, c, p]) => [g, Math.min(c, p)-1, Math.max(c, p)-1]);
+  const ground = (B, m) => { const s = new Float64Array(B.of.length); for(let i = 0; i < s.length; i++) s[i] = Math.exp(-m[B.of[i]]); return s; };
+  function calc(B, m, T, V = FWD.sum(B.M, ground(B, m))){ const N = B.M.N, H = FWD.unit(B.M, B.of.length);
+    return T.map(t => { let u = 0, g = 0; for(const [s, c, p] of t){ const r = s/(p-c); u += r*V[c*N+p]/H[c*N+p]; g += r; } return u/g; }); }
+  // Change of ln(apparent resistivity) of every reading for a change of ln(resistivity) of every block. A u = q for each wavenumber, A symmetric,
+  // so the change of the potential at P for a current at C is -2 u_P (dA) u_C: no extra solution of the ground is needed
+  function jacobian(B, m, T){
+    const { M, C, of, n } = B, N = M.N, nz = C+1, nx = M.x.length, s = ground(B, m), V = new Float64Array(N*N), D = new Float64Array(N*N*n), F = Array.from({ length:8 }, () => new Float64Array(N));
+    FWD.waves(4*Math.max(N-1, 8)).forEach(([k, w]) => { const G = FWD.solveK(M, s, k, true), U = G.all; for(let i = 0; i < V.length; i++) V[i] += w*G[i];
+      for(let i = 0; i < nx-1; i++) for(let j = 0; j < C; j++){ const W = M.x[i+1]-M.x[i], h = M.z[j+1]-M.z[j], f = 2*w*s[i*C+j], a = Math.sqrt(f*h/2/W), b = Math.sqrt(f*W/2/h), c = Math.sqrt(f*k*k*W*h/4), p = i*nz+j;
+        for(let e = 0; e < N; e++){ const u = U[e], A = u[p], R = u[p+nz], L = u[p+1], Q = u[p+nz+1]; F[0][e] = a*(A-R); F[1][e] = a*(L-Q); F[2][e] = b*(A-L); F[3][e] = b*(R-Q); F[4][e] = c*A; F[5][e] = c*R; F[6][e] = c*L; F[7][e] = c*Q; }
+        const [f0, f1, f2, f3, f4, f5, f6, f7] = F, o = of[i*C+j]*N*N;
+        for(let c1 = 0; c1 < N; c1++){ const a0 = f0[c1], a1 = f1[c1], a2 = f2[c1], a3 = f3[c1], a4 = f4[c1], a5 = f5[c1], a6 = f6[c1], a7 = f7[c1], q = o + c1*N;
+          for(let p1 = c1+1; p1 < N; p1++) D[q+p1] += a0*f0[p1] + a1*f1[p1] + a2*f2[p1] + a3*f3[p1] + a4*f4[p1] + a5*f5[p1] + a6*f6[p1] + a7*f7[p1]; } } });
+    const H = FWD.unit(M, of.length), y = calc(B, m, T, V);
+    return { y, J:T.map((t, i) => { const r = new Float64Array(n), g = t.reduce((a, [q, c, p]) => a + q/(p-c), 0)*y[i]; for(const [q, c, p] of t){ const v = q/(p-c)/H[c*N+p]/g; for(let b = 0; b < n; b++) r[b] += v*D[b*N*N+c*N+p]; } return r; }) };
+  }
+  function cholesky(A, y, n){ // A: lower half, row by row; changes A, returns the solution
+    for(let i = 0; i < n; i++){ const I = i*n; for(let j = 0; j <= i; j++){ const Q = j*n; let v = A[I+j]; for(let k = 0; k < j; k++) v -= A[I+k]*A[Q+k]; A[I+j] = i === j ? Math.sqrt(Math.max(v, 1e-12)) : v/A[Q+j]; } }
+    const x = Float64Array.from(y); for(let i = 0; i < n; i++){ let v = x[i]; for(let k = 0; k < i; k++) v -= A[i*n+k]*x[k]; x[i] = v/A[i*n+i]; }
+    for(let i = n-1; i >= 0; i--){ const v = x[i] /= A[i*n+i]; for(let k = 0; k < i; k++) x[k] -= A[i*n+k]*v; } return x;
+  }
+  // quads [a, b, m, n] (0 = remote), rhoa = apparent resistivities, err = expected relative error of a reading (one number or one for each reading).
+  // Readings of zero or less have no logarithm and are left out (skipped)
+  function run({ N, quads, rhoa, err = .03, zMax, maxIter = 12, onStep }){
+    const ok = rhoa.map((v, i) => v > 0 ? i : -1).filter(i => i >= 0), T = ok.map(i => terms(quads[i])), d = ok.map(i => Math.log(rhoa[i])), w = ok.map(i => 1 / (err.length ? err[i] : err)), nd = ok.length; if(nd < 4) return null;
+    const B = blocks(N, zMax || 1.15 * Math.max(...ok.map(i => medianDepth(...quads[i])))), { X, Z, n } = B, start = d.slice().sort((a, b) => a-b)[nd >> 1], hist = [];
+    const chiOf = y => y.reduce((s, v, i) => s + (v > 0 ? ((d[i] - Math.log(v))*w[i])**2 : 1e4), 0) / nd, rmsOf = y => 100*Math.sqrt(y.reduce((s, v, i) => s + (v/Math.exp(d[i]) - 1)**2, 0) / nd);
+    let m = new Float64Array(n).fill(start), key = `${N}-${Z}-${nd}-${T.map(t => t.join('')).join()}`, R = _j.key === key ? _j.R : null; // uniform ground: the same matrix for every resistivity
+    if(!R){ R = jacobian(B, new Float64Array(n), T); _j.key = key; _j.R = R; }
+    let J = R.J, y = calc(B, m, T), chi = chiOf(y), lam = 0, it = 0; hist.push([rmsOf(y), chi]);
+    while(it < maxIter && chi > 1){
+      if(it && N <= 64) ({ J, y } = jacobian(B, m, T));
+      const A = new Float64Array(n*n), g = new Float64Array(n);
+      J.forEach((r, i) => { const v = w[i]*w[i], e = v*(d[i] - Math.log(y[i]) + r.reduce((s, q, b) => s + q*m[b], 0)); for(let a = 0; a < n; a++){ const q = r[a]; g[a] += q*e; const t = q*v, o = a*n; for(let b = 0; b <= a; b++) A[o+b] += t*r[b]; } });
+      if(!lam){ let t = 0; for(let a = 0; a < n; a++) t += A[a*n+a]; lam = 3*t/n; }
+      const at = l => { const Q = A.slice(), add = (a, b) => { Q[a*n+a] += l; Q[b*n+b] += l; Q[b*n+a] -= l; }; for(let j = 0; j < Z; j++) for(let i = 0; i < X; i++){ const a = j*X+i; if(i < X-1) add(a, a+1); if(j < Z-1) add(a, a+X); }
+        const v = cholesky(Q, g, n), dm = v.map((q, a) => q - m[a]), big = Math.max(...dm.map(Math.abs)), f = Math.min(1, 2/big), M = m.map((q, a) => q + f*dm[a]), u = calc(B, M, T); return { m:M, y:u, chi:chiOf(u), l }; };
+      let best = at(lam), hi = null; for(let c = 0; c < 6 && best.chi > 1; c++){ const t = at(best.l/3); if(t.chi > best.chi*.97) { if(t.chi < best.chi) best = t; break; } hi = best; best = t; }
+      if(best.chi < 1){ let lo = best, up = hi ? hi.l : best.l*30; for(let c = 0; c < 5 && lo.chi < .97; c++){ const t = at(Math.sqrt(lo.l*up)); if(t.chi <= 1) lo = t; else up = t.l; } best = lo; } // the smoothest section that still fits
+      if(best.chi > chi*.98) { if(best.chi < chi) ({ m, y, chi } = best); break; }
+      if(N > 64){ const D = best.m.map((v, a) => v - m[a]), q = D.reduce((s, v) => s + v*v, 0); J = J.map((r, i) => { const c = (Math.log(best.y[i]/y[i]) - r.reduce((s, v, a) => s + v*D[a], 0)) / q; return r.map((v, a) => v + c*D[a]); }); } // Broyden's update
+      ({ m, y, chi } = best); lam = best.l; it++; hist.push([rmsOf(y), chi]); if(onStep) onStep(it, rmsOf(y));
+    }
+    const sens = new Float64Array(n); R.J.forEach(r => r.forEach((v, a) => sens[a] += Math.abs(v))); const rho = Array.from(m, Math.exp), fit = rhoa.map(() => null); ok.forEach((i, k) => fit[i] = y[k]);
+    const at = (x, z) => rho[B.zs.slice(1, -1).filter(v => z >= v).length*X + Math.max(0, Math.min(X-1, Math.floor(x)))];
+    return { X, Z, zs:B.zs, rho, sens, fit, at, rms:rmsOf(y), chi2:chi, iter:it, hist, used:nd, skipped:rhoa.length-nd };
+  }
+  return { run, blocks, jacobian, calc, terms };
 })();
 
 // ================= DYNAMIC SEGMENTED RESISTIVITY BAR + RMS + QUALITY =================
