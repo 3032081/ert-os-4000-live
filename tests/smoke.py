@@ -39,6 +39,16 @@ ASK = {
            ('agua subterránea a 45 metros', 'agua subterránea y acuífero (profundidad 45 m'), ('una falla, profundidad 30', 'fracturas, fallas y dirección de la roca (profundidad 30 m'), ('Explique el arreglo Pole-Pole', 'Estudio del arreglo Pole-Pole'),
            ('Resumen del levantamiento actual', 'Estado del equipo'), ('Comparar todos los arreglos', 'Guía rápida'), ('Resolver electrodos rojos y RMS alto', 'Mantenimiento en campo'),
            ('la seguridad y la tensión', 'Seguridad eléctrica'), ('el microcontrolador', 'Ventana del microcontrolador'), ('Cómo exportar a RES2DINV y Surfer', 'Exportación y programas'), ('la fuente y el idioma', 'Ajustes, fuentes'), ('qué ecuación', 'Leyes y ecuaciones')],
+    'de': [('Ich suche Gold und Quarz in 15 m Tiefe', '(Tiefe 15 m'), ('Ich suche einen Hohlraum in 20 m Tiefe im Fels', 'Hohlräume, Höhlen und Tunnel (Tiefe 20 m'),
+           ('Grundwasser in 45 Metern', 'Grundwasser und Grundwasserleiter (Tiefe 45 m'), ('eine Verwerfung, Tiefe 30', 'Klüfte, Verwerfungen und Gesteinsrichtung (Tiefe 30 m'), ('eine 2 m breite Höhle in 12 m Tiefe', '(Tiefe 12 m • Breite 2 m'),
+           ('Kupfererz in 25 m', 'Metallerze und Sulfide (Tiefe 25 m'), ('Erklären Sie die Anordnung Pole-Pole', 'Studie der Anordnung Pole-Pole'),
+           ('Zusammenfassung der aktuellen Messung', 'Zustand des Geräts'), ('Alle Anordnungen vergleichen', 'Kurzanleitung'), ('Rote Elektroden und hohen RMS beheben', 'Wartung im Feld'),
+           ('Sicherheit und Spannung', 'Elektrische Sicherheit'), ('der Mikrocontroller', 'Fenster für Mikrocontroller'), ('Wie exportiere ich nach RES2DINV und Surfer', 'Export und Auswerteprogramme'), ('Schrift und Sprache', 'Einstellungen, Schriften'), ('welche Gleichung', 'Gesetze und Gleichungen')],
+    'tr': [('15 m derinlikte altın ve kuvars arıyorum', '(derinlik 15 m'), ('Kayada 20 m derinlikte boşluk arıyorum', 'boşluklar, mağaralar ve tüneller (derinlik 20 m'),
+           ('45 metrede yeraltı suyu', 'yeraltı suyu ve akifer (derinlik 45 m'), ('fay, derinlik 30', 'kırıklar, faylar ve kaya yönü (derinlik 30 m'), ('12 m derinlikte 2 m genişliğinde mağara', '(derinlik 12 m • genişlik 2 m'),
+           ('25 m derinlikte bakır cevheri', 'metal cevherleri ve sülfürler (derinlik 25 m'), ('Pole-Pole dizilimini açıkla', 'Pole-Pole dizilimi incelemesi'),
+           ('Mevcut tarama özeti', 'Cihazın ve mevcut'), ('Şu anki tarama', 'Cihazın ve mevcut'), ('Tüm dizilimleri karşılaştır', 'kısa kılavuz'), ('Kırmızı elektrotları ve yüksek RMS değerini düzelt', 'Saha bakımı'),
+           ('güvenlik ve gerilim', 'Elektrik güvenliği'), ('mikrodenetleyici', 'Mikrodenetleyici ve bağlantı penceresi'), ('RES2DINV ve Surfer için nasıl dışa aktarırım', 'Dışa aktarma ve analiz'), ('yazı tipi ve dil', 'Ayarlar, yazı tipleri'), ('hangi denklem', 'jeofizik yasaları ve denklemleri')],
 }
 bad = []
 
