@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable } = ctx;
+  const { T, isAr, S, spM, f, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -155,7 +155,33 @@ ${stakeTable()}
 - لذلك إشارة Pole-Pole القوية لا تكفي وحدها: القطب N بعيد، فإذا كانت المسافة إلى N تساوي 160 مترًا فقد يصل الجهد الطبيعي إلى نحو 16 مللي فولت.
 - التكرار يخفض التشويش العشوائي فقط، ولا يصلح وتدًا سيئ التلامس.
 **حدود هذه الأرقام:** أرض متجانسة وسطح مستوٍ. طبقة سطحية موصلة أو جافة تغير الإشارة والتيار كثيرًا.
-المصادر: Loke (2015)، الجدول 2.1 (الإشارة بالنسبة إلى Wenner-Alpha)؛ Dahlin وZhou (2006)؛ Zhou وDahlin (2003)؛ USDA RUS Bulletin 1751F-802 (تلامس الوتد)؛ محاضرات Simon Fraser University (الجهد الطبيعي).`,
+المصادر: Loke (2015)، الجدول 2.1 (الإشارة بالنسبة إلى Wenner-Alpha)؛ Dahlin وZhou (2006)؛ Zhou وDahlin (2003)؛ USDA RUS Bulletin 1751F-802 (تلامس الوتد)؛ محاضرات Simon Fraser University (الجهد الطبيعي).
+
+### أي مصفوفة لهذا الهدف؟ (بالحساب)
+الجداول التالية لا تأتي من قائمة محفوظة، بل يحسبها البرنامج: يأخذ نصيب كل خلية من الأرض في كل قراءة (خرائط الحساسية)، وخطأ كل قراءة من إشارتها، ثم يسأل: لو عولجت القراءات، كم يعود من الهدف في مكانه؟ الباقي يضيع أو ينتشر حوله.
+= R = (Jᵀ W J + 1)⁻¹ Jᵀ W J    |    W = 1 / e²    |    e² = 2%² + (σ / ΔV)²
+J هي الحساسية، وσ تشويش الموقع. النسبة المكتوبة هي نصيب الهدف نفسه من R. الأعلى أفضل.
+الشروط: 16 قطبًا، والمسافة تكفي ليصل أكبر عمق وسيط للمصفوفة إلى منتصف الهدف، وتيار 30 مللي أمبير، وأرض 100 أوم·متر، وتشويش مفترض 0.1 مللي فولت.
+
+**أفضل مصفوفة لكل هدف وعمق**
+| الهدف | عمق منتصفه (م) | الأولى دون قطب بعيد | الثانية دون قطب بعيد | Pole-Dipole
+${pickTable()}
+العرق عرضه خُمس العمق، والفراغ والطبقة نصف العمق.
+
+**كيف يغير التشويش الترتيب؟** فراغ عرضه 7.5 متر على عمق 15 مترًا:
+| المصفوفة | تشويش 0.02 مللي فولت | 0.1 مللي فولت | 0.5 مللي فولت | أكبر تغير في القراءة | عدد القراءات
+${pickNoise()}
+
+**ماذا نتعلم؟**
+- للعرق والفراغ: Dipole-Dipole أولًا في موقع هادئ. مع زيادة العمق أو التشويش تضعف إشارتها، فتلحق بها Wenner-Beta لأن أزواجها أوسع.
+- للطبقة الأفقية مثل خزان المياه: Wenner-Schlumberger، ومعها Wenner-Alpha عندما يزيد التشويش أو العمق.
+- Pole-Dipole جيدة في كل الحالات تقريبًا، وثمنها قطب بعيد وقراءات أكثر.
+- أكبر تغير في القراءة لا يكفي وحده للاختيار: مصفوفتان لهما التغير نفسه تقريبًا قد تختلفان كثيرًا في النسبة.
+- مع أقطاب أكثر (32 فأكثر) تتقدم Wenner-Beta على Dipole-Dipole في الأهداف العميقة. والفرق الأقل من 3 نقاط يعني أن المصفوفتين متساويتان عمليًا.
+- Full Matrix تجمع عدة مصفوفات، فهي الاختيار الآمن إذا سمح الوقت، ولذلك لم تدخل المقارنة.
+**المقارنة بالمنشور:** في نماذج Dahlin وZhou (2004) كانت Pole-Dipole وDipole-Dipole وWenner-Beta من الأفضل في حفر النفايات، وWenner-Gamma وPole-Pole الأضعف. وفي دراسة تجاويف منشورة سنة 2021 كانت Dipole-Dipole الأنسب وPole-Pole الأقل. الحساب هنا يضع الثلاث الأولى نفسها في المقدمة للكتلة، وWenner-Gamma وPole-Pole بعيدًا عنها. والاختلاف في أمرين: لا يوصي Dahlin وZhou بـ Wenner-Beta كاختيار عام، ويوصيان بـ Multi-Gradient، وهي ضعيفة هنا لأن البرنامج يأخذ منها قراءات قليلة مع 16 قطبًا.
+! النسبة تقدير للمقارنة بين المصفوفات، وليست وعدًا بأن الهدف سيظهر، ولا دليلًا على مادته. الحساب لأرض متجانسة وتباين صغير وهدف ممتد عموديًا على الخط. والتشويش رقم مفترض: قِس تشويش موقعك.
+المصادر: Dahlin وZhou (2004)؛ دراسة التجاويف في Applied Sciences 11(7), 3143 (2021)؛ Loke (2015) للحساسية.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -244,7 +270,33 @@ No single noise figure fits every site. Read the voltage between M and N several
 - So the strong Pole-Pole signal is not enough by itself: electrode N is far away, and with 160 m to N the natural voltage can reach about 16 mV.
 - Repeating lowers random noise only; it does not repair a stake with bad contact.
 **Limits of these values:** uniform ground and a flat surface. A conductive or dry layer at the surface changes the signal and the current a lot.
-Sources: Loke (2015), table 2.1 (signal relative to Wenner-Alpha); Dahlin and Zhou (2006); Zhou and Dahlin (2003); USDA RUS Bulletin 1751F-802 (contact of a stake); lecture notes of Simon Fraser University (natural voltage).`));
+Sources: Loke (2015), table 2.1 (signal relative to Wenner-Alpha); Dahlin and Zhou (2006); Zhou and Dahlin (2003); USDA RUS Bulletin 1751F-802 (contact of a stake); lecture notes of Simon Fraser University (natural voltage).
+
+### Which array for this target? (calculated)
+The tables below do not come from a stored list; the program calculates them. It takes the share of every cell of the ground in every reading (the sensitivity maps) and the error of every reading from its signal, then asks: if the readings are processed, how much of the target comes back in its place? The rest is lost or spread around it.
+= R = (Jᵀ W J + 1)⁻¹ Jᵀ W J    |    W = 1 / e²    |    e² = 2%² + (σ / ΔV)²
+J is the sensitivity and σ the noise of the site. The percentage is the share of R that belongs to the target itself. Higher is better.
+Conditions: 16 electrodes, a spacing at which the greatest median depth of the array just reaches the middle of the target, 30 mA, ground of 100 Ω·m, and an assumed noise of 0.1 mV.
+
+**Best array for every target and depth**
+| Target | Depth of its middle (m) | First, no remote electrode | Second, no remote electrode | Pole-Dipole
+${pickTable()}
+The vein is one fifth of the depth wide; the void and the layer are half of it.
+
+**How does noise change the order?** A void 7.5 m wide at a depth of 15 m:
+| Array | Noise 0.02 mV | 0.1 mV | 0.5 mV | Greatest change of a reading | Readings
+${pickNoise()}
+
+**What do we learn?**
+- Vein and void: Dipole-Dipole first at a quiet site. As depth or noise grows its signal weakens, and Wenner-Beta catches up because its pairs are wider.
+- Flat layer, such as an aquifer: Wenner-Schlumberger, joined by Wenner-Alpha when noise or depth grows.
+- Pole-Dipole is good in almost every case; its price is a remote electrode and more readings.
+- The greatest change of a reading is not enough to choose by: two arrays with nearly the same change can differ a lot in the percentage.
+- With more electrodes (32 or more) Wenner-Beta passes Dipole-Dipole for deep targets. A difference under 3 points means that the two arrays are equal in practice.
+- Full Matrix joins several arrays, so it is the safe choice when there is time; for that reason it is not in the comparison.
+**Against published work:** in the models of Dahlin and Zhou (2004) Pole-Dipole, Dipole-Dipole and Wenner-Beta were among the best over waste ponds, and Wenner-Gamma and Pole-Pole the weakest. In a cavity study published in 2021 Dipole-Dipole was the most suitable and Pole-Pole the least. The calculation here puts the same three first for a block, with Wenner-Gamma and Pole-Pole far behind. Two things differ: Dahlin and Zhou do not recommend Wenner-Beta as a general choice, and they do recommend Multi-Gradient, which is weak here because the program takes few readings with it at 16 electrodes.
+! The percentage is an estimate for comparing arrays. It is not a promise that the target will be seen, and not evidence of what it is made of. It holds for uniform ground, a small contrast and a target that extends across the line. The noise is an assumed figure: measure the noise of your site.
+Sources: Dahlin and Zhou (2004); the cavity study in Applied Sciences 11(7), 3143 (2021); Loke (2015) for the sensitivity.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {

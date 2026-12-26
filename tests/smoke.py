@@ -204,7 +204,8 @@ async def main():
                 check(f'{lang}: every phrase is translated', left == 0, left)
                 wrong = await pg.evaluate("L=>L.filter(([q,a])=>{const d=document.createElement('div');d.innerHTML=L10N.html(ERT_AI_VOICE.generateAnswer(q).html);return !d.textContent.includes(a)})", ASK[lang])
                 check(f'{lang}: the assistant understands questions in its language', not wrong, wrong)
-                said = await pg.evaluate("(()=>{const y=speechSynthesis,f=y.speak,o=[];y.speak=u=>o.push(u.text);ERT_AI_VOICE.ask('red electrodes',true);y.speak=f;return o.join(' ')})()")
+                # the program waits 120 ms when the browser is still speaking the plan before it, so wait for the words
+                said = await pg.evaluate("(async()=>{const y=speechSynthesis,f=y.speak,o=[];y.speak=u=>o.push(u.text);ERT_AI_VOICE.ask('red electrodes',true);for(let i=0;i<40&&!o.length;i++)await new Promise(r=>setTimeout(r,50));y.speak=f;return o.join(' ')})()")
                 check(f'{lang}: the voice gets words, no pictures or units as symbols', said and not any(ord(c) > 0xffff or 0xd800 <= ord(c) < 0xe000 or c == '\ufffd' for c in said) and 'k\u03a9' not in said and 'кОм' not in said, said)
                 eng = await pg.evaluate("""(()=>{const l=document.documentElement.lang,box=document.createElement('div'),was=ERT_AI_VOICE.getVoiceCfg().profile,o=[];document.body.append(box);
                   const V=n=>({name:n,lang:({zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',pt:'pt-BR'})[l]||l,voiceURI:n,localService:true}),f=speechSynthesis.getVoices,read=()=>{ERT_AI_VOICE.renderVoiceSettings(box,'');const w=document.createTreeWalker(box,4),r=[];let n;while(n=w.nextNode())if(/[A-Za-z]{2}/.test(n.data))r.push(n.data.trim());box.querySelectorAll('[title]').forEach(e=>r.push(e.title));r.push(box.querySelector('#aiVoiceTestTxt').defaultValue);return r};
