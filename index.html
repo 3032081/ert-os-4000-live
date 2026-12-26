@@ -4866,6 +4866,7 @@ function openModal(id){
         ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح ونقرات الأزرار','rgba(250,204,21,.6)')}
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
+        ${_hubCard("openModal('safe')",'🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
         ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات على Drive','rgba(74,222,128,.6)')}
         ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.6)')}
         ${_hubCard("openModal('power')",'⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله أو التحديث','rgba(96,165,250,.6)')}
@@ -10977,19 +10978,22 @@ window.ERT_AI_VOICE = (() => {
     if(/(الحالي|الحالية|ملخص المسح|كم قراءة|كم قطب|حالة المسح|النتائج|تقرير سريع|current survey|status|telemetry)/.test(ql)){
       const red = S.electrodes.filter(e => e.rc > 5).length;
       const done = S.scanIdx, tot = S.readings.length;
-      const sample = done > 0 ? S.readings.slice(0, done) : S.readings;
+      const sample = done > 0 ? S.readings.slice(0, done) : [];
       const rhos = sample.map(r => r.rho).filter(v => v > 0);
       const rMin = rhos.length ? Math.min(...rhos).toFixed(0) : '—', rMax = rhos.length ? Math.max(...rhos).toFixed(0) : '—';
       const highCnt = sample.filter(r => r.rho > 1200).length, lowCnt = sample.filter(r => r.rho < 40).length;
       const mcuOnline = window.MCU_HUB?.getState?.()?.connected ? 'متصل ✓' : 'غير متصل (وضع محاكاة/قراءة فقط)';
+      const rhoLine = done > 0
+        ? `<b>${rMin} – ${rMax} Ω·m</b> (${highCnt} قراءة عالية &gt;1200 Ω·m، و${lowCnt} قراءة منخفضة &lt;40 Ω·m — <b>محاكاة وليست نتائج ميدانية</b>)`
+        : 'لم يبدأ المسح بعد (0 قراءة مقاسة — اضغط ▶ تشغيل المسح أولاً)';
       return {
-        html: `<b style="color:#fde047">📊 التقرير اللحظي لحالة الجهاز والمسح الحالي (محاكاة):</b>
+        html: `<b style="color:#fde047">📊 التقرير اللحظي لحالة الجهاز والمسح الحالي (محاكاة — ليست نتائج ميدانية):</b>
           <ul style="margin:6px 0;padding-inline-start:18px">
             <li><b>المصفوفة النشطة:</b> <b dir="ltr" style="color:#7dd3fc">${sciMap[S.arr] || S.arr}</b> • <b>عدد الأقطاب:</b> ${S.count} قطب • <b>المسافة a:</b> ${spM().toFixed(2)}م • <b>طول الخط:</b> ${((S.count-1)*spM()).toFixed(1)}م.</li>
             <li><b>العمق المستهدف / الفعلي / الأقصى المتوسط:</b> ${S.targetDepthM}م / <b>${effDepth().toFixed(1)}م</b> / أقصى وصول ${maxReachM().toFixed(1)}م.</li>
             <li><b>التقدم:</b> ${done} / ${tot} قراءة (${tot ? Math.round(done/tot*100) : 0}%) • زمن الحقن: <code>${S.tonMs}ms × ${S.stacks}</code>.</li>
             <li><b>تلامس الأقطاب:</b> ${red ? `<span style="color:#f87171">${red} أقطاب حمراء (&gt;5kΩ) تحتاج ترطيب/إصلاح</span>` : '<span style="color:#4ade80">جميع الأقطاب ممتازة ✓</span>'}.</li>
-            <li><b>نطاق المقاومة المرصود:</b> <b>${rMin} – ${rMax} Ω·m</b> (${highCnt} قراءة عالية &gt;1200 Ω·m، و${lowCnt} قراءة منخفضة &lt;40 Ω·m).</li>
+            <li><b>نطاق المقاومة المرصود:</b> ${rhoLine}.</li>
             <li><b>الميكروكنترولر:</b> ${mcuOnline} • <b>وضع المربع 3D:</b> ${S.grid.on ? `مفعّل (${gridDone()}/${S.grid.n} خطوط)` : 'خط واحد'}.</li>
           </ul>`,
         acts: [
@@ -11291,6 +11295,7 @@ window.ERT_AI_VOICE = (() => {
           <button id="aiMicBtn" type="button" class="btn btn-sky" onclick="ERT_AI_VOICE.toggleDictation()">🎤 فويس يكتب</button>
           <button type="button" class="btn btn-gold" onclick="ERT_AI_VOICE.ask()">📤 إرسال</button>
         </div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.4">ℹ️ ملاحظة خصوصية: عند تفعيل الميكروفون أو الاتصال الصوتي قد يرسل المتصفح الصوت إلى خدمة التعرف الصوتي عبر الإنترنت.</div>
       </div>
       <div class="ai-side-col">
         <div style="font-size:15px;font-weight:900;color:#fde047;border-bottom:1px solid rgba(251,191,36,.3);padding-bottom:6px">🎯 مخطط الاستكشاف الذكي</div>
@@ -11418,6 +11423,8 @@ const L10N = (() => {
     "📍 سجل مواقع الأقطاب":"📍 Electrode Coordinates Log",
     "📌 الدبابيس المحفوظة":"📌 Saved Pins",
     "📍 حفظ دبوس جديد":"📍 Save New Pin",
+    "الأمان REV228":"REV228 Safety",
+    "قفل العطل والرقم السري والفحص الأرضي":"Fault lock, PIN & earth tester",
     "اختر التخصص لضبط العمق والمصفوفة عند بدء مسح جديد":"Choose a speciality to set the depth and array for a new scan",
     "🥇 عروق ذهب وكوارتز: مصفوفة كاملة • عمق 12 م • اضغط «مسح جديد» للتطبيق":"🥇 Gold and quartz veins: full matrix • depth 12 m • press New Scan to apply",
     "🕳️ الفراغات والكهوف: مصفوفة كاملة • عمق 15 م • اضغط «مسح جديد» للتطبيق":"🕳️ Voids and caves: full matrix • depth 15 m • press New Scan to apply",
