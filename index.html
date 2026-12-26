@@ -7230,7 +7230,9 @@ const HELP = (() => {
     for(const i of [e.id, e.dataset.sync]) if(i && K['#' + i]) return '#' + i;
     const code = ['onclick', 'onchange', 'oninput'].map(a => e.getAttribute(a) || (e[a] ? String(e[a]) : '')).join(' '); const tag = '@' + e.tagName.toLowerCase(), rest = K[tag] ? tag : ''; if(!code.trim()) return rest;
     calls = calls || Object.keys(K).filter(k => !/^[#@]/.test(k)).sort((a, b) => b.length - a.length);
-    return calls.find(k => code.includes(k)) || rest;
+    // a button that does something and then opens or closes a window is explained by what it does first
+    const L = calls.filter(k => code.includes(k)), go = L.filter(k => !/^(closeModal|dockOpen)\(/.test(k));
+    return (go.length ? go : L).sort((a, b) => code.indexOf(a) - code.indexOf(b))[0] || rest;
   }
   const short = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 70);
   function nameOf(e){
