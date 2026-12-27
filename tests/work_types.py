@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 APP = (Path(__file__).resolve().parents[1] / 'index.html').as_uri()
-WORK = [["gold",12,"vein","gold_void"],["void",15,"block","void"],["water",30,"layer","water"],["mine",30,"block","gold_void"],["arch",5,"block","void"],["utility",4,"block","void"],["fracture",25,"vein","void"],["bedrock",10,"layer","gold_void"],["subsidence",20,"block","void"],["seawater",20,"layer","water"],["seepage",10,"block","water"],["landfill",8,"layer","water"],["slide",15,"layer","water"],["quarry",12,"layer","gold_void"]]
+WORK = [["gold",12,"vein","gold_void"],["void",15,"block","void"],["water",30,"layer","water"],["mine",30,"block","gold_void"],["arch",5,"block","void"],["utility",4,"block","void"],["fracture",25,"vein","void"],["bedrock",10,"layer","gold_void"],["subsidence",20,"block","void"],["seawater",20,"layer","water"],["seepage",10,"block","water"],["landfill",8,"layer","water"],["slide",15,"layer","water"],["quarry",12,"layer","gold_void"],["clay",12,"layer","water"],["agri",2,"layer","water"],["road",4,"layer","gold_void"],["tank",3,"block","void"],["grout",8,"block","void"],["thermal",40,"vein","water"],["earthing",5,"layer","water"],["corrosion",3,"layer","water"]]
 OPEN = "getComputedStyle(document.getElementById('splashActions')).display!='none'"
 STATE = "[S.preset,S.targetDepthM,S.scen,S.arr,S.readings.length]"
 SIZES = [(1280,720), (1366,768), (1920,1080), (390,844)]
@@ -32,7 +32,7 @@ def check(browser, size, lang):
     pg.wait_for_timeout(800)
     pg.evaluate("document.querySelector('[data-help-key=workTypes]').click()")
     pg.wait_for_selector('.work-menu')
-    assert pg.locator('[data-work]').count() == 14
+    assert pg.locator('[data-work]').count() == 22
     assert pg.evaluate("document.querySelector('.work-menu').scrollWidth <= document.querySelector('.work-menu').clientWidth+1")
     if size == (1366,768):
         preview(pg, lang)
@@ -42,10 +42,12 @@ def check(browser, size, lang):
         btn.focus()
         btn.press('Enter')
         got = pg.evaluate(STATE)
-        expected = 'schlum' if shape == 'layer' else 'dipole'
+        expected = 'wenner' if key in ('earthing','corrosion') else ('schlum' if shape == 'layer' else 'dipole')
         assert got[:4] == [key,depth,model,expected], (key,got)
         count = pg.evaluate("arrayQuads(S.arr,S.count).filter(q=>q.z*spM()<=Math.max(1.15*S.targetDepthM,.6*spM())).length")
         assert got[-1] == count > 0, (got,count)
+        assert pg.evaluate('maxReachM()') >= depth - 1e-6
+        if depth <= 4: assert pg.evaluate('S.unit') == 'cm'
         assert pg.evaluate("()=>{S.preset=null;S.targetDepthM=1;return restoreLastSession()}")
         assert pg.evaluate(STATE) == got, key
     pg.evaluate("saveLastSession()")

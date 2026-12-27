@@ -6,6 +6,9 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 window.ERT_BOOKS.REFS = [
   { g:['المصفوفات والعمق والحساسية', 'Arrays, depth and sensitivity'], list:[
+    { t:'IEEE 81-2025', by:'IEEE', y:'2025', read:'abstract', u:'https://standards.ieee.org/ieee/81/11218/', p:['نطاق الدليل المنشور.', 'Published scope.'], w:['مقاومية التربة للتأريض.', 'Earth resistivity for grounding.'], at:['arrays',1] },
+    { t:'ASTM G57-20 — Wenner Four-Electrode Method', by:'ASTM International', y:'2020', read:'named', u:'https://store.astm.org/g0057-20.html', p:['عنوان طريقة وينر.', 'Title of the Wenner method.'], w:['مقاومية التربة لتقييم التآكل.', 'Soil resistivity for corrosion evaluation.'], at:['arrays',1] },
+    { t:'Design Guide for Rural Substations, Bulletin 1724E-300', by:'USDA Rural Utilities Service', y:'2001', read:'part', u:'https://www.rd.usda.gov/sites/default/files/UEP_Bulletin_1724E-300.pdf#page=504', p:['الفصل 9، الشكل 9-1، أربعة أوتاد متساوية التباعد.', 'Chapter 9, Fig. 9-1: four equally spaced pins.'], w:['ترتيب وينر في المحاكاة.', 'Wenner geometry in simulation.'], at:['arrays',1] },
     { t:'Tutorial: 2-D and 3-D electrical imaging surveys', by:'M.H. Loke', y:'2015', read:'part', u:'https://www.geomatrix.co.uk/cms/resources/downloads/dc-resistivity-notes-2015.pdf',
       p:['الجدول 2.1، والأقسام 1.4 و2.4 و2.5 و4.3 و4.4 و4.7 و4.10. طبعة أحدث من Loke (2004) المذكور في كتاب المصفوفات.', 'Table 2.1, sections 1.4, 2.4, 2.5, 4.3, 4.4, 4.7 and 4.10. A later edition of the Loke (2004) named in the arrays book.'],
       w:['جدول المعامل K والعمق المتوسط لكل المصفوفات، وخرائط الحساسية، وقواعد القطب البعيد، ومعادلة المعالجة العكسية.', 'The table of K and median depth of every array, the sensitivity maps, the rules for remote electrodes, and the equation of the inversion.'], at:['arrays', 3] },
