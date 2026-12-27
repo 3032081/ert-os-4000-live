@@ -1,0 +1,32 @@
+{
+  "name": "ert-os-4000-windows",
+  "version": "1.0.0",
+  "description": "ERT OS 4000 Desktop Shell for Windows (Simulation & Field Console)",
+  "main": "main.js",
+  "scripts": {
+    "prepare-www": "node ../shared/copy-app.mjs www",
+    "pack": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ert4000.desktop",
+    "productName": "ERT OS 4000",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
+  }
+}
