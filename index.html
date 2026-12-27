@@ -77,7 +77,7 @@ const SCR = (() => {
   .dock-grip:is([data-side="left"],[data-side="right"]){width:26px;height:148px;flex-direction:column} .dock-grip:is([data-side="left"],[data-side="right"]) span{writing-mode:vertical-rl}
   .dock-grip[data-side="left"]{border-left:none;border-radius:0 12px 12px 0} .dock-grip[data-side="right"]{border-right:none;border-radius:12px 0 0 12px}
   .dock-panel{position:absolute;top:calc(var(--dk-top,80px) + 6px);left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(1080px,calc(100% - 24px));max-height:calc(100% - var(--dk-top,80px) - 20px);z-index:1400;overflow:auto;align-content:start;padding:16px 20px;border-radius:14px;border:1.5px solid rgba(251,191,36,.55);background:linear-gradient(180deg,rgba(12,22,43,.97),rgba(6,12,24,.97));box-shadow:0 18px 48px rgba(0,0,0,.78);animation:dkTop .18s ease-out}
-  .dock-panel[data-side="bottom"]{top:auto;bottom:32px;left:50%;right:auto;transform:translateX(-50%);animation-name:dkBot}
+  .dock-panel[data-side="bottom"]{top:auto;bottom:32px;max-height:calc(100% - var(--dk-top,80px) - 38px);left:50%;right:auto;transform:translateX(-50%);animation-name:dkBot}
   .dock-panel[data-side="left"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:32px;right:auto;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkLeft}
   .dock-panel[data-side="right"]{top:calc(var(--dk-top,80px) + 8px);bottom:auto;left:auto;right:32px;transform:none;width:min(960px,calc(100% - 48px));animation-name:dkRight}
   @keyframes dkTop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkBot{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes dkLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}} @keyframes dkRight{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
@@ -111,6 +111,7 @@ const SCR = (() => {
   .dock-rz-bl::after,.dock-rz-br::after{content:"";position:absolute;inset:4px;border-bottom:2.5px solid rgba(251,191,36,.75);border-radius:2px}
   .dock-rz-bl::after{border-left:2.5px solid rgba(251,191,36,.75)}
   .dock-rz-br::after{border-right:2.5px solid rgba(251,191,36,.75)}
+  .dock-rz-bl.up,.dock-rz-br.up{transform:scaleY(-1)} .dock-rz-bl.up{cursor:nwse-resize} .dock-rz-br.up{cursor:nesw-resize} /* a panel at the bottom grows upwards: its height handles stand on its top edge */
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
   @media(min-width:1000px){.modal.wide #modalBody{zoom:calc(1.14 * var(--mk,1))}}
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
@@ -2075,7 +2076,7 @@ let electrodeMarkers = [], gpsMarker = null, tempStartMarker = null, savedPinMar
 const emptyFC = () => ({ type:'FeatureCollection', features:[] });
 
 map.on('load', () => {
-  mapReady = true;
+  mapReady = true; syncMapDetails();
   map.addSource('ert-gps', { type:'geojson', data:emptyFC() });
   map.addLayer({ id:'ert-gps-fill', type:'fill', source:'ert-gps', paint:{ 'fill-color':'#3b82f6', 'fill-opacity':0.16 } });
   map.addLayer({ id:'ert-gps-line', type:'line', source:'ert-gps', paint:{ 'line-color':'#60a5fa', 'line-width':1.5 } });
@@ -2146,6 +2147,13 @@ function toggleGMapLayersSheet(force){
   const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
   el.classList.toggle('open', open);
   document.getElementById('gBtnLayers')?.classList.toggle('on', open);
+}
+// The saved layers go into GM_DETAILS as soon as the session is read, and on the map itself when it has loaded
+function syncMapDetails(){
+  ['traffic','transit','bike'].forEach(k => {
+    document.getElementById('gmDet-'+k)?.classList.toggle('on', GM_DETAILS[k]);
+    if(mapReady && map.getLayer('layer-'+k)) map.setLayoutProperty('layer-'+k, 'visibility', GM_DETAILS[k] ? 'visible' : 'none');
+  });
 }
 function toggleGMapDetail(key){
   GM_DETAILS[key] = !GM_DETAILS[key];
@@ -2376,7 +2384,7 @@ function toggleDrawer(forceClosed){
   if(typeof forceClosed === 'boolean') drw.classList.toggle('closed', forceClosed);
   else drw.classList.toggle('closed');
   syncDrawerEdgeBtn();
-  setTimeout(()=>{ syncDrawerEdgeBtn(); if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); } }, 230);
+  setTimeout(()=>{ syncDrawerEdgeBtn(); if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); } dockSync(); }, 230);
 }
 
 // ================= REAL HARDWARE HTTPS GPS (PULSING BLUE DOT) =================
@@ -7214,7 +7222,7 @@ function dockApplySize(id){
   const minW = Math.min(290, W - 16), maxW = Math.max(minW, W - 16);
   const w = Math.max(minW, Math.min(maxW, sz.w));
   const l = Math.max(8, Math.min(W - w - 8, sz.l));
-  const minH = 140, maxH = Math.max(minH, H - T - 8);
+  const minH = 140, maxH = Math.max(minH, H - T - (el.dataset.side === 'bottom' ? 32 : 8)); // a panel at the bottom stands 32px above the edge
   const h = Math.max(minH, Math.min(maxH, sz.h));
   el.classList.add('rz-custom');
   el.style.left = l + 'px'; el.style.right = 'auto'; el.style.transform = 'none';
@@ -7266,11 +7274,12 @@ function dockSyncHandles(id){
   if(!er.width || !er.height){ Object.values(handles).forEach(h => h.style.display = 'none'); return; }
   const l = (er.left - ar.left) / ar.z, t = (er.top - ar.top) / ar.z, w = er.width / ar.z, h = er.height / ar.z;
   const set = (k, css) => { const n = handles[k]; if(n){ n.style.display = (k === 'bl' || k === 'br') ? 'block' : 'flex'; Object.assign(n.style, css); } };
+  const low = el.dataset.side === 'bottom'; ['b', 'bl', 'br'].forEach(k => handles[k] && handles[k].classList.toggle('up', low));
   set('l',  { left:(l - 7) + 'px',      top:(t + 10) + 'px', height:Math.max(24, h - 22) + 'px' });
   set('r',  { left:(l + w - 7) + 'px',  top:(t + 10) + 'px', height:Math.max(24, h - 22) + 'px' });
-  set('b',  { left:(l + 14) + 'px',     top:(t + h - 7) + 'px', width:Math.max(40, w - 28) + 'px' });
-  set('bl', { left:(l - 6) + 'px',      top:(t + h - 12) + 'px' });
-  set('br', { left:(l + w - 12) + 'px', top:(t + h - 12) + 'px' });
+  set('b',  { left:(l + 14) + 'px',     top:(low ? t - 7 : t + h - 7) + 'px', width:Math.max(40, w - 28) + 'px' });
+  set('bl', { left:(l - 6) + 'px',      top:(low ? t - 6 : t + h - 12) + 'px' });
+  set('br', { left:(l + w - 12) + 'px', top:(low ? t - 6 : t + h - 12) + 'px' });
 }
 function toggleLineTools(forceOpen){ dockOpen('lineToolsBody', forceOpen); }
 function dockOpen(id, want){
@@ -7286,12 +7295,36 @@ function dockOpen(id, want){
   requestAnimationFrame(() => dockSyncHandles(id));
   if(open) setTimeout(() => dockSyncHandles(id), 210);
 }
+// Grips that found no free place on their side share it in shorter lengths; one that still finds none stands on the next side with room (its own side stays saved).
+// The corners belong to the top and the bottom, so that a grip of a side never meets one of theirs there.
+function dockSpread(place, fixed, W, H, T){
+  const G = 6, on = sd => Object.values(place).filter(q => q.side === sd).sort((a, b) => a.want - b.want);
+  const pack = (sd, list) => {
+    const flat = sd === 'top' || sd === 'bottom', A = flat ? 1 : T + DOCK_THICK, B = flat ? W - 1 : H - DOCK_THICK, F = fixed.filter(f => f.side === sd).map(f => [f.c - f.len / 2 - G, f.c + f.len / 2 + G]);
+    for(let len = DOCK_LEN; len >= 96; len -= 2){
+      const h = len / 2, free = (c, dir) => { const f = F.find(x => c + h > x[0] && c - h < x[1]); return f ? (dir > 0 ? f[1] + h : f[0] - h) : c; };
+      const last = []; let x = B - h, y = A + h; // the latest place of each one that leaves room for those after it
+      for(let i = list.length - 1; i >= 0; i--){ last[i] = x = free(x, -1); x -= len + G; }
+      if(last[0] < free(y, 1)) continue;
+      return list.map((q, i) => { y = free(y, 1); let c = Math.max(y, Math.min(last[i], q.want)); const up = free(c, 1), dn = free(c, -1); c = dn >= y && c - dn < up - c ? dn : up; y = c + len + G; return { c, len }; });
+    }
+  };
+  for(const sd of ['top', 'bottom', 'left', 'right']){
+    let list = on(sd); const all = [...fixed.filter(f => f.side === sd), ...list];
+    if(!all.some((a, i) => all.some((b, j) => j > i && Math.abs(a.c - b.c) < (a.len + b.len) / 2 - .5))) continue;
+    let p;
+    while(!(p = pack(sd, list)) && list.length){
+      const q = list[list.length - 1], to = ['top', 'bottom', 'left', 'right'].find(s => s !== sd && pack(s, [...on(s), q])); if(!to) return;
+      q.side = to; q.want = to === 'top' || to === 'bottom' ? W / 2 : (T + H) / 2; const l2 = on(to); pack(to, l2).forEach((v, i) => Object.assign(l2[i], v)); list = on(sd);
+    }
+    p.forEach((v, i) => Object.assign(list[i], v));
+  }
+}
 function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
-  if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){ const a = SCR.rect(app), r = dr.getBoundingClientRect(); used.push({ side:(r.left - a.left) / a.z > W / 2 ? 'right' : 'left', c:(r.top + r.height / 2 - a.top) / a.z }); }
-  const entries = Object.entries(DOCK), pairOverride = {};
-  document.body.classList.toggle('dk-bot', entries.some(e => e[1].side === 'bottom'));
+  if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){ const a = SCR.rect(app), r = dr.getBoundingClientRect(); used.push({ side:(r.left - a.left) / a.z > W / 2 ? 'right' : 'left', c:(r.top + r.height / 2 - a.top) / a.z, len:r.height / a.z }); }
+  const entries = Object.entries(DOCK), pairOverride = {}, fixed = [...used];
   if(W < DOCK_LEN * 3 + 24){ // the two grips of the top stand side by side on a narrow screen
     const [[id1, d1], [id2, d2], [id3, d3]] = entries; // Control and Tasks, and the layout grip while it stands beside them
     if(d3.next && d1.side === d2.side && d1.side === 'top'){
@@ -7311,15 +7344,20 @@ function dockSync(){
   const place = {};
   entries.forEach(([id, d]) => {
     const by = d.next && place[d.next]; if(by){ d.side = by.side; const n = d.side === 'top' || d.side === 'bottom', o = n ? 0 : T, L = n ? W : H - T; d.at = (by.c + DOCK_LEN + 8 - o) / L; if(by.c + DOCK_LEN * 1.5 + 8 > o + L) d.at = (by.c - DOCK_LEN - 8 - o) / L; }
-    const b = dockEl(d.btn), flat = d.side === 'top' || d.side === 'bottom', ov = pairOverride[id], len = ov ? ov.len : DOCK_LEN;
-    const lo = (flat ? 0 : T) + len / 2, hi = (flat ? W : H) - len / 2, want = ov ? ov.c : Math.max(lo, Math.min(hi, (flat ? 0 : T) + d.at * ((flat ? W : H - T))));
+    const flat = d.side === 'top' || d.side === 'bottom', ov = pairOverride[id], len = ov ? ov.len : DOCK_LEN;
+    const lo = (flat ? 0 : T + DOCK_THICK) + len / 2, hi = (flat ? W : H - DOCK_THICK) - len / 2, want = ov ? ov.c : Math.max(lo, Math.min(hi, (flat ? 0 : T) + d.at * ((flat ? W : H - T))));
     // the nearest free place on this side
     let c = want; if(!ov) for(let k = 0; k < 400 && hit(d.side, c, len); k++){ const st = Math.ceil((k + 1) / 2) * 4 * (k % 2 ? -1 : 1), t = want + st; if(t >= lo && t <= hi) c = t; }
-    used.push({ side:d.side, c, len }); place[id] = { side:d.side, c }; b.dataset.side = d.side; const L = c - len / 2;
-    b.style.width = flat && len < DOCK_LEN ? len + 'px' : '';
-    b.style.left = (flat ? L : d.side === 'left' ? 0 : W - DOCK_THICK) + 'px'; b.style.top = (!flat ? L : d.side === 'top' ? T : H - DOCK_THICK) + 'px';
-    const open = dockEl(id).style.display !== 'none', ar = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' }[d.side][+open], h = `<i style="font-style:normal">${ar}</i><span>${typeof L10N === 'undefined' ? d.lbl : L10N.txt(d.lbl)}</span>`;
-    if(b._h !== h){ b._h = h; b.innerHTML = h; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = d.side;
+    used.push({ side:d.side, c, len }); place[id] = { side:d.side, c, len, want };
+  });
+  dockSpread(place, fixed, W, H, T); document.body.classList.toggle('dk-bot', Object.values(place).some(q => q.side === 'bottom'));
+  entries.forEach(([id, d]) => {
+    const { side, c, len } = place[id], b = dockEl(d.btn), flat = side === 'top' || side === 'bottom', L = c - len / 2; b.dataset.side = side;
+    b.style.width = flat && len < DOCK_LEN ? len + 'px' : ''; b.style.height = !flat && len < DOCK_LEN ? len + 'px' : '';
+    b.style.left = (flat ? L : side === 'left' ? 0 : W - DOCK_THICK) + 'px'; b.style.top = (!flat ? L : side === 'top' ? T : H - DOCK_THICK) + 'px';
+    const open = dockEl(id).style.display !== 'none', ar = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' }[side][+open], h = `<i style="font-style:normal">${ar}</i><span>${typeof L10N === 'undefined' ? d.lbl : L10N.txt(d.lbl)}</span>`;
+    // the name stays inside the grip, also a long name or a shorter grip
+    if(b._h !== h + side + len){ b._h = h + side + len; b.innerHTML = h; const sp = b.lastChild; for(let k = .95; k > .6 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1); k -= .05) sp.style.fontSize = k.toFixed(2) + 'em'; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = side;
     if(open){ dockApplySize(id); dockSyncHandles(id); } else dockSyncHandles(id);
   });
 }
@@ -7367,7 +7405,7 @@ function dockSync(){
           nw = rightEdge - nl;
         }
         if(edge === 'b' || edge === 'bl' || edge === 'br'){
-          nh = Math.max(minH, Math.min(st.appH - st.t - 8, st.h + dy));
+          nh = el.dataset.side === 'bottom' ? Math.max(minH, Math.min(st.t + st.h - dockEl('topHdr').offsetHeight - 6, st.h - dy)) : Math.max(minH, Math.min(st.appH - st.t - 8, st.h + dy));
         }
         el.style.left = nl + 'px'; el.style.width = nw + 'px'; el.style.height = nh + 'px';
         st.cur = { l: Math.round(nl), w: Math.round(nw), h: Math.round(nh) };
@@ -7396,6 +7434,7 @@ function dockSync(){
     const end = () => { if(from && moved) try{ localStorage.setItem('ert_os_dock_v1', JSON.stringify(Object.fromEntries(Object.entries(DOCK).map(([k, v]) => [k, { side:v.side, at:+v.at.toFixed(3), ...(v.next ? { next:1 } : {}) }])))); }catch(_){} from = null; };
     b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
     b.addEventListener('click', () => { if(moved){ moved = false; return; } dockOpen(id); });
+    el.addEventListener('animationend', e => { if(e.target === el) dockSyncHandles(id); }); // the edges to pull stand on the panel also on a slow device
     // a tool that opens a window or needs a point on the map must not stay behind the panel
     el.addEventListener('click', e => { if(e.target.closest('button')) setTimeout(() => { if(S.openModalId || S.pickMode) dockOpen(id, false); }, 0); });
   });
@@ -7777,14 +7816,12 @@ function restoreView(v){
   ['gBtnFlip','gmUg-flip'].forEach(k => document.getElementById(k)?.classList.toggle('on', S.flipped));
   setUndergroundStyle(v.ug === '2d' ? '2d' : '3d');
   S.calOn = v.cal !== false; document.getElementById('ms-cal')?.classList.toggle('on', S.calOn);
-  S.miniFrac = v.mini > .05 && v.mini < .95 ? v.mini : null; S._det = v.det || null;
+  S.miniFrac = v.mini > .05 && v.mini < .95 ? v.mini : null;
+  if(v.det){ ['traffic','transit','bike'].forEach(k => { GM_DETAILS[k] = !!v.det[k]; }); syncMapDetails(); }
 }
 function showRestoredView(){ // on entering the program, when the map has its size
   if(S.miniFrac) setMiniHeightPct(S.miniFrac * 100);
   if(S.flipped) map.easeTo({ pitch:76, bearing:S.mapYaw, duration:600 });
-  const D = S._det; S._det = null; if(!D) return;
-  const go = () => Object.keys(D).forEach(k => { if(k in GM_DETAILS && k !== '3d' && !!D[k] !== !!GM_DETAILS[k]) toggleGMapDetail(k); });
-  if(mapReady) go(); else map.once('load', () => setTimeout(go, 0));
 }
 function saveLastSession(){
   try{
@@ -7801,8 +7838,10 @@ function saveLastSession(){
       unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), off: offState(), view: viewState()
     });
     const k = userKey('ert_os_last_session_v1'), prev = localStorage.getItem(k);
-    if(prev && prev.endsWith('}')) localStorage.setItem(k + '_prev', prev); // second copy in case power is cut during a write
-    localStorage.setItem(k, data); showAutosave(true);
+    if(prev && prev.endsWith('}')) try{ localStorage.setItem(k + '_prev', prev); }catch(_){} // second copy in case power is cut during a write
+    try{ localStorage.setItem(k, data); }
+    catch(e){ if(!prev || !prev.endsWith('}')) throw e; localStorage.removeItem(k + '_prev'); localStorage.setItem(k, data); } // storage full: the newest work is worth more than its second copy, unless that copy is the only good one
+    showAutosave(true);
   }catch(_){ showAutosave(false); }
 }
 function getLastSession(){
@@ -8120,7 +8159,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
     down = false;
     btn.style.cursor = 'grab';
     if(!moved) toggleDrawer();
-    else { try{ localStorage.setItem('ert_os_edge_btn_top', btn.style.top); }catch(_){} }
+    else { dockSync(); try{ localStorage.setItem('ert_os_edge_btn_top', btn.style.top); }catch(_){} }
   };
   btn.addEventListener('mousedown', e => { if(e.button === 0){ e.preventDefault(); start(e.clientY); } });
   window.addEventListener('mousemove', e => move(e.clientY));
@@ -11850,6 +11889,8 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
+    ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
     ['2026-12-27', 'المسح المربع: بعد حفظ كل الخطوط يعرض «مجسم ثلاثي الأبعاد» المربع كله ويبقى كذلك بعد فتح الصفحات الأخرى، وكان يعرض آخر خط وحده. والمقطع الثنائي يكتب رقم خطه. وإذا كان «عزل» مفعلًا ولا يوجد جسم شاذ يكتب الرسم السبب', 'Square survey: when all lines are saved, the 3D block shows the whole square and stays so after other pages are opened; it used to show the last line only. The 2D section names its line. When Isolate is on and no body stands out, the drawing says why'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه: القراءة التي ألغيت علامتها في جدول القياسات تبقى مستبعدة، ونتيجة فحص الأقطاب تبقى بألوانها على الخريطة، وكذلك في الملفات المحفوظة. وفي المسح المربع يعود الخط المحفوظ بعلاماته', 'After the program is closed and opened: a reading unticked in the table of readings stays left out, and the result of the electrode check keeps its colours on the map, also in saved files. In a square survey a saved line comes back with its ticks'],
     ['2026-12-27', 'ملخص المقطع المحسوب من القراءات (وضع التجربة) يقول إن الأجسام تُقارن بالأرض المجاورة في المقاومة، وكان لا يذكر ما الذي يُقارن', 'The summary of the section calculated from the readings (trial setting) says that bodies are compared with the ground beside them by their resistivity; it did not say what was compared'],
