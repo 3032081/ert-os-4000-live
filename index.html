@@ -6359,6 +6359,153 @@ function tlCsv(){
 const SURVEY_METHODS = {
   timelapse:{label:()=>tlText(0),run(){ openModal('timelapse'); }},
   earthing:{label:()=>earthingText(0),run(){ openModal('earthing'); }},
+const IP_SURVEY_LABELS = {
+ "ar": [
+  "الاستقطاب المستحث IP",
+  "تحتاج دائرة وأقطابًا خاصة لم تُحدد بعد",
+  "احسب المحاكاة",
+  "مقطع الشحنية الظاهرية",
+  "لا يُستنتج معدن من الشحنية وحدها"
+ ],
+ "en": [
+  "Induced polarization (IP)",
+  "Requires a special circuit and electrodes, yet to be specified",
+  "Run simulation",
+  "Apparent chargeability section",
+  "Chargeability alone cannot identify a mineral"
+ ],
+ "fr": [
+  "Polarisation provoquée (IP)",
+  "Circuit et électrodes spécifiques requis, à définir",
+  "Lancer la simulation",
+  "Coupe de chargeabilité apparente",
+  "La chargeabilité seule ne permet pas d’identifier un minéral"
+ ],
+ "es": [
+  "Polarización inducida (IP)",
+  "Requiere un circuito y electrodos especiales aún por definir",
+  "Ejecutar simulación",
+  "Sección de cargabilidad aparente",
+  "La cargabilidad por sí sola no permite identificar un mineral"
+ ],
+ "de": [
+  "Induzierte Polarisation (IP)",
+  "Spezielle Schaltung und Elektroden erforderlich, noch festzulegen",
+  "Simulation starten",
+  "Schnitt der scheinbaren Aufladbarkeit",
+  "Die Aufladbarkeit allein lässt keinen Rückschluss auf ein bestimmtes Mineral zu"
+ ],
+ "tr": [
+  "İndüklenmiş polarizasyon (IP)",
+  "Henüz tanımlanmamış özel bir devre ve elektrotlar gerekir",
+  "Simülasyonu çalıştır",
+  "Görünür şarjabilite kesiti",
+  "Yalnızca şarjabilite ile bir mineral belirlenemez"
+ ],
+ "zh": [
+  "激发极化（IP）",
+  "需专用电路和电极，规格尚未确定",
+  "运行模拟",
+  "视充电率剖面",
+  "仅凭充电率无法确定矿物种类"
+ ],
+ "ja": [
+  "強制分極（IP）",
+  "専用回路と電極が必要です。仕様は未定です",
+  "シミュレーションを実行",
+  "見掛充電率断面",
+  "充電率だけでは鉱物を特定できません"
+ ],
+ "ko": [
+  "유도 분극(IP)",
+  "사양이 아직 정해지지 않은 특수 회로와 전극이 필요합니다",
+  "시뮬레이션 실행",
+  "겉보기 충전성 단면",
+  "충전성만으로 광물을 식별할 수 없습니다"
+ ],
+ "pt": [
+  "Polarização induzida (IP)",
+  "Exige circuito e eletrodos especiais ainda por definir",
+  "Executar simulação",
+  "Seção de cargabilidade aparente",
+  "A cargabilidade por si só não identifica um mineral"
+ ],
+ "it": [
+  "Polarizzazione indotta (IP)",
+  "Richiede un circuito e degli elettrodi speciali ancora da definire",
+  "Avvia simulazione",
+  "Sezione di caricabilità apparente",
+  "La sola caricabilità non identifica un minerale"
+ ],
+ "nl": [
+  "Geïnduceerde polarisatie (IP)",
+  "Speciale schakeling en elektroden nodig, specificaties nog te bepalen",
+  "Simulatie uitvoeren",
+  "Profiel van schijnbare oplaadbaarheid",
+  "Oplaadbaarheid alleen is onvoldoende om een mineraal te identificeren"
+ ],
+ "pl": [
+  "Polaryzacja wzbudzona (IP)",
+  "Wymaga specjalnego układu i elektrod, których jeszcze nie określono",
+  "Uruchom symulację",
+  "Przekrój polaryzowalności pozornej",
+  "Sama polaryzowalność nie pozwala zidentyfikować minerału"
+ ],
+ "id": [
+  "Polarisasi terimbas (IP)",
+  "Memerlukan rangkaian dan elektroda khusus yang belum ditentukan",
+  "Jalankan simulasi",
+  "Penampang kemampuan menyimpan muatan semu",
+  "Kemampuan menyimpan muatan saja tidak cukup untuk mengenali mineral"
+ ],
+ "uk": [
+  "Викликана поляризація (IP)",
+  "Потрібні спеціальна схема й електроди, параметри ще не визначено",
+  "Запустити моделювання",
+  "Розріз позірної поляризовності",
+  "Лише за поляризовністю неможливо визначити мінерал"
+ ],
+ "vi": [
+  "Phân cực kích thích (IP)",
+  "Cần mạch và điện cực chuyên dụng chưa được xác định",
+  "Chạy mô phỏng",
+  "Mặt cắt độ tích điện biểu kiến",
+  "Không thể xác định khoáng vật chỉ dựa vào độ tích điện"
+ ],
+ "ru": [
+  "Вызванная поляризация (IP)",
+  "Требуются специальная схема и электроды, параметры ещё не определены",
+  "Запустить моделирование",
+  "Разрез кажущейся поляризуемости",
+  "По одной поляризуемости определить минерал нельзя"
+ ]
+};
+const ipLabels = () => IP_SURVEY_LABELS[document.documentElement.lang] || IP_SURVEY_LABELS.en;
+function ipRowsForSurvey(uniform){
+  const N=16;
+  const q=arrayQuads('wenner',N);
+  const eta=(x,z)=>uniform ? .025 : Math.hypot(x-7.5,z-1.8)<1.2 ? .08 : .005;
+  const values=FWD.charge(()=>100,eta,N,q.map(d=>[d.a,d.b,d.m,d.n]));
+  return q.map((d,i)=>({x:d.x,z:d.z,charge:1000*values[i]}));
+}
+function surveyIpView(t,b){
+  const l=ipLabels();
+  t.textContent=l[0];
+  b.innerHTML=`<section class="ip-survey" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p><p>${l[1]}</p>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="runSurveyIp()">${l[2]}</button>
+    <div id="surveyIpBody" aria-live="polite"></div><p>${l[4]}</p><p>${surveyText(14)}</p></section>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+function runSurveyIp(){
+  const why=scanLocked(); if(why){ guardNote(why); return; }
+  const l=ipLabels(), a=spM(), rows=ipRowsForSurvey(false), high=Math.max(...rows.map(r=>r.charge));
+  const maxZ=Math.max(...rows.map(r=>r.z));
+  const plot=rows.map(r=>`<circle cx="${38+35*r.x}" cy="${28+156*r.z/maxZ}" r="7" fill="hsl(${230-230*Math.max(0,r.charge)/high},85%,55%)"><title>${r.charge.toFixed(2)} mV/V</title></circle>`).join('');
+  document.getElementById('surveyIpBody').innerHTML=`<svg viewBox="0 0 620 210" width="100%" role="img" aria-label="${l[3]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><text x="12" y="18">0 m</text><text x="530" y="18">${(15*a).toFixed(2)} m</text>${plot}<text x="16" y="204">0–${high.toFixed(1)} mV/V</text></svg>
+    <table><thead><tr><th>x (m)</th><th>z (m)</th><th>mV/V</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${(r.x*a).toFixed(2)}</td><td>${(r.z*a).toFixed(2)}</td><td>${r.charge.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
+}
+const SURVEY_METHODS = {
+  ip:{label:()=>ipLabels()[0],run(){ openModal('ip'); }},
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
   ves:{i:3, run(){ openModal('ves'); }},
@@ -6441,6 +6588,7 @@ function openModal(id){
   if(id === 'roll'){ rollView(t,b); return; }
   if(id === 'timelapse'){ timeLapseView(t,b); return; }
   if(id === 'earthing'){ earthingView(t,b); return; }
+  if(id === 'ip'){ surveyIpView(t,b); return; }
   if(id === 'ves'){ vesView(t,b); return; }
   if(id === 'profile'){ profileView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -13189,6 +13337,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
   { id:'survey-roll', icon:'📉', t:["الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"], body:()=>T("## طريقة المسح\nاحفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.","## Method\nSave each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.") },
   { id:'survey-timelapse', icon:'📉', t:["المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"], body:()=>T("## طريقة المسح\nيُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.","## Method\nThe saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.") },
   { id:'survey-earthing', icon:'📉', t:["مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"], body:()=>T("## طريقة المسح\nأربعة أوتاد على خط مستقيم بتباعد متساوٍ لكل قراءة. تعرض المحاكاة المقاومية مقابل تباعد الأوتاد، ولا تقرر مطابقة نظام التأريض.","## Method\nFour pins in a line have equal spacing for each reading. The simulation plots resistivity against pin spacing without a grounding compliance determination.") },
+  { id:'survey-ip', icon:'📉', t:["الاستقطاب المستحث IP","Simulate induced polarization and plot apparent chargeability"], body:()=>T("## طريقة المسح\nتحسب الشحنية الظاهرية من نموذجين أماميين باستخدام FWD.charge، وتعرض لكل قراءة بوحدة mV/V. لا تكفي الشحنية وحدها لتحديد معدن.","## Method\nFWD.charge derives apparent chargeability from two forward models. Values are shown per reading in mV/V. Chargeability alone cannot identify a mineral.") },
   { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
     '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
     '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
@@ -13920,6 +14069,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-27',"الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"],
     ['2026-12-27',"المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"],
     ['2026-12-27',"مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"],
+    ['2026-12-27',"الاستقطاب المستحث IP","Simulate induced polarization and plot apparent chargeability"],
     ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
