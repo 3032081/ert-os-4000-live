@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -236,7 +236,33 @@ ${findTable()}
 - الأهداف تُكتب «مقاومة أعلى من الجوار» أو «أقل من الجوار»، بلا اسم مادة وبلا نسبة ثقة، لأننا لا نملك طريقة منشورة لحسابها.
 - الأهداف أقل مما تعوّدت عليه وقيمها أضعف. هذا هو سلوك الطريقة، وليس عطلًا.
 ! القراءات محاكاة في الحالتين، وليست نتائج ميدانية.
-المصدر: Loke وRucker وChambers وWilkinson وKuras، موسوعة الجيوفيزياء للأرض الصلبة (نسخة BGS).`,
+المصدر: Loke وRucker وChambers وWilkinson وKuras، موسوعة الجيوفيزياء للأرض الصلبة (نسخة BGS).
+
+### الاستقطاب المستحث: ماذا يضيف للتعدين؟
+المقاومة تقول كم يمر من التيار. الاستقطاب المستحث IP يقول شيئًا آخر: هل تختزن الأرض شحنة وتعيدها بعد قطع التيار؟ المعادن الموصلة المنتشرة، مثل الكبريتيدات، والطين يفعلان ذلك.
+= σ_η = σ · (1 − η)    |    ηₐ = (V_η − V) / V_η
+η قابلية الشحن: كسر من 0 إلى أقل من 1، ويُضرب في 1000 ليصبح mV/V. وV_η الجهد قبل قطع التيار مباشرة، وV الجهد نفسه لو كانت الأرض بلا شحن. وηₐ القابلية الظاهرية التي تعطيها القراءة، وهي خليط من كل الأرض مثل المقاومة الظاهرية.
+**الوحدات:** الجهاز يجمع مساحة منحنى الهبوط بين زمنين ويقسمها على جهد الحقن، فتكون بالمللي ثانية (ms). القسمة على زمن النافذة تعطي mV/V. الرقمان لا يتساويان إلا في معايرة محددة، فلا تقارن رقمين من جهازين أو زمنين مختلفين.
+**قيم منشورة:** الكبريتيدات المنتشرة نحو 100 إلى 200 mV/V، والطين نحو 10 إلى 50. وفي جدول آخر، بتركيز 1% وبالمللي ثانية: البيريت 13.4، والجرافيت 11.2، والكالكوبيريت 9.4، والماجنتيت 2.2، والهيماتيت صفر.
+**المثال:** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر و5 mV/V، وأسطوانة قطرها 7.5 متر ومنتصفها على عمق 7.5 متر. القراءات محسوبة بالنموذج الأمامي دون خطأ قياس.
+| الجسم | مقاومته | شحنه mV/V | مدى المقاومة الظاهرية، Dipole-Dipole | أعلى ηₐ، Dipole-Dipole | أعلى ηₐ، Wenner-Schlumberger | أعلى ηₐ، Wenner-Alpha
+${ipTable()}
+**ماذا نتعلم؟**
+- **كبريتيدات لا تراها المقاومة:** إذا كانت مقاومتها مثل الأرض حولها فلا يظهر شيء في المقاومة، ويظهر الجسم في IP وحده.
+- **الطين والكبريتيدات الموصلة:** لهما في المثال قراءات المقاومة نفسها تمامًا، ويفرق بينهما IP.
+- **الجسم المقاوم يخفي شحنه:** التيار يدور حوله، فلا يصل من 150 إلا أقل من 10. لذلك ضعف IP فوق كوارتز لا ينفي وجود كبريتيدات فيه.
+- قد تظهر بجانب جسم مشحون قيم أقل من الأرض، بل سالبة، وهي من شكل الجسم ومكان الأقطاب لا من عطل. والسالب قد يأتي أيضًا من تداخل الأسلاك.
+**كم يبقى من الجهد؟** بعد قطع التيار مباشرة، بالميكروفولت، إذا كانت ηₐ تساوي 10 mV/V، والتيار 30 مللي أمبير، والأرض 100 أوم·متر، والمسافة ${f(spM())} م:
+| المصفوفة | n = 1 | n = 3 | n = 6
+${ipSignal()}
+ثم يهبط بعد ذلك، فما يُقاس داخل النافذة أقل. لهذا يحتاج IP إلى إشارة أقوى كثيرًا من المقاومة: مستويات n صغيرة، وتلامس جيد، وتكرار.
+**في الحقل:**
+- الأوتاد الفولاذية العادية أعطت في موقعين نتائج قريبة من الأقطاب غير المستقطبة، بعد طرح جهد الأقطاب المقيس دون حقن. لم يُجرّب ذلك في أرض تلامسها أسوأ من 4 كيلو أوم.
+- لا تقس الجهد بوتد حُقن فيه التيار قبل ذلك بقليل: يبقى مشحونًا.
+- زمن الحقن والتكرار يغيران الرقم المقيس، فاكتبهما مع كل قراءة ولا تغيرهما في الموقع نفسه.
+! IP لا يكشف الذهب نفسه. هو يستجيب للكبريتيدات والجرافيت والطين، وقد تكون الكبريتيدات بلا ذهب. الحكم للعينات والحفر. وهذا البرنامج لا يقيس IP ولا يحاكيه في المسح: هذه أرقام محسوبة للشرح، ومنحنى IP في نافذة المنحنيات رسم توضيحي ثابت.
+حدود الحساب: شحن منتشر داخل الجسم، ولا يصلح لخام كتلي شديد التوصيل. وخط مستقيم وسطح مستوٍ وجسم ممتد عموديًا على الخط.
+المصادر: Oldenburg وLi (1994) للمعادلة نقلًا عن Seigel (1959)؛ Loke (2015)، الفصل 5؛ جامعة British Columbia، مقرر EOSC 350 لجدول المعادن؛ Dahlin وLeroux وNissen (2002) للأقطاب؛ Fiandaca وآخرون (2012) لزمن الحقن.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -406,7 +432,33 @@ In the settings, "Control": the button "Turn on calculation from the equations".
 - Targets are written as "higher" or "lower resistivity than around it", without the name of a material and without a confidence figure, because we have no published method to calculate one.
 - There are fewer targets than before, and their values are weaker. That is how the method behaves, not a fault.
 ! The readings are simulated in both cases, not field results.
-Source: Loke, Rucker, Chambers, Wilkinson and Kuras, Encyclopedia of Solid Earth Geophysics (BGS copy).`));
+Source: Loke, Rucker, Chambers, Wilkinson and Kuras, Encyclopedia of Solid Earth Geophysics (BGS copy).
+
+### Induced polarization: what does it add for mining?
+Resistivity tells how much current passes. Induced polarization, IP, tells something else: does the ground store charge and give it back after the current stops? Scattered conductive minerals, such as sulphides, and clay both do.
+= σ_η = σ · (1 − η)    |    ηₐ = (V_η − V) / V_η
+η is the chargeability: a fraction from 0 to below 1, times 1000 for mV/V. V_η is the voltage just before the current stops, and V what it would be if the ground stored no charge. ηₐ is the apparent chargeability that a reading gives, a mixture of all the ground like apparent resistivity.
+**Units:** an instrument adds up the area of the decay curve between two times and divides it by the injection voltage, which gives milliseconds (ms). Dividing by the length of the window gives mV/V. The two numbers are equal only under one particular calibration, so do not compare numbers from two instruments or two timings.
+**Published values:** scattered sulphides about 100 to 200 mV/V, clay about 10 to 50. In another table, at a concentration of 1% and in milliseconds: pyrite 13.4, graphite 11.2, chalcopyrite 9.4, magnetite 2.2, hematite zero.
+**Example:** 16 electrodes every 5 m, ground of 100 Ω·m and 5 mV/V, and a cylinder 7.5 m wide with its middle at a depth of 7.5 m. The readings are calculated with the forward model, without measuring error.
+| Body | Its resistivity | Its charge mV/V | Range of apparent resistivity, Dipole-Dipole | Highest ηₐ, Dipole-Dipole | Highest ηₐ, Wenner-Schlumberger | Highest ηₐ, Wenner-Alpha
+${ipTable()}
+**What do we learn?**
+- **Sulphides that resistivity does not see:** when they have the resistivity of the ground around them, nothing shows in the resistivity, and the body shows in IP alone.
+- **Clay and conductive sulphides:** in this example their resistivity readings are exactly the same, and IP tells them apart.
+- **A resistive body hides its charge:** the current goes around it, so less than 10 of its 150 arrives. Weak IP over quartz therefore does not rule out sulphides in it.
+- Beside a charged body there can be values below those of the ground, even negative ones. They come from the shape of the body and the place of the electrodes, not from a fault. Negative values can also come from coupling between the cables.
+**How much voltage is left?** Just after the current stops, in microvolts, for ηₐ of 10 mV/V, a current of 30 mA, ground of 100 Ω·m and a spacing of ${f(spM())} m:
+| Array | n = 1 | n = 3 | n = 6
+${ipSignal()}
+It then decays, so less than this is measured inside the window. IP therefore needs a much stronger signal than resistivity: small levels n, good contact and stacking.
+**In the field:**
+- Ordinary steel stakes gave results close to non-polarizable electrodes at two sites, after the voltage of the electrodes themselves, measured without injection, was taken away. This was not tried where the contact is worse than 4 kΩ.
+- Do not measure voltage with a stake that carried the current shortly before: it stays charged.
+- Injection time and stacking change the measured number, so write them with every reading and keep them the same over a site.
+! IP does not detect gold itself. It responds to sulphides, graphite and clay, and sulphides may hold no gold. Samples and drilling decide. This program neither measures IP nor simulates it in a survey: these numbers are calculated for explanation, and the IP curve in the curves window is a fixed illustration.
+Limits of the calculation: charge spread through the body, so not massive, highly conductive ore; a straight line, a flat surface and a body that extends across the line.
+Sources: Oldenburg and Li (1994) for the equation, after Seigel (1959); Loke (2015), chapter 5; University of British Columbia, course EOSC 350, for the table of minerals; Dahlin, Leroux and Nissen (2002) for the electrodes; Fiandaca and others (2012) for the injection time.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
@@ -494,8 +546,8 @@ window.ERT_BOOKS.lawsAcademic = function(ctx){
 عند حقن نبضة تيار ثنائية القطب (+I لفترة T_on، ثم قطع التيار OFF، ثم −I لفترة T_on):
 - يلغي تبديل القطبية جهد الاستقطاب الذاتي الطبيعي للأرض (Self-Potential SP) والانجراف الخطي للأقطاب.
 - في فترة السكون OFF ينخفض الجهد تدريجياً بدل الهبوط الفوري إذا وُجدت معادن كبريتيدية (بيريت، كالكوبيريت، جالينا، عروق ذهب كبريتيدية) أو طين غشائي:
-= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms أو mV/V]
-حيث **V_p** الجهد الأولي قبل القطع مباشرة، و**V_s(t)** الجهد الثانوي المضمحل بين الزمنين t₁ وt₂.
+= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms]
+حيث **V_p** الجهد الأولي قبل القطع مباشرة، و**V_s(t)** الجهد الثانوي المضمحل بين الزمنين t₁ وt₂. وبالقسمة على زمن النافذة (t₂ − t₁) تصبح mV/V. هذا الإصدار لا يقيس IP؛ التفصيل في آخر قسم من كتيب المصفوفات.
 
 ## 3. معادلات الخط المنحني والضوضاء والتكديس ومعيار Nyquist
 ### أ. الخط المنحني بالمسافات الجيوديسية الفعلية
@@ -536,7 +588,8 @@ A 10 °C rise in aquifer temperature reduces water resistivity by roughly 22%.
 @@PAGEBREAK@@
 ## 2. Time-Domain Induced Polarization (IP) & Chargeability
 Bipolar current cycles (+I for T_on, OFF window, −I for T_on) automatically cancel natural earth Self-Potential (SP) and linear electrode drift. During the OFF window, disseminated sulfides (pyrite, chalcopyrite, galena, mineralized quartz veins) or membrane clays sustain a measurable secondary decay voltage:
-= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms or mV/V]
+= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms]
+Divided by the length of the window (t₂ − t₁) it becomes mV/V. This version does not measure IP; more in the last section of the arrays chapter.
 
 ## 3. Bent-Line Geodesic K, Stacking Noise Law & Spatial Nyquist
 - **Bent-Line Correction:** Inter-electrode distances on curved lines are calculated directly from true geographic coordinates (\`distanceLL\`) inside both K and the median-depth integral.
@@ -568,7 +621,7 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 | حجر رملي / جيري متشقق | 250 – 1,500 | منخفضة | تنخفض المقاومة داخل الشقوق المبللة
 | صخر جيري صلد / جرانيت / بازلت / كوارتز نقي | 1,000 – 10,000+ | منخفضة (مرتفعة مع الكبريتيدات) | يتشابه الصخر الجاف الصلد رقمياً مع الفراغ الهوائي
 | فراغ هوائي جاف / كهف / نفق مفرغ | > 1,500 – 100,000+ | معدومة | إذا امتلأ الفراغ بالماء أو الطين تنقلب مقاومته لمنخفضة جداً
-| عروق كبريتيدية / تمعدن فلزي | 1 – 50 (أو مرتفعة في الكوارتز) | مرتفعة جداً (بطء اضمحلال) | الدليل الأقوى هو اجتماع شذوذ المقاومة مع شذوذ IP
+| عروق كبريتيدية / تمعدن فلزي | 1 – 50 (أو مرتفعة في الكوارتز) | مرتفعة جداً (بطء اضمحلال) | اجتماع شذوذ المقاومة مع شذوذ IP دليل أقوى من أحدهما، ولا يثبت الذهب: البيريت بلا ذهب والجرافيت يعطيان IP أيضًا
 
 @@PAGEBREAK@@
 ## 3. ظاهرتا التكافؤ (Equivalence) والإخفاء (Suppression) والتأثيرات الجانبية 3D
@@ -593,7 +646,7 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 | Fractured sandstone / limestone | 250 – 1,500 | Low | Resistivity drops inside wet fracture zones
 | Tight limestone / granite / quartz | 1,000 – 10,000+ | Low (High if sulfide-bearing) | Massive dry rock overlaps numerically with air voids
 | Air-filled dry cavity / cave / tunnel | > 1,500 – 100,000+ | Near Zero | Water- or clay-filled cavities invert to very low resistivity
-| Sulfide veins / metallic mineralization | 1 – 50 (or high inside quartz) | Very High (Slow decay) | Coincident resistivity + IP anomaly is the strongest diagnostic
+| Sulfide veins / metallic mineralization | 1 – 50 (or high inside quartz) | Very High (Slow decay) | Resistivity and IP anomalies together are stronger evidence than one alone, but do not prove gold: barren pyrite and graphite give IP too
 
 @@PAGEBREAK@@
 ## 3. Equivalence, Suppression & 3D Off-Line Artifacts

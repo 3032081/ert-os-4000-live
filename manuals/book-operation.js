@@ -379,7 +379,7 @@ ${guideTable()}
       ['Set `T_on = 1000 ms` as the standard baseline (exact multiple of 50/60 Hz mains cycles for powerline rejection).', 'In dry ground or with `Dipole-Dipole`, increase stacking to `4×` or `8×`.', 'Choose simulation speed (`⚡ Instant` completes simulated readings immediately).']
     ],
     locks: ['يحافظ القفل على استقرار زمن المسح أثناء التنفيذ، ولا يؤثر تغيير سرعة المحاكاة على معادلات الفيزياء.', 'Changing simulation speed affects playback rate only, never physical calculations.'],
-    tip: ['في الاستكشاف المعدني (الكبريتيدات والذهب المصاحب)، استخدم `T_on = 1500–2000 ms` لإعطاء نافذة اضمحلال IP أوضح.', 'For disseminated sulfides and mineralized veins, use `T_on = 1500–2000 ms` for clearer IP decay curves.']
+    tip: ['في الاستكشاف المعدني (الكبريتيدات والذهب المصاحب)، استخدم `T_on = 1500–2000 ms` مع جهاز يقيس IP، لأن الحقن الأطول يشحن الأرض أكثر. هذا الإصدار لا يقيس IP.', 'For disseminated sulfides and mineralized veins, use `T_on = 1500–2000 ms` with an instrument that measures IP, because longer injection charges the ground more. This version does not measure IP.']
   }));
 
   sections.push(ctrlCard('10.2', 'أزرار شريط التشغيل السريع: فحص الأقطاب ⚡، إصلاح 💧، تشغيل/إيقاف ▶/⏸، إعادة ↺، 2D/3D، حفظ 💾، وخط القراءات الحي', 'Field Action Bar: Check ⚡, Fix 💧, Run/Pause ▶/⏸, Reset ↺, 2D/3D, Save 💾 & Live Readings Ticker', {
@@ -475,8 +475,8 @@ ${guideTable()}
     fn: ['ترسم أربعة رسوم هندسية قياسية: (1) منحنى السبر الرأسي VES (`ρa` مقابل العمق `Z`)، (2) البروفيل الأفقي (`ρa` مقابل المسافة `X`)، (3) منحنى تقارب متوسط الخطأ `RMS` مع تقدم القراءات، (4) موجة الحقن الثنائية `+I / OFF / -I` ومنحنى اضمحلال الاستقطاب المستحث `IP`.', 'Plots four standard scientific graphs: (1) Vertical Electrical Sounding VES (`ρa` vs `Z`), (2) Horizontal Profile (`ρa` vs `X`), (3) Misfit/RMS Convergence across readings, and (4) Bipolar Injection Waveform + IP Decay (`+I / OFF / -I`).'],
     states: ['تتحدث الرسوم الأربعة فور تغيير المصفوفة أو اكتمال المسح وتُضمّن صورها تلقائياً في تقرير الـ PDF.', 'All four curves update dynamically with the active survey and embed directly into the printed PDF report.'],
     steps: [
-      ['افتح «📈 المنحنيات» بعد اكتمال المسح أو أثنائه.', 'افحص منحنى VES لتحديد أعماق تغير الطبقات (هبوط حاد = ماء/طين، صعود حاد = صخر/فراغ).', 'افحص البروفيل الأفقي لتحديد الموضع المركزي `X` للهدف بالمتر.', 'تحقق من استقرار منحنى متوسط الخطأ تحت 5% وراقب بطء اضمحلال IP لتمييز التمعدن الكبريتيدي.'],
-      ['Open "📈 Curves" during or after a scan.', 'Read the VES curve for vertical layer interfaces.', 'Read the Horizontal Profile for exact along-line target position `X`.', 'Confirm RMS convergence stays below 5% and inspect IP decay slope for metallic/sulfide response.']
+      ['افتح «📈 المنحنيات» بعد اكتمال المسح أو أثنائه.', 'افحص منحنى VES لتحديد أعماق تغير الطبقات (هبوط حاد = ماء/طين، صعود حاد = صخر/فراغ).', 'افحص البروفيل الأفقي لتحديد الموضع المركزي `X` للهدف بالمتر.', 'تحقق من استقرار منحنى متوسط الخطأ تحت 5% ومنحنى IP هنا رسم توضيحي ثابت: لا تستنتج منه تمعدنًا.'],
+      ['Open "📈 Curves" during or after a scan.', 'Read the VES curve for vertical layer interfaces.', 'Read the Horizontal Profile for exact along-line target position `X`.', 'Confirm RMS convergence stays below 5%; the IP curve here is a fixed illustration, so draw no conclusion about minerals from it.']
     ],
     locks: ['عرض تحليلي غير مدمر للبيانات.', 'Non-destructive analytical display.'],
     tip: ['قارن بين منحنى البروفيل الأفقي والمقطع 2D للتأكد أن القمة الشاذة ليست ناتجة عن نقطة تلامس واحدة معطوبة.', 'Cross-check spikes on the Horizontal Profile against the Contact Resistance chart to rule out single bad-stake artifacts.']
@@ -484,7 +484,7 @@ ${guideTable()}
 
   sections.push(ctrlCard('14.2', 'جدول القياسات الكامل (openModal("tbl")) وعارض ملفات CSV الحقيقية (openModal("csv_read"))', 'Full Readings Table (openModal("tbl")) & Real External CSV Viewer (openModal("csv_read"))', {
     loc: ['قائمة المهام ← «📋 الجدول» و«📂 قراءة ملف CSV حقيقي».', 'Tasks panel → "📋 Table" and "📂 Real CSV Viewer".'],
-    fn: ['يعرض جدول القياسات كل قراءة بصف منفصل: رقم القراءة، المصفوفة، أقطاب `A, B, M, N`، الموضع `X`، العمق `Z`، المعامل `K`، المقاومة الظاهرية `ρa`، الـ `IP`، ونسبة الخطأ `%` مع زر تصدير `Excel (.CSV)`. أما عارض CSV الحقيقي فيفتح ملفات قياسات فعلية من جهاز حقيقي في نافذة معزولة تماماً عن المحاكاة حتى لا تختلط البيانات.', 'Readings Table lists every quad (`A, B, M, N, X, Z, K, ρa, IP, Error%`) with one-click `CSV` export. The Real CSV Viewer opens authentic field CSV files in an isolated window completely separate from simulated data.'],
+    fn: ['يعرض جدول القياسات كل قراءة بصف منفصل: رقم القراءة، المصفوفة، أقطاب `A, B, M, N`، الموضع `X`، العمق `Z`، المعامل `K`، المقاومة الظاهرية `ρa`، ونسبة الخطأ `%` مع زر تصدير `Excel (.CSV)`. أما عارض CSV الحقيقي فيفتح ملفات قياسات فعلية من جهاز حقيقي في نافذة معزولة تماماً عن المحاكاة حتى لا تختلط البيانات.', 'Readings Table lists every quad (`A, B, M, N, X, Z, K, ρa, Error%`) with one-click `CSV` export. The Real CSV Viewer opens authentic field CSV files in an isolated window completely separate from simulated data.'],
     states: ['يدعم عرض آلاف القراءات بسلاسة مع تلوين القيم الشاذة.', 'Handles large surveys cleanly and highlights out-of-range readings.'],
     steps: [
       ['افتح «📋 الجدول» لمراجعة القيم الرقمية الدقيقة أو تصديرها لبرنامج Excel.', 'لفحص ملف قياسات ميداني حقيقي قادم من جهاز فعلي، افتح «عارض CSV» واختر الملف من جهازك.', 'يُعرض الملف الحقيقي بوسم واضح يفصله عن المحاكاة مع إحصاءات فورية ورسم بياني مباشر.'],

@@ -4051,7 +4051,10 @@ const FWD_MAKE = () => {
   }
   // Apparent resistivity of every reading [a, b, m, n]; 0 = remote electrode
   function apparent(rho, N, quads, sub){ const V = potentials(rho, N, sub); return quads.map(([a, b, m, n]) => { let u = 0, g = 0; for(const [s, c, p] of [[1, a, m], [-1, b, m], [-1, a, n], [1, b, n]]) if(c && p){ u += s*V(c, p); g += s/Math.abs(c-p); } return 2*Math.PI*u/g; }); }
-  return { K01, waves, mesh, potentials, apparent, solveK, edgeOf, sum, unit, subOf };
+  // Apparent chargeability of every reading, as a fraction (x 1000 = mV/V): the voltage with the conductivity lowered to sigma (1 - eta) less the voltage without it,
+  // over the first one (Seigel 1959, after Oldenburg and Li 1994). eta(x, z) = chargeability of the ground, 0 to below 1. docs/science/ip.md, tests/ip.py
+  function charge(rho, eta, N, quads, sub){ const u = apparent(rho, N, quads, sub), t = apparent((x, z) => rho(x, z) / (1 - eta(x, z)), N, quads, sub); return t.map((v, i) => 1 - u[i] / v); }
+  return { K01, waves, mesh, potentials, apparent, charge, solveK, edgeOf, sum, unit, subOf };
 }, FWD = FWD_MAKE(); // the source text is also given to the background worker (INV_BG)
 
 // ================= INVERSION: FROM THE READINGS TO THE SECTION =================
@@ -10815,6 +10818,16 @@ window.ERT_LIBRARY = (() => {
     return `<svg class="lib-sens" data-inv="1" viewBox="0 0 560 260" style="width:100%;max-width:620px;height:auto;display:block;margin:6px auto;background:#0b1220;border-radius:8px" xmlns="http://www.w3.org/2000/svg">${one(0, T('الأرض نفسها', 'The ground itself'), real)}${Object.keys(INV_DEMO.res).map((k, i) => one(i+1, nameOf(k), invBlocks(k).map((v, b) => box(b%15*P, z[Math.floor(b/15)]*P, P, (z[Math.floor(b/15)+1] - z[Math.floor(b/15)])*P, v)).join(''))).join('')}${lg}</svg>`;
   }
   const invTable = () => Object.keys(INV_DEMO.res).map(k => { const [lo, hi, rms] = INV_DEMO.res[k], v = invBlocks(k); return `| ${nameOf(k)} | ${lo} – ${hi} | ${Math.max(...v)} | ${Math.min(...v)} | ${rms}%`; }).join('\n');
+  // Chargeability of the readings (FWD.charge) over the body of fwdRows in ground of 100 Ω·m and 5 mV/V. [Arabic, English, Ω·m and mV/V of the body, { array:[lowest and
+  // highest apparent resistivity, lowest and highest apparent chargeability] }]. Kept here so that the book opens at once; tests/ip.py calculates it again
+  const IP_DEMO = [
+    ['كبريتيدات منتشرة، مقاومتها كالأرض', 'Scattered sulphides, resistivity as the ground', 100, 150, { dipole:[100, 100, .6, 33.5], schlum:[100, 100, 5.1, 36], wenner:[100, 100, 5.1, 19.8] }],
+    ['كبريتيدات موصلة', 'Conductive sulphides', 10, 150, { dipole:[57, 107, -.5, 50.1], schlum:[63, 100, 5.1, 30], wenner:[81, 100, 5.1, 17.1] }],
+    ['طين', 'Clay', 10, 30, { dipole:[57, 107, 4.1, 12.5], schlum:[63, 100, 5, 9], wenner:[81, 100, 5, 7] }],
+    ['صخر مقاوم فيه كبريتيدات', 'Resistive rock with sulphides', 5000, 150, { dipole:[90, 144, 2.8, 9.2], schlum:[98, 150, 4.4, 9.7], wenner:[100, 122, 4.8, 7.5] }]];
+  const ipTable = () => IP_DEMO.map(([ar, en, r, e, o]) => `| ${T(ar, en)} | ${r} | ${e} | ${o.dipole[0]} – ${o.dipole[1]} | ${o.dipole[3]} | ${o.schlum[3]} | ${o.wenner[3]}`).join('\n');
+  // Voltage left just after the current stops, in microvolts, for an apparent chargeability of 10 mV/V at the present spacing: ten thousandths of dV = rho I / K
+  const ipRows = () => sigRows().map(r => [r[0], [0, 2, 4].map(i => r[1][i] * 10)]), ipSignal = () => ipRows().map(([k, v]) => `| ${nameOf(k)} | ${v.map(f3).join(' | ')}`).join('\n');
   // How many of three places of one round body (1000 or 10 in ground of 100 Ω·m, 16 electrodes, error 3%) INV.bodies finds: [high, low] for every size and depth of
   // FIND.body = [depth of its middle, width] in spacings. Takes minutes, so it is kept here; tests/inversion_link.py calculates it again
   const FIND = { body:[[1, 1], [1.5, 1.5], [2, 2], [2.5, 2], [3, 2]], res:{ full_matrix:[[1, 3], [3, 3], [3, 3], [1, 3], [0, 0]], dipole:[[3, 3], [3, 3], [3, 3], [0, 3], [0, 0]], schlum:[[0, 1], [0, 2], [0, 1], [0, 0], [0, 0]], wenner:[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] } };
@@ -11042,7 +11055,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 ## 11. الاستقطاب المستحث IP
 بعد قطع التيار يهبط الجهد تدريجيًا. الشحن بالمللي ثانية:
 = M = (1 / Vp) ∫ Vs(t) dt
-الطين والمعادن المنتشرة ترفع M. منحنى IP في هذا الإصدار شكل توضيحي ثابت، وليس قياسًا.
+بقسمة M على زمن نافذة القياس (t₂ − t₁) تصبح النسبة بالمللي فولت لكل فولت (mV/V). الطين والمعادن المنتشرة ترفع M. منحنى IP في هذا الإصدار شكل توضيحي ثابت، وليس قياسًا. التفصيل في كتيب المصفوفات: «الاستقطاب المستحث: ماذا يضيف للتعدين؟».
 ## 12. Reciprocal QC
 تبديل زوج التيار مع زوج الجهد لا يغيّر النتيجة. الفرق بينهما هو خطأ القياس:
 = e% = 200 |R1 − R2| / (R1 + R2)
@@ -11105,7 +11118,7 @@ The ground has its own voltage SP. Reversing the current changes the injected vo
 ## 11. Induced polarization IP
 After the current stops the voltage decays. Chargeability in milliseconds:
 = M = (1 / Vp) ∫ Vs(t) dt
-Clay and scattered metallic minerals raise M. The IP curve in this version is a fixed illustration, not a measurement.
+Dividing M by the length of the measuring window (t₂ − t₁) gives the ratio in millivolts per volt (mV/V). Clay and scattered metallic minerals raise M. The IP curve in this version is a fixed illustration, not a measurement. More in the arrays booklet: "Induced polarization: what does it add for mining?".
 ## 12. Reciprocal reading
 Exchanging the current and voltage pairs does not change the result. The difference is the measuring error:
 = e% = 200 |R1 − R2| / (R1 + R2)
@@ -11711,6 +11724,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   const LOG = [
     ['2026-12-27', 'التقرير: القراءة التي تلغي علامتها في جدول القياسات تخرج من كل جداوله ورسومه. خرائط الأوفلاين: رسالة النجاح تظهر بعد التنفيذ فعلًا', 'Report: a reading that you untick in the table of measurements leaves all its tables and drawings. Offline maps: success is said only after it really happened'],
     ['2026-12-27', 'المسح المربع: رجع الزر الواضح «حدد المربع على الخريطة (3 لمسات)» في أول النافذة، بجانب كتابة المقاسات بدون خريطة', 'Square survey: the clear button «Set the square on the map (3 taps)» is back at the top of its window, beside typing the sizes without a map'],
+    ['2026-12-27', 'كتاب المصفوفات: الاستقطاب المستحث IP، معادلته ووحداته وما يضيفه للتعدين، بجدول محسوب. البرنامج لا يقيس IP ولا يحاكيه في المسح', 'Arrays book: induced polarization IP, its equation, its units and what it adds for mining, with a calculated table. The program neither measures IP nor simulates it in a survey'],
     ['2026-12-27', 'المسح المربع: الضغط على زر خط متوقف لا يضيّع قراءاته. النسخة الاحتياطية تعيد أماكن خرائط الأوفلاين. ملف RES2DINV يحمل رقم المصفوفة إذا كانت كل القراءات من نوع واحد', 'Square survey: pressing the button of a paused line no longer loses its readings. A backup brings back the places of the offline maps. The RES2DINV file carries the array number when all readings are of one kind'],
     ['2026-12-27', 'تجربة مغلقة حتى تشغّلها من الإعدادات ثم «التحكم»: القراءات والمقطع والأهداف والخطأ من المعادلات، للخط المستقيم من 8 إلى 64 قطبًا', 'A trial, off until you turn it on in the settings, Control page: readings, section, targets and misfit from the equations, for a straight line of 8 to 64 electrodes'],
     ['2026-12-26', 'كتاب المصفوفات: أي جسم في المقطع نصدقه، وإلى أي عمق، بجدول محسوب لأربع مصفوفات', 'Arrays book: which body in a section to believe, and how deep, with a calculated table for four arrays'],
@@ -11739,7 +11753,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11866,7 +11880,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
