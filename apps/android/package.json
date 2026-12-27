@@ -1,0 +1,23 @@
+{
+  "name": "ert-os-4000-android",
+  "version": "1.0.0",
+  "description": "ERT OS 4000 Capacitor Android Shell (Simulation & Field Console)",
+  "private": true,
+  "scripts": {
+    "prepare-www": "node -e \"require('fs').rmSync('www',{recursive:true,force:true})\" && node ../shared/copy-app.mjs www",
+    "configure-android": "node scripts/configure-android.mjs",
+    "cap:sync": "npx cap sync android",
+    "build:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/geolocation": "^6.0.2",
+    "@capacitor/share": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
