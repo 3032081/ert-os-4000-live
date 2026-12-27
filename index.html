@@ -1023,6 +1023,10 @@ const SCR = (() => {
     <div class="map-wrap">
       <!-- TOP STATUS BANNER -->
       <div class="float-top">
+        <div class="pill-bar" id="mapQuickBar" style="gap:6px;padding:4px 6px">
+          <button onclick="openModal('grid')" class="btn btn-gold" style="min-height:30px;padding:3px 9px;font-size:11.5px">▦ إعدادات المربع</button>
+          <button onclick="toggleMapEnabled()" id="mapBtnToggleMap" class="btn btn-sky" style="min-height:30px;padding:3px 9px;font-size:11.5px">🗺️ الخريطة: مفعّلة</button>
+        </div>
         <div class="pill-bar" style="font-size:10.5px">
           <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — استخدم الشريط الجانبي للطبقات والـ 3D والدبابيس</span>
         </div>
@@ -1825,6 +1829,11 @@ function applyMapEnabledState(){
   if(bSp){
     bSp.textContent = MAP_OFF ? '⬛ الخريطة: مغلقة' : '🗺️ الخريطة: مفعّلة';
     bSp.classList.toggle('on', !MAP_OFF);
+  }
+  const bMap = document.getElementById('mapBtnToggleMap');
+  if(bMap){
+    bMap.textContent = MAP_OFF ? '🗺️ تفعيل الخريطة' : '🗺️ الخريطة: مفعّلة';
+    bMap.classList.toggle('on', !MAP_OFF);
   }
   const _bs2 = document.getElementById('bs2');
   if(_bs2 && S.mapDisabled) _bs2.textContent = '⬛ الخريطة مغلقة (شاشة سوداء مقسمة)';
@@ -7529,13 +7538,35 @@ function openModal(id){
     </div>`;
   } else if(id === 'about'){
     t.textContent = 'ℹ️ عن النظام — ERT OS 4000 & TerraMind AI';
+    const _waQr = (num) => {
+      const url = 'https://wa.me/' + num;
+      if(typeof qrcode === 'function'){
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        return `<div style="background:#fff;padding:6px;border-radius:8px;width:118px;height:118px;margin:0 auto;display:flex;align-items:center;justify-content:center">${qr.createSvgTag({ cellSize:3, margin:2, scalable:true })}</div>`;
+      }
+      return `<div class="mono" style="font-size:10px;color:#94a3b8">${url}</div>`;
+    };
     b.innerHTML = `<div class="card gold" id="ownerCard" style="margin-bottom:10px">
       <div class="card-h">© حقوق البرنامج</div>
       <div class="grid2" style="gap:6px">
         <div class="dev-row"><span>صاحب المشروع</span><b data-raw>Eng. Shawky Elsharkawy</b></div>
         <div class="dev-row"><span>البريد الإلكتروني</span><b data-raw>shawky.elsharkawy@gmail.com</b></div>
-        <div class="dev-row"><span>الهاتف</span><b data-raw>01097162516</b></div>
-        <div class="dev-row"><span>هاتف آخر</span><b data-raw>01065447798</b></div>
+        <div class="dev-row"><span>الهاتف</span><a href="tel:+201097162516" dir="ltr" data-raw style="color:#fef08a;font-weight:700;text-decoration:none">+20 1097162516</a></div>
+        <div class="dev-row"><span>هاتف آخر</span><a href="tel:+201065447798" dir="ltr" data-raw style="color:#fef08a;font-weight:700;text-decoration:none">+20 1065447798</a></div>
+      </div>
+      <div class="grid2" id="aboutWaQrGrid" style="gap:10px;margin-top:10px">
+        <a href="https://wa.me/201097162516" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:10px;background:rgba(15,23,42,.55);border:1px solid rgba(34,197,94,.35);text-decoration:none;color:#e2e8f0">
+          ${_waQr('201097162516')}
+          <span style="font-size:11.5px;font-weight:700;color:#4ade80">💬 واتساب</span>
+          <b dir="ltr" data-raw style="font-size:12px;color:#f8fafc">+20 1097162516</b>
+        </a>
+        <a href="https://wa.me/201065447798" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:10px;background:rgba(15,23,42,.55);border:1px solid rgba(34,197,94,.35);text-decoration:none;color:#e2e8f0">
+          ${_waQr('201065447798')}
+          <span style="font-size:11.5px;font-weight:700;color:#4ade80">💬 واتساب</span>
+          <b dir="ltr" data-raw style="font-size:12px;color:#f8fafc">+20 1065447798</b>
+        </a>
       </div>
       <p style="margin:8px 0 0;font-size:12px;line-height:1.7;color:#cbd5e1">جميع الحقوق محفوظة. لا يجوز نسخ البرنامج أو استخدامه في منتج أو بحث دون إذن كتابي.</p>
     </div>${DEVICE.card()}<div class="grid2" style="gap:10px;margin-top:10px">
