@@ -108,8 +108,8 @@ async def main():
                 await pg.evaluate("""(()=>{localStorage.removeItem(K+'_prev');let s=localStorage.getItem('fill'),n=1<<20;while(n>=1){try{localStorage.setItem('fill',s+'x'.repeat(n));s+='x'.repeat(n)}catch(_){n>>=1}}
                   S.scanIdx=101;S.electrodes.forEach(e=>e.rc=1234567.8901234);saveLastSession()})()""")
                 check(f'{t}: when nothing fits the last session stays whole and it is said', await pg.evaluate(SAVED + ".scanIdx") == 100 and '⚠' in await pg.evaluate("document.getElementById('autosaveTxt').textContent"))
-                await pg.evaluate("localStorage.setItem(K,'{\"cut');localStorage.removeItem('fill');localStorage.setItem(K+'_prev','{\"scanIdx\":5}')")
-                n = await pg.evaluate("""(()=>{let s='',n=1<<20;while(n>=1){try{localStorage.setItem('fill',s+'x'.repeat(n));s+='x'.repeat(n)}catch(_){n>>=1}}
+                # in one step: an automatic save of the program between two steps would repair the first copy
+                n = await pg.evaluate("""(()=>{localStorage.setItem(K,'{"cut');localStorage.removeItem('fill');localStorage.setItem(K+'_prev','{"scanIdx":5}');let s='',n=1<<20;while(n>=1){try{localStorage.setItem('fill',s+'x'.repeat(n));s+='x'.repeat(n)}catch(_){n>>=1}}
                   saveLastSession();return getLastSession()?.scanIdx})()""")
                 check(f'{t}: a second copy that is the only good one is never removed', n == 5, n)
                 check(f'{t}: no errors', not err, err[:3])
