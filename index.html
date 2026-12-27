@@ -2916,16 +2916,16 @@ function ertColor(rho, alpha=1){
   else { const u=(t-0.86)/0.14; r=250-75*u; g=80-70*u; b=10+18*u; }
   return `rgba(${r|0},${g|0},${b|0},${alpha})`;
 }
-function evalSubsurface(xN, zN){
+function evalSubsurface(xN, zN, state=S){
   // yN = position of the current line across the square (0…1); a single line passes through the centre of the bodies
-  const g = S.grid, yN = g && g.on ? g.cur / Math.max(1, g.n - 1) : null, off = (c, r) => yN === null ? 0 : (yN - c) / r;
+  const g = state.grid, yN = g && g.on ? g.cur / Math.max(1, g.n - 1) : null, off = (c, r) => yN === null ? 0 : (yN - c) / r;
   let rho = 65 + zN * 145;
-  if(S.scen === 'gold_void'){
+  if(state.scen === 'gold_void'){
     const d1 = Math.hypot((xN - 0.64)/0.14, (zN - 0.44)/0.22, off(.40, .26));
     if(d1 < 1.3) rho = Math.max(rho, 4600 * Math.exp(-d1*d1*1.6));
     const d2 = Math.hypot((xN - 0.34 - (yN === null ? 0 : (yN - .5) * .24))/0.13, (zN - 0.36)/0.20, off(.55, .62));
     if(d2 < 1.1) rho = 16 + (rho - 16) * Math.min(1, d2*d2);
-  } else if(S.scen === 'void'){
+  } else if(state.scen === 'void'){
     const dV = Math.hypot((xN - 0.50)/0.16, (zN - 0.42)/0.24, off(.5, .28));
     if(dV < 1.35) rho = Math.max(rho, 6800 * Math.exp(-dV*dV*1.5));
   } else {
@@ -6096,6 +6096,168 @@ function rollAction(action){
 
 const SURVEY_METHODS = {
   roll:{label:()=>rollText(0),run(){ openModal('roll'); }},
+const TIMELAPSE_LABELS = {
+  ar:['المسح المتكرر','الخط المحفوظ','محاكاة إعادة القياس','أرض دون تغيير','زيادة محلية في المقاومية','تاريخ الخط المحفوظ','وقت المحاكاة','الفرق في المقاومية الظاهرية (%)','لا يوجد خط مستقيم محفوظ مناسب (حتى 64 قطبًا).','المرجع المحاكى يُحسب من إعدادات الخط المحفوظ.','ترفض المقارنة عند اختلاف إحداثيات الأقطاب أو ترتيبها أو المصفوفة أو إعدادات المسح.','تنزيل المقارنة CSV','تعذر حفظ المقارنة محليًا.','التقرير العام لا يتضمن هذه المقارنة.'],
+  en:['Time-lapse','Saved line','Simulate repeat','Unchanged ground','Local resistivity increase','Saved line date','Simulation time','Apparent resistivity change (%)','No suitable saved straight line (up to 64 electrodes).','The simulated baseline is calculated from the saved line settings.','Comparison requires matching electrode coordinates and order, array, and survey settings.','Download comparison CSV','Could not save the comparison locally.','The general report does not include this comparison.'],
+  fr:['Suivi temporel','Profil enregistré','Simuler un nouveau relevé','Terrain inchangé','Hausse locale de résistivité','Date du profil enregistré','Heure de la simulation','Variation de résistivité apparente (%)','Aucun profil rectiligne adapté (64 électrodes au plus).','La référence simulée est calculée avec les réglages du profil enregistré.','La comparaison exige les mêmes coordonnées et le même ordre des électrodes, le même dispositif et les mêmes réglages.','Télécharger la comparaison CSV','Impossible de sauvegarder la comparaison localement.','Le rapport général ne contient pas cette comparaison.'],
+  es:['Medición repetida','Línea guardada','Simular repetición','Terreno sin cambios','Aumento local de resistividad','Fecha de la línea guardada','Hora de la simulación','Cambio de resistividad aparente (%)','No hay una línea recta guardada adecuada (hasta 64 electrodos).','La referencia simulada se calcula a partir de los ajustes de la línea guardada.','La comparación requiere las mismas coordenadas y el mismo orden de electrodos, el mismo dispositivo y los mismos ajustes.','Descargar comparación CSV','No se pudo guardar la comparación localmente.','El informe general no incluye esta comparación.'],
+  de:['Zeitreihenmessung','Gespeicherte Linie','Wiederholung simulieren','Unveränderter Boden','Lokaler Anstieg des spezifischen Widerstands','Datum der gespeicherten Linie','Simulationszeit','Änderung des scheinbaren spezifischen Widerstands (%)','Keine geeignete gerade Linie gespeichert (bis zu 64 Elektroden).','Die simulierte Referenz wird aus den gespeicherten Linieneinstellungen berechnet.','Der Vergleich erfordert übereinstimmende Elektrodenkoordinaten, Reihenfolge, Anordnung und Messeinstellungen.','Vergleich als CSV herunterladen','Der Vergleich konnte nicht lokal gespeichert werden.','Der allgemeine Bericht enthält diesen Vergleich nicht.'],
+  tr:['Zaman serisi ölçümü','Kaydedilen hat','Tekrar ölçümünü simüle et','Değişmeyen zemin','Yerel özdirenç artışı','Kaydedilen hat tarihi','Simülasyon zamanı','Görünür özdirenç değişimi (%)','Uygun düz hat kaydı yok (en fazla 64 elektrot).','Simülasyon referansı, kaydedilen hat ayarlarından hesaplanır.','Karşılaştırmada elektrot konumları, sırası, dizilim ve ölçüm ayarları aynı olmalıdır.','CSV karşılaştırmasını indir','Karşılaştırma yerel olarak kaydedilemedi.','Genel rapor bu karşılaştırmayı içermez.'],
+  zh:['时移测量','已保存测线','模拟重复测量','地层不变','局部电阻率升高','测线保存日期','模拟时间','视电阻率变化（%）','没有合适的已保存直测线（最多64个电极）。','模拟基线根据已保存测线的设置计算。','仅当电极位置及顺序、排列和测量设置均相同时才可比较。','下载对比 CSV','无法在本地保存对比结果。','通用报告不包含该对比。'],
+  ja:['時系列測定','保存済み測線','再測定をシミュレート','地盤変化なし','局所的な比抵抗上昇','測線の保存日','シミュレーション時刻','見掛け比抵抗の変化率（%）','適切な直線測線の保存データがありません（最大64電極）。','基準のシミュレーションには保存済み測線の設定を使います。','電極の位置、順序、配列および測定設定が同じ場合のみ比較できます。','比較 CSV をダウンロード','比較結果をローカルに保存できませんでした。','共通レポートにこの比較は含まれません。'],
+  ko:['시간경과 측정','저장된 측선','반복 측정 모의 실행','지반 변화 없음','국부 비저항 증가','측선 저장 날짜','모의 실행 시각','겉보기 비저항 변화율 (%)','적합한 직선 측선이 없습니다(전극 최대 64개).','저장된 측선 설정으로 모의 기준값을 계산합니다.','전극 위치와 순서, 배열 및 측정 설정이 같을 때만 비교할 수 있습니다.','비교 CSV 다운로드','비교를 로컬에 저장하지 못했습니다.','일반 보고서에는 이 비교가 포함되지 않습니다.'],
+  pt:['Monitoramento temporal','Linha salva','Simular repetição','Terreno sem alteração','Aumento local da resistividade','Data da linha salva','Hora da simulação','Variação da resistividade aparente (%)','Nenhuma linha reta salva adequada (até 64 eletrodos).','A referência simulada é calculada com os ajustes da linha salva.','A comparação requer as mesmas coordenadas e ordem dos eletrodos, o mesmo arranjo e os mesmos parâmetros.','Baixar comparação CSV','Não foi possível salvar a comparação localmente.','O relatório geral não inclui esta comparação.'],
+  it:['Monitoraggio temporale','Linea salvata','Simula ripetizione','Terreno invariato','Aumento locale della resistività','Data della linea salvata','Ora della simulazione','Variazione della resistività apparente (%)','Nessuna linea rettilinea salvata adatta (fino a 64 elettrodi).','Il riferimento simulato è calcolato con le impostazioni della linea salvata.','Il confronto richiede coordinate e ordine degli elettrodi, configurazione e impostazioni identici.','Scarica confronto CSV','Impossibile salvare il confronto localmente.','Il rapporto generale non include questo confronto.'],
+  nl:['Tijdsherhalingsmeting','Opgeslagen meetlijn','Herhaling simuleren','Onveranderde bodem','Lokale toename van soortelijke weerstand','Datum van opgeslagen meetlijn','Simulatietijd','Verandering van schijnbare soortelijke weerstand (%)','Geen geschikte rechte meetlijn opgeslagen (maximaal 64 elektroden).','De gesimuleerde referentie gebruikt de opgeslagen lijninstellingen.','Voor vergelijking moeten elektrodecoördinaten, volgorde, opstelling en meetinstellingen overeenkomen.','Vergelijking als CSV downloaden','De vergelijking kon niet lokaal worden opgeslagen.','Het algemene rapport bevat deze vergelijking niet.'],
+  pl:['Pomiary powtarzane','Zapisany profil','Symuluj powtórzenie','Grunt bez zmian','Lokalny wzrost oporności','Data zapisu profilu','Czas symulacji','Zmiana oporności pozornej (%)','Brak odpowiedniego zapisanego profilu prostoliniowego (do 64 elektrod).','Odniesienie symulowane obliczane jest z ustawień zapisanego profilu.','Porównanie wymaga tych samych współrzędnych i kolejności elektrod, układu i ustawień pomiaru.','Pobierz porównanie CSV','Nie udało się zapisać porównania lokalnie.','Raport ogólny nie obejmuje tego porównania.'],
+  id:['Survei berulang','Lintasan tersimpan','Simulasikan pengukuran ulang','Tanah tanpa perubahan','Kenaikan resistivitas lokal','Tanggal lintasan tersimpan','Waktu simulasi','Perubahan resistivitas semu (%)','Tidak ada lintasan lurus tersimpan yang sesuai (maksimal 64 elektroda).','Acuan simulasi dihitung dari pengaturan lintasan tersimpan.','Perbandingan memerlukan koordinat, urutan, konfigurasi elektroda, dan pengaturan survei yang sama.','Unduh perbandingan CSV','Perbandingan tidak dapat disimpan secara lokal.','Laporan umum tidak memuat perbandingan ini.'],
+  uk:['Повторні вимірювання','Збережений профіль','Змоделювати повторний вимір','Ґрунт без змін','Локальне зростання питомого опору','Дата збереження профілю','Час моделювання','Зміна позірного питомого опору (%)','Немає придатного прямолінійного профілю (до 64 електродів).','Модельний еталон розраховано за налаштуваннями збереженого профілю.','Порівняння вимагає збігу координат і порядку електродів, схеми та налаштувань вимірювання.','Завантажити порівняння CSV','Не вдалося зберегти порівняння локально.','Загальний звіт не містить цього порівняння.'],
+  vi:['Đo lặp theo thời gian','Tuyến đã lưu','Mô phỏng đo lặp','Nền đất không đổi','Điện trở suất tăng cục bộ','Ngày lưu tuyến','Thời gian mô phỏng','Thay đổi điện trở suất biểu kiến (%)','Không có tuyến thẳng đã lưu phù hợp (tối đa 64 điện cực).','Mốc mô phỏng được tính từ cấu hình của tuyến đã lưu.','So sánh yêu cầu trùng tọa độ, thứ tự, hệ điện cực và các thiết lập khảo sát.','Tải xuống CSV so sánh','Không thể lưu bản so sánh cục bộ.','Báo cáo chung không chứa bản so sánh này.'],
+  ru:['Повторная съёмка','Сохранённый профиль','Смоделировать повторное измерение','Грунт без изменений','Локальный рост удельного сопротивления','Дата сохранения профиля','Время моделирования','Изменение кажущегося удельного сопротивления (%)','Нет подходящего прямолинейного профиля (до 64 электродов).','Модельный эталон рассчитывается по настройкам сохранённого профиля.','Для сравнения необходимы одинаковые координаты и порядок электродов, установка и настройки измерения.','Скачать сравнение CSV','Не удалось сохранить сравнение локально.','Общий отчёт не содержит этого сравнения.']
+};
+const tlText = i => (TIMELAPSE_LABELS[document.documentElement.lang] || TIMELAPSE_LABELS.en)[i];
+
+// The stored format contains line settings and coordinates, not raw readings.
+// Restrict the model to equally spaced surface electrodes, as FWD expects.
+function tlLine(file){
+  if(!file || file.grid?.on || file.bendAmp || !['m','cm'].includes(file.unit) ||
+    !['gold_void','void','water'].includes(file.scen) ||
+    !['full_matrix','wenner','wenner_beta','wenner_gamma','schlum','dipole','gradient','reciprocal','pole_dipole','pole_pole'].includes(file.arr)) return null;
+  const {count, spacingVal, startLat, startLon, azDeg, targetDepthM, tonMs, stacks} = file;
+  const shiftM = file.shiftM ?? 0;
+  if(!Number.isInteger(count) || count < 4 || count > 64 ||
+    ![spacingVal,startLat,startLon,azDeg,targetDepthM,tonMs,stacks,shiftM].every(Number.isFinite) ||
+    spacingVal <= 0 || Math.abs(startLat) > 90 || Math.abs(startLon) > 180 ||
+    targetDepthM <= 0 || tonMs <= 0 || stacks <= 0 || file.electrodes?.length !== count) return null;
+  const a = Math.max(.0025, spacingVal/(file.unit==='cm'?100:1));
+  // Saved coordinates are rounded to 7 decimal places.
+  const electrodes = file.electrodes.map((e,i)=>{
+    if(e?.id !== i+1 || !Number.isFinite(e.lat) || !Number.isFinite(e.lon) ||
+      Math.abs(e.lat)>90 || Math.abs(e.lon)>180) return null;
+    const p = offsetLL(startLat,startLon,azDeg,shiftM+i*a);
+    if(!(distanceLL(p,e)<=.012)) return null;
+    return [Number(e.lat.toFixed(7)),Number(e.lon.toFixed(7))];
+  });
+  if(electrodes.some(e=>!e)) return null;
+  const off = Array.isArray(file.off?.[0]) ? file.off[0].filter(k=>typeof k==='string') : [];
+  return {count,a,startLat,startLon,azDeg,shiftM,targetDepthM,tonMs,stacks,arr:file.arr,scen:file.scen,electrodes,off:[...new Set(off)].sort()};
+}
+function tlModel(line, changed){
+  const all = arrayQuads(line.arr,line.count);
+  const zMax = Math.max(.5,Math.min(line.targetDepthM,all.reach*line.a));
+  const excluded = new Set(line.off);
+  const quads = all.filter(q=>q.z*line.a<=Math.max(line.targetDepthM*1.15,.6*line.a) && !excluded.has(quadKey(q)));
+  // Only settings are restored from the saved file. The baseline and repeat
+  // are both noise-free forward calculations in the same geometry.
+  const ground = (x,z)=>{
+    const xn = Math.max(0,Math.min(1,x/(line.count-1)));
+    const zn = Math.min(1,z*line.a/zMax);
+    const rho = evalSubsurface(xn,zn,{grid:null,scen:line.scen});
+    const body = Math.hypot((xn-.55)/.16,(zn-.38)/.22);
+    return changed && body < 1 ? rho*(1+.25*(1-body)) : rho;
+  };
+  const rho = FWD.apparent(ground,line.count,quads.map(q=>[q.a,q.b,q.m,q.n]));
+  return {line,rows:quads.flatMap((q,i)=>Number.isFinite(rho[i]) && rho[i]>0 ? [
+    {key:quadKey(q),x:q.x*line.a,z:q.z*line.a,rho:rho[i]}] : [])};
+}
+function tlDifference(ref,repeat){
+  if(!ref || !repeat || JSON.stringify(ref.line)!==JSON.stringify(repeat.line)) return null;
+  const used = new Map(repeat.rows.map(r=>[r.key,r]));
+  if(used.size!==ref.rows.length || repeat.rows.length!==used.size ||
+    ref.rows.some(r=>!used.has(r.key) || used.get(r.key).x!==r.x || used.get(r.key).z!==r.z)) return null;
+  return ref.rows.flatMap(r=>{
+    const next = used.get(r.key).rho;
+    return r.rho>0 && Number.isFinite(r.rho) && next>0 && Number.isFinite(next) ? [
+      {key:r.key,x:r.x,z:r.z,rho0:r.rho,rho1:next,pct:100*(next-r.rho)/r.rho}] : [];
+  });
+}
+
+function tlStoredKey(){ return userKey('ert_os_timelapse_v1'); }
+function tlRestore(){
+  try{
+    const data=JSON.parse(localStorage.getItem(tlStoredKey()) || 'null');
+    if(typeof data?.date==='string' && typeof data?.time==='string' && Array.isArray(data.rows) &&
+      data.rows.length<=6000 && data.rows.every(r=>[r.x,r.z,r.rho0,r.rho1,r.pct].every(Number.isFinite))) return data;
+  }catch(_){}
+  return null;
+}
+function tlGraph(rows){
+  let xmax=0,zmax=0,lim=1;
+  for(const r of rows){ xmax=Math.max(xmax,r.x); zmax=Math.max(zmax,r.z); lim=Math.max(lim,Math.abs(r.pct)); }
+  const mx=Math.max(.1,xmax), mz=Math.max(.1,zmax);
+  const W=640,H=270,l=60,t=24;
+  const points=rows.map(r=>{
+    const pct=Math.max(-1,Math.min(1,r.pct/lim));
+    const amp=Math.abs(pct);
+    const color=pct>0 ? `rgb(255,${Math.round(240-160*amp)},${Math.round(230-165*amp)})`
+      : `rgb(${Math.round(235-170*amp)},${Math.round(240-90*amp)},255)`;
+    return `<circle cx="${l+r.x/mx*548}" cy="${t+r.z/mz*210}" r="3" fill="${color}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${tlText(7)}" style="background:#091728;border-radius:12px;fill:#cee2fa;font:12px system-ui">
+    <path d="M${l} ${t} V234 H610" fill="none" stroke="#517090"/><text x="30" y="18">z (m)</text>
+    <text x="12" y="235">${mz.toFixed(1)}</text><text x="570" y="254">${mx.toFixed(1)} m</text>${points}</svg>
+    <div dir="ltr" style="display:flex;justify-content:space-between">−${lim.toFixed(1)}%<span>0%</span>+${lim.toFixed(1)}%</div>
+    <div style="height:8px;border-radius:5px;background:linear-gradient(90deg,#4196ff,#ebf0ff,#ff5041)"></div>`;
+}
+function tlDisplay(el,data){
+  el.replaceChildren();
+  if(!data?.rows?.length) return;
+  const caption=document.createElement('p');
+  caption.textContent=tlText(5)+' '+data.date+' · '+tlText(6)+' '+data.time;
+  el.append(caption);
+  const title=document.createElement('p'); title.textContent=tlText(7); el.append(title);
+  el.insertAdjacentHTML('beforeend',tlGraph(data.rows));
+}
+function timeLapseView(t,b){
+  t.textContent=tlText(0);
+  b.innerHTML=`<section class="timelapse-view" data-raw="1">
+    <p style="color:#f8ca7a">${surveyText(4)}</p><p>${tlText(9)}</p>
+    <div class="row" style="flex-wrap:wrap">
+    <select id="tlLine" data-help-key="surveyMethods" aria-label="${tlText(1)}"></select>
+    <select id="tlChange" data-help-key="surveyMethods" aria-label="${tlText(3)}"><option value="0">${tlText(3)}</option><option value="1">${tlText(4)}</option></select>
+    <button id="tlRun" type="button" class="btn" data-help-key="surveyMethods" onclick="tlRun()">${tlText(2)}</button>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="tlCsv()">${tlText(11)}</button></div>
+    <p id="tlMsg" aria-live="polite"></p><div id="tlResult"></div><p>${tlText(13)}</p></section>`;
+  const select=b.querySelector('#tlLine');
+  getSavedFiles().forEach((file,i)=>{
+    if(tlLine(file)) select.add(new Option([file.name,file.date].filter(Boolean).join(' · '),String(i)));
+  });
+  if(!select.options.length){ b.querySelector('#tlRun').disabled=true; b.querySelector('#tlMsg').textContent=tlText(8); }
+  tlDisplay(b.querySelector('#tlResult'),tlRestore());
+  document.getElementById('modalBg').classList.add('open');
+}
+async function tlRun(){
+  const locked=scanLocked(); if(locked){ guardNote(locked); return; }
+  const select=document.getElementById('tlLine'), status=document.getElementById('tlMsg');
+  if(!select || select.value==='') return;
+  const file=getSavedFiles()[+select.value], line=tlLine(file);
+  if(!line){ status.textContent=tlText(10); return; }
+  const changed=document.getElementById('tlChange').value==='1';
+  const btn=document.getElementById('tlRun'), result=document.getElementById('tlResult');
+  btn.disabled=true; status.textContent=surveyText(12);
+  await new Promise(resolve=>setTimeout(resolve,32));
+  try{
+    const baseline=tlModel(line,false);
+    const repeat=tlModel(line,changed);
+    const rows=tlDifference(baseline,repeat);
+    if(!rows?.length){ status.textContent=tlText(10); return; }
+    if(!result.isConnected) return;
+    const data={date:String(file.date||''),time:new Date().toISOString(),rows};
+    tlDisplay(result,data);
+    status.textContent='';
+    try{ localStorage.setItem(tlStoredKey(),JSON.stringify(data)); result.tlData=data; }
+    catch(_){ status.textContent=tlText(12); result.tlData=data; }
+  }catch(_){ status.textContent=surveyText(13); }
+  finally{ btn.disabled=false; }
+}
+function tlCsv(){
+  const d=document.getElementById('tlResult')?.tlData || tlRestore(); if(!d) return;
+  const rows=d.rows.map(r=>[r.key,r.x.toFixed(3),r.z.toFixed(3),r.rho0.toFixed(4),r.rho1.toFixed(4),r.pct.toFixed(3),d.time]);
+  dl('Time-lapse-simulation.csv','# SIMULATION — NOT FIELD RESULTS\nElectrodes,X_m,PseudoDepth_m,Baseline_Ohm_m,Repeat_Ohm_m,Change_pct,Simulation_time_UTC\n'+rows.map(r=>r.join(',')).join('\n'));
+}
+
+const SURVEY_METHODS = {
+  timelapse:{label:()=>tlText(0),run(){ openModal('timelapse'); }},
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
   ves:{i:3, run(){ openModal('ves'); }},
@@ -6176,6 +6338,7 @@ function openModal(id){
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'surveyMethods'){ surveyMethods(t,b); return; }
   if(id === 'roll'){ rollView(t,b); return; }
+  if(id === 'timelapse'){ timeLapseView(t,b); return; }
   if(id === 'ves'){ vesView(t,b); return; }
   if(id === 'profile'){ profileView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -12922,6 +13085,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
   { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
   { id:'profile-method', icon:'📉', t:['القطاع الأفقي','Horizontal profiling'], s:['عمق ثابت','Fixed depth'], body:()=>T('## طريقة القطاع الأفقي\nتتحرك مجموعة وينر على الخط بتباعد ثابت. يُختار التباعد من العمق المتوسط المطلوب ويعرض المنحنى تغير المقاومية على طول الخط.', '## Method\nA Wenner array moves along the line with fixed separation. Spacing is chosen from the median depth and the curve plots apparent resistivity along the line.') },
   { id:'survey-roll', icon:'📉', t:["الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"], body:()=>T("## طريقة المسح\nاحفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.","## Method\nSave each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.") },
+  { id:'survey-timelapse', icon:'📉', t:["المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"], body:()=>T("## طريقة المسح\nيُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.","## Method\nThe saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.") },
   { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
     '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
     '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
@@ -13651,6 +13815,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-27', 'اختيار نوع العمل من 22 بطاقة يقترح العمق والمصفوفة حسب عدد الأقطاب، مع زر للعودة إلى كل القراءات', 'Choose from 22 work types with a starting depth and an array based on electrode count, or return to Full Matrix'],
     ['2026-12-27','قطاع أفقي بعمق ثابت ومنحنى مقابل المسافة','Fixed-depth horizontal profiling with a distance curve'],
     ['2026-12-27',"الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"],
+    ['2026-12-27',"المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"],
     ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
