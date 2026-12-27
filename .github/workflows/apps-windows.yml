@@ -24,23 +24,36 @@ jobs:
       - name: Build NSIS Installer & Portable EXE
         working-directory: apps/windows
         run: npm run pack
-      - name: Smoke-launch built Portable EXE & capture screenshot
+      - name: Automated two-launch session test on built Portable EXE
         shell: pwsh
         run: |
           $exe = Get-ChildItem apps/windows/dist/*.exe | Where-Object { $_.Name -notmatch 'Setup' } | Select-Object -First 1
           if (-not $exe) { throw "Portable EXE not found" }
-          $env:ERT_SMOKE_TEST = "1"
-          $env:ERT_SMOKE_SHOT = "$PWD/apps/windows/dist/smoke-windows.png"
-          $p = Start-Process -FilePath $exe.FullName -PassThru
-          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "Smoke launch timed out" }
-          if ($p.ExitCode -ne 0) { throw "Portable EXE exited with code $($p.ExitCode)" }
-          if (-not (Test-Path $env:ERT_SMOKE_SHOT)) { throw "Screenshot not created" }
-      - name: Upload Windows EXE & Screenshot
+          $env:ERT_USER_DATA = "$PWD/apps/windows/dist/test-userdata"
+          $env:ERT_SESSION_STATE = "$PWD/apps/windows/dist/session-state.json"
+
+          # Launch 1: open to 100%, dismiss splash, run survey scan & saveLastSession(), capture screenshot
+          $env:ERT_SESSION_TEST = "1"
+          $env:ERT_SMOKE_SHOT = "$PWD/apps/windows/dist/session-launch1.png"
+          $p1 = Start-Process -FilePath $exe.FullName -PassThru
+          if (-not $p1.WaitForExit(90000)) { $p1.Kill(); throw "Launch 1 timed out" }
+          if ($p1.ExitCode -ne 0) { throw "Launch 1 exited with code $($p1.ExitCode)" }
+          if (-not (Test-Path $env:ERT_SMOKE_SHOT)) { throw "Launch 1 screenshot not created" }
+
+          # Launch 2: reopen with same userData & port 43127, verify session restores, capture screenshot
+          $env:ERT_SESSION_TEST = "2"
+          $env:ERT_SMOKE_SHOT = "$PWD/apps/windows/dist/session-launch2.png"
+          $p2 = Start-Process -FilePath $exe.FullName -PassThru
+          if (-not $p2.WaitForExit(90000)) { $p2.Kill(); throw "Launch 2 timed out" }
+          if ($p2.ExitCode -ne 0) { throw "Launch 2 exited with code $($p2.ExitCode)" }
+          if (-not (Test-Path $env:ERT_SMOKE_SHOT)) { throw "Launch 2 screenshot not created" }
+      - name: Upload Windows EXE & Screenshots
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ert-os-4000-windows-exe
           path: |
             apps/windows/dist/*.exe
-            apps/windows/dist/smoke-windows.png
+            apps/windows/dist/session-launch1.png
+            apps/windows/dist/session-launch2.png
           retention-days: 14
