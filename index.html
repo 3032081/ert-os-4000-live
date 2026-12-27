@@ -9111,15 +9111,32 @@ function csvModal(t, b){
     ${R.length ? `<div class="card" style="gap:6px;margin-top:8px"><div class="card-h"><span>${_csv.name}</span></div>
       <div style="color:#fca5a5;font-size:12px;font-weight:800">${_csv.sim ? '⚠️ هذا الملف من المحاكاة — ليست نتائج ميدانية' : '⚠️ قراءات مستوردة لم يتم التحقق منها — مقطع ظاهري وليس تفسيرًا نهائيًا'}</div>
       <canvas id="csvCv" style="width:100%;height:280px;background:#000;border-radius:8px"></canvas>
+      ${csvScale(_csv.rows)?.html || ''}
       <div class="fv-n" style="font-size:12px"><div>القراءات <b>${R.length}</b></div><div>مرفوضة <b>${_csv.bad}</b></div><div>أقل مقاومية <b>${n1(S2[0])}</b></div><div>الوسيط <b>${n1(S2[S2.length >> 1])}</b></div><div>أعلى مقاومية <b>${n1(S2[S2.length - 1])}</b></div></div>
       <div style="max-height:190px;overflow:auto"><table><thead><tr><th>A</th><th>B</th><th>M</th><th>N</th><th>X (m)</th><th>Z (m)</th><th>Ω·m</th></tr></thead><tbody>${R.slice(0, 200).map(r => `<tr class="mono">${r.p.map(v => `<td dir="ltr">${+v}</td>`).join('')}<td dir="ltr">${n1(r.x)}</td><td>${n1(r.z)}</td><td>${n1(r.rho)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
-  if(R.length) requestAnimationFrame(() => csvDraw(R));
+  if(R.length){ const scale = csvScale(_csv.rows); requestAnimationFrame(() => csvDraw(R, scale)); }
 }
-function csvDraw(R){
+// One logarithmic scale per CSV file, unchanged when selecting another line.
+function csvScale(rows){
+  let lo = Infinity, hi = 0;
+  for(const q of rows){ if(q.rho>0 && Number.isFinite(q.rho)){ lo = Math.min(lo,q.rho); hi = Math.max(hi,q.rho); } }
+  if(!hi) return null;
+  const span = Math.log(hi)-Math.log(lo);
+  const color = value => {
+    const t = span ? Math.max(0,Math.min(1,(Math.log(value)-Math.log(lo))/span)) : .5;
+    return 'hsl('+ (240*(1-t)) +',85%,55%)';
+  };
+  const label = v => String(+v.toPrecision(6));
+  const mid = Math.exp((Math.log(lo)+Math.log(hi))/2);
+  const legend = span ? '<div dir="ltr" style="display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px"><span>'+label(lo)+'</span><span>'+label(mid)+' Ω·m (log)</span><span>'+label(hi)+'</span></div>' : '<div dir="ltr">'+label(lo)+' Ω·m</div>';
+  const bar = span ? 'linear-gradient(to right, '+[240,180,120,60,0].map(h=>'hsl('+h+',85%,55%)').join(',')+')' : color(lo);
+  return { color, html:'<div dir="ltr"><div style="height:8px;background:'+bar+'"></div>'+legend+'</div>' };
+}
+function csvDraw(R, scale = csvScale(R)){
   const P = prepCanvas(document.getElementById('csvCv') || document.createElement('canvas')); if(!P) return; const { ctx:c, W, H } = P, xs = R.map(r => r.x), x0 = Math.min(...xs), x1 = Math.max(...xs), zM = Math.max(...R.map(r => r.z)) * 1.08, l = 52, T = 24, X = v => l + 14 + (x1 > x0 ? (v - x0) / (x1 - x0) : .5) * (W - l - 34), Y = v => T + v / zM * (H - T - 14);
   c.direction = 'ltr'; c.font = '700 11px system-ui'; c.lineWidth = 1;
   for(let k = 0; k <= 4; k++){ const z = zM * k / 4, x = x0 + (x1 - x0) * k / 4; c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(l, Y(z)); c.lineTo(W, Y(z)); c.stroke(); c.fillStyle = '#94a3b8'; c.textAlign = 'right'; c.fillText(z.toFixed(1), l - 6, Y(z) + 4); if(k && x1 === x0) continue; c.textAlign = k === 4 ? 'right' : 'center'; c.fillText(x.toFixed(1), X(x), 14); }
-  const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = ertColor(q.rho, 1); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
+  const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = scale.color(q.rho); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
 }
 
 // ================= UNIVERSAL ALL-FORMATS BUNDLE (ZIP) + GOOGLE DRIVE =================
@@ -11901,6 +11918,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'يعرض عارض CSV مقياس ألوان لوغاريتميًا حسب قيم الملف كله', 'The CSV viewer shows a logarithmic colour scale for the whole file'],
     ['2026-12-27', 'تُحذف القراءات غير المحددة من ملفات القياس وتبقى في النسخة الاحتياطية بعلاماتها', 'Data exports omit unchecked readings and the backup preserves their selection'],
     ['2026-12-27', 'يعرض التقرير والمساعد أمثلة منشورة لتداخل قيم المقاومة بدل تحديد المادة من رقم واحد', 'Report and assistant use published examples of overlapping resistivities instead of identifying material from a single value'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
