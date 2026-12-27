@@ -884,7 +884,7 @@ const SCR = (() => {
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
           <button onclick="openModal('tbl')" data-i18n="tbl" class="btn">📋 الجدول</button>
-          <button id="btnGridModeSide" onclick="openModal('grid')" class="btn btn-purp" style="grid-column:1 / -1">▦ مسح مربع 3D (عدة خطوط مدمجة)</button>
+          <button id="btnSurveyMethods" data-help-key="surveyMethods" onclick="openModal('surveyMethods')" class="btn btn-purp" style="grid-column:1 / -1"><span data-survey-label="0" data-raw="1">طريقة المسح</span></button>
           <button onclick="openModal('ai_report')" class="btn btn-smart" style="grid-column:1 / -1">🤖 تحليل AI واستخراج تقرير PDF</button>
         </div>
       </div>
@@ -5188,6 +5188,414 @@ function settingsBack(){
   const T = S._setTrail || []; if(!T.length){ if(S.settingsPage !== 'home') openSettings('home'); return; }
   openModal(T[T.length - 1]);
 }
+const SURVEY_LABELS = {
+ "ar": [
+  "طريقة المسح",
+  "خط ثنائي الأبعاد",
+  "مربع ثلاثي الأبعاد",
+  "السبر الرأسي VES",
+  "محاكاة — ليست نتائج ميدانية",
+  "احسب المنحنى",
+  "معالجة عكسية",
+  "نصف تباعد قطبي التيار",
+  "المقاومية الظاهرية",
+  "فوق حد العمق",
+  "نموذج متجانس",
+  "نموذج من طبقتين",
+  "حساب جارٍ",
+  "تعذر الحساب",
+  "الحفظ والتقرير والتصدير غير متاحة لهذا العرض",
+  "اختيار طريقة المسح",
+  "منحنى السبر حول منتصف الخط",
+  "طبقات أفقية مقربة من المعالجة العكسية"
+ ],
+ "en": [
+  "Survey method",
+  "2D line",
+  "3D square",
+  "Vertical electrical sounding (VES)",
+  "Simulation — not field results",
+  "Calculate curve",
+  "Inversion",
+  "Half the current electrode spacing",
+  "Apparent resistivity",
+  "Beyond depth limit",
+  "Homogeneous model",
+  "Two-layer model",
+  "Calculating",
+  "Calculation failed",
+  "Saving, reporting and export are unavailable in this view",
+  "Choose survey method",
+  "Sounding curve centered on the line midpoint",
+  "Approximate horizontal layers from inversion"
+ ],
+ "fr": [
+  "Méthode de prospection",
+  "Profil 2D",
+  "Carré 3D",
+  "Sondage électrique vertical (VES)",
+  "Simulation — pas de résultats de terrain",
+  "Calculer la courbe",
+  "Inversion",
+  "Demi-écartement des électrodes de courant",
+  "Résistivité apparente",
+  "Au-delà de la profondeur limite",
+  "Modèle homogène",
+  "Modèle à deux couches",
+  "Calcul en cours",
+  "Échec du calcul",
+  "Enregistrement, rapport et export indisponibles dans cette vue",
+  "Choisir la méthode de prospection",
+  "Courbe de sondage centrée au milieu du profil",
+  "Couches horizontales estimées par inversion"
+ ],
+ "es": [
+  "Método de prospección",
+  "Línea 2D",
+  "Cuadrado 3D",
+  "Sondeo eléctrico vertical (VES)",
+  "Simulación — sin resultados de campo",
+  "Calcular curva",
+  "Inversión",
+  "Mitad de la separación entre electrodos de corriente",
+  "Resistividad aparente",
+  "Supera el límite de profundidad",
+  "Modelo homogéneo",
+  "Modelo de dos capas",
+  "Calculando",
+  "Error de cálculo",
+  "Esta vista no permite guardar, generar informes ni exportar",
+  "Elegir el método de prospección",
+  "Curva de sondeo centrada en el punto medio de la línea",
+  "Capas horizontales estimadas por inversión"
+ ],
+ "de": [
+  "Messverfahren",
+  "2D-Profil",
+  "3D-Quadrat",
+  "Vertikale elektrische Sondierung (VES)",
+  "Simulation — keine Feldergebnisse",
+  "Kurve berechnen",
+  "Inversion",
+  "Halber Abstand der Stromelektroden",
+  "Scheinbarer spezifischer Widerstand",
+  "Tiefengrenze überschritten",
+  "Homogenes Modell",
+  "Zweischichtmodell",
+  "Berechnung läuft",
+  "Berechnung fehlgeschlagen",
+  "Speichern, Bericht und Export sind in dieser Ansicht nicht verfügbar",
+  "Messverfahren wählen",
+  "Sondierungskurve um die Profilmitte",
+  "Durch Inversion geschätzte horizontale Schichten"
+ ],
+ "tr": [
+  "Ölçüm yöntemi",
+  "2B hat",
+  "3B kare",
+  "Düşey elektrik sondajı (VES)",
+  "Simülasyon — saha sonuçları değildir",
+  "Eğriyi hesapla",
+  "Ters çözüm",
+  "Akım elektrotları arası mesafenin yarısı",
+  "Görünür özdirenç",
+  "Derinlik sınırı aşıldı",
+  "Homojen model",
+  "İki katmanlı model",
+  "Hesaplanıyor",
+  "Hesaplama başarısız",
+  "Bu görünümde kaydetme, raporlama ve dışa aktarma kullanılamaz",
+  "Ölçüm yöntemi seçin",
+  "Hat orta noktasını merkez alan sondaj eğrisi",
+  "Ters çözümle tahmin edilen yatay katmanlar"
+ ],
+ "zh": [
+  "测量方法",
+  "二维测线",
+  "三维方形测区",
+  "垂向电测深（VES）",
+  "模拟 — 非实测结果",
+  "计算曲线",
+  "反演",
+  "供电电极间距的一半",
+  "视电阻率",
+  "超过深度限制",
+  "均匀模型",
+  "双层模型",
+  "正在计算",
+  "计算失败",
+  "此视图无法保存、生成报告或导出",
+  "选择测量方法",
+  "以测线中点为中心的测深曲线",
+  "反演估算的水平地层"
+ ],
+ "ja": [
+  "探査方法",
+  "2次元測線",
+  "3次元正方形測区",
+  "垂直電気探査（VES）",
+  "シミュレーション — 現地の測定結果ではありません",
+  "曲線を計算",
+  "逆解析",
+  "電流電極間隔の半分",
+  "見掛比抵抗",
+  "深度上限を超過",
+  "均質モデル",
+  "2層モデル",
+  "計算中",
+  "計算に失敗しました",
+  "この画面では保存、報告書作成、エクスポートはできません",
+  "探査方法を選択",
+  "測線の中点を中心とする探査曲線",
+  "逆解析で推定した水平層"
+ ],
+ "ko": [
+  "탐사 방법",
+  "2차원 측선",
+  "3차원 정사각형 탐사 구역",
+  "수직 전기 탐사(VES)",
+  "시뮬레이션 — 현장 측정 결과가 아닙니다",
+  "곡선 계산",
+  "역산",
+  "전류 전극 간격의 절반",
+  "겉보기 비저항",
+  "심도 한계 초과",
+  "균질 모델",
+  "2층 모델",
+  "계산 중",
+  "계산 실패",
+  "이 화면에서는 저장, 보고서 작성 및 내보내기를 지원하지 않습니다",
+  "탐사 방법 선택",
+  "측선 중점을 중심으로 한 탐사 곡선",
+  "역산으로 추정한 수평 지층"
+ ],
+ "pt": [
+  "Método de levantamento",
+  "Linha 2D",
+  "Quadrado 3D",
+  "Sondagem elétrica vertical (VES)",
+  "Simulação — não são resultados de campo",
+  "Calcular curva",
+  "Inversão",
+  "Metade da distância entre os eletrodos de corrente",
+  "Resistividade aparente",
+  "Limite de profundidade excedido",
+  "Modelo homogêneo",
+  "Modelo de duas camadas",
+  "Calculando",
+  "Falha no cálculo",
+  "Salvar, gerar relatórios e exportar não estão disponíveis nesta tela",
+  "Escolher o método de levantamento",
+  "Curva de sondagem centrada no ponto médio da linha",
+  "Camadas horizontais estimadas por inversão"
+ ],
+ "it": [
+  "Metodo di indagine",
+  "Linea 2D",
+  "Quadrato 3D",
+  "Sondaggio elettrico verticale (VES)",
+  "Simulazione — nessun risultato sul campo",
+  "Calcola curva",
+  "Inversione",
+  "Metà della distanza tra gli elettrodi di corrente",
+  "Resistività apparente",
+  "Limite di profondità superato",
+  "Modello omogeneo",
+  "Modello a due strati",
+  "Calcolo in corso",
+  "Calcolo non riuscito",
+  "Salvataggio, rapporto ed esportazione non disponibili in questa vista",
+  "Scegli il metodo di indagine",
+  "Curva di sondaggio centrata sul punto medio della linea",
+  "Strati orizzontali stimati tramite inversione"
+ ],
+ "nl": [
+  "Meetmethode",
+  "2D-lijn",
+  "3D-vierkant",
+  "Verticale elektrische sondering (VES)",
+  "Simulatie — geen veldresultaten",
+  "Curve berekenen",
+  "Inversie",
+  "Halve afstand tussen de stroomelektroden",
+  "Schijnbare soortelijke weerstand",
+  "Dieptelimiet overschreden",
+  "Homogeen model",
+  "Tweelagenmodel",
+  "Berekening bezig",
+  "Berekening mislukt",
+  "Opslaan, rapporteren en exporteren zijn niet beschikbaar in deze weergave",
+  "Meetmethode kiezen",
+  "Sondeercurve rond het midden van de meetlijn",
+  "Horizontale lagen geschat met inversie"
+ ],
+ "pl": [
+  "Metoda pomiaru",
+  "Linia 2D",
+  "Kwadrat 3D",
+  "Pionowe sondowanie elektryczne (VES)",
+  "Symulacja — to nie są wyniki terenowe",
+  "Oblicz krzywą",
+  "Inwersja",
+  "Połowa odległości między elektrodami prądowymi",
+  "Rezystywność pozorna",
+  "Przekroczono limit głębokości",
+  "Model jednorodny",
+  "Model dwuwarstwowy",
+  "Trwa obliczanie",
+  "Nie udało się wykonać obliczeń",
+  "Zapis, raport i eksport są niedostępne w tym widoku",
+  "Wybierz metodę pomiaru",
+  "Krzywa sondowania ze środkiem w połowie linii",
+  "Warstwy poziome oszacowane za pomocą inwersji"
+ ],
+ "id": [
+  "Metode survei",
+  "Lintasan 2D",
+  "Persegi 3D",
+  "Pendugaan listrik vertikal (VES)",
+  "Simulasi — bukan hasil lapangan",
+  "Hitung kurva",
+  "Inversi",
+  "Setengah jarak antara elektrode arus",
+  "Resistivitas semu",
+  "Melebihi batas kedalaman",
+  "Model homogen",
+  "Model dua lapisan",
+  "Menghitung",
+  "Perhitungan gagal",
+  "Penyimpanan, laporan, dan ekspor tidak tersedia dalam tampilan ini",
+  "Pilih metode survei",
+  "Kurva pendugaan berpusat di titik tengah lintasan",
+  "Perkiraan lapisan horizontal dari inversi"
+ ],
+ "uk": [
+  "Метод дослідження",
+  "Профіль 2D",
+  "Квадрат 3D",
+  "Вертикальне електричне зондування (VES)",
+  "Моделювання — не польові результати",
+  "Розрахувати криву",
+  "Інверсія",
+  "Половина відстані між струмовими електродами",
+  "Позірний питомий опір",
+  "Перевищено межу глибини",
+  "Однорідна модель",
+  "Двошарова модель",
+  "Триває розрахунок",
+  "Не вдалося виконати розрахунок",
+  "Збереження, звіт і експорт недоступні в цьому режимі",
+  "Виберіть метод дослідження",
+  "Крива зондування з центром посередині профілю",
+  "Горизонтальні шари, оцінені за допомогою інверсії"
+ ],
+ "vi": [
+  "Phương pháp khảo sát",
+  "Tuyến 2D",
+  "Ô vuông 3D",
+  "Đo sâu điện thẳng đứng (VES)",
+  "Mô phỏng — không phải kết quả thực địa",
+  "Tính đường cong",
+  "Nghịch đảo",
+  "Nửa khoảng cách giữa hai điện cực dòng",
+  "Điện trở suất biểu kiến",
+  "Vượt giới hạn độ sâu",
+  "Mô hình đồng nhất",
+  "Mô hình hai lớp",
+  "Đang tính",
+  "Tính toán thất bại",
+  "Không thể lưu, lập báo cáo hoặc xuất trong chế độ này",
+  "Chọn phương pháp khảo sát",
+  "Đường cong đo sâu có tâm tại trung điểm tuyến",
+  "Các lớp nằm ngang ước tính từ phép nghịch đảo"
+ ],
+ "ru": [
+  "Метод съёмки",
+  "Профиль 2D",
+  "Квадрат 3D",
+  "Вертикальное электрическое зондирование (VES)",
+  "Моделирование — не полевые результаты",
+  "Рассчитать кривую",
+  "Инверсия",
+  "Половина расстояния между токовыми электродами",
+  "Кажущееся удельное сопротивление",
+  "Превышен предел глубины",
+  "Однородная модель",
+  "Двухслойная модель",
+  "Идёт расчёт",
+  "Ошибка расчёта",
+  "В этом режиме недоступны сохранение, отчёт и экспорт",
+  "Выберите метод съёмки",
+  "Кривая зондирования с центром в середине профиля",
+  "Горизонтальные слои по результатам инверсии"
+ ]
+};
+const surveyText = i => (SURVEY_LABELS[document.documentElement.lang] || SURVEY_LABELS.en)[i];
+const SURVEY_METHODS = {
+  line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
+  grid:{i:2, run(){ openModal('grid'); }},
+  ves:{i:3, run(){ openModal('ves'); }}
+};
+function surveyMethods(t,b){
+  t.textContent=surveyText(0);
+  b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
+    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${surveyText(method.i)}</strong></button>`).join('')+'</div>';
+  document.getElementById('modalBg').classList.add('open');
+  b.querySelector('[data-method]').focus({preventScroll:true});
+}
+// One centred Schlumberger sounding. Each spacing is an integer multiple of
+// the numerical mesh step; rounding a geometric series keeps the centre fixed.
+function vesGeometry(){
+  const N=33, center=17, half=[2,3,4,6,9,12,16];
+  return {N,half,quads:half.map(a=>[center-a,center+a,center-1,center+1])};
+}
+function vesForward(layered){
+  const g=vesGeometry();
+  const rhoa=FWD.apparent((x,z)=>layered && z>=3 ? 20 : 100,g.N,g.quads);
+  return {...g,rhoa};
+}
+function vesChart(g, step){
+  const W=640,H=230,x=v=>75+Math.log(v/g.half[0])/Math.log(g.half.at(-1)/g.half[0])*(W-115);
+  const lo=Math.min(...g.rhoa)*.85,hi=Math.max(...g.rhoa)*1.15;
+  const y=v=>H-38-Math.log(v/lo)/Math.log(hi/lo)*(H-84);
+  const points=g.rhoa.map((v,i)=>[x(g.half[i]),y(v)]);
+  const xticks=g.half.map(a=>`<text x="${x(a)}" y="${H-18}" text-anchor="middle">${+(a*step).toFixed(2)}</text>`).join('');
+  const yticks=[lo,Math.sqrt(lo*hi),hi].map(v=>`<path d="M72 ${y(v)} H610" stroke="#294668"/><text x="66" y="${y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" dir="ltr" role="img" aria-label="${surveyText(16)}" style="background:#091728;border-radius:12px;fill:#c4dcf3;font:12px system-ui"><text x="20" y="23">Ω·m</text>${yticks}<polyline points="${points.join(' ')}" fill="none" stroke="#58e5c2" stroke-width="3"/>${points.map(([px,py])=>`<circle cx="${px}" cy="${py}" r="4" fill="#9df7e4"/>`).join('')}${xticks}<text x="614" y="${H-18}">m</text></svg>`;
+}
+function vesView(t,b){
+  t.textContent=surveyText(3);
+  b.innerHTML=`<section class="ves-view" data-raw="1">
+    <p style="color:#f8ca7a">${surveyText(4)}</p>
+    <div class="row" style="flex-wrap:wrap"><select id="vesModel" data-help-key="surveyMethods" aria-label="${surveyText(10)}"><option value="0">${surveyText(10)}</option><option value="1">${surveyText(11)}</option></select>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="runVes(false)">${surveyText(5)}</button>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="runVes(true)">${surveyText(6)}</button></div>
+    <div id="vesResult" aria-live="polite"></div>
+    <p>${surveyText(14)}</p></section>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+async function runVes(invert){
+  const reason=scanLocked(); if(reason){ guardNote(reason); return; }
+  const result=document.getElementById('vesResult'), model=document.getElementById('vesModel');
+  if(!result || !model || result.dataset.busy || (invert && INV_BG.busy())) return;
+  const step=spM(), layered=model.value==='1';
+  result.dataset.busy='1'; result.textContent=surveyText(12);
+  await new Promise(resolve=>setTimeout(resolve,30));
+  try{
+    const g=vesForward(layered);
+    result.innerHTML=vesChart(g,step)+`<div class="row" style="flex-wrap:wrap"><span>${surveyText(7)} (AB/2)</span><span>${surveyText(8)} (ρa)</span></div>`;
+    if(invert){
+      const o=await INV_BG.run({N:g.N,quads:g.quads,rhoa:g.rhoa,per:.5,err:.03,maxIter:6});
+      if(!o) return;
+      const rows=o.zs.slice(0,-1).map((z,i)=>{
+        const v=o.rho.slice(i*o.X,(i+1)*o.X).sort((a,b)=>a-b);
+        return `<tr><td>${(z*step).toFixed(2)}–${(o.zs[i+1]*step).toFixed(2)} m</td><td>${v[v.length>>1].toFixed(2)} Ω·m</td></tr>`;
+      });
+      result.insertAdjacentHTML('beforeend',`<p>${surveyText(17)} · RMS ${Number(o.rms).toFixed(3)}</p><table><tbody>${rows.join('')}</tbody></table>`);
+    }
+  }catch(e){ result.textContent=surveyText(13); }
+  finally{ delete result.dataset.busy; }
+}
 function openModal(id){
   const was = S.openModalId, bg = document.getElementById('modalBg'), box = bg.querySelector('.modal'), inSet = id === 'settings' || !!(was && S._inSet);
   if(was && id !== 'ai_voice' && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); // no microphone or voice behind another window
@@ -5201,6 +5609,8 @@ function openModal(id){
   if(id === 'workTypes'){ workHub(t,b); return; }
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
+  if(id === 'surveyMethods'){ surveyMethods(t,b); return; }
+  if(id === 'ves'){ vesView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
@@ -7209,6 +7619,7 @@ function setLanguage(lang){
   const t = I18N[lang];
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-work-label]').forEach(el=>el.textContent=(WORK_LABELS[lang]||WORK_LABELS.en)[el.dataset.workLabel]);
+  document.querySelectorAll('[data-survey-label]').forEach(el=>el.textContent=(SURVEY_LABELS[lang]||SURVEY_LABELS.en)[el.dataset.surveyLabel]);
   document.documentElement.dir = t.dir; SCR.paint();
   populateLangSelects();
   const cfgH = document.getElementById('cfgLang'); if(cfgH) cfgH.value = lang;
@@ -11942,6 +12353,9 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 - Files live in the browser of this device. Make a **backup of all surveys** often and keep it elsewhere, as clearing the browser data deletes them.`) },
 
   { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
+  { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
+    '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
+    '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
 
   { id:'laws', icon:'🧮', t:['القوانين والحسابات', 'Laws and calculations'], s:['من قانون أوم إلى حساب العمق والتيار', 'From Ohm’s law to depth and current'], body:() => T(`## 1. من المقاومة إلى المقاومة النوعية
 المقاومة R تخص جسمًا بعينه، والمقاومة النوعية ρ تخص المادة نفسها. وحدتها أوم·متر.
@@ -12666,6 +13080,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-27', 'تُحذف القراءات غير المحددة من ملفات القياس وتبقى في النسخة الاحتياطية بعلاماتها', 'Data exports omit unchecked readings and the backup preserves their selection'],
     ['2026-12-27', 'يعرض التقرير والمساعد أمثلة منشورة لتداخل قيم المقاومة بدل تحديد المادة من رقم واحد', 'Report and assistant use published examples of overlapping resistivities instead of identifying material from a single value'],
     ['2026-12-27', 'اختيار نوع العمل من 22 بطاقة يقترح العمق والمصفوفة حسب عدد الأقطاب، مع زر للعودة إلى كل القراءات', 'Choose from 22 work types with a starting depth and an array based on electrode count, or return to Full Matrix'],
+    ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
