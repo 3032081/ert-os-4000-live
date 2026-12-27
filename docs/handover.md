@@ -47,13 +47,13 @@
 - بعد النشر: تأكد أن النشر نجح وأن https://3032081.github.io/ert-os-4000-live/ يفتح حتى 100%.
 - خدمات البناء: `.github/workflows/apps-*.yml` تعمل على فروع `claude/apps*`. على Antigravity إضافة `antigravity/apps*` في ملف البناء الخاص به.
 
-## 5. المفتوح الآن / Open now (2026-12-27، 13:10)
+## 5. المفتوح الآن / Open now (2026-12-27، 13:25)
 | الفرع | الحالة | التالي |
 |---|---|---|
-| `claude/chatgpt-round13@14f55b1` | wip: القراءة المستبعدة وفحص الأقطاب يرجعان بعد الإغلاق | الاختبارات الكاملة، ثم فرع ready |
+| `claude/ready-23@0ff647e` | جاهز: القراءة المستبعدة وفحص الأقطاب يبقيان بعد الإغلاق | موافقة صاحب المشروع في محادثته مع Claude |
 | `chatgpt/references-ru-de-nl@de7b94f` | سُلّم، لم يُراجع | فتح المصادر، ثم `REFS` |
 | `claude/owner-three@a5e1265` | نص فقط، بلا كود | البند 9: قيم التقرير، والقراءات المستبعدة في الملفات، وألوان عارض CSV. وافق صاحب المشروع على التجهيز، ويرى صورة قبل الدمج |
-| `claude/apps@ceaea9e` | الخطة وفحص البناء: Windows وUbuntu نجحا، وmacOS أُلغي وهو في الدور | البند 1 لماك، ثم البند 2 |
+| `claude/apps@def9155` | البند 1 تم: البناء يعمل على Windows وLinux وmacOS. لا تطبيق بعد | البند 2: Windows |
 
 فروع لا تُدمج: `claude/new-pole-pole`، `claude/npp-design`، `claude/join-ai-voice`، `claude/opening-tune`، `claude/speed-128`، `claude/voice-publish`، `claude/science-k-depth`، و`antigravity/team-sync-fixes@476f92f` (نافذة الإعدادات الثانية). بقية فروع `chatgpt/*` روجعت، وأُخذ الصحيح منها.
 
