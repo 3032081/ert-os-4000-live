@@ -2704,18 +2704,21 @@ function exportAccountBackupJSON(){
 }
 function importKmlToSavedPins(input){
   const file = input?.files?.[0]; if(!file) return;
+  input.value = '';
   const r = new FileReader();
   r.onload = () => {
     try{
       const doc = new DOMParser().parseFromString(String(r.result || ''), 'text/xml');
+      if(doc.querySelector('parsererror')) throw 0;
       const marks = [...doc.querySelectorAll('Placemark')];
       const existing = getSavedPins();
-      let added = 0;
+      let added = 0, refused = 0;
       marks.forEach((pm, i) => {
         const coordsTxt = pm.querySelector('Point > coordinates')?.textContent?.trim();
         if(!coordsTxt) return;
-        const [lon, lat] = coordsTxt.split(',').map(Number);
-        if(isNaN(lat) || isNaN(lon)) return;
+        // an empty or impossible position is refused, not saved as 0
+        const [lon, lat] = coordsTxt.split(',').map(v => v.trim() ? Number(v) : NaN);
+        if(!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)){ refused++; return; }
         const name = (pm.querySelector('name')?.textContent || `مكان_مستورد_${i+1}`).trim();
         const note = (pm.querySelector('description')?.textContent || '').trim();
         existing.unshift({ id:'pin_kml_'+Date.now()+'_'+i, name, icon:'📍', cat:'survey', note, lists:['lst_fav'], lat, lon, ts:new Date().toISOString() });
@@ -2723,7 +2726,7 @@ function importKmlToSavedPins(input){
       });
       setSavedPins(existing);
       if(S.openModalId === 'g_account') openModal('g_account');
-      setStatus(`📥 تم استيراد ${added} مكان من ملف KML إلى حسابك`);
+      setStatus(refused ? `📥 تم استيراد ${added} مكان من ملف KML، ورُفض ${refused} لأن موقعه ناقص أو خاطئ` : `📥 تم استيراد ${added} مكان من ملف KML إلى حسابك`);
     }catch(_){ alert('تعذر قراءة ملف KML'); }
   };
   r.readAsText(file);
@@ -8964,14 +8967,28 @@ async function importFullBackup(inp){
 }
 // Real readings are shown on their own. They never enter the simulated sections or the report.
 let _csv = null, _csvLine = '', _csvKey = '';
+// One row of the file: a separator inside quotes belongs to the value
+function csvCut(l, sep){
+  if(typeof sep !== 'string') return l.trim().split(sep).map(v => v.replace(/^"|"$/g, ''));
+  const out = ['']; let q = false;
+  for(let i = 0; i < l.length; i++){
+    const ch = l[i];
+    if(ch === '"'){ if(q && l[i + 1] === '"'){ out[out.length - 1] += ch; i++; } else q = !q; }
+    else if(ch === sep && !q) out.push('');
+    else out[out.length - 1] += ch;
+  }
+  return out.map(v => v.trim());
+}
 function csvParse(text, mode, a){
   const L = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()), sim = /SIMULATION/i.test(text), body = L.filter(l => !/^\s*[#;!]/.test(l)); if(body.length < 2) return { err:'⚠️ الملف فارغ أو لا يحتوي على قراءات' };
-  const sep = ['\t', ';', ','].find(c => body[0].split(c).length > 3) || /\s+/, cut = l => l.trim().split(sep).map(v => v.trim().replace(/^"|"$/g, '')), H = cut(body[0]).map(h => h.toLowerCase().replace(/[^a-z]/g, '')), at = (...n) => H.findIndex(h => n.includes(h));
+  const sep = ['\t', ';', ','].find(c => csvCut(body[0], c).length > 3) || /\s+/, cut = l => csvCut(l, sep), H = cut(body[0]).map(h => h.toLowerCase().replace(/[^a-z]/g, '')), at = (...n) => H.findIndex(h => n.includes(h));
   const c = { a:at('a', 'ca', 'xa'), b:at('b', 'cb', 'xb'), m:at('m', 'pm', 'xm'), n:at('n', 'pn', 'xn'), rho:at('rho', 'rhoa', 'rhoohmm', 'rhoaohmm', 'resistivity', 'appres', 'apparentresistivity'), v:at('v', 'vmv', 'mv', 'voltage', 'voltagemv'), i:at('i', 'ima', 'ma', 'current', 'currentma'), line:at('line') };
   if([c.a, c.b, c.m, c.n].includes(-1) || c.rho < 0 && (c.v < 0 || c.i < 0)) return { err:'⚠️ الأعمدة المطلوبة: A و B و M و N، ثم المقاومية (rho) أو الجهد (V) والتيار (I)' };
-  const num = v => v === undefined || v === '' ? NaN : Number(sep === ',' ? v : v.replace(',', '.')), rows = []; let bad = 0;
+  // In a file divided by commas, "12,5" between quotes is 12.5, but "1,234" can be 1.234 or 1234: it is refused, not guessed
+  const num = v => v === undefined || v === '' || sep === ',' && /^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(v) ? NaN : Number(v.replace(',', '.')), rows = []; let bad = 0;
   body.slice(1).forEach(l => {
-    const q = cut(l), P = ['a', 'b', 'm', 'n'].map(k => num(q[c[k]])), X = P.map(p => mode === 'm' ? p : (p - 1) * a), [A, B, M, N] = X;
+    const q = cut(l); if(sep === ',' && q.slice(H.length).some(Boolean)){ bad++; return; } // a decimal comma without quotes moves the columns
+    const P = ['a', 'b', 'm', 'n'].map(k => num(q[c[k]])), X = P.map(p => mode === 'm' ? p : (p - 1) * a), [A, B, M, N] = X;
     const s = [[Math.abs(A - M), 1], [Math.abs(B - M), -1], [Math.abs(A - N), -1], [Math.abs(B - N), 1]], G = s.reduce((t, [r, k]) => t + k / r, 0), K = 2 * Math.PI / G;
     const rho = c.rho >= 0 ? num(q[c.rho]) : K * num(q[c.v]) / num(q[c.i]);
     if(!X.every(Number.isFinite) || new Set(X).size < 4 || !Number.isFinite(K) || Math.abs(G) < 1e-9 || !(rho > 0) || !Number.isFinite(rho)){ bad++; return; }
@@ -11782,6 +11799,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'استيراد الملفات: عارض القراءات الحقيقية CSV يقرأ «12,5» بين علامتي تنصيص 12.5 كاملة، ويرفض الرقم الذي يحتمل معنيين والصف الذي تحركت أعمدته ويعدّه مع المرفوض. واستيراد أماكن KML يرفض الموقع الناقص أو الخاطئ ويذكر عدده', 'Import of files: the viewer of real CSV readings reads "12,5" between quotes as the whole 12.5, and refuses and counts a number that can mean two things or a row whose columns have moved. The import of KML places refuses a missing or wrong position and says how many'],
     ['2026-12-27', 'دليل العمل الحقلي: التجربة الميدانية الأولى، ما يلزم قبلها، وترتيبها من الطاولة إلى مكان معروف، ومتى نتوقف، ومتى تُرفض القراءة. للدراسة فقط: لا تشغيل قبل موافقة مهندس السلامة', 'Field manual: the first field test, what it needs before it starts, its order from the bench to a known place, when to stop, and when a reading is rejected. For study only: nothing is switched on before the approval of the safety engineer'],
     ['2026-12-27', 'دليل العمل الحقلي: دليل لكل مجال (ذهب وكوارتز، فراغات، مياه جوفية، تعدين) بمقاومات منشورة ومصفوفة ومسافة محسوبتين وعدد الخطوط، وجدول يبين كيف تعطي مادتان مختلفتان القراءات نفسها. جدول المقاومات في كتاب التفسير صار بمصادره', 'Field manual: a guide for each field of work (gold and quartz, voids, groundwater, mining) with published resistivities, a calculated array and spacing, the number of lines, and a table of how two different materials give the same readings. The table of resistivities in the interpretation book now has its sources'],
     ['2026-12-27', 'كتاب المصفوفات: جودة القراءة، ماذا يكشف التكرار والقياس المتبادل وماذا يفوتهما، وكيف يُحسب خطأ كل قراءة. المسح والتقرير لم يتغيرا', 'Arrays book: quality of a reading, what repeats and reciprocal readings show and what they miss, and how the error of each reading is calculated. The survey and the report are unchanged'],
@@ -13603,6 +13621,7 @@ const L10N = (() => {
     "بيانات الحساب والخرائط المحفوظة": "Account details and saved maps",
     "💾 تم الانتقال إلى الخريطة الأوفلاين: \"{}\"": "💾 Moved to offline map: \"{}\"",
     "📥 تم استيراد {} مكان من ملف KML إلى حسابك": "📥 {} places imported from the KML file",
+    "📥 تم استيراد {} مكان من ملف KML، ورُفض {} لأن موقعه ناقص أو خاطئ": "📥 {} places imported from the KML file; {} refused, their position is missing or wrong",
     "تعذر قراءة ملف KML": "The KML file could not be read",
     "منطقة {}, {}": "Area {}, {}",
     "اضغط لفتح أو إغلاق الخريطة": "Press to open or close the map",
@@ -15061,6 +15080,7 @@ const L10N = (() => {
     "Account details and saved maps": "Données du compte et cartes enregistrées",
     "💾 Moved to offline map: \"{}\"": "💾 Passage à la carte hors ligne : « {} »",
     "📥 {} places imported from the KML file": "📥 {} lieux importés du fichier KML",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} lieux importés du fichier KML ; {} refusés, position absente ou erronée",
     "The KML file could not be read": "Impossible de lire le fichier KML",
     "Area {}, {}": "Zone {}, {}",
     "Press to open or close the map": "Appuyez pour ouvrir ou fermer la carte",
@@ -17155,6 +17175,7 @@ const L10N = (() => {
     "Account details and saved maps": "Datos de la cuenta y mapas guardados",
     "💾 Moved to offline map: \"{}\"": "💾 Movido al mapa sin conexión: «{}»",
     "📥 {} places imported from the KML file": "📥 {} lugares importados del archivo KML",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} lugares importados del archivo KML; {} rechazados: posición ausente o incorrecta",
     "The KML file could not be read": "No se pudo leer el archivo KML",
     "Area {}, {}": "Zona {}, {}",
     "Press to open or close the map": "Pulse para abrir o cerrar el mapa",
@@ -19247,6 +19268,7 @@ const L10N = (() => {
     "Account details and saved maps": "Kontodaten und gespeicherte Karten",
     "💾 Moved to offline map: \"{}\"": "💾 Zur Offline-Karte gewechselt: „{}“",
     "📥 {} places imported from the KML file": "📥 {} Orte aus der KML-Datei importiert",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} Orte aus der KML-Datei importiert; {} abgelehnt: Position fehlt oder ist falsch",
     "The KML file could not be read": "Die KML-Datei konnte nicht gelesen werden",
     "Area {}, {}": "Gebiet {}, {}",
     "Press to open or close the map": "Zum Öffnen oder Schließen der Karte drücken",
@@ -21339,6 +21361,7 @@ const L10N = (() => {
     "Account details and saved maps": "Hesap bilgileri ve kayıtlı haritalar",
     "💾 Moved to offline map: \"{}\"": "💾 Çevrimdışı haritaya gidildi: \"{}\"",
     "📥 {} places imported from the KML file": "📥 {} yer KML dosyasından içe aktarıldı",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} yer KML dosyasından içe aktarıldı; {} yer reddedildi: konumu eksik veya hatalı",
     "The KML file could not be read": "KML dosyası okunamadı",
     "Area {}, {}": "Alan {}, {}",
     "Press to open or close the map": "Haritayı açmak veya kapatmak için basın",
@@ -22099,7 +22122,7 @@ const L10N = (() => {
     "🗺️ Map Mode, Layers, 3D & Opacity": "🗺️ Harita, katmanlar, 3D ve saydamlık",
     "🌐 Toggle 3D View": "🌐 3D görünüm aç / kapat",
     "🧭 Reset North": "🧭 Kuzeye dön",
-    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS, çevrimdışı ve kayıtlı işaretler",
+    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 Canlı GPS, çevrimdışı harita ve kayıtlı işaretler",
     "📍 Electrode Coordinates Log": "📍 Elektrot konumları",
     "📌 Saved Pins": "📌 Kayıtlı işaretler",
     "📍 Save New Pin": "📍 Yeni işaret",
@@ -23487,6 +23510,7 @@ const L10N = (() => {
     "Account details and saved maps": "账户信息与已存地图",
     "💾 Moved to offline map: \"{}\"": "💾 已转到离线地图：“{}”",
     "📥 {} places imported from the KML file": "📥 已从 KML 文件导入 {} 个地点",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 已从 KML 文件导入 {} 个地点；{} 个因位置缺失或错误被拒绝",
     "The KML file could not be read": "无法读取 KML 文件",
     "Area {}, {}": "区域 {}, {}",
     "Press to open or close the map": "点按打开或关闭地图",
@@ -25597,6 +25621,7 @@ const L10N = (() => {
     "Account details and saved maps": "アカウント情報と保存した地図",
     "💾 Moved to offline map: \"{}\"": "💾 オフライン地図に移動しました:「{}」",
     "📥 {} places imported from the KML file": "📥 KML ファイルから {} か所を取り込みました",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 KML ファイルから {} か所を取り込みました。{} か所は位置がないか誤っているため除外しました",
     "The KML file could not be read": "KML ファイルを読み取れませんでした",
     "Area {}, {}": "区域 {}, {}",
     "Press to open or close the map": "押すと地図を開閉します",
@@ -27692,6 +27717,7 @@ const L10N = (() => {
     "Account details and saved maps": "계정 정보와 저장한 지도",
     "💾 Moved to offline map: \"{}\"": "💾 오프라인 지도로 이동했습니다: \"{}\"",
     "📥 {} places imported from the KML file": "📥 KML 파일에서 장소 {}개를 가져왔습니다",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 KML 파일에서 장소 {}개를 가져왔습니다. {}개는 위치가 없거나 잘못되어 제외했습니다",
     "The KML file could not be read": "KML 파일을 읽을 수 없습니다",
     "Area {}, {}": "지역 {}, {}",
     "Press to open or close the map": "눌러서 지도 열기 / 닫기",
@@ -29787,6 +29813,7 @@ const L10N = (() => {
     "Account details and saved maps": "Dados da conta e mapas salvos",
     "💾 Moved to offline map: \"{}\"": "💾 Aberto o mapa offline: \"{}\"",
     "📥 {} places imported from the KML file": "📥 {} lugares importados do arquivo KML",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} lugares importados do arquivo KML; {} recusados: posição ausente ou incorreta",
     "The KML file could not be read": "Não foi possível ler o arquivo KML",
     "Area {}, {}": "Área {}, {}",
     "Press to open or close the map": "Pressione para abrir ou fechar o mapa",
@@ -31882,6 +31909,7 @@ const L10N = (() => {
     "Account details and saved maps": "Dati dell'account e mappe salvate",
     "💾 Moved to offline map: \"{}\"": "💾 Spostato sulla mappa offline: \"{}\"",
     "📥 {} places imported from the KML file": "📥 {} luoghi importati dal file KML",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} luoghi importati dal file KML; {} rifiutati: posizione mancante o errata",
     "The KML file could not be read": "Impossibile leggere il file KML",
     "Area {}, {}": "Area {}, {}",
     "Press to open or close the map": "Premi per aprire o chiudere la mappa",
@@ -33838,6 +33866,7 @@ const L10N = (() => {
     "Account details and saved maps": "Accountgegevens en opgeslagen kaarten",
     "💾 Moved to offline map: \"{}\"": "💾 Naar offline kaart gegaan: \"{}\"",
     "📥 {} places imported from the KML file": "📥 {} plaatsen uit het KML-bestand geïmporteerd",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} plaatsen uit het KML-bestand geïmporteerd; {} geweigerd: positie ontbreekt of is onjuist",
     "The KML file could not be read": "Het KML-bestand kon niet worden gelezen",
     "Area {}, {}": "Gebied {}, {}",
     "Press to open or close the map": "Druk om de kaart te openen of te sluiten",
@@ -35933,6 +35962,7 @@ const L10N = (() => {
     "Account details and saved maps": "Dane konta i zapisane mapy",
     "💾 Moved to offline map: \"{}\"": "💾 Przeniesiono do mapy offline: „{}”",
     "📥 {} places imported from the KML file": "📥 Miejsca zaimportowane z pliku KML: {}",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 Miejsca zaimportowane z pliku KML: {}; odrzucone z powodu braku lub błędu położenia: {}",
     "The KML file could not be read": "Nie udało się odczytać pliku KML",
     "Area {}, {}": "Obszar {}, {}",
     "Press to open or close the map": "Naciśnij, aby otworzyć lub zamknąć mapę",
@@ -38054,6 +38084,7 @@ const L10N = (() => {
     "Account details and saved maps": "Data akun dan peta tersimpan",
     "💾 Moved to offline map: \"{}\"": "💾 Berpindah ke peta offline: \"{}\"",
     "📥 {} places imported from the KML file": "📥 {} tempat diimpor dari file KML",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 {} tempat diimpor dari file KML; {} ditolak karena posisinya kosong atau salah",
     "The KML file could not be read": "File KML tidak dapat dibaca",
     "Area {}, {}": "Area {}, {}",
     "Press to open or close the map": "Tekan untuk membuka atau menutup peta",
@@ -40522,6 +40553,7 @@ const L10N = (() => {
     "Account details and saved maps": "Дані облікового запису й збережені карти",
     "💾 Moved to offline map: \"{}\"": "💾 Перехід до карти без мережі: «{}»",
     "📥 {} places imported from the KML file": "📥 Місць імпортовано з файлу KML: {}",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 Місць імпортовано з файлу KML: {}; відхилено через відсутнє або хибне положення: {}",
     "The KML file could not be read": "Не вдалося прочитати файл KML",
     "Area {}, {}": "Район {}, {}",
     "Press to open or close the map": "Натисніть, щоб відкрити або закрити карту",
@@ -42614,6 +42646,7 @@ const L10N = (() => {
     "Account details and saved maps": "Thông tin tài khoản và bản đồ đã lưu",
     "💾 Moved to offline map: \"{}\"": "💾 Đã chuyển sang bản đồ ngoại tuyến: «{}»",
     "📥 {} places imported from the KML file": "📥 Đã nhập {} địa điểm từ tệp KML",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 Đã nhập {} địa điểm từ tệp KML; {} địa điểm bị từ chối vì vị trí thiếu hoặc sai",
     "The KML file could not be read": "Không đọc được tệp KML",
     "Area {}, {}": "Khu vực {}, {}",
     "Press to open or close the map": "Nhấn để mở hoặc đóng bản đồ",
@@ -44372,6 +44405,7 @@ const L10N = (() => {
     "Account details and saved maps": "Данные учётной записи и сохранённые карты",
     "💾 Moved to offline map: \"{}\"": "💾 Переход к карте без сети: «{}»",
     "📥 {} places imported from the KML file": "📥 Мест загружено из файла KML: {}",
+    "📥 {} places imported from the KML file; {} refused, their position is missing or wrong": "📥 Мест загружено из файла KML: {}; отклонено из-за отсутствующего или неверного положения: {}",
     "The KML file could not be read": "Не удалось прочитать файл KML",
     "Area {}, {}": "Район {}, {}",
     "Press to open or close the map": "Нажмите, чтобы открыть или закрыть карту",
