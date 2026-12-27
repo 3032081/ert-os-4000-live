@@ -1,16 +1,33 @@
-# First step of docs/apps-plan.md: shows that builds can run on the branches of the apps team. No secrets, no publishing.
+# Item 1 of docs/apps-plan.md: builds can run on the branches of the apps team, and the copied program opens on each system.
+# No secrets, no publishing. The result is written as an annotation, because the logs cannot be read everywhere.
 name: apps-check
 on:
   push:
     branches: ['claude/apps', 'claude/apps-*']
 permissions:
   contents: read
+concurrency:
+  group: apps-check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: node -e "const fs=require('fs');for(const f of ['index.html','sw.js','manuals','vendor','LICENSE'])fs.accessSync(f);console.log(process.platform,fs.statSync('index.html').size)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node apps/shared/copy-app.mjs apps/build/www
+      - run: npm install --prefix apps --no-save --no-package-lock --ignore-scripts playwright-core@1.63.0
+      - run: node apps/shared/page-check.mjs apps/build/www apps/build/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: page-${{ runner.os }}
+          path: apps/build/shots
+          retention-days: 7
