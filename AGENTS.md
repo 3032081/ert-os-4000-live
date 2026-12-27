@@ -192,6 +192,7 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 - Open: hardware parts are being chosen with the owner (`docs/hardware-spec.md`); New Pole-Pole was cancelled by the owner (`claude/new-pole-pole` and `claude/npp-design` are not to be merged).
 
 ## سجل التسليم / Handoff log
+- 2026-12-27 — Antigravity (Team 1) — `antigravity/ready-1` = `claude/ci-ready-28` (37, 48, 49, 45, 53) + `survey-ves..crosshole` (54–61) + Dutch `afwijking` ref (`de7b94f`). Unified `SURVEY_METHODS` order (`line, grid, ves, profile, roll, timelapse, earthing, ip, sp, crosshole`) with short descriptions. Passed: `JS_SYNTAX_OK`, `arrays.py`, `formats.py`, `work_types.py`, `fix_*.py` (3), `survey_*.py` (8), and `smoke.py` through `pl` (timed out at 10m VM cap; full CI triggered on GitHub). Not merged to `main`.
 - 2026-12-27 — ChatGPT #37 — chatgpt/fix-sound-clock — Manual time and fallback sync use the selected time zone for file timestamps. Regression: tests/fix_sound_clock.py. Review after Chromium checks.
 - 2026-12-27 — ChatGPT #48 — chatgpt/fix-report-link — Simulation links and QR codes preserve excluded readings. Regression: tests/fix_report_link.py. Review after Chromium checks.
 - 2026-12-27 — ChatGPT #49 — chatgpt/fix-electrode-log — Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field. Regression: tests/fix_electrode_log.py. Review after Chromium checks.

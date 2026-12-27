@@ -6091,6 +6091,8 @@ function rollAction(action){
   }catch(e){
     const status = document.getElementById('rollStatus');
     if(status) status.textContent = rollText(8);
+  }
+}
 const EARTHING_LABELS = {
   ar: ['مقاومية التربة للتأريض', 'تباعد الأوتاد المتجاورة', 'أربعة أوتاد متساوية التباعد', 'فرق جهد قطبي القياس ÷ تيار الحقن', 'مقاومية أعلى مع التباعد', 'المنحنى مقابل تباعد الأوتاد'],
   en: ['Soil resistivity for earthing', 'Adjacent pin spacing', 'Four equally spaced pins', 'Voltage-to-current resistance', 'Higher resistivity with spacing', 'Curve versus pin spacing'],
@@ -6194,8 +6196,6 @@ async function runEarthing() {
   }
 }
 
-const SURVEY_METHODS = {
-  roll:{label:()=>rollText(0),run(){ openModal('roll'); }},
 const TIMELAPSE_LABELS = {
   ar:['المسح المتكرر','الخط المحفوظ','محاكاة إعادة القياس','أرض دون تغيير','زيادة محلية في المقاومية','تاريخ الخط المحفوظ','وقت المحاكاة','الفرق في المقاومية الظاهرية (%)','لا يوجد خط مستقيم محفوظ مناسب (حتى 64 قطبًا).','المرجع المحاكى يُحسب من إعدادات الخط المحفوظ.','ترفض المقارنة عند اختلاف إحداثيات الأقطاب أو ترتيبها أو المصفوفة أو إعدادات المسح.','تنزيل المقارنة CSV','تعذر حفظ المقارنة محليًا.','التقرير العام لا يتضمن هذه المقارنة.'],
   en:['Time-lapse','Saved line','Simulate repeat','Unchanged ground','Local resistivity increase','Saved line date','Simulation time','Apparent resistivity change (%)','No suitable saved straight line (up to 64 electrodes).','The simulated baseline is calculated from the saved line settings.','Comparison requires matching electrode coordinates and order, array, and survey settings.','Download comparison CSV','Could not save the comparison locally.','The general report does not include this comparison.'],
@@ -6356,9 +6356,6 @@ function tlCsv(){
   dl('Time-lapse-simulation.csv','# SIMULATION — NOT FIELD RESULTS\nElectrodes,X_m,PseudoDepth_m,Baseline_Ohm_m,Repeat_Ohm_m,Change_pct,Simulation_time_UTC\n'+rows.map(r=>r.join(',')).join('\n'));
 }
 
-const SURVEY_METHODS = {
-  timelapse:{label:()=>tlText(0),run(){ openModal('timelapse'); }},
-  earthing:{label:()=>earthingText(0),run(){ openModal('earthing'); }},
 const IP_SURVEY_LABELS = {
  "ar": [
   "الاستقطاب المستحث IP",
@@ -6504,8 +6501,6 @@ function runSurveyIp(){
   document.getElementById('surveyIpBody').innerHTML=`<svg viewBox="0 0 620 210" width="100%" role="img" aria-label="${l[3]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><text x="12" y="18">0 m</text><text x="530" y="18">${(15*a).toFixed(2)} m</text>${plot}<text x="16" y="204">0–${high.toFixed(1)} mV/V</text></svg>
     <table><thead><tr><th>x (m)</th><th>z (m)</th><th>mV/V</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${(r.x*a).toFixed(2)}</td><td>${(r.z*a).toFixed(2)}</td><td>${r.charge.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
 }
-const SURVEY_METHODS = {
-  ip:{label:()=>ipLabels()[0],run(){ openModal('ip'); }},
 const SP_SURVEY_LABELS = {
  "ar": [
   "الجهد الذاتي SP",
@@ -6636,8 +6631,6 @@ function runSurveySp(){
   document.getElementById('surveySpBody').innerHTML=`<p>${l[3]} <bdi>${ref.toFixed(2)} m</bdi> · h = ${h.toFixed(2)} m</p><svg viewBox="0 0 620 225" width="100%" role="img" aria-label="${l[0]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><path d="M42 110 H581" stroke="#406482"/><text x="8" y="24">mV</text><text x="8" y="114">0</text><polyline fill="none" stroke="#5addc8" stroke-width="3" points="${points.join(' ')}"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#d2fff6"/>`).join('')}<text x="50" y="207">${ref.toFixed(2)} m</text><text x="520" y="207">${(-ref).toFixed(2)} m</text></svg>
     <table><thead><tr><th>x (m)</th><th>ΔV (mV)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.x.toFixed(2)}</td><td>${r.mv.toFixed(3)}</td></tr>`).join('')}</tbody></table>`;
 }
-const SURVEY_METHODS = {
-  sp:{label:()=>spLabels()[0],run(){ openModal('sp'); }},
 const CROSS_SURVEY_LABELS = {
  "ar": [
   "بين بئرين Cross-hole",
@@ -6794,16 +6787,26 @@ function crossholeStudy(t,b){
   document.getElementById('modalBg').classList.add('open');
 }
 const SURVEY_METHODS = {
-  crosshole:{label:()=>crossLabels()[0],run(){ openModal('crosshole'); }},
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
   ves:{i:3, run(){ openModal('ves'); }},
-  profile:{label:()=>profileText(0),run(){ openModal('profile'); }}
+  profile:{label:()=>profileText(0),run(){ openModal('profile'); }},
+  roll:{label:()=>rollText(0),run(){ openModal('roll'); }},
+  timelapse:{label:()=>tlText(0),run(){ openModal('timelapse'); }},
+  earthing:{label:()=>earthingText(0),run(){ openModal('earthing'); }},
+  ip:{label:()=>ipLabels()[0],run(){ openModal('ip'); }},
+  sp:{label:()=>spLabels()[0],run(){ openModal('sp'); }},
+  crosshole:{label:()=>crossLabels()[0],run(){ openModal('crosshole'); }}
+};
+const SURVEY_SUBS = {
+  ar: { line:'مسح خطي 2D بالخريطة أو الشاشة السوداء', grid:'شبكة خطوط متوازية ومجسم 3D', ves:'7 تباعدات شلمبرجير حول منتصف الخط', profile:'عمق ثابت بمصفوفة Wenner-Alpha', roll:'نقلات متداخلة لخط طويل مع التصدير', timelapse:'مقارنة تكرار مسح خط محفوظ', earthing:'4 أوتاد متساوية لتصميم التأريض', ip:'محاكاة الشحنية الظاهرية (دائرة خاصة)', sp:'محاكاة الجهد الذاتي (دائرة خاصة)', crosshole:'دراسة حدود المحرك بين بئرين' },
+  en: { line:'2D line survey on map or black field screen', grid:'Parallel lines grid and 3D block', ves:'7 Schlumberger spacings around line center', profile:'Fixed depth with moving Wenner-Alpha', roll:'Overlapping spreads for long lines', timelapse:'Repeat simulation on a saved line', earthing:'4 equal pins for grounding resistivity', ip:'Apparent chargeability (special circuit)', sp:'Passive self-potential (special circuit)', crosshole:'Surface solver limits between boreholes' }
 };
 function surveyMethods(t,b){
   t.textContent=surveyText(0);
+  const subs = SURVEY_SUBS[document.documentElement.lang] || SURVEY_SUBS.en;
   b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
-    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong></button>`).join('')+'</div>';
+    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong><small style="opacity:.85;font-size:12px">${subs[key]||''}</small></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
   (b.querySelector(S.preset==='earthing' ? '[data-method=earthing]' : '[data-method=line]') || b.querySelector('[data-method]')).focus({preventScroll:true});
 }

@@ -250,6 +250,8 @@ window.ERT_BOOKS.REFS = [
       p:['Multiple-Gradient وStapel', 'Multiple-Gradient, Stapel'], w:['مراجعة مصطلحات الشاشات الألمانية.', 'Checking the terms of the German screens.'] },
     { t:'Geoelektrik', by:'Hessisches Landesamt für Naturschutz, Umwelt und Geologie', y:'', read:'term', u:'https://www.hlnug.de/themen/geologie/geologische-landesaufnahme/geophysik/geoelektrik',
       p:['geoelektrische Tomografie وMesselektroden وMesslinie', 'geoelektrische Tomografie, Messelektroden, Messlinie'], w:['مراجعة مصطلحات الشاشات الألمانية.', 'Checking the terms of the German screens.'] },
+    { t:'Zoutindringing – Geofysische meetsimulaties bij Kornwerderzand', by:'Roeland Nieboer, Eline Leentvaar', y:'2025', in:'Deltares, 11210325-008', read:'term', u:'https://publications.deltares.nl/11210325_008.pdf#page=13',
+      p:['afwijking (صفحة 13: انحراف المقاومية المستعادة عن القيمة المرجعية)', 'afwijking (p. 13: deviation of recovered resistivity from reference)'], w:['مراجعة مصطلحات الشاشة الهولندية.', 'Checking the terms of the Dutch screens.'] },
     { t:'Filtro Savitzky y Golay de segundo grado en datos de tomografía', by:'UNAM', y:'', read:'term', u:'https://ru.dgb.unam.mx/server/api/core/bitstreams/81b159ad-5616-42e2-bb86-8ab319f07198/content',
       p:['arreglo electródico وdispositivo electródico وsondeo eléctrico vertical', 'arreglo electródico, dispositivo electródico, sondeo eléctrico vertical'], w:['مراجعة مصطلحات الشاشات الإسبانية.', 'Checking the terms of the Spanish screens.'] },
     { t:'Tavsiye edilen asgari birim ücret tarifesi 2026', by:'TMMOB Jeofizik Mühendisleri Odası', y:'2026', read:'term', u:'https://www.jeofizik.org.tr/uploads/ContentFiles/2026-02-03-17-52-35-821087.pdf',
