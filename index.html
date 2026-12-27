@@ -10864,7 +10864,7 @@ window.ERT_LIBRARY = (() => {
     return [['تشويش 0.1 مللي فولت، و4 تكرارات', 'Noise of 0.1 mV, 4 repeats', [rnd, rnd, rnd * Math.SQRT2], 1], ['كل الأوتاد 20 كيلو أوم، ودخل الجهاز 10 ميجا أوم', 'All stakes 20 kΩ, input of the instrument 10 MΩ', load(2e4, 2e4, 1e7)],
       ['M وN عند 200 كيلو أوم، وA وB عند 2، والدخل 10 ميجا أوم', 'M and N at 200 kΩ, A and B at 2 kΩ, input 10 MΩ', load(2e5, 2e3, 1e7)], ['الأوتاد نفسها، والدخل 200 ميجا أوم', 'The same stakes, input 200 MΩ', load(2e5, 2e3, 2e8)],
       ['M أقرب بنصف متر من مكانه المكتوب', 'M half a metre nearer than its written place', [100 * (R({ ...x, M:x.M - a/10 }) / r - 1), 0, 0]]]; };
-  const qcTable = () => qcRows().map(([ar, en, v, r]) => `| ${T(ar, en)} | ${v.map((q, i) => Math.abs(q) < .005 ? '0' : `${r ? '±' : i || q < 0 ? '' : '+'}${q.toFixed(1)}`).join(' | ')}`).join('\n');
+  const qcTable = () => qcRows().map(([ar, en, v, r]) => `| ${T(ar, en)} | ${v.map((q, i) => Math.abs(q) < .005 ? '0' : `\u200e${r ? '±' : i || q < 0 ? '' : '+'}${q.toFixed(1)}`).join(' | ')}`).join('\n');
   // The same noisy readings with three ways to give the inversion their error: ten draws of noise, how often each body came back. Kept, because it takes seconds; tests/quality.py calculates it again
   const QC_DEMO = [['خطأ لكل قراءة من نموذج الأزواج', 'An error for each reading, from the model of the pairs', 'each', 10, 10, 2, 1.57], ['3% لكل القراءات', '3% for all readings', 'flat3', 8, 10, 9, 1.76], ['متوسط واحد لكل القراءات (RMS)', 'One mean error for all readings (RMS)', 'flatRms', 2, 2, 0, 1.97]];
   const qcInv = () => QC_DEMO.map(([ar, en, , h, l, no, e]) => `| ${T(ar, en)} | ${h} / 10 | ${l} / 10 | ${no} | ${e.toFixed(2)}`).join('\n');
