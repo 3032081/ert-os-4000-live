@@ -2929,7 +2929,7 @@ const gridBusy = () => S.grid.on && (gridDone() > 0 || S.scanIdx > 0);
 function gridGoto(i){
   const g = S.grid; g.cur = Math.max(0, Math.min(g.n - 1, i));
   _gridKeep = true; try{ rebuildSurvey(false); } finally { _gridKeep = false; }
-  if(g.lines[g.cur]) S.scanIdx = S.readings.length;
+  if(g.lines[g.cur]){ S.readings = g.lines[g.cur]; S.scanIdx = S.readings.length; } // the saved readings themselves, with the ones left out
   syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
 }
 // A line button in the square window: a line stopped half way keeps its readings, so it is finished or restarted before another one is opened
@@ -3296,7 +3296,13 @@ function applyGridState(d, scanIdx, was){ // rebuilds each finished line from it
 }
 function lineShape(){ return { bendAmp:S.bendAmp, bendMode:S.bendMode, singleElec:S.singleElec, bendStart:S.bendStart, bendEnd:S.bendEnd }; }
 function applyLineShape(d){ if(!d || d.bendAmp === undefined) return; ['bendAmp','bendMode','singleElec','bendStart','bendEnd'].forEach(k => { if(d[k] !== undefined) S[k] = d[k]; }); document.getElementById('rngBend').value = S.bendAmp; }
-function applyElectrodes(list){ if(Array.isArray(list)) list.forEach((e, i) => { const t = S.electrodes[i]; if(!t || typeof e.lat !== 'number') return; t.lat = e.lat; t.lon = e.lon; if(typeof e.rc === 'number' && e.rc > 0) t.rc = e.rc; }); }
+// `was` = for a file of an older version, which did not say whether the stakes were checked: a scan always checks them first
+function applyElectrodes(list, was){ if(Array.isArray(list)) list.forEach((e, i) => { const t = S.electrodes[i]; if(!t || typeof e.lat !== 'number') return; t.lat = e.lat; t.lon = e.lon; if(typeof e.rc === 'number' && e.rc > 0) t.rc = e.rc; t.checked = e.checked === undefined ? !!was : !!e.checked; }); }
+// Readings that the user left out (✓ in the table), by line and by electrodes: the readings themselves are built again from the settings
+const quadKey = d => `${d.a}-${d.b}-${d.m}-${d.n}`, lineReadings = i => S.grid.on && i !== S.grid.cur ? S.grid.lines[i] : S.readings;
+function offState(){ const o = {}; (S.grid.on ? Array.from({length:S.grid.n}, (_, i) => i) : [0]).forEach(i => { const q = (lineReadings(i) || []).filter(d => !d.active).map(quadKey); if(q.length) o[i] = q; }); return Object.keys(o).length ? o : undefined; }
+function applyOff(o){ if(o && typeof o === 'object') Object.keys(o).forEach(i => { const q = new Set(Array.isArray(o[i]) ? o[i] : []); (lineReadings(+i) || []).forEach(d => { if(q.has(quadKey(d))) d.active = false; }); }); }
+function tickReading(i, on){ S.readings[i].active = on; if(S.scanIdx > 0) S.unsaved = true; updateQualityBar(); saveLastSession(); }
 const hasWork = d => !!d && ((d.scanIdx || 0) > 0 || !!(d.grid && d.grid.on && d.grid.done && d.grid.done.length));
 function storeFiles(list, quiet){ // the newest 5 automatic copies; a file the user named is never removed by the program. When the space is full, older automatic copies go first
   let autos = 0; list = list.filter(f => !f.autoCopy || ++autos <= 5);
@@ -3574,7 +3580,7 @@ function onElectrodeClick(idx){
   // Clicking any electrode in single mode directly selects it (or fixes red stake!)
   if(S.electrodes[idx].rc > 5.0){
     S.electrodes[idx].rc = 0.82; S.electrodes[idx].checked = true;
-    updateQualityBar(); drawAllMapLayers();
+    updateQualityBar(); drawAllMapLayers(); saveLastSession();
     setStatus(`💧 تم ترطيب وإصلاح القطب E${idx+1} (Rc = 0.82 kΩ)`);
   } else if(S.bendMode === 'single'){
     S.singleElec = idx;
@@ -3684,7 +3690,7 @@ function syncScanBtns(){
 function serializeElectrodes(){
   return S.electrodes.map(e => ({
     id: e.id, lat: +e.lat.toFixed(7), lon: +e.lon.toFixed(7),
-    distM: +(e.distM||0).toFixed(2), bendM: +(e.bendM||0).toFixed(2), rc: +(e.rc||0).toFixed(2)
+    distM: +(e.distM||0).toFixed(2), bendM: +(e.bendM||0).toFixed(2), rc: +(e.rc||0).toFixed(2), checked: !!e.checked
   }));
 }
 function captureElectrodeGps(i){
@@ -3766,7 +3772,7 @@ function quickSaveNow(name){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
-    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState()
   });
   if(!storeFiles(list)) return false;
   S.unsaved = false; saveLastSession();
@@ -3774,7 +3780,7 @@ function quickSaveNow(name){
   openModal('files');
 }
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
-function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
+function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); saveLastSession(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
 // A latched fault survives closing and reopening the program; only the three manual steps with the PIN clear it
 const FAULT_PIN = '4000', FAULT_KEY = 'ert_os_fault_v1', PIN_KEY = 'ert_os_fault_pin_v1'; // 4000 until the owner sets another one on this device
 const pinTxt = v => String(v || '').trim().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, d => d.charCodeAt(0) - 0x6f0); // Arabic digits count too
@@ -5244,7 +5250,7 @@ function openModal(id){
     const all = S.readings, from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
       const idx = i + k;
       const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="tickReading(${idx},this.checked)"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
     // a long survey: the next rows come when the last one is seen, so that every measured reading can be reached
@@ -6613,7 +6619,7 @@ function saveCurrentSurvey(){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
-    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState()
   });
   if(!storeFiles(list)) return false;
   S.unsaved = false; saveLastSession();
@@ -6632,7 +6638,7 @@ function loadSavedSurvey(idx){
   _restoring = true;
   try{
     applyLineShape(f); rebuildSurvey(true); if(f.bendMode) setBendMode(f.bendMode);
-    applyGridState(f.grid, f.scanIdx); applyElectrodes(f.electrodes);
+    applyGridState(f.grid, f.scanIdx); applyElectrodes(f.electrodes, hasWork(f)); applyOff(f.off);
     if(!S.grid.on) S.scanIdx = f.scanIdx == null ? S.readings.length : fitScanIdx(f.scanIdx, f.readingsCount);
     S.unsaved = false;
   } finally { _restoring = false; }
@@ -7126,7 +7132,7 @@ setInterval(() => {
     } else {
       S.checking = false;
       const poor = S.electrodes.filter(e=>e.rc>5).length;
-      updateQualityBar(); drawAllMapLayers();
+      updateQualityBar(); drawAllMapLayers(); saveLastSession();
       setStatus(poor ? `⚠️ تم فحص الأقطاب: ${poor} أقطاب حمراء (>5kΩ) — اضغط عليها أو اضغط (💧 إصلاح)` : '✅ جميع الأقطاب ممتازة — اضغط (▶ بدء المسح)');
     }
   } else if(S.scanning){
@@ -7774,7 +7780,7 @@ function saveLastSession(){
       layer: curLayerKey, miniMode: S.miniMode, tomoMode: S.tomoMode,
       scanIdx: S.scanIdx, isoOnly: S.isoOnly, flipLR: S.flipLR,
       calX: S.calX, calZ: S.calZ, calX1: S.calX1, calZ1: S.calZ1, calX2: S.calX2, calZ2: S.calZ2,
-      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), view: viewState()
+      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), off: offState(), view: viewState()
     });
     const k = userKey('ert_os_last_session_v1'), prev = localStorage.getItem(k);
     if(prev && prev.endsWith('}')) localStorage.setItem(k + '_prev', prev); // second copy in case power is cut during a write
@@ -7817,7 +7823,7 @@ function restoreLastSession(){
   _restoring = true;
   try{
     applyLineShape(d); rebuildSurvey(true); if(d.bendMode) setBendMode(d.bendMode);
-    applyGridState(d.grid, d.scanIdx, d.readingsCount); applyElectrodes(d.electrodes);
+    applyGridState(d.grid, d.scanIdx, d.readingsCount); applyElectrodes(d.electrodes, hasWork(d)); applyOff(d.off);
     if(!S.grid.on) S.scanIdx = fitScanIdx(d.scanIdx, d.readingsCount);
     S.unsaved = !!d.unsaved && hasWork(d);
   } finally { _restoring = false; }
@@ -11826,6 +11832,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'بعد إغلاق البرنامج وفتحه: القراءة التي ألغيت علامتها في جدول القياسات تبقى مستبعدة، ونتيجة فحص الأقطاب تبقى بألوانها على الخريطة، وكذلك في الملفات المحفوظة. وفي المسح المربع يعود الخط المحفوظ بعلاماته', 'After the program is closed and opened: a reading unticked in the table of readings stays left out, and the result of the electrode check keeps its colours on the map, also in saved files. In a square survey a saved line comes back with its ticks'],
     ['2026-12-27', 'ملخص المقطع المحسوب من القراءات (وضع التجربة) يقول إن الأجسام تُقارن بالأرض المجاورة في المقاومة، وكان لا يذكر ما الذي يُقارن', 'The summary of the section calculated from the readings (trial setting) says that bodies are compared with the ground beside them by their resistivity; it did not say what was compared'],
     ['2026-12-27', 'جدول القياسات: يصل إلى كل القراءات المقيسة، فتظهر الصفوف التالية عند النزول إلى آخر الجدول. كان يتوقف عند 250 قراءة، فلا يمكن استبعاد ما بعدها', 'Table of readings: it reaches every measured reading; the next rows appear when you scroll to the end of the table. It used to stop at 250, so later readings could not be left out'],
     ['2026-12-27', 'نافذة «عنا»: اسم صاحب المشروع وطرق التواصل وحقوق البرنامج', 'About window: the project owner, how to reach him, and the rights of the program'],
