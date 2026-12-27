@@ -4156,6 +4156,28 @@ const INV_MAKE = () => {
   }
   return { run, blocks, jacobian, calc, terms, bodies };
 }, INV = INV_MAKE();
+// ================= QUALITY OF A READING =================
+// Error of a reading from repeats and from reciprocal pairs, and the error model for the inversion (docs/science/quality.md, tests/quality.py).
+// R = resistance in ohm (voltage / current), not resistivity. Used by the arrays book only: the survey does not call it.
+const QC = {
+  // mean, scatter of one reading, and what is left of the scatter in the mean of N repeats
+  repeat(v){ const n = v.length, mean = v.reduce((s, x) => s + x, 0) / n, sd = n > 1 ? Math.sqrt(v.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1)) : null; return { mean, sd, se: sd === null ? null : sd / Math.sqrt(n) }; },
+  // e = half of the difference: over many pairs its root mean square is the error of the mean of the two readings. pct = the whole difference in %
+  pair(r1, r2){ const r = (Math.abs(r1) + Math.abs(r2)) / 2; return { r, e: Math.abs(r1 - r2) / 2, pct: 100 * Math.abs(r1 - r2) / r }; },
+  // Share of the voltage that reaches an input of zin ohm through the contacts of M and N
+  loaded: (rm, rn, zin) => zin / (zin + rm + rn),
+  // Error = a + b |R|: pairs in order of |R|, groups of equal number, root mean square of e in each, line fitted with relative weights; a and b are not negative
+  model(pairs, groups = Math.max(3, Math.min(20, Math.floor(pairs.length / 20)))){
+    const P = pairs.map(p => QC.pair(p[0], p[1])).filter(p => p.r > 0).sort((p, q) => p.r - q.r), n = P.length; if(n < 30) return null; // too few pairs to say
+    const G = Array.from({ length:groups }, (_, g) => { const s = P.slice(Math.floor(g*n/groups), Math.floor((g+1)*n/groups)); return { n:s.length, r:s.reduce((t, p) => t + p.r, 0) / s.length, e:Math.sqrt(s.reduce((t, p) => t + p.e*p.e, 0) / s.length) }; }).filter(g => g.e > 0);
+    if(!G.length) return { a:0, b:0, groups:G };
+    let w = 0, x = 0, y = 0, xx = 0, xy = 0; G.forEach(g => { const k = 1 / (g.e*g.e); w += k; x += k*g.r; y += k*g.e; xx += k*g.r*g.r; xy += k*g.r*g.e; });
+    const D = w*xx - x*x; let b = D > 1e-12*w*xx ? (w*xy - x*y) / D : 0, a = (y - b*x) / w; if(a < 0){ a = 0; b = xy / xx; } else if(b < 0){ b = 0; a = y / w; }
+    return { a, b, groups:G };
+  },
+  // Expected relative error of a reading, for `err` of INV.run; floor = error of the calculation itself
+  rel: (r, m, floor = 0) => Math.hypot(m.a / Math.abs(r) + m.b, floor)
+};
 
 // The same calculation beside the screen: INV_BG.run({ N, quads, rhoa, err, per }, (pass, rms) => …) gives a promise of the result of INV.run with its `bodies`.
 // One calculation at a time: a new one, or stop(), ends the one before, whose promise gives null. Without a worker it runs on the screen itself
