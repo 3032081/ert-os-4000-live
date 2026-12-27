@@ -412,7 +412,7 @@ const SCR = (() => {
   @media(max-width:700px) and (max-height:720px){#gBtn3D{display:none!important}.mini-sec{height:180px}}
   @media(min-width:701px){.g-ctrls{inset-inline-end:12px}.g-layers-sheet{inset-inline-end:64px}}
   @media(max-width:380px){.brand-txt b{font-size:8.6px!important}.hdr-earth-wrap{width:46px!important}}
-  body.map-off .g-ctrls,body.map-off .g-layers-sheet,body.map-off #mapQuickBar,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
+  body.map-off .g-ctrls,body.map-off .g-layers-sheet{display:none!important}
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
   @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
   .drawer .btn,.modal-b .btn{white-space:normal}
@@ -439,7 +439,6 @@ const SCR = (() => {
   body.map-off.sq-on #mapOff{grid-template-columns:repeat(3,minmax(0,1fr))} body:not(.sq-on) .fv-p{display:none}
   #mapOff::before{content:'';position:absolute;inset:0 0 auto;height:42px;background:#000}
   body.map-off #floatBot{display:none!important}
-  html[dir="ltr"] body.map-off .float-top{left:auto;right:8px}
   .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
   .fv-e{grid-column:1/-1} .fv-e,.fv-i{padding-inline-start:36px}
   .fv-b{display:flex;gap:6px;flex-shrink:0} .fv-b .btn{min-height:26px;padding:2px 9px;font-size:11px}
@@ -733,7 +732,6 @@ const SCR = (() => {
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
         <button onclick="openModal('mcu')" id="btnMcuTop" class="btn" style="border-color:#38bdf8;color:#e0f2fe" title="توصيل الجهاز بالكابل أو لاسلكيًا">🔌 الاتصالات</button>
-        <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
         <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
         <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
@@ -1041,9 +1039,7 @@ const SCR = (() => {
         <div id="map"></div>
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
-          <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span><div class="fv-b">
-            <button onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع</button>
-            <button onclick="toggleMapEnabled()" class="btn btn-sky">🗺️ تفعيل الخريطة</button></div></div><canvas id="fvElec"></canvas></section>
+          <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
           <section class="fv fv-i"><div class="fv-h">🔌 الحقن<span id="fvPhase"></span></div><canvas id="fvInj"></canvas>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
             <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas>
