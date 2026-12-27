@@ -10897,6 +10897,14 @@ window.ERT_LIBRARY = (() => {
     ['رمل فيه ماء عذب 40', 'Sand with fresh water, 40', 'طين 18', 'Clay, 18', [0, 1.614, 2.6, 40, 300], [0, 1.614, 2.062, 18.2, 300], [2.1, 3.4, 130, 302, 127, 301]],
     ['تمعدن موصل 20', 'Conductive mineralization, 20', 'جيب طين 10', 'Pocket of clay, 10', [1.5, .93, 2.062, 20, 300], [1.5, .93, 1.614, 10, 300], [2.1, 4.9, 165, 326, 161, 330]]];
   const twinTable = () => { const m = g => `${(g[1]*5).toFixed(1)} – ${(g[2]*5).toFixed(1)}`; return TWIN.map(([a, b, c, d, g, h, r]) => `| ${T(a, b)} | ${m(g)} | ${T(c, d)} | ${m(h)} | ${r[0]}% | ${r[1]}%`).join('\n'); };
+  // First field test (docs/science/first-test.md, tests/first_test.py). FIRST = [depth of the top of a known object as wide and as high as one spacing, in spacings; greatest change of a reading in %:
+  // long void with Dipole-Dipole and with Wenner-Alpha, compact void, long metal, compact metal (Dipole-Dipole)]. 16 electrodes, ground of 100 Ω·m. Kept here so that the book opens at once
+  const FIRST = [[.5, 64, 28, 11, 104, 21], [1, 20, 9, 3.5, 94, 7], [2, 8, 3.3, .8, 78, 1.6]];
+  const firstTable = () => FIRST.map(([t, ...v]) => `| ${t} | ${v.map(x => x + '%').join(' | ')}`).join('\n');
+  // Reading of stakes driven to `len` over the true one, in % of it, spacing a: each stake is a line that gives its current evenly along its length, and reads its mean potential
+  const stakeErr = (k, len, a) => { const G = r => { let t = 0; for(let i = 0; i < 20; i++) for(let j = 0; j < 20; j++){ const u = (i+.5)*len/20, v = (j+.5)*len/20; t += 1/Math.hypot(r, u-v) + 1/Math.hypot(r, u+v); } return t/800; }, q = arrayQuads(k, 4)[0];
+    let u = 0, g = 0; [[1, q.a, q.m], [-1, q.b, q.m], [-1, q.a, q.n], [1, q.b, q.n]].forEach(([c, x, y]) => { const r = Math.abs(x-y)*a; u += c*G(r); g += c/r; }); return 100*(u/g - 1); };
+  const stakeErrTable = () => [.1, .2, .3].map(L => `| ${Math.round(L*100)} | ${[1, 2, 5].map(a => '\u200e' + ['dipole', 'wenner'].map(k => stakeErr(k, L, a).toFixed(1).replace('-0.0', '0') + '%').join(' / ')).join(' | ')}`).join('\n');
   // How many of three places of one round body (1000 or 10 in ground of 100 Ω·m, 16 electrodes, error 3%) INV.bodies finds: [high, low] for every size and depth of
   // FIND.body = [depth of its middle, width] in spacings. Takes minutes, so it is kept here; tests/inversion_link.py calculates it again
   const FIND = { body:[[1, 1], [1.5, 1.5], [2, 2], [2.5, 2], [3, 2]], res:{ full_matrix:[[1, 3], [3, 3], [3, 3], [1, 3], [0, 0]], dipole:[[3, 3], [3, 3], [3, 3], [0, 3], [0, 0]], schlum:[[0, 1], [0, 2], [0, 1], [0, 0], [0, 0]], wenner:[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] } };
@@ -11792,6 +11800,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   // newest first: date, Arabic, English
   const LOG = [
     ['2026-12-27', 'استيراد الملفات: عارض القراءات الحقيقية CSV يقرأ «12,5» بين علامتي تنصيص 12.5 كاملة، ويرفض الرقم الذي يحتمل معنيين والصف الذي تحركت أعمدته ويعدّه مع المرفوض. واستيراد أماكن KML يرفض الموقع الناقص أو الخاطئ ويذكر عدده', 'Import of files: the viewer of real CSV readings reads "12,5" between quotes as the whole 12.5, and refuses and counts a number that can mean two things or a row whose columns have moved. The import of KML places refuses a missing or wrong position and says how many'],
+    ['2026-12-27', 'دليل العمل الحقلي: التجربة الميدانية الأولى، ما يلزم قبلها، وترتيبها من الطاولة إلى مكان معروف، ومتى نتوقف، ومتى تُرفض القراءة. للدراسة فقط: لا تشغيل قبل موافقة مهندس السلامة', 'Field manual: the first field test, what it needs before it starts, its order from the bench to a known place, when to stop, and when a reading is rejected. For study only: nothing is switched on before the approval of the safety engineer'],
     ['2026-12-27', 'دليل العمل الحقلي: دليل لكل مجال (ذهب وكوارتز، فراغات، مياه جوفية، تعدين) بمقاومات منشورة ومصفوفة ومسافة محسوبتين وعدد الخطوط، وجدول يبين كيف تعطي مادتان مختلفتان القراءات نفسها. جدول المقاومات في كتاب التفسير صار بمصادره', 'Field manual: a guide for each field of work (gold and quartz, voids, groundwater, mining) with published resistivities, a calculated array and spacing, the number of lines, and a table of how two different materials give the same readings. The table of resistivities in the interpretation book now has its sources'],
     ['2026-12-27', 'كتاب المصفوفات: جودة القراءة، ماذا يكشف التكرار والقياس المتبادل وماذا يفوتهما، وكيف يُحسب خطأ كل قراءة. المسح والتقرير لم يتغيرا', 'Arrays book: quality of a reading, what repeats and reciprocal readings show and what they miss, and how the error of each reading is calculated. The survey and the report are unchanged'],
     ['2026-12-27', 'المسح المربع: النقطة المحفوظة خارج المقطع المعروض ترسم دائرة فارغة ومعها مكانها، وشرائح المجسم تمر بخلية النقطة نفسها. مخطط الاستكشاف لا ينصح بعدد أقطاب لا يكفي. البرنامج يفتح من نسخته المحفوظة إذا تعطل الخادم، ولا ينزّل نسخة ناقصة', 'Square survey: a saved point outside the section shown is drawn as an empty circle with its place, and the slices of the block pass through the cell of the point. The survey planner no longer advises a number of electrodes that is not enough. The program opens from its saved copy when the server is down, and never downloads an incomplete copy'],
@@ -11826,7 +11835,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, fieldTable, twinTable });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, fieldTable, twinTable, firstTable, stakeErrTable });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11953,7 +11962,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, fieldRows, TWIN };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, fieldRows, TWIN, FIRST, stakeErr };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================

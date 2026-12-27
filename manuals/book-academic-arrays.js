@@ -726,7 +726,7 @@ Sources: US EPA (CLU-IN) for clay, sand, limestone and rocks; Loke (2015) for se
 };
 
 window.ERT_BOOKS.fieldAcademic = function(ctx){
-  const { T, fieldTable, twinTable } = ctx;
+  const { T, fieldTable, twinTable, firstTable, stakeErrTable } = ctx;
   return T(`## 1. استطلاع الموقع وتجنب مصادر التشويش الثقافي (Cultural Noise)
 قبل فرد الكابلات، امسح المنطقة بصرياً لتحديد مصادر التشويش:
 - **خطوط الضغط العالي وأبراج الكهرباء:** ابتعد عنها قدر الإمكان أو وجّه خط المسح متعامداً عليها مع ضبط \`T_on = 1000 ms\` وتكديس \`×4–×8\`.
@@ -739,6 +739,7 @@ window.ERT_BOOKS.fieldAcademic = function(ctx){
 | رمل صحراوي جاف | غرس 30–35 سم + 0.5 لتر ماء مملح (30 جم ملح/لتر) + انتظار 5 دقائق | يخفض Rc من >15 kΩ إلى < 2 kΩ
 | صخر جيري أو جرانيت مكشوف | حفر ثقب صغير أو استخدام إسفنجة/طين بنتونيت مبلل بمحلول ملحي + وضع صخرة للتثبيت | يضمن اتصالاً مستقراً دون قفزات ضوضاء
 | تربة حصوية مفككة | غرس وتدين متوازيين على بعد 15 سم وربطهما معاً بنفس مشبك الكابل | يخفض مقاومة التلامس إلى النصف
+مع مسافة صغيرة بين الأقطاب، الغرس العميق يغيّر القراءة نفسها: انظر الجدول في الفصل 6.
 
 @@PAGEBREAK@@
 ## 3. قواعد نشر الأقطاب البعيدة (Remote Electrodes) في Pole-Dipole وPole-Pole
@@ -790,7 +791,68 @@ ${fieldTable()}
 - **ما يؤكد:** IP بجهاز يقيسه (هذا الإصدار لا يقيسه)، ومغناطيسية لبعض الخامات، ثم حفر وتحليل. IP لا يفرق بين كبريتيد فيه ذهب وآخر بلا ذهب.
 ! الأهداف التي يعرضها البرنامج محاكاة من أرض افتراضية، وليست نتائج ميدانية.
 حدود الحساب: أرض بسيطة، وأجسام ممتدة عموديًا على الخط، وسطح مستوٍ. أعماق الجدول وعروضه أمثلة. لم يُجرّب شيء على أرض حقيقية.
-المصادر: Loke (2015)، الأقسام 1.2 و8.2 و8.5؛ US EPA (CLU-IN)؛ Moreira وآخرون (2016)؛ Seimetz وآخرون (2023)؛ El-Qady وآخرون (2005)؛ Negri وBarbolla (2025)؛ Zarif وآخرون (2022)؛ Ammar وKamal (2018).`,
+المصادر: Loke (2015)، الأقسام 1.2 و8.2 و8.5؛ US EPA (CLU-IN)؛ Moreira وآخرون (2016)؛ Seimetz وآخرون (2023)؛ El-Qady وآخرون (2005)؛ Negri وBarbolla (2025)؛ Zarif وآخرون (2022)؛ Ammar وKamal (2018).
+
+@@PAGEBREAK@@
+## 6. التجربة الميدانية الأولى: خطة آمنة
+! للدراسة فقط. الجهاز لم يُصنع بعد، وهذا البرنامج لا يشغّل أي خرج. لا تبدأ أي خطوة فيها تيار قبل موافقة مكتوبة من مهندس سلامة كهربائية مؤهل على الجهاز وعلى هذه الخطة.
+### لماذا لا نعتبر 60 أو 120 فولت آمنة؟
+مقاومة الجلد المبلل قد تنزل إلى نحو 1,000 أوم. بقانون أوم، 60 فولت تمرر نحو 60 مللي أمبير، و120 فولت تصل إلى حد الجهاز نفسه (100 مللي أمبير). والمنشور في تدريب السلامة أن التيار من 50 إلى 150 مللي أمبير لمدة ثانية قد يوقف التنفس وقد يقتل (eLCOSH 2002). الصفحة لا تفرق بين التيار المستمر والمتردد؛ هذا سؤال لمهندس السلامة.
+### قبل الخروج إلى الموقع
+- موافقة مهندس السلامة، وإذن صاحب الأرض، وخرائط الكهرباء والغاز والمياه تحت الأرض. لا تُغرس أوتاد فوق مرفق غير معروف مكانه.
+- شخصان على الأقل: واحد عند الجهاز وواحد يراقب الخط، وبينهما كلمة متفق عليها. لا حقن قبل أن يؤكد المراقب أن الجميع بعيدون عن الأقطاب.
+- زر الطوارئ مجرَّب، والكابلات بلا جرح في العزل، وحذاء وقفاز عازلان.
+- ورقة مكتوب فيها القراءات المتوقعة، قبل القياس لا بعده.
+### الترتيب: لا تنتقل إلى مرحلة قبل نجاح السابقة
+| المرحلة | ماذا نفعل | متى تنجح
+| 1. طاولة، بلا أرض | نقيس مقاومات معروفة القيمة بدل الأرض | الفرق عن القيمة المعروفة لا يزيد على 5% (ASTM G57)؛ وبعض الجهات تقبل 10%
+| 2. خط قصير، 4 أقطاب | أرض مفتوحة بلا معدن. تكرار، ثم قياس متبادل، ثم عكس A مع B وM مع N | القراءات الثلاث متفقة في حدود خطأ الأزواج، ولا قراءة سالبة
+| 3. خط كامل، 16 قطبًا | المكان نفسه. تلامس كل وتد، ثم المسح مرتين | المسحان متفقان، ونموذج الخطأ من الأزواج معروف
+| 4. مكان معروف | خط فوق الجسم المعروف، وخط مثله بعيد عنه | الجسم يظهر في مكانه في الأول، ولا يظهر شيء مثله في الثاني
+**المقاومات على الطاولة:** في أرض 100 أوم·متر ومسافة 2 متر، قراءات 16 قطبًا بمصفوفة Full Matrix مقاومتها من 0.012 إلى 8 أوم. فالمقاومة الكبيرة (200 أوم أو أكثر) وحدها لا تختبر المدى الذي نعمل فيه؛ نحتاج أيضًا إلى مقاومات أقل من 1 أوم، بأربعة أسلاك.
+### اختيار المكان المعروف
+الأفضل مكانان: بئر معروفة الطبقات، وعبّارة أو نفق صرف فارغ معروف العمق، بإذن صاحبه. لا تختر خط غاز أو كهرباء. الجدول: أكبر تغير في أي قراءة بسبب جسم عرضه وارتفاعه مسافة واحدة بين الأقطاب، في أرض 100 أوم·متر و16 قطبًا:
+| عمق أعلى الجسم (بالمسافة) | فراغ طويل، Dipole-Dipole | فراغ طويل، Wenner-Alpha | فراغ قصير، Dipole-Dipole | معدن طويل، Dipole-Dipole | معدن قصير، Dipole-Dipole
+${firstTable()}
+- «طويل» = يمتد عموديًا على الخط، مثل نفق. «قصير» = مثل كرة أو برميل.
+- **الجسم القصير أضعف بكثير.** برميل مدفون هدف أول سيئ، ونفق يعبر الخط هدف جيد.
+- اختر جسمًا أعلاه لا ينزل عن مسافة واحدة بين الأقطاب، وتغيره المتوقع أكبر من ثلاثة أمثال خطأ الأزواج (هذا الحد اختيارنا).
+- **بجانب البئر:** لا تنتظر تطابقًا كاملًا. في اختبارنا على طبقتين وجدت المعالجة الحد عند 1.6 إلى 2.0 مسافة وحقيقته 1.5.
+- **مثال منشور:** في موقع اختبار بجامعة أحمدو بللو في نيجيريا، بخط 42 مترًا ومسافة متر، ظهرت براميل مدفونة أعمق نحو متر، ولم يظهر محرك سيارة على 1.2 متر، وظهر جسم بلاستيك على 0.6 وحقيقته 0.8 (Alao 2024). وحسابنا التقريبي لبرميل واحد أعلاه على متر يعطي تغيرًا نحو 4% فقط، أضعف مما يوحي به البحث، ولم نعرف السبب.
+### عمق الوتد مع المسافات الصغيرة
+البرنامج يحسب الوتد نقطة على السطح. الغرس العميق يخفض القراءة. في كل خانة: Dipole-Dipole عند n = 1، ثم Wenner-Alpha:
+| عمق الغرس (سم) | المسافة 1 م | المسافة 2 م | المسافة 5 م
+${stakeErrTable()}
+القاعدة المنشورة: لا يزيد عمق الغرس على 5% من المسافة (ASTM G57)، أي 5 سم لمسافة متر. إن احتاج التلامس إلى غرس أعمق، فكبّر المسافة أو بلّل الأرض.
+### توقف فورًا إذا
+- اقترب شخص أو حيوان من الخط، أو غاب المراقب عن مكانه.
+- سمعت رعدًا أو بدأ المطر. افصل الكابلات دون لمس معدن مكشوف، بعد إيقاف الخرج.
+- شعر أحد بوخز، مهما كان خفيفًا. لا يُعاد التشغيل قبل أن يفحصه مهندس السلامة.
+- ظهر جرح في كابل، أو سقط وتد، أو قفز التيار، أو ظهر قفل عطل. القفل لا يُفك قبل معرفة السبب.
+لا تلمس وتدًا أو تنقله إلا بعد إيقاف الخرج وضغط زر الطوارئ وتأكيد ذلك بالكلام.
+### متى تُرفض القراءة
+| العلامة | السبب الأقرب | ماذا نفعل
+| فرق المتبادل أكبر من 10% (حد البداية؛ المنشور من 5 إلى 20%) | تلامس أو إشارة ضعيفة | أصلح التلامس، زد التكرار، ثم أعد؛ وإن بقي تُستبعد
+| الجهد أقل من عشرة أمثال تشويش الموقع | إشارة ضعيفة | مسافة أكبر بين M وN أو مصفوفة أقوى
+| قراءة سالبة | وصلة معكوسة أو تلامس سيئ أو معدن مدفون | افحص الوصلات أولًا؛ لا تحذف الإشارة السالبة وتكمل
+| التيار تغير أثناء القياس | وتد يجف أو سلك مفكوك | تُرفض دائمًا
+| كل قراءات وتد واحد شاذة | مكان الوتد أو تلامسه | قس مكانه؛ التكرار والمتبادل لا يكشفان خطأ المكان
+الحد 10% والعشرة أمثال اختيارنا للبداية، ويتغيران بعد معرفة تشويش الموقع. لا تُمسح القراءة المرفوضة: تُحفظ ومعها السبب.
+**لا تُعد القراءة لأنها لا توافق التوقع.** إذا خالف المقطع ما نعرفه تحت الأرض ونجحت كل الفحوص، فالنتيجة أن الطريقة أو الجهاز لم ينجح هنا، ويُكتب ذلك.
+### ورقة التجربة
+| البند | يُكتب في الموقع
+| التاريخ والمكان والطقس وآخر مطر | ........................
+| اسم من يشغّل ومن يراقب | ........................
+| الجسم المعروف: عمقه وعرضه ومصدر المعلومة | ........................
+| المصفوفة والمسافة وعمق الغرس | ........................
+| الجهد والتيار وعدد التكرارات | ........................
+| تلامس كل وتد | ........................
+| خطأ الأزواج a وb | ........................
+| القراءات المرفوضة وسببها | ........................
+| المتوقع، ثم المقيس | ........................
+| القرار: نجحت، أو لم تنجح، أو تُعاد ولماذا | ........................
+حدود الحساب: أرض متجانسة، وسطح مستوٍ، والجسم القصير محسوب بتقريب الكرة. أرقام الجسم الطويل قد تتغير بنحو الثلث مع دقة حدوده. لم يُجرّب شيء من هذا على أرض أو جهاز حقيقي.
+المصادر: eLCOSH (2002)؛ ABEM Terrameter LS 2؛ AGI؛ جامعة أوكلاند (2010)؛ ASTM G57؛ Louisiana DOTD TR 429؛ Alao وآخرون (2024).`,
 `## 1. Site Reconnaissance & Avoiding Cultural Noise
 Before laying cables, walk the site to map cultural interference:
 - **Overhead Powerlines:** Keep distance or orient survey lines perpendicular to powerlines using \`T_on = 1000 ms\` and \`4×–8×\` stacking.
@@ -803,6 +865,7 @@ Before laying cables, walk the site to map cultural interference:
 | Dry desert sand | Drive 30–35 cm + 0.5 L brine (30 g salt/L) + wait 5 min | Drops Rc from >15 kΩ to < 2 kΩ
 | Exposed limestone / granite | Wet bentonite/salt sponge pad weighted with stone | Stable contact without erratic noise spikes
 | Loose gravel / cobbles | Drive two stakes 15 cm apart and jumper together | Cuts contact resistance roughly in half
+With a small electrode spacing a deep stake changes the reading itself: see the table in chapter 6.
 
 @@PAGEBREAK@@
 ## 3. Remote Electrode Rules for Pole-Dipole & Pole-Pole
@@ -854,5 +917,66 @@ ${fieldTable()}
 - **What confirms:** IP with an instrument that measures it (this version does not), magnetics for some ores, then drilling and assays. IP does not tell a sulfide with gold from one without.
 ! The targets the program shows are simulated from an assumed ground; they are not field results.
 Limits of the calculation: simple ground, bodies that continue across the line, flat surface. The depths and widths of the table are examples. Nothing was tried on real ground.
-Sources: Loke (2015), sections 1.2, 8.2 and 8.5; US EPA (CLU-IN); Moreira and others (2016); Seimetz and others (2023); El-Qady and others (2005); Negri and Barbolla (2025); Zarif and others (2022); Ammar and Kamal (2018).`);
+Sources: Loke (2015), sections 1.2, 8.2 and 8.5; US EPA (CLU-IN); Moreira and others (2016); Seimetz and others (2023); El-Qady and others (2005); Negri and Barbolla (2025); Zarif and others (2022); Ammar and Kamal (2018).
+
+@@PAGEBREAK@@
+## 6. The First Field Test: a Safe Plan
+! For study only. The instrument is not built yet, and this program switches no output on. Do not start any step with current before a qualified electrical safety engineer has approved the instrument and this plan in writing.
+### Why 60 or 120 volts are not taken as safe
+The resistance of wet skin may fall to about 1,000 ohm. By Ohm's law 60 V then drives about 60 mA, and 120 V reaches the limit of the instrument itself (100 mA). Safety training material says that 50 to 150 mA for one second may stop breathing and may kill (eLCOSH 2002). That page does not separate direct from alternating current; this is a question for the safety engineer.
+### Before going to the site
+- Approval of the safety engineer, permission of the owner of the land, and maps of buried electricity, gas and water. No stake is driven where a service may lie and its place is not known.
+- At least two people: one at the instrument and one watching the line, with agreed words between them. No injection before the watcher confirms that everyone is clear of the electrodes.
+- The emergency button is tried, the cables have no cut in their insulation, and boots and gloves are insulating.
+- A sheet with the expected readings, written before the measurement, not after it.
+### The order: no stage before the one above it has passed
+| Stage | What we do | It passes when
+| 1. Bench, no ground | Measure resistors of known value in place of the ground | The difference from the known value is not more than 5% (ASTM G57); some agencies accept 10%
+| 2. Short line, 4 electrodes | Open ground without metal. Repeat, then reciprocal, then A changed with B and M with N | The three readings agree within the error of the pairs, and none is negative
+| 3. Full line, 16 electrodes | The same place. Contact of every stake, then the survey twice | The two surveys agree, and the error model of the pairs is known
+| 4. A known place | A line over the known object, and the same line away from it | The object shows in its place in the first, and nothing like it in the second
+**Resistors on the bench:** in ground of 100 Ω·m with 2 m spacing, the readings of 16 electrodes with Full Matrix have resistances from 0.012 to 8 ohm. So a large resistor (200 ohm or more) alone does not test the range we work in; resistors below 1 ohm are needed too, with four wires.
+### Choosing the known place
+Two places are best: a borehole with known layers, and an empty culvert or drain of known depth, with its owner's permission. Do not choose a gas or electricity line. The table: greatest change of any reading caused by an object as wide and as high as one electrode spacing, in ground of 100 Ω·m with 16 electrodes:
+| Depth of its top (in spacings) | Long void, Dipole-Dipole | Long void, Wenner-Alpha | Compact void, Dipole-Dipole | Long metal, Dipole-Dipole | Compact metal, Dipole-Dipole
+${firstTable()}
+- “Long” = it continues across the line, like a tunnel. “Compact” = like a ball or a drum.
+- **A compact object is much weaker.** A buried drum is a poor first target, and a tunnel that crosses the line is a good one.
+- Choose an object whose top is not deeper than one electrode spacing, and whose expected change is more than three times the error of the pairs (this limit is our choice).
+- **Beside the borehole:** do not expect a perfect match. In our test on two layers the inversion put the boundary at 1.6 to 2.0 spacings, and the truth was 1.5.
+- **A published example:** at a test site of Ahmadu Bello University in Nigeria, with a 42 m line and 1 m spacing, buried drums at up to about 1 m showed, a car engine at 1.2 m did not, and a plastic object showed at 0.6 m while its true depth was 0.8 (Alao 2024). Our approximate calculation gives a change of only about 4% for one drum with its top at one metre, weaker than the paper suggests, and we do not know the reason.
+### Depth of the stake with small spacings
+The program treats a stake as a point on the surface. A deep stake lowers the reading. In each box: Dipole-Dipole at n = 1, then Wenner-Alpha:
+| Depth of the stake (cm) | Spacing 1 m | Spacing 2 m | Spacing 5 m
+${stakeErrTable()}
+The published rule: the stake is not deeper than 5% of the spacing (ASTM G57), so 5 cm for a spacing of one metre. If the contact needs a deeper stake, use a larger spacing or wet the ground.
+### Stop at once if
+- A person or an animal comes near the line, or the watcher leaves his place.
+- You hear thunder or it starts to rain. Disconnect the cables without touching bare metal, after the output is off.
+- Anyone feels a tingle, however light. Nothing is switched on again before the safety engineer has examined it.
+- A cable is cut, a stake falls, the current jumps, or a fault lock appears. The lock is not cleared before the cause is known.
+Do not touch or move a stake before the output is off, the emergency button is pressed, and this has been confirmed in words.
+### When a reading is rejected
+| Sign | Most likely cause | What we do
+| Reciprocal difference above 10% (a starting limit; published ones are 5 to 20%) | Contact or a weak signal | Repair the contact, add repeats, then measure again; if it stays, leave it out
+| Voltage below ten times the noise of the site | A weak signal | A larger distance between M and N, or a stronger array
+| A negative reading | A reversed connection, poor contact or buried metal | Check the connections first; do not drop the minus sign and go on
+| The current changed during the measurement | A stake drying out or a loose wire | Always rejected
+| All readings of one stake are odd | The place of the stake or its contact | Measure its place; repeats and reciprocal readings do not show an error of place
+The 10% and the ten times are our choice to start with, and change once the noise of the site is known. A rejected reading is not erased: it is kept with its reason.
+**Do not repeat a reading because it does not agree with what was expected.** If the section differs from what we know is below, and all checks passed, then the method or the instrument did not succeed here, and that is written down.
+### Sheet of the test
+| Item | Written at the site
+| Date, place, weather and last rain | ........................
+| Who operates and who watches | ........................
+| Known object: depth, width, and where this is known from | ........................
+| Array, spacing and depth of the stakes | ........................
+| Voltage, current and number of repeats | ........................
+| Contact of every stake | ........................
+| Error of the pairs, a and b | ........................
+| Rejected readings and their reasons | ........................
+| Expected, then measured | ........................
+| Decision: passed, not passed, or repeat and why | ........................
+Limits of the calculation: uniform ground, flat surface, and the compact object calculated as a sphere. The figures of the long object may change by about a third with the exactness of its edges. None of this was tried on real ground or with a real instrument.
+Sources: eLCOSH (2002); ABEM Terrameter LS 2; AGI; University of Auckland (2010); ASTM G57; Louisiana DOTD TR 429; Alao and others (2024).`);
 };
