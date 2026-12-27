@@ -11803,6 +11803,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'المكتبة: إذا لم يجد البحث نتيجة يتوقف زرا «طباعة الكتيب» و«تحميل الكتيب»، وكانا يعطيان الكتيب السابق', 'Library: when a search finds nothing, «Print booklet» and «Download booklet» are switched off; they used to give the previous booklet'],
     ['2026-12-27', 'كتاب المصفوفات: المعالجة العكسية للبرنامج أمام 70 قراءة حقيقية منشورة، ومقارنتها بنتيجة أصحابها. وعارض القراءات الحقيقية CSV يكتب علامة السالب في مكانها، ورقمًا واحدًا على المحور إذا كانت القراءات في مكان واحد', 'Arrays book: the inversion of the program on 70 real published readings, compared with the result of those who measured them. The viewer of real CSV readings puts the minus sign in its place, and one number on the axis when all readings are at one place'],
     ['2026-12-27', 'استيراد الملفات: عارض القراءات الحقيقية CSV يقرأ «12,5» بين علامتي تنصيص 12.5 كاملة، ويرفض الرقم الذي يحتمل معنيين والصف الذي تحركت أعمدته ويعدّه مع المرفوض. واستيراد أماكن KML يرفض الموقع الناقص أو الخاطئ ويذكر عدده', 'Import of files: the viewer of real CSV readings reads "12,5" between quotes as the whole 12.5, and refuses and counts a number that can mean two things or a row whose columns have moved. The import of KML places refuses a missing or wrong position and says how many'],
     ['2026-12-27', 'دليل العمل الحقلي: التجربة الميدانية الأولى، ما يلزم قبلها، وترتيبها من الطاولة إلى مكان معروف، ومتى نتوقف، ومتى تُرفض القراءة. للدراسة فقط: لا تشغيل قبل موافقة مهندس السلامة', 'Field manual: the first field test, what it needs before it starts, its order from the bench to a known place, when to stop, and when a reading is rejected. For study only: nothing is switched on before the approval of the safety engineer'],
@@ -11951,6 +11952,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     if(hit.length && !hit.some(d => d.id === activeId)) activeId = hit[0].id;
     nav.innerHTML = hit.map(d => `<button type="button" class="lib-nav-item ${d.id === activeId ? 'act' : ''}" onclick="ERT_LIBRARY.select('${d.id}')"><span class="lib-nav-ico">${d.icon || '📘'}</span><span class="lib-nav-txt"><b>${esc(pick(d, 't'))}</b><small>${esc(pick(d, 's'))}</small></span></button>`).join('') || `<div style="padding:12px;color:#94a3b8">${T('لا توجد نتيجة. جرّب كلمة أقصر.', 'No result. Try a shorter word.')}</div>`;
     el.innerHTML = hit.length ? render(docs.find(d => d.id === activeId)) : ''; el.scrollTop = 0;
+    document.querySelectorAll('.lib-bar [data-one]').forEach(x => { x.disabled = !hit.length; }); // no booklet on the screen: nothing to print or download
     if(q && hit.length){ const s = [...el.querySelectorAll('p,li,td,h3,h4,.lib-eq,.lib-warn,.lib-tip')].find(x => !x.closest('.lib-toc') && plain(x.textContent).includes(q)); if(s){ s.style.background = 'rgba(250,204,21,.28)'; el.scrollTop = Math.max(0, s.offsetTop - el.offsetTop - 80); } }
   }
   // a title of the index, or the way back to it: moves inside the book, the address and its history stay as they are
@@ -11962,8 +11964,8 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     t.textContent = '📚 المكتبة والتعليمات';
     b.innerHTML = `<div class="lib-shell"><div id="libNavList" class="lib-nav" data-raw="1"></div><div class="lib-main"><div class="lib-bar">
       <input type="search" class="lib-search" placeholder="🔍 ابحث في كل الكتيبات" oninput="ERT_LIBRARY.onSearch(this.value)">
-      <button type="button" class="btn btn-sky" onclick="ERT_LIBRARY.printManual(true)">🖨️ طباعة الكتيب</button><button type="button" class="btn btn-gold" onclick="ERT_LIBRARY.printManual(false)">🖨️ طباعة الكل</button>
-      <button type="button" class="btn" onclick="ERT_LIBRARY.downloadHtml(true)">📥 تحميل الكتيب</button><button type="button" class="btn btn-green" onclick="ERT_LIBRARY.downloadHtml(false)">📦 تحميل المكتبة كاملة</button><button type="button" class="btn btn-purp" onclick="openModal('ai_voice')">🎙️ المتحدث الذكي AI</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadTxt(false)">📄 نسخة نصية</button>
+      <button type="button" class="btn btn-sky" data-one onclick="ERT_LIBRARY.printManual(true)">🖨️ طباعة الكتيب</button><button type="button" class="btn btn-gold" onclick="ERT_LIBRARY.printManual(false)">🖨️ طباعة الكل</button>
+      <button type="button" class="btn" data-one onclick="ERT_LIBRARY.downloadHtml(true)">📥 تحميل الكتيب</button><button type="button" class="btn btn-green" onclick="ERT_LIBRARY.downloadHtml(false)">📦 تحميل المكتبة كاملة</button><button type="button" class="btn btn-purp" onclick="openModal('ai_voice')">🎙️ المتحدث الذكي AI</button><button type="button" class="btn" onclick="ERT_LIBRARY.downloadTxt(false)">📄 نسخة نصية</button>
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
