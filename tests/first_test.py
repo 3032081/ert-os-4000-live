@@ -60,7 +60,7 @@ async def main():
                 t = await pg.evaluate("""async l=>{setLanguage(l);openModal('manual');ERT_LIBRARY.select('field');await new Promise(r=>setTimeout(r,300));const b=document.getElementById('libDocBody');
                   const o={t:b.innerText,nan:/NaN|undefined|Infinity/.test(b.innerHTML),wide:b.scrollWidth>b.clientWidth+1,p:ERT_LIBRARY.buildPrintableHtml(true)};closeModal(true);return o}""", l)
                 w = ('قبل موافقة مكتوبة من مهندس سلامة كهربائية', 'هذا البرنامج لا يشغّل أي خرج', 'القفل لا يُفك قبل معرفة السبب', 'لا تُعد القراءة لأنها لا توافق التوقع', 'لم يُجرّب شيء من هذا') if l == 'ar' else ('has approved the instrument and this plan in writing', 'this program switches no output on', 'The lock is not cleared before the cause is known', 'Do not repeat a reading because it does not agree', 'None of this was tried on real ground')
-                check(f'book ({l}, {W}): safety words, also in print', all(x in t['t'] and x in t['p'] for x in w) and not t['nan'] and not t['wide'], [x for x in w if x not in t['t'] or x not in t['p']] + [t['nan'], t['wide']])
+                check(f'book ({l}, {W}): safety words, also in print', all(x in t['t'] and x in t['p'] for x in w) and not t['nan'] and not t['wide'] and '|' not in t['t'] and '-0.0%' not in t['t'], [x for x in w if x not in t['t'] or x not in t['p']] + [t['nan'], t['wide']])
         check('no page errors', not err, err); await b.close()
 if __name__ == '__main__':
     asyncio.run(main()); print('\nfailed:', bad or 'none'); sys.exit(1 if bad else 0)

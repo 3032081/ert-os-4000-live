@@ -10887,7 +10887,7 @@ window.ERT_LIBRARY = (() => {
   // Reading of stakes driven to `len` over the true one, in % of it, spacing a: each stake is a line that gives its current evenly along its length, and reads its mean potential
   const stakeErr = (k, len, a) => { const G = r => { let t = 0; for(let i = 0; i < 20; i++) for(let j = 0; j < 20; j++){ const u = (i+.5)*len/20, v = (j+.5)*len/20; t += 1/Math.hypot(r, u-v) + 1/Math.hypot(r, u+v); } return t/800; }, q = arrayQuads(k, 4)[0];
     let u = 0, g = 0; [[1, q.a, q.m], [-1, q.b, q.m], [-1, q.a, q.n], [1, q.b, q.n]].forEach(([c, x, y]) => { const r = Math.abs(x-y)*a; u += c*G(r); g += c/r; }); return 100*(u/g - 1); };
-  const stakeErrTable = () => [.1, .2, .3].map(L => `| ${Math.round(L*100)} | ${[1, 2, 5].map(a => `\u200e${stakeErr('dipole', L, a).toFixed(1)}% / ${stakeErr('wenner', L, a).toFixed(1)}%`).join(' | ')}`).join('\n');
+  const stakeErrTable = () => [.1, .2, .3].map(L => `| ${Math.round(L*100)} | ${[1, 2, 5].map(a => '\u200e' + ['dipole', 'wenner'].map(k => stakeErr(k, L, a).toFixed(1).replace('-0.0', '0') + '%').join(' / ')).join(' | ')}`).join('\n');
   // How many of three places of one round body (1000 or 10 in ground of 100 Ω·m, 16 electrodes, error 3%) INV.bodies finds: [high, low] for every size and depth of
   // FIND.body = [depth of its middle, width] in spacings. Takes minutes, so it is kept here; tests/inversion_link.py calculates it again
   const FIND = { body:[[1, 1], [1.5, 1.5], [2, 2], [2.5, 2], [3, 2]], res:{ full_matrix:[[1, 3], [3, 3], [3, 3], [1, 3], [0, 0]], dipole:[[3, 3], [3, 3], [3, 3], [0, 3], [0, 0]], schlum:[[0, 1], [0, 2], [0, 1], [0, 0], [0, 0]], wenner:[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] } };
