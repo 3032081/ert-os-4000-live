@@ -6882,6 +6882,23 @@ function updateOsClock(){
   if(tzEl) tzEl.textContent = `${p.tzShort} • ${p.mode==='manual'?tr('manualLbl','Manual'):(_netSynced?tr('netOkLbl','Net ✓'):tr('autoLbl','Auto'))}`;
   if(icEl) icEl.textContent = p.mode === 'manual' ? '✋' : (_netSynced ? '🌐' : '🕒');
 }
+// Convert a zone-local wall time without using the browser's own zone.
+// A daylight-saving gap has no matching instant. Never report sync for it.
+function clockWallMs(value, tz){
+  const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?$/.exec(value);
+  if(!m) return NaN;
+  const wall = Date.parse(m[1]+'Z');
+  if(!Number.isFinite(wall) || new Date(wall).toISOString().slice(0,19)!==m[1]) return NaN;
+  const fmt = new Intl.DateTimeFormat('en-CA', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'});
+  let instant = wall;
+  for(let i=0; i<4; i++){
+    const p = Object.fromEntries(fmt.formatToParts(instant).map(x=>[x.type,x.value]));
+    const delta = wall - Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
+    if(delta===0) return instant + Number(((m[2]||'')+'000').slice(0,3));
+    instant += delta;
+  }
+  return NaN;
+}
 async function syncInternetTime(notify=false){
   const tz = document.getElementById('cfgTz')?.value || getClockCfg().tz || 'Africa/Cairo';
   const lbl = document.getElementById('cfgClockSyncLbl');
@@ -6906,8 +6923,11 @@ async function syncInternetTime(notify=false){
     const r2 = await fetch(`https://timeapi.io/api/Time/current/zone?timeZone=${encodeURIComponent(tz)}`, { cache:'no-store' });
     if(r2.ok){
       const j2 = await r2.json();
-      if(j2 && j2.dateTime){
-        _netOffsetMs = 0; _netSynced = true;
+      const fallbackMs = clockWallMs(j2?.dateTime, tz);
+      if(Number.isFinite(fallbackMs)){
+        _netOffsetMs = fallbackMs - Date.now(); _netSynced = true;
+        const cc = getClockCfg(); cc.mode = 'auto'; cc.tz = tz; saveClockCfg(cc);
+        const mode = document.getElementById('cfgTimeMode'); if(mode) mode.value = 'auto';
         if(lbl) lbl.textContent = '🌐 متزامن من الإنترنت ✓';
         updateOsClock();
         if(notify) setStatus(`🌐 تمت مزامنة الساعة من الإنترنت (${tz})`);
@@ -6951,8 +6971,9 @@ function saveAppSettings(){
     if(mode === 'manual'){
       const dStr = document.getElementById('cfgManualDate').value;
       const tStr = document.getElementById('cfgManualTime').value || '00:00:00';
-      const target = new Date(`${dStr}T${tStr.length===5?tStr+':00':tStr}`);
-      if(!isNaN(target.getTime())) manualOffsetMs = target.getTime() - Date.now();
+      const target = new Date(clockWallMs(`${dStr}T${tStr.length===5?tStr+':00':tStr}`, tz));
+      if(!Number.isFinite(target.getTime())) return;
+      manualOffsetMs = target.getTime() - Date.now();
     }
     saveClockCfg({ mode, tz, fmt, manualOffsetMs });
     if(mode === 'auto') syncInternetTime(false);
@@ -11892,6 +11913,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
