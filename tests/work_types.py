@@ -1,5 +1,9 @@
 """Work types: local synthetic survey only. Run python tests/work_types.py."""
 import base64
+import os
+import sys
+
+os.set_blocking(sys.stdout.fileno(), True)
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -12,7 +16,7 @@ SIZES = [(1280,720), (1366,768), (1920,1080), (390,844)]
 
 def preview(page, name):
     # Only the chooser in a fresh offline context with synthetic data.
-    image = page.locator('.work-menu').screenshot(type='jpeg', quality=82)
+    image = page.locator('.work-menu').screenshot(type='jpeg', quality=62)
     data = base64.b64encode(image).decode('ascii')
     for i in range(0, len(data), 3000):
         print('MENU53', name, i, data[i:i+3000], flush=True)
@@ -34,7 +38,7 @@ def check(browser, size, lang):
     pg.wait_for_selector('.work-menu')
     assert pg.locator('[data-work]').count() == 22
     assert pg.evaluate("document.querySelector('.work-menu').scrollWidth <= document.querySelector('.work-menu').clientWidth+1")
-    if size == (1366,768):
+    if size == (1366,768) and lang == 'ar':
         preview(pg, lang)
     for key, depth, shape, model in WORK:
         pg.evaluate("()=>{if(!S.openModalId)openModal('workTypes')}")
