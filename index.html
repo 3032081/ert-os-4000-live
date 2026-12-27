@@ -1078,9 +1078,10 @@ const SCR = (() => {
             <button id="gBtnAccount" data-raw onclick="openModal('g_account')" class="g-btn g-btn-gm" title="بيانات الحساب والخرائط المحفوظة" style="font-weight:900;font-size:14px;color:#0f766e;border-color:#0f766e">G</button>
             <button id="gBtnFlip" onclick="toggleFlipUnderground()" class="g-btn" title="قلب الخريطة (عرض العمق)" style="border-color:#38bdf8;color:#bae6fd">🔄</button>
             <button id="gBtn3D" data-raw onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
+            <button id="gBtnAlignLine" onclick="alignMapToLine()" class="g-btn" title="موازاة الخريطة مع الخط">📐</button>
             <div class="g-zoom-grp">
-              <button onclick="rotateMap3D(-25)" class="g-btn" title="تدوير يسار">↺</button>
-              <button onclick="rotateMap3D(25)" class="g-btn" title="تدوير يمين">↻</button>
+              <button onclick="rotateMap3D(-15)" class="g-btn" title="تدوير يسار (2D / 3D)">↺</button>
+              <button onclick="rotateMap3D(15)" class="g-btn" title="تدوير يمين (2D / 3D)">↻</button>
             </div>
             <div class="g-zoom-grp">
               <button onclick="map.zoomIn()" class="g-btn" title="+">+</button>
@@ -4408,13 +4409,27 @@ function setHeatOpacity(v){
 // ================= REAL GOOGLE-STYLE 3D MAP + UNDERGROUND FLIP =================
 function toggleMap3D(){
   const go3d = map.getPitch() < 20;
-  map.easeTo({ pitch: go3d ? 62 : 0, bearing: go3d ? S.mapYaw : 0, duration: 750 });
-  setStatus(go3d ? '🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة' : '🗺️ عودة للعرض المسطح 2D');
+  const keepB = typeof S.mapYaw === 'number' ? S.mapYaw : map.getBearing();
+  map.easeTo({ pitch: go3d ? 62 : 0, bearing: keepB, duration: 750 });
+  setStatus(go3d ? '🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة' : '🗺️ عودة للعرض المسطح 2D (مع الحفاظ على اتجاه الخريطة)');
 }
 function rotateMap3D(deg){
   const nextB = (map.getBearing() + deg + 360) % 360;
   S.mapYaw = nextB;
-  map.easeTo({ bearing: nextB, pitch: Math.max(45, map.getPitch()), duration: 400 });
+  map.easeTo({ bearing: nextB, pitch: map.getPitch(), duration: 350 });
+  setStatus(`🧭 تدوير الخريطة (${map.getPitch() > 15 ? '3D' : '2D'}): ${Math.round(nextB)}°`);
+}
+function alignMapToLine(){
+  const az = ((Number(S.azDeg) || 0) % 360 + 360) % 360;
+  const horizB = (az - 90 + 360) % 360;
+  const curB = ((map.getBearing() % 360) + 360) % 360;
+  const diffH = Math.abs(((curB - horizB + 540) % 360) - 180);
+  const nextB = diffH < 3 ? az : horizB;
+  S.mapYaw = nextB;
+  S.compassLive = false;
+  document.getElementById('gBtnCompass')?.classList.remove('on');
+  if(!MAP_OFF) map.easeTo({ bearing: nextB, pitch: map.getPitch(), duration: 450 });
+  setStatus(diffH < 3 ? `📐 موازاة الخريطة رأسيًا مع الخط (${Math.round(az)}°)` : `📐 موازاة الخريطة أفقيًا مع الخط (${Math.round(nextB)}°)`);
 }
 let _compassGotSensor = false, _compassTimer = null, _compassBound = false;
 function _compassDirName(deg){
