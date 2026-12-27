@@ -10859,6 +10859,29 @@ Enter the target type, expected depth, target width, ground condition and electr
 - **3-sided panel resizing:** drag the left, right, bottom edges or lower corners of the Control and Tasks panels; double-click an edge or press Auto Size to reset.
 - **Streamlined Settings and Back button:** the home screen groups 11 core sections with all map and GPS options unified in one page, and shows a Back to Settings button whenever an external window is opened from Settings.`) },
 
+  { id:'references', icon:'📑', t:['كتيب المراجع العلمية والهندسية', 'Scientific & Engineering References'], s:['المراجع الأكاديمية، ومعايير السلامة، وصيغ البرامج', 'Academic textbooks, safety standards & software format specs'], body:() => `## ${T('1. المراجع الأكاديمية في التصوير الجيوفيزيائي (ERT & IP)', '1. Academic Textbooks & Monographs (ERT & IP)')}
+- **Loke, M. H. (2024):** *Tutorial: 2-D and 3-D Electrical Imaging Surveys* — ${T('المرجع الأساسي في حساب العكس (Inversion) ومصفوفات القياس وثوابت العمق.', 'Core reference for 2D/3D inversion, electrode arrays, and depth of investigation.')}
+- **Edwards, L. S. (1977):** *A modified pseudosection for resistivity and IP*, Geophysics 42(5): 1020–1036 — ${T('مرجع حساب العمق الفعال الوسطي z_e لجميع المصفوفات الهندسية.', 'Standard reference for median effective depth z_e across all geometric arrays.')}
+- **Dahlin, T. & Zhou, B. (2004):** *A numerical comparison of 2D resistivity imaging with 10 electrode arrays*, Geophysical Prospecting 52(5): 379–398 — ${T('مقارنة الدقة والحساسية بين Wenner وSchlumberger وDipole-Dipole وGradient وPole-Dipole وPole-Pole.', 'Sensitivity and resolution comparison across Wenner, Schlumberger, Dipole-Dipole, Gradient, Pole-Dipole, and Pole-Pole.')}
+- **Binley, A. & Slater, L. (2020):** *Resistivity and Induced Polarization: Theory and Applications to the Near-Surface Earth* (Cambridge University Press).
+- **Telford, W. M., Geldart, L. P. & Sheriff, R. E. (1990):** *Applied Geophysics* (2nd ed., Cambridge University Press).
+- **Reynolds, J. M. (2011):** *An Introduction to Applied and Environmental Geophysics* (2nd ed., Wiley-Blackwell).
+- **Archie, G. E. (1942) & Waxman, M. H. / Smits, L. J. M. (1968):** ${T('معادلات البتروفيزياء للمسامية والتشبع المائي وتأثير الطين (Shaly Sands).', 'Petrophysical equations for porosity, water saturation, and clay conductivity.')}
+
+## ${T('2. معايير السلامة الكهربائية والعتاد (Safety & Hardware Standards)', '2. Electrical Safety & Hardware Standards')}
+- **IEC 61557-5:** ${T('السلامة الكهربائية في أنظمة الجهد المنخفض — قياس مقاومة التأريض (مرجع فاحص الأرضي 50V / 50mA).', 'Electrical safety in low voltage distribution systems — resistance to earth (50V / 50mA earth tester reference).')}
+- **IEC 61010-1:** ${T('متطلبات السلامة لمعدات القياس والتحكم والمختبر.', 'Safety requirements for electrical equipment for measurement, control, and laboratory use.')}
+- **IEEE Std 81-2012:** ${T('الدليل القياسي لقياس مقاومة التربة ومعاوقة التأريض.', 'IEEE Guide for Measuring Earth Resistivity and Ground Impedance.')}
+- **STMicroelectronics RM0351 (STM32L4) & Analog Devices AD7124-4:** ${T('مراجع المتحكم الدقيق ومحول القياس التفاضلي 24-bit Sigma-Delta.', 'MCU and 24-bit Sigma-Delta differential ADC reference datasheets.')}
+
+## ${T('3. مراجع صيغ الملفات وبرامج التحليل والخرائط', '3. Software Formats, Analysis & Mapping References')}
+- **RES2DINV / RES3DINV (Geotomo / Aarhus GeoSoftware):** ${T('مواصفة ملفات Type 11 General Array وصيغة الدمج الحجمي 3D.', 'Type 11 General Array & 3D collated inversion file specifications.')}
+- **Golden Software Surfer:** ${T('صيغة الجداول XYZ / .DAT وخوارزميات Kriging ورسم الكونتور والمجسمات.', 'XYZ / .DAT grid format, Kriging variograms, contour & 3D surface modeling.')}
+- **OGC KML 2.2 & NMEA 0183:** ${T('معيار Google Earth Pro وإحداثيات GPS الحية (GGA, VTG, ZDA, HDT).', 'Google Earth Pro KML 2.2 standard and live GNSS NMEA 0183 sentences.')}
+- **MapLibre GL JS (v4.7.1):** ${T('محرك الخرائط ثلاثية الأبعاد WebGL والعرض الأوفلاين.', 'WebGL 3D vector/raster map rendering and offline tile caching.')}
+
+> ${T('محاكاة — ليست نتائج ميدانية. قراءات هذا الإصدار محسوبة من نموذج أرض، لا من جهاز.', 'SIMULATION — NOT FIELD RESULTS. The readings of this version come from a ground model, not from an instrument.')}` },
+
   { id:'updates', icon:'🔄', t:['ما الجديد في البرنامج', 'What is new'], s:['يتجدد مع كل عمل يُضاف', 'Renewed with every addition'], body:() => { const o = [...document.querySelectorAll('#selArray option')].map(x => x.value);
     return `## ${T('الآن في البرنامج', 'In the program now')}
 | ${T('البند', 'Item')} | ${T('القيمة', 'Value')}
@@ -10875,6 +10898,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'صفحات إعدادات مستقلة داخل الإعدادات (.cfg-shell بشريط جانبي + التحكم والمهام والأمان والطاقة)، وخطوط أكبر وأسمك افتراضياً (800/110%)، وكتيب المراجع العلمية والهندسية الكامل في المكتبة', 'Independent internal Settings pages (.cfg-shell sidebar + Control/Tasks/Safety/Power), bolder default typography (800/110%), and Scientific & Engineering References booklet'],
     ['2026-12-26', 'استوديو صوت المتحدث AI (ذكر/أنثى، رفيع/تخين، السرعة، ونمطي آيفون iOS وأندرويد Android)، وموسوعة 17 كتاباً كاملاً (كتاب التشغيل 100+ صفحة، المصفوفات الأكاديمي، كتالوجات Surfer وRES2DINV وRES3DINV وGoogle Earth، والصيانة)', 'AI Voice Studio (Male/Female, Thin/Deep, Speed, iPhone iOS & Android settings) and 17-Book Complete Encyclopedia (100+ page Operating Manual, Academic Arrays, Surfer, RES2DINV, RES3DINV, Google Earth & Maintenance catalogs)'],
     ['2026-12-26', 'المتحدث الذكي AI (كتابة وإملاء واتصال صوتي ومخطط استكشاف)، وإعدادات الخطوط الكاملة، وتحجيم قوائم التحكم والمهام من 3 جهات، وتنظيم الإعدادات والخرائط، والأسماء العلمية للمصفوفات في كل اللغات', 'AI voice assistant (chat, dictation, voice call and survey planner), full font settings, 3-sided Control/Tasks resize, streamlined Settings/Maps, and international scientific array names'],
     ['2026-12-26', 'المكتبة الكاملة، ومصفوفات جديدة: Wenner-Beta و Wenner-Gamma، و Pole-Dipole، و Pole-Pole، و Reciprocal QC', 'The full library, and new arrays: Wenner-Beta and Wenner-Gamma, Pole-Dipole, Pole-Pole and the Reciprocal QC'],
