@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   list:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       files: ${{ steps.l.outputs.files }}
     steps:
@@ -21,7 +21,7 @@ jobs:
         run: echo "files=$(ls tests/*.py | xargs -n1 basename -s .py | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
   run:
     needs: list
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
       - name: test
         env:
           FILE: ${{ matrix.file }}
