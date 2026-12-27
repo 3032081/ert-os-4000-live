@@ -5531,15 +5531,181 @@ const SURVEY_LABELS = {
  ]
 };
 const surveyText = i => (SURVEY_LABELS[document.documentElement.lang] || SURVEY_LABELS.en)[i];
+const PROFILE_LABELS = {
+ "ar": [
+  "القطاع الأفقي",
+  "العمق الثابت",
+  "المنحنى مقابل المسافة",
+  "سطح متجانس",
+  "جسم موصل في المنتصف",
+  "المسافة على الخط"
+ ],
+ "en": [
+  "Horizontal profiling",
+  "Fixed depth",
+  "Curve versus distance",
+  "Uniform surface",
+  "Conductive body at the center",
+  "Distance along the line"
+ ],
+ "fr": [
+  "Profilage horizontal",
+  "Profondeur fixe",
+  "Courbe en fonction de la distance",
+  "Surface homogène",
+  "Corps conducteur au centre",
+  "Distance le long du profil"
+ ],
+ "es": [
+  "Perfilado horizontal",
+  "Profundidad fija",
+  "Curva en función de la distancia",
+  "Superficie homogénea",
+  "Cuerpo conductor en el centro",
+  "Distancia a lo largo de la línea"
+ ],
+ "de": [
+  "Horizontalprofilierung",
+  "Feste Tiefe",
+  "Kurve über der Entfernung",
+  "Homogene Oberfläche",
+  "Leitfähiger Körper in der Mitte",
+  "Entfernung entlang des Profils"
+ ],
+ "tr": [
+  "Yatay profilleme",
+  "Sabit derinlik",
+  "Mesafeye göre eğri",
+  "Homojen yüzey",
+  "Merkezde iletken cisim",
+  "Hat boyunca mesafe"
+ ],
+ "zh": [
+  "水平剖面测量",
+  "固定深度",
+  "随距离变化的曲线",
+  "均匀地表",
+  "中心导电体",
+  "沿测线距离"
+ ],
+ "ja": [
+  "水平探査",
+  "固定深度",
+  "距離に対する曲線",
+  "均質な地表",
+  "中央の導電体",
+  "測線に沿った距離"
+ ],
+ "ko": [
+  "수평 탐사",
+  "고정 심도",
+  "거리에 따른 곡선",
+  "균질한 지표면",
+  "중앙의 전도성 물체",
+  "측선을 따른 거리"
+ ],
+ "pt": [
+  "Perfilagem horizontal",
+  "Profundidade fixa",
+  "Curva em função da distância",
+  "Superfície homogênea",
+  "Corpo condutor no centro",
+  "Distância ao longo da linha"
+ ],
+ "it": [
+  "Profilazione orizzontale",
+  "Profondità fissa",
+  "Curva in funzione della distanza",
+  "Superficie omogenea",
+  "Corpo conduttivo al centro",
+  "Distanza lungo la linea"
+ ],
+ "nl": [
+  "Horizontale profilering",
+  "Vaste diepte",
+  "Curve als functie van de afstand",
+  "Homogeen oppervlak",
+  "Geleidend lichaam in het midden",
+  "Afstand langs de meetlijn"
+ ],
+ "pl": [
+  "Profilowanie poziome",
+  "Stała głębokość",
+  "Krzywa w funkcji odległości",
+  "Jednorodna powierzchnia",
+  "Ciało przewodzące pośrodku",
+  "Odległość wzdłuż linii"
+ ],
+ "id": [
+  "Profil horizontal",
+  "Kedalaman tetap",
+  "Kurva terhadap jarak",
+  "Permukaan homogen",
+  "Benda konduktif di tengah",
+  "Jarak sepanjang lintasan"
+ ],
+ "uk": [
+  "Горизонтальне профілювання",
+  "Фіксована глибина",
+  "Крива залежності від відстані",
+  "Однорідна поверхня",
+  "Провідне тіло в центрі",
+  "Відстань уздовж профілю"
+ ],
+ "vi": [
+  "Đo mặt cắt ngang",
+  "Độ sâu cố định",
+  "Đường cong theo khoảng cách",
+  "Bề mặt đồng nhất",
+  "Vật thể dẫn điện ở giữa",
+  "Khoảng cách dọc tuyến"
+ ],
+ "ru": [
+  "Горизонтальное профилирование",
+  "Фиксированная глубина",
+  "Кривая зависимости от расстояния",
+  "Однородная поверхность",
+  "Проводящее тело в центре",
+  "Расстояние вдоль профиля"
+ ]
+};
+const profileText = i => (PROFILE_LABELS[document.documentElement.lang] || PROFILE_LABELS.en)[i];
+function profileForward(depth, body=false){
+  const N=16;
+  const quads=Array.from({length:N-3},(_,i)=>[i+1,i+4,i+2,i+3]);
+  const step=depth/medianDepth(...quads[0]);
+  const rhoa=FWD.apparent((x,z)=>body && Math.hypot(x-7.5,z-1)<.85 ? 20 : 100,N,quads);
+  return quads.map((q,i)=>({x:(i+1.5)*step,rho:rhoa[i]}));
+}
+function profileView(t,b){
+  t.textContent=profileText(0);
+  b.innerHTML=`<section class="profile-view" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p>
+    <div class="row" style="flex-wrap:wrap"><label>${profileText(1)} <input id="profileDepth" data-help-key="surveyMethods" type="number" value="5" min=".25" max="100" step=".25"> m</label>
+    <select id="profileModel" data-help-key="surveyMethods" aria-label="${surveyText(10)}"><option value="0">${profileText(3)}</option><option value="1">${profileText(4)}</option></select>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="runProfile()">${surveyText(5)}</button></div>
+    <div id="profileResult" aria-live="polite"></div><p>${surveyText(14)}</p></section>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+function runProfile(){
+  const why=scanLocked(); if(why){ guardNote(why); return; }
+  const depth=document.getElementById('profileDepth'), res=document.getElementById('profileResult');
+  if(!depth.reportValidity() || !(+depth.value>0)) return;
+  const readings=profileForward(+depth.value,document.getElementById('profileModel').value==='1');
+  const hi=Math.max(...readings.map(q=>q.rho))*1.06, lo=Math.min(...readings.map(q=>q.rho))*.94;
+  const xmax=readings.at(-1).x,x=p=>50+p*(550/xmax),y=v=>190-157*(v-lo)/(hi-lo);
+  const p=readings.map(q=>[x(q.x),y(q.rho)]);
+  res.innerHTML=`<p>Wenner-Alpha · ${depth.value} m · ${readings.length}</p><svg viewBox="0 0 640 225" role="img" aria-label="${profileText(2)}" width="100%" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><path d="M50 28 V190 H610" fill="none" stroke="#496782"/><text x="6" y="35">${hi.toFixed(1)}</text><text x="6" y="189">${lo.toFixed(1)}</text><text x="6" y="18">Ω·m</text><text x="50" y="210">0 m</text><text x="560" y="210">${xmax.toFixed(1)} m</text><polyline points="${p.join(' ')}" fill="none" stroke="#58e5c2" stroke-width="3"/>${p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#b6f7e9"/>`).join('')}</svg><p>${profileText(5)}</p>`;
+}
 const SURVEY_METHODS = {
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
-  ves:{i:3, run(){ openModal('ves'); }}
+  ves:{i:3, run(){ openModal('ves'); }},
+  profile:{label:()=>profileText(0),run(){ openModal('profile'); }}
 };
 function surveyMethods(t,b){
   t.textContent=surveyText(0);
   b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
-    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${surveyText(method.i)}</strong></button>`).join('')+'</div>';
+    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
   b.querySelector('[data-method]').focus({preventScroll:true});
 }
@@ -5611,6 +5777,7 @@ function openModal(id){
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'surveyMethods'){ surveyMethods(t,b); return; }
   if(id === 'ves'){ vesView(t,b); return; }
+  if(id === 'profile'){ profileView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
@@ -12353,6 +12520,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 - Files live in the browser of this device. Make a **backup of all surveys** often and keep it elsewhere, as clearing the browser data deletes them.`) },
 
   { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
+  { id:'profile-method', icon:'📉', t:['القطاع الأفقي','Horizontal profiling'], s:['عمق ثابت','Fixed depth'], body:()=>T('## طريقة القطاع الأفقي\nتتحرك مجموعة وينر على الخط بتباعد ثابت. يُختار التباعد من العمق المتوسط المطلوب ويعرض المنحنى تغير المقاومية على طول الخط.', '## Method\nA Wenner array moves along the line with fixed separation. Spacing is chosen from the median depth and the curve plots apparent resistivity along the line.') },
   { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
     '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
     '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
@@ -13080,6 +13248,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-27', 'تُحذف القراءات غير المحددة من ملفات القياس وتبقى في النسخة الاحتياطية بعلاماتها', 'Data exports omit unchecked readings and the backup preserves their selection'],
     ['2026-12-27', 'يعرض التقرير والمساعد أمثلة منشورة لتداخل قيم المقاومة بدل تحديد المادة من رقم واحد', 'Report and assistant use published examples of overlapping resistivities instead of identifying material from a single value'],
     ['2026-12-27', 'اختيار نوع العمل من 22 بطاقة يقترح العمق والمصفوفة حسب عدد الأقطاب، مع زر للعودة إلى كل القراءات', 'Choose from 22 work types with a starting depth and an array based on electrode count, or return to Full Matrix'],
+    ['2026-12-27','قطاع أفقي بعمق ثابت ومنحنى مقابل المسافة','Fixed-depth horizontal profiling with a distance curve'],
     ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
