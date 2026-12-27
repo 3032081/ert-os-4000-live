@@ -4169,7 +4169,7 @@ const QC = {
   // Error = a + b |R|: pairs in order of |R|, groups of equal number, root mean square of e in each, line fitted with relative weights; a and b are not negative
   model(pairs, groups = Math.max(3, Math.min(20, Math.floor(pairs.length / 20)))){
     const P = pairs.map(p => QC.pair(p[0], p[1])).filter(p => p.r > 0).sort((p, q) => p.r - q.r), n = P.length; if(n < 30) return null; // too few pairs to say
-    const G = Array.from({ length:groups }, (_, g) => { const s = P.slice(Math.floor(g*n/groups), Math.floor((g+1)*n/groups)); return { n:s.length, r:s.reduce((t, p) => t + p.r, 0) / s.length, e:Math.sqrt(s.reduce((t, p) => t + p.e*p.e, 0) / s.length) }; }).filter(g => g.e > 0);
+    const G = Array.from({ length:groups }, (_, g) => { const s = P.slice(Math.floor(g*n/groups), Math.floor((g+1)*n/groups)); return { n:s.length, r:Math.sqrt(s.reduce((t, p) => t + p.r*p.r, 0) / s.length), e:Math.sqrt(s.reduce((t, p) => t + p.e*p.e, 0) / s.length) }; }).filter(g => g.e > 0);
     if(!G.length) return { a:0, b:0, groups:G };
     let w = 0, x = 0, y = 0, xx = 0, xy = 0; G.forEach(g => { const k = 1 / (g.e*g.e); w += k; x += k*g.r; y += k*g.e; xx += k*g.r*g.r; xy += k*g.r*g.e; });
     const D = w*xx - x*x; let b = D > 1e-12*w*xx ? (w*xy - x*y) / D : 0, a = (y - b*x) / w; if(a < 0){ a = 0; b = xy / xx; } else if(b < 0){ b = 0; a = y / w; }
@@ -10857,6 +10857,17 @@ window.ERT_LIBRARY = (() => {
   const ipTable = () => IP_DEMO.map(([ar, en, r, e, o]) => `| ${T(ar, en)} | ${r} | ${e} | ${o.dipole[0]} – ${o.dipole[1]} | ${o.dipole[3]} | ${o.schlum[3]} | ${o.wenner[3]}`).join('\n');
   // Voltage left just after the current stops, in microvolts, for an apparent chargeability of 10 mV/V at the present spacing: ten thousandths of dV = rho I / K
   const ipRows = () => sigRows().map(r => [r[0], [0, 2, 4].map(i => r[1][i] * 10)]), ipSignal = () => ipRows().map(([k, v]) => `| ${nameOf(k)} | ${v.map(f3).join(' | ')}`).join('\n');
+  // What each check of a reading sees (docs/science/quality.md): Dipole-Dipole, a = 5 m, n = 3, 100 ohm-m, 30 mA. [name, error of the reading, what repeats show, what the reciprocal pair shows], in %
+  const QC_SET = { a:5, n:3, rho:100, I:.03, noise:.1, stacks:4 }; // noise in mV: an example, not a measured value
+  const qcRows = () => { const { a, n, rho, I, noise, stacks } = QC_SET, x = { B:0, A:a, M:(n+1)*a, N:(n+2)*a }, R = p => rho / (2*Math.PI) * (1/Math.abs(p.A-p.M) - 1/Math.abs(p.B-p.M) - 1/Math.abs(p.A-p.N) + 1/Math.abs(p.B-p.N)), r = R(x);
+    const rnd = 100 * noise / Math.sqrt(stacks) / (r * I * 1000), load = (mn, ab, z) => { const u = QC.loaded(mn, mn, z), v = QC.loaded(ab, ab, z); return [100 * (u - 1), 0, QC.pair(r*u, r*v).pct]; };
+    return [['تشويش 0.1 مللي فولت، و4 تكرارات', 'Noise of 0.1 mV, 4 repeats', [rnd, rnd, rnd * Math.SQRT2], 1], ['كل الأوتاد 20 كيلو أوم، ودخل الجهاز 10 ميجا أوم', 'All stakes 20 kΩ, input of the instrument 10 MΩ', load(2e4, 2e4, 1e7)],
+      ['M وN عند 200 كيلو أوم، وA وB عند 2، والدخل 10 ميجا أوم', 'M and N at 200 kΩ, A and B at 2 kΩ, input 10 MΩ', load(2e5, 2e3, 1e7)], ['الأوتاد نفسها، والدخل 200 ميجا أوم', 'The same stakes, input 200 MΩ', load(2e5, 2e3, 2e8)],
+      ['M أقرب بنصف متر من مكانه المكتوب', 'M half a metre nearer than its written place', [100 * (R({ ...x, M:x.M - a/10 }) / r - 1), 0, 0]]]; };
+  const qcTable = () => qcRows().map(([ar, en, v, r]) => `| ${T(ar, en)} | ${v.map((q, i) => Math.abs(q) < .005 ? '0' : `${r ? '±' : i || q < 0 ? '' : '+'}${q.toFixed(1)}`).join(' | ')}`).join('\n');
+  // The same noisy readings with three ways to give the inversion their error: ten draws of noise, how often each body came back. Kept, because it takes seconds; tests/quality.py calculates it again
+  const QC_DEMO = [['خطأ لكل قراءة من نموذج الأزواج', 'An error for each reading, from the model of the pairs', 'each', 10, 10, 2, 1.57], ['3% لكل القراءات', '3% for all readings', 'flat3', 8, 10, 9, 1.76], ['متوسط واحد لكل القراءات (RMS)', 'One mean error for all readings (RMS)', 'flatRms', 2, 2, 0, 1.97]];
+  const qcInv = () => QC_DEMO.map(([ar, en, , h, l, no, e]) => `| ${T(ar, en)} | ${h} / 10 | ${l} / 10 | ${no} | ${e.toFixed(2)}`).join('\n');
   // How many of three places of one round body (1000 or 10 in ground of 100 Ω·m, 16 electrodes, error 3%) INV.bodies finds: [high, low] for every size and depth of
   // FIND.body = [depth of its middle, width] in spacings. Takes minutes, so it is kept here; tests/inversion_link.py calculates it again
   const FIND = { body:[[1, 1], [1.5, 1.5], [2, 2], [2.5, 2], [3, 2]], res:{ full_matrix:[[1, 3], [3, 3], [3, 3], [1, 3], [0, 0]], dipole:[[3, 3], [3, 3], [3, 3], [0, 3], [0, 0]], schlum:[[0, 1], [0, 2], [0, 1], [0, 0], [0, 0]], wenner:[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] } };
@@ -11088,7 +11099,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 ## 12. Reciprocal QC
 تبديل زوج التيار مع زوج الجهد لا يغيّر النتيجة. الفرق بينهما هو خطأ القياس:
 = e% = 200 |R1 − R2| / (R1 + R2)
-أقل من 5% مقبول عادة. الأكبر من ذلك يعني تلامسًا سيئًا أو تشويشًا.
+لا يوجد حد واحد متفق عليه: في الأبحاث حدود من 5% إلى 20%. الفرق الكبير يعني تشويشًا أو تلامسًا سيئًا. والفرق الصغير لا يثبت أن القراءة صحيحة: وتد في غير مكانه لا يظهر هنا. التفصيل في كتيب المصفوفات: «جودة القراءة».
 ## 13. متوسط الخطأ
 = RMS% = 100 √( (1/N) Σ ((ρ1 − ρ2) / ρ1)² )
 ρ1 القراءة وρ2 القيمة المحسوبة. في هذا الإصدار القيمة المحسوبة من نموذج المحاكاة، فهو مقياس لتشويش المحاكاة لا لجودة عكس رياضي.
@@ -11151,7 +11162,7 @@ Dividing M by the length of the measuring window (t₂ − t₁) gives the ratio
 ## 12. Reciprocal reading
 Exchanging the current and voltage pairs does not change the result. The difference is the measuring error:
 = e% = 200 |R1 − R2| / (R1 + R2)
-Below 5% is usually fine. More means poor contact or noise.
+There is no single agreed limit: published work uses 5% to 20%. A large difference means noise or poor contact. A small one does not prove that the reading is right: a stake out of its place does not show here. More in the arrays booklet: "Quality of a reading".
 ## 13. Mean error
 = RMS% = 100 √( (1/N) Σ ((ρ read − ρ calculated) / ρ read)² )
 In this version the calculated value comes from the simulation model, so it measures simulated noise, not the quality of an inversion.
@@ -11751,6 +11762,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'كتاب المصفوفات: جودة القراءة، ماذا يكشف التكرار والقياس المتبادل وماذا يفوتهما، وكيف يُحسب خطأ كل قراءة. المسح والتقرير لم يتغيرا', 'Arrays book: quality of a reading, what repeats and reciprocal readings show and what they miss, and how the error of each reading is calculated. The survey and the report are unchanged'],
     ['2026-12-27', 'المسح المربع: النقطة المحفوظة خارج المقطع المعروض ترسم دائرة فارغة ومعها مكانها، وشرائح المجسم تمر بخلية النقطة نفسها. مخطط الاستكشاف لا ينصح بعدد أقطاب لا يكفي. البرنامج يفتح من نسخته المحفوظة إذا تعطل الخادم، ولا ينزّل نسخة ناقصة', 'Square survey: a saved point outside the section shown is drawn as an empty circle with its place, and the slices of the block pass through the cell of the point. The survey planner no longer advises a number of electrodes that is not enough. The program opens from its saved copy when the server is down, and never downloads an incomplete copy'],
     ['2026-12-27', 'التقرير: القراءة التي تلغي علامتها في جدول القياسات تخرج من كل جداوله ورسومه. خرائط الأوفلاين: رسالة النجاح تظهر بعد التنفيذ فعلًا', 'Report: a reading that you untick in the table of measurements leaves all its tables and drawings. Offline maps: success is said only after it really happened'],
     ['2026-12-27', 'المسح المربع: رجع الزر الواضح «حدد المربع على الخريطة (3 لمسات)» في أول النافذة، بجانب كتابة المقاسات بدون خريطة', 'Square survey: the clear button «Set the square on the map (3 taps)» is back at the top of its window, beside typing the sizes without a map'],
@@ -11783,7 +11795,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11910,7 +11922,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
