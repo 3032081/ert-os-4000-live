@@ -11226,10 +11226,10 @@ const MCU_HUB = (() => {
       <div class="card gold" style="gap:8px">
         <div class="card-h" style="color:var(--gold2)">
           <span>📚 مكتبة تعريفات الميكروكنترولر (Arduino / ESP / USB-UART / STM32 / CAN)</span>
-          <span class="mono" style="font-size:10.5px;color:#7dd3fc">${DRIVER_DB.length} تعريف</span>
+          <span class="mono" style="font-size:10.5px;color:#7dd3fc">${DRIVER_DB.length}</span>
         </div>
         <div class="row" style="gap:5px;flex-wrap:wrap">
-          ${[['all','الكل'],['arduino','Arduino بأنواعه'],['esp','ESP32 / ESP8266'],['uart','CH340 / CP210x / FTDI / PL2303'],['arm','STM32 / RP2040 / Teensy'],['can','CAN-FD']].map(([k, lbl]) => `<button type="button" onclick="MCU_HUB.setDrvFilter('${k}')" class="btn ${state.drvFilter===k?'btn-gold':''}" style="min-height:30px;padding:3px 10px;font-size:11px">${lbl}</button>`).join('')}
+          ${[['all','الكل'],['arduino','Arduino بأنواعه'],['esp','ESP32 / ESP8266'],['uart','CH340 / CP210x / FTDI / PL2303'],['arm','STM32 / RP2040 / Teensy'],['can','CAN-FD']].map(([k, lbl]) => `<button type="button" data-help-key="mcuDriverCatalog" onclick="MCU_HUB.setDrvFilter('${k}')" class="btn ${state.drvFilter===k?'btn-gold':''}" style="min-height:30px;padding:3px 10px;font-size:11px">${lbl}</button>`).join('')}
         </div>
         <div style="display:flex;flex-direction:column;gap:5px;max-height:210px;overflow:auto">
           ${DRIVER_DB.map((d, idx) => ({ d, idx })).filter(({ d }) => state.drvFilter==='all' || d.cat===state.drvFilter || (state.drvFilter==='esp' && d.cat==='uart' && /ESP/i.test(d.chip))).map(({ d, idx }) => `<div class="mcu-dev-row" style="border-color:rgba(251,191,36,.25)">
@@ -11238,7 +11238,7 @@ const MCU_HUB = (() => {
               <div class="mono" style="font-size:10px;color:#7dd3fc">VID:${_hex4(d.vid)} • PIDs:${d.pids.map(_hex4).join('/')} • ${_safe(d.winDrv)}</div>
             </div>
             <div class="row" style="gap:5px;flex-shrink:0">
-              <button type="button" onclick="MCU_HUB.downloadDriverFromDb(${idx})" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:10.5px">📥 مساعد ويندوز</button>
+              <button type="button" data-help-key="mcuDriverCatalog" onclick="MCU_HUB.downloadDriverFromDb(${idx})" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:10.5px">📥 مساعد ويندوز</button>
               ${d.url?`<a href="${d.url}" target="_blank" rel="noopener noreferrer" class="btn" style="min-height:28px;padding:2px 8px;font-size:10.5px;text-decoration:none">🌐 الرسمي</a>`:''}
             </div>
           </div>`).join('')}
