@@ -3721,13 +3721,13 @@ function captureElectrodeGps(i){
 }
 function exportElectrodesCsv(){
   const hdr = 'Electrode,Latitude,Longitude,Distance_m,Bend_m,Contact_kOhm\n';
-  const rows = S.electrodes.map(e => `${e.id},${e.lat.toFixed(7)},${e.lon.toFixed(7)},${(e.distM||0).toFixed(2)},${(e.bendM||0).toFixed(2)},${e.rc}`).join('\n');
+  const rows = S.electrodes.map(e => `${e.id},${e.lat.toFixed(7)},${e.lon.toFixed(7)},${(e.distM||0).toFixed(2)},${(e.bendM||0).toFixed(2)},${e.checked ? e.rc : ''}`).join('\n');
   const blob = new Blob(['\uFEFF' + hdr + rows], { type:'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = stampFileName('Electrodes_GPS') + '.csv'; a.click();
 }
 function exportElectrodesKml(){
-  const pms = S.electrodes.map(e => `<Placemark><name>${e.id}</name><description>Dist: ${(e.distM||0).toFixed(2)}m | Rc: ${e.rc} kOhm</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
+  const pms = S.electrodes.map(e => `<Placemark><name>${e.id}</name><description>Dist: ${(e.distM||0).toFixed(2)}m | Rc: ${e.checked ? e.rc+' kOhm' : '—'}</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
   const coords = S.electrodes.map(e => `${e.lon.toFixed(7)},${e.lat.toFixed(7)},0`).join(' ');
   const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Electrodes</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pms}</Document></kml>`;
   const blob = new Blob([kml], { type:'application/vnd.google-earth.kml+xml' });
@@ -5257,7 +5257,7 @@ function openModal(id){
       <td class="mono">${e.lon.toFixed(7)}</td>
       <td class="mono">${(e.distM||0).toFixed(2)} m</td>
       <td class="mono" style="color:${(e.bendM||0)!==0?'#d8b4fe':'#94a3b8'}">${(e.bendM||0).toFixed(2)} m</td>
-      <td class="mono" style="color:${e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.rc} kΩ</td>
+      <td class="mono" style="color:${!e.checked?'#94a3b8':e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.checked ? e.rc+' kΩ' : '—'}</td>
       <td><button onclick="captureElectrodeGps(${i})" class="btn btn-gps" style="padding:3px 8px;min-height:28px;font-size:10.5px">📡 تسجيل من GPS</button></td>
     </tr>`).join('');
     b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">
@@ -8805,7 +8805,7 @@ function buildAiReportHtml(cm, ai){
     ? ai.anomalies.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(a.lx || spM()*1.6).toFixed(1)}×${(a.lz || Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:11px">${a.lat.toFixed(6)}<br>${a.lon.toFixed(6)}</td><td class="mono"><b>${confTx(a)}</b></td></tr>`).join('')
     : `<tr><td colspan="8" style="padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
   const rcCol = e => e.rc > 5 ? '#b91c1c' : e.rc >= 2 ? '#b45309' : '#15803d';
-  const elecRow = e => `<tr><td><b>${e.id}</b></td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td></tr>`;
+  const elecRow = e => `<tr><td><b>${e.id}</b></td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${e.checked ? rcCol(e) : '#64748b'};font-weight:800">${e.checked ? e.rc+' kΩ' : '—'}</td></tr>`;
   const regHead = '<thead><tr><th>القطب</th><th>خط العرض (Lat)</th><th>خط الطول (Lon)</th><th>المسافة</th><th>الانحناء</th><th>مقاومة التلامس</th></tr></thead>';
   const registryPages = regChunks.map((list, k) => {
     const half = Math.ceil(list.length / 2), cols = list.length > 24 ? [list.slice(0, half), list.slice(half)] : [list], two = cols.length > 1;
@@ -11892,6 +11892,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
