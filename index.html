@@ -5222,7 +5222,7 @@ function surveyArchive(id,b){
   const panel=document.createElement('div');
   panel.dataset.raw='1';
   panel.innerHTML='<p>'+words[6]+'</p><div class="row" style="flex-wrap:wrap">'+words.slice(0,3).map(w=>'<button type="button" class="btn" data-help-key="surveyMethods">'+w+'</button>').join('')+'</div><output aria-live="polite"></output><pre dir="ltr" style="max-height:12rem;overflow:auto"></pre>';
-  b.querySelector('section').append(panel);
+  b.querySelector('section').after(panel);
   const [save,restore,exportBtn]=panel.querySelectorAll('button');
   const status=panel.querySelector('output'), preview=panel.querySelector('pre');
   let current;
@@ -5252,7 +5252,7 @@ function surveyArchive(id,b){
   return panel;
 }
 function surveyRecord(node,values){
-  node.closest('section')?.querySelector('[data-archive]')?.record(values);
+  node.closest('section')?.nextElementSibling?.record?.(values);
 }
 function surveyUnit(unit){
   return document.documentElement.lang==='ar'?({'m':'م','Ω·m':'أوم·م','mV':'مللي فولت','mV/V':'مللي فولت/فولت','Ω':'أوم'})[unit]||unit:unit;
@@ -6424,7 +6424,7 @@ async function tlRun(){
 function tlCsv(){
   const d=document.getElementById('tlResult')?.tlData || tlRestore(); if(!d) return;
   const rows=d.rows.map(r=>[r.key,r.x.toFixed(3),r.z.toFixed(3),r.rho0.toFixed(4),r.rho1.toFixed(4),r.pct.toFixed(3),d.time]);
-  dl('Time-lapse-simulation.csv','# '+surveyText(4)+'\n# SIMULATION — NOT FIELD RESULTS\nElectrodes,X_m,PseudoDepth_m,Baseline_Ohm_m,Repeat_Ohm_m,Change_pct,Simulation_time_UTC\n'+rows.map(r=>r.join(',')).join('\n'));
+  dl('Time-lapse-simulation.csv','# SIMULATION — NOT FIELD RESULTS · '+surveyText(4)+'\nElectrodes,X_m,PseudoDepth_m,Baseline_Ohm_m,Repeat_Ohm_m,Change_pct,Simulation_time_UTC\n'+rows.map(r=>r.join(',')).join('\n'));
 }
 
 const IP_SURVEY_LABELS = {
