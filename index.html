@@ -412,7 +412,7 @@ const SCR = (() => {
   @media(max-width:700px) and (max-height:720px){#gBtn3D{display:none!important}.mini-sec{height:180px}}
   @media(min-width:701px){.g-ctrls{inset-inline-end:12px}.g-layers-sheet{inset-inline-end:64px}}
   @media(max-width:380px){.brand-txt b{font-size:8.6px!important}.hdr-earth-wrap{width:46px!important}}
-  body.map-off .g-ctrls,body.map-off .g-layers-sheet,body.map-off #mapQuickBar,body.map-off .float-top .pill-bar:not(:last-child){display:none!important}
+  body.map-off .g-ctrls,body.map-off .g-layers-sheet{display:none!important}
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
   @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
   .drawer .btn,.modal-b .btn{white-space:normal}
@@ -439,7 +439,6 @@ const SCR = (() => {
   body.map-off.sq-on #mapOff{grid-template-columns:repeat(3,minmax(0,1fr))} body:not(.sq-on) .fv-p{display:none}
   #mapOff::before{content:'';position:absolute;inset:0 0 auto;height:42px;background:#000}
   body.map-off #floatBot{display:none!important}
-  html[dir="ltr"] body.map-off .float-top{left:auto;right:8px}
   .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
   .fv-e{grid-column:1/-1} .fv-e,.fv-i{padding-inline-start:36px}
   .fv-b{display:flex;gap:6px;flex-shrink:0} .fv-b .btn{min-height:26px;padding:2px 9px;font-size:11px}
@@ -631,7 +630,7 @@ const SCR = (() => {
         <button type="button" class="sp-pill" data-sp-mode="void" onclick="applySplashPreset('void',this)" style="border-color:rgba(249,115,22,.55);color:#ffab4a;text-shadow:0 1px 0 #a8520a,0 2px 0 #5c2903,0 3px 5px rgba(0,0,0,.8)">🕳️ الفراغات والكهوف</button>
         <button type="button" class="sp-pill" data-sp-mode="water" onclick="applySplashPreset('water',this)" style="border-color:rgba(52,211,153,.55);color:#4dffb0;text-shadow:0 1px 0 #0c8a58,0 2px 0 #054a30,0 3px 5px rgba(0,0,0,.8)">🌊 مياه جوفية</button>
         <button type="button" class="sp-pill" data-sp-mode="mine" onclick="applySplashPreset('mine',this)" style="border-color:rgba(192,132,252,.55);color:#e2b4ff;text-shadow:0 1px 0 #7a38ad,0 2px 0 #43186a,0 3px 5px rgba(0,0,0,.8)">⛏️ التعدين</button>
-        <button type="button" class="sp-pill" data-sp-mode="map3d" onclick="applySplashPreset('map3d',this)" style="border-color:rgba(56,189,248,.6);color:#62d2ff;text-shadow:0 1px 0 #1175ad,0 2px 0 #083f63,0 3px 5px rgba(0,0,0,.8)">🌐 خرائط Google ثلاثية الأبعاد</button>
+        <button type="button" class="sp-pill" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')" style="border-color:rgba(56,189,248,.6);color:#62d2ff;text-shadow:0 1px 0 #1175ad,0 2px 0 #083f63,0 3px 5px rgba(0,0,0,.8)"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
       </div>
       <div id="spSub">التصوير الجيوفيزيائي ثلاثي الأبعاد&#10;لاستكشاف الذهب الخام والكوارتز والفراغات</div>
       <canvas id="subCv" aria-hidden="true"></canvas>
@@ -733,7 +732,6 @@ const SCR = (() => {
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
         <button onclick="openModal('mcu')" id="btnMcuTop" class="btn" style="border-color:#38bdf8;color:#e0f2fe" title="توصيل الجهاز بالكابل أو لاسلكيًا">🔌 الاتصالات</button>
-        <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
         <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
         <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
@@ -860,7 +858,7 @@ const SCR = (() => {
             <option value="reciprocal">Reciprocal QC</option>
           </select>
           <label style="display:grid;gap:3px;min-width:0;font-size:11px;color:#b4d5f5"><span data-work-label="14" data-raw="1">نموذج الأرض (محاكاة)</span>
-          <select id="selScen" onchange="rebuildSurvey(false)">
+          <select id="selScen" onchange="onScenSelect(this)">
             <option value="gold_void">فراغ + عرق ذهب</option>
             <option value="void">فراغ أثري عميق</option>
             <option value="water">مياه جوفية</option>
@@ -1041,9 +1039,7 @@ const SCR = (() => {
         <div id="map"></div>
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
-          <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span><div class="fv-b">
-            <button onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع</button>
-            <button onclick="toggleMapEnabled()" class="btn btn-sky">🗺️ تفعيل الخريطة</button></div></div><canvas id="fvElec"></canvas></section>
+          <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
           <section class="fv fv-i"><div class="fv-h">🔌 الحقن<span id="fvPhase"></span></div><canvas id="fvInj"></canvas>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
             <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas>
@@ -3976,8 +3972,10 @@ function rebuildSurvey(fitBounds=false){
   if(!_gridKeep){ stashUnsaved(); gridInvalidate(); S.unsaved = false; }
   S.count = parseInt(document.getElementById('selCount').value, 10);
   S.arr = document.getElementById('selArray').value;
-  S.scen = document.getElementById('selScen').value;
-  if(S.preset && SP_PRESETS[S.preset]?.scen !== S.scen){ S.preset = null; markPreset(); }
+  const _sv = document.getElementById('selScen').value;
+  S.scen = _sv.startsWith('work:') ? (SP_PRESETS[_sv.slice(5)]?.scen || 'gold_void') : _sv;
+  if(_sv.startsWith('work:')) S.preset = _sv.slice(5);
+  else if(S.preset && SP_PRESETS[S.preset]?.scen !== S.scen){ S.preset = null; markPreset(); }
   S.scanning = false; S.checking = false; S.scanIdx = 0; S.checkIdx = 0; S.pulseAccumMs = 0;
 
   const opts = Array.from({length:S.count}, (_,i)=>`<option value="${i}">E${i+1}</option>`).join('');
@@ -8980,6 +8978,7 @@ function setLanguage(lang){
   const t = I18N[lang];
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-work-label]').forEach(el=>el.textContent=(WORK_LABELS[lang]||WORK_LABELS.en)[el.dataset.workLabel]);
+  if(typeof buildScenSelects==='function') buildScenSelects();
   document.querySelectorAll('[data-survey-label]').forEach(el=>el.textContent=(SURVEY_LABELS[lang]||SURVEY_LABELS.en)[el.dataset.surveyLabel]);
   document.documentElement.dir = t.dir; SCR.paint();
   populateLangSelects();
@@ -10421,13 +10420,17 @@ function setWorkDepth(p, arr){
 }
 function chooseWork(key){
   const reason = presetBlocked() || scanLocked();
-  if(reason){ guardNote(reason); return; }
+  if(reason){ guardNote(reason); if(typeof buildScenSelects==='function') buildScenSelects(); return; }
   const p = SP_PRESETS[key];
   if(!p && key !== 'full_matrix') return;
   const choice = p ? recommendWork(p) : { arr:key };
   if(S.openModalId==='workTypes') closeModal(true);
   if(p) S.preset = key;
   setWorkDepth(p, choice.arr);
+  if(p){
+    const ss = document.getElementById('selScen');
+    if(ss && ss.querySelector(`option[value="work:${key}"]`)){ ss.value = 'work:' + key; syncAllMirrors(); }
+  }
   const names = ERT_LIBRARY.sci;
   const title = p ? p.msg() : workText(16);
   const alt = choice.alt ? ' • '+workText(18)+': '+names[choice.alt] : '';
@@ -10436,15 +10439,42 @@ function chooseWork(key){
   guardNote(msg,true);
   saveLastSession();
 }
+const WORK_GROUPS = [
+  ['#f8c45f','gold mine clay quarry'],
+  ['#51dbc0','water agri seawater seepage landfill thermal'],
+  ['#8dbbff','fracture bedrock subsidence slide road grout earthing'],
+  ['#ceacf9','void arch utility tank corrosion']
+];
+function buildScenSelects(){
+  const html = [
+    `<optgroup label="━━ ${workText(14)} ━━" style="color:#94a3b8;background:#091120;font-weight:800">` +
+      `<option value="gold_void" style="color:#f8fafc;background:#0f172a">🥇 ${WORK_LABELS[document.documentElement.lang]?.[0] || 'فراغ + عرق ذهب'}</option>` +
+      `<option value="void" style="color:#f8fafc;background:#0f172a">🕳️ ${WORK_LABELS[document.documentElement.lang]?.[2] || 'فراغ أثري عميق'}</option>` +
+      `<option value="water" style="color:#f8fafc;background:#0f172a">🌊 ${WORK_LABELS[document.documentElement.lang]?.[4] || 'مياه جوفية'}</option>` +
+    `</optgroup>`
+  ];
+  WORK_GROUPS.forEach(([color, keys], i) => {
+    const opts = keys.split(' ').map(key => {
+      const p = SP_PRESETS[key];
+      return `<option value="work:${key}" style="color:#f8fafc;background:#0f172a;font-weight:600">• ${workText(p.i)} (${workM(p.depth)})</option>`;
+    }).join('');
+    html.push(`<optgroup label="━━ ${workText(30+i)} ━━" style="color:${color};background:#091120;font-weight:800">${opts}</optgroup>`);
+  });
+  const markup = html.join('');
+  const wantVal = (S.preset && SP_PRESETS[S.preset]) ? 'work:' + S.preset : (S.scen || 'gold_void');
+  document.querySelectorAll('#selScen, select[data-sync="selScen"]').forEach(sel => {
+    sel.innerHTML = markup;
+    sel.value = sel.querySelector(`option[value="${wantVal}"]`) ? wantVal : (S.scen || 'gold_void');
+  });
+}
+function onScenSelect(el){
+  const v = el?.value || 'gold_void';
+  if(v.startsWith('work:')) chooseWork(v.slice(5));
+  else rebuildSurvey(false);
+}
 function workHub(t,b){
   t.textContent = workText(15);
-  const groups = [
-    ['#f8c45f','gold mine clay quarry'],
-    ['#51dbc0','water agri seawater seepage landfill thermal'],
-    ['#8dbbff','fracture bedrock subsidence slide road grout earthing'],
-    ['#ceacf9','void arch utility tank corrosion']
-  ];
-  const cards = groups.map(([color, keys], i)=>{
+  const cards = WORK_GROUPS.map(([color, keys], i)=>{
     const row = keys.split(' ').map(key=>{
       const p = SP_PRESETS[key], arr = recommendWork(p).arr;
       return `<button type="button" data-lockset data-help-key="chooseWork(" data-work="${key}" aria-pressed="${S.preset===key}" onclick="chooseWork('${key}')"><strong>${workText(p.i)}</strong><span dir="ltr"><bdi>${ERT_LIBRARY.sci[arr]}</bdi><small dir="auto">${workM(p.depth)}</small></span></button>`;
@@ -10456,6 +10486,7 @@ function workHub(t,b){
   bg.classList.add('open');
   b.querySelector('[aria-pressed=true], [data-work]:first-child')?.focus({preventScroll:true});
 }
+buildScenSelects();
 
 
 
