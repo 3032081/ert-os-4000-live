@@ -10501,12 +10501,12 @@ function toggleWorkGuideCard(){
 }
 function updateWorkGuideCard(){
   const body = document.getElementById('wgBody'), ttl = document.getElementById('wgHeadTitle');
-  if(!body || typeof ERT_LIBRARY === 'undefined') return;
+  if(!body) return;
   const lang = document.documentElement.lang || 'ar';
   const isAr = lang === 'ar';
   const p = S.preset && SP_PRESETS[S.preset];
   const workName = p ? workText(p.i) : (S.scen === 'void' ? (WORK_LABELS[lang]?.[2] || 'فراغ أثري عميق') : S.scen === 'water' ? (WORK_LABELS[lang]?.[4] || 'مياه جوفية') : (WORK_LABELS[lang]?.[0] || 'فراغ + عرق ذهب'));
-  const arrName = (ERT_LIBRARY.sci && ERT_LIBRARY.sci[S.arr]) || S.arr || 'Dipole-Dipole';
+  const arrName = (typeof ERT_LIBRARY !== 'undefined' && ERT_LIBRARY.sci && ERT_LIBRARY.sci[S.arr]) || S.arr || 'Dipole-Dipole';
   const g = typeof ARR_GUIDE !== 'undefined' ? ARR_GUIDE[S.arr] : null;
   const layTxt = g?.lay ? (g.lay[isAr ? 0 : 1] || g.lay[0]) : '';
   const opTxt = g?.op ? (g.op[isAr ? 0 : 1] || g.op[0]) : '';
