@@ -324,6 +324,22 @@ async def main():
         await pg.evaluate("modalBg.click()"); stay = await pg.evaluate("S.openModalId"); await pg.click('.modal-h [data-i18n=closeBtn]'); check('settings: only the close button leaves', stay == 'settings' and await pg.evaluate("S.openModalId") is None)
         await pg.evaluate("openModal('files');closeModal()"); check('a window opened outside the settings closes as before', await pg.evaluate("!S.openModalId&&!modalBg.classList.contains('open')")); await pg.context.close()
 
+        # Owner's rule (2026-12-27): the area can be marked with three points on the map, by a button at the top of the square window
+        pt = await b.new_page(viewport={'width': 1366, 'height': 768})
+        await pt.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('file:', 'data:', 'blob:')) else r.abort())
+        await pt.goto(APP); await pt.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
+        await pt.evaluate("enterApp('new_gps');HELP.set({on:false})"); await pt.wait_for_timeout(800)
+        three = await pt.evaluate("(()=>{const n=()=>[...document.querySelectorAll('button')].filter(x=>x.getAttribute('onclick')==='gridPick()'&&x.offsetParent&&!x.disabled).length;openModal('grid');const a=n();gridConfig('on',true);return [a,n(),MAP_WEBGL_UNAVAILABLE]})()")
+        size = None
+        if not three[2]:
+            await pt.locator('button[onclick="gridPick()"]:visible').first.click(); await pt.wait_for_timeout(1500)
+            box = await pt.evaluate("(()=>{const r=document.getElementById('map').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+            for fx, fy in ((.35, .4), (.6, .4), (.6, .75)):
+                await pt.mouse.click(box[0] + box[2]*fx, box[1] + box[3]*fy); await pt.wait_for_timeout(500)
+            size = await pt.evaluate("[S.pickMode,S.grid.on,S.openModalId,gridLen(),gridWid(),S.grid.n]")
+        check('square: three points on the map set the area, its button is always there', three[:2] == [1, 1] and (size is None or (size[0] is None and size[1] and size[2] == 'grid' and 20 < size[3] < 80 and 5 < size[4] < 40 and size[5] >= 2)), (three, size))
+        await pt.close()
+
         # 3. Item 4 — Square survey line-by-line, squarePlanDrag, save/dedup, rename, restore after reload
         pg = await new_page(1366, 768, 'ar')
         await pg.evaluate("gridConfig('on', true)")
