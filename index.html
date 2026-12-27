@@ -6506,6 +6506,138 @@ function runSurveyIp(){
 }
 const SURVEY_METHODS = {
   ip:{label:()=>ipLabels()[0],run(){ openModal('ip'); }},
+const SP_SURVEY_LABELS = {
+ "ar": [
+  "الجهد الذاتي SP",
+  "تحتاج دائرة وأقطابًا خاصة لم تُحدد بعد",
+  "احسب المحاكاة",
+  "موضع القطب المرجعي"
+ ],
+ "en": [
+  "Self-potential (SP)",
+  "Requires a special circuit and electrodes, yet to be specified",
+  "Run simulation",
+  "Reference electrode position"
+ ],
+ "fr": [
+  "Potentiel spontané (SP)",
+  "Circuit et électrodes spécifiques requis, à définir",
+  "Lancer la simulation",
+  "Position de l’électrode de référence"
+ ],
+ "es": [
+  "Potencial espontáneo (SP)",
+  "Requiere un circuito y electrodos especiales aún por definir",
+  "Ejecutar simulación",
+  "Posición del electrodo de referencia"
+ ],
+ "de": [
+  "Eigenpotenzial (SP)",
+  "Spezielle Schaltung und Elektroden erforderlich, noch festzulegen",
+  "Simulation starten",
+  "Position der Referenzelektrode"
+ ],
+ "tr": [
+  "Doğal potansiyel (SP)",
+  "Henüz tanımlanmamış özel bir devre ve elektrotlar gerekir",
+  "Simülasyonu çalıştır",
+  "Referans elektrodunun konumu"
+ ],
+ "zh": [
+  "自然电位（SP）",
+  "需专用电路和电极，规格尚未确定",
+  "运行模拟",
+  "参考电极位置"
+ ],
+ "ja": [
+  "自然電位（SP）",
+  "専用回路と電極が必要です。仕様は未定です",
+  "シミュレーションを実行",
+  "基準電極の位置"
+ ],
+ "ko": [
+  "자연 전위(SP)",
+  "사양이 아직 정해지지 않은 특수 회로와 전극이 필요합니다",
+  "시뮬레이션 실행",
+  "기준 전극 위치"
+ ],
+ "pt": [
+  "Potencial espontâneo (SP)",
+  "Exige circuito e eletrodos especiais ainda por definir",
+  "Executar simulação",
+  "Posição do eletrodo de referência"
+ ],
+ "it": [
+  "Potenziale spontaneo (SP)",
+  "Richiede un circuito e degli elettrodi speciali ancora da definire",
+  "Avvia simulazione",
+  "Posizione dell’elettrodo di riferimento"
+ ],
+ "nl": [
+  "Spontane potentiaal (SP)",
+  "Speciale schakeling en elektroden nodig, specificaties nog te bepalen",
+  "Simulatie uitvoeren",
+  "Positie van de referentie-elektrode"
+ ],
+ "pl": [
+  "Potencjał własny (SP)",
+  "Wymaga specjalnego układu i elektrod, których jeszcze nie określono",
+  "Uruchom symulację",
+  "Położenie elektrody odniesienia"
+ ],
+ "id": [
+  "Potensial diri (SP)",
+  "Memerlukan rangkaian dan elektroda khusus yang belum ditentukan",
+  "Jalankan simulasi",
+  "Posisi elektroda acuan"
+ ],
+ "uk": [
+  "Природний потенціал (SP)",
+  "Потрібні спеціальна схема й електроди, параметри ще не визначено",
+  "Запустити моделювання",
+  "Положення опорного електрода"
+ ],
+ "vi": [
+  "Điện thế tự nhiên (SP)",
+  "Cần mạch và điện cực chuyên dụng chưa được xác định",
+  "Chạy mô phỏng",
+  "Vị trí điện cực tham chiếu"
+ ],
+ "ru": [
+  "Естественный потенциал (SP)",
+  "Требуются специальная схема и электроды, параметры ещё не определены",
+  "Запустить моделирование",
+  "Положение опорного электрода"
+ ]
+};
+const spLabels = () => SP_SURVEY_LABELS[document.documentElement.lang] || SP_SURVEY_LABELS.en;
+// Spherical dipole in a homogeneous half-space, Mehanee et al. (2023), eq. (1).
+// theta=0 and q=1.5. K is in mV m². All potentials are relative to the reference.
+function spPotential(x, h, strength){
+  return strength*x/Math.pow(x*x+h*h,1.5);
+}
+function spCurve(h, strength, step, ref){
+  const v0=spPotential(ref,h,strength);
+  return Array.from({length:21},(_,i)=>{const x=(i-10)*step;return { x, mv:spPotential(x,h,strength)-v0 };});
+}
+function surveySpView(t,b){
+  const l=spLabels();
+  t.textContent=l[0];
+  b.innerHTML=`<section class="sp-survey" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p><p>${l[1]}</p>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="runSurveySp()">${l[2]}</button>
+    <div id="surveySpBody" aria-live="polite"></div><p>${surveyText(14)}</p><p><a href="https://doi.org/10.1038/s41598-023-39672-8" target="_blank" rel="noopener noreferrer">Mehanee et al. (2023) · Eq. 1</a></p></section>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+function runSurveySp(){
+  const why=scanLocked(); if(why){ guardNote(why); return; }
+  const l=spLabels(),a=spM(),ref=-10*a,h=2*a,rows=spCurve(h,100,a,ref);
+  const lim=Math.max(...rows.map(r=>Math.abs(r.mv)))||1;
+  const points=rows.map((r,i)=>[44+i*26,110-r.mv*78/lim]);
+  document.getElementById('surveySpBody').innerHTML=`<p>${l[3]} <bdi>${ref.toFixed(2)} m</bdi> · h = ${h.toFixed(2)} m</p><svg viewBox="0 0 620 225" width="100%" role="img" aria-label="${l[0]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><path d="M42 110 H581" stroke="#406482"/><text x="8" y="24">mV</text><text x="8" y="114">0</text><polyline fill="none" stroke="#5addc8" stroke-width="3" points="${points.join(' ')}"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#d2fff6"/>`).join('')}<text x="50" y="207">${ref.toFixed(2)} m</text><text x="520" y="207">${(-ref).toFixed(2)} m</text></svg>
+    <table><thead><tr><th>x (m)</th><th>ΔV (mV)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.x.toFixed(2)}</td><td>${r.mv.toFixed(3)}</td></tr>`).join('')}</tbody></table>`;
+}
+const SURVEY_METHODS = {
+  sp:{label:()=>spLabels()[0],run(){ openModal('sp'); }},
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
   ves:{i:3, run(){ openModal('ves'); }},
@@ -6589,6 +6721,7 @@ function openModal(id){
   if(id === 'timelapse'){ timeLapseView(t,b); return; }
   if(id === 'earthing'){ earthingView(t,b); return; }
   if(id === 'ip'){ surveyIpView(t,b); return; }
+  if(id === 'sp'){ surveySpView(t,b); return; }
   if(id === 'ves'){ vesView(t,b); return; }
   if(id === 'profile'){ profileView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -13338,6 +13471,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
   { id:'survey-timelapse', icon:'📉', t:["المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"], body:()=>T("## طريقة المسح\nيُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.","## Method\nThe saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.") },
   { id:'survey-earthing', icon:'📉', t:["مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"], body:()=>T("## طريقة المسح\nأربعة أوتاد على خط مستقيم بتباعد متساوٍ لكل قراءة. تعرض المحاكاة المقاومية مقابل تباعد الأوتاد، ولا تقرر مطابقة نظام التأريض.","## Method\nFour pins in a line have equal spacing for each reading. The simulation plots resistivity against pin spacing without a grounding compliance determination.") },
   { id:'survey-ip', icon:'📉', t:["الاستقطاب المستحث IP","Simulate induced polarization and plot apparent chargeability"], body:()=>T("## طريقة المسح\nتحسب الشحنية الظاهرية من نموذجين أماميين باستخدام FWD.charge، وتعرض لكل قراءة بوحدة mV/V. لا تكفي الشحنية وحدها لتحديد معدن.","## Method\nFWD.charge derives apparent chargeability from two forward models. Values are shown per reading in mV/V. Chargeability alone cannot identify a mineral.") },
+  { id:'survey-sp', icon:'📉', t:["الجهد الذاتي SP","Simulate passive self-potential relative to a reference electrode"], body:()=>T("## طريقة المسح\nالمحاكاة تعرض فرق الجهد إلى قطب مرجعي دون حقن، لنموذج كرة ثنائية القطب من المعادلة 1 في Mehanee وآخرين (2023).","## Method\nThe simulation plots the voltage relative to a reference electrode without injection, using the spherical dipole model of Mehanee et al. (2023), eq. 1.") },
   { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
     '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
     '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
@@ -14070,6 +14204,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-27',"المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"],
     ['2026-12-27',"مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"],
     ['2026-12-27',"الاستقطاب المستحث IP","Simulate induced polarization and plot apparent chargeability"],
+    ['2026-12-27',"الجهد الذاتي SP","Simulate passive self-potential relative to a reference electrode"],
     ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
