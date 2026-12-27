@@ -8337,6 +8337,7 @@ function applySimFromUrl(){
     REAL.use(p.r === 1); rebuildSurvey(true);
     if(p.g){ applyGridState(p.g, p.idx); S.unsaved = false; }
     if(!S.grid.on) S.scanIdx = Math.min(S.readings.length, p.idx || S.readings.length);
+    applyOff(p.off);
     syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
     if(typeof map !== 'undefined' && map) map.flyTo({ center:[S.startLon, S.startLat], zoom:18.5, duration:800 });
     document.getElementById('splashScreen')?.classList.add('hidden');
@@ -8741,6 +8742,7 @@ function buildSimulationShareUrl(cm){
       lat: +S.startLat.toFixed(6), lon: +S.startLon.toFixed(6), c: S.count,
       sp: S.spacingVal, u: S.unit, a: S.arr, sc: S.scen, az: S.azDeg,
       d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length, g: S.grid.on ? gridState() : undefined, r: REAL.cur() ? 1 : undefined,
+      off: offState(),
       cl: cm?.clientName || '', si: cm?.siteName || ''
     };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -11914,6 +11916,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   // newest first: date, Arabic, English
   const LOG = [
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
+    ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
