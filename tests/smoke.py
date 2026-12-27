@@ -521,6 +521,7 @@ async def main():
         pg = await new_page(1366, 768, 'ar')
         await pg.evaluate("openModal('mcu')")
         await pg.wait_for_timeout(150)
+        check('mcu: the button and its window are called «الاتصالات»', await pg.evaluate("document.getElementById('btnMcuTop').textContent.includes('الاتصالات') && document.getElementById('modalTitle').textContent.includes('الاتصالات')"))
         mcu_wide = await pg.evaluate("document.querySelector('.modal').classList.contains('wide')")
         await pg.evaluate("MCU_HUB.startSearch('usb')")
         await pg.wait_for_timeout(900)

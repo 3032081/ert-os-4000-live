@@ -716,7 +716,7 @@ const SCR = (() => {
       </div>
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
-        <button onclick="openModal('mcu')" id="btnMcuTop" class="btn" style="border-color:#38bdf8;color:#e0f2fe" title="الاتصال بالميكروكنترولر">🔌 الميكروكنترولر</button>
+        <button onclick="openModal('mcu')" id="btnMcuTop" class="btn" style="border-color:#38bdf8;color:#e0f2fe" title="توصيل الجهاز بالكابل أو لاسلكيًا">🔌 الاتصالات</button>
         <button onclick="toggleMapEnabled()" id="btnToggleMap" class="btn" style="border-color:#38bdf8;color:#bae6fd" title="تفعيل أو إلغاء الخريطة">🗺️ الخريطة: مفعّلة</button>
         <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
         <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
@@ -1225,7 +1225,7 @@ const SCR = (() => {
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('elecs')" class="btn btn-purp">📍 مواقع الأقطاب</button>
           <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI وتقرير PDF</button>
-          <button onclick="openModal('mcu')" class="btn btn-sky">🔌 الميكروكنترولر</button>
+          <button onclick="openModal('mcu')" class="btn btn-sky">🔌 الاتصالات</button>
           <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn">⚙️ الإعدادات</button>
           <button onclick="openModal('update')" data-i18n="upd" class="btn" style="border-color:#34d399;color:#a7f3d0">🔄 التحديث</button>
           <button onclick="openModal('ai_voice')" class="btn btn-purp">🎙️ المتحدث الذكي AI</button>
@@ -5335,7 +5335,7 @@ function openModal(id){
       const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
       b.innerHTML = `<div class="hub">
         ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
-        ${_hubCard('tools','🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والميكروكنترولر','rgba(245,158,11,.85)')}
+        ${_hubCard('tools','🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والاتصالات','rgba(245,158,11,.85)')}
         ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
         ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
@@ -5757,7 +5757,7 @@ function openModal(id){
         <button type="button" onclick="openModal('csv_read')" style="--c:rgba(56,189,248,.85)"><span>📥</span><b>قراءات حقيقية من CSV</b><small>فتح ملف قراءات من جهاز آخر</small></button>
         <button type="button" onclick="openModal('saved_pins')" style="--c:rgba(192,132,252,.82)"><span>🔖</span><b>الأماكن المحفوظة</b><small>الدبابيس والمواقع التي حفظتها</small></button>
         <button type="button" onclick="openModal('update')" style="--c:rgba(251,191,36,.7)"><span>🔄</span><b>التحديث وحالة النظام</b><small>إصدار البرنامج وتحديثه</small></button>
-        <button type="button" onclick="openModal('mcu')" style="--c:rgba(56,189,248,.85)"><span>🔌</span><b>الميكروكنترولر</b><small>توصيل الجهاز بالكابل أو لاسلكيًا</small></button>
+        <button type="button" onclick="openModal('mcu')" style="--c:rgba(56,189,248,.85)"><span>🔌</span><b>الاتصالات</b><small>توصيل الجهاز بالكابل أو لاسلكيًا</small></button>
         <button type="button" onclick="openModal('ai_voice')" style="--c:rgba(192,132,252,.82)"><span>🎙️</span><b>المتحدث الذكي AI</b><small>اسأل بالصوت أو الكتابة واطلب خطة مسح</small></button>
         <button type="button" onclick="openModal('manual')" style="--c:rgba(251,191,36,.7)"><span>📚</span><b>المكتبة والتعليمات</b><small>كتب التشغيل والصيانة والشرح</small></button>
         <button type="button" onclick="openModal('about')" style="--c:rgba(148,163,184,.6)"><span>ℹ️</span><b>عنا</b><small>الشركة والبرنامج ورقم الإصدار</small></button>
@@ -5765,7 +5765,7 @@ function openModal(id){
     }
   } else if(id === 'mcu'){
     if(typeof MCU_HUB !== 'undefined') MCU_HUB.renderModal(t, b);
-    else { t.textContent = '🔌 نظام الاتصال بالميكروكنترولر'; b.innerHTML = '<div class="card">جاري التحميل...</div>'; }
+    else { t.textContent = '🔌 الاتصالات'; b.innerHTML = '<div class="card">جاري التحميل...</div>'; }
   } else if(id === 'update'){
     t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
     b.innerHTML = `<div class="card gold" style="gap:10px">
@@ -9427,12 +9427,12 @@ const MCU_HUB = (() => {
     } else if(state.status === 'connected' && state.activeDevice){
       btn.classList.add('mcu-on');
       const tag = state.isSimulated ? 'محاكاة' : (MODES.find(m=>m.id===state.activeDevice.mode)?.name || state.activeDevice.mode.toUpperCase());
-      btn.textContent = `🟢 الميكروكنترولر: ${tag}`;
+      btn.textContent = `🟢 الاتصالات: ${tag}`;
     } else if(state.status === 'scanning' || state.status === 'installing'){
       btn.classList.add('mcu-scan');
       btn.textContent = '🟡 جاري البحث...';
     } else {
-      btn.textContent = '🔌 الميكروكنترولر';
+      btn.textContent = '🔌 الاتصالات';
     }
   }
 
@@ -10241,7 +10241,7 @@ const MCU_HUB = (() => {
   }
 
   function renderModal(t, b){
-    t.textContent = '🔌 الاتصال بالميكروكنترولر';
+    t.textContent = '🔌 الاتصالات';
     const isConn = state.status === 'connected' && state.activeDevice;
     const isBusy = state.status === 'scanning' || state.status === 'installing';
     const statusColor = isConn && !isLive() ? '#fbbf24' : isConn ? '#4ade80' : (isBusy ? '#fbbf24' : '#f87171');
@@ -11011,7 +11011,7 @@ For each array: a drawing, the equation, its strong and weak points, then a tabl
 3. اضغط **استكمال آخر استخدام** لتعود إلى عملك، أو **مسح جديد**، أو **الملفات المحفوظة**.
 ? إذا كان القفل مفعّلًا فاكتب اسم المستخدم والرقم السري. لكل مستخدم ملفاته.
 ## 2. الشاشة الرئيسية
-- **الشريط العلوي:** الموقع، والميكروكنترولر، والخريطة، والإعدادات، والصوت، واللغة، والإيقاف.
+- **الشريط العلوي:** الموقع، والاتصالات، والخريطة، والإعدادات، والصوت، واللغة، والإيقاف.
 - **التحكم:** العمق والأقطاب والمصفوفة والحقن وزاوية الخط والانحناء. اسحب المقبض إلى أي جانب.
 - **المهام:** الملفات والجدول والمنحنيات ومقاومة الأقطاب والتقرير والمكتبة والأمان.
 - **شريط التشغيل:** فحص الأقطاب، وإصلاح، وتشغيل المسح، وإيقاف مؤقت، وإعادة، وحفظ التصوير.
@@ -11050,7 +11050,7 @@ For each array: a drawing, the equation, its strong and weak points, then a tabl
 3. Press **Resume last session** to continue, **New survey**, or **Saved files**.
 ? If the lock is on, enter the user name and PIN. Each user has separate files.
 ## 2. Main screen
-- **Top bar:** position, microcontroller, map, settings, sound, language and power.
+- **Top bar:** position, communications, map, settings, sound, language and power.
 - **Control:** depth, electrodes, array, injection, line direction and bend. Drag its grip to any side.
 - **Tasks:** files, table, curves, electrode resistance, report, library and safety.
 - **Operation bar:** check electrodes, repair, start, pause, restart and save.
@@ -11605,7 +11605,7 @@ This lock is inside the program. It does not replace a real electrical cut-off i
 - Light and sound while injecting, and no bare metal to touch.
 - Output discharged after each reading, and no injection while charging.`) },
 
-  { id:'comms', icon:'🔌', t:['الميكروكنترولر والاتصال', 'Microcontroller and links'], s:['المنافذ وخطوات التوصيل للقراءة فقط', 'Ports and read-only connection steps'], body:() => T(`## 1. ما يفعله الاتصال
+  { id:'comms', icon:'🔌', t:['الاتصالات', 'Communications'], s:['المنافذ وخطوات التوصيل للقراءة فقط', 'Ports and read-only connection steps'], body:() => T(`## 1. ما يفعله الاتصال
 يتعرف البرنامج على الجهاز ويقرأ حالته فقط. لا يرسل أمر تشغيل، ولا يحقن تيارًا. لم يُجرَّب بعد مع جهاز حقيقي.
 ## 2. اختيار الاتصال
 | النظام | يناسب | ملاحظة
@@ -11618,7 +11618,7 @@ This lock is inside the program. It does not replace a real electrical cut-off i
 | واي فاي أو إيثرنت | شبكة محلية | اكتب العنوان في الإعدادات
 | عن بعد | متابعة من مكان آخر | اتصال مشفر فقط
 ## 3. خطوات التوصيل
-1. وصل الكابل، ثم افتح نافذة **الميكروكنترولر**.
+1. وصل الكابل، ثم افتح نافذة **الاتصالات**.
 2. اختر النظام أو **بحث شامل**.
 3. لجهاز جديد اضغط **اختيار منفذ من النظام** وحدد المنفذ.
 4. إذا طلب ويندوز تعريفًا فاستخدم موقع صانع الشريحة.
@@ -11643,7 +11643,7 @@ The program identifies the device and reads its state only. It sends no operatin
 | Wi-Fi or Ethernet | Local network | Type the address in the settings
 | Remote | Following from elsewhere | Encrypted link only
 ## 3. Connection steps
-1. Plug in the cable and open the **Microcontroller** window.
+1. Plug in the cable and open the **Communications** window.
 2. Choose the system or **Full search**.
 3. For a new device press **Choose a port** and select it.
 4. If Windows asks for a driver, use the chip maker’s site.
@@ -11803,6 +11803,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'زر «الميكروكنترولر» ونافذته صار اسمهما «الاتصالات»', 'The button «Microcontroller» and its window are now called «Communications»'],
     ['2026-12-27', 'المكتبة: إذا لم يجد البحث نتيجة يتوقف زرا «طباعة الكتيب» و«تحميل الكتيب»، وكانا يعطيان الكتيب السابق', 'Library: when a search finds nothing, «Print booklet» and «Download booklet» are switched off; they used to give the previous booklet'],
     ['2026-12-27', 'كتاب المصفوفات: المعالجة العكسية للبرنامج أمام 70 قراءة حقيقية منشورة، ومقارنتها بنتيجة أصحابها. وعارض القراءات الحقيقية CSV يكتب علامة السالب في مكانها، ورقمًا واحدًا على المحور إذا كانت القراءات في مكان واحد', 'Arrays book: the inversion of the program on 70 real published readings, compared with the result of those who measured them. The viewer of real CSV readings puts the minus sign in its place, and one number on the axis when all readings are at one place'],
     ['2026-12-27', 'استيراد الملفات: عارض القراءات الحقيقية CSV يقرأ «12,5» بين علامتي تنصيص 12.5 كاملة، ويرفض الرقم الذي يحتمل معنيين والصف الذي تحركت أعمدته ويعدّه مع المرفوض. واستيراد أماكن KML يرفض الموقع الناقص أو الخاطئ ويذكر عدده', 'Import of files: the viewer of real CSV readings reads "12,5" between quotes as the whole 12.5, and refuses and counts a number that can mean two things or a row whose columns have moved. The import of KML places refuses a missing or wrong position and says how many'],
@@ -11860,7 +11861,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   overrideBook('maintenance',  'maintenanceFull', ['كتاب الصيانة الوقائية وتشخيص الأعطال', 'Preventive Maintenance & Diagnostics'], ['جداول الصيانة، 20 عطلاً وحلاً، ومعايرة Dummy Load', 'PM schedules, 20 fault solutions & dummy-load calibration']);
   overrideBook('safety',       'safetyFull',      ['كتاب السلامة الكهربائية وقفل العطل', 'Electrical Safety & Fault Latch Manual'], ['مسودة 24V/120V، الحماية العتادية، وقفل FAULT_LATCHED', '24V/120V draft limits, protections & persistent FAULT_LATCHED']);
   overrideBook('hardware',     'hardwareFull',    ['مرجع مواصفات العتاد الهندسية', 'Hardware Specification Reference'], ['البطارية 24V، الخرج 120V، AD7124-4، STM32L4 وINA', '24V battery, 120V cap, AD7124-4, STM32L4 & INA']);
-  overrideBook('comms',        'commsFull',       ['دليل الميكروكنترولر وقنوات الاتصال الـ 9', 'Microcontroller & 9-Bus Comms Manual'], ['وضع القراءة فقط READ_ONLY وقنوات USB/RS485/CAN/Fiber', 'Strict READ_ONLY posture across all 9 buses']);
+  overrideBook('comms',        'commsFull',       ['دليل الاتصالات وقنواتها الـ 9', 'Communications Manual (9 links)'], ['وضع القراءة فقط READ_ONLY وقنوات USB/RS485/CAN/Fiber', 'Strict READ_ONLY posture across all 9 buses']);
   overrideBook('ai_assistant', 'aiAssistantFull', ['دليل المتحدث الذكي واستوديو الصوت iOS/Android', 'AI Voice Assistant & iOS/Android Studio'], ['الصوت (ذكر/أنثى/رفيع/تخين)، المخطط، الخطوط والتحجيم', 'Voice studio (iOS/Android), planner, fonts & resize']);
   overrideBook('glossary',     'glossaryFull',    ['القاموس الجيوفيزيائي والهندسي الشامل', 'Comprehensive Geophysical Glossary'], ['35+ رمزاً ومصطلحاً علمياً وتشغيلياً بالوحدات القياسية', '35+ scientific & operational terms with SI units']);
 
@@ -12791,11 +12792,11 @@ window.ERT_AI_VOICE = (() => {
     // 8. MCU & Comms
     if(/(ميكرو|كنترولر|اتصال|usb|rs485|rs232|bluetooth|بلوتوث|واي فاي|wifi|\bcan\b|فايبر|تعريف|mcu|\bports?\b|driver)/.test(ql)){
       return {
-        html: `<b style="color:#fde047">🔌 نافذة الميكروكنترولر والاتصال (للقراءة فقط):</b>
+        html: `<b style="color:#fde047">🔌 نافذة الاتصالات (للقراءة فقط):</b>
           <p style="margin:5px 0">تعرض النافذة قنوات الاتصال المختلفة (<b>USB / RS232 / RS485 / Bluetooth / Wi-Fi / Ethernet / CAN / Fiber / Remote</b>) وتدعم قراءة الهوية والنبض فقط دون إرسال أي أوامر تشغيل أو حقن إلى العتاد.</p>`,
         acts: [
-          { lbl:'🔌 فتح وحدة الميكروكنترولر', cls:'btn-sky', fn:"openModal('mcu')" },
-          { lbl:'📖 كتيب الميكروكنترولر والاتصال', cls:'btn-gold', fn:"openModal('manual');ERT_LIBRARY.select('comms')" }
+          { lbl:'🔌 فتح نافذة الاتصالات', cls:'btn-sky', fn:"openModal('mcu')" },
+          { lbl:'📖 كتيب الاتصالات', cls:'btn-gold', fn:"openModal('manual');ERT_LIBRARY.select('comms')" }
         ]
       };
     }
@@ -13787,6 +13788,8 @@ const L10N = (() => {
   Object.assign(EN, {"اضغط للفتح بكامل الشاشة، أو اسحبه إلى أي جانب": "Press to open full screen, or drag to any side", "✕ إغلاق": "✕ Close", "⚙️ الإعدادات": "⚙️ Settings", "العمق والمصفوفة والحقن والخط والانحناء": "Depth, array, injection, line and bend", "الأمان": "Safety", "حالة الحماية والأعطال واختبار النظام": "Protection state, faults and system test", "القفل والمستخدمين": "Lock and users", "قفل الجهاز وإضافة المستخدمين والصلاحيات": "Lock the device, add users and permissions", "المسح والحقن": "Scan and injection", "العمق ومدة الحقن وشفافية الخريطة": "Depth, injection time and map opacity", "الشاشة والجودة": "Screen and quality", "الدقة والسطوع وحجم الواجهة": "Resolution, brightness and interface size", "اللغة والوحدات": "Language and units", "لغة الواجهة ووحدة المسافة ونوع الخريطة": "Interface language, distance unit and map type", "الخرائط والموقع": "Maps and location", "تفعيل الخريطة والموقع والطبقات": "Map, location and layers", "الصوت والنغمات": "Sound", "مستوى الصوت ونغمة الفتح والنقرات": "Volume, opening tone and clicks", "الوقت والتاريخ": "Time and date", "المزامنة والمنطقة الزمنية ونظام الساعة": "Sync, time zone and clock format", "حساب Google": "Google account", "تسجيل الدخول ورفع الملفات": "Sign in and upload files", "العمل بدون إنترنت": "Work offline", "تثبيت البرنامج ونسخة في ملف واحد": "Install the program, one-file copy", "الملفات والتقارير والأدوات": "Files, reports and tools", "الملفات والتقرير والجدول والمنحنيات": "Files, report, table and curves", "الإيقاف والتشغيل": "Power", "إيقاف الجهاز أو إعادة تشغيله": "Shut down or restart", "عن البرنامج": "About", "الإصدار والشركة والمواصفات": "Version, company and specifications", "▦ مسح المربعات": "▦ Square survey", "🧊 المقطع والمجسم": "🧊 Section and 3D model", "🔖 الأماكن المحفوظة": "🔖 Saved places", "▦ المربع": "▦ Square", "{} × {} م • المحفوظ {}/{}": "{} × {} m • saved {}/{}", "{} م": "{} m", "▦ ابدأ نظام المربعات بدون خريطة": "▦ Start squares without a map", "اكتب المقاسات، أو اسحب الركن الأصفر في الرسم. لا يحتاج إلى خريطة.": "Type the sizes, or drag the yellow corner in the drawing. No map is needed.", "اتجاه الخط (°)": "Line direction (°)", "📍 ابدأ من موقعي": "📍 Start at my position", "🗺️ اختياري: حدده على الخريطة": "🗺️ Optional: mark it on the map"});
   Object.assign(EN, {"💾 حفظ المسح": "💾 Save survey", "اكتب اسم الملف": "Type the file name", "أضف التاريخ والوقت إلى الاسم": "Add date and time to the name", "💾 حفظ": "💾 Save", "إلغاء": "Cancel", "◀ رجوع للأقسام": "◀ Back to sections", "🌐 اللغة والوحدات ونوع الخريطة": "🌐 Language, units and map type", "🗺️ إعدادات الخرائط والـ GPS": "🗺️ Maps and GPS", "🗺️ الخرائط والملاحة والـ GPS": "🗺️ Maps, navigation and GPS", "🗺️ الخريطة: مفعّلة ✓": "🗺️ Map: on ✓", "🚫 الخريطة: معطّلة": "🚫 Map: off", "📡 تشغيل GPS الحي": "📡 Turn on live GPS", "📍 تثبيت البداية على GPS": "📍 Set START at GPS", "⬇️ حفظ المنطقة أوفلاين": "⬇️ Save area offline", "طبقة الخريطة الحالية:": "Map layer:", "🛰️ هجين": "🛰️ Hybrid", "🌍 قمر صناعي": "🌍 Satellite", "⛰️ تضاريس": "⛰️ Terrain", "🛣️ شوارع": "🛣️ Streets", "⭐ المحفوظات والمفضلات والخرائط الأوفلاين": "⭐ Saved places, favourites and offline maps", "📧 حساب Google و Drive": "📧 Google account and Drive", "📧 تسجيل الدخول الفعلي بحساب Google و Drive": "📧 Google sign-in and Drive", "📧 حالة الحساب": "📧 Account state", "🕒 الوقت والتاريخ والمنطقة الزمنية": "🕒 Time, date and time zone", "🕒 الوقت والتاريخ": "🕒 Time and date", "🕒 ضبط الساعة": "🕒 Set the clock", "💾 حفظ الوقت والتاريخ": "💾 Save time and date", "🔐 قفل الجهاز وإدارة المستخدمين": "🔐 Device lock and users", "🔐 القفل والأمان والمستخدمون": "🔐 Lock, security and users", "🔒 المستخدمون ({})": "🔒 Users ({})", "📡 الأوفلاين وتثبيت التطبيق": "📡 Offline and installation", "📡 العمل بدون إنترنت وتثبيت البرنامج": "📡 Work offline and install the program", "📡 حالة الاتصال والكاش": "📡 Connection and stored maps", "🧰 المهام والتقارير والأدوات": "🧰 Files, reports and tools", "🧰 المهام والتقارير وأدوات المسح": "🧰 Files, reports and survey tools", "📂 الملفات والحفظ": "📂 Files and saving", "🤖 التقرير الذكي والمشاركة": "🤖 AI report and sharing", "📊 جدول القراءات": "📊 Readings table", "🔌 حالة الأقطاب": "🔌 Electrode state", "🛡️ الأمان والمعايرة": "🛡️ Safety and calibration", "🔄 التحديث وحالة النظام": "🔄 Update and system state", "📌 تم حفظ المكان \"{}\" ({})": "📌 Place \"{}\" saved ({})"});
   Object.assign(EN, {"تعديل اسم الملف": "Rename file", "حفظ": "Save", "⚠️ اكتب اسم الملف أولاً": "⚠️ Type the file name first", "⚠️ يوجد ملف بنفس الاسم — اختر اسمًا آخر": "⚠️ A file with this name exists — choose another name", "✏️ تم تغيير اسم الملف إلى \"{}\"": "✏️ File renamed to \"{}\""});
+  // Name of the connection window and its button: «الاتصالات» (owner, 2026-12-27); the device itself stays «الميكروكنترولر»
+  Object.assign(EN, {"🔌 الاتصالات": "🔌 Communications", "الاتصالات": "Communications", "🟢 الاتصالات: {}": "🟢 Communications: {}", "الملفات والتقارير والمكتبة والمتحدث AI والأمان والاتصالات": "Files, reports, library, AI assistant, safety & communications", "🔌 نافذة الاتصالات (للقراءة فقط):": "🔌 Communications window (read-only):", "🔌 فتح نافذة الاتصالات": "🔌 Open the communications window", "📖 كتيب الاتصالات": "📖 Communications booklet"});
   // Microcontroller section
   Object.assign(EN, {"سرعة الاتصال:": "Baud rate:", "بت التكافؤ:": "Parity:", "بدون": "None", "زوجي": "Even", "فردي": "Odd", "التحكم بالتدفق:": "Flow control:", "بأسلاك RTS/CTS": "RTS/CTS wires", "عنوان الجهاز:": "Device address:", "زمن التبديل (م.ث):": "Turnaround time (ms):", "سرعة الناقل:": "Bus speed:", "معرّف العقدة:": "Node ID:", "رقم المنفذ:": "Port number:", "معرّف الجهاز:": "Device ID:", "القناة:": "Channel:", "العنوان:": "Address:", "أشعة تحت حمراء IrDA": "IrDA infrared", "مودم صوتي FSK": "FSK audio modem", "اختياري": "Optional", "COM / DB9 صناعي": "Industrial COM / DB9", "Modbus RTU + ماسح": "Modbus RTU + scan", "كابل ألياف ضوئية": "Optical fibre cable", "عبر WebSocket": "Over WebSocket", "خادم WSS": "WSS server", "عبر محول USB": "Through a USB adapter", "1. كشف المنفذ والهوية": "1. Find the port", "2. التعرف على الشريحة": "2. Recognise the chip", "3. حفظ بيانات الجهاز": "3. Save device details", "4. رد من الجهاز": "4. Reply from the device", "5. وضع القراءة فقط": "5. Read-only mode", "✅ الجهاز يرد — الاتصال يعمل": "✅ The device replies — connection works", "🟡 المنفذ مفتوح — لا يوجد رد": "🟡 Port open — no reply", "محاكاة": "Simulation", "🟢 الميكروكنترولر: {}": "🟢 Microcontroller: {}", "🔌 الميكروكنترولر": "🔌 Microcontroller", "الميكروكنترولر": "Microcontroller", "الاتصال بالجهاز وقراءة حالته": "Connect to the device and read its state", "الاتصال بالميكروكنترولر": "Microcontroller connection", "📥 تم تنزيل ملف مساعد تعريف ويندوز": "📥 Windows driver helper downloaded", "🔌 تم فصل اتصال الميكروكنترولر": "🔌 Microcontroller disconnected", "🧪 تجربة اتصال (محاكاة) — لا يوجد جهاز حقيقي": "🧪 Connection trial (simulation) — no real device", "🟡 المنفذ مفتوح — لم يرد الجهاز بعد": "🟡 Port open — the device has not replied yet", "⚠️ المتصفح يمنع هذا الاتصال من الموقع — التفاصيل في السجل": "⚠️ The browser blocks this connection from the site — see the log", "🔍 لم يُعثر على جهاز متصل حالياً — اختر المنفذ أو وصّل الكابل ثم ابحث مجدداً": "🔍 No device found — choose the port, or plug in the cable and search again", "🛡️ لم يُرسل الأمر — المسموح أوامر القراءة فقط": "🛡️ Not sent — only read commands are allowed", "🌐 البحث الشامل": "🌐 Full search", "كشف وتعرف": "Find and recognise", "يبحث في المنافذ التي سمحت بها من قبل، ثم في عنواني الواي فاي والإيثرنت المكتوبين في إعداداتهما. لجهاز جديد اضغط (🔌 اختيار منفذ من النظام).": "Searches the ports you allowed before, then the Wi-Fi and Ethernet addresses written in their settings. For a new device press (🔌 Choose a system port).", "نزّل ملف مساعد تعريف ويندوز عند اكتشاف جهاز جديد": "Download the Windows driver helper when a new device is found", "🔌 إعدادات USB (WebSerial / WebUSB)": "🔌 USB settings (WebSerial / WebUSB)", "🖥️ إعدادات RS232 (COM / DB9 الصناعي)": "🖥️ RS232 settings (industrial COM / DB9)", "🔗 إعدادات RS485 الصناعي (Modbus RTU + CRC-16)": "🔗 Industrial RS485 settings (Modbus RTU + CRC-16)", "🚘 إعدادات CAN / CAN-FD / CANopen (SLCAN & USB-CAN)": "🚘 CAN / CAN-FD / CANopen settings (SLCAN & USB-CAN)", "500 kbps (قياسي)": "500 kbps (standard)", "1 Mbps (عالي السرعة)": "1 Mbps (high speed)", "تفعيل CAN-FD (64 بايت)": "Use CAN-FD (64 bytes)", "💡 اتصال الفايبر أوبتك": "💡 Optical fibre connection", "قراءة فقط": "Read only", "نوع محول الفايبر:": "Fibre adapter type:", "فايبر تسلسلي (POF / Optical-to-USB/RS232)": "Serial fibre (POF / Optical-to-USB/RS232)", "فايبر شبكي (SFP Optical Ethernet / Media Converter)": "Network fibre (SFP Optical Ethernet / Media Converter)", "عنوان IP لمحول الفايبر:": "Fibre adapter IP address:", "العزل يعتمد على المحول والكابل، ويجب قياسه. البرنامج لا يتحقق منه.": "Isolation depends on the adapter and cable and must be measured. The program does not check it.", "📶 إعدادات البلوتوث (BLE GATT & Classic SPP)": "📶 Bluetooth settings (BLE GATT & Classic SPP)", "نوع اتصال البلوتوث:": "Bluetooth type:", "Bluetooth Classic SPP (منفذ COM افتراضي — HC-05 / HC-06)": "Bluetooth Classic SPP (virtual COM port — HC-05 / HC-06)", "يدعم الاكتشاف المباشر للأجهزة القريبة والربط التلقائي بخدمات UART GATT": "Finds nearby devices and links to their UART GATT services", "📡 إعدادات الواي فاي (عبر WebSocket)": "📡 Wi-Fi settings (over WebSocket)", "🌐 إعدادات الإيثرنت (عبر WebSocket)": "🌐 Ethernet settings (over WebSocket)", "عنوان IP أو mDNS:": "IP address or mDNS:", "البروتوكول:": "Protocol:", "WebSocket آمن (wss://)": "Secure WebSocket (wss://)", "☁️ الاتصال عن بعد عبر خادم WSS": "☁️ Remote connection through a WSS server", "رابط الخادم (wss):": "Server link (wss):", "رمز المصادقة (في الذاكرة فقط — لا يُحفظ):": "Access token (kept in memory only — never saved):", "🛰️ أنظمة إضافية عبر محول USB": "🛰️ Extra systems through a USB adapter", "نوع البروتوكول الإضافي:": "Extra protocol:", "LoRa / LoRaWAN (طويل المدى 433/868/915MHz)": "LoRa / LoRaWAN (long range 433/868/915MHz)", "RF اللاسلكي (nRF24 / HC-12 / 433MHz)": "Wireless RF (nRF24 / HC-12 / 433MHz)", "USB-HID المباشر (بدون تعريف COM)": "Direct USB-HID (no COM driver)", "جسر SPI / I2C (FT232H / CH341A / MCP2221)": "SPI / I2C bridge (FT232H / CH341A / MCP2221)", "التردد / القناة:": "Frequency / channel:", "⏳ جاري فتح الاتصال...": "⏳ Opening the connection...", "🔍 جاري البحث في منافذ وأنظمة الاتصال...": "🔍 Searching ports and connections...", "○ غير متصل بميكروكنترولر حالياً": "○ No microcontroller connected", "● المنفذ مفتوح — لا يوجد رد من الجهاز: {}": "● Port open — no reply from the device: {}", "● متصل: {}": "● Connected: {}", "🧪 محاكاة: {}": "🧪 Simulation: {}", "🧪 محاكاة — ليست قراءات ميدانية": "🧪 Simulation — not field readings", "✅ الجهاز المتصل": "✅ Connected device", "🟡 المنفذ مفتوح — لا يوجد رد بعد": "🟡 Port open — no reply yet", "📡 الأجهزة المكتشفة ({})": "📡 Devices found ({})", "اضغط للاتصال": "Press to connect", "⚡ اتصال": "⚡ Connect", "📥 تعريف ويندوز": "📥 Windows driver", "💾 الأجهزة المحفوظة ({})": "💾 Saved devices ({})", "على هذا الحاسوب فقط": "On this computer only", "📥 مساعد التعريف": "📥 Driver helper", "يتعرف على شرائح CH340 و CP210x و FTDI و STM32 و ESP32 و Arduino و RP2040. للقراءة والفحص فقط.": "Recognises CH340, CP210x, FTDI, STM32, ESP32, Arduino and RP2040 chips. For reading and checking only.", "🔍 بحث عن الميكروكنترولر": "🔍 Search for a microcontroller", "🔌 اختيار منفذ من النظام": "🔌 Choose a system port", "🧪 تجربة (محاكاة)": "🧪 Trial (simulation)", "⛔ فصل الاتصال": "⛔ Disconnect", "⚙️ خطوات الاتصال": "⚙️ Connection steps", "الشريحة:": "Chip:", "تعريف ويندوز المناسب:": "Suitable Windows driver:", "وضع الاتصال:": "Connection:", "معرّف USB (VID/PID):": "USB ID (VID/PID):", "📥 ملف مساعد لتعريف ويندوز": "📥 Windows driver helper file", "📟 سجل الإرسال والاستقبال": "📟 Sent and received log", "مسح السجل": "Clear log", "إرسال": "Send", "اختر نوع الاتصال ثم اضغط بحث.": "Choose the connection type, then press search.", "أوامر القراءة المسموحة: IDENT? أو PING أو STATUS? أو VERSION?": "Allowed read commands: IDENT? or PING or STATUS? or VERSION?", "للقراءة فقط:": "Read only:", "لا يرسل البرنامج أي أمر تشغيل، ولا يتحكم في دائرة 1200V. هذا لا يغني عن قفل أمان فعلي داخل الجهاز يراجعه مهندس سلامة كهربائية.": "The program sends no operating command and does not control the 1200V circuit. This does not replace a real safety interlock inside the device, reviewed by an electrical safety engineer.", "🔌 الاتصال بالميكروكنترولر": "🔌 Microcontroller connection", "🔌 تم توصيل جهاز جديد على المنفذ": "🔌 A new device was plugged in", "اختر المنفذ أو وصّل الكابل": "Choose the port or plug in the cable", "تم تنزيل ملف مساعد تعريف ويندوز": "Windows driver helper downloaded", "تم فصل الاتصال عن {}": "Disconnected from {}", "تم اكتشاف ميكروكنترولر: {} [{}] VID={} PID={}": "Found: {} [{}] VID={} PID={}", "مطابقة الشريحة والتعريف: {} → {}": "Chip and driver: {} → {}", "تم حفظ بيانات الجهاز في البرنامج ({}). تعريف ويندوز لا يتغير من هنا": "Device details saved in the program ({}). The Windows driver is not changed from here", "فشل فتح القناة الفيزيائية: {}": "The connection could not be opened: {}", "وضع القراءة فقط — لا تُرسل أي أوامر تشغيل": "Read-only mode — no operating commands are sent", "فتح منفذ تسلسلي {}bps ({})": "Serial port opened at {}bps ({})", "توقف الاستقبال التسلسلي: {}": "Serial receiving stopped: {}", "الرابط يجب أن يبدأ بـ ws أو wss": "The link must start with ws or wss", "المتصفح يمنع الاتصال غير المشفر من الموقع — استخدم wss، أو افتح نسخة الملف الواحد من الإعدادات": "The browser blocks unencrypted connections from the site — use wss, or open the one-file copy from Settings", "انتهت مهلة الاتصال بـ {}": "Connection to {} timed out", "عنوان غير صالح: {}": "Invalid address: {}", "تم فتح قناة الشبكة الحية: {}": "Network connection opened: {}", "لم يُرسل رمز الدخول لأن الرابط غير مشفر — استخدم wss": "The access token was not sent because the link is not encrypted — use wss", "تعذر الوصول إلى {} — تأكد من تشغيل الميكروكنترولر وعنوان IP/المنفذ": "{} could not be reached — check that the device is on, and its address and port", "أُغلقت قناة WebSocket": "WebSocket closed", "انقطع اتصال البلوتوث BLE": "Bluetooth disconnected", "تم ربط خصائص BLE GATT UART لـ {}": "BLE GATT UART linked for {}", "متصل بـ BLE GATT ({}) — جاهز للقراءة": "BLE GATT opened ({}) — ready to read", "بدء البحث الشامل في وضع: {}": "Search started: {}", "بلوتوث: {}": "Bluetooth: {}", "Web Bluetooth يتطلب Chrome / Edge على Windows / Android عبر HTTPS أو localhost": "Web Bluetooth needs Chrome or Edge on Windows or Android, over HTTPS or localhost", "المنفذ التسلسلي: {}": "Serial port: {}", "المتصفح الحالي لا يدعم WebSerial/WebUSB مباشرة — استخدم Chrome أو Edge على Windows للربط الفيزيائي": "This browser does not support WebSerial/WebUSB — use Chrome or Edge on Windows", "لم يُعثر على ميكروكنترولر مربوط مسبقاً — اضغط (🔌 اختيار منفذ من النظام).": "No known device found — press (🔌 Choose a system port).", "تم اكتشاف {} جهاز — اضغط (اتصال) بجانب الجهاز المطلوب.": "{} devices found — press (Connect) beside the one you want.", "🛡️ أمر غير مسموح ولم يُرسل: {}": "🛡️ Command not allowed and not sent: {}", "لا يوجد ميكروكنترولر متصل حالياً — ابحث واتصل أولاً.": "No microcontroller connected — search and connect first.", "مسح العناوين يعمل مع RS485 فقط": "The address scan works with RS485 only", "فحص عناوين RS485 Modbus RTU من {} إلى {}...": "Checking RS485 Modbus RTU addresses {} to {}...", "هذا الاتصال لا يدعم الإرسال من البرنامج": "The program cannot send on this connection", "تم توصيل جهاز جديد": "A new device was plugged in"});
   // Map layers, saved pins and more sounds
@@ -14298,6 +14301,13 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Mode terrain hors ligne et installation de l’application (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrôleur",
+    "🔌 Communications": "🔌 Communications",
+    "Communications": "Communications",
+    "🟢 Communications: {}": "🟢 Communications : {}",
+    "Files, reports, library, AI assistant, safety & communications": "Fichiers, rapports, bibliothèque, assistant, sécurité et communications",
+    "🔌 Communications window (read-only):": "🔌 Fenêtre des communications (lecture seule) :",
+    "🔌 Open the communications window": "🔌 Ouvrir la fenêtre des communications",
+    "📖 Communications booklet": "📖 Notice des communications",
     "Microcontroller Link": "Liaison microcontrôleur",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Communication universelle avec le microcontrôleur et pilote automatique",
     "🔍 Search & Auto-Install MCU": "🔍 Chercher et installer le microcontrôleur",
@@ -16393,6 +16403,13 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo sin conexión e instalación de la aplicación (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
+    "🔌 Communications": "🔌 Comunicaciones",
+    "Communications": "Comunicaciones",
+    "🟢 Communications: {}": "🟢 Comunicaciones: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Archivos, informes, biblioteca, asistente, seguridad y comunicaciones",
+    "🔌 Communications window (read-only):": "🔌 Ventana de comunicaciones (solo lectura):",
+    "🔌 Open the communications window": "🔌 Abrir la ventana de comunicaciones",
+    "📖 Communications booklet": "📖 Manual de comunicaciones",
     "Microcontroller Link": "Enlace con el microcontrolador",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Comunicación universal con microcontroladores y controlador automático",
     "🔍 Search & Auto-Install MCU": "🔍 Buscar e instalar el microcontrolador",
@@ -18486,6 +18503,13 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Offline-Feldmodus und App-Installation (PWA)",
     "🔌 Microcontroller": "🔌 Mikrocontroller",
+    "🔌 Communications": "🔌 Verbindungen",
+    "Communications": "Verbindungen",
+    "🟢 Communications: {}": "🟢 Verbindungen: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Dateien, Berichte, Bibliothek, Assistent, Sicherheit und Verbindungen",
+    "🔌 Communications window (read-only):": "🔌 Fenster „Verbindungen“ (nur Lesen):",
+    "🔌 Open the communications window": "🔌 Fenster „Verbindungen“ öffnen",
+    "📖 Communications booklet": "📖 Heft „Verbindungen“",
     "Microcontroller Link": "Mikrocontroller-Verbindung",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Universelle Mikrocontroller-Kommunikation und Treiberhilfe",
     "🔍 Search & Auto-Install MCU": "🔍 Mikrocontroller suchen und einrichten",
@@ -20579,6 +20603,13 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Çevrimdışı saha modu ve uygulama kurulumu (PWA)",
     "🔌 Microcontroller": "🔌 Mikrodenetleyici",
+    "🔌 Communications": "🔌 Bağlantılar",
+    "Communications": "Bağlantılar",
+    "🟢 Communications: {}": "🟢 Bağlantılar: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Dosyalar, raporlar, kitaplık, asistan, güvenlik ve bağlantılar",
+    "🔌 Communications window (read-only):": "🔌 Bağlantılar penceresi (salt okunur):",
+    "🔌 Open the communications window": "🔌 Bağlantılar penceresini aç",
+    "📖 Communications booklet": "📖 Bağlantılar kitapçığı",
     "Microcontroller Link": "Mikrodenetleyici bağlantısı",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Mikrodenetleyici iletişimi ve sürücü yardımcısı",
     "🔍 Search & Auto-Install MCU": "🔍 Mikrodenetleyici ara ve tanı",
@@ -22658,6 +22689,13 @@ const L10N = (() => {
     "Default values": "默认值",
     "📡 Offline field mode and app install (PWA)": "📡 离线野外模式与应用安装 (PWA)",
     "🔌 Microcontroller": "🔌 微控制器",
+    "🔌 Communications": "🔌 通信",
+    "Communications": "通信",
+    "🟢 Communications: {}": "🟢 通信：{}",
+    "Files, reports, library, AI assistant, safety & communications": "文件、报告、资料库、AI 助手、安全与通信",
+    "🔌 Communications window (read-only):": "🔌 通信窗口（只读）：",
+    "🔌 Open the communications window": "🔌 打开通信窗口",
+    "📖 Communications booklet": "📖 通信手册",
     "Microcontroller Link": "微控制器连接",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 通用微控制器通信与自动驱动",
     "🔍 Search & Auto-Install MCU": "🔍 搜索并自动安装微控制器",
@@ -24746,6 +24784,13 @@ const L10N = (() => {
     "Update and system state": "更新とシステムの状態",
     "📡 Offline field mode and app install (PWA)": "📡 オフライン現場モードとアプリのインストール (PWA)",
     "🔌 Microcontroller": "🔌 マイコン",
+    "🔌 Communications": "🔌 通信",
+    "Communications": "通信",
+    "🟢 Communications: {}": "🟢 通信：{}",
+    "Files, reports, library, AI assistant, safety & communications": "ファイル、報告書、資料室、AI アシスタント、安全、通信",
+    "🔌 Communications window (read-only):": "🔌 通信ウィンドウ（読み取り専用）：",
+    "🔌 Open the communications window": "🔌 通信ウィンドウを開く",
+    "📖 Communications booklet": "📖 通信の冊子",
     "Microcontroller Link": "マイコン接続",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 マイコン通信・ドライバー支援センター",
     "🔍 Search & Auto-Install MCU": "🔍 マイコンを検索して設定",
@@ -26842,6 +26887,13 @@ const L10N = (() => {
     "Update and system state": "업데이트와 시스템 상태",
     "📡 Offline field mode and app install (PWA)": "📡 오프라인 현장 모드 및 앱 설치 (PWA)",
     "🔌 Microcontroller": "🔌 마이크로컨트롤러",
+    "🔌 Communications": "🔌 통신",
+    "Communications": "통신",
+    "🟢 Communications: {}": "🟢 통신: {}",
+    "Files, reports, library, AI assistant, safety & communications": "파일, 보고서, 자료실, AI 도우미, 안전, 통신",
+    "🔌 Communications window (read-only):": "🔌 통신 창(읽기 전용):",
+    "🔌 Open the communications window": "🔌 통신 창 열기",
+    "📖 Communications booklet": "📖 통신 책자",
     "Microcontroller Link": "마이크로컨트롤러 연결",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 범용 마이크로컨트롤러 통신 및 드라이버 도우미",
     "🔍 Search & Auto-Install MCU": "🔍 마이크로컨트롤러 검색 및 자동 설치",
@@ -28938,6 +28990,13 @@ const L10N = (() => {
     "Update and system state": "Atualização e estado do sistema",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo offline e instalação do app (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
+    "🔌 Communications": "🔌 Comunicações",
+    "Communications": "Comunicações",
+    "🟢 Communications: {}": "🟢 Comunicações: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Arquivos, relatórios, biblioteca, assistente de IA, segurança e comunicações",
+    "🔌 Communications window (read-only):": "🔌 Janela de comunicações (somente leitura):",
+    "🔌 Open the communications window": "🔌 Abrir a janela de comunicações",
+    "📖 Communications booklet": "📖 Livreto de comunicações",
     "Microcontroller Link": "Conexão com microcontrolador",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Comunicação universal com microcontroladores e assistente de driver",
     "🔍 Search & Auto-Install MCU": "🔍 Buscar e instalar microcontrolador",
@@ -31034,6 +31093,13 @@ const L10N = (() => {
     "Update and system state": "Aggiornamento e stato del sistema",
     "📡 Offline field mode and app install (PWA)": "📡 Modalità campo offline e installazione dell'app (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrollore",
+    "🔌 Communications": "🔌 Comunicazioni",
+    "Communications": "Comunicazioni",
+    "🟢 Communications: {}": "🟢 Comunicazioni: {}",
+    "Files, reports, library, AI assistant, safety & communications": "File, rapporti, biblioteca, assistente IA, sicurezza e comunicazioni",
+    "🔌 Communications window (read-only):": "🔌 Finestra delle comunicazioni (sola lettura):",
+    "🔌 Open the communications window": "🔌 Apri la finestra delle comunicazioni",
+    "📖 Communications booklet": "📖 Libretto delle comunicazioni",
     "Microcontroller Link": "Collegamento del microcontrollore",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Comunicazione universale con microcontrollori e driver automatico",
     "🔍 Search & Auto-Install MCU": "🔍 Cerca e configura MCU",
@@ -32991,6 +33057,13 @@ const L10N = (() => {
     "Update and system state": "Update en systeemtoestand",
     "📡 Offline field mode and app install (PWA)": "📡 Offline veldmodus en app-installatie (PWA)",
     "🔌 Microcontroller": "🔌 Microcontroller",
+    "🔌 Communications": "🔌 Verbindingen",
+    "Communications": "Verbindingen",
+    "🟢 Communications: {}": "🟢 Verbindingen: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Bestanden, rapporten, bibliotheek, AI-assistent, veiligheid en verbindingen",
+    "🔌 Communications window (read-only):": "🔌 Venster Verbindingen (alleen lezen):",
+    "🔌 Open the communications window": "🔌 Venster Verbindingen openen",
+    "📖 Communications booklet": "📖 Boekje Verbindingen",
     "Microcontroller Link": "Verbinding met microcontroller",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Universele microcontrollercommunicatie en automatisch stuurprogramma",
     "🔍 Search & Auto-Install MCU": "🔍 MCU zoeken en automatisch installeren",
@@ -35087,6 +35160,13 @@ const L10N = (() => {
     "Update and system state": "Aktualizacja i stan systemu",
     "📡 Offline field mode and app install (PWA)": "📡 Tryb terenowy offline i instalacja aplikacji (PWA)",
     "🔌 Microcontroller": "🔌 Mikrokontroler",
+    "🔌 Communications": "🔌 Łączność",
+    "Communications": "Łączność",
+    "🟢 Communications: {}": "🟢 Łączność: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Pliki, raporty, biblioteka, asystent AI, bezpieczeństwo i łączność",
+    "🔌 Communications window (read-only):": "🔌 Okno łączności (tylko odczyt):",
+    "🔌 Open the communications window": "🔌 Otwórz okno łączności",
+    "📖 Communications booklet": "📖 Broszura o łączności",
     "Microcontroller Link": "Połączenie z mikrokontrolerem",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Uniwersalna łączność z mikrokontrolerem i automatyczny sterownik",
     "🔍 Search & Auto-Install MCU": "🔍 Znajdź i zainstaluj mikrokontroler",
@@ -37210,6 +37290,13 @@ const L10N = (() => {
     "Update and system state": "Pembaruan dan keadaan sistem",
     "📡 Offline field mode and app install (PWA)": "📡 Mode lapangan offline dan pemasangan aplikasi (PWA)",
     "🔌 Microcontroller": "🔌 Mikrokontroler",
+    "🔌 Communications": "🔌 Komunikasi",
+    "Communications": "Komunikasi",
+    "🟢 Communications: {}": "🟢 Komunikasi: {}",
+    "Files, reports, library, AI assistant, safety & communications": "File, laporan, perpustakaan, asisten AI, keamanan & komunikasi",
+    "🔌 Communications window (read-only):": "🔌 Jendela komunikasi (hanya baca):",
+    "🔌 Open the communications window": "🔌 Buka jendela komunikasi",
+    "📖 Communications booklet": "📖 Buku kecil komunikasi",
     "Microcontroller Link": "Koneksi Mikrokontroler",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Komunikasi Mikrokontroler Universal & Driver Otomatis",
     "🔍 Search & Auto-Install MCU": "🔍 Cari & Pasang MCU Otomatis",
@@ -39259,6 +39346,13 @@ const L10N = (() => {
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Пам’ять заповнена — незбережену роботу завантажено у файл ERT_Backup",
     "📡 Offline field mode and app install (PWA)": "📡 Польовий режим без мережі та встановлення застосунку (PWA)",
     "🔌 Microcontroller": "🔌 Мікроконтролер",
+    "🔌 Communications": "🔌 Зв’язок",
+    "Communications": "Зв’язок",
+    "🟢 Communications: {}": "🟢 Зв’язок: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Файли, звіти, бібліотека, помічник ШІ, захист і зв’язок",
+    "🔌 Communications window (read-only):": "🔌 Вікно зв’язку (лише читання):",
+    "🔌 Open the communications window": "🔌 Відкрити вікно зв’язку",
+    "📖 Communications booklet": "📖 Брошура про зв’язок",
     "Microcontroller Link": "Зв’язок із мікроконтролером",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Універсальний зв’язок із мікроконтролером та автодрайвер",
     "🔍 Search & Auto-Install MCU": "🔍 Знайти й під’єднати мікроконтролер",
@@ -41352,6 +41446,13 @@ const L10N = (() => {
     "Misfit {}%.": "Độ lệch {}%.",
     "📡 Offline field mode and app install (PWA)": "📡 Chế độ thực địa ngoại tuyến và cài đặt ứng dụng (PWA)",
     "🔌 Microcontroller": "🔌 Vi điều khiển",
+    "🔌 Communications": "🔌 Kết nối",
+    "Communications": "Kết nối",
+    "🟢 Communications: {}": "🟢 Kết nối: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Tệp, báo cáo, thư viện, trợ lý AI, an toàn và kết nối",
+    "🔌 Communications window (read-only):": "🔌 Cửa sổ kết nối (chỉ đọc):",
+    "🔌 Open the communications window": "🔌 Mở cửa sổ kết nối",
+    "📖 Communications booklet": "📖 Sách hướng dẫn kết nối",
     "Microcontroller Link": "Kết nối vi điều khiển",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Kết nối vi điều khiển đa năng và tự động cài trình điều khiển",
     "🔍 Search & Auto-Install MCU": "🔍 Tìm và kết nối vi điều khiển",
@@ -43623,6 +43724,13 @@ const L10N = (() => {
     "Default values": "Значения по умолчанию",
     "📡 Offline field mode and app install (PWA)": "📡 Полевой режим без сети и установка приложения (PWA)",
     "🔌 Microcontroller": "🔌 Микроконтроллер",
+    "🔌 Communications": "🔌 Связь",
+    "Communications": "Связь",
+    "🟢 Communications: {}": "🟢 Связь: {}",
+    "Files, reports, library, AI assistant, safety & communications": "Файлы, отчёты, библиотека, помощник, защита и связь",
+    "🔌 Communications window (read-only):": "🔌 Окно связи (только чтение):",
+    "🔌 Open the communications window": "🔌 Открыть окно связи",
+    "📖 Communications booklet": "📖 Брошюра о связи",
     "Microcontroller Link": "Связь с микроконтроллером",
     "🔌 Universal Microcontroller Communications & Auto-Driver": "🔌 Универсальная связь с микроконтроллером и помощник драйверов",
     "🔍 Search & Auto-Install MCU": "🔍 Найти и подключить микроконтроллер",
