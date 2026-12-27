@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, usgsTable } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -46,8 +46,8 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'Geometrically simplest array: one current electrode A and one potential electrode M on the line separated by r_AM = na, with remote B and N placed far away in opposite directions, yielding K = 2π·na and the greatest median depth of any collinear array (z_e = 0.867·na). Finite-distance error scales as ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN, that is about 7.5% for the longest reading with B and N on opposite sides at 20·a_max, and about 5% at 30·a_max. The error disappears when K is worked out from the real positions of B and N.'
     ],
     reciprocal: [
-      'تعتمد على نظرية التبادل لهلمهولتز (Helmholtz Reciprocity Theorem): في أي وسط خطي أومي مهما كان تعقيده ثلاثي الأبعاد، فإن المقاومة الانتقالية المقاسة بتبديل زوجي التيار والجهد متطابقة تماماً R(AB;MN) ≡ R(MN;AB) ولهما نفس دالة الحساسية ونفس العمق الوسيط. بالتالي فإن الفرق المئوي e_rec = 200·|R_N − R_R|/(R_N + R_R) يقيس بدقة الضوضاء العشوائية وأخطاء التلامس الحقيقية في الموقع، ويُستخدم لبناء أوزان الخطأ في برنامج RES2DINV.',
-      'Grounded in Helmholtz Reciprocity: in any linear ohmic 3D heterogeneous earth, swapping current and potential electrode pairs yields identical transfer resistance R(AB;MN) ≡ R(MN;AB) and identical sensitivity depth. Thus the reciprocal discrepancy e_rec = 200·|R_N − R_R|/(R_N + R_R) directly quantifies true field noise and contact error, providing empirical data weights for RES2DINV inversion.'
+      'تعتمد على نظرية التبادل لهلمهولتز (Helmholtz Reciprocity Theorem): في أي وسط خطي أومي مهما كان تعقيده ثلاثي الأبعاد، فإن المقاومة الانتقالية المقاسة بتبديل زوجي التيار والجهد متطابقة تماماً R(AB;MN) ≡ R(MN;AB) ولهما نفس دالة الحساسية ونفس العمق الوسيط. بالتالي فإن الفرق المئوي e_rec = 200·|R_N − R_R|/(R_N + R_R) يقيس التشويش العشوائي وفرق التلامس بين الزوجين، ومنه تُبنى أوزان الخطأ للمعالجة العكسية. ولا يكشف وتدًا في غير مكانه ولا خطأ المعامل K (انظر «جودة القراءة»).',
+      'Grounded in Helmholtz Reciprocity: in any linear ohmic 3D heterogeneous earth, swapping current and potential electrode pairs yields identical transfer resistance R(AB;MN) ≡ R(MN;AB) and identical sensitivity depth. Thus the reciprocal discrepancy e_rec = 200·|R_N − R_R|/(R_N + R_R) measures random noise and the difference in contact between the two pairs, and gives data weights for the inversion. It does not show a stake out of its place or a wrong K (see "Quality of a reading").'
     ]
   };
 
@@ -236,7 +236,78 @@ ${findTable()}
 - الأهداف تُكتب «مقاومة أعلى من الجوار» أو «أقل من الجوار»، بلا اسم مادة وبلا نسبة ثقة، لأننا لا نملك طريقة منشورة لحسابها.
 - الأهداف أقل مما تعوّدت عليه وقيمها أضعف. هذا هو سلوك الطريقة، وليس عطلًا.
 ! القراءات محاكاة في الحالتين، وليست نتائج ميدانية.
-المصدر: Loke وRucker وChambers وWilkinson وKuras، موسوعة الجيوفيزياء للأرض الصلبة (نسخة BGS).`,
+المصدر: Loke وRucker وChambers وWilkinson وKuras، موسوعة الجيوفيزياء للأرض الصلبة (نسخة BGS).
+
+### الاستقطاب المستحث: ماذا يضيف للتعدين؟
+المقاومة تقول كم يمر من التيار. الاستقطاب المستحث IP يقول شيئًا آخر: هل تختزن الأرض شحنة وتعيدها بعد قطع التيار؟ المعادن الموصلة المنتشرة، مثل الكبريتيدات، والطين يفعلان ذلك.
+= σ_η = σ · (1 − η)    |    ηₐ = (V_η − V) / V_η
+η قابلية الشحن: كسر من 0 إلى أقل من 1، ويُضرب في 1000 ليصبح mV/V. وV_η الجهد قبل قطع التيار مباشرة، وV الجهد نفسه لو كانت الأرض بلا شحن. وηₐ القابلية الظاهرية التي تعطيها القراءة، وهي خليط من كل الأرض مثل المقاومة الظاهرية.
+**الوحدات:** الجهاز يجمع مساحة منحنى الهبوط بين زمنين ويقسمها على جهد الحقن، فتكون بالمللي ثانية (ms). القسمة على زمن النافذة تعطي mV/V. الرقمان لا يتساويان إلا في معايرة محددة، فلا تقارن رقمين من جهازين أو زمنين مختلفين.
+**قيم منشورة:** الكبريتيدات المنتشرة نحو 100 إلى 200 mV/V، والطين نحو 10 إلى 50. وفي جدول آخر، بتركيز 1% وبالمللي ثانية: البيريت 13.4، والجرافيت 11.2، والكالكوبيريت 9.4، والماجنتيت 2.2، والهيماتيت صفر.
+**المثال:** 16 قطبًا كل 5 أمتار، وأرض 100 أوم·متر و5 mV/V، وأسطوانة قطرها 7.5 متر ومنتصفها على عمق 7.5 متر. القراءات محسوبة بالنموذج الأمامي دون خطأ قياس.
+| الجسم | مقاومته | شحنه mV/V | مدى المقاومة الظاهرية، Dipole-Dipole | أعلى ηₐ، Dipole-Dipole | أعلى ηₐ، Wenner-Schlumberger | أعلى ηₐ، Wenner-Alpha
+${ipTable()}
+**ماذا نتعلم؟**
+- **كبريتيدات لا تراها المقاومة:** إذا كانت مقاومتها مثل الأرض حولها فلا يظهر شيء في المقاومة، ويظهر الجسم في IP وحده.
+- **الطين والكبريتيدات الموصلة:** لهما في المثال قراءات المقاومة نفسها تمامًا، ويفرق بينهما IP.
+- **الجسم المقاوم يخفي شحنه:** التيار يدور حوله، فلا يصل من 150 إلا أقل من 10. لذلك ضعف IP فوق كوارتز لا ينفي وجود كبريتيدات فيه.
+- قد تظهر بجانب جسم مشحون قيم أقل من الأرض، بل سالبة، وهي من شكل الجسم ومكان الأقطاب لا من عطل. والسالب قد يأتي أيضًا من تداخل الأسلاك.
+**كم يبقى من الجهد؟** بعد قطع التيار مباشرة، بالميكروفولت، إذا كانت ηₐ تساوي 10 mV/V، والتيار 30 مللي أمبير، والأرض 100 أوم·متر، والمسافة ${f(spM())} م:
+| المصفوفة | n = 1 | n = 3 | n = 6
+${ipSignal()}
+ثم يهبط بعد ذلك، فما يُقاس داخل النافذة أقل. لهذا يحتاج IP إلى إشارة أقوى كثيرًا من المقاومة: مستويات n صغيرة، وتلامس جيد، وتكرار.
+**في الحقل:**
+- الأوتاد الفولاذية العادية أعطت في موقعين نتائج قريبة من الأقطاب غير المستقطبة، بعد طرح جهد الأقطاب المقيس دون حقن. لم يُجرّب ذلك في أرض تلامسها أسوأ من 4 كيلو أوم.
+- لا تقس الجهد بوتد حُقن فيه التيار قبل ذلك بقليل: يبقى مشحونًا.
+- زمن الحقن والتكرار يغيران الرقم المقيس، فاكتبهما مع كل قراءة ولا تغيرهما في الموقع نفسه.
+! IP لا يكشف الذهب نفسه. هو يستجيب للكبريتيدات والجرافيت والطين، وقد تكون الكبريتيدات بلا ذهب. الحكم للعينات والحفر. وهذا البرنامج لا يقيس IP ولا يحاكيه في المسح: هذه أرقام محسوبة للشرح، ومنحنى IP في نافذة المنحنيات رسم توضيحي ثابت.
+حدود الحساب: شحن منتشر داخل الجسم، ولا يصلح لخام كتلي شديد التوصيل. وخط مستقيم وسطح مستوٍ وجسم ممتد عموديًا على الخط.
+المصادر: Oldenburg وLi (1994) للمعادلة نقلًا عن Seigel (1959)؛ Loke (2015)، الفصل 5؛ جامعة British Columbia، مقرر EOSC 350 لجدول المعادن؛ Dahlin وLeroux وNissen (2002) للأقطاب؛ Fiandaca وآخرون (2012) لزمن الحقن.
+
+### جودة القراءة: كيف نعرف خطأ كل قراءة؟
+هناك فحصان، ولكل منهما ما يراه وما يفوته:
+- **التكرار:** القياس نفسه عدة مرات. يرى التشويش السريع فقط. في مسح منشور كان الخطأ الذي يعطيه أصغر بعشر مرات من خطأ القياس المتبادل، فلا يكفي وحده.
+- **القياس المتبادل:** يُقاس الجهد مكان حقن التيار والعكس. النتيجتان متساويتان في أي أرض، فالفرق بينهما خطأ قياس.
+= R = ΔV / I    |    e = |R₁ − R₂| / 2    |    e% = 200 |R₁ − R₂| / (R₁ + R₂)
+**ماذا يرى كل فحص؟** Dipole-Dipole بمسافة 5 أمتار وn = 3، وأرض 100 أوم·متر، و30 مللي أمبير (الجهد 3.2 مللي فولت). كل الأرقام بالمئة:
+| السبب | خطأ القراءة | يظهر في التكرار | يظهر في القياس المتبادل
+${qcTable()}
+**ماذا نتعلم؟**
+- **الفرق الصغير لا يثبت أن القراءة صحيحة.** وتد أزيح نصف متر يعطي هنا خطأ 15%، ولا يراه أي من الفحصين. مع n = 1 يصل الخطأ إلى 25%. قِس أماكن الأوتاد بشريط.
+- **التلامس السيئ يخفض الجهد المقيس:** الجهد ينقسم بين الأوتاد ودخل الجهاز. القياس المتبادل يرى الفرق بين الزوجين فقط، فإذا ساء تلامس الأوتاد كلها بالقدر نفسه فلا يظهر شيء.
+= V المقيس = V · Z / (Z + R(M) + R(N))    حيث Z مقاومة دخل الجهاز
+- التكرار لا يصلح أيًا من الأخطاء الأربعة الأخيرة، مهما زاد.
+- دخل جهازنا لم يُحدد بعد، فالرقمان 10 و200 ميجا أوم مثالان من أجهزة منشورة.
+**من الأزواج إلى خطأ كل قراءة:**
+1. قِس عينة من القراءات بالطريقتين، من القوية والضعيفة معًا. لا تقس المتبادلة بعد أختها مباشرة: الوتد الذي حُقن فيه التيار يبقى مشحونًا ثواني، وأحيانًا دقائق.
+2. رتب الأزواج حسب R، وقسمها مجموعات، واحسب متوسط الخطأ (RMS) في كل مجموعة.
+3. ارسم خطًا مستقيمًا خلالها:
+= الخطأ = a + b · |R|
+a خطأ ثابت بالأوم يغلب في القراءات الضعيفة، وb نسبة تغلب في القوية. بهذا يكون لكل قراءة خطؤها، حتى التي لم تُقس مرتين.
+**لماذا لا نكتفي برقم واحد؟** جسمان، 1000 و10 أوم·متر، في أرض 100. 16 قطبًا كل 5 أمتار وDipole-Dipole، بتشويش 0.1 مللي فولت و1%، وعشر مرات بتشويش مختلف. في كل مرة تُعطى المعالجة العكسية الخطأ بطريقة أخرى:
+| الخطأ المعطى للمعالجة | ظهر الجسم المقاوم | ظهر الجسم الموصل | أجسام غير موجودة، في المرات العشر | بُعد المقطع عن الحقيقة (مرة)
+${qcInv()}
+- القراءات الضعيفة القليلة ترفع المتوسط الواحد كثيرًا، فتُهمل القراءات الجيدة ويختفي الجسمان.
+- نسبة 3% أقل من خطأ القراءات الضعيفة، فرُسم تشويشها أجسامًا غير موجودة.
+- عندما كان التشويش نصف ذلك (0.05 مللي فولت) نجحت 3% مثل نموذج الأزواج تقريبًا. فائدة الأزواج أنها تقيس الخطأ بدل أن نخمنه.
+**متى تُرفض القراءة؟** لا يوجد حد واحد متفق عليه: في الأبحاث 5% و10% و20%. أعد القياس بعد تحسين التلامس أولًا، ثم استبعد ما بقي مختلفًا، واكتب الحد الذي استخدمته وعدد ما استبعدته.
+! هذا القسم حساب للشرح. البرنامج لا يعطي خطأ لكل قراءة في المسح، وقراءاته محاكاة لا يظهر فيها أثر التلامس.
+حدود الحساب: أرض متجانسة في الجدول الأول، وتشويش عشوائي منتظم. أرقام التشويش والتلامس أمثلة، ولم يُجرّب شيء على أرض حقيقية.
+المصادر: Tso وآخرون (2017)؛ Wilkinson وآخرون (2008) لأخطاء الأماكن؛ Zhou وDahlin (2003)؛ The Groundwater Project، Electrical Imaging for Hydrogeology، الأقسام 3.1 و3.3 و4.3؛ Tomaškovičová وآخرون (2016) لدخل الجهاز؛ Pavoni وآخرون (2022) لحدود الرفض.
+
+### البرنامج أمام قراءات حقيقية منشورة
+كل ما سبق حساب أو محاكاة. هنا 70 قراءة حقيقية لثلاث نقط سبر رأسي (Schlumberger) من تقرير هيئة المساحة الجيولوجية الأمريكية USGS عن منطقة Long Beach في كاليفورنيا، ومعها الطبقات التي وجدها برنامجهم. أعطينا القراءات وحدها للمعالجة العكسية عندنا، ثم قارنا.
+| النقطة | القراءات | المقاومة الظاهرية (أوم·متر) | أكبر فرق عند تغيير M-N | خطأ مقطعنا RMS | بُعد مقطعنا عن طبقاتهم (مرة) | بُعد رقم واحد للأرض كلها (مرة)
+${usgsTable()}
+الرقم 1.00 في آخر عمودين يعني تطابقًا تامًا. المقارنة من عمق 3 إلى 27 مترًا.
+**ماذا نتعلم؟**
+- **الشكل عاد:** المقاومة تهبط مع العمق عندنا كما هبطت عندهم، والفرق المعتاد من 1.3 إلى 1.4 مرة. والمعالجة لم تخترع جسمًا غير موجود.
+- **النقط القريبة متشابهة:** النقطتان 2 و3 بينهما نحو 250 مترًا، ومقطعنا للنقطة 3 جاء أقرب قليلًا إلى طبقات النقطة 2. فالمقارنة تؤكد شكل الأرض العام، لا كل رقم.
+- **الحقل أصعب من المحاكاة:** المسافة نفسها قيست مرتين بمسافتين مختلفتين بين M وN. نصف الأزواج اختلف نحو 10% أو أكثر، والأكبر 28%. خطأ المحاكاة عندنا نحو 2% فقط. جزء من الفرق سببه طول M-N نفسه، والباقي غالبًا من تغير الأرض قرب الوتدين.
+- **المقاومة المنخفضة ليست ماء شرب:** في هذا التقرير، ما هو أقل من 4.5 أوم·متر منسوب إلى ماء شديد الملوحة من مياه البحر، ومن 4.5 إلى 10 ماء مائل للملوحة أو طين.
+! هذه ليست قراءات جهازنا ولا موقعنا. وطبقاتهم حساب أيضًا، لا بئر محفورة، فالاتفاق معها لا يثبت حقيقة الأرض. قراءات المسح في البرنامج تبقى محاكاة.
+حدود الحساب: السبر ينظر إلى مكان واحد، ففرضنا أن الطبقات مستوية وكررنا القراءات على طول خط من 48 قطبًا كل 3 أمتار، ووصلنا أجزاء المنحنى كما فعل التقرير، وأخذنا القيم بين القراءات بالتقريب. لم نجرب بعد خطًا حقيقيًا كاملًا، ولا موقعًا فيه جسم معروف.
+المصدر: Bisdorf وFitterman (2004)، تقرير USGS رقم 2004-1053، الصفحات 21 إلى 23 والجدول 1.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -406,7 +477,78 @@ In the settings, "Control": the button "Turn on calculation from the equations".
 - Targets are written as "higher" or "lower resistivity than around it", without the name of a material and without a confidence figure, because we have no published method to calculate one.
 - There are fewer targets than before, and their values are weaker. That is how the method behaves, not a fault.
 ! The readings are simulated in both cases, not field results.
-Source: Loke, Rucker, Chambers, Wilkinson and Kuras, Encyclopedia of Solid Earth Geophysics (BGS copy).`));
+Source: Loke, Rucker, Chambers, Wilkinson and Kuras, Encyclopedia of Solid Earth Geophysics (BGS copy).
+
+### Induced polarization: what does it add for mining?
+Resistivity tells how much current passes. Induced polarization, IP, tells something else: does the ground store charge and give it back after the current stops? Scattered conductive minerals, such as sulphides, and clay both do.
+= σ_η = σ · (1 − η)    |    ηₐ = (V_η − V) / V_η
+η is the chargeability: a fraction from 0 to below 1, times 1000 for mV/V. V_η is the voltage just before the current stops, and V what it would be if the ground stored no charge. ηₐ is the apparent chargeability that a reading gives, a mixture of all the ground like apparent resistivity.
+**Units:** an instrument adds up the area of the decay curve between two times and divides it by the injection voltage, which gives milliseconds (ms). Dividing by the length of the window gives mV/V. The two numbers are equal only under one particular calibration, so do not compare numbers from two instruments or two timings.
+**Published values:** scattered sulphides about 100 to 200 mV/V, clay about 10 to 50. In another table, at a concentration of 1% and in milliseconds: pyrite 13.4, graphite 11.2, chalcopyrite 9.4, magnetite 2.2, hematite zero.
+**Example:** 16 electrodes every 5 m, ground of 100 Ω·m and 5 mV/V, and a cylinder 7.5 m wide with its middle at a depth of 7.5 m. The readings are calculated with the forward model, without measuring error.
+| Body | Its resistivity | Its charge mV/V | Range of apparent resistivity, Dipole-Dipole | Highest ηₐ, Dipole-Dipole | Highest ηₐ, Wenner-Schlumberger | Highest ηₐ, Wenner-Alpha
+${ipTable()}
+**What do we learn?**
+- **Sulphides that resistivity does not see:** when they have the resistivity of the ground around them, nothing shows in the resistivity, and the body shows in IP alone.
+- **Clay and conductive sulphides:** in this example their resistivity readings are exactly the same, and IP tells them apart.
+- **A resistive body hides its charge:** the current goes around it, so less than 10 of its 150 arrives. Weak IP over quartz therefore does not rule out sulphides in it.
+- Beside a charged body there can be values below those of the ground, even negative ones. They come from the shape of the body and the place of the electrodes, not from a fault. Negative values can also come from coupling between the cables.
+**How much voltage is left?** Just after the current stops, in microvolts, for ηₐ of 10 mV/V, a current of 30 mA, ground of 100 Ω·m and a spacing of ${f(spM())} m:
+| Array | n = 1 | n = 3 | n = 6
+${ipSignal()}
+It then decays, so less than this is measured inside the window. IP therefore needs a much stronger signal than resistivity: small levels n, good contact and stacking.
+**In the field:**
+- Ordinary steel stakes gave results close to non-polarizable electrodes at two sites, after the voltage of the electrodes themselves, measured without injection, was taken away. This was not tried where the contact is worse than 4 kΩ.
+- Do not measure voltage with a stake that carried the current shortly before: it stays charged.
+- Injection time and stacking change the measured number, so write them with every reading and keep them the same over a site.
+! IP does not detect gold itself. It responds to sulphides, graphite and clay, and sulphides may hold no gold. Samples and drilling decide. This program neither measures IP nor simulates it in a survey: these numbers are calculated for explanation, and the IP curve in the curves window is a fixed illustration.
+Limits of the calculation: charge spread through the body, so not massive, highly conductive ore; a straight line, a flat surface and a body that extends across the line.
+Sources: Oldenburg and Li (1994) for the equation, after Seigel (1959); Loke (2015), chapter 5; University of British Columbia, course EOSC 350, for the table of minerals; Dahlin, Leroux and Nissen (2002) for the electrodes; Fiandaca and others (2012) for the injection time.
+
+### Quality of a reading: how do we know the error of each one?
+There are two checks, and each one sees some things and misses others:
+- **Repeats:** the same measurement several times. It sees fast noise only. In a published survey its error was ten times smaller than the reciprocal error, so it is not enough alone.
+- **Reciprocal reading:** voltage is measured where the current was injected, and the other way round. Both results are equal in any ground, so their difference is measuring error.
+= R = ΔV / I    |    e = |R₁ − R₂| / 2    |    e% = 200 |R₁ − R₂| / (R₁ + R₂)
+**What does each check see?** Dipole-Dipole with a spacing of 5 m and n = 3, ground of 100 Ω·m, 30 mA (a voltage of 3.2 mV). All numbers in percent:
+| Cause | Error of the reading | Seen in repeats | Seen in the reciprocal reading
+${qcTable()}
+**What do we learn?**
+- **A small difference does not prove that the reading is right.** A stake half a metre out of place gives an error of 15% here, and neither check sees it. With n = 1 the error reaches 25%. Measure the places of the stakes with a tape.
+- **Poor contact lowers the measured voltage:** the voltage is shared between the stakes and the input of the instrument. The reciprocal reading sees only the difference between the two pairs, so if all stakes are equally poor nothing shows.
+= V measured = V · Z / (Z + R(M) + R(N))    where Z is the input resistance of the instrument
+- Repeats mend none of the last four errors, however many there are.
+- The input of our instrument is not decided yet, so 10 and 200 MΩ are examples from published instruments.
+**From pairs to the error of each reading:**
+1. Measure a sample of the readings both ways, strong and weak ones. Do not take the reciprocal straight after its twin: a stake that carried current stays charged for seconds, sometimes minutes.
+2. Put the pairs in order of R, divide them into groups, and work out the mean error (RMS) of each group.
+3. Draw a straight line through them:
+= error = a + b · |R|
+a is a fixed error in ohm that rules the weak readings, and b a share that rules the strong ones. Every reading then has its own error, also those not measured twice.
+**Why not one number?** Two bodies, 1000 and 10 Ω·m, in ground of 100. 16 electrodes every 5 m and Dipole-Dipole, with noise of 0.1 mV and 1%, ten times with different noise. Each time the inversion is given the error in another way:
+| Error given to the inversion | Resistive body found | Conductive body found | Bodies that do not exist, in the ten times | Distance of the section from the truth (times)
+${qcInv()}
+- The few weak readings raise the single mean a great deal, so the good readings are ignored and both bodies disappear.
+- 3% is less than the error of the weak readings, so their noise was drawn as bodies that do not exist.
+- With half of that noise (0.05 mV) 3% worked nearly as well as the model of the pairs. The use of the pairs is that they measure the error instead of guessing it.
+**When is a reading rejected?** There is no single agreed limit: published work uses 5%, 10% and 20%. Measure again after improving the contact first, then leave out what still differs, and write down the limit you used and how many you left out.
+! This section is a calculation for explanation. The program gives no error for each reading in a survey, and its readings are simulated and show no effect of contact.
+Limits of the calculation: uniform ground in the first table, and regular random noise. The figures of noise and contact are examples, and nothing was tried on real ground.
+Sources: Tso and others (2017); Wilkinson and others (2008) for errors of place; Zhou and Dahlin (2003); The Groundwater Project, Electrical Imaging for Hydrogeology, sections 3.1, 3.3 and 4.3; Tomaškovičová and others (2016) for the input of the instrument; Pavoni and others (2022) for the limits of rejection.
+
+### The program against real published readings
+Everything above is calculated or simulated. Here are 70 real readings of three vertical soundings (Schlumberger) from a report of the U.S. Geological Survey (USGS) on the Long Beach area in California, with the layers that their program found. Our inversion was given the readings only, and then the two were compared.
+| Sounding | Readings | Apparent resistivity (Ω·m) | Greatest change with another M-N | RMS of our section | Our section against their layers (times) | One value for all the ground (times)
+${usgsTable()}
+In the last two columns 1.00 means full agreement. Compared from 3 to 27 m of depth.
+**What do we learn?**
+- **The shape came back:** the resistivity falls with depth in our section as it does in theirs, and the usual difference is 1.3 to 1.4 times. The inversion invented no body.
+- **Neighbours look alike:** soundings 2 and 3 are about 250 m apart, and our section of sounding 3 came out a little closer to the layers of sounding 2. So the comparison confirms the general shape of the ground, not every number.
+- **The field is harder than the simulation:** the same spacing was measured twice with two distances between M and N. Half of the pairs differ by about 10% or more, and the greatest by 28%. The error of our simulation is only about 2%. Part of the difference comes from the length of M-N itself, and the rest probably from changes of the ground near the two stakes.
+- **Low resistivity is not drinking water:** in this report values below 4.5 Ω·m are put down to very salty sea water, and 4.5 to 10 to brackish water or clay.
+! These are not readings of our instrument or of our site. Their layers are a calculation too, not a drilled well, so agreeing with them does not prove what the ground is. The readings of a survey in the program are still simulated.
+Limits of the calculation: a sounding looks at one place, so flat layers were assumed and the readings repeated along a line of 48 electrodes every 3 m; the parts of the curve were joined as in the report, and values between the readings were interpolated. A whole real line, or a site with a known body, has not been tried yet.
+Source: Bisdorf and Fitterman (2004), USGS Open-File Report 2004-1053, pages 21 to 23 and table 1.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
@@ -494,8 +636,8 @@ window.ERT_BOOKS.lawsAcademic = function(ctx){
 عند حقن نبضة تيار ثنائية القطب (+I لفترة T_on، ثم قطع التيار OFF، ثم −I لفترة T_on):
 - يلغي تبديل القطبية جهد الاستقطاب الذاتي الطبيعي للأرض (Self-Potential SP) والانجراف الخطي للأقطاب.
 - في فترة السكون OFF ينخفض الجهد تدريجياً بدل الهبوط الفوري إذا وُجدت معادن كبريتيدية (بيريت، كالكوبيريت، جالينا، عروق ذهب كبريتيدية) أو طين غشائي:
-= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms أو mV/V]
-حيث **V_p** الجهد الأولي قبل القطع مباشرة، و**V_s(t)** الجهد الثانوي المضمحل بين الزمنين t₁ وt₂.
+= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms]
+حيث **V_p** الجهد الأولي قبل القطع مباشرة، و**V_s(t)** الجهد الثانوي المضمحل بين الزمنين t₁ وt₂. وبالقسمة على زمن النافذة (t₂ − t₁) تصبح mV/V. هذا الإصدار لا يقيس IP؛ التفصيل في آخر قسم من كتيب المصفوفات.
 
 ## 3. معادلات الخط المنحني والضوضاء والتكديس ومعيار Nyquist
 ### أ. الخط المنحني بالمسافات الجيوديسية الفعلية
@@ -536,7 +678,8 @@ A 10 °C rise in aquifer temperature reduces water resistivity by roughly 22%.
 @@PAGEBREAK@@
 ## 2. Time-Domain Induced Polarization (IP) & Chargeability
 Bipolar current cycles (+I for T_on, OFF window, −I for T_on) automatically cancel natural earth Self-Potential (SP) and linear electrode drift. During the OFF window, disseminated sulfides (pyrite, chalcopyrite, galena, mineralized quartz veins) or membrane clays sustain a measurable secondary decay voltage:
-= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms or mV/V]
+= M = (1 / V_p) · ∫[t₁ → t₂] V_s(t) dt    [ms]
+Divided by the length of the window (t₂ − t₁) it becomes mV/V. This version does not measure IP; more in the last section of the arrays chapter.
 
 ## 3. Bent-Line Geodesic K, Stacking Noise Law & Spatial Nyquist
 - **Bent-Line Correction:** Inter-electrode distances on curved lines are calculated directly from true geographic coordinates (\`distanceLL\`) inside both K and the median-depth integral.
@@ -561,14 +704,15 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 
 ## 2. جدول النطاقات الجيولوجية المرجعية (إرشادي وليس قاطعاً دون جيولوجيا الموقع)
 | المادة أو البنية الجيولوجية | نطاق المقاومة النموذجي (Ω·m) | استجابة IP المتوقعة | ملاحظة التفسير العلمي
-| مياه مالحة جداً / سبخة | 0.5 – 5 | منخفضة جداً | تتداخل رقمياً مع الخامات الموصلة الكثيفة
-| طين مشبع / مارل | 5 – 25 | منخفضة إلى متوسطة | انخفاض المقاومة لا يعني ماءً صالحاً للشرب
-| مياه جوفية عذبة في رمل وحصى | 20 – 120 | منخفضة | يُؤكَّد ببيانات الآبار المجاورة ومنحنى VES
-| تربة زراعية جافة / طمي جاف | 100 – 450 | منخفضة | تعتمد بشدة على الرطوبة الموسمية
-| حجر رملي / جيري متشقق | 250 – 1,500 | منخفضة | تنخفض المقاومة داخل الشقوق المبللة
-| صخر جيري صلد / جرانيت / بازلت / كوارتز نقي | 1,000 – 10,000+ | منخفضة (مرتفعة مع الكبريتيدات) | يتشابه الصخر الجاف الصلد رقمياً مع الفراغ الهوائي
-| فراغ هوائي جاف / كهف / نفق مفرغ | > 1,500 – 100,000+ | معدومة | إذا امتلأ الفراغ بالماء أو الطين تنقلب مقاومته لمنخفضة جداً
-| عروق كبريتيدية / تمعدن فلزي | 1 – 50 (أو مرتفعة في الكوارتز) | مرتفعة جداً (بطء اضمحلال) | الدليل الأقوى هو اجتماع شذوذ المقاومة مع شذوذ IP
+| ماء البحر / طبقة ماؤها مالح | 0.2 / نحو 5 | منخفضة جداً | تتداخل رقمياً مع الخامات الموصلة الكثيفة
+| طين / مارل | 1 – 20 (في مواقع مصرية حتى 40) | منخفضة إلى متوسطة | انخفاض المقاومة لا يعني ماءً صالحاً للشرب
+| رمل مشبع بالماء | 20 – 200 | منخفضة | يتداخل مع الطين الرملي؛ يُؤكَّد ببئر مجاورة ومنحنى VES
+| رمل أو حصى جاف | 50 – 2,000 | منخفضة | تعتمد بشدة على الرطوبة الموسمية
+| حجر جيري مسامي / متشقق فيه ماء | 100 – 1,000 / 11 – 93 | منخفضة | تنخفض المقاومة داخل الشقوق المبللة
+| حجر جيري مصمت / صخور نارية ومتحولة | 1,000 – 1,000,000 / 50 – 1,000,000 | منخفضة (مرتفعة مع الكبريتيدات) | يتشابه الصخر الجاف الصلد رقمياً مع الفراغ الهوائي
+| فراغ هوائي جاف / كهف / نفق مفرغ | الهواء لا يوصل؛ في المقطع يظهر أقل كثيرًا (كهف قرب القطامية: أكثر من 830) | معدومة | إذا امتلأ الفراغ بالماء أو الطين تنقلب مقاومته لمنخفضة جداً
+| كبريتيدات كتلية / منتشرة | أقل من 1 للمعدن نفسه / مثل الصخر حولها أو أعلى | مرتفعة جداً (بطء اضمحلال) | اجتماع شذوذ المقاومة مع شذوذ IP دليل أقوى من أحدهما، ولا يثبت الذهب: البيريت بلا ذهب والجرافيت يعطيان IP أيضًا
+المصادر: US EPA (CLU-IN) للطين والرمل والحجر الجيري والصخور؛ Loke (2015) لماء البحر والكبريتيدات؛ Zarif وآخرون (2022) وAmmar وKamal (2018) للمواقع المصرية؛ El-Qady وآخرون (2005) للكهف. عمود IP وصف عام. الحدود تتداخل، وقد تخرج أرض حقيقية عنها. الخطوات العملية لكل مجال في دليل العمل الحقلي، الفصل 5.
 
 @@PAGEBREAK@@
 ## 3. ظاهرتا التكافؤ (Equivalence) والإخفاء (Suppression) والتأثيرات الجانبية 3D
@@ -586,14 +730,15 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 
 ## 2. Reference Geological Resistivity Ranges (Indicative Only — Requires Site Geology)
 | Geological Material / Structure | Typical Resistivity (Ω·m) | Expected IP Response | Scientific Interpretation Note
-| Saline water / Sabkha brine | 0.5 – 5 | Very Low | Overlaps numerically with massive sulfides
-| Saturated clay / Marl | 5 – 25 | Low to Moderate | Low resistivity does not guarantee potable water
-| Fresh groundwater in sand/gravel | 20 – 120 | Low | Confirm with nearby wells and VES curve
-| Dry topsoil / dry silt | 100 – 450 | Low | Strongly sensitive to seasonal moisture
-| Fractured sandstone / limestone | 250 – 1,500 | Low | Resistivity drops inside wet fracture zones
-| Tight limestone / granite / quartz | 1,000 – 10,000+ | Low (High if sulfide-bearing) | Massive dry rock overlaps numerically with air voids
-| Air-filled dry cavity / cave / tunnel | > 1,500 – 100,000+ | Near Zero | Water- or clay-filled cavities invert to very low resistivity
-| Sulfide veins / metallic mineralization | 1 – 50 (or high inside quartz) | Very High (Slow decay) | Coincident resistivity + IP anomaly is the strongest diagnostic
+| Seawater / layer with saline water | 0.2 / about 5 | Very Low | Overlaps numerically with massive sulfides
+| Clay / Marl | 1 – 20 (up to 40 at Egyptian sites) | Low to Moderate | Low resistivity does not guarantee potable water
+| Sand saturated with water | 20 – 200 | Low | Overlaps with sandy clay; confirm with a nearby well and the VES curve
+| Dry sand or gravel | 50 – 2,000 | Low | Strongly sensitive to seasonal moisture
+| Porous limestone / fractured with water | 100 – 1,000 / 11 – 93 | Low | Resistivity drops inside wet fracture zones
+| Dense limestone / igneous and metamorphic rocks | 1,000 – 1,000,000 / 50 – 1,000,000 | Low (High if sulfide-bearing) | Massive dry rock overlaps numerically with air voids
+| Air-filled dry cavity / cave / tunnel | Air does not conduct; in a section it appears much lower (a cave near Kattamya, Cairo: over 830) | Near Zero | Water- or clay-filled cavities invert to very low resistivity
+| Massive / scattered sulfides | below 1 for the mineral itself / as the rock around them, or higher | Very High (Slow decay) | Resistivity and IP anomalies together are stronger evidence than one alone, but do not prove gold: barren pyrite and graphite give IP too
+Sources: US EPA (CLU-IN) for clay, sand, limestone and rocks; Loke (2015) for seawater and sulfides; Zarif and others (2022) and Ammar and Kamal (2018) for the Egyptian sites; El-Qady and others (2005) for the cave. The IP column is a general description. The ranges overlap, and real ground may fall outside them. The practical steps for each field of work are in the field manual, chapter 5.
 
 @@PAGEBREAK@@
 ## 3. Equivalence, Suppression & 3D Off-Line Artifacts
@@ -609,7 +754,7 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 };
 
 window.ERT_BOOKS.fieldAcademic = function(ctx){
-  const { T } = ctx;
+  const { T, fieldTable, twinTable, firstTable, stakeErrTable } = ctx;
   return T(`## 1. استطلاع الموقع وتجنب مصادر التشويش الثقافي (Cultural Noise)
 قبل فرد الكابلات، امسح المنطقة بصرياً لتحديد مصادر التشويش:
 - **خطوط الضغط العالي وأبراج الكهرباء:** ابتعد عنها قدر الإمكان أو وجّه خط المسح متعامداً عليها مع ضبط \`T_on = 1000 ms\` وتكديس \`×4–×8\`.
@@ -622,6 +767,7 @@ window.ERT_BOOKS.fieldAcademic = function(ctx){
 | رمل صحراوي جاف | غرس 30–35 سم + 0.5 لتر ماء مملح (30 جم ملح/لتر) + انتظار 5 دقائق | يخفض Rc من >15 kΩ إلى < 2 kΩ
 | صخر جيري أو جرانيت مكشوف | حفر ثقب صغير أو استخدام إسفنجة/طين بنتونيت مبلل بمحلول ملحي + وضع صخرة للتثبيت | يضمن اتصالاً مستقراً دون قفزات ضوضاء
 | تربة حصوية مفككة | غرس وتدين متوازيين على بعد 15 سم وربطهما معاً بنفس مشبك الكابل | يخفض مقاومة التلامس إلى النصف
+مع مسافة صغيرة بين الأقطاب، الغرس العميق يغيّر القراءة نفسها: انظر الجدول في الفصل 6.
 
 @@PAGEBREAK@@
 ## 3. قواعد نشر الأقطاب البعيدة (Remote Electrodes) في Pole-Dipole وPole-Pole
@@ -631,7 +777,110 @@ window.ERT_BOOKS.fieldAcademic = function(ctx){
 ## 4. الطبوغرافيا والمناخ وسلامة الفريق الميداني
 - **الطبوغرافيا:** إذا زاد ميل الأرض عن 10% سجّل ارتفاع كل قطب (بميزان القامة أو RTK GPS) وأدخله في ملف RES2DINV لأن التضاريس الحادة تخلق شذوذات زائفة (الوديان تبدو موصلة والقمم تبدو مقاومة!).
 - **الطقس والرعد:** أوقف المسح فوراً وافصل الكابلات عند اقتراب عاصفة رعدية؛ كابلات الأقطاب الطويلة تعمل كموصلات صواعق خطيرة.
-- **التوثيق الميداني:** التقط صورة للخط واحفظ دبابيس GPS للقطب الأول والأخير ولكل عائق أو معلم سطحي.`,
+- **التوثيق الميداني:** التقط صورة للخط واحفظ دبابيس GPS للقطب الأول والأخير ولكل عائق أو معلم سطحي.
+
+@@PAGEBREAK@@
+## 5. دليل لكل مجال: ذهب وكوارتز، فراغات، مياه جوفية، تعدين
+! المقاومة لا تسمي المادة. المقطع يقول أين تختلف الأرض، والعينة أو البئر تقول ما هي.
+### مادتان مختلفتان والقراءات نفسها
+كل صف أرضان مختلفتان، حُسبت لهما قراءات 16 قطبًا كل 5 أمتار بمصفوفة Full Matrix. الأرقام بجانب المواد أوم·متر، والعمق بالمتر من أعلى الجسم إلى أسفله:
+| الأرض الأولى | عمقها | الأرض الثانية | عمقها | متوسط الفرق (RMS) | أكبر فرق
+${twinTable()}
+متوسط الفرق أصغر من خطأ قياس 3%، والأرض الحقيقية أقل انتظامًا من هذا المثال، فلا يُعتمد على المسح وحده للتفريق بين الأرضين. يكفي أن يتغير سمك الجسم ليأخذ مكان مادة أخرى. لذلك يحتاج كل مجال إلى دليل ثانٍ غير المقاومة.
+### المصفوفة والمسافة والخطوط
+32 قطبًا، بأعماق أزرار التخصصات وعرض مفترض للهدف. النسبة هي ما يعود من الهدف بعد المعالجة، كما في كتاب المصفوفات:
+| الهدف | منتصفه وعرضه (م) | المصفوفة | البديل | المسافة (م) | طول الخط (م) | أكبر بعد بين الخطوط (م)
+${fieldTable()}
+- **بعد الخطوط:** لا يزيد على مثلي المسافة بين الأقطاب إذا أردت مجسمًا 3D (Loke 2015).
+- **عدد الخطوط** = الطول الذي تريد تغطيته ÷ البعد بينها + 1، ولا يقل عن ثلاثة خطوط متوازية: الجسم الذي يظهر في خط واحد قد يكون بجانبه لا تحته.
+- **الاتجاه:** الخطوط عمودية على العرق أو الصدع، وخط متعامد فوق كل هدف مهم.
+- الفروق الأقل من 3 نقاط بين مصفوفتين تساوٍ. Pole-Dipole تصل إلى العمق نفسه بخط أقصر، وتحتاج إلى قطب بعيد.
+### ذهب وكوارتز
+- **ما نبحث عنه:** عرق الكوارتز أو نطاق التغير حوله، لا الذهب نفسه.
+- **قيم منشورة:** عرق ذهب في البرازيل ظهر أعلى من 1,000 أوم·متر مع IP أعلى من 30 mV/V (Moreira 2016). وفي موقع برازيلي آخر الصخر نفسه من 1,100 إلى 9,000، والتمعدن قد يكون أعلى أو أقل منه حسب الكبريتيدات والمسام (Seimetz 2023).
+- **مثال خطوط:** ثلاثة خطوط متوازية كل 10 أمتار، والأقطاب كل 5، وDipole-Dipole (Moreira 2016).
+- **ما يخدع:** عرق كوارتز بلا ذهب، وسد ناري، وشق جاف، وصخر سليم وسط صخر متحلل. في الموقع الأول ظهر جسم ثانٍ مشابه ولم يجد الفحص الحقلي ما يؤكده.
+- **ما يؤكد:** خريطة جيولوجية، وIP بجهاز يقيسه، ثم خندق أو بئر وتحليل عينة.
+### فراغات وكهوف
+- **ما نبحث عنه:** فراغ جاف مقاومته أعلى من الصخر، أو مملوء بماء أو طين مقاومته أقل منه.
+- **قيم منشورة:** قرب القطامية شرق القاهرة أرض من 19 إلى 40 أوم·متر، وفوق الكهف أكثر من 830 (El-Qady 2005). وفي كهف مملوء بالماء استُخدم للماء 10 وللحجر الجيري من 500 إلى 100,000 (Negri 2025).
+- **ما يخدع:** كتلة صخر مصمت وسط أرض ألين تشبه الفراغ. والشقوق حول الكهف تجعله يبدو أكبر. والكهف المملوء بالماء قد يظهر أعمق أو أكبر من حقيقته، أو أصغر إذا كان فوقه هواء.
+- **ما يؤكد:** رادار أرضي GPR أو جاذبية دقيقة، ثم ثقب استكشافي. **لا تقل إن الأرض آمنة لأن المقطع لم يُظهر فراغًا:** الفراغ الصغير بالنسبة إلى عمقه لا يظهر.
+### مياه جوفية
+- **ما نبحث عنه:** طبقة مشبعة، سمكها وعمقها. تعطي المقاومة ملوحة تقريبية فقط، لا صلاحية الماء للشرب.
+- **قيم منشورة من مصر:** في وادي النطرون حجر رملي مشبع من 130 إلى 150 أوم·متر، وخزان من رمل وطين من 12 إلى 15، وطين من 1 إلى 15، وماء مالح نحو 5 (Zarif 2022). وشرق بني سويف حجر جيري متشقق ماؤه مائل للملوحة من 11 إلى 93، وطين من 2 إلى 40 (Ammar 2018).
+- **فلا يوجد رقم واحد للماء:** الحجر الرملي المشبع في موقع أعلى مقاومة من الحجر الجيري المشبع في آخر.
+- **ما يخدع:** الطين يشبه الماء. وفي طبقة رقيقة لا يعرف المسح إلا السمك ÷ المقاومة (التكافؤ)، فلا يُحسب سمك الخزان دون بئر.
+- **ما يؤكد:** قياس بجانب بئر معروفة أولًا لمعرفة قيمة كل طبقة هناك (هذا ما فعلته الدراستان)، ثم بئر اختبار وتحليل ماء.
+### تعدين
+- **ما نبحث عنه:** جسم موصل إذا كانت الكبريتيدات متصلة، أو أثر IP فقط إذا كانت منتشرة.
+- **قيم منشورة:** معادن الكبريتيد الفلزية أقل من 1 أوم·متر عادة، والجرافيت منخفض أيضًا (Loke 2015). الكبريتيدات المنتشرة قد لا تغير المقاومة أبدًا.
+- **ما يخدع:** الطين، والصدع المبلل، والماء المالح، والجرافيت، وماسورة أو سور معدني.
+- **ما يؤكد:** IP بجهاز يقيسه (هذا الإصدار لا يقيسه)، ومغناطيسية لبعض الخامات، ثم حفر وتحليل. IP لا يفرق بين كبريتيد فيه ذهب وآخر بلا ذهب.
+! الأهداف التي يعرضها البرنامج محاكاة من أرض افتراضية، وليست نتائج ميدانية.
+حدود الحساب: أرض بسيطة، وأجسام ممتدة عموديًا على الخط، وسطح مستوٍ. أعماق الجدول وعروضه أمثلة. لم يُجرّب شيء على أرض حقيقية.
+المصادر: Loke (2015)، الأقسام 1.2 و8.2 و8.5؛ US EPA (CLU-IN)؛ Moreira وآخرون (2016)؛ Seimetz وآخرون (2023)؛ El-Qady وآخرون (2005)؛ Negri وBarbolla (2025)؛ Zarif وآخرون (2022)؛ Ammar وKamal (2018).
+
+@@PAGEBREAK@@
+## 6. التجربة الميدانية الأولى: خطة آمنة
+! للدراسة فقط. الجهاز لم يُصنع بعد، وهذا البرنامج لا يشغّل أي خرج. لا تبدأ أي خطوة فيها تيار قبل موافقة مكتوبة من مهندس سلامة كهربائية مؤهل على الجهاز وعلى هذه الخطة.
+### لماذا لا نعتبر 60 أو 120 فولت آمنة؟
+مقاومة الجلد المبلل قد تنزل إلى نحو 1,000 أوم. بقانون أوم، 60 فولت تمرر نحو 60 مللي أمبير، و120 فولت تصل إلى حد الجهاز نفسه (100 مللي أمبير). والمنشور في تدريب السلامة أن التيار من 50 إلى 150 مللي أمبير لمدة ثانية قد يوقف التنفس وقد يقتل (eLCOSH 2002). الصفحة لا تفرق بين التيار المستمر والمتردد؛ هذا سؤال لمهندس السلامة.
+### قبل الخروج إلى الموقع
+- موافقة مهندس السلامة، وإذن صاحب الأرض، وخرائط الكهرباء والغاز والمياه تحت الأرض. لا تُغرس أوتاد فوق مرفق غير معروف مكانه.
+- شخصان على الأقل: واحد عند الجهاز وواحد يراقب الخط، وبينهما كلمة متفق عليها. لا حقن قبل أن يؤكد المراقب أن الجميع بعيدون عن الأقطاب.
+- زر الطوارئ مجرَّب، والكابلات بلا جرح في العزل، وحذاء وقفاز عازلان.
+- ورقة مكتوب فيها القراءات المتوقعة، قبل القياس لا بعده.
+### الترتيب: لا تنتقل إلى مرحلة قبل نجاح السابقة
+| المرحلة | ماذا نفعل | متى تنجح
+| 1. طاولة، بلا أرض | نقيس مقاومات معروفة القيمة بدل الأرض | الفرق عن القيمة المعروفة لا يزيد على 5% (ASTM G57)؛ وبعض الجهات تقبل 10%
+| 2. خط قصير، 4 أقطاب | أرض مفتوحة بلا معدن. تكرار، ثم قياس متبادل، ثم عكس A مع B وM مع N | القراءات الثلاث متفقة في حدود خطأ الأزواج، ولا قراءة سالبة
+| 3. خط كامل، 16 قطبًا | المكان نفسه. تلامس كل وتد، ثم المسح مرتين | المسحان متفقان، ونموذج الخطأ من الأزواج معروف
+| 4. مكان معروف | خط فوق الجسم المعروف، وخط مثله بعيد عنه | الجسم يظهر في مكانه في الأول، ولا يظهر شيء مثله في الثاني
+**المقاومات على الطاولة:** في أرض 100 أوم·متر ومسافة 2 متر، قراءات 16 قطبًا بمصفوفة Full Matrix مقاومتها من 0.012 إلى 8 أوم. فالمقاومة الكبيرة (200 أوم أو أكثر) وحدها لا تختبر المدى الذي نعمل فيه؛ نحتاج أيضًا إلى مقاومات أقل من 1 أوم، بأربعة أسلاك.
+### اختيار المكان المعروف
+الأفضل مكانان: بئر معروفة الطبقات، وعبّارة أو نفق صرف فارغ معروف العمق، بإذن صاحبه. لا تختر خط غاز أو كهرباء. الجدول: أكبر تغير في أي قراءة بسبب جسم عرضه وارتفاعه مسافة واحدة بين الأقطاب، في أرض 100 أوم·متر و16 قطبًا:
+| عمق أعلى الجسم (بالمسافة) | فراغ طويل، Dipole-Dipole | فراغ طويل، Wenner-Alpha | فراغ قصير، Dipole-Dipole | معدن طويل، Dipole-Dipole | معدن قصير، Dipole-Dipole
+${firstTable()}
+- «طويل» = يمتد عموديًا على الخط، مثل نفق. «قصير» = مثل كرة أو برميل.
+- **الجسم القصير أضعف بكثير.** برميل مدفون هدف أول سيئ، ونفق يعبر الخط هدف جيد.
+- اختر جسمًا أعلاه لا ينزل عن مسافة واحدة بين الأقطاب، وتغيره المتوقع أكبر من ثلاثة أمثال خطأ الأزواج (هذا الحد اختيارنا).
+- **بجانب البئر:** لا تنتظر تطابقًا كاملًا. في اختبارنا على طبقتين وجدت المعالجة الحد عند 1.6 إلى 2.0 مسافة وحقيقته 1.5.
+- **مثال منشور:** في موقع اختبار بجامعة أحمدو بللو في نيجيريا، بخط 42 مترًا ومسافة متر، ظهرت براميل مدفونة أعمق نحو متر، ولم يظهر محرك سيارة على 1.2 متر، وظهر جسم بلاستيك على 0.6 وحقيقته 0.8 (Alao 2024). وحسابنا التقريبي لبرميل واحد أعلاه على متر يعطي تغيرًا نحو 4% فقط، أضعف مما يوحي به البحث، ولم نعرف السبب.
+### عمق الوتد مع المسافات الصغيرة
+البرنامج يحسب الوتد نقطة على السطح. الغرس العميق يخفض القراءة. في كل خانة: Dipole-Dipole عند n = 1، ثم Wenner-Alpha:
+| عمق الغرس (سم) | المسافة 1 م | المسافة 2 م | المسافة 5 م
+${stakeErrTable()}
+القاعدة المنشورة: لا يزيد عمق الغرس على 5% من المسافة (ASTM G57)، أي 5 سم لمسافة متر. إن احتاج التلامس إلى غرس أعمق، فكبّر المسافة أو بلّل الأرض.
+### توقف فورًا إذا
+- اقترب شخص أو حيوان من الخط، أو غاب المراقب عن مكانه.
+- سمعت رعدًا أو بدأ المطر. افصل الكابلات دون لمس معدن مكشوف، بعد إيقاف الخرج.
+- شعر أحد بوخز، مهما كان خفيفًا. لا يُعاد التشغيل قبل أن يفحصه مهندس السلامة.
+- ظهر جرح في كابل، أو سقط وتد، أو قفز التيار، أو ظهر قفل عطل. القفل لا يُفك قبل معرفة السبب.
+لا تلمس وتدًا أو تنقله إلا بعد إيقاف الخرج وضغط زر الطوارئ وتأكيد ذلك بالكلام.
+### متى تُرفض القراءة
+| العلامة | السبب الأقرب | ماذا نفعل
+| فرق المتبادل أكبر من 10% (حد البداية؛ المنشور من 5 إلى 20%) | تلامس أو إشارة ضعيفة | أصلح التلامس، زد التكرار، ثم أعد؛ وإن بقي تُستبعد
+| الجهد أقل من عشرة أمثال تشويش الموقع | إشارة ضعيفة | مسافة أكبر بين M وN أو مصفوفة أقوى
+| قراءة سالبة | وصلة معكوسة أو تلامس سيئ أو معدن مدفون | افحص الوصلات أولًا؛ لا تحذف الإشارة السالبة وتكمل
+| التيار تغير أثناء القياس | وتد يجف أو سلك مفكوك | تُرفض دائمًا
+| كل قراءات وتد واحد شاذة | مكان الوتد أو تلامسه | قس مكانه؛ التكرار والمتبادل لا يكشفان خطأ المكان
+الحد 10% والعشرة أمثال اختيارنا للبداية، ويتغيران بعد معرفة تشويش الموقع. لا تُمسح القراءة المرفوضة: تُحفظ ومعها السبب.
+**لا تُعد القراءة لأنها لا توافق التوقع.** إذا خالف المقطع ما نعرفه تحت الأرض ونجحت كل الفحوص، فالنتيجة أن الطريقة أو الجهاز لم ينجح هنا، ويُكتب ذلك.
+### ورقة التجربة
+| البند | يُكتب في الموقع
+| التاريخ والمكان والطقس وآخر مطر | ........................
+| اسم من يشغّل ومن يراقب | ........................
+| الجسم المعروف: عمقه وعرضه ومصدر المعلومة | ........................
+| المصفوفة والمسافة وعمق الغرس | ........................
+| الجهد والتيار وعدد التكرارات | ........................
+| تلامس كل وتد | ........................
+| خطأ الأزواج a وb | ........................
+| القراءات المرفوضة وسببها | ........................
+| المتوقع، ثم المقيس | ........................
+| القرار: نجحت، أو لم تنجح، أو تُعاد ولماذا | ........................
+حدود الحساب: أرض متجانسة، وسطح مستوٍ، والجسم القصير محسوب بتقريب الكرة. أرقام الجسم الطويل قد تتغير بنحو الثلث مع دقة حدوده. لم يُجرّب شيء من هذا على أرض أو جهاز حقيقي.
+المصادر: eLCOSH (2002)؛ ABEM Terrameter LS 2؛ AGI؛ جامعة أوكلاند (2010)؛ ASTM G57؛ Louisiana DOTD TR 429؛ Alao وآخرون (2024).`,
 `## 1. Site Reconnaissance & Avoiding Cultural Noise
 Before laying cables, walk the site to map cultural interference:
 - **Overhead Powerlines:** Keep distance or orient survey lines perpendicular to powerlines using \`T_on = 1000 ms\` and \`4×–8×\` stacking.
@@ -644,6 +893,7 @@ Before laying cables, walk the site to map cultural interference:
 | Dry desert sand | Drive 30–35 cm + 0.5 L brine (30 g salt/L) + wait 5 min | Drops Rc from >15 kΩ to < 2 kΩ
 | Exposed limestone / granite | Wet bentonite/salt sponge pad weighted with stone | Stable contact without erratic noise spikes
 | Loose gravel / cobbles | Drive two stakes 15 cm apart and jumper together | Cuts contact resistance roughly in half
+With a small electrode spacing a deep stake changes the reading itself: see the table in chapter 6.
 
 @@PAGEBREAK@@
 ## 3. Remote Electrode Rules for Pole-Dipole & Pole-Pole
@@ -653,5 +903,108 @@ Before laying cables, walk the site to map cultural interference:
 ## 4. Topography, Weather & Crew Safety
 - **Topography:** Whenever terrain slope exceeds 10%, log elevation at each electrode (level or RTK GNSS) for RES2DINV topographic modeling — unmodeled valleys create fake conductive anomalies and ridges create fake resistive highs.
 - **Lightning:** Suspend work immediately and disconnect cables on any approaching thunderstorm; long multi-core cables act as lightning collectors.
-- **Field Documentation:** Save GPS pins for START, END, and any surface features directly inside the app.`);
+- **Field Documentation:** Save GPS pins for START, END, and any surface features directly inside the app.
+
+@@PAGEBREAK@@
+## 5. A Guide for Each Field of Work: Gold and Quartz, Voids, Groundwater, Mining
+! Resistivity does not name a material. The section says where the ground is different; a sample or a borehole says what it is.
+### Two different materials, the same readings
+Each row is two different grounds, with the readings of 16 electrodes every 5 metres calculated for both, Full Matrix. The numbers beside the materials are Ω·m; depth is in metres from the top of the body to its bottom:
+| First ground | Its depth | Second ground | Its depth | Mean difference (RMS) | Greatest difference
+${twinTable()}
+The mean difference is smaller than a measuring error of 3%, and real ground is less regular than this example, so a survey alone cannot be relied on to tell the two grounds apart. A change in the thickness of the body is enough for one material to take the place of another. So every field of work needs a second kind of evidence besides resistivity.
+### Array, spacing and lines
+32 electrodes, with the depths of the speciality buttons and an assumed width of the target. The share is what comes back from the target after processing, as in the arrays book:
+| Target | Its middle and width (m) | Array | Second choice | Spacing (m) | Line length (m) | Greatest distance between lines (m)
+${fieldTable()}
+- **Distance between lines:** not more than twice the electrode spacing when you want a 3D block (Loke 2015).
+- **Number of lines** = the length to cover ÷ the distance between them + 1, and at least three parallel lines: a body that shows in one line may lie beside it, not under it.
+- **Direction:** lines perpendicular to the vein or fault, and a crossing line over every important target.
+- Differences below 3 points between two arrays count as equal. Pole-Dipole reaches the same depth with a shorter line, and needs a remote electrode.
+### Gold and quartz
+- **What we look for:** the quartz vein or the altered zone around it, not the gold itself.
+- **Published values:** a gold lode in Brazil showed above 1,000 Ω·m with IP above 30 mV/V (Moreira 2016). At another Brazilian site the rock itself is 1,100 to 9,000, and the mineralization may be higher or lower than it, depending on sulfides and pores (Seimetz 2023).
+- **Example of lines:** three parallel lines every 10 metres, electrodes every 5, Dipole-Dipole (Moreira 2016).
+- **What misleads:** a quartz vein without gold, an igneous dyke, a dry crack, sound rock inside weathered rock. At the first site a second, similar body appeared and the field check found nothing to confirm it.
+- **What confirms:** a geological map, IP with an instrument that measures it, then a trench or borehole and an assay.
+### Voids and caves
+- **What we look for:** a dry void more resistive than the rock, or one filled with water or clay and less resistive than it.
+- **Published values:** near Kattamya, east of Cairo, ground of 19 to 40 Ω·m, and over 830 above the cave (El-Qady 2005). For a cave filled with water, 10 was used for the water and 500 to 100,000 for the limestone (Negri 2025).
+- **What misleads:** a block of solid rock in softer ground looks like a void. The cracks around a cave make it look larger. A cave filled with water may appear deeper or larger than it is, or smaller when there is air above it.
+- **What confirms:** ground radar (GPR) or microgravity, then a probe hole. **Do not say that ground is safe because the section shows no void:** a void that is small for its depth does not show.
+### Groundwater
+- **What we look for:** a saturated layer, its thickness and depth. Resistivity gives only a rough salinity, not whether the water is fit to drink.
+- **Published values from Egypt:** at Wadi El Natrun saturated sandstone 130 to 150 Ω·m, an aquifer of sand and clay 12 to 15, clay 1 to 15, saline water about 5 (Zarif 2022). East of Beni Suef fractured limestone with brackish water 11 to 93, and clay 2 to 40 (Ammar 2018).
+- **So there is no one number for water:** saturated sandstone at one site is more resistive than saturated limestone at another.
+- **What misleads:** clay looks like water. In a thin layer a survey knows only thickness ÷ resistivity (equivalence), so the thickness of an aquifer is not calculated without a borehole.
+- **What confirms:** a measurement beside a known well first, to learn the value of each layer there (both studies did this), then a test well and an analysis of the water.
+### Mining
+- **What we look for:** a conductive body when the sulfides are connected, or an IP effect only when they are scattered.
+- **Published values:** metallic sulfide minerals are usually below 1 Ω·m, and graphite is low too (Loke 2015). Scattered sulfides may not change the resistivity at all.
+- **What misleads:** clay, a wet fault, saline water, graphite, a metal pipe or fence.
+- **What confirms:** IP with an instrument that measures it (this version does not), magnetics for some ores, then drilling and assays. IP does not tell a sulfide with gold from one without.
+! The targets the program shows are simulated from an assumed ground; they are not field results.
+Limits of the calculation: simple ground, bodies that continue across the line, flat surface. The depths and widths of the table are examples. Nothing was tried on real ground.
+Sources: Loke (2015), sections 1.2, 8.2 and 8.5; US EPA (CLU-IN); Moreira and others (2016); Seimetz and others (2023); El-Qady and others (2005); Negri and Barbolla (2025); Zarif and others (2022); Ammar and Kamal (2018).
+
+@@PAGEBREAK@@
+## 6. The First Field Test: a Safe Plan
+! For study only. The instrument is not built yet, and this program switches no output on. Do not start any step with current before a qualified electrical safety engineer has approved the instrument and this plan in writing.
+### Why 60 or 120 volts are not taken as safe
+The resistance of wet skin may fall to about 1,000 ohm. By Ohm's law 60 V then drives about 60 mA, and 120 V reaches the limit of the instrument itself (100 mA). Safety training material says that 50 to 150 mA for one second may stop breathing and may kill (eLCOSH 2002). That page does not separate direct from alternating current; this is a question for the safety engineer.
+### Before going to the site
+- Approval of the safety engineer, permission of the owner of the land, and maps of buried electricity, gas and water. No stake is driven where a service may lie and its place is not known.
+- At least two people: one at the instrument and one watching the line, with agreed words between them. No injection before the watcher confirms that everyone is clear of the electrodes.
+- The emergency button is tried, the cables have no cut in their insulation, and boots and gloves are insulating.
+- A sheet with the expected readings, written before the measurement, not after it.
+### The order: no stage before the one above it has passed
+| Stage | What we do | It passes when
+| 1. Bench, no ground | Measure resistors of known value in place of the ground | The difference from the known value is not more than 5% (ASTM G57); some agencies accept 10%
+| 2. Short line, 4 electrodes | Open ground without metal. Repeat, then reciprocal, then A changed with B and M with N | The three readings agree within the error of the pairs, and none is negative
+| 3. Full line, 16 electrodes | The same place. Contact of every stake, then the survey twice | The two surveys agree, and the error model of the pairs is known
+| 4. A known place | A line over the known object, and the same line away from it | The object shows in its place in the first, and nothing like it in the second
+**Resistors on the bench:** in ground of 100 Ω·m with 2 m spacing, the readings of 16 electrodes with Full Matrix have resistances from 0.012 to 8 ohm. So a large resistor (200 ohm or more) alone does not test the range we work in; resistors below 1 ohm are needed too, with four wires.
+### Choosing the known place
+Two places are best: a borehole with known layers, and an empty culvert or drain of known depth, with its owner's permission. Do not choose a gas or electricity line. The table: greatest change of any reading caused by an object as wide and as high as one electrode spacing, in ground of 100 Ω·m with 16 electrodes:
+| Depth of its top (in spacings) | Long void, Dipole-Dipole | Long void, Wenner-Alpha | Compact void, Dipole-Dipole | Long metal, Dipole-Dipole | Compact metal, Dipole-Dipole
+${firstTable()}
+- “Long” = it continues across the line, like a tunnel. “Compact” = like a ball or a drum.
+- **A compact object is much weaker.** A buried drum is a poor first target, and a tunnel that crosses the line is a good one.
+- Choose an object whose top is not deeper than one electrode spacing, and whose expected change is more than three times the error of the pairs (this limit is our choice).
+- **Beside the borehole:** do not expect a perfect match. In our test on two layers the inversion put the boundary at 1.6 to 2.0 spacings, and the truth was 1.5.
+- **A published example:** at a test site of Ahmadu Bello University in Nigeria, with a 42 m line and 1 m spacing, buried drums at up to about 1 m showed, a car engine at 1.2 m did not, and a plastic object showed at 0.6 m while its true depth was 0.8 (Alao 2024). Our approximate calculation gives a change of only about 4% for one drum with its top at one metre, weaker than the paper suggests, and we do not know the reason.
+### Depth of the stake with small spacings
+The program treats a stake as a point on the surface. A deep stake lowers the reading. In each box: Dipole-Dipole at n = 1, then Wenner-Alpha:
+| Depth of the stake (cm) | Spacing 1 m | Spacing 2 m | Spacing 5 m
+${stakeErrTable()}
+The published rule: the stake is not deeper than 5% of the spacing (ASTM G57), so 5 cm for a spacing of one metre. If the contact needs a deeper stake, use a larger spacing or wet the ground.
+### Stop at once if
+- A person or an animal comes near the line, or the watcher leaves his place.
+- You hear thunder or it starts to rain. Disconnect the cables without touching bare metal, after the output is off.
+- Anyone feels a tingle, however light. Nothing is switched on again before the safety engineer has examined it.
+- A cable is cut, a stake falls, the current jumps, or a fault lock appears. The lock is not cleared before the cause is known.
+Do not touch or move a stake before the output is off, the emergency button is pressed, and this has been confirmed in words.
+### When a reading is rejected
+| Sign | Most likely cause | What we do
+| Reciprocal difference above 10% (a starting limit; published ones are 5 to 20%) | Contact or a weak signal | Repair the contact, add repeats, then measure again; if it stays, leave it out
+| Voltage below ten times the noise of the site | A weak signal | A larger distance between M and N, or a stronger array
+| A negative reading | A reversed connection, poor contact or buried metal | Check the connections first; do not drop the minus sign and go on
+| The current changed during the measurement | A stake drying out or a loose wire | Always rejected
+| All readings of one stake are odd | The place of the stake or its contact | Measure its place; repeats and reciprocal readings do not show an error of place
+The 10% and the ten times are our choice to start with, and change once the noise of the site is known. A rejected reading is not erased: it is kept with its reason.
+**Do not repeat a reading because it does not agree with what was expected.** If the section differs from what we know is below, and all checks passed, then the method or the instrument did not succeed here, and that is written down.
+### Sheet of the test
+| Item | Written at the site
+| Date, place, weather and last rain | ........................
+| Who operates and who watches | ........................
+| Known object: depth, width, and where this is known from | ........................
+| Array, spacing and depth of the stakes | ........................
+| Voltage, current and number of repeats | ........................
+| Contact of every stake | ........................
+| Error of the pairs, a and b | ........................
+| Rejected readings and their reasons | ........................
+| Expected, then measured | ........................
+| Decision: passed, not passed, or repeat and why | ........................
+Limits of the calculation: uniform ground, flat surface, and the compact object calculated as a sphere. The figures of the long object may change by about a third with the exactness of its edges. None of this was tried on real ground or with a real instrument.
+Sources: eLCOSH (2002); ABEM Terrameter LS 2; AGI; University of Auckland (2010); ASTM G57; Louisiana DOTD TR 429; Alao and others (2024).`);
 };

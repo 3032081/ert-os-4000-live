@@ -324,6 +324,22 @@ async def main():
         await pg.evaluate("modalBg.click()"); stay = await pg.evaluate("S.openModalId"); await pg.click('.modal-h [data-i18n=closeBtn]'); check('settings: only the close button leaves', stay == 'settings' and await pg.evaluate("S.openModalId") is None)
         await pg.evaluate("openModal('files');closeModal()"); check('a window opened outside the settings closes as before', await pg.evaluate("!S.openModalId&&!modalBg.classList.contains('open')")); await pg.context.close()
 
+        # Owner's rule (2026-12-27): the area can be marked with three points on the map, by a button at the top of the square window
+        pt = await b.new_page(viewport={'width': 1366, 'height': 768})
+        await pt.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('file:', 'data:', 'blob:')) else r.abort())
+        await pt.goto(APP); await pt.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
+        await pt.evaluate("enterApp('new_gps');HELP.set({on:false})"); await pt.wait_for_timeout(800)
+        three = await pt.evaluate("(()=>{const n=()=>[...document.querySelectorAll('button')].filter(x=>x.getAttribute('onclick')==='gridPick()'&&x.offsetParent&&!x.disabled).length;openModal('grid');const a=n();gridConfig('on',true);return [a,n(),MAP_WEBGL_UNAVAILABLE]})()")
+        size = None
+        if not three[2]:
+            await pt.locator('button[onclick="gridPick()"]:visible').first.click(); await pt.wait_for_timeout(1500)
+            box = await pt.evaluate("(()=>{const r=document.getElementById('map').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+            for fx, fy in ((.35, .4), (.6, .4), (.6, .75)):
+                await pt.mouse.click(box[0] + box[2]*fx, box[1] + box[3]*fy); await pt.wait_for_timeout(500)
+            size = await pt.evaluate("[S.pickMode,S.grid.on,S.openModalId,gridLen(),gridWid(),S.grid.n]")
+        check('square: three points on the map set the area, its button is always there', three[:2] == [1, 1] and (size is None or (size[0] is None and size[1] and size[2] == 'grid' and 20 < size[3] < 80 and 5 < size[4] < 40 and size[5] >= 2)), (three, size))
+        await pt.close()
+
         # 3. Item 4 — Square survey line-by-line, squarePlanDrag, save/dedup, rename, restore after reload
         pg = await new_page(1366, 768, 'ar')
         await pg.evaluate("gridConfig('on', true)")
@@ -399,6 +415,27 @@ async def main():
           await importFullBackup(inp());o.push(g(),document.getElementById('guardNote').textContent);await importFullBackup(inp());o.push(g());
           old===null?localStorage.removeItem(k):localStorage.setItem(k,old);closeModal(true);return o})()""")
         check('backup: offline map areas restored once', area[0] == [['off_1', 0]] == area[2] and '1 منطقة خرائط' in area[1], area)
+        # Sections of the square: a saved point is a full circle only on its own section; the slices of the block cut the cell of the point
+        pts = await pg.evaluate("""(async()=>{const g=S.grid,K={...g},P=CanvasRenderingContext2D.prototype,F=P.fillText,o=[],T=[];Object.assign(g,{on:true,lines:Array.from({length:g.n},()=>S.readings),vol:null,pts:[],view:'slices'});openModal('grid');gridSet('view','slices');
+          const V=gridVolume(),wait=()=>new Promise(r=>setTimeout(r,120));g.pts=[{x:.5,y:.5,z:.9}];P.fillText=function(t,...a){if(this.canvas.id==='gridSec'&&/^P1/.test(t))T.push(t);return F.call(this,t,...a)};
+          for(const z of [.2,.9,1]){gridSetPt({x:.5,y:.5,z});await wait();T.length=0;drawGridSections();o.push([...T],parseFloat(document.getElementById('gZ').textContent)===+document.getElementById('gpZ').value)}P.fillText=F;const z9='P1 Z='+(.9*V.D).toFixed(1);
+          const at=V.at,C=document.createElement('canvas');C.width=C.height=300;
+          const ks=z=>{const c=new Map();V.at=(i,j,k)=>{c.set(k,(c.get(k)||0)+1);return at(i,j,k)};drawGrid3D(C.getContext('2d'),300,300,{...g,view:'slices',cx:.5,cy:.5,cz:z,pts:[],pt:null});return [...c].sort((a,b)=>b[1]-a[1])[0][0]};
+          const cut=[.2,.4,.66,.9,1].every(z=>ks(z)===Math.min(V.nz-1,Math.floor(z*V.nz)));V.at=at;Object.assign(g,K,{vol:null});closeModal(true);return [o,z9,cut]})()""")
+        check('square sections: a point outside the section says where it is', pts[0][0] == [pts[1], 'P1', 'P1'] and pts[0][2] == ['P1', 'P1', 'P1'], pts)
+        check('square sections: depth of the slice and of the point agree', pts[0][1] and pts[0][3] and pts[0][5] and pts[2], pts)
+        # A reading that the user switched off is out of every number of the report, also of the tables by depth and by kind of ground
+        off = await pg.evaluate("""(()=>{const R=S.readings,i=S.scanIdx,A=R.map(d=>d.active),r=R[0].rho,o=[];R.forEach((d,n)=>d.active=n===1);S.scanIdx=2;R[0].rho=R[1].rho+5000;
+          const say=()=>{const a=runAiInterpretation(),L=repDepthLevels(),d=document.createElement('div');d.innerHTML=buildAiReportHtml(getClientMeta(),a);o.push([L.reduce((s,l)=>s+l.n,0),a.maxRho>=Math.max(...L.map(l=>l.max))-1,[...d.querySelectorAll('.ai-kpi')].find(e=>e.textContent.includes('إجمالي القراءات الفعالة')).querySelector('.val').textContent,/NaN|Infinity|undefined/.test(d.textContent)])};
+          say();R.forEach(d=>d.active=false);say();R[0].rho=r;R.forEach((d,n)=>d.active=A[n]);S.scanIdx=i;return o})()""")
+        check('report: a reading switched off is in none of its tables', off == [[1, True, '1', False], [0, True, '0', False]], off)
+        # Success is said only after it happened: clearing the map store needs an answer, going to a saved area needs the map
+        said = await pg.evaluate("""(async()=>{const o=[],al=alert,sw=swMessage,M=MAP_WEBGL_UNAVAILABLE,k=userKey('ert_os_offline_areas_v1'),old=localStorage.getItem(k),dis=S.mapDisabled;window.alert=t=>o.push(t.includes('⚠️')?'warn':'ok');
+          for(const a of [null,{ok:true}]){swMessage=async()=>a;await clearOfflineTiles()}swMessage=sw;window.alert=al;
+          localStorage.setItem(k,JSON.stringify([{id:'q',name:'ZZ',lat:30,lon:31}]));const go=()=>{setStatus('-');flyToOfflineArea('q');o.push([statusBanner.textContent.includes('ZZ'),MAP_OFF])};
+          if(!MAP_OFF)toggleMapEnabled();MAP_WEBGL_UNAVAILABLE=true;go();MAP_WEBGL_UNAVAILABLE=M;go();
+          if(!!S.mapDisabled!==!!dis)toggleMapEnabled();old===null?localStorage.removeItem(k):localStorage.setItem(k,old);return o})()""")
+        check('offline maps: no success message when nothing was cleared or shown', said == ['warn', 'ok', [False, True], [True, False]], said)
         # Restore after closing / page reload
         await pg.evaluate("saveLastSession()")
         await pg.reload()

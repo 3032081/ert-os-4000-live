@@ -101,15 +101,14 @@ self.addEventListener('fetch', event => {
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(APP_CACHE);
+      const saved = async () => (await cache.match(req)) || (req.mode === 'navigate' ? cache.match('./index.html') : undefined);
       try {
         const res = await fetch(req);
         if (res && res.ok) cache.put(req, res.clone());
+        if (res.status >= 500) return (await saved()) || res; // the server is down: the saved copy opens, as without a network
         return res;
       } catch (_) {
-        const cached = await cache.match(req);
-        if (cached) return cached;
-        if (req.mode === 'navigate') return cache.match('./index.html');
-        return new Response('', { status: 504 });
+        return (await saved()) || new Response('', { status: 504 });
       }
     })());
   }
