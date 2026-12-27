@@ -98,6 +98,12 @@ async def main():
         check('assistant: remote electrodes only for a tight site', all((x[3] in FAR) == (x[1] == 'tight') for x in L), L)
         check('assistant: a plan takes less than 5 s', max(x[6] for x in L) < 5000, max(x[6] for x in L))
         n = await pg.evaluate("()=>{const r=ERT_AI_VOICE.computePlan({target:'whatever',depth:10,width:3,soil:'dry',count:16});return [r.plan.arr,r.plan.alt]}"); check('assistant: a general survey keeps Full Matrix', n == ['full_matrix', 'schlum'], n)
+        # The advised number of electrodes, or the advised array, must really be enough for depth and width together
+        W = await pg.evaluate("""()=>{const o=[],enough=(k,n,d,w)=>Math.max(.5,Math.ceil(d/arrayQuads(k,n).reach*4)/4)<=Math.max(.5,+(w/1.5).toFixed(2)),key={'Pole-Dipole':'pole_dipole','Pole-Pole':'pole_pole'};
+          for(const [t,s,d,w,c] of [['void','tight',250,.5,16],['gold','dry',15,3,32],['gold','dry',30,3,32],['void','tight',30,3,16],['gold','dry',60,4,64],['ore','rock',100,5,48],['ore','rock',100,5,128],['gold','dry',5,8,32]]){
+            const r=ERT_AI_VOICE.computePlan({target:t,soil:s,depth:d,width:w,count:c}),n=(r.html.match(/بزيادة الأقطاب إلى <b>(\\d+)/)||[])[1],far=(r.html.match(/<b>((?:Pole-(?:Dipole|Pole)(?: \\/ )?)+)<\\/b>\\./)||[])[1],no=/لا يكفي أي عدد/.test(r.html),warn=/تنبيه دقة/.test(r.html);
+            o.push([d,w,c,r.plan.arr,n||'',far||'',no,warn===!enough(r.plan.arr,c,d,w)&&(!n||(+n>c&&enough(r.plan.arr,+n,d,w)))&&no===(warn&&![16,24,32,48,64,96,128].some(m=>m>c&&enough(r.plan.arr,m,d,w)))&&(far||'').split(' / ').filter(Boolean).every(k=>enough(key[k],c,d,w))])}return o}""")
+        check('assistant: the number of electrodes it advises is enough, or it says that none is', all(x[7] for x in W) and any(x[6] and not x[5] for x in W) and any(x[6] and x[5] for x in W) and any(x[4] for x in W), W)
         check('no page errors', not err, err); await b.close()
 asyncio.run(main())
 print('\nfailed:', bad or 'none'); sys.exit(1 if bad else 0)

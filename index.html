@@ -3031,7 +3031,7 @@ function gridBar(){
 function gridPtInfo(p){ const V = gridVolume(); if(!V || !p) return null; const c = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n))), v = V.at(c(p.x, V.nx), c(p.y, V.ny), c(p.z, V.nz)), x = p.x*V.L, y = p.y*V.W, z = p.z*V.D; return { x, y, z, rho:isNaN(v) ? null : Math.round(10**v), ...gridLL(x, y) }; }
 function gridSetPt(p, typing){
   const g = S.grid, k = v => Math.max(0, Math.min(1, v)); g.pt = { x:k(p.x), y:k(p.y), z:k(p.z) };
-  if(g.view === 'slices'){ g.cx = g.pt.x; g.cy = g.pt.y; g.cz = Math.min(.97, g.pt.z); gridSliders(); }
+  if(g.view === 'slices'){ g.cx = g.pt.x; g.cy = g.pt.y; g.cz = g.pt.z; gridSliders(); }
   const i = gridPtInfo(g.pt), T = (id, v) => { const e = document.getElementById(id); if(e && !(typing && document.activeElement === e)) e.value = v.toFixed(1); };
   T('gpX', i.x); T('gpY', i.y); T('gpZ', i.z);
   const o = document.getElementById('gpInfo'); if(o) o.textContent = `ρ = ${i.rho === null ? 'خارج التغطية' : i.rho + ' Ω·m'}  •  GPS ${i.lat.toFixed(6)}, ${i.lon.toFixed(6)}`;
@@ -3067,7 +3067,10 @@ function drawGridSections(){
     x.strokeStyle = '#94a3b8'; x.lineWidth = 1; x.strokeRect(X, Y, w, h); x.direction = 'rtl'; x.fillStyle = '#7dd3fc'; x.font = 'bold 11px Cairo,Tahoma,sans-serif'; x.textAlign = 'right'; x.fillText(d.t, X+w, Y-7); x.direction = 'ltr';
     x.fillStyle = '#cbd5e1'; x.font = '10px ui-monospace,monospace'; [0,.5,1].forEach(f => { x.textAlign = f ? f < 1 ? 'center' : 'right' : 'left'; x.fillText((f*d.U).toFixed(0), X+f*w, Y+h+12); x.textAlign = 'right'; x.fillText((f*d.Vv).toFixed(0), X-4, Y+f*h+(f ? f < 1 ? 3 : 0 : 8)); });
     x.textAlign = 'left'; x.fillStyle = '#fde047'; x.fillText(d.u.toUpperCase()+' →', X+w*.62, Y+h+12); x.fillText(d.v.toUpperCase()+'↓', X-30, Y+h*.3);
-    g.pts.forEach((s, i) => { const a = X+s[d.u]*w, b = Y+s[d.v]*h; x.fillStyle = '#f0abfc'; x.strokeStyle = '#3b0764'; x.beginPath(); x.arc(a, b, 4, 0, 7); x.fill(); x.stroke(); x.fillText('P'+(i+1), a+6, b-4); });
+    // A saved point that lies outside the section shown is only projected on it: empty circle, with its own place on the third axis
+    const o = 'xyz'.replace(d.u, '').replace(d.v, ''), [on, So] = { x:[V.nx, V.L], y:[V.ny, V.W], z:[V.nz, V.D] }[o], cell = v => Math.min(on-1, v*on|0);
+    g.pts.forEach((s, i) => { const a = X+s[d.u]*w, b = Y+s[d.v]*h, off = cell(s[o]) !== cell(p[o]), t = 'P'+(i+1)+(off ? ` ${o.toUpperCase()}=${(s[o]*So).toFixed(1)}` : ''); x.fillStyle = '#f0abfc'; x.strokeStyle = off ? '#f0abfc' : '#3b0764'; x.lineWidth = off ? 1.6 : 1; x.beginPath(); x.arc(a, b, 4, 0, 7); if(!off) x.fill(); x.stroke();
+      const tw = x.measureText(t).width, l = a+8+tw > X+w, tx = l ? a-7-tw : a+7, ty = Math.max(Y+11, b-4); if(off){ x.fillStyle = 'rgba(5,10,20,.8)'; x.fillRect(tx-2, ty-9, tw+4, 12); x.fillStyle = '#f0abfc'; } x.fillText(t, tx, ty); });
     if(g.pt){ const a = X+p[d.u]*w, b = Y+p[d.v]*h; x.strokeStyle = '#000'; x.lineWidth = 3; const cr = () => { x.beginPath(); x.moveTo(a, Y); x.lineTo(a, Y+h); x.moveTo(X, b); x.lineTo(X+w, b); x.stroke(); }; x.globalAlpha = .45; cr(); x.globalAlpha = 1; x.strokeStyle = '#fff'; x.lineWidth = 1.2; cr(); x.beginPath(); x.arc(a, b, 5, 0, 7); x.stroke(); }
   });
 }
@@ -3148,7 +3151,7 @@ function drawGrid3D(ctx, W, H, o){
   const P = (x, y, z) => { const a = (x-.5)*bx, b = (y-.5)*by, c = (.5-z)*bz, u = a*cr - b*sr, v = a*sr + b*cr; return [W/2 + u*sc, H/2 + 4 - (c*cp + v*sp)*sc, v*cp - c*sp]; };
   const col = v => isNaN(v) ? 'rgb(22,32,54)' : ertColor(10**v, 1);
   const Q = [], quad = (a, b, c, d, f, al) => { const p = [P(...a),P(...b),P(...c),P(...d)]; Q.push([(p[0][2]+p[2][2])/2, p, f, al || 1, [(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2]]); };
-  const ix = Math.max(1, Math.round(o.cx*nx)), iy = Math.max(1, Math.round(o.cy*ny)), iz = Math.min(nz-1, Math.round(o.cz*nz));
+  const iz = Math.min(nz-1, Math.round(o.cz*nz));
   // In the cropped cube the sliders always take material from the side facing the viewer, so the cut stays visible
   const rx = Math.min(nx-1, Math.round(o.cx*nx)), ry = Math.min(ny-1, Math.round(o.cy*ny)), lx = sr < 0 ? 0 : rx, hx = sr < 0 ? nx-rx : nx, ly = cr < 0 ? 0 : ry, hy = cr < 0 ? ny-ry : ny;
   const faceX = (x, i, y0, y1, z0, al) => { for(let j = y0; j < y1; j++) for(let k = z0; k < nz; k++) if(!(al && isNaN(V.at(i,j,k)))) quad([x,j/ny,k/nz],[x,(j+1)/ny,k/nz],[x,(j+1)/ny,(k+1)/nz],[x,j/ny,(k+1)/nz], col(V.at(i,j,k)), al); };
@@ -3160,7 +3163,8 @@ function drawGrid3D(ctx, W, H, o){
     faceX(sr < 0 ? hx/nx : lx/nx, sr < 0 ? hx-1 : lx, ly, hy, iz);
     faceY(cr < 0 ? hy/ny : ly/ny, cr < 0 ? hy-1 : ly, lx, hx, iz);
     faceZ(iz/nz, iz, lx, hx, ly, hy);
-  } else if(o.view === 'slices'){ faceX((ix-.5)/nx, ix-1, 0, ny, 0, .93); faceY((iy-.5)/ny, iy-1, 0, nx, 0, .93); faceZ((iz+.5)/nz, iz, 0, nx, 0, ny, .93); }
+  } else if(o.view === 'slices'){ const cell = (v, n) => Math.min(n-1, Math.floor(v*n)), i = cell(o.cx, nx), j = cell(o.cy, ny), k = cell(o.cz, nz); // the same cells as gridPtInfo and the three sections
+    faceX((i+.5)/nx, i, 0, ny, 0, .93); faceY((j+.5)/ny, j, 0, nx, 0, .93); faceZ((k+.5)/nz, k, 0, nx, 0, ny, .93); }
   else { // targets only
     const sh = (c, f) => c === 1 ? `rgb(${250*f|0},${150*f|0},${30*f|0})` : `rgb(${40*f|0},${150*f|0},${250*f|0})`;
     for(let j = 0; j < ny; j++) for(let k = 0; k < nz; k++) for(let i = 0; i < nx; i++){
@@ -8286,12 +8290,15 @@ async function clearOfflineTiles(){
 // One file that opens anywhere: the page as published, with the libraries written inside it
 async function standaloneHtml(){
   try{
-    const get = async u => { const r = await fetch(u); if(!r.ok) throw new Error(u); return r.text(); };
+    const get = async u => { const r = await fetch(u).catch(() => 0); if(!r || !r.ok) throw new Error(u.replace('./', '')); return r.text(); };
     let h = await get('./index.html');
     for(const m of [...h.matchAll(/<script src="((?:vendor|manuals)\/[^"]+)"><\/script>/g)]){ const t = (await get(m[1])).replace(/<\/script/gi, '<\\/script'); h = h.replace(m[0], () => '<script>' + t + '</' + 'script>'); }
     for(const m of [...h.matchAll(/<link rel="stylesheet" href="(vendor\/[^"]+)"\/>/g)]){ const t = await get(m[1]); h = h.replace(m[0], () => '<style>' + t + '</style>'); }
     return h;
-  }catch(_){ return '<!DOCTYPE html>\n' + document.documentElement.outerHTML; } // opened from a file: it already holds everything
+  }catch(e){
+    if(document.querySelector('script[src^="vendor/"],script[src^="manuals/"]')) throw e; // a part did not arrive: a file without its libraries and books must not be handed over
+    return '<!DOCTYPE html>\n' + document.documentElement.outerHTML; // opened from one complete file: it already holds everything
+  }
 }
 async function downloadStandaloneOfflineHtml(){
   try{
@@ -11722,6 +11729,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'المسح المربع: النقطة المحفوظة خارج المقطع المعروض ترسم دائرة فارغة ومعها مكانها، وشرائح المجسم تمر بخلية النقطة نفسها. مخطط الاستكشاف لا ينصح بعدد أقطاب لا يكفي. البرنامج يفتح من نسخته المحفوظة إذا تعطل الخادم، ولا ينزّل نسخة ناقصة', 'Square survey: a saved point outside the section shown is drawn as an empty circle with its place, and the slices of the block pass through the cell of the point. The survey planner no longer advises a number of electrodes that is not enough. The program opens from its saved copy when the server is down, and never downloads an incomplete copy'],
     ['2026-12-27', 'التقرير: القراءة التي تلغي علامتها في جدول القياسات تخرج من كل جداوله ورسومه. خرائط الأوفلاين: رسالة النجاح تظهر بعد التنفيذ فعلًا', 'Report: a reading that you untick in the table of measurements leaves all its tables and drawings. Offline maps: success is said only after it really happened'],
     ['2026-12-27', 'المسح المربع: رجع الزر الواضح «حدد المربع على الخريطة (3 لمسات)» في أول النافذة، بجانب كتابة المقاسات بدون خريطة', 'Square survey: the clear button «Set the square on the map (3 taps)» is back at the top of its window, beside typing the sizes without a map'],
     ['2026-12-27', 'كتاب المصفوفات: الاستقطاب المستحث IP، معادلته ووحداته وما يضيفه للتعدين، بجدول محسوب. البرنامج لا يقيس IP ولا يحاكيه في المسح', 'Arrays book: induced polarization IP, its equation, its units and what it adds for mining, with a calculated table. The program neither measures IP nor simulates it in a survey'],
@@ -12273,9 +12281,13 @@ window.ERT_AI_VOICE = (() => {
     const recA = Math.max(0.5, +(Math.ceil(rawA * 4) / 4).toFixed(2));
     const lineLen = +((N - 1) * recA).toFixed(1);
     const actualReach = +(reachPerA * recA).toFixed(1);
-    const reqLen = d / Math.max(0.05, depthFactor);
+    const fits = (k, n) => Math.max(0.5, Math.ceil(d / arrayQuads(k, n).reach * 4) / 4) <= nyquistA; // depth and resolution together
+    const more = recA > nyquistA && [16, 24, 32, 48, 64, 96, 128].find(n => n > N && fits(chosen, n)), farArr = recA > nyquistA ? ['pole_dipole', 'pole_pole'].filter(k => k !== chosen && fits(k, N)).map(k => k === 'pole_pole' ? 'Pole-Pole' : 'Pole-Dipole').join(' / ') : '';
+    const wide = `المسافة المطلوبة للعمق (${recA}م) أكبر من الحد المثالي لعرض الهدف (${nyquistA}م).`;
     const nyquistWarn = recA > nyquistA
-      ? `⚠️ <b>تنبيه دقة أفقية (Nyquist):</b> المسافة المطلوبة للعمق (${recA}م) أكبر من الحد المثالي لعرض الهدف (${nyquistA}م). لالتقاط هدف بعرض ${w}م على عمق ${d}م يُنصح بزيادة الأقطاب إلى <b>${Math.min(128, Math.ceil(reqLen / nyquistA) + 1)} قطب</b> أو استخدام <b>Pole-Dipole / Pole-Pole</b>.`
+      ? `⚠️ <b>تنبيه دقة أفقية (Nyquist):</b> ${more
+        ? `${wide} لالتقاط هدف بعرض ${w}م على عمق ${d}م يُنصح بزيادة الأقطاب إلى <b>${more} قطب</b>${farArr ? ` أو استخدام <b>${farArr}</b>` : ''}.`
+        : `<span>${wide} لا يكفي أي عدد حتى 128 قطبًا مع هذه المصفوفة، فقد لا يظهر هدف بعرض ${w}م على عمق ${d}م.</span>${farArr ? ` <span>مصفوفة تكفي بنفس عدد الأقطاب:</span> <b>${farArr}</b>.` : ''}`}`
       : `✅ <b>تغطية أفقية ممتازة:</b> المسافة <code>a = ${recA}م</code> تحقق معيار أخذ العينات المكاني (≤ ${nyquistA}م) لرصد هدف بعرض ${w}م بوضوح.`;
 
     const ton = (soil === 'dry' || soil === 'rock' || d > 25) ? 1500 : 1000;
@@ -13362,6 +13374,8 @@ const L10N = (() => {
     "تنبيه دقة أفقية (Nyquist):":"Lateral resolution warning (Nyquist):",
     "المسافة المطلوبة للعمق (1.75م) أكبر من الحد المثالي لعرض الهدف (0.67م). لالتقاط هدف بعرض 1م على عمق 5م يُنصح بزيادة الأقطاب إلى":"The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to",
     "أو استخدام":"or use",
+    "المسافة المطلوبة للعمق (16.25م) أكبر من الحد المثالي لعرض الهدف (3.33م). لا يكفي أي عدد حتى 128 قطبًا مع هذه المصفوفة، فقد لا يظهر هدف بعرض 5م على عمق 100م.":"The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.",
+    "مصفوفة تكفي بنفس عدد الأقطاب:":"Array that is enough with the same number of electrodes:",
     "تغطية أفقية ممتازة:":"Very good lateral coverage:",
     "تحقق معيار أخذ العينات المكاني (≤ 0.67م) لرصد هدف بعرض 1م بوضوح.":"meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.",
     "شرط القطب البعيد B:":"Remote electrode B:",
@@ -15957,6 +15971,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4000+ Ω·m (quartz) + IP élevée due aux sulfures associés.",
     "Lateral resolution warning (Nyquist):": "Alerte de résolution latérale (Nyquist) :",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "L’espacement nécessaire pour cette profondeur (1.75 m) dépasse la meilleure valeur pour la largeur de la cible (0.67 m). Pour détecter une cible large de 1 m à une profondeur de 5 m, passez à",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "L’espacement nécessaire pour cette profondeur (16.25 m) dépasse la meilleure valeur pour la largeur de la cible (3.33 m). Avec ce dispositif, aucun nombre d’électrodes jusqu’à 128 ne suffit : une cible large de 5 m à une profondeur de 100 m peut ne pas apparaître.",
+    "Array that is enough with the same number of electrodes:": "Dispositif suffisant avec le même nombre d’électrodes :",
     "or use": "ou utilisez",
     "Very good lateral coverage:": "Très bonne couverture latérale :",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "respecte la règle d’échantillonnage spatial (≤ 0.67 m) pour une cible large de 1 m.",
@@ -18047,6 +18063,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4000+ Ω·m (cuarzo) + IP alta por los sulfuros que lo acompañan.",
     "Lateral resolution warning (Nyquist):": "Aviso de resolución lateral (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "El espaciamiento necesario para esta profundidad (1.75 m) supera el mejor valor para el ancho del objetivo (0.67 m). Para detectar un objetivo de 1 m de ancho a una profundidad de 5 m, aumente el número de electrodos a",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "El espaciamiento necesario para esta profundidad (16.25 m) supera el mejor valor para el ancho del objetivo (3.33 m). Con este arreglo no basta ningún número de electrodos hasta 128, así que un objetivo de 5 m de ancho a una profundidad de 100 m puede no aparecer.",
+    "Array that is enough with the same number of electrodes:": "Arreglo suficiente con el mismo número de electrodos:",
     "or use": "o use",
     "Very good lateral coverage:": "Muy buena cobertura lateral:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "cumple la regla de muestreo espacial (≤ 0.67 m) para un objetivo de 1 m de ancho.",
@@ -18712,7 +18730,7 @@ const L10N = (() => {
     "📌 Electrode E{} selected — use (⤴ Left of line / Right of line ⤵) to move it": "📌 Elektrode E{} gewählt — mit (⤴ Links der Linie / Rechts der Linie ⤵) verschieben",
     "2️⃣ Move start: E{} — now press an electrode (move end)": "2️⃣ Biegung Start: E{} — jetzt eine Elektrode drücken (Biegung Ende)",
     "✅ Move range set: E{} → E{} with constant spacing": "✅ Bereich festgelegt: E{} → E{} mit konstantem Abstand",
-    "💧 Electrode E{} wetted and fixed (Rc = 0.82 kΩ)": "💧 Elektrode E{} befeuchtet und behoben (Rc = 0.82 kΩ)",
+    "💧 Electrode E{} wetted and fixed (Rc = 0.82 kΩ)": "💧 Elektrode E{} befeuchtet, Kontakt verbessert (Rc = 0.82 kΩ)",
     "📌 Electrode E{} selected to move right/left of the line": "📌 Elektrode E{} gewählt, um sie rechts/links der Linie zu verschieben",
     "2️⃣ START fixed — now press the END point to calculate electrode spacing": "2️⃣ START gesetzt — jetzt den ENDPUNKT drücken, um den Elektrodenabstand zu berechnen",
     "📌 Press the electrode you want to move on the map": "📌 Drücken Sie auf der Karte die Elektrode, die Sie verschieben möchten",
@@ -18945,7 +18963,7 @@ const L10N = (() => {
     "Low-resistivity zone ({} Ω·m) at X = {}m and depth {}m — a promising sign of moisture or groundwater.": "Zone mit niedrigem Widerstand ({} Ω·m) bei X = {}m und Tiefe {}m — ein gutes Zeichen für Feuchte oder Grundwasser.",
     "Low resistivity is within normal layer limits.": "Niedrige Widerstände liegen im normalen Bereich der Schichten.",
     "Electrode contact quality is excellent ({}% < 2kΩ), which supports the interpretation.": "Die Ankopplung der Elektroden ist ausgezeichnet ({}% < 2kΩ), was die Interpretation stützt.",
-    "Wet the high-resistance electrodes (current contact quality {}%) and rescan for better accuracy.": "Elektroden mit hohem Widerstand befeuchten (aktuelle Ankopplung {}%) und für bessere Genauigkeit neu messen.",
+    "Wet the high-resistance electrodes (current contact quality {}%) and rescan for better accuracy.": "Elektroden mit hohem Übergangswiderstand befeuchten (aktuelle Ankopplung {}%) und für bessere Genauigkeit neu messen.",
     "Target #{}: {} | depth {}m | {} Ω·m | confidence {}%": "Ziel #{}: {} | Tiefe {}m | {} Ω·m | Sicherheit {}%",
     "📍 Target #{} ({}) — X={}m | depth Z={}m | ρa={} Ω·m | confidence {}% | GPS: {}, {}": "📍 Ziel #{} ({}) — X={}m | Tiefe Z={}m | ρa={} Ω·m | Sicherheit {}% | GPS: {}, {}",
     "🔗 Interactive simulation link copied — the client can open it on any device": "🔗 Link zur interaktiven Simulation kopiert — der Kunde kann ihn auf jedem Gerät öffnen",
@@ -19933,7 +19951,7 @@ const L10N = (() => {
     "🗺️ Map Mode, Layers, 3D & Opacity": "🗺️ Karte, Ebenen, 3D und Transparenz",
     "🌐 Toggle 3D View": "🌐 3D-Ansicht ein / aus",
     "🧭 Reset North": "🧭 Nach Norden",
-    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS, offline und gespeicherte Marker",
+    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS, Offline-Karten und gespeicherte Marker",
     "📍 Electrode Coordinates Log": "📍 Elektrodenpositionen",
     "📌 Saved Pins": "📌 Gespeicherte Marker",
     "📍 Save New Pin": "📍 Neuer Marker",
@@ -20137,6 +20155,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4000+ Ω·m (Quarz) + hohe IP durch die begleitenden Sulfide.",
     "Lateral resolution warning (Nyquist):": "Warnung zur seitlichen Auflösung (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "Der für diese Tiefe nötige Abstand (1.75 m) ist größer als der beste Wert für die Zielbreite (0.67 m). Um ein 1 m breites Ziel in 5 m Tiefe zu erfassen, nehmen Sie",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "Der für diese Tiefe nötige Abstand (16.25 m) ist größer als der beste Wert für die Zielbreite (3.33 m). Mit dieser Anordnung reicht keine Elektrodenzahl bis 128 aus; ein 5 m breites Ziel in 100 m Tiefe erscheint möglicherweise nicht.",
+    "Array that is enough with the same number of electrodes:": "Anordnung, die mit gleicher Elektrodenzahl ausreicht:",
     "or use": "oder verwenden Sie",
     "Very good lateral coverage:": "Sehr gute seitliche Abdeckung:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "erfüllt die räumliche Abtastregel (≤ 0.67 m) für ein 1 m breites Ziel.",
@@ -21385,7 +21405,7 @@ const L10N = (() => {
     "Line:": "Hat:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Gerekli: A, B, M ve N, ardından özdirenç (rho) veya gerilim (V_mV) ve akım (I_mA). Okumalar yalnız burada gösterilir; kesitlere veya rapora girmez.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Bu dosya simülasyondan gelir — saha sonucu değildir",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ İçe aktarılan okumalar doğrulanmadı — görünür kesittir, son yorum değildir",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ İçe aktarılan okumalar doğrulanmadı — görünür özdirenç kesitidir, son yorum değildir",
     "Rejected": "Reddedilen",
     "Lowest resistivity": "En düşük özdirenç",
     "Median": "Medyan",
@@ -22227,6 +22247,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4000+ Ω·m (kuvars) + eşlik eden sülfürlerden gelen yüksek IP.",
     "Lateral resolution warning (Nyquist):": "Yanal çözünürlük uyarısı (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "Bu derinlik için gereken aralık (1.75 m), hedef genişliği için en iyi değerden (0.67 m) büyüktür. 1 m genişliğindeki bir hedefi 5 m derinlikte yakalamak için elektrot sayısını artırın:",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "Bu derinlik için gereken aralık (16.25 m), hedef genişliği için en iyi değerden (3.33 m) büyüktür. Bu dizilimle 128 elektroda kadar hiçbir sayı yeterli değildir; 5 m genişliğindeki bir hedef 100 m derinlikte görünmeyebilir.",
+    "Array that is enough with the same number of electrodes:": "Aynı elektrot sayısıyla yeterli olan dizilim:",
     "or use": "veya şunu kullanın:",
     "Very good lateral coverage:": "Çok iyi yanal kapsama:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "uzamsal örnekleme kuralını (≤ 0.67 m) 1 m genişliğindeki bir hedef için sağlar.",
@@ -24320,6 +24342,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ω·m（石英）+ 伴生硫化物引起的高 IP。",
     "Lateral resolution warning (Nyquist):": "横向分辨率警告 (Nyquist)：",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "该深度所需的电极距 (1.75 m) 大于目标宽度的最佳值 (0.67 m)。要探测宽 1 m、深 5 m 的目标，请把电极增加到",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "该深度所需的电极距 (16.25 m) 大于目标宽度的最佳值 (3.33 m)。使用该装置时，电极数增加到 128 也不够，宽 5 m、深 100 m 的目标可能无法显示。",
+    "Array that is enough with the same number of electrodes:": "电极数不变即可满足要求的装置：",
     "or use": "或使用",
     "Very good lateral coverage:": "横向覆盖非常好：",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "满足空间采样规则 (≤ 0.67 m)，可探测宽 1 m 的目标。",
@@ -26413,6 +26437,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ω·m (石英) + 伴う硫化物による高い IP。",
     "Lateral resolution warning (Nyquist):": "横方向の分解能の警告 (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "この深度に必要な間隔 (1.75 m) は、ターゲットの幅に最適な値 (0.67 m) より広くなっています。幅 1 m、深さ 5 m のターゲットを捉えるには、電極を増やしてください:",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "この深度に必要な間隔 (16.25 m) は、ターゲットの幅に最適な値 (3.33 m) より広くなっています。この電極配置では電極を 128 本まで増やしても足りず、幅 5 m、深さ 100 m のターゲットは現れない可能性があります。",
+    "Array that is enough with the same number of electrodes:": "同じ電極数で足りる電極配置:",
     "or use": "、または次を使います:",
     "Very good lateral coverage:": "横方向の範囲はとても良好:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "は空間サンプリングの条件 (≤ 0.67 m) を満たし、幅 1 m のターゲットに対応します。",
@@ -28506,6 +28532,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ω·m (석영) + 함께 나오는 황화물로 인한 높은 IP.",
     "Lateral resolution warning (Nyquist):": "수평 분해능 경고 (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "이 깊이에 필요한 간격 (1.75 m)이 목표 폭에 가장 알맞은 값 (0.67 m)보다 넓습니다. 폭 1 m, 깊이 5 m의 목표를 찾으려면 전극을 다음으로 늘리세요:",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "이 깊이에 필요한 간격 (16.25 m)이 목표 폭에 가장 알맞은 값 (3.33 m)보다 넓습니다. 이 전극배열로는 전극을 128개까지 늘려도 부족하므로, 폭 5 m, 깊이 100 m의 목표가 나타나지 않을 수 있습니다.",
+    "Array that is enough with the same number of electrodes:": "같은 전극 수로 충분한 전극배열:",
     "or use": ", 또는 다음을 사용하세요:",
     "Very good lateral coverage:": "수평 범위가 매우 좋음:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "간격은 공간 표본화 조건 (≤ 0.67 m)을 충족하며 폭 1 m의 목표에 알맞습니다.",
@@ -29825,7 +29853,7 @@ const L10N = (() => {
     "Line:": "Linha:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Necessário: A, B, M e N, depois resistividade (rho), ou tensão (V_mV) e corrente (I_mA). As leituras são mostradas só aqui; não entram nas seções nem no relatório.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Este arquivo vem da simulação — não são resultados de campo",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Leituras importadas, não verificadas — uma seção aparente, não uma interpretação final",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Leituras importadas, não verificadas — uma seção de resistividade aparente, não uma interpretação final",
     "Rejected": "Rejeitadas",
     "Lowest resistivity": "Menor resistividade",
     "Median": "Mediana",
@@ -30599,6 +30627,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4000+ Ω·m (quartzo) + IP alta pelos sulfetos que o acompanham.",
     "Lateral resolution warning (Nyquist):": "Aviso de resolução lateral (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "O espaçamento necessário para esta profundidade (1.75 m) é maior que o melhor valor para a largura do alvo (0.67 m). Para detectar um alvo de 1 m de largura a uma profundidade de 5 m, aumente para",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "O espaçamento necessário para esta profundidade (16.25 m) é maior que o melhor valor para a largura do alvo (3.33 m). Com este arranjo, nenhum número de eletrodos até 128 é suficiente; um alvo de 5 m de largura a uma profundidade de 100 m pode não aparecer.",
+    "Array that is enough with the same number of electrodes:": "Arranjo suficiente com o mesmo número de eletrodos:",
     "or use": "ou use",
     "Very good lateral coverage:": "Cobertura lateral muito boa:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "cumpre a regra de amostragem espacial (≤ 0.67 m) para um alvo de 1 m de largura.",
@@ -31918,7 +31948,7 @@ const L10N = (() => {
     "Line:": "Linea:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Necessari: A, B, M e N, poi resistività (rho), o tensione (V_mV) e corrente (I_mA). Le letture vengono mostrate solo qui; non entrano nelle sezioni né nel rapporto.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Questo file proviene dalla simulazione — non sono risultati di campo",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Letture importate, non verificate — una sezione apparente, non un'interpretazione finale",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Letture importate, non verificate — una sezione di resistività apparente, non un'interpretazione finale",
     "Rejected": "Rifiutata",
     "Lowest resistivity": "Resistività minima",
     "Median": "Mediana",
@@ -32692,6 +32722,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4000+ Ω·m (quarzo) + IP alta per i solfuri che lo accompagnano.",
     "Lateral resolution warning (Nyquist):": "Avviso sulla risoluzione laterale (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "La spaziatura necessaria per questa profondità (1.75 m) è maggiore del valore migliore per la larghezza dell'obiettivo (0.67 m). Per individuare un obiettivo largo 1 m a una profondità di 5 m, aumenta a",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "La spaziatura necessaria per questa profondità (16.25 m) è maggiore del valore migliore per la larghezza dell'obiettivo (3.33 m). Con questa configurazione nessun numero di elettrodi fino a 128 è sufficiente: un obiettivo largo 5 m a una profondità di 100 m può non comparire.",
+    "Array that is enough with the same number of electrodes:": "Configurazione sufficiente con lo stesso numero di elettrodi:",
     "or use": "o usa",
     "Very good lateral coverage:": "Copertura laterale molto buona:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "rispetta la regola di campionamento spaziale (≤ 0.67 m) per un obiettivo largo 1 m.",
@@ -33872,7 +33904,7 @@ const L10N = (() => {
     "Line:": "Lijn:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Vereist: A, B, M en N, en daarna weerstand (rho), of spanning (V_mV) en stroom (I_mA). De meetwaarden worden alleen hier getoond; ze komen niet in de doorsneden of het rapport.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Dit bestand komt uit de simulatie — geen veldresultaten",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Geïmporteerde meetwaarden, niet gecontroleerd — een schijnbare doorsnede, geen definitieve interpretatie",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Geïmporteerde meetwaarden, niet gecontroleerd — een doorsnede van schijnbare soortelijke weerstand, geen definitieve interpretatie",
     "Rejected": "Afgekeurd",
     "Lowest resistivity": "Laagste soortelijke weerstand",
     "Median": "Mediaan",
@@ -34646,6 +34678,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ω·m (kwarts) + hoge IP door de sulfiden die erbij voorkomen.",
     "Lateral resolution warning (Nyquist):": "Waarschuwing zijdelingse resolutie (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "De afstand die voor deze diepte nodig is (1.75 m) is groter dan de beste waarde voor de breedte van het doel (0.67 m). Om een doel van 1 m breed op een diepte van 5 m te vinden, verhoogt u het aantal elektroden tot",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "De afstand die voor deze diepte nodig is (16.25 m) is groter dan de beste waarde voor de breedte van het doel (3.33 m). Met deze opstelling is geen aantal elektroden tot 128 voldoende; een doel van 5 m breed op een diepte van 100 m kan onzichtbaar blijven.",
+    "Array that is enough with the same number of electrodes:": "Opstelling die met hetzelfde aantal elektroden voldoende is:",
     "or use": "of gebruikt u",
     "Very good lateral coverage:": "Zeer goede zijdelingse dekking:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "voldoet aan de regel voor ruimtelijke bemonstering (≤ 0.67 m) voor een doel van 1 m breed.",
@@ -35965,7 +35999,7 @@ const L10N = (() => {
     "Line:": "Linia:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Potrzebne: A, B, M i N, potem oporność (rho) albo napięcie (V_mV) i prąd (I_mA). Odczyty są pokazywane tylko tutaj; nie wchodzą do przekrojów ani do raportu.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Ten plik pochodzi z symulacji — nie są to wyniki terenowe",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Odczyty zaimportowane, niesprawdzone — przekrój pozorny, a nie ostateczna interpretacja",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Odczyty zaimportowane, niesprawdzone — przekrój oporności pozornej, a nie ostateczna interpretacja",
     "Rejected": "Odrzucone",
     "Lowest resistivity": "Najniższa oporność",
     "Median": "Mediana",
@@ -36739,6 +36773,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ω·m (kwarc) + wysokie IP od towarzyszących siarczków.",
     "Lateral resolution warning (Nyquist):": "Ostrzeżenie o rozdzielczości bocznej (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "Rozstaw potrzebny dla tej głębokości (1.75 m) jest większy niż najlepsza wartość dla szerokości celu (0.67 m). Aby wykryć cel o szerokości 1 m na głębokości 5 m, ustaw więcej elektrod:",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "Rozstaw potrzebny dla tej głębokości (16.25 m) jest większy niż najlepsza wartość dla szerokości celu (3.33 m). W tym układzie żadna liczba elektrod do 128 nie wystarcza, więc cel o szerokości 5 m na głębokości 100 m może się nie ujawnić.",
+    "Array that is enough with the same number of electrodes:": "Układ wystarczający przy tej samej liczbie elektrod:",
     "or use": "albo użyj",
     "Very good lateral coverage:": "Bardzo dobre pokrycie boczne:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "spełnia zasadę próbkowania przestrzennego (≤ 0.67 m) dla celu o szerokości 1 m.",
@@ -38084,7 +38120,7 @@ const L10N = (() => {
     "Line:": "Lintasan:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Diperlukan: A, B, M, dan N, lalu resistivitas (rho), atau tegangan (V_mV) dan arus (I_mA). Bacaan hanya ditampilkan di sini; tidak masuk ke penampang atau laporan.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ File ini berasal dari simulasi — bukan hasil lapangan",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Bacaan impor, belum diverifikasi — penampang semu, bukan penafsiran akhir",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Bacaan impor, belum diverifikasi — penampang resistivitas semu, bukan penafsiran akhir",
     "Rejected": "Ditolak",
     "Lowest resistivity": "Resistivitas terendah",
     "Median": "Median",
@@ -38853,6 +38889,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ω·m (kuarsa) + IP tinggi dari sulfida yang menyertainya.",
     "Lateral resolution warning (Nyquist):": "Peringatan resolusi lateral (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "Spasi yang diperlukan untuk kedalaman ini (1.75 m) lebih lebar daripada nilai terbaik untuk lebar target (0.67 m). Untuk menangkap target selebar 1 m pada kedalaman 5 m, tambah elektroda menjadi",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "Spasi yang diperlukan untuk kedalaman ini (16.25 m) lebih lebar daripada nilai terbaik untuk lebar target (3.33 m). Dengan konfigurasi ini, jumlah elektroda hingga 128 pun tidak cukup, sehingga target selebar 5 m pada kedalaman 100 m mungkin tidak tampak.",
+    "Array that is enough with the same number of electrodes:": "Konfigurasi yang cukup dengan jumlah elektroda yang sama:",
     "or use": "atau gunakan",
     "Very good lateral coverage:": "Cakupan lateral sangat baik:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "memenuhi aturan pencuplikan ruang (≤ 0.67 m) untuk target selebar 1 m.",
@@ -40257,6 +40295,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ом·м (кварц) + висока ВП від супутніх сульфідів.",
     "Lateral resolution warning (Nyquist):": "Попередження про горизонтальну роздільність (Найквіст):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "Крок, потрібний для цієї глибини (1.75 м), більший за найкращий для ширини цілі (0.67 м). Щоб не пропустити ціль завширшки 1 м на глибині 5 м, збільште розстановку до",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "Крок, потрібний для цієї глибини (16.25 м), більший за найкращий для ширини цілі (3.33 м). Із цією установкою не вистачить жодної кількості електродів до 128, тож ціль завширшки 5 м на глибині 100 м може не проявитися.",
+    "Array that is enough with the same number of electrodes:": "Установка, якої досить за тієї самої кількості електродів:",
     "or use": "або скористайтеся",
     "Very good lateral coverage:": "Дуже добре горизонтальне охоплення:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "відповідає правилу просторової дискретизації (≤ 0.67 м) для цілі завширшки 1 м.",
@@ -40548,7 +40588,7 @@ const L10N = (() => {
     "Line:": "Лінія:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Потрібно: A, B, M і N, потім опір (rho) або напруга (V_mV) і струм (I_mA). Вимірювання показано лише тут; вони не потрапляють до розрізів і звіту.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Цей файл походить із симуляції — не польові результати",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Імпортовані вимірювання, не перевірені — уявний розріз, а не остаточна інтерпретація",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Імпортовані вимірювання, не перевірені — розріз уявного опору, а не остаточна інтерпретація",
     "Rejected": "Відхилено",
     "Lowest resistivity": "Найменший опір",
     "Median": "Медіана",
@@ -42347,6 +42387,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ω·m (thạch anh) + IP cao từ các sunfua đi kèm.",
     "Lateral resolution warning (Nyquist):": "Cảnh báo độ phân giải ngang (Nyquist):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "Khoảng cách cần cho độ sâu này (1.75 m) rộng hơn giá trị tốt nhất cho chiều rộng mục tiêu (0.67 m). Để không bỏ sót mục tiêu rộng 1 m ở độ sâu 5 m, hãy tăng lên",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "Khoảng cách cần cho độ sâu này (16.25 m) rộng hơn giá trị tốt nhất cho chiều rộng mục tiêu (3.33 m). Với hệ điện cực này, tăng đến 128 điện cực vẫn không đủ, nên mục tiêu rộng 5 m ở độ sâu 100 m có thể không hiện ra.",
+    "Array that is enough with the same number of electrodes:": "Hệ điện cực đáp ứng được với cùng số điện cực:",
     "or use": "hoặc dùng",
     "Very good lateral coverage:": "Độ phủ ngang rất tốt:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "đáp ứng quy tắc lấy mẫu không gian (≤ 0.67 m) cho mục tiêu rộng 1 m.",
@@ -42638,7 +42680,7 @@ const L10N = (() => {
     "Line:": "Tuyến:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Cần: A, B, M và N, rồi điện trở suất (rho), hoặc điện áp (V_mV) và dòng điện (I_mA). Số đo chỉ hiện ở đây; chúng không vào mặt cắt hay báo cáo.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Tệp này đến từ mô phỏng — không phải kết quả thực địa",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Số đo nhập vào, chưa kiểm chứng — mặt cắt biểu kiến, không phải diễn giải cuối",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Số đo nhập vào, chưa kiểm chứng — mặt cắt điện trở suất biểu kiến, không phải diễn giải cuối",
     "Rejected": "Bị loại",
     "Lowest resistivity": "Điện trở suất thấp nhất",
     "Median": "Trung vị",
@@ -44396,7 +44438,7 @@ const L10N = (() => {
     "Line:": "Линия:",
     "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Нужны: A, B, M и N, затем сопротивление (rho) или напряжение (V_mV) и ток (I_mA). Измерения показаны только здесь; в разрезы и отчёт они не входят.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Этот файл получен из симуляции — не полевые результаты",
-    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Загруженные измерения не проверены — это кажущийся разрез, а не итоговая интерпретация",
+    "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Загруженные измерения не проверены — это разрез кажущегося сопротивления, а не итоговая интерпретация",
     "Rejected": "Отклонено",
     "Lowest resistivity": "Наименьшее сопротивление",
     "Median": "Медиана",
@@ -45048,7 +45090,7 @@ const L10N = (() => {
     "🗺️ Map Mode, Layers, 3D & Opacity": "🗺️ Карта, слои, 3D и прозрачность",
     "🌐 Toggle 3D View": "🌐 3D-вид вкл. / выкл.",
     "🧭 Reset North": "🧭 На север",
-    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS, карты без сети и метки",
+    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS, карты без сети и сохранённые метки",
     "📍 Electrode Coordinates Log": "📍 Места электродов",
     "📌 Saved Pins": "📌 Сохранённые метки",
     "📍 Save New Pin": "📍 Новая метка",
@@ -45252,6 +45294,8 @@ const L10N = (() => {
     "900 – 4,000+ Ω·m (quartz) + high IP from the sulfides that come with it.": "900 – 4,000+ Ом·м (кварц) + высокая ВП от сопутствующих сульфидов.",
     "Lateral resolution warning (Nyquist):": "Предупреждение о горизонтальном разрешении (Найквист):",
     "The spacing needed for this depth (1.75 m) is wider than the best value for the target width (0.67 m). To catch a target 1 m wide at a depth of 5 m, raise the electrodes to": "Шаг для этой глубины (1.75 м) больше лучшего значения для ширины цели (0.67 м). Чтобы обнаружить цель шириной 1 м на глубине 5 м, увеличьте число электродов:",
+    "The spacing needed for this depth (16.25 m) is wider than the best value for the target width (3.33 m). With this array no number of electrodes up to 128 is enough, so a target 5 m wide at a depth of 100 m may not appear.": "Шаг для этой глубины (16.25 м) больше лучшего значения для ширины цели (3.33 м). С этой установкой не хватит никакого числа электродов до 128, поэтому цель шириной 5 м на глубине 100 м может не проявиться.",
+    "Array that is enough with the same number of electrodes:": "Установка, которой достаточно при том же числе электродов:",
     "or use": "или используйте",
     "Very good lateral coverage:": "Очень хороший охват по горизонтали:",
     "meets the spatial sampling rule (≤ 0.67 m) for a target 1 m wide.": "соответствует правилу пространственной выборки (≤ 0.67 м) для цели шириной 1 м.",
