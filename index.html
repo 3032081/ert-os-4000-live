@@ -6091,6 +6091,106 @@ function rollAction(action){
   }catch(e){
     const status = document.getElementById('rollStatus');
     if(status) status.textContent = rollText(8);
+const EARTHING_LABELS = {
+  ar: ['مقاومية التربة للتأريض', 'تباعد الأوتاد المتجاورة', 'أربعة أوتاد متساوية التباعد', 'فرق جهد قطبي القياس ÷ تيار الحقن', 'مقاومية أعلى مع التباعد', 'المنحنى مقابل تباعد الأوتاد'],
+  en: ['Soil resistivity for earthing', 'Adjacent pin spacing', 'Four equally spaced pins', 'Voltage-to-current resistance', 'Higher resistivity with spacing', 'Curve versus pin spacing'],
+  fr: ['Résistivité du sol pour la mise à la terre', 'Espacement des piquets voisins', 'Quatre piquets équidistants', 'Résistance tension sur courant', 'Résistivité croissante avec l’espacement', 'Courbe selon l’espacement des piquets'],
+  es: ['Resistividad del suelo para puesta a tierra', 'Separación entre picas adyacentes', 'Cuatro picas equidistantes', 'Resistencia como cociente tensión-corriente', 'Mayor resistividad con la separación', 'Curva frente a la separación entre picas'],
+  de: ['Bodenwiderstand für die Erdung', 'Abstand benachbarter Sonden', 'Vier Sonden in gleichem Abstand', 'Widerstand aus Spannung und Strom', 'Höherer spezifischer Widerstand bei größerem Abstand', 'Kurve über dem Sondenabstand'],
+  tr: ['Topraklama için toprak özdirenci', 'Komşu kazıklar arası mesafe', 'Eşit aralıklı dört kazık', 'Gerilim-akım oranından direnç', 'Aralık arttıkça artan özdirenç', 'Kazık aralığına göre eğri'],
+  zh: ['接地土壤电阻率', '相邻接地探针间距', '四根等距探针', '电压与电流之比（电阻）', '间距增大时电阻率升高', '探针间距曲线'],
+  ja: ['接地用の土壌抵抗率', '隣接電極の間隔', '等間隔の4本の電極', '電圧と電流の比（抵抗）', '間隔の増加に伴う抵抗率の上昇', '電極間隔に対する曲線'],
+  ko: ['접지용 토양 저항률', '인접 전극 간격', '등간격의 전극 4개', '전압과 전류의 비(저항)', '간격 증가에 따른 저항률 증가', '전극 간격에 따른 곡선'],
+  pt: ['Resistividade do solo para aterramento', 'Espaçamento entre hastes adjacentes', 'Quatro hastes equidistantes', 'Resistência pela razão tensão-corrente', 'Maior resistividade com o espaçamento', 'Curva em função do espaçamento entre hastes'],
+  it: ['Resistività del terreno per la messa a terra', 'Distanza tra picchetti adiacenti', 'Quattro picchetti equidistanti', 'Resistenza dal rapporto tensione-corrente', 'Resistività maggiore con la distanza', 'Curva in funzione della distanza tra picchetti'],
+  nl: ['Bodemweerstand voor aarding', 'Afstand tussen aangrenzende pennen', 'Vier pennen op gelijke afstand', 'Weerstand uit spanning gedeeld door stroom', 'Hogere soortelijke weerstand bij grotere afstand', 'Curve als functie van de penafstand'],
+  pl: ['Rezystywność gruntu do uziemienia', 'Odstęp między sąsiednimi sondami', 'Cztery sondy w równych odstępach', 'Rezystancja z ilorazu napięcia i prądu', 'Wyższa rezystywność przy większym odstępie', 'Wykres względem odstępu sond'],
+  id: ['Resistivitas tanah untuk pembumian', 'Jarak antarpasak yang berdekatan', 'Empat pasak dengan jarak sama', 'Resistansi dari rasio tegangan terhadap arus', 'Resistivitas meningkat seiring jarak', 'Kurva terhadap jarak antarpasak'],
+  uk: ['Питомий опір ґрунту для заземлення', 'Відстань між сусідніми зондами', 'Чотири рівновіддалені зонди', 'Опір за відношенням напруги до струму', 'Вищий питомий опір зі збільшенням відстані', 'Крива залежності від відстані між зондами'],
+  vi: ['Điện trở suất đất cho nối đất', 'Khoảng cách giữa hai cọc liền kề', 'Bốn cọc cách đều', 'Điện trở bằng tỷ số điện áp trên dòng điện', 'Điện trở suất tăng theo khoảng cách', 'Đường cong theo khoảng cách cọc'],
+  ru: ['Удельное сопротивление грунта для заземления', 'Расстояние между соседними зондами', 'Четыре равноудалённых зонда', 'Сопротивление из отношения напряжения к току', 'Рост удельного сопротивления с расстоянием', 'График по расстоянию между зондами']
+};
+const earthingText = i => (EARTHING_LABELS[document.documentElement.lang] || EARTHING_LABELS.en)[i];
+
+function earthingGeometry() {
+  const N = 37;
+  const center = 19;
+  const step = .25;
+  const radii = [1, 2, 3, 4, 5, 6];
+  // Mesh coordinates are in units of step. A–M–N–B stay equally spaced
+  // and expand about the same centre. FWD orders the terms as A, B, M, N.
+  const quads = radii.map(r => [center - 3*r, center + 3*r, center - r, center + r]);
+  return {N, quads, spacing:radii.map(r => 2 * r * step), step};
+}
+
+function earthingForward(layered) {
+  const geometry = earthingGeometry();
+  const {N, quads, spacing, step} = geometry;
+  const rhoa = FWD.apparent((x,z) => layered && z*step >= .75 ? 200 : 100, N, quads);
+  // Ideal point-electrode coefficient for a flat half-space and negligible
+  // insertion depth. Transfer resistance in ohms = apparent rho / (2πa).
+  return {
+    ...geometry,
+    rows: spacing.map((a,i) => ({a, rho:rhoa[i], resistance:rhoa[i]/(2*Math.PI*a)}))
+  };
+}
+
+function earthingChart(rows) {
+  const lo = Math.min(...rows.map(row => row.rho)) * .9;
+  const hi = Math.max(...rows.map(row => row.rho)) * 1.1;
+  const minA = rows[0].a;
+  const maxA = rows.at(-1).a;
+  const x = a => 66 + 540*(a-minA)/(maxA-minA);
+  const y = rho => 176 - 142*(rho-lo)/(hi-lo);
+  const ticks = rows.map(({a}) => `<text x="${x(a)}" y="199" text-anchor="middle">${a}</text>`).join('');
+  const points = rows.map(({a,rho}) => [x(a),y(rho)]);
+  return `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${earthingText(5)}" style="background:#091728;border-radius:12px;fill:#c4dcf3;font:12px system-ui">
+    <path d="M66 34 V176 H606" stroke="#416283" fill="none"/>
+    <text x="14" y="20">Ω·m</text><text x="56" y="38" text-anchor="end">${hi.toFixed(1)}</text>
+    <text x="56" y="176" text-anchor="end">${lo.toFixed(1)}</text><text x="615" y="199">m</text>
+    ${ticks}<polyline fill="none" stroke="#58e5c2" stroke-width="3" points="${points.join(' ')}"/>
+    ${points.map(([px,py]) => `<circle cx="${px}" cy="${py}" r="4" fill="#9df7e4"/>`).join('')}
+  </svg>`;
+}
+
+function earthingView(t,b) {
+  t.textContent = earthingText(0);
+  b.innerHTML = `<section class="earthing-view" data-raw="1">
+    <p style="color:#f8ca7a">${surveyText(4)}</p>
+    <p>Wenner-Alpha · ${earthingText(2)}</p>
+    <div class="row" style="flex-wrap:wrap">
+      <select id="earthingModel" aria-label="${surveyText(10)}" data-help-key="surveyMethods">
+        <option value="uniform">${surveyText(10)} · 100 Ω·m</option>
+        <option value="layered">${surveyText(11)} · 100 / 200 Ω·m</option>
+      </select>
+      <button type="button" class="btn" data-help-key="surveyMethods" onclick="runEarthing()">${surveyText(5)}</button>
+    </div>
+    <div id="earthingResult" aria-live="polite"></div><p>${surveyText(14)}</p>
+  </section>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+async function runEarthing() {
+  const reason = scanLocked();
+  if(reason){ guardNote(reason); return; }
+  const result = document.getElementById('earthingResult');
+  const model = document.getElementById('earthingModel');
+  if(!result || !model || result.dataset.busy) return;
+  const layered = model.value === 'layered';
+  result.dataset.busy = '1';
+  result.textContent = surveyText(12);
+  await new Promise(resolve => setTimeout(resolve,30));
+  try {
+    const {rows} = earthingForward(layered);
+    if(rows.some(row => !Number.isFinite(row.rho) || row.rho<=0)) throw new Error('invalid resistivity');
+    result.innerHTML = earthingChart(rows) + `<table><thead><tr>
+      <th>${earthingText(1)} (m)</th><th>${earthingText(3)} (Ω)</th><th>${surveyText(8)} (Ω·m)</th>
+    </tr></thead><tbody>${rows.map(({a,resistance,rho}) =>
+      `<tr><td>${a.toFixed(2)}</td><td>${resistance.toFixed(2)}</td><td>${rho.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
+  } catch(error) {
+    result.textContent = surveyText(13);
+  } finally {
+    delete result.dataset.busy;
   }
 }
 
@@ -6258,6 +6358,7 @@ function tlCsv(){
 
 const SURVEY_METHODS = {
   timelapse:{label:()=>tlText(0),run(){ openModal('timelapse'); }},
+  earthing:{label:()=>earthingText(0),run(){ openModal('earthing'); }},
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
   ves:{i:3, run(){ openModal('ves'); }},
@@ -6268,7 +6369,7 @@ function surveyMethods(t,b){
   b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
     `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
-  b.querySelector('[data-method]').focus({preventScroll:true});
+  (b.querySelector(S.preset==='earthing' ? '[data-method=earthing]' : '[data-method=line]') || b.querySelector('[data-method]')).focus({preventScroll:true});
 }
 // One centred Schlumberger sounding. Each spacing is an integer multiple of
 // the numerical mesh step; rounding a geometric series keeps the centre fixed.
@@ -6339,6 +6440,7 @@ function openModal(id){
   if(id === 'surveyMethods'){ surveyMethods(t,b); return; }
   if(id === 'roll'){ rollView(t,b); return; }
   if(id === 'timelapse'){ timeLapseView(t,b); return; }
+  if(id === 'earthing'){ earthingView(t,b); return; }
   if(id === 'ves'){ vesView(t,b); return; }
   if(id === 'profile'){ profileView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -13086,6 +13188,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
   { id:'profile-method', icon:'📉', t:['القطاع الأفقي','Horizontal profiling'], s:['عمق ثابت','Fixed depth'], body:()=>T('## طريقة القطاع الأفقي\nتتحرك مجموعة وينر على الخط بتباعد ثابت. يُختار التباعد من العمق المتوسط المطلوب ويعرض المنحنى تغير المقاومية على طول الخط.', '## Method\nA Wenner array moves along the line with fixed separation. Spacing is chosen from the median depth and the curve plots apparent resistivity along the line.') },
   { id:'survey-roll', icon:'📉', t:["الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"], body:()=>T("## طريقة المسح\nاحفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.","## Method\nSave each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.") },
   { id:'survey-timelapse', icon:'📉', t:["المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"], body:()=>T("## طريقة المسح\nيُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.","## Method\nThe saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.") },
+  { id:'survey-earthing', icon:'📉', t:["مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"], body:()=>T("## طريقة المسح\nأربعة أوتاد على خط مستقيم بتباعد متساوٍ لكل قراءة. تعرض المحاكاة المقاومية مقابل تباعد الأوتاد، ولا تقرر مطابقة نظام التأريض.","## Method\nFour pins in a line have equal spacing for each reading. The simulation plots resistivity against pin spacing without a grounding compliance determination.") },
   { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
     '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
     '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
@@ -13816,6 +13919,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-27','قطاع أفقي بعمق ثابت ومنحنى مقابل المسافة','Fixed-depth horizontal profiling with a distance curve'],
     ['2026-12-27',"الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"],
     ['2026-12-27',"المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"],
+    ['2026-12-27',"مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"],
     ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
