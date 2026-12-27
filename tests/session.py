@@ -23,6 +23,8 @@ async def main():
         for w, h in ((1280, 720), (1366, 768), (1920, 1080)):
             for lang in ('ar', 'en'):
                 pg = await b.new_page(viewport={'width': w, 'height': h})
+                # the automatic save of every 6 s would write between two steps on a slow machine; every check here saves by itself
+                await pg.add_init_script("(()=>{const f=window.setInterval;window.setInterval=(g,t,...a)=>t===6000?0:f(g,t,...a)})()")
                 err, t = [], f'{lang} {w}'
                 pg.on('pageerror', lambda e: err.append(str(e)))
                 online = [True]

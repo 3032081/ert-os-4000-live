@@ -477,6 +477,16 @@ const SCR = (() => {
   #splashScreen .sp-pill:active{transform:translateY(1px)}
   #splashScreen .sp-pill.active{background:linear-gradient(180deg,rgba(217,119,6,.55) 0%,rgba(251,191,36,.32) 100%);border:1.5px solid #fde047!important;border-bottom-width:1.5px!important;transform:translateY(2px)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.72),0 0 18px rgba(251,191,36,.65)!important;color:#fffbeb!important}
   [data-sp-mode].btn.on{background:linear-gradient(180deg,rgba(217,119,6,.55) 0%,rgba(251,191,36,.32) 100%);border:1.5px solid #fde047;border-bottom-width:1.5px;transform:translateY(1.5px);box-shadow:inset 0 3px 7px rgba(0,0,0,.68),0 0 14px rgba(251,191,36,.55);color:#fffbeb}
+  .work-grid h3{margin:0 0 6px;padding:4px;color:var(--c);font-size:15px;border-bottom:2px solid var(--c)}
+  .modal.wide .hub.work-grid section>button{width:100%;min-height:48px;margin-bottom:5px;align-items:stretch;text-align:start;border-radius:9px;border-top-width:1px;gap:2px}
+  .modal.wide .hub.work-grid button>span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px;font:12px system-ui}
+  .work-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#fcd78d;margin-bottom:12px}
+  .work-head .btn{background:#18354f;border-color:#5ac4eb;white-space:normal}
+  .modal.wide .hub.work-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .modal.wide .hub.work-grid button{border:1px solid #304863;border-top:3px solid var(--c);gap:5px;min-height:98px;padding:10px 6px;overflow-wrap:anywhere;white-space:normal;line-height:1.35}
+  .work-grid strong{font-size:15px}.work-grid small{font:700 14px system-ui;color:var(--c)}.work-grid bdi{font:12px system-ui;color:#c4d6ed}
+  .modal .work-grid button:is(:hover,:focus-visible,[aria-pressed=true]){background:#163353;outline:2px solid var(--c);outline-offset:-2px}
+  @media(max-width:850px){.modal.wide .hub.work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.work-grid strong{font-size:13px}.work-grid bdi{font-size:11px}}
   .sp-pills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:8px}
   .sp-pill{font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:12px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:1px solid rgba(148,163,184,.45);border-bottom:3.5px solid #020617;color:#f1f5f9;box-shadow:0 5px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
   /* two rows, three and two, as wide as the buttons below them: one row left the card where the Windows font is wider */
@@ -845,11 +855,12 @@ const SCR = (() => {
             <option value="pole_pole">Pole-Pole</option>
             <option value="reciprocal">Reciprocal QC</option>
           </select>
+          <label style="display:grid;gap:3px;min-width:0;font-size:11px;color:#b4d5f5"><span data-work-label="14" data-raw="1">نموذج الأرض (محاكاة)</span>
           <select id="selScen" onchange="rebuildSurvey(false)">
             <option value="gold_void">فراغ + عرق ذهب</option>
             <option value="void">فراغ أثري عميق</option>
             <option value="water">مياه جوفية</option>
-          </select>
+          </select></label>
         </div>
         <div class="grid2" style="gap:5px">
           <button type="button" class="btn" data-sp-mode="gold" onclick="applySplashPreset('gold',this,true)" style="font-size:11px;min-height:32px">🥇 ذهب وكوارتز</button>
@@ -857,6 +868,7 @@ const SCR = (() => {
           <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:11px;min-height:32px">🌊 مياه جوفية</button>
           <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:11px;min-height:32px">⛏️ التعدين</button>
         </div>
+          <button type="button" class="btn" style="width:100%;white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
       </div>
 
       <!-- 3. SECTION, ANALYSIS, CALIBRATION & SAVE TOOLS -->
@@ -1324,11 +1336,12 @@ const SCR = (() => {
                 <option value="pole_pole">Pole-Pole</option>
                 <option value="reciprocal">Reciprocal QC</option>
               </select>
+          <label style="display:grid;gap:3px;min-width:0;font-size:11px;color:#b4d5f5"><span data-work-label="14" data-raw="1">نموذج الأرض (محاكاة)</span>
               <select data-sync="selScen" onchange="syncFromMirror(this)">
                 <option value="gold_void">فراغ + عرق ذهب</option>
                 <option value="void">فراغ أثري عميق</option>
                 <option value="water">مياه جوفية</option>
-              </select>
+              </select></label>
             </div>
             <div class="grid2" style="gap:4px">
               <button type="button" class="btn" data-sp-mode="gold" onclick="applySplashPreset('gold',this,true)" style="font-size:10.5px;min-height:30px">🥇 ذهب وكوارتز</button>
@@ -1336,6 +1349,7 @@ const SCR = (() => {
               <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:10.5px;min-height:30px">🌊 مياه جوفية</button>
               <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:10.5px;min-height:30px">⛏️ التعدين</button>
             </div>
+          <button type="button" class="btn" style="width:100%;white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
           </div>
 
           <!-- INJECTION PULSE DURATION & DUAL PULSE (NEXT TO LINE TOOLS) -->
@@ -3265,9 +3279,10 @@ function gridModal(t, b){
 window.addEventListener('resize', () => { if(S.openModalId === 'grid'){ gridRender(); drawGridSections(); } });
 function gridExportCsv(){
   const o = ['# SIMULATION - NOT FIELD DATA', 'Line,Seq,Array,A,B,M,N,X_m,Y_m,Z_m,Rho_a,Lat,Lon'];
-  S.grid.lines.forEach((l, i) => { if(!l) return; const at = packLLText(i*S.grid.gap), Y = (i*S.grid.gap).toFixed(2); l.forEach(d => { const p = at(d); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${Y},${d.z},${d.rho},${p.lat},${p.lon}`); }); });
+  S.grid.lines.forEach((l, i) => { if(!l) return; const at = packLLText(i*S.grid.gap), Y = (i*S.grid.gap).toFixed(2); l.filter(exportEnabled).forEach(d => { const p = at(d); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${Y},${d.z},${d.rho},${p.lat},${p.lon}`); }); });
   if(S.grid.pts.length){ o.push('', 'Point,X_m,Y_m,Z_m,Rho,Lat,Lon'); S.grid.pts.forEach((p, i) => { const q = gridPtInfo(p); o.push(`P${i+1},${q.x.toFixed(2)},${q.y.toFixed(2)},${q.z.toFixed(2)},${q.rho ?? ''},${q.lat.toFixed(7)},${q.lon.toFixed(7)}`); }); }
   dl(`${stampFileName('ERT_PRO_AI_4000_Grid3D')}.csv`, o.join('\n'));
+  const count = omittedCount(S.grid.lines.filter(Boolean).map(l=>({l}))); if(count) setStatus(omittedLabel(count));
 }
 // Map: outline, every line, and the merged plan view at the chosen depth slice
 let _gridMapKey = '', _gridMapFC = null;
@@ -3721,13 +3736,13 @@ function captureElectrodeGps(i){
 }
 function exportElectrodesCsv(){
   const hdr = 'Electrode,Latitude,Longitude,Distance_m,Bend_m,Contact_kOhm\n';
-  const rows = S.electrodes.map(e => `${e.id},${e.lat.toFixed(7)},${e.lon.toFixed(7)},${(e.distM||0).toFixed(2)},${(e.bendM||0).toFixed(2)},${e.rc}`).join('\n');
+  const rows = S.electrodes.map(e => `${e.id},${e.lat.toFixed(7)},${e.lon.toFixed(7)},${(e.distM||0).toFixed(2)},${(e.bendM||0).toFixed(2)},${e.checked ? e.rc : ''}`).join('\n');
   const blob = new Blob(['\uFEFF' + hdr + rows], { type:'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = stampFileName('Electrodes_GPS') + '.csv'; a.click();
 }
 function exportElectrodesKml(){
-  const pms = S.electrodes.map(e => `<Placemark><name>${e.id}</name><description>Dist: ${(e.distM||0).toFixed(2)}m | Rc: ${e.rc} kOhm</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
+  const pms = S.electrodes.map(e => `<Placemark><name>${e.id}</name><description>Dist: ${(e.distM||0).toFixed(2)}m | Rc: ${e.checked ? e.rc+' kOhm' : '—'}</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('');
   const coords = S.electrodes.map(e => `${e.lon.toFixed(7)},${e.lat.toFixed(7)},0`).join(' ');
   const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Electrodes</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pms}</Document></kml>`;
   const blob = new Blob([kml], { type:'application/vnd.google-earth.kml+xml' });
@@ -3948,6 +3963,7 @@ function rebuildSurvey(fitBounds=false){
   S.count = parseInt(document.getElementById('selCount').value, 10);
   S.arr = document.getElementById('selArray').value;
   S.scen = document.getElementById('selScen').value;
+  if(S.preset && SP_PRESETS[S.preset]?.scen !== S.scen){ S.preset = null; markPreset(); }
   S.scanning = false; S.checking = false; S.scanIdx = 0; S.checkIdx = 0; S.pulseAccumMs = 0;
 
   const opts = Array.from({length:S.count}, (_,i)=>`<option value="${i}">E${i+1}</option>`).join('');
@@ -5180,8 +5196,9 @@ function openModal(id){
   const t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn'), key = id + (id === 'settings' ? pg : ''), nav = document.getElementById('setNav'), list = inSet && !(id === 'settings' && pg === 'home');
   if(S._modalKey !== key){ S._modalKey = key; b.scrollTop = 0; }
   document.getElementById('modalBackSettingsBtn').style.display = list ? 'inline-flex' : 'none';
-  act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
+  act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
   if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
+  if(id === 'workTypes'){ workHub(t,b); return; }
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -5257,7 +5274,7 @@ function openModal(id){
       <td class="mono">${e.lon.toFixed(7)}</td>
       <td class="mono">${(e.distM||0).toFixed(2)} m</td>
       <td class="mono" style="color:${(e.bendM||0)!==0?'#d8b4fe':'#94a3b8'}">${(e.bendM||0).toFixed(2)} m</td>
-      <td class="mono" style="color:${e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.rc} kΩ</td>
+      <td class="mono" style="color:${!e.checked?'#94a3b8':e.rc>5?'#f87171':e.rc>=2?'#fbbf24':'#4ade80'}">${e.checked ? e.rc+' kΩ' : '—'}</td>
       <td><button onclick="captureElectrodeGps(${i})" class="btn btn-gps" style="padding:3px 8px;min-height:28px;font-size:10.5px">📡 تسجيل من GPS</button></td>
     </tr>`).join('');
     b.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">
@@ -6573,10 +6590,625 @@ function populateLangSelects(){
     renderLangPicker('cfgLangWrap', cur, code => { if(cfgH) cfgH.value = code; setLanguage(code); });
   }
 }
+const WORK_LABELS = {
+ "ar": [
+  "ذهب وكوارتز",
+  "فراغات وكهوف",
+  "مياه جوفية",
+  "التعدين",
+  "غرف وجدران مدفونة",
+  "مواسير وأنفاق مرافق",
+  "شقوق وفوالق",
+  "عمق الصخر للأساسات",
+  "تكهفات وهبوط أرضي",
+  "تداخل مياه البحر",
+  "تسرب السدود والجسور",
+  "مدافن وتلوث التربة",
+  "انزلاق المنحدرات",
+  "رمل وزلط ومحاجر",
+  "نموذج الأرض (محاكاة)",
+  "كل أنواع الأعمال",
+  "Full Matrix — كل القراءات",
+  "نموذج محاكاة تقريبي، ليس نتيجة ميدانية",
+  "البديل",
+  "قراءة",
+  "اختر نوع العمل لضبط العمق المبدئي والمصفوفة ونموذج الأرض",
+  "استخدم كل القراءات المتاحة للمصفوفات",
+  "طفلة وطين",
+  "رطوبة وملوحة التربة الزراعية",
+  "طبقات الطرق والسكك",
+  "خزانات ومعادن مدفونة",
+  "متابعة حقن التربة",
+  "مياه حرارية وفوالق عميقة",
+  "مقاومية التربة للتأريض",
+  "تآكل المواسير",
+  "تعدين",
+  "مياه وبيئة",
+  "هندسة وإنشاءات",
+  "أجسام مدفونة"
+ ],
+ "en": [
+  "Gold and quartz",
+  "Voids and caves",
+  "Groundwater",
+  "Mining",
+  "Buried chambers and walls",
+  "Utility pipes and tunnels",
+  "Fractures and faults",
+  "Depth to bedrock for foundations",
+  "Cavities and subsidence",
+  "Seawater intrusion",
+  "Dam and embankment seepage",
+  "Landfills and soil contamination",
+  "Landslides",
+  "Sand, gravel and quarries",
+  "Ground model (simulation)",
+  "All work types",
+  "Full Matrix — all readings",
+  "Approximate simulation, not a field result",
+  "Alternative",
+  "readings",
+  "Choose a work type to set the initial depth, array and ground model",
+  "Use all available readings across arrays",
+  "Shale and clay",
+  "Farmland soil moisture and salinity",
+  "Road and railway layers",
+  "Buried tanks and metals",
+  "Soil grouting monitoring",
+  "Thermal waters and deep faults",
+  "Soil resistivity for grounding",
+  "Pipe corrosion",
+  "Mining",
+  "Water and environment",
+  "Engineering and construction",
+  "Buried objects"
+ ],
+ "fr": [
+  "Or et quartz",
+  "Vides et grottes",
+  "Eaux souterraines",
+  "Exploitation minière",
+  "Chambres et murs enfouis",
+  "Conduites et galeries techniques",
+  "Fractures et failles",
+  "Profondeur du substratum pour les fondations",
+  "Cavités et affaissements",
+  "Intrusion marine",
+  "Infiltrations dans les barrages et digues",
+  "Décharges et pollution des sols",
+  "Glissements de terrain",
+  "Sable, gravier et carrières",
+  "Modèle du sous-sol (simulation)",
+  "Tous les types de travaux",
+  "Full Matrix — toutes les mesures",
+  "Simulation approximative, pas un résultat de terrain",
+  "Alternative",
+  "mesures",
+  "Choisissez un type de travaux pour régler la profondeur initiale, le dispositif et le modèle du sous-sol",
+  "Utiliser toutes les mesures disponibles pour les dispositifs",
+  "Schiste argileux et argile",
+  "Humidité et salinité des sols agricoles",
+  "Couches routières et ferroviaires",
+  "Réservoirs et métaux enfouis",
+  "Suivi des injections dans le sol",
+  "Eaux thermales et failles profondes",
+  "Résistivité du sol pour la mise à la terre",
+  "Corrosion des conduites",
+  "Mines",
+  "Eau et environnement",
+  "Ingénierie et construction",
+  "Objets enfouis"
+ ],
+ "es": [
+  "Oro y cuarzo",
+  "Huecos y cuevas",
+  "Aguas subterráneas",
+  "Minería",
+  "Cámaras y muros enterrados",
+  "Tuberías y túneles de servicio",
+  "Fracturas y fallas",
+  "Profundidad de la roca para cimentaciones",
+  "Cavidades y subsidencia",
+  "Intrusión marina",
+  "Filtraciones en presas y diques",
+  "Vertederos y contaminación del suelo",
+  "Deslizamientos de ladera",
+  "Arena, grava y canteras",
+  "Modelo del subsuelo (simulación)",
+  "Todos los tipos de trabajo",
+  "Full Matrix — todas las lecturas",
+  "Simulación aproximada, no es un resultado de campo",
+  "Alternativa",
+  "lecturas",
+  "Elija el tipo de trabajo para ajustar la profundidad inicial, el arreglo y el modelo del subsuelo",
+  "Usar todas las lecturas disponibles de los arreglos",
+  "Lutita y arcilla",
+  "Humedad y salinidad del suelo agrícola",
+  "Capas de carreteras y vías férreas",
+  "Depósitos y metales enterrados",
+  "Seguimiento de inyecciones en el suelo",
+  "Aguas termales y fallas profundas",
+  "Resistividad del suelo para puesta a tierra",
+  "Corrosión de tuberías",
+  "Minería",
+  "Agua y medio ambiente",
+  "Ingeniería y construcción",
+  "Objetos enterrados"
+ ],
+ "de": [
+  "Gold und Quarz",
+  "Hohlräume und Höhlen",
+  "Grundwasser",
+  "Bergbau",
+  "Verschüttete Kammern und Mauern",
+  "Versorgungsleitungen und -tunnel",
+  "Klüfte und Verwerfungen",
+  "Felstiefe für Fundamente",
+  "Hohlräume und Bodensenkungen",
+  "Meerwasserintrusion",
+  "Sickerwasser an Dämmen und Deichen",
+  "Deponien und Bodenbelastung",
+  "Hangrutschungen",
+  "Sand, Kies und Steinbrüche",
+  "Untergrundmodell (Simulation)",
+  "Alle Arbeitsarten",
+  "Full Matrix — alle Messwerte",
+  "Näherungssimulation, kein Feldergebnis",
+  "Alternative",
+  "Messwerte",
+  "Arbeitsart wählen, um Anfangstiefe, Anordnung und Untergrundmodell festzulegen",
+  "Alle verfügbaren Messwerte der Anordnungen verwenden",
+  "Tonschiefer und Ton",
+  "Bodenfeuchte und Salzgehalt auf Ackerflächen",
+  "Straßen- und Gleisschichten",
+  "Vergrabene Tanks und Metalle",
+  "Bodeninjektionen überwachen",
+  "Thermalwasser und tiefe Verwerfungen",
+  "Spezifischer Bodenwiderstand für die Erdung",
+  "Rohrkorrosion",
+  "Bergbau",
+  "Wasser und Umwelt",
+  "Ingenieur- und Bauwesen",
+  "Vergrabene Objekte"
+ ],
+ "tr": [
+  "Altın ve kuvars",
+  "Boşluklar ve mağaralar",
+  "Yeraltı suyu",
+  "Madencilik",
+  "Gömülü odalar ve duvarlar",
+  "Altyapı boruları ve tünelleri",
+  "Çatlaklar ve faylar",
+  "Temeller için ana kaya derinliği",
+  "Boşluklar ve zemin çökmesi",
+  "Deniz suyu girişimi",
+  "Baraj ve set sızıntıları",
+  "Atık sahaları ve toprak kirliliği",
+  "Heyelanlar",
+  "Kum, çakıl ve taş ocakları",
+  "Yer modeli (simülasyon)",
+  "Tüm iş türleri",
+  "Full Matrix — tüm ölçümler",
+  "Yaklaşık simülasyondur, saha sonucu değildir",
+  "Alternatif",
+  "ölçüm",
+  "Başlangıç derinliği, dizilim ve yer modelini ayarlamak için iş türünü seçin",
+  "Dizilimlerdeki tüm kullanılabilir ölçümleri kullan",
+  "Şeyl ve kil",
+  "Tarım toprağı nemi ve tuzluluğu",
+  "Karayolu ve demiryolu katmanları",
+  "Gömülü tanklar ve metaller",
+  "Zemin enjeksiyonu takibi",
+  "Termal sular ve derin faylar",
+  "Topraklama için zemin özdirenci",
+  "Boru korozyonu",
+  "Madencilik",
+  "Su ve çevre",
+  "Mühendislik ve inşaat",
+  "Gömülü nesneler"
+ ],
+ "zh": [
+  "黄金与石英",
+  "空洞与洞穴",
+  "地下水",
+  "采矿",
+  "地下室与埋藏墙体",
+  "市政管道与隧道",
+  "裂隙与断层",
+  "地基基岩埋深",
+  "地下空洞与地面沉降",
+  "海水入侵",
+  "堤坝渗漏",
+  "填埋场与土壤污染",
+  "滑坡",
+  "砂石与采石场",
+  "地下模型（模拟）",
+  "所有作业类型",
+  "Full Matrix — 全部读数",
+  "近似模拟模型，并非实测结果",
+  "备选",
+  "条读数",
+  "选择作业类型以设置初始深度、电极排列和地下模型",
+  "使用各电极排列的所有可用读数",
+  "页岩与黏土",
+  "农田土壤水分与盐度",
+  "公路与铁路结构层",
+  "地下储罐与金属",
+  "土体注浆监测",
+  "地热水与深部断层",
+  "接地用土壤电阻率",
+  "管道腐蚀",
+  "采矿",
+  "水与环境",
+  "工程与建筑",
+  "地下埋藏物"
+ ],
+ "ja": [
+  "金と石英",
+  "空洞と洞窟",
+  "地下水",
+  "鉱業",
+  "埋没した部屋と壁",
+  "埋設管と共同溝",
+  "亀裂と断層",
+  "基礎工事のための岩盤深度",
+  "空洞と地盤沈下",
+  "海水侵入",
+  "ダムと堤防の漏水",
+  "埋立処分場と土壌汚染",
+  "地すべり",
+  "砂・砂利・採石場",
+  "地盤モデル（シミュレーション）",
+  "すべての作業種別",
+  "Full Matrix — 全測定値",
+  "近似シミュレーションであり、現地の測定結果ではありません",
+  "代替候補",
+  "測定値",
+  "作業種別を選択し、初期深度、電極配置、地盤モデルを設定します",
+  "各電極配置の利用可能な測定値をすべて使用します",
+  "頁岩と粘土",
+  "農地の土壌水分と塩分",
+  "道路・鉄道の構造層",
+  "埋設タンクと金属",
+  "地盤注入の監視",
+  "温泉水と深部断層",
+  "接地用の土壌抵抗率",
+  "配管腐食",
+  "鉱業",
+  "水と環境",
+  "土木・建設",
+  "埋設物"
+ ],
+ "ko": [
+  "금과 석영",
+  "공동과 동굴",
+  "지하수",
+  "광업",
+  "매몰된 방과 벽",
+  "지하 배관과 공동구",
+  "균열과 단층",
+  "기초 공사용 기반암 깊이",
+  "공동과 지반 침하",
+  "해수 침투",
+  "댐과 제방 누수",
+  "매립지와 토양 오염",
+  "산사태",
+  "모래, 자갈 및 채석장",
+  "지반 모델(시뮬레이션)",
+  "모든 작업 유형",
+  "Full Matrix — 모든 측정값",
+  "근사 시뮬레이션이며 현장 측정 결과가 아닙니다",
+  "대안",
+  "측정값",
+  "작업 유형을 선택하여 초기 깊이, 전극 배열 및 지반 모델을 설정하세요",
+  "모든 전극 배열에서 사용 가능한 측정값을 모두 사용합니다",
+  "셰일과 점토",
+  "농경지 토양 수분과 염도",
+  "도로 및 철도 구조층",
+  "매설 탱크와 금속",
+  "지반 주입 모니터링",
+  "온천수와 심부 단층",
+  "접지용 토양 비저항",
+  "배관 부식",
+  "광업",
+  "물과 환경",
+  "엔지니어링 및 건설",
+  "매설물"
+ ],
+ "pt": [
+  "Ouro e quartzo",
+  "Vazios e cavernas",
+  "Águas subterrâneas",
+  "Mineração",
+  "Câmaras e paredes enterradas",
+  "Tubulações e túneis de serviço",
+  "Fraturas e falhas",
+  "Profundidade da rocha para fundações",
+  "Cavidades e subsidência",
+  "Intrusão marinha",
+  "Infiltrações em barragens e diques",
+  "Aterros sanitários e contaminação do solo",
+  "Deslizamentos de encostas",
+  "Areia, cascalho e pedreiras",
+  "Modelo do subsolo (simulação)",
+  "Todos os tipos de trabalho",
+  "Full Matrix — todas as leituras",
+  "Simulação aproximada, não é um resultado de campo",
+  "Alternativa",
+  "leituras",
+  "Escolha o tipo de trabalho para definir a profundidade inicial, o arranjo e o modelo do subsolo",
+  "Usar todas as leituras disponíveis dos arranjos",
+  "Folhelho e argila",
+  "Umidade e salinidade do solo agrícola",
+  "Camadas de rodovias e ferrovias",
+  "Tanques e metais enterrados",
+  "Monitoramento da injeção no solo",
+  "Águas termais e falhas profundas",
+  "Resistividade do solo para aterramento",
+  "Corrosão de tubulações",
+  "Mineração",
+  "Água e meio ambiente",
+  "Engenharia e construção",
+  "Objetos enterrados"
+ ],
+ "it": [
+  "Oro e quarzo",
+  "Vuoti e grotte",
+  "Acque sotterranee",
+  "Attività mineraria",
+  "Camere e muri sepolti",
+  "Condotte e gallerie di servizio",
+  "Fratture e faglie",
+  "Profondità del substrato per fondazioni",
+  "Cavità e subsidenza",
+  "Intrusione marina",
+  "Infiltrazioni in dighe e argini",
+  "Discariche e contaminazione del suolo",
+  "Frane",
+  "Sabbia, ghiaia e cave",
+  "Modello del sottosuolo (simulazione)",
+  "Tutti i tipi di lavoro",
+  "Full Matrix — tutte le letture",
+  "Simulazione approssimativa, non è un risultato sul campo",
+  "Alternativa",
+  "letture",
+  "Scegli il tipo di lavoro per impostare profondità iniziale, configurazione e modello del sottosuolo",
+  "Usa tutte le letture disponibili delle configurazioni",
+  "Argillite e argilla",
+  "Umidità e salinità del terreno agricolo",
+  "Strati stradali e ferroviari",
+  "Serbatoi e metalli interrati",
+  "Monitoraggio delle iniezioni nel terreno",
+  "Acque termali e faglie profonde",
+  "Resistività del terreno per la messa a terra",
+  "Corrosione dei tubi",
+  "Attività mineraria",
+  "Acqua e ambiente",
+  "Ingegneria e costruzioni",
+  "Oggetti sepolti"
+ ],
+ "nl": [
+  "Goud en kwarts",
+  "Holten en grotten",
+  "Grondwater",
+  "Mijnbouw",
+  "Begraven kamers en muren",
+  "Leidingen en nutsvoorzieningstunnels",
+  "Breuken en scheuren",
+  "Diepte tot gesteente voor funderingen",
+  "Holten en bodemdaling",
+  "Zeewaterintrusie",
+  "Kwel door dammen en dijken",
+  "Stortplaatsen en bodemverontreiniging",
+  "Aardverschuivingen",
+  "Zand, grind en steengroeven",
+  "Bodemmodel (simulatie)",
+  "Alle werktypen",
+  "Full Matrix — alle metingen",
+  "Benaderende simulatie, geen veldresultaat",
+  "Alternatief",
+  "metingen",
+  "Kies het werktype om de begindiepte, elektrodeopstelling en het bodemmodel in te stellen",
+  "Gebruik alle beschikbare metingen van de opstellingen",
+  "Schalie en klei",
+  "Bodemvocht en zoutgehalte in landbouwgrond",
+  "Weg- en spoorlagen",
+  "Begraven tanks en metalen",
+  "Monitoring van grondinjecties",
+  "Thermaal water en diepe breuken",
+  "Soortelijke bodemweerstand voor aarding",
+  "Leidingcorrosie",
+  "Mijnbouw",
+  "Water en milieu",
+  "Techniek en bouw",
+  "Begraven objecten"
+ ],
+ "pl": [
+  "Złoto i kwarc",
+  "Pustki i jaskinie",
+  "Wody podziemne",
+  "Górnictwo",
+  "Zasypane komory i mury",
+  "Rurociągi i tunele techniczne",
+  "Spękania i uskoki",
+  "Głębokość skały pod fundamenty",
+  "Pustki i osiadanie gruntu",
+  "Intruzja wody morskiej",
+  "Przecieki zapór i wałów",
+  "Składowiska i skażenie gleby",
+  "Osuwiska",
+  "Piasek, żwir i kamieniołomy",
+  "Model podłoża (symulacja)",
+  "Wszystkie rodzaje prac",
+  "Full Matrix — wszystkie odczyty",
+  "Symulacja przybliżona, nie wynik terenowy",
+  "Alternatywa",
+  "odczyty",
+  "Wybierz rodzaj prac, aby ustawić głębokość początkową, układ elektrod i model podłoża",
+  "Użyj wszystkich dostępnych odczytów z układów elektrod",
+  "Łupki i glina",
+  "Wilgotność i zasolenie gleb rolnych",
+  "Warstwy dróg i torowisk",
+  "Zakopane zbiorniki i metale",
+  "Monitoring iniekcji gruntowych",
+  "Wody termalne i głębokie uskoki",
+  "Rezystywność gruntu do uziemienia",
+  "Korozja rur",
+  "Górnictwo",
+  "Woda i środowisko",
+  "Inżynieria i budownictwo",
+  "Zakopane obiekty"
+ ],
+ "id": [
+  "Emas dan kuarsa",
+  "Rongga dan gua",
+  "Air tanah",
+  "Pertambangan",
+  "Ruangan dan dinding tertimbun",
+  "Pipa dan terowongan utilitas",
+  "Rekahan dan sesar",
+  "Kedalaman batuan dasar untuk fondasi",
+  "Rongga dan penurunan tanah",
+  "Intrusi air laut",
+  "Rembesan bendungan dan tanggul",
+  "TPA dan pencemaran tanah",
+  "Longsor lereng",
+  "Pasir, kerikil dan tambang batu",
+  "Model bawah permukaan (simulasi)",
+  "Semua jenis pekerjaan",
+  "Full Matrix — semua bacaan",
+  "Simulasi perkiraan, bukan hasil lapangan",
+  "Alternatif",
+  "bacaan",
+  "Pilih jenis pekerjaan untuk mengatur kedalaman awal, konfigurasi elektroda, dan model bawah permukaan",
+  "Gunakan semua bacaan yang tersedia dari setiap konfigurasi",
+  "Serpih dan lempung",
+  "Kelembapan dan salinitas tanah pertanian",
+  "Lapisan jalan dan rel kereta",
+  "Tangki dan logam tertimbun",
+  "Pemantauan injeksi tanah",
+  "Air panas dan sesar dalam",
+  "Resistivitas tanah untuk pembumian",
+  "Korosi pipa",
+  "Pertambangan",
+  "Air dan lingkungan",
+  "Teknik dan konstruksi",
+  "Benda tertimbun"
+ ],
+ "uk": [
+  "Золото й кварц",
+  "Порожнини й печери",
+  "Підземні води",
+  "Гірнича справа",
+  "Засипані камери й стіни",
+  "Інженерні трубопроводи й тунелі",
+  "Тріщини й розломи",
+  "Глибина скельної основи для фундаментів",
+  "Порожнини й осідання ґрунту",
+  "Проникнення морської води",
+  "Фільтрація крізь греблі й дамби",
+  "Звалища й забруднення ґрунту",
+  "Зсуви схилів",
+  "Пісок, гравій і кар’єри",
+  "Модель надр (симуляція)",
+  "Усі види робіт",
+  "Full Matrix — усі покази",
+  "Приблизна симуляція, не польовий результат",
+  "Альтернатива",
+  "покази",
+  "Виберіть вид робіт, щоб задати початкову глибину, схему електродів і модель надр",
+  "Використати всі доступні покази електродних схем",
+  "Сланець і глина",
+  "Вологість і засоленість сільськогосподарських ґрунтів",
+  "Шари доріг і залізниць",
+  "Закопані резервуари й метали",
+  "Моніторинг ін’єктування ґрунту",
+  "Термальні води й глибинні розломи",
+  "Питомий опір ґрунту для заземлення",
+  "Корозія труб",
+  "Гірництво",
+  "Вода й довкілля",
+  "Інженерія та будівництво",
+  "Закопані об’єкти"
+ ],
+ "vi": [
+  "Vàng và thạch anh",
+  "Khoang rỗng và hang động",
+  "Nước ngầm",
+  "Khai khoáng",
+  "Phòng và tường bị chôn vùi",
+  "Đường ống và hầm kỹ thuật",
+  "Khe nứt và đứt gãy",
+  "Độ sâu đá gốc cho nền móng",
+  "Hang rỗng và sụt lún",
+  "Xâm nhập nước biển",
+  "Thấm qua đập và đê",
+  "Bãi chôn lấp và ô nhiễm đất",
+  "Trượt lở mái dốc",
+  "Cát, sỏi và mỏ đá",
+  "Mô hình nền đất (mô phỏng)",
+  "Tất cả loại công việc",
+  "Full Matrix — mọi số đo",
+  "Mô phỏng gần đúng, không phải kết quả thực địa",
+  "Phương án khác",
+  "số đo",
+  "Chọn loại công việc để đặt độ sâu ban đầu, cấu hình điện cực và mô hình nền đất",
+  "Dùng mọi số đo có sẵn của các cấu hình điện cực",
+  "Đá phiến sét và đất sét",
+  "Độ ẩm và độ mặn đất nông nghiệp",
+  "Các lớp đường bộ và đường sắt",
+  "Bồn chứa và kim loại chôn ngầm",
+  "Theo dõi bơm vữa vào đất",
+  "Nước nóng và đứt gãy sâu",
+  "Điện trở suất đất để nối đất",
+  "Ăn mòn đường ống",
+  "Khai khoáng",
+  "Nước và môi trường",
+  "Kỹ thuật và xây dựng",
+  "Vật thể chôn ngầm"
+ ],
+ "ru": [
+  "Золото и кварц",
+  "Полости и пещеры",
+  "Подземные воды",
+  "Горное дело",
+  "Засыпанные камеры и стены",
+  "Трубопроводы и технические тоннели",
+  "Трещины и разломы",
+  "Глубина скального основания под фундамент",
+  "Полости и просадки грунта",
+  "Проникновение морской воды",
+  "Фильтрация через плотины и дамбы",
+  "Полигоны отходов и загрязнение почвы",
+  "Оползни",
+  "Песок, гравий и карьеры",
+  "Модель грунта (симуляция)",
+  "Все виды работ",
+  "Full Matrix — все показания",
+  "Приближённая симуляция, не полевой результат",
+  "Альтернатива",
+  "показания",
+  "Выберите вид работ, чтобы задать начальную глубину, установку электродов и модель грунта",
+  "Использовать все доступные показания электродных установок",
+  "Сланец и глина",
+  "Влажность и засолённость сельхозпочв",
+  "Слои дорог и железнодорожных путей",
+  "Подземные резервуары и металлы",
+  "Контроль инъектирования грунта",
+  "Термальные воды и глубинные разломы",
+  "Удельное сопротивление грунта для заземления",
+  "Коррозия труб",
+  "Горное дело",
+  "Вода и окружающая среда",
+  "Инженерия и строительство",
+  "Зарытые объекты"
+ ]
+};
 function setLanguage(lang){
   if(!I18N[lang]) lang = 'ar';
   const t = I18N[lang];
   document.documentElement.lang = lang;
+  document.querySelectorAll('[data-work-label]').forEach(el=>el.textContent=(WORK_LABELS[lang]||WORK_LABELS.en)[el.dataset.workLabel]);
   document.documentElement.dir = t.dir; SCR.paint();
   populateLangSelects();
   const cfgH = document.getElementById('cfgLang'); if(cfgH) cfgH.value = lang;
@@ -6882,6 +7514,23 @@ function updateOsClock(){
   if(tzEl) tzEl.textContent = `${p.tzShort} • ${p.mode==='manual'?tr('manualLbl','Manual'):(_netSynced?tr('netOkLbl','Net ✓'):tr('autoLbl','Auto'))}`;
   if(icEl) icEl.textContent = p.mode === 'manual' ? '✋' : (_netSynced ? '🌐' : '🕒');
 }
+// Convert a zone-local wall time without using the browser's own zone.
+// A daylight-saving gap has no matching instant. Never report sync for it.
+function clockWallMs(value, tz){
+  const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?$/.exec(value);
+  if(!m) return NaN;
+  const wall = Date.parse(m[1]+'Z');
+  if(!Number.isFinite(wall) || new Date(wall).toISOString().slice(0,19)!==m[1]) return NaN;
+  const fmt = new Intl.DateTimeFormat('en-CA', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'});
+  let instant = wall;
+  for(let i=0; i<4; i++){
+    const p = Object.fromEntries(fmt.formatToParts(instant).map(x=>[x.type,x.value]));
+    const delta = wall - Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
+    if(delta===0) return instant + Number(((m[2]||'')+'000').slice(0,3));
+    instant += delta;
+  }
+  return NaN;
+}
 async function syncInternetTime(notify=false){
   const tz = document.getElementById('cfgTz')?.value || getClockCfg().tz || 'Africa/Cairo';
   const lbl = document.getElementById('cfgClockSyncLbl');
@@ -6906,8 +7555,11 @@ async function syncInternetTime(notify=false){
     const r2 = await fetch(`https://timeapi.io/api/Time/current/zone?timeZone=${encodeURIComponent(tz)}`, { cache:'no-store' });
     if(r2.ok){
       const j2 = await r2.json();
-      if(j2 && j2.dateTime){
-        _netOffsetMs = 0; _netSynced = true;
+      const fallbackMs = clockWallMs(j2?.dateTime, tz);
+      if(Number.isFinite(fallbackMs)){
+        _netOffsetMs = fallbackMs - Date.now(); _netSynced = true;
+        const cc = getClockCfg(); cc.mode = 'auto'; cc.tz = tz; saveClockCfg(cc);
+        const mode = document.getElementById('cfgTimeMode'); if(mode) mode.value = 'auto';
         if(lbl) lbl.textContent = '🌐 متزامن من الإنترنت ✓';
         updateOsClock();
         if(notify) setStatus(`🌐 تمت مزامنة الساعة من الإنترنت (${tz})`);
@@ -6951,8 +7603,9 @@ function saveAppSettings(){
     if(mode === 'manual'){
       const dStr = document.getElementById('cfgManualDate').value;
       const tStr = document.getElementById('cfgManualTime').value || '00:00:00';
-      const target = new Date(`${dStr}T${tStr.length===5?tStr+':00':tStr}`);
-      if(!isNaN(target.getTime())) manualOffsetMs = target.getTime() - Date.now();
+      const target = new Date(clockWallMs(`${dStr}T${tStr.length===5?tStr+':00':tStr}`, tz));
+      if(!Number.isFinite(target.getTime())) return;
+      manualOffsetMs = target.getTime() - Date.now();
     }
     saveClockCfg({ mode, tz, fmt, manualOffsetMs });
     if(mode === 'auto') syncInternetTime(false);
@@ -7149,7 +7802,8 @@ function exportKml(){
   dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey - SIMULATION</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
 }
 function exportCsv(){
-  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.filter(exportEnabled).map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
+  const count = omittedCount([{l:S.readings}]); if(count) setStatus(omittedLabel(count));
 }
 
 // ================= REAL-TIME LOOP PACED BY INJECTION PULSE DURATION =================
@@ -7943,11 +8597,98 @@ function openSplash(withBoot=false, forceLock=false){
 }
 // A speciality is only remembered here on the splash screen; it is applied by «مسح جديد», so touching one never changes the session waiting to be resumed
 const SP_PRESETS = {
-  gold:  { scen:'gold_void', depth:12, arr:'full_matrix', msg:'🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m' },
-  void:  { scen:'void',      depth:15, arr:'full_matrix', msg:'🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m' },
-  water: { scen:'water',     depth:30, arr:'schlum',      msg:'🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m' },
-  mine:  { scen:'gold_void', depth:30, arr:'full_matrix', msg:'⛏️ وضع التعدين: مصفوفة كاملة • عمق 30m' }
+  gold: { i:0, depth:12, shape:'vein', scen:'gold_void', lbl:'عروق ذهب وكوارتز', rho:'أمثلة ميدانية لا تحدد المادة وحدها · عرق ذهب >1000 Ω·m, IP >30 mV/V (Moreira 2016) · صخر مضيف 1100–9000 Ω·m (Seimetz 2023)', msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  void: { i:1, depth:15, shape:'block', scen:'void', lbl:'فراغات وكهوف وأنفاق', rho:'أمثلة ميدانية لا تحدد المادة وحدها · فوق كهف >830 Ω·m (El-Qady 2005)', msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  water: { i:2, depth:30, shape:'layer', scen:'water', lbl:'مياه جوفية وخزان مائي', rho:'أمثلة ميدانية لا تحدد المادة وحدها · خزان مائي 12–15 Ω·m / طين 1–15 Ω·m / حجر رملي مشبع 130–150 Ω·m (Zarif 2022)', msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  mine: { i:3, depth:30, shape:'block', scen:'gold_void', lbl:'خامات معدنية وكبريتيدات', rho:'أمثلة ميدانية لا تحدد المادة وحدها · كبريتيدات فلزية <1 Ω·m (Loke 2015)', msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  arch: { i:4, depth:5, shape:'block', scen:'void', lbl:'غرف وجدران ومنشآت مدفونة', rho:'لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها', msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  utility: { i:5, depth:4, shape:'block', scen:'void', lbl:WORK_LABELS.ar[5], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  fracture: { i:6, depth:25, shape:'vein', scen:'void', lbl:'شقوق وفوالق واتجاه صخري', rho:'تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم', msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  bedrock: { i:7, depth:10, shape:'layer', scen:'gold_void', lbl:WORK_LABELS.ar[7], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  subsidence: { i:8, depth:20, shape:'block', scen:'void', lbl:WORK_LABELS.ar[8], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  seawater: { i:9, depth:20, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[9], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  seepage: { i:10, depth:10, shape:'block', scen:'water', lbl:WORK_LABELS.ar[10], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  landfill: { i:11, depth:8, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[11], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  slide: { i:12, depth:15, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[12], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  quarry: { i:13, depth:12, shape:'layer', scen:'gold_void', lbl:WORK_LABELS.ar[13], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  clay: { i:22, depth:12, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[22], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  agri: { i:23, depth:2, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[23], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  road: { i:24, depth:4, shape:'layer', scen:'gold_void', lbl:WORK_LABELS.ar[24], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  tank: { i:25, depth:3, shape:'block', scen:'void', lbl:WORK_LABELS.ar[25], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  grout: { i:26, depth:8, shape:'block', scen:'void', lbl:WORK_LABELS.ar[26], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  thermal: { i:27, depth:40, shape:'vein', scen:'water', lbl:WORK_LABELS.ar[27], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  earthing: { i:28, depth:5, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[28], rho:WORK_LABELS.ar[17], fixedArray:'wenner', msg(){ return workText(this.i)+' • '+workM(this.depth); } },
+  corrosion: { i:29, depth:3, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[29], rho:WORK_LABELS.ar[17], fixedArray:'wenner', msg(){ return workText(this.i)+' • '+workM(this.depth); } }
 };
+const workM = d => d + ' ' + ({ ar:'م', ru:'м', uk:'м' }[document.documentElement.lang] || 'm'); // the unit in the language of the screen
+const workText = i => (WORK_LABELS[document.documentElement.lang] || WORK_LABELS.en)[i];
+function recommendWork(p){
+  const d = p.depth, N = +document.getElementById('selCount').value;
+  const lib = ERT_LIBRARY;
+  const near = lib.pickArrays({ d, w:lib.PICK_W[p.shape]*d, shape:p.shape, N })
+    .filter(q => q.k !== 'pole_dipole' && q.k !== 'pole_pole');
+  const arr = p.fixedArray || near[0].k;
+  return { arr, alt:p.fixedArray ? null : near.find(q=>q.k!==arr)?.k };
+}
+function setWorkDepth(p, arr){
+  const depth = document.getElementById('inpTargetDepth');
+  if(p){
+    depth.value = p.depth;
+    document.getElementById('selScen').value = p.scen;
+  }
+  const n = +document.getElementById('selCount').value;
+  S.targetDepthM = Math.min(500, Math.max(1, +depth.value || S.targetDepthM));
+  if(p && p.depth<=4){ S.unit='cm'; document.getElementById('selUnit').value='cm'; }
+  const a = S.targetDepthM / arrayQuads(arr,n).reach * (S.unit === 'm' ? 1 : 100);
+  if(Number.isFinite(a)) S.spacingVal = Math.max(.25, Math.ceil(a*4-1e-6)/4);
+  document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2);
+  document.getElementById('selArray').value = arr;
+  rebuildSurvey(true);
+  syncAllMirrors();
+  markPreset();
+}
+function chooseWork(key){
+  const reason = presetBlocked() || scanLocked();
+  if(reason){ guardNote(reason); return; }
+  const p = SP_PRESETS[key];
+  if(!p && key !== 'full_matrix') return;
+  const choice = p ? recommendWork(p) : { arr:key };
+  if(S.openModalId==='workTypes') closeModal(true);
+  if(p) S.preset = key;
+  setWorkDepth(p, choice.arr);
+  const names = ERT_LIBRARY.sci;
+  const title = p ? p.msg() : workText(16);
+  const alt = choice.alt ? ' • '+workText(18)+': '+names[choice.alt] : '';
+  const msg = title+' • '+names[choice.arr]+alt+' • '+S.readings.length+' '+workText(19);
+  setStatus(msg);
+  guardNote(msg,true);
+  saveLastSession();
+}
+function workHub(t,b){
+  t.textContent = workText(15);
+  const groups = [
+    ['#f8c45f','gold mine clay quarry'],
+    ['#51dbc0','water agri seawater seepage landfill thermal'],
+    ['#8dbbff','fracture bedrock subsidence slide road grout earthing'],
+    ['#ceacf9','void arch utility tank corrosion']
+  ];
+  const cards = groups.map(([color, keys], i)=>{
+    const row = keys.split(' ').map(key=>{
+      const p = SP_PRESETS[key], arr = recommendWork(p).arr;
+      return `<button type="button" data-lockset data-help-key="chooseWork(" data-work="${key}" aria-pressed="${S.preset===key}" onclick="chooseWork('${key}')"><strong>${workText(p.i)}</strong><span dir="ltr"><bdi>${ERT_LIBRARY.sci[arr]}</bdi><small dir="auto">${workM(p.depth)}</small></span></button>`;
+    });
+    return `<section style="--c:${color}"><h3>${workText(30+i)}</h3>${row.join('')}</section>`;
+  });
+  b.innerHTML = `<section data-raw="1" class="work-menu"><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div></section>`;
+  const bg=document.getElementById('modalBg');
+  bg.classList.add('open');
+  b.querySelector('[aria-pressed=true], [data-work]:first-child')?.focus({preventScroll:true});
+}
+
+
+
+
+
 S.preset = S.preset || null; let _spWantMap3D = false, _preset0 = null, _hadSession = false, _entered = false; // _preset0: the speciality of the last use
 // A speciality rebuilds the survey from zero, so it waits while there is work that would be lost
 function presetBlocked(){
@@ -8008,24 +8749,24 @@ function applySplashPreset(mode, btn, insideApp){
     return;
   }
   const p = SP_PRESETS[mode]; if(!p) return;
-  S.preset = mode;
-  document.querySelectorAll('[data-sp-mode]').forEach(b => {
-    const m = b.getAttribute('data-sp-mode');
-    if(m !== 'map3d'){
-      b.classList.toggle('active', m === mode);
-      if(!b.classList.contains('sp-pill')) b.classList.toggle('on', m === mode);
-    }
-  });
-  try{
-    const sc = document.getElementById('selScen'); if(sc) sc.value = p.scen;
-    const dp = document.getElementById('inpTargetDepth'); if(dp) dp.value = p.depth;
-    const un = document.getElementById('selUnit'); if(un) un.value = 'm';
-    if(typeof autoFitMatrixToDepth === 'function') autoFitMatrixToDepth();
-    const ar = document.getElementById('selArray'); if(ar) ar.value = p.arr;
-    if(typeof rebuildSurvey === 'function') rebuildSurvey(p.arr !== 'full_matrix');
-    if(typeof syncAllMirrors === 'function') syncAllMirrors();
-  }catch(_){}
-  if(typeof setStatus === 'function') setStatus(p.msg);
+  chooseWork(mode);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 function enterApp(mode){
   const picked = S.preset && S.preset !== _preset0 && SP_PRESETS[S.preset] ? S.preset : null; // chosen now on the opening page
@@ -8052,8 +8793,8 @@ function enterApp(mode){
   if(mode === 'new_gps'){
     if(!_hadSession) document.getElementById('selCount').value = DEFAULT_ELECTRODES;
     const p = SP_PRESETS[picked], keep = _hadSession && !picked; _hadSession = true; // a new survey starts with the settings of the last use
-    if(p){ document.getElementById('selScen').value = p.scen; document.getElementById('inpTargetDepth').value = p.depth; }
-    if(!keep) autoFitMatrixToDepth(); if(p && p.arr !== 'full_matrix'){ document.getElementById('selArray').value = p.arr; rebuildSurvey(true); } resetSurveyScan();
+    if(p) chooseWork(picked); else if(!keep) autoFitMatrixToDepth();
+    resetSurveyScan();
     if(S.gpsLat !== null) snapStartToGps(); else activateRealGps();
   } else if(mode === 'files'){
     openModal('files');
@@ -8316,6 +9057,7 @@ function applySimFromUrl(){
     REAL.use(p.r === 1); rebuildSurvey(true);
     if(p.g){ applyGridState(p.g, p.idx); S.unsaved = false; }
     if(!S.grid.on) S.scanIdx = Math.min(S.readings.length, p.idx || S.readings.length);
+    applyOff(p.off);
     syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection();
     if(typeof map !== 'undefined' && map) map.flyTo({ center:[S.startLon, S.startLat], zoom:18.5, duration:800 });
     document.getElementById('splashScreen')?.classList.add('hidden');
@@ -8562,11 +9304,11 @@ function renderAiTargetPinsOnMap(targets){
 // Report figures: dark ink on white paper, drawn at double size
 const REP = { navy:'#0f2a5f', ink:'#0f172a', soft:'#475569', grid:'#d7e0ee', font:'"Segoe UI",Tahoma,sans-serif' };
 const REP_STRATA = [
-  { max:45, rng:'< 45 Ω·m', name:'تربة مشبعة / مياه جوفية / طين موصل', col:'#38bdf8' },
-  { max:150, rng:'45 – 150 Ω·m', name:'طمي رطب / تربة زراعية متوسطة التوصيل', col:'#34d399' },
-  { max:500, rng:'150 – 500 Ω·m', name:'تربة رسوبية / رمل جاف متماسك', col:'#bef264' },
-  { max:1200, rng:'500 – 1200 Ω·m', name:'صخر متماسك / تباين معدني محتمل', col:'#fbbf24' },
-  { max:Infinity, rng:'> 1200 Ω·m', name:'فراغ / تجويف / صخر جاف شديد الصلادة', col:'#f87171' }
+  { max:45, rng:'< 45 Ω·m', name:'طين 1–15 / خزان مائي 12–15 (Zarif 2022)', col:'#38bdf8' },
+  { max:100, rng:'45 – 100 Ω·m', name:'حجر جيري متشقق 11–93 (Ammar 2018)', col:'#34d399' },
+  { max:500, rng:'100 – 500 Ω·m', name:'حجر رملي مشبع 130–150 (Zarif 2022)', col:'#bef264' },
+  { max:1200, rng:'500 – 1200 Ω·m', name:'فوق كهف >830 (El-Qady 2005)', col:'#fbbf24' },
+  { max:Infinity, rng:'≥ 1200 Ω·m', name:'صخر مضيف 1100–9000 (Seimetz 2023)', col:'#f87171' }
 ];
 const repBand = rho => REP_STRATA.findIndex(b => rho < b.max);
 const repActive = () => S.readings.slice(0, S.scanIdx || S.readings.length).filter(d => d.active !== false); // the same readings as runAiInterpretation
@@ -8720,6 +9462,7 @@ function buildSimulationShareUrl(cm){
       lat: +S.startLat.toFixed(6), lon: +S.startLon.toFixed(6), c: S.count,
       sp: S.spacingVal, u: S.unit, a: S.arr, sc: S.scen, az: S.azDeg,
       d: S.targetDepthM, ton: S.tonMs, st: S.stacks, idx: S.scanIdx || S.readings.length, g: S.grid.on ? gridState() : undefined, r: REAL.cur() ? 1 : undefined,
+      off: offState(),
       cl: cm?.clientName || '', si: cm?.siteName || ''
     };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -8805,7 +9548,7 @@ function buildAiReportHtml(cm, ai){
     ? ai.anomalies.map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">≈ ${(a.lx || spM()*1.6).toFixed(1)}×${(a.lz || Math.max(1.5,a.z*0.28)).toFixed(1)} m</td><td class="mono"><b>${a.rho} Ω·m</b></td><td class="mono" style="font-size:11px">${a.lat.toFixed(6)}<br>${a.lon.toFixed(6)}</td><td class="mono"><b>${confTx(a)}</b></td></tr>`).join('')
     : `<tr><td colspan="8" style="padding:12px">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>`;
   const rcCol = e => e.rc > 5 ? '#b91c1c' : e.rc >= 2 ? '#b45309' : '#15803d';
-  const elecRow = e => `<tr><td><b>${e.id}</b></td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${rcCol(e)};font-weight:800">${e.rc} kΩ</td></tr>`;
+  const elecRow = e => `<tr><td><b>${e.id}</b></td><td class="mono">${e.lat.toFixed(6)}</td><td class="mono">${e.lon.toFixed(6)}</td><td class="mono">${(e.distM||0).toFixed(2)} m</td><td class="mono">${(e.bendM||0).toFixed(2)} m</td><td class="mono" style="color:${e.checked ? rcCol(e) : '#64748b'};font-weight:800">${e.checked ? e.rc+' kΩ' : '—'}</td></tr>`;
   const regHead = '<thead><tr><th>القطب</th><th>خط العرض (Lat)</th><th>خط الطول (Lon)</th><th>المسافة</th><th>الانحناء</th><th>مقاومة التلامس</th></tr></thead>';
   const registryPages = regChunks.map((list, k) => {
     const half = Math.ceil(list.length / 2), cols = list.length > 24 ? [list.slice(0, half), list.slice(half)] : [list], two = cols.length > 1;
@@ -8835,7 +9578,7 @@ function buildAiReportHtml(cm, ai){
       </div>
       <div class="rep-box"><div class="rep-ttl">التفسير التنفيذي للنتائج:</div>${ai.summary}<ul>${ai.recommendations.map(r=>`<li>${r}</li>`).join('')}</ul></div>
       <div><div class="rep-ttl">توزيع القراءات حسب نوع التربة</div><div class="rep-bar">${strata.filter(b => b.cnt).map(b => `<i style="background:${b.col};width:${b.cnt / totalR * 100}%">${pct(b.cnt) >= 5 ? pct(b.cnt) + '%' : ''}</i>`).join('')}</div>
-        <div class="rep-info" style="font-size:12.5px;gap:2px 18px;margin-top:7px">${strata.map(b => `<div>${dot(b.col)}<span>${b.name}</span></div>`).join('')}</div></div>
+        <div class="rep-info" style="font-size:12.5px;gap:2px 18px;margin-top:7px">${strata.map(b => `<div>${dot(b.col)}<span>${b.rng}</span></div>`).join('')}</div></div>
       <div><div class="rep-ttl">أبرز الأهداف</div><table class="roomy"><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الثقة</th></tr></thead><tbody>${ai.anomalies.slice(0, 4).map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">${confTx(a)}</td></tr>`).join('') || '<tr><td colspan="5">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>'}</tbody></table></div>`)}
 
     ${page(3, `<div class="rep-scroll"><table class="roomy">
@@ -8858,9 +9601,9 @@ function buildAiReportHtml(cm, ai){
 
     ${page(5, `${fig(repSectionImg(ai.anomalies))}
       <div class="rep-box"><div class="rep-ttl">توضيح وشرح الخريطة اللونية للمقطع 2D:</div>
-        <ul><li><b>النطاق الأزرق (&lt;45 Ω·m):</b> يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.</li>
-        <li><b>النطاق الأخضر (45–500 Ω·m):</b> يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.</li>
-        <li><b>النطاق الأصفر/الأحمر (&gt;900 Ω·m):</b> يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.</li></ul></div>
+        <ul><li>أمثلة ميدانية لا تحدد المادة وحدها</li><li>طين 1–15 / خزان مائي 12–15 (Zarif 2022)</li><li>حجر رملي مشبع 130–150 (Zarif 2022)</li></ul></div>
+
+
       <div class="rep-box gold">النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.</div>${REAL.cur() ? `<div class="rep-box gold"><span>${REAL.done() ? REAL.WEAK : REAL.WAIT}</span> <span>${REAL.NOTE}</span></div>` : ''}`)}
 
     ${page(6, `${fig(capture3dVolumeImg())}
@@ -8874,9 +9617,9 @@ function buildAiReportHtml(cm, ai){
       ${fig(repTargetsImg(ai.anomalies), 'مواقع الأهداف على الخط وعمقها')}
       <div class="rep-box"><b>شرح الأهداف المرصودة:</b> يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.</div>${hasGrid ? `<div class="rep-box gold">الصفحات من 2 إلى 10 تخص آخر خط تم مسحه فقط. أهداف المربع كله في الصفحة ${totalPages - 1}.</div>` : ''}`)}
 
-    ${page(9, `<div class="rep-scroll"><table class="roomy"><thead><tr><th>نطاق المقاومة</th><th>التفسير الجيولوجي</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strata.map(b => `<tr><td class="mono">${dot(b.col)}<b>${b.rng}</b></td><td>${b.name}</td><td class="mono">${b.cnt}</td><td class="mono"><b>${pct(b.cnt)}%</b></td></tr>`).join('')}</tbody></table></div>
+    ${page(9, `<div class="rep-scroll"><table class="roomy"><thead><tr><th>نطاق المقاومة</th><th>أمثلة ميدانية لا تحدد المادة وحدها</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strata.map(b => `<tr><td class="mono">${dot(b.col)}<b>${b.rng}</b></td><td>${b.name}</td><td class="mono">${b.cnt}</td><td class="mono"><b>${pct(b.cnt)}%</b></td></tr>`).join('')}</tbody></table></div>
       ${fig(repStrataImg())}
-      <div class="rep-box">${REAL.cur() ? REAL.NOTE : `<b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.`}</div>`)}
+      <div class="rep-box">${REAL.cur() ? REAL.NOTE : `أمثلة ميدانية لا تحدد المادة وحدها`}</div>`)}
 
     ${page(10, `<div class="ai-kpi-grid">${kpi('نسبة الأقطاب الممتازة (&lt;2kΩ)', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ (RMS Error)', pctTx(ai.rmsPct, 2))}${kpi('إجمالي القراءات الفعالة', active.length)}</div>
       ${fig(captureContactRcImg())}
@@ -9109,15 +9852,32 @@ function csvModal(t, b){
     ${R.length ? `<div class="card" style="gap:6px;margin-top:8px"><div class="card-h"><span>${_csv.name}</span></div>
       <div style="color:#fca5a5;font-size:12px;font-weight:800">${_csv.sim ? '⚠️ هذا الملف من المحاكاة — ليست نتائج ميدانية' : '⚠️ قراءات مستوردة لم يتم التحقق منها — مقطع ظاهري وليس تفسيرًا نهائيًا'}</div>
       <canvas id="csvCv" style="width:100%;height:280px;background:#000;border-radius:8px"></canvas>
+      ${csvScale(_csv.rows)?.html || ''}
       <div class="fv-n" style="font-size:12px"><div>القراءات <b>${R.length}</b></div><div>مرفوضة <b>${_csv.bad}</b></div><div>أقل مقاومية <b>${n1(S2[0])}</b></div><div>الوسيط <b>${n1(S2[S2.length >> 1])}</b></div><div>أعلى مقاومية <b>${n1(S2[S2.length - 1])}</b></div></div>
       <div style="max-height:190px;overflow:auto"><table><thead><tr><th>A</th><th>B</th><th>M</th><th>N</th><th>X (m)</th><th>Z (m)</th><th>Ω·m</th></tr></thead><tbody>${R.slice(0, 200).map(r => `<tr class="mono">${r.p.map(v => `<td dir="ltr">${+v}</td>`).join('')}<td dir="ltr">${n1(r.x)}</td><td>${n1(r.z)}</td><td>${n1(r.rho)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
-  if(R.length) requestAnimationFrame(() => csvDraw(R));
+  if(R.length){ const scale = csvScale(_csv.rows); requestAnimationFrame(() => csvDraw(R, scale)); }
 }
-function csvDraw(R){
+// One logarithmic scale per CSV file, unchanged when selecting another line.
+function csvScale(rows){
+  let lo = Infinity, hi = 0;
+  for(const q of rows){ if(q.rho>0 && Number.isFinite(q.rho)){ lo = Math.min(lo,q.rho); hi = Math.max(hi,q.rho); } }
+  if(!hi) return null;
+  const span = Math.log(hi)-Math.log(lo);
+  const color = value => {
+    const t = span ? Math.max(0,Math.min(1,(Math.log(value)-Math.log(lo))/span)) : .5;
+    return 'hsl('+ (240*(1-t)) +',85%,55%)';
+  };
+  const label = v => String(+v.toPrecision(6));
+  const mid = Math.exp((Math.log(lo)+Math.log(hi))/2);
+  const legend = span ? '<div dir="ltr" style="display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px"><span>'+label(lo)+'</span><span>'+label(mid)+' Ω·m (log)</span><span>'+label(hi)+'</span></div>' : '<div dir="ltr">'+label(lo)+' Ω·m</div>';
+  const bar = span ? 'linear-gradient(to right, '+[240,180,120,60,0].map(h=>'hsl('+h+',85%,55%)').join(',')+')' : color(lo);
+  return { color, html:'<div dir="ltr"><div style="height:8px;background:'+bar+'"></div>'+legend+'</div>' };
+}
+function csvDraw(R, scale = csvScale(R)){
   const P = prepCanvas(document.getElementById('csvCv') || document.createElement('canvas')); if(!P) return; const { ctx:c, W, H } = P, xs = R.map(r => r.x), x0 = Math.min(...xs), x1 = Math.max(...xs), zM = Math.max(...R.map(r => r.z)) * 1.08, l = 52, T = 24, X = v => l + 14 + (x1 > x0 ? (v - x0) / (x1 - x0) : .5) * (W - l - 34), Y = v => T + v / zM * (H - T - 14);
   c.direction = 'ltr'; c.font = '700 11px system-ui'; c.lineWidth = 1;
   for(let k = 0; k <= 4; k++){ const z = zM * k / 4, x = x0 + (x1 - x0) * k / 4; c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(l, Y(z)); c.lineTo(W, Y(z)); c.stroke(); c.fillStyle = '#94a3b8'; c.textAlign = 'right'; c.fillText(z.toFixed(1), l - 6, Y(z) + 4); if(k && x1 === x0) continue; c.textAlign = k === 4 ? 'right' : 'center'; c.fillText(x.toFixed(1), X(x), 14); }
-  const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = ertColor(q.rho, 1); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
+  const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = scale.color(q.rho); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
 }
 
 // ================= UNIVERSAL ALL-FORMATS BUNDLE (ZIP) + GOOGLE DRIVE =================
@@ -9176,7 +9936,14 @@ async function packZip(files){
 // Every exported file says it is a simulation, and holds only the readings that were really scanned
 const SIM_MARK = 'SIMULATION - NOT FIELD RESULTS';
 const packReadings = () => S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx) : [];
-const packLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
+const packRawLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
+const exportEnabled = r => r.active !== false;
+const packLines = () => packRawLines().map(q => ({ ...q, l:q.l.filter(exportEnabled) }));
+const omittedCount = lines => lines.reduce((n,q) => n + q.l.reduce((m,r) => m + (exportEnabled(r) ? 0 : 1),0),0);
+function omittedLabel(n){
+  const labels = { ar:'قراءات مستبعدة', en:'Excluded readings', fr:'Mesures exclues', es:'Lecturas excluidas', de:'Ausgeschlossene Messwerte', tr:'Dışlanan ölçümler', zh:'已排除读数', ja:'除外した測定値', ko:'제외된 측정값', pt:'Leituras excluídas', it:'Letture escluse', nl:'Uitgesloten metingen', pl:'Wykluczone odczyty', id:'Pembacaan dikecualikan', uk:'Виключені вимірювання', vi:'Số đo bị loại', ru:'Исключённые измерения' };
+  return (labels[document.documentElement.lang] || labels.en) + ': ' + n;
+}
 const packLL = (r, y) => S.grid.on ? gridLL(r.x, y) : interpCoordAtX(r.x);
 // Many readings share one X on a line: its position is worked out and written once per line, not once per reading
 const packLLText = y => { const m = new Map(); return r => { let t = m.get(r.x); if(!t){ const q = packLL(r, y); m.set(r.x, t = { lat:q.lat.toFixed(7), lon:q.lon.toFixed(7) }); } return t; }; };
@@ -9185,7 +9952,7 @@ const packTargets = ai => S.grid.on && gridVolume() ? gridTargets().map(t => ({ 
 const resTitle = t => (String(t).replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ _-]+|[ _-]+$/g, '') || 'ERT survey');
 const resX = idx => (idx - 1) * spM();
 const resPos = y => Array.from({ length:S.count + 1 }, (_, i) => resX(i).toFixed(4) + ' ' + y); // text of every electrode position on one line
-const resOk = l => (l || []).filter(r => r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
+const resOk = l => (l || []).filter(r => exportEnabled(r) && r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
 // Line 4 of the RES2DINV file: the number of the array when every reading is of one kind, so that the program can show the pseudosection; 0 for a mixture (Res2DInv manual, section 7.2 and Appendix A)
 const RES_SUB = { WN:1, PP:2, DP:3, WB:4, WG:5, PDF:6, PDR:6, SC:7, GR:15 };
 const resSub = l => { const k = new Set(l.map(r => RES_SUB[r.arrTag] || 0)); return String(k.size === 1 ? [...k][0] : 0); };
@@ -9286,10 +10053,10 @@ function buildAllFormatsPackage(idx){
     { name: `07_Excel_Data_${rawName}.csv`, data: _buildSurveyCsvStr() },
     { name: `08_Project_Backup_${rawName}.ert.json`, data: projJson }
   ];
-  return { rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, get blob(){ return buildZipBlob(files); }, files };
+  return { omitted:omittedCount(packRawLines()), rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, get blob(){ return buildZipBlob(files); }, files };
 }
 
-function packEmpty(idx){ if(typeof idx === 'number' || packLines().some(q => q.l.length)) return false; guardNote('⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً'); return true; }
+function packEmpty(idx){ if(typeof idx === 'number' || packLines().some(q => q.l.length)) return false; const n = omittedCount(packRawLines()); guardNote(n ? omittedLabel(n) : '⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً'); return true; }
 let _packing = false;
 async function exportAllFormatsBundle(idx){
   if(_packing || packEmpty(idx)) return;
@@ -9301,7 +10068,7 @@ async function exportAllFormatsBundle(idx){
   a.download = pkg.zipName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
-  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + ${pkg.files.some(f => /RES3DINV/.test(f.name)) ? 'RES3D + ' : ''}Surfer + KML + TXT + CSV + JSON)`);
+  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + ${pkg.files.some(f => /RES3DINV/.test(f.name)) ? 'RES3D + ' : ''}Surfer + KML + TXT + CSV + JSON)` + (pkg.omitted ? ' • '+omittedLabel(pkg.omitted) : ''));
 }
 
 function getDriveConfig(){
@@ -11892,6 +12659,13 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
+    ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
+    ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
+    ['2026-12-27', 'يعرض عارض CSV مقياس ألوان لوغاريتميًا حسب قيم الملف كله', 'The CSV viewer shows a logarithmic colour scale for the whole file'],
+    ['2026-12-27', 'تُحذف القراءات غير المحددة من ملفات القياس وتبقى في النسخة الاحتياطية بعلاماتها', 'Data exports omit unchecked readings and the backup preserves their selection'],
+    ['2026-12-27', 'يعرض التقرير والمساعد أمثلة منشورة لتداخل قيم المقاومة بدل تحديد المادة من رقم واحد', 'Report and assistant use published examples of overlapping resistivities instead of identifying material from a single value'],
+    ['2026-12-27', 'اختيار نوع العمل من 22 بطاقة يقترح العمق والمصفوفة حسب عدد الأقطاب، مع زر للعودة إلى كل القراءات', 'Choose from 22 work types with a starting depth and an array based on electrode count, or return to Full Matrix'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
@@ -12068,7 +12842,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, REAL_USGS, fieldRows, TWIN, FIRST, stakeErr };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, PICK_W, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, REAL_USGS, fieldRows, TWIN, FIRST, stakeErr };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
@@ -12437,14 +13211,14 @@ window.ERT_AI_VOICE = (() => {
     const d = Math.max(1, Math.min(250, +depth || 15));
     const w = Math.max(0.5, Math.min(80, +width || 3));
     const N = Math.max(8, Math.min(128, parseInt(count, 10) || S.count || 32));
-    const mapInfo = {
-      gold:     { lbl:'عروق ذهب وكوارتز', shape:'vein', rho:'900 – 4,000+ Ω·m (كوارتز) + استقطاب IP مرتفع للكبريتيدات المصاحبة', scen:'gold_void' },
-      void:     { lbl:'فراغات وكهوف وأنفاق', shape:'block', rho:'> 1,500 Ω·m (فراغ هوائي عالي المقاومة)', scen:'void' },
-      arch:     { lbl:'غرف وجدران ومنشآت مدفونة', shape:'block', rho:'600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D', scen:'void' },
-      water:    { lbl:'مياه جوفية وخزان مائي', shape:'layer', rho:'< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض', scen:'water' },
-      ore:      { lbl:'خامات معدنية وكبريتيدات', shape:'block', rho:'< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع', scen:'gold_void' },
-      fracture: { lbl:'شقوق وفوالق واتجاه صخري', shape:'vein', rho:'تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم', scen:'void' }
-    }[target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'15 – 3,000 Ω·m', scen:'gold_void' };
+    const mapInfo = SP_PRESETS[target==='ore' ? 'mine' : target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'15 – 3,000 Ω·m', scen:'gold_void' };
+
+
+
+
+
+
+
 
     // the array is calculated (docs/science/best-array.md): soil gives the resistivity, the current its contact allows, and the noise; these three are examples, not measurements
     let chosen = mapInfo.arr, alt = mapInfo.alt, best = null, other = null;
@@ -14186,7 +14960,11 @@ const L10N = (() => {
   });
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
+  Object.assign(EN, {"أمثلة ميدانية لا تحدد المادة وحدها":"Field examples alone cannot identify the material","طين 1–15 / خزان مائي 12–15 (Zarif 2022)":"Clay 1–15 / Aquifer 12–15 (Zarif 2022)","حجر جيري متشقق 11–93 (Ammar 2018)":"Fractured limestone 11–93 (Ammar 2018)","حجر رملي مشبع 130–150 (Zarif 2022)":"Saturated sandstone 130–150 (Zarif 2022)","فوق كهف >830 (El-Qady 2005)":"Above a cave >830 (El-Qady 2005)","صخر مضيف 1100–9000 (Seimetz 2023)":"Host rock 1100–9000 (Seimetz 2023)","أمثلة ميدانية لا تحدد المادة وحدها · عرق ذهب >1000 Ω·m, IP >30 mV/V (Moreira 2016) · صخر مضيف 1100–9000 Ω·m (Seimetz 2023).":"Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).","أمثلة ميدانية لا تحدد المادة وحدها · فوق كهف >830 Ω·m (El-Qady 2005).":"Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).","أمثلة ميدانية لا تحدد المادة وحدها · خزان مائي 12–15 Ω·m / طين 1–15 Ω·m / حجر رملي مشبع 130–150 Ω·m (Zarif 2022).":"Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).","أمثلة ميدانية لا تحدد المادة وحدها · كبريتيدات فلزية <1 Ω·m (Loke 2015).":"Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).","لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها.":"No fixed threshold · Field examples alone cannot identify the material."});
+  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result"});
   const OTHER = { fr:{
+    "Field examples alone cannot identify the material":"Les exemples de terrain ne suffisent pas à identifier le matériau","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argile 1–15 / Aquifère 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcaire fracturé 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Grès saturé 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Au-dessus d’une grotte >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roche encaissante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Filon aurifère >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roche encaissante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Au-dessus d’une grotte >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Aquifère 12–15 Ω·m / Argile 1–15 Ω·m / Grès saturé 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Sulfures métalliques <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Pas de seuil fixe · Les exemples de terrain ne suffisent pas à identifier le matériau.",
+    "Buried chambers and walls":"Chambres et murs enfouis","Utility pipes and tunnels":"Conduites et galeries techniques","Fractures and faults":"Fractures et failles","Depth to bedrock for foundations":"Profondeur du substratum pour les fondations","Cavities and subsidence":"Cavités et affaissements","Seawater intrusion":"Intrusion marine","Dam and embankment seepage":"Infiltrations dans les barrages et digues","Landfills and soil contamination":"Décharges et pollution des sols","Landslides":"Glissements de terrain","Sand, gravel and quarries":"Sable, gravier et carrières","Ground model (simulation)":"Modèle du sous-sol (simulation)","All work types":"Tous les types de travaux","Full Matrix — all readings":"Full Matrix — toutes les mesures","Approximate simulation, not a field result":"Simulation approximative, pas un résultat de terrain",
     "Readings and section from the equations (trial)": "Mesures et section d’après les équations (essai)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Les mesures sont calculées à partir du sol simulé avec l’équation ; la section, les cibles et l’écart viennent des mesures seules, une fois le levé terminé. Les cibles sont moins nombreuses et plus faibles, comme sur le terrain.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Pour une ligne droite de 8 à 64 électrodes. Le carré et la ligne courbe gardent la méthode actuelle.",
@@ -16300,6 +17078,8 @@ const L10N = (() => {
     "Open AI Voice": "Ouvrir l’assistant vocal",
     "Reset Defaults": "Valeurs par défaut"
   }, es:{
+    "Field examples alone cannot identify the material":"Los ejemplos de campo no bastan para identificar el material","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Arcilla 1–15 / Acuífero 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Caliza fracturada 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Arenisca saturada 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Sobre una cueva >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roca encajante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Los ejemplos de campo no bastan para identificar el material · Filón aurífero >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roca encajante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Los ejemplos de campo no bastan para identificar el material · Sobre una cueva >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Los ejemplos de campo no bastan para identificar el material · Acuífero 12–15 Ω·m / Arcilla 1–15 Ω·m / Arenisca saturada 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Los ejemplos de campo no bastan para identificar el material · Sulfuros metálicos <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Sin umbral fijo · Los ejemplos de campo no bastan para identificar el material.",
+    "Buried chambers and walls":"Cámaras y muros enterrados","Utility pipes and tunnels":"Tuberías y túneles de servicio","Fractures and faults":"Fracturas y fallas","Depth to bedrock for foundations":"Profundidad de la roca para cimentaciones","Cavities and subsidence":"Cavidades y subsidencia","Seawater intrusion":"Intrusión marina","Dam and embankment seepage":"Filtraciones en presas y diques","Landfills and soil contamination":"Vertederos y contaminación del suelo","Landslides":"Deslizamientos de ladera","Sand, gravel and quarries":"Arena, grava y canteras","Ground model (simulation)":"Modelo del subsuelo (simulación)","All work types":"Todos los tipos de trabajo","Full Matrix — all readings":"Full Matrix — todas las lecturas","Approximate simulation, not a field result":"Simulación aproximada, no es un resultado de campo",
     "Readings and section from the equations (trial)": "Lecturas y sección a partir de las ecuaciones (prueba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Las lecturas se calculan a partir del terreno simulado con la ecuación; la sección, los objetivos y el desajuste salen solo de las lecturas al terminar el levantamiento. Aparecen menos objetivos y más débiles, como en el campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para una línea recta de 8 a 64 electrodos. El cuadrado y la línea curva siguen con el método actual.",
@@ -18410,6 +19190,8 @@ const L10N = (() => {
     "Open AI Voice": "Abrir el asistente de voz",
     "Reset Defaults": "Restablecer valores"
   }, de:{
+    "Field examples alone cannot identify the material":"Feldbeispiele allein bestimmen das Material nicht","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Ton 1–15 / Grundwasserleiter 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Klüftiger Kalkstein 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Gesättigter Sandstein 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Über einer Höhle >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Nebengestein 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Feldbeispiele allein bestimmen das Material nicht · Goldgang >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Nebengestein 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Feldbeispiele allein bestimmen das Material nicht · Über einer Höhle >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Feldbeispiele allein bestimmen das Material nicht · Grundwasserleiter 12–15 Ω·m / Ton 1–15 Ω·m / Gesättigter Sandstein 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Feldbeispiele allein bestimmen das Material nicht · Metallsulfide <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Kein fester Schwellenwert · Feldbeispiele allein bestimmen das Material nicht.",
+    "Buried chambers and walls":"Verschüttete Kammern und Mauern","Utility pipes and tunnels":"Versorgungsleitungen und -tunnel","Fractures and faults":"Klüfte und Verwerfungen","Depth to bedrock for foundations":"Felstiefe für Fundamente","Cavities and subsidence":"Hohlräume und Bodensenkungen","Seawater intrusion":"Meerwasserintrusion","Dam and embankment seepage":"Sickerwasser an Dämmen und Deichen","Landfills and soil contamination":"Deponien und Bodenbelastung","Landslides":"Hangrutschungen","Sand, gravel and quarries":"Sand, Kies und Steinbrüche","Ground model (simulation)":"Untergrundmodell (Simulation)","All work types":"Alle Arbeitsarten","Full Matrix — all readings":"Full Matrix — alle Messwerte","Approximate simulation, not a field result":"Näherungssimulation, kein Feldergebnis",
     "Readings and section from the equations (trial)": "Messwerte und Schnitt aus den Gleichungen (Versuch)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Die Messwerte werden mit der Gleichung aus dem simulierten Untergrund berechnet; Schnitt, Ziele und Anpassungsfehler kommen nach der Messung allein aus den Messwerten. Es erscheinen weniger und schwächere Ziele, wie im Feld.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Für eine gerade Linie mit 8 bis 64 Elektroden. Quadrat und gebogene Linie bleiben beim bisherigen Verfahren.",
@@ -20520,6 +21302,8 @@ const L10N = (() => {
     "Open AI Voice": "Sprachassistent öffnen",
     "Reset Defaults": "Standard wiederherstellen"
   }, tr:{
+    "Field examples alone cannot identify the material":"Saha örnekleri tek başına malzemeyi belirlemez","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Kil 1–15 / Akifer 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Çatlaklı kireçtaşı 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Doygun kumtaşı 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Mağara üstü >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Yan kayaç 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Saha örnekleri tek başına malzemeyi belirlemez · Altın damarı >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Yan kayaç 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Saha örnekleri tek başına malzemeyi belirlemez · Mağara üstü >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Saha örnekleri tek başına malzemeyi belirlemez · Akifer 12–15 Ω·m / Kil 1–15 Ω·m / Doygun kumtaşı 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Saha örnekleri tek başına malzemeyi belirlemez · Metalik sülfürler <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Sabit eşik yok · Saha örnekleri tek başına malzemeyi belirlemez.",
+    "Buried chambers and walls":"Gömülü odalar ve duvarlar","Utility pipes and tunnels":"Altyapı boruları ve tünelleri","Fractures and faults":"Çatlaklar ve faylar","Depth to bedrock for foundations":"Temeller için ana kaya derinliği","Cavities and subsidence":"Boşluklar ve zemin çökmesi","Seawater intrusion":"Deniz suyu girişimi","Dam and embankment seepage":"Baraj ve set sızıntıları","Landfills and soil contamination":"Atık sahaları ve toprak kirliliği","Landslides":"Heyelanlar","Sand, gravel and quarries":"Kum, çakıl ve taş ocakları","Ground model (simulation)":"Yer modeli (simülasyon)","All work types":"Tüm iş türleri","Full Matrix — all readings":"Full Matrix — tüm ölçümler","Approximate simulation, not a field result":"Yaklaşık simülasyondur, saha sonucu değildir",
     "Readings and section from the equations (trial)": "Denklemlerden ölçümler ve kesit (deneme)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Ölçümler benzetim zemininden denklemle hesaplanır; kesit, hedefler ve çakışmazlık ise tarama bitince yalnız ölçümlerden hesaplanır. Sahada olduğu gibi daha az ve daha zayıf hedef görünür.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8 ile 64 elektrotlu düz hat için. Kare ve bükük hat şimdiki yöntemde kalır.",
@@ -22630,6 +23414,8 @@ const L10N = (() => {
     "Open AI Voice": "Sesli asistanı aç",
     "Reset Defaults": "Varsayılana dön"
   }, zh:{
+    "Field examples alone cannot identify the material":"仅凭现场实例无法确定物质","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"黏土 1–15 / 含水层 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"裂隙石灰岩 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"饱和砂岩 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"洞穴上方 >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"围岩 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"仅凭现场实例无法确定物质 · 金矿脉 >1000 Ω·m, IP >30 mV/V (Moreira 2016) · 围岩 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"仅凭现场实例无法确定物质 · 洞穴上方 >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"仅凭现场实例无法确定物质 · 含水层 12–15 Ω·m / 黏土 1–15 Ω·m / 饱和砂岩 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"仅凭现场实例无法确定物质 · 金属硫化物 <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"无固定阈值 · 仅凭现场实例无法确定物质.",
+    "Buried chambers and walls":"地下室与埋藏墙体","Utility pipes and tunnels":"市政管道与隧道","Fractures and faults":"裂隙与断层","Depth to bedrock for foundations":"地基基岩埋深","Cavities and subsidence":"地下空洞与地面沉降","Seawater intrusion":"海水入侵","Dam and embankment seepage":"堤坝渗漏","Landfills and soil contamination":"填埋场与土壤污染","Landslides":"滑坡","Sand, gravel and quarries":"砂石与采石场","Ground model (simulation)":"地下模型（模拟）","All work types":"所有作业类型","Full Matrix — all readings":"Full Matrix — 全部读数","Approximate simulation, not a field result":"近似模拟模型，并非实测结果",
     "Readings and section from the equations (trial)": "由方程计算读数和剖面（试用）",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "读数由方程从模拟地层计算；测量完成后，剖面、目标和拟合误差仅由读数计算。目标会更少、更弱，与野外情况一致。",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "适用于 8 至 64 个电极的直线。方形测区和弯曲测线仍用现有方法。",
@@ -24743,6 +25529,8 @@ const L10N = (() => {
     "Open AI Voice": "打开语音助手",
     "Reset Defaults": "恢复默认"
   }, ja:{
+    "Field examples alone cannot identify the material":"現地の例だけでは物質を特定できません","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"粘土 1–15 / 帯水層 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"亀裂のある石灰岩 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"飽和砂岩 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"洞窟の上 >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"母岩 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"現地の例だけでは物質を特定できません · 金鉱脈 >1000 Ω·m, IP >30 mV/V (Moreira 2016) · 母岩 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"現地の例だけでは物質を特定できません · 洞窟の上 >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"現地の例だけでは物質を特定できません · 帯水層 12–15 Ω·m / 粘土 1–15 Ω·m / 飽和砂岩 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"現地の例だけでは物質を特定できません · 金属硫化物 <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"固定しきい値なし · 現地の例だけでは物質を特定できません.",
+    "Buried chambers and walls":"埋没した部屋と壁","Utility pipes and tunnels":"埋設管と共同溝","Fractures and faults":"亀裂と断層","Depth to bedrock for foundations":"基礎工事のための岩盤深度","Cavities and subsidence":"空洞と地盤沈下","Seawater intrusion":"海水侵入","Dam and embankment seepage":"ダムと堤防の漏水","Landfills and soil contamination":"埋立処分場と土壌汚染","Landslides":"地すべり","Sand, gravel and quarries":"砂・砂利・採石場","Ground model (simulation)":"地盤モデル（シミュレーション）","All work types":"すべての作業種別","Full Matrix — all readings":"Full Matrix — 全測定値","Approximate simulation, not a field result":"近似シミュレーションであり、現地の測定結果ではありません",
     "Readings and section from the equations (trial)": "方程式による測定値と断面（試用）",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "測定値は模擬地盤から方程式で計算し、断面・ターゲット・残差は測定完了後に測定値だけから計算します。現場と同じく、ターゲットは少なく弱く現れます。",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8～64 電極の直線測線用です。正方形と曲がった測線は今の方法のままです。",
@@ -26856,6 +27644,8 @@ const L10N = (() => {
     "Open AI Voice": "音声アシスタントを開く",
     "Reset Defaults": "初期設定に戻す"
   }, ko:{
+    "Field examples alone cannot identify the material":"현장 사례만으로 물질을 식별할 수 없습니다","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"점토 1–15 / 대수층 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"균열 석회암 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"포화 사암 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"동굴 위 >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"모암 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"현장 사례만으로 물질을 식별할 수 없습니다 · 금맥 >1000 Ω·m, IP >30 mV/V (Moreira 2016) · 모암 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"현장 사례만으로 물질을 식별할 수 없습니다 · 동굴 위 >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"현장 사례만으로 물질을 식별할 수 없습니다 · 대수층 12–15 Ω·m / 점토 1–15 Ω·m / 포화 사암 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"현장 사례만으로 물질을 식별할 수 없습니다 · 금속 황화물 <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"고정 임계값 없음 · 현장 사례만으로 물질을 식별할 수 없습니다.",
+    "Buried chambers and walls":"매몰된 방과 벽","Utility pipes and tunnels":"지하 배관과 공동구","Fractures and faults":"균열과 단층","Depth to bedrock for foundations":"기초 공사용 기반암 깊이","Cavities and subsidence":"공동과 지반 침하","Seawater intrusion":"해수 침투","Dam and embankment seepage":"댐과 제방 누수","Landfills and soil contamination":"매립지와 토양 오염","Landslides":"산사태","Sand, gravel and quarries":"모래, 자갈 및 채석장","Ground model (simulation)":"지반 모델(시뮬레이션)","All work types":"모든 작업 유형","Full Matrix — all readings":"Full Matrix — 모든 측정값","Approximate simulation, not a field result":"근사 시뮬레이션이며 현장 측정 결과가 아닙니다",
     "Readings and section from the equations (trial)": "방정식으로 구한 측정값과 단면 (시험)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "측정값은 모의 지반에서 방정식으로 계산하고, 단면·목표·적합 오차는 측정이 끝난 뒤 측정값만으로 계산합니다. 현장처럼 목표가 더 적고 약하게 나타납니다.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "전극 8~64개의 직선 측선용입니다. 정사각형과 굽은 측선은 현재 방식을 그대로 씁니다.",
@@ -28969,6 +29759,8 @@ const L10N = (() => {
     "Open AI Voice": "음성 도우미 열기",
     "Reset Defaults": "기본값으로 되돌리기"
   }, pt:{
+    "Field examples alone cannot identify the material":"Os exemplos de campo não bastam para identificar o material","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argila 1–15 / Aquífero 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcário fraturado 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Arenito saturado 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Acima de uma caverna >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Rocha encaixante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Os exemplos de campo não bastam para identificar o material · Filão de ouro >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Rocha encaixante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Os exemplos de campo não bastam para identificar o material · Acima de uma caverna >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Os exemplos de campo não bastam para identificar o material · Aquífero 12–15 Ω·m / Argila 1–15 Ω·m / Arenito saturado 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Os exemplos de campo não bastam para identificar o material · Sulfetos metálicos <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Sem limite fixo · Os exemplos de campo não bastam para identificar o material.",
+    "Buried chambers and walls":"Câmaras e paredes enterradas","Utility pipes and tunnels":"Tubulações e túneis de serviço","Fractures and faults":"Fraturas e falhas","Depth to bedrock for foundations":"Profundidade da rocha para fundações","Cavities and subsidence":"Cavidades e subsidência","Seawater intrusion":"Intrusão marinha","Dam and embankment seepage":"Infiltrações em barragens e diques","Landfills and soil contamination":"Aterros sanitários e contaminação do solo","Landslides":"Deslizamentos de encostas","Sand, gravel and quarries":"Areia, cascalho e pedreiras","Ground model (simulation)":"Modelo do subsolo (simulação)","All work types":"Todos os tipos de trabalho","Full Matrix — all readings":"Full Matrix — todas as leituras","Approximate simulation, not a field result":"Simulação aproximada, não é um resultado de campo",
     "Readings and section from the equations (trial)": "Leituras e seção a partir das equações (teste)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "As leituras são calculadas do solo simulado com a equação; a seção, os alvos e o desajuste vêm só das leituras quando o levantamento termina. Aparecem menos alvos e mais fracos, como no campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para uma linha reta de 8 a 64 eletrodos. O quadrado e a linha curva continuam no método atual.",
@@ -31082,6 +31874,8 @@ const L10N = (() => {
     "Open AI Voice": "Abrir o assistente de voz",
     "Reset Defaults": "Restaurar padrão"
   }, it:{
+    "Field examples alone cannot identify the material":"Gli esempi sul campo non bastano a identificare il materiale","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argilla 1–15 / Acquifero 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcare fratturato 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Arenaria satura 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Sopra una grotta >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roccia ospite 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Gli esempi sul campo non bastano a identificare il materiale · Filone aurifero >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roccia ospite 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Gli esempi sul campo non bastano a identificare il materiale · Sopra una grotta >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Gli esempi sul campo non bastano a identificare il materiale · Acquifero 12–15 Ω·m / Argilla 1–15 Ω·m / Arenaria satura 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Gli esempi sul campo non bastano a identificare il materiale · Solfuri metallici <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Nessuna soglia fissa · Gli esempi sul campo non bastano a identificare il materiale.",
+    "Buried chambers and walls":"Camere e muri sepolti","Utility pipes and tunnels":"Condotte e gallerie di servizio","Fractures and faults":"Fratture e faglie","Depth to bedrock for foundations":"Profondità del substrato per fondazioni","Cavities and subsidence":"Cavità e subsidenza","Seawater intrusion":"Intrusione marina","Dam and embankment seepage":"Infiltrazioni in dighe e argini","Landfills and soil contamination":"Discariche e contaminazione del suolo","Landslides":"Frane","Sand, gravel and quarries":"Sabbia, ghiaia e cave","Ground model (simulation)":"Modello del sottosuolo (simulazione)","All work types":"Tutti i tipi di lavoro","Full Matrix — all readings":"Full Matrix — tutte le letture","Approximate simulation, not a field result":"Simulazione approssimativa, non è un risultato sul campo",
     "Readings and section from the equations (trial)": "Letture e sezione dalle equazioni (prova)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Le letture sono calcolate dal terreno simulato con l’equazione; la sezione, gli obiettivi e lo scarto vengono dalle sole letture a rilievo finito. Appaiono meno obiettivi e più deboli, come sul campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Per una linea retta da 8 a 64 elettrodi. Il quadrato e la linea curva restano con il metodo attuale.",
@@ -33195,6 +33989,8 @@ const L10N = (() => {
     "Open AI Voice": "Apri l'assistente vocale",
     "Reset Defaults": "Ripristina valori predefiniti"
   }, nl:{
+    "Field examples alone cannot identify the material":"Veldvoorbeelden alleen identificeren het materiaal niet","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Klei 1–15 / Watervoerende laag 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Gebarsten kalksteen 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Verzadigde zandsteen 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Boven een grot >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Nevengesteente 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Veldvoorbeelden alleen identificeren het materiaal niet · Goudader >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Nevengesteente 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Veldvoorbeelden alleen identificeren het materiaal niet · Boven een grot >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Veldvoorbeelden alleen identificeren het materiaal niet · Watervoerende laag 12–15 Ω·m / Klei 1–15 Ω·m / Verzadigde zandsteen 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Veldvoorbeelden alleen identificeren het materiaal niet · Metaalsulfiden <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Geen vaste drempel · Veldvoorbeelden alleen identificeren het materiaal niet.",
+    "Buried chambers and walls":"Begraven kamers en muren","Utility pipes and tunnels":"Leidingen en nutsvoorzieningstunnels","Fractures and faults":"Breuken en scheuren","Depth to bedrock for foundations":"Diepte tot gesteente voor funderingen","Cavities and subsidence":"Holten en bodemdaling","Seawater intrusion":"Zeewaterintrusie","Dam and embankment seepage":"Kwel door dammen en dijken","Landfills and soil contamination":"Stortplaatsen en bodemverontreiniging","Landslides":"Aardverschuivingen","Sand, gravel and quarries":"Zand, grind en steengroeven","Ground model (simulation)":"Bodemmodel (simulatie)","All work types":"Alle werktypen","Full Matrix — all readings":"Full Matrix — alle metingen","Approximate simulation, not a field result":"Benaderende simulatie, geen veldresultaat",
     "Readings and section from the equations (trial)": "Metingen en doorsnede uit de vergelijkingen (proef)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "De meetwaarden worden met de vergelijking uit de gesimuleerde grond berekend; de doorsnede, doelen en afwijking komen na de meting alleen uit de meetwaarden. Er verschijnen minder en zwakkere doelen, zoals in het veld.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Voor een rechte lijn van 8 tot 64 elektroden. Het vierkant en de gebogen lijn houden de huidige methode.",
@@ -35308,6 +36104,8 @@ const L10N = (() => {
     "↺ Original settings": "↺ Oorspronkelijke instellingen",
     "The settings are saved on this device by themselves.": "De instellingen worden vanzelf op dit apparaat opgeslagen."
   }, pl:{
+    "Field examples alone cannot identify the material":"Same przykłady terenowe nie określają materiału","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Glina 1–15 / Warstwa wodonośna 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Spękany wapień 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Nasycony piaskowiec 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Nad jaskinią >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Skała otaczająca 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Same przykłady terenowe nie określają materiału · Żyła złota >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Skała otaczająca 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Same przykłady terenowe nie określają materiału · Nad jaskinią >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Same przykłady terenowe nie określają materiału · Warstwa wodonośna 12–15 Ω·m / Glina 1–15 Ω·m / Nasycony piaskowiec 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Same przykłady terenowe nie określają materiału · Siarczki metali <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Brak stałego progu · Same przykłady terenowe nie określają materiału.",
+    "Buried chambers and walls":"Zasypane komory i mury","Utility pipes and tunnels":"Rurociągi i tunele techniczne","Fractures and faults":"Spękania i uskoki","Depth to bedrock for foundations":"Głębokość skały pod fundamenty","Cavities and subsidence":"Pustki i osiadanie gruntu","Seawater intrusion":"Intruzja wody morskiej","Dam and embankment seepage":"Przecieki zapór i wałów","Landfills and soil contamination":"Składowiska i skażenie gleby","Landslides":"Osuwiska","Sand, gravel and quarries":"Piasek, żwir i kamieniołomy","Ground model (simulation)":"Model podłoża (symulacja)","All work types":"Wszystkie rodzaje prac","Full Matrix — all readings":"Full Matrix — wszystkie odczyty","Approximate simulation, not a field result":"Symulacja przybliżona, nie wynik terenowy",
     "Readings and section from the equations (trial)": "Odczyty i przekrój z równań (próba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Odczyty są liczone równaniem z symulowanego gruntu, a przekrój, cele i błąd dopasowania tylko z odczytów, po zakończeniu pomiaru. Celów jest mniej i są słabsze, jak w terenie.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dla prostej linii od 8 do 64 elektrod. Kwadrat i linia zakrzywiona pozostają przy obecnej metodzie.",
@@ -37421,6 +38219,8 @@ const L10N = (() => {
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Niebieskie punkty to wykonane odczyty; blade czekają, aż kształt układu będzie pełny.",
     "a is the distance between two stakes; 3a means three times that.": "a to odległość między dwoma palikami; 3a oznacza trzy razy tyle."
   }, id:{
+    "Field examples alone cannot identify the material":"Contoh lapangan saja tidak dapat menentukan material","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Lempung 1–15 / Akuifer 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Batugamping retak 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Batupasir jenuh 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Di atas gua >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Batuan induk 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Contoh lapangan saja tidak dapat menentukan material · Urat emas >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Batuan induk 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Contoh lapangan saja tidak dapat menentukan material · Di atas gua >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Contoh lapangan saja tidak dapat menentukan material · Akuifer 12–15 Ω·m / Lempung 1–15 Ω·m / Batupasir jenuh 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Contoh lapangan saja tidak dapat menentukan material · Sulfida logam <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Tidak ada ambang tetap · Contoh lapangan saja tidak dapat menentukan material.",
+    "Buried chambers and walls":"Ruangan dan dinding tertimbun","Utility pipes and tunnels":"Pipa dan terowongan utilitas","Fractures and faults":"Rekahan dan sesar","Depth to bedrock for foundations":"Kedalaman batuan dasar untuk fondasi","Cavities and subsidence":"Rongga dan penurunan tanah","Seawater intrusion":"Intrusi air laut","Dam and embankment seepage":"Rembesan bendungan dan tanggul","Landfills and soil contamination":"TPA dan pencemaran tanah","Landslides":"Longsor lereng","Sand, gravel and quarries":"Pasir, kerikil dan tambang batu","Ground model (simulation)":"Model bawah permukaan (simulasi)","All work types":"Semua jenis pekerjaan","Full Matrix — all readings":"Full Matrix — semua bacaan","Approximate simulation, not a field result":"Simulasi perkiraan, bukan hasil lapangan",
     "Readings and section from the equations (trial)": "Bacaan dan penampang dari persamaan (uji coba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Bacaan dihitung dari tanah simulasi dengan persamaan; penampang, target, dan galat pencocokan dihitung hanya dari bacaan setelah survei selesai. Target lebih sedikit dan lebih lemah, seperti di lapangan.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Untuk lintasan lurus dengan 8 sampai 64 elektroda. Persegi dan lintasan melengkung tetap memakai cara sekarang.",
@@ -39539,6 +40339,8 @@ const L10N = (() => {
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Jarak B: paling sedikit 5 kali jarak A–M terpanjang = 500 m.",
     "a is the distance between two stakes; 3a means three times that.": "a adalah jarak antara dua patok; 3a berarti tiga kalinya."
   }, uk:{
+    "Field examples alone cannot identify the material":"Лише польові приклади не визначають матеріал","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Глина 1–15 / Водоносний горизонт 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Тріщинуватий вапняк 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Насичений пісковик 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Над печерою >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Вмісна порода 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Лише польові приклади не визначають матеріал · Золотоносна жила >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Вмісна порода 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Лише польові приклади не визначають матеріал · Над печерою >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Лише польові приклади не визначають матеріал · Водоносний горизонт 12–15 Ω·m / Глина 1–15 Ω·m / Насичений пісковик 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Лише польові приклади не визначають матеріал · Сульфіди металів <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Без фіксованого порога · Лише польові приклади не визначають матеріал.",
+    "Buried chambers and walls":"Засипані камери й стіни","Utility pipes and tunnels":"Інженерні трубопроводи й тунелі","Fractures and faults":"Тріщини й розломи","Depth to bedrock for foundations":"Глибина скельної основи для фундаментів","Cavities and subsidence":"Порожнини й осідання ґрунту","Seawater intrusion":"Проникнення морської води","Dam and embankment seepage":"Фільтрація крізь греблі й дамби","Landfills and soil contamination":"Звалища й забруднення ґрунту","Landslides":"Зсуви схилів","Sand, gravel and quarries":"Пісок, гравій і кар’єри","Ground model (simulation)":"Модель надр (симуляція)","All work types":"Усі види робіт","Full Matrix — all readings":"Full Matrix — усі покази","Approximate simulation, not a field result":"Приблизна симуляція, не польовий результат",
     "Readings and section from the equations (trial)": "Вимірювання та розріз за рівняннями (проба)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Вимірювання розраховуються за рівнянням для модельного ґрунту, а розріз, цілі й нев’язка — лише за вимірюваннями після завершення зйомки. Цілей менше і вони слабші, як у полі.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямої лінії від 8 до 64 електродів. Квадрат і вигнута лінія лишаються на теперішньому способі.",
@@ -41652,6 +42454,8 @@ const L10N = (() => {
     "(UTC+09:00) Osaka, Sapporo, Tokyo": "(UTC+09:00) Осака, Саппоро, Токіо",
     "(UTC+10:00) Canberra, Melbourne, Sydney": "(UTC+10:00) Канберра, Мельбурн, Сідней",
   }, vi:{
+    "Field examples alone cannot identify the material":"Chỉ ví dụ thực địa không đủ để xác định vật liệu","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Đất sét 1–15 / Tầng chứa nước 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Đá vôi nứt nẻ 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Cát kết bão hòa 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Trên hang >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Đá vây quanh 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Mạch vàng >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Đá vây quanh 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Trên hang >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Tầng chứa nước 12–15 Ω·m / Đất sét 1–15 Ω·m / Cát kết bão hòa 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Sulfua kim loại <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Không có ngưỡng cố định · Chỉ ví dụ thực địa không đủ để xác định vật liệu.",
+    "Buried chambers and walls":"Phòng và tường bị chôn vùi","Utility pipes and tunnels":"Đường ống và hầm kỹ thuật","Fractures and faults":"Khe nứt và đứt gãy","Depth to bedrock for foundations":"Độ sâu đá gốc cho nền móng","Cavities and subsidence":"Hang rỗng và sụt lún","Seawater intrusion":"Xâm nhập nước biển","Dam and embankment seepage":"Thấm qua đập và đê","Landfills and soil contamination":"Bãi chôn lấp và ô nhiễm đất","Landslides":"Trượt lở mái dốc","Sand, gravel and quarries":"Cát, sỏi và mỏ đá","Ground model (simulation)":"Mô hình nền đất (mô phỏng)","All work types":"Tất cả loại công việc","Full Matrix — all readings":"Full Matrix — mọi số đo","Approximate simulation, not a field result":"Mô phỏng gần đúng, không phải kết quả thực địa",
     "Readings and section from the equations (trial)": "Số đo và mặt cắt từ phương trình (thử nghiệm)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Số đo được tính từ nền đất mô phỏng bằng phương trình; mặt cắt, mục tiêu và độ lệch chỉ được tính từ số đo sau khi đo xong. Mục tiêu ít hơn và yếu hơn, như ngoài thực địa.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dùng cho tuyến thẳng từ 8 đến 64 điện cực. Ô vuông và tuyến cong vẫn theo cách hiện nay.",
@@ -43765,6 +44569,8 @@ const L10N = (() => {
     "Back to contents": "Về mục lục",
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Bộ nhớ đã đầy — việc chưa lưu đã được tải về thành tệp ERT_Backup",
   }, ru:{
+    "Field examples alone cannot identify the material":"Одни полевые примеры не определяют материал","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Глина 1–15 / Водоносный горизонт 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Трещиноватый известняк 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Насыщенный песчаник 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Над пещерой >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Вмещающая порода 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Одни полевые примеры не определяют материал · Золотоносная жила >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Вмещающая порода 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Одни полевые примеры не определяют материал · Над пещерой >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Одни полевые примеры не определяют материал · Водоносный горизонт 12–15 Ω·m / Глина 1–15 Ω·m / Насыщенный песчаник 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Одни полевые примеры не определяют материал · Сульфиды металлов <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Нет фиксированного порога · Одни полевые примеры не определяют материал.",
+    "Buried chambers and walls":"Засыпанные камеры и стены","Utility pipes and tunnels":"Трубопроводы и технические тоннели","Fractures and faults":"Трещины и разломы","Depth to bedrock for foundations":"Глубина скального основания под фундамент","Cavities and subsidence":"Полости и просадки грунта","Seawater intrusion":"Проникновение морской воды","Dam and embankment seepage":"Фильтрация через плотины и дамбы","Landfills and soil contamination":"Полигоны отходов и загрязнение почвы","Landslides":"Оползни","Sand, gravel and quarries":"Песок, гравий и карьеры","Ground model (simulation)":"Модель грунта (симуляция)","All work types":"Все виды работ","Full Matrix — all readings":"Full Matrix — все показания","Approximate simulation, not a field result":"Приближённая симуляция, не полевой результат",
     "Readings and section from the equations (trial)": "Измерения и разрез по уравнениям (проба)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Измерения рассчитываются по уравнению для модельного грунта, а разрез, цели и невязка — только по измерениям после завершения съёмки. Целей меньше и они слабее, как в поле.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямой линии от 8 до 64 электродов. Квадрат и изогнутая линия остаются на прежнем способе.",
