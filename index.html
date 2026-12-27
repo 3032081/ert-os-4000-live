@@ -2929,7 +2929,7 @@ const gridBusy = () => S.grid.on && (gridDone() > 0 || S.scanIdx > 0);
 function gridGoto(i){
   const g = S.grid; g.cur = Math.max(0, Math.min(g.n - 1, i));
   _gridKeep = true; try{ rebuildSurvey(false); } finally { _gridKeep = false; }
-  if(g.lines[g.cur]) S.scanIdx = S.readings.length;
+  if(g.lines[g.cur]){ S.readings = g.lines[g.cur]; S.scanIdx = S.readings.length; } // the saved readings themselves, with the ones left out
   syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
 }
 // A line button in the square window: a line stopped half way keeps its readings, so it is finished or restarted before another one is opened
@@ -2959,7 +2959,7 @@ function gridSaveLine(){
   const was = g.cur + 1; g.lines[g.cur] = S.readings; g.vol = null; S.unsaved = true;
   const nx = gridNext(g.cur);
   if(nx >= 0){ gridGoto(nx); setStatus(`✅ تم حفظ الخط ${was} — انقل الأقطاب ${+g.gap.toFixed(2)}m إلى الخط ${nx + 1} ثم اضغط ▶`); }
-  else { syncScanBtns(); drawAllMapLayers(); setStatus(`✅ تم حفظ كل الخطوط (${g.n}) — اضغط الآن (💾 احفظ المربع كله)`); }
+  else { syncScanBtns(); drawAllMapLayers(); setMiniMode('3d'); setStatus(`✅ تم حفظ كل الخطوط (${g.n}) — اضغط الآن (💾 احفظ المربع كله)`); }
   saveLastSession(); if(S.openModalId === 'grid') openModal('grid');
 }
 function gridCommit(){ if(gridFinished()){ S.grid.lines[S.grid.cur] = S.readings; S.grid.vol = null; } }
@@ -3151,7 +3151,7 @@ function drawGrid3D(ctx, W, H, o){
   const V = gridVolume(); ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H); if(!V) return;
   const { nx, ny, nz } = V, m = Math.max(V.L, V.W), bx = V.L/m, by = V.W/m, ex = Math.max(1, .42*m/V.D), bz = V.D/m*ex;
   const sr = Math.sin(o.ry), cr = Math.cos(o.ry), sp = Math.sin(o.rx), cp = Math.cos(o.rx);
-  const R = Math.hypot(bx, by), sc = Math.min(W * .86 / R, H * .8 / (R * sp + bz * cp));
+  const R = Math.hypot(bx, by), sc = Math.min(W * .86 / R, H * (o.small ? .94 : .8) / (R * sp + bz * cp));
   const P = (x, y, z) => { const a = (x-.5)*bx, b = (y-.5)*by, c = (.5-z)*bz, u = a*cr - b*sr, v = a*sr + b*cr; return [W/2 + u*sc, H/2 + 4 - (c*cp + v*sp)*sc, v*cp - c*sp]; };
   const col = v => isNaN(v) ? 'rgb(22,32,54)' : ertColor(10**v, 1);
   const Q = [], quad = (a, b, c, d, f, al) => { const p = [P(...a),P(...b),P(...c),P(...d)]; Q.push([(p[0][2]+p[2][2])/2, p, f, al || 1, [(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2]]); };
@@ -3183,11 +3183,12 @@ function drawGrid3D(ctx, W, H, o){
   if(o === S.grid) o._hit = Q;
   ctx.globalAlpha = 1; if(o.view === 'cut') wire(lx/nx, hx/nx, ly/ny, hy/ny, iz/nz, 'rgba(254,240,138,.75)');
   // Survey lines on the surface
-  const g = S.grid, st = g.n > 17 ? 4 : g.n > 9 ? 2 : 1; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.textAlign = 'center';
+  const g = S.grid, y0 = P(-.05,0,0), y1 = P(-.05,1,0), st = o.small ? Math.max(1, Math.ceil(13 * (g.n-1) / Math.hypot(y1[0]-y0[0], y1[1]-y0[1]))) : g.n > 17 ? 4 : g.n > 9 ? 2 : 1; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.textAlign = 'center';
   for(let i = 0; i < g.n; i++){ const y = i/(g.n-1), a = P(0,y,0), b = P(1,y,0); ctx.strokeStyle = g.lines[i] ? 'rgba(134,239,172,.85)' : 'rgba(148,163,184,.4)'; ctx.setLineDash(g.lines[i] ? [] : [4,4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
-    if(i % st === 0 || i === g.n-1){ const e = P(-.05,y,0); ctx.fillStyle = '#bbf7d0'; ctx.fillText('L'+(i+1), e[0], e[1]+3); } }
+    if(i % st === 0 && (st === 1 || !o.small || g.n-1-i >= st) || i === g.n-1){ const e = P(-.05,y,0); ctx.fillStyle = '#bbf7d0'; ctx.fillText('L'+(i+1), e[0], e[1]+3); } }
   ctx.setLineDash([]); ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px ui-monospace,monospace';
-  const t = (p, s) => { const q = P(...p); ctx.fillText(s, Math.max(48, Math.min(W-48, q[0])), Math.max(12, Math.min(H-6, q[1]))); };
+  let row = 0; const t = (p, s) => { const q = o.small ? [W - 60, 16 + 16 * row++] : P(...p); // in a short panel the lengths stand at the side, not on the block
+    ctx.fillText(s, Math.max(48, Math.min(W-48, q[0])), Math.max(12, Math.min(H-6, q[1]))); };
   t([.5,1.13,0], `X ${V.L.toFixed(1)}m`); t([1.12,.5,0], `Y ${V.W.toFixed(1)}m`); t([1.06,1.06,1], `Z ${V.D.toFixed(1)}m`);
   const mark = (p, n, c, big) => { const a = P(p.x,p.y,p.z), i = gridPtInfo(p); if(big){ ctx.strokeStyle = c; ctx.lineWidth = 1.3; ctx.setLineDash([4,3]); [[p.x,p.y,0],[0,p.y,p.z],[p.x,0,p.z]].forEach(q => { const b = P(...q); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }); ctx.setLineDash([]); }
     ctx.fillStyle = c; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(a[0],a[1],big?6:4.5,0,7); ctx.fill(); ctx.stroke(); const s = big ? `X ${i.x.toFixed(1)}  Y ${i.y.toFixed(1)}  Z ${i.z.toFixed(1)} m` : n; ctx.font = 'bold 11px ui-monospace,monospace'; const w = ctx.measureText(s).width + 10, lx = Math.max(4, Math.min(W-w-4, a[0]+9)), ly = Math.max(16, a[1]-9); ctx.fillStyle = 'rgba(5,10,20,.88)'; ctx.fillRect(lx, ly-13, w, 18); ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.fillText(s, lx+5, ly); };
@@ -3296,7 +3297,13 @@ function applyGridState(d, scanIdx, was){ // rebuilds each finished line from it
 }
 function lineShape(){ return { bendAmp:S.bendAmp, bendMode:S.bendMode, singleElec:S.singleElec, bendStart:S.bendStart, bendEnd:S.bendEnd }; }
 function applyLineShape(d){ if(!d || d.bendAmp === undefined) return; ['bendAmp','bendMode','singleElec','bendStart','bendEnd'].forEach(k => { if(d[k] !== undefined) S[k] = d[k]; }); document.getElementById('rngBend').value = S.bendAmp; }
-function applyElectrodes(list){ if(Array.isArray(list)) list.forEach((e, i) => { const t = S.electrodes[i]; if(!t || typeof e.lat !== 'number') return; t.lat = e.lat; t.lon = e.lon; if(typeof e.rc === 'number' && e.rc > 0) t.rc = e.rc; }); }
+// `was` = for a file of an older version, which did not say whether the stakes were checked: a scan always checks them first
+function applyElectrodes(list, was){ if(Array.isArray(list)) list.forEach((e, i) => { const t = S.electrodes[i]; if(!t || typeof e.lat !== 'number') return; t.lat = e.lat; t.lon = e.lon; if(typeof e.rc === 'number' && e.rc > 0) t.rc = e.rc; t.checked = e.checked === undefined ? !!was : !!e.checked; }); }
+// Readings that the user left out (✓ in the table), by line and by electrodes: the readings themselves are built again from the settings
+const quadKey = d => `${d.a}-${d.b}-${d.m}-${d.n}`, lineReadings = i => S.grid.on && i !== S.grid.cur ? S.grid.lines[i] : S.readings;
+function offState(){ const o = {}; (S.grid.on ? Array.from({length:S.grid.n}, (_, i) => i) : [0]).forEach(i => { const q = (lineReadings(i) || []).filter(d => !d.active).map(quadKey); if(q.length) o[i] = q; }); return Object.keys(o).length ? o : undefined; }
+function applyOff(o){ if(o && typeof o === 'object') Object.keys(o).forEach(i => { const q = new Set(Array.isArray(o[i]) ? o[i] : []); (lineReadings(+i) || []).forEach(d => { if(q.has(quadKey(d))) d.active = false; }); }); }
+function tickReading(i, on){ S.readings[i].active = on; if(S.scanIdx > 0) S.unsaved = true; updateQualityBar(); saveLastSession(); }
 const hasWork = d => !!d && ((d.scanIdx || 0) > 0 || !!(d.grid && d.grid.on && d.grid.done && d.grid.done.length));
 function storeFiles(list, quiet){ // the newest 5 automatic copies; a file the user named is never removed by the program. When the space is full, older automatic copies go first
   let autos = 0; list = list.filter(f => !f.autoCopy || ++autos <= 5);
@@ -3574,7 +3581,7 @@ function onElectrodeClick(idx){
   // Clicking any electrode in single mode directly selects it (or fixes red stake!)
   if(S.electrodes[idx].rc > 5.0){
     S.electrodes[idx].rc = 0.82; S.electrodes[idx].checked = true;
-    updateQualityBar(); drawAllMapLayers();
+    updateQualityBar(); drawAllMapLayers(); saveLastSession();
     setStatus(`💧 تم ترطيب وإصلاح القطب E${idx+1} (Rc = 0.82 kΩ)`);
   } else if(S.bendMode === 'single'){
     S.singleElec = idx;
@@ -3684,7 +3691,7 @@ function syncScanBtns(){
 function serializeElectrodes(){
   return S.electrodes.map(e => ({
     id: e.id, lat: +e.lat.toFixed(7), lon: +e.lon.toFixed(7),
-    distM: +(e.distM||0).toFixed(2), bendM: +(e.bendM||0).toFixed(2), rc: +(e.rc||0).toFixed(2)
+    distM: +(e.distM||0).toFixed(2), bendM: +(e.bendM||0).toFixed(2), rc: +(e.rc||0).toFixed(2), checked: !!e.checked
   }));
 }
 function captureElectrodeGps(i){
@@ -3766,7 +3773,7 @@ function quickSaveNow(name){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
-    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState()
   });
   if(!storeFiles(list)) return false;
   S.unsaved = false; saveLastSession();
@@ -3774,7 +3781,7 @@ function quickSaveNow(name){
   openModal('files');
 }
 function runContactCheck(){ S.scanning=false; S.checking=true; S.checkIdx=0; S.electrodes.forEach(e=>e.checked=false); syncScanBtns(); setStatus('⚡ جاري فحص مقاومة تلامس الأقطاب على خريطة Google Maps...'); }
-function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
+function fixPoorStakes(){ S.electrodes.forEach(e=>{ if(e.rc>=2){ e.rc=+(0.75+Math.random()*0.4).toFixed(2); e.checked=true; } }); updateQualityBar(); drawAllMapLayers(); saveLastSession(); setStatus('✅ جميع الأقطاب ممتازة (<2kΩ) — جاهز لبدء المسح'); }
 // A latched fault survives closing and reopening the program; only the three manual steps with the PIN clear it
 const FAULT_PIN = '4000', FAULT_KEY = 'ert_os_fault_v1', PIN_KEY = 'ert_os_fault_pin_v1'; // 4000 until the owner sets another one on this device
 const pinTxt = v => String(v || '').trim().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, d => d.charCodeAt(0) - 0x6f0); // Arabic digits count too
@@ -4686,7 +4693,7 @@ function drawMiniSection(){
   const cb = document.getElementById('ms-cal'); if(cb) cb.classList.toggle('on', S.calOn);
   updateCalReadout();
   const c = document.getElementById('miniSecCanvas');
-  if(S.miniMode === '3d') draw3DVolumeOn(c, false); else draw2DSectionOn(c, false);
+  if(S.miniMode === '3d') draw3DOn(c, false); else draw2DSectionOn(c, false);
 }
 function refreshTomoViews(){
   drawGeoDepthOverlay();
@@ -4770,7 +4777,7 @@ function evalVolume(xN, yN, zN){
 }
 
 // ================= 2D TOMOGRAPHY SECTION (COMPLETE FRAMING + LIVE SCAN) =================
-function draw2DSectionOn(c, detailed){
+function draw2DSectionOn(c, detailed){ let shown = 0;
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
   ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H);
@@ -4794,7 +4801,7 @@ function draw2DSectionOn(c, detailed){
       if(!isCellMeasured(xN, zN)) continue;
       const rho = shownRho(xN, zN);
       if(S.isoOnly && !isOddRho(rho, zN)) continue;
-      ctx.fillStyle = ertColor(rho, 0.96);
+      shown++; ctx.fillStyle = ertColor(rho, 0.96);
       ctx.fillRect(pl + ix*gw/cols, pt + iz*gh/rows, gw/cols + 1, gh/rows + 1);
     }
   }
@@ -4818,6 +4825,7 @@ function draw2DSectionOn(c, detailed){
     const own = REAL.marks(), targets = own ? own.map(t => [t.xN, t.zN, t.col, t.lbl]) : S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
     targets.forEach(t => {
       if(!isCellMeasured(t[0], t[1])) return;
+      if(!own){ const q = shownRho(t[0], t[1]); if(q < 900 && q > 48) return; } // a line of a square beside the body: nothing to mark there (limits of runAiInterpretation)
       const x = pl + (S.flipLR ? 1 - t[0] : t[0]) * gw, y = pt + t[1] * gh;
       ctx.setLineDash([5,4]); ctx.strokeStyle = t[2]; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.ellipse(x, y, gw*0.08, gh*0.18, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
@@ -4854,7 +4862,8 @@ function draw2DSectionOn(c, detailed){
   ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + (compact ? 11 : 15));
   ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + (compact ? 11 : 15));
   c._plot = { pl, pt, gw, gh };
-  const cap = REAL.caption();
+  if(S.isoOnly && !empty && !shown) isoNote(ctx, W, H);
+  const cap = REAL.caption() || (S.grid.on ? `مقطع الخط ${S.grid.cur + 1} من ${S.grid.n}` : '');
   if(cap && gw > 300){ ctx.font = 'bold ' + (compact ? 8.5 : 10) + 'px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; if(ctx.measureText(cap).width < gw - 130) ctx.fillText(cap, pl + gw/2, pt + gh + (compact ? 11 : 15)); }
 
   // Start/End & Width/Height Caliper Box on 2D drawing
@@ -4935,6 +4944,20 @@ function draw2DSectionOn(c, detailed){
 }
 
 // ================= 3D VOLUMETRIC TOMOGRAPHY (AUTO-FIT 100% COMPLETE + LIVE SCAN) =================
+// A square whose lines are all saved is drawn as one block; before that, and in the 2D section, the drawing is the current line
+const gridWhole = () => S.grid.on && !S.scanning && gridNext(0) < 0 && !!gridVolume();
+function draw3DOn(c, interactive){
+  if(!gridWhole()){ draw3DVolumeOn(c, interactive); return; }
+  const P = prepCanvas(c); if(!P) return; const { ctx, W, H } = P, view = S.isoOnly ? 'targets' : 'cut', V = gridVolume(); c._plot = null;
+  drawGrid3D(ctx, W, H, { ...S.grid, ...gridCutAt(view), view, ry:S.rotY, rx:Math.max(.12, Math.min(1.4, S.rotX)), pt:null, small:H < 190 });
+  if(S.isoOnly && !V.d.some(v => gridCls(v))) isoNote(ctx, W, H);
+}
+// «عزل» shows only the bodies that stand out: when there is none, the empty drawing says why
+function isoNote(ctx, W, H){
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; const L = ['العزل مفعّل: لا يوجد جسم شاذ في هذا الرسم', 'اضغط «عزل» مرة أخرى لإظهار كل الألوان'].map(t => L10N.txt(t)), w = Math.min(W - 8, Math.max(...L.map(t => ctx.measureText(t).width)) + 28);
+  ctx.fillStyle = 'rgba(5,10,20,.92)'; ctx.fillRect(W/2 - w/2, H/2 - 27, w, 54); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2; ctx.strokeRect(W/2 - w/2, H/2 - 27, w, 54);
+  ctx.fillStyle = '#fde047'; ctx.fillText(L[0], W/2, H/2 - 6, w - 12); ctx.fillStyle = '#e2e8f0'; ctx.fillText(L[1], W/2, H/2 + 15, w - 12); ctx.restore();
+}
 function draw3DVolumeOn(c, interactive){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
@@ -4982,7 +5005,7 @@ function draw3DVolumeOn(c, interactive){
     vox.push({ p, rho, vis: (S.isoOnly || anomaly ? 1 : (iz === 0 ? 0.35 : 0.62)), anomaly });
   }
   vox.sort((a, b) => ((a.anomaly && !S.isoOnly) - (b.anomaly && !S.isoOnly)) || (b.p.d - a.p.d));
-  const cell = (2*BX / nx) * scale * 1.15;
+  const cell = (2*BX / nx) * scale * 1.15, none = S.isoOnly && !empty && !vox.length;
   vox.forEach(v => {
     const s = cell * v.p.f;
     if(S.isoOnly || v.anomaly){
@@ -5059,6 +5082,7 @@ function draw3DVolumeOn(c, interactive){
     ctx.fillStyle = 'rgba(226,232,240,0.82)'; ctx.font = 'bold ' + (interactive ? 12 : 10) + 'px system-ui';
     ctx.fillText('اضغط (▶ بدء المسح) لبناء المجسم 3D لحظياً', W/2, H/2);
   }
+  if(none) isoNote(ctx, W, H);
 }
 
 // Unified touch/mouse pointer: moves X/Z crosshair lines in 2D, rotates 360° in 3D
@@ -5121,7 +5145,7 @@ function setTomoMode(m){
 function drawTomoCanvas(){
   const c = document.getElementById('tomoCanvas'); if(!c) return;
   const ib = document.getElementById('tm-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
-  if(S.tomoMode === '3d') draw3DVolumeOn(c, true); else draw2DSectionOn(c, true);
+  if(S.tomoMode === '3d') draw3DOn(c, true); else draw2DSectionOn(c, true);
 }
 
 // ================= MODALS (TABLE, 4 CURVES, CONTACT R, SAFETY) =================
@@ -5244,7 +5268,7 @@ function openModal(id){
     const all = S.readings, from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
       const idx = i + k;
       const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="tickReading(${idx},this.checked)"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
     // a long survey: the next rows come when the last one is seen, so that every measured reading can be reached
@@ -6613,7 +6637,7 @@ function saveCurrentSurvey(){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
-    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes()
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState()
   });
   if(!storeFiles(list)) return false;
   S.unsaved = false; saveLastSession();
@@ -6632,7 +6656,7 @@ function loadSavedSurvey(idx){
   _restoring = true;
   try{
     applyLineShape(f); rebuildSurvey(true); if(f.bendMode) setBendMode(f.bendMode);
-    applyGridState(f.grid, f.scanIdx); applyElectrodes(f.electrodes);
+    applyGridState(f.grid, f.scanIdx); applyElectrodes(f.electrodes, hasWork(f)); applyOff(f.off);
     if(!S.grid.on) S.scanIdx = f.scanIdx == null ? S.readings.length : fitScanIdx(f.scanIdx, f.readingsCount);
     S.unsaved = false;
   } finally { _restoring = false; }
@@ -7126,7 +7150,7 @@ setInterval(() => {
     } else {
       S.checking = false;
       const poor = S.electrodes.filter(e=>e.rc>5).length;
-      updateQualityBar(); drawAllMapLayers();
+      updateQualityBar(); drawAllMapLayers(); saveLastSession();
       setStatus(poor ? `⚠️ تم فحص الأقطاب: ${poor} أقطاب حمراء (>5kΩ) — اضغط عليها أو اضغط (💧 إصلاح)` : '✅ جميع الأقطاب ممتازة — اضغط (▶ بدء المسح)');
     }
   } else if(S.scanning){
@@ -7774,7 +7798,7 @@ function saveLastSession(){
       layer: curLayerKey, miniMode: S.miniMode, tomoMode: S.tomoMode,
       scanIdx: S.scanIdx, isoOnly: S.isoOnly, flipLR: S.flipLR,
       calX: S.calX, calZ: S.calZ, calX1: S.calX1, calZ1: S.calZ1, calX2: S.calX2, calZ2: S.calZ2,
-      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), view: viewState()
+      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), off: offState(), view: viewState()
     });
     const k = userKey('ert_os_last_session_v1'), prev = localStorage.getItem(k);
     if(prev && prev.endsWith('}')) localStorage.setItem(k + '_prev', prev); // second copy in case power is cut during a write
@@ -7817,7 +7841,7 @@ function restoreLastSession(){
   _restoring = true;
   try{
     applyLineShape(d); rebuildSurvey(true); if(d.bendMode) setBendMode(d.bendMode);
-    applyGridState(d.grid, d.scanIdx, d.readingsCount); applyElectrodes(d.electrodes);
+    applyGridState(d.grid, d.scanIdx, d.readingsCount); applyElectrodes(d.electrodes, hasWork(d)); applyOff(d.off);
     if(!S.grid.on) S.scanIdx = fitScanIdx(d.scanIdx, d.readingsCount);
     S.unsaved = !!d.unsaved && hasWork(d);
   } finally { _restoring = false; }
@@ -11826,6 +11850,8 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'المسح المربع: بعد حفظ كل الخطوط يعرض «مجسم ثلاثي الأبعاد» المربع كله ويبقى كذلك بعد فتح الصفحات الأخرى، وكان يعرض آخر خط وحده. والمقطع الثنائي يكتب رقم خطه. وإذا كان «عزل» مفعلًا ولا يوجد جسم شاذ يكتب الرسم السبب', 'Square survey: when all lines are saved, the 3D block shows the whole square and stays so after other pages are opened; it used to show the last line only. The 2D section names its line. When Isolate is on and no body stands out, the drawing says why'],
+    ['2026-12-27', 'بعد إغلاق البرنامج وفتحه: القراءة التي ألغيت علامتها في جدول القياسات تبقى مستبعدة، ونتيجة فحص الأقطاب تبقى بألوانها على الخريطة، وكذلك في الملفات المحفوظة. وفي المسح المربع يعود الخط المحفوظ بعلاماته', 'After the program is closed and opened: a reading unticked in the table of readings stays left out, and the result of the electrode check keeps its colours on the map, also in saved files. In a square survey a saved line comes back with its ticks'],
     ['2026-12-27', 'ملخص المقطع المحسوب من القراءات (وضع التجربة) يقول إن الأجسام تُقارن بالأرض المجاورة في المقاومة، وكان لا يذكر ما الذي يُقارن', 'The summary of the section calculated from the readings (trial setting) says that bodies are compared with the ground beside them by their resistivity; it did not say what was compared'],
     ['2026-12-27', 'جدول القياسات: يصل إلى كل القراءات المقيسة، فتظهر الصفوف التالية عند النزول إلى آخر الجدول. كان يتوقف عند 250 قراءة، فلا يمكن استبعاد ما بعدها', 'Table of readings: it reaches every measured reading; the next rows appear when you scroll to the end of the table. It used to stop at 250, so later readings could not be left out'],
     ['2026-12-27', 'نافذة «عنا»: اسم صاحب المشروع وطرق التواصل وحقوق البرنامج', 'About window: the project owner, how to reach him, and the rights of the program'],
@@ -13819,6 +13845,8 @@ const L10N = (() => {
   Object.assign(EN, {"🔌 الاتصالات": "🔌 Communications", "الاتصالات": "Communications", "🟢 الاتصالات: {}": "🟢 Communications: {}", "الملفات والتقارير والمكتبة والمتحدث AI والأمان والاتصالات": "Files, reports, library, AI assistant, safety & communications", "🔌 نافذة الاتصالات (للقراءة فقط):": "🔌 Communications window (read-only):", "🔌 فتح نافذة الاتصالات": "🔌 Open the communications window", "📖 كتيب الاتصالات": "📖 Communications booklet"});
   // Owner and rights in the about window (owner's request, 2026-12-27)
   Object.assign(EN, {"© حقوق البرنامج": "© Rights of the program", "صاحب المشروع": "Project owner", "البريد الإلكتروني": "Email address", "الهاتف": "Telephone", "هاتف آخر": "Second telephone", "جميع الحقوق محفوظة. لا يجوز نسخ البرنامج أو استخدامه في منتج أو بحث دون إذن كتابي.": "All rights reserved. The program may not be copied or used in a product or a study without written permission."});
+  // «عزل» with nothing to show, and the line of the square in the 2D section
+  Object.assign(EN, {"العزل مفعّل: لا يوجد جسم شاذ في هذا الرسم": "Isolate is on: no body stands out in this drawing", "اضغط «عزل» مرة أخرى لإظهار كل الألوان": "Press “Isolate” again to show all colours", "مقطع الخط {} من {}": "Section of line {} of {}"});
   // Microcontroller section
   Object.assign(EN, {"سرعة الاتصال:": "Baud rate:", "بت التكافؤ:": "Parity:", "بدون": "None", "زوجي": "Even", "فردي": "Odd", "التحكم بالتدفق:": "Flow control:", "بأسلاك RTS/CTS": "RTS/CTS wires", "عنوان الجهاز:": "Device address:", "زمن التبديل (م.ث):": "Turnaround time (ms):", "سرعة الناقل:": "Bus speed:", "معرّف العقدة:": "Node ID:", "رقم المنفذ:": "Port number:", "معرّف الجهاز:": "Device ID:", "القناة:": "Channel:", "العنوان:": "Address:", "أشعة تحت حمراء IrDA": "IrDA infrared", "مودم صوتي FSK": "FSK audio modem", "اختياري": "Optional", "COM / DB9 صناعي": "Industrial COM / DB9", "Modbus RTU + ماسح": "Modbus RTU + scan", "كابل ألياف ضوئية": "Optical fibre cable", "عبر WebSocket": "Over WebSocket", "خادم WSS": "WSS server", "عبر محول USB": "Through a USB adapter", "1. كشف المنفذ والهوية": "1. Find the port", "2. التعرف على الشريحة": "2. Recognise the chip", "3. حفظ بيانات الجهاز": "3. Save device details", "4. رد من الجهاز": "4. Reply from the device", "5. وضع القراءة فقط": "5. Read-only mode", "✅ الجهاز يرد — الاتصال يعمل": "✅ The device replies — connection works", "🟡 المنفذ مفتوح — لا يوجد رد": "🟡 Port open — no reply", "محاكاة": "Simulation", "🟢 الميكروكنترولر: {}": "🟢 Microcontroller: {}", "🔌 الميكروكنترولر": "🔌 Microcontroller", "الميكروكنترولر": "Microcontroller", "الاتصال بالجهاز وقراءة حالته": "Connect to the device and read its state", "الاتصال بالميكروكنترولر": "Microcontroller connection", "📥 تم تنزيل ملف مساعد تعريف ويندوز": "📥 Windows driver helper downloaded", "🔌 تم فصل اتصال الميكروكنترولر": "🔌 Microcontroller disconnected", "🧪 تجربة اتصال (محاكاة) — لا يوجد جهاز حقيقي": "🧪 Connection trial (simulation) — no real device", "🟡 المنفذ مفتوح — لم يرد الجهاز بعد": "🟡 Port open — the device has not replied yet", "⚠️ المتصفح يمنع هذا الاتصال من الموقع — التفاصيل في السجل": "⚠️ The browser blocks this connection from the site — see the log", "🔍 لم يُعثر على جهاز متصل حالياً — اختر المنفذ أو وصّل الكابل ثم ابحث مجدداً": "🔍 No device found — choose the port, or plug in the cable and search again", "🛡️ لم يُرسل الأمر — المسموح أوامر القراءة فقط": "🛡️ Not sent — only read commands are allowed", "🌐 البحث الشامل": "🌐 Full search", "كشف وتعرف": "Find and recognise", "يبحث في المنافذ التي سمحت بها من قبل، ثم في عنواني الواي فاي والإيثرنت المكتوبين في إعداداتهما. لجهاز جديد اضغط (🔌 اختيار منفذ من النظام).": "Searches the ports you allowed before, then the Wi-Fi and Ethernet addresses written in their settings. For a new device press (🔌 Choose a system port).", "نزّل ملف مساعد تعريف ويندوز عند اكتشاف جهاز جديد": "Download the Windows driver helper when a new device is found", "🔌 إعدادات USB (WebSerial / WebUSB)": "🔌 USB settings (WebSerial / WebUSB)", "🖥️ إعدادات RS232 (COM / DB9 الصناعي)": "🖥️ RS232 settings (industrial COM / DB9)", "🔗 إعدادات RS485 الصناعي (Modbus RTU + CRC-16)": "🔗 Industrial RS485 settings (Modbus RTU + CRC-16)", "🚘 إعدادات CAN / CAN-FD / CANopen (SLCAN & USB-CAN)": "🚘 CAN / CAN-FD / CANopen settings (SLCAN & USB-CAN)", "500 kbps (قياسي)": "500 kbps (standard)", "1 Mbps (عالي السرعة)": "1 Mbps (high speed)", "تفعيل CAN-FD (64 بايت)": "Use CAN-FD (64 bytes)", "💡 اتصال الفايبر أوبتك": "💡 Optical fibre connection", "قراءة فقط": "Read only", "نوع محول الفايبر:": "Fibre adapter type:", "فايبر تسلسلي (POF / Optical-to-USB/RS232)": "Serial fibre (POF / Optical-to-USB/RS232)", "فايبر شبكي (SFP Optical Ethernet / Media Converter)": "Network fibre (SFP Optical Ethernet / Media Converter)", "عنوان IP لمحول الفايبر:": "Fibre adapter IP address:", "العزل يعتمد على المحول والكابل، ويجب قياسه. البرنامج لا يتحقق منه.": "Isolation depends on the adapter and cable and must be measured. The program does not check it.", "📶 إعدادات البلوتوث (BLE GATT & Classic SPP)": "📶 Bluetooth settings (BLE GATT & Classic SPP)", "نوع اتصال البلوتوث:": "Bluetooth type:", "Bluetooth Classic SPP (منفذ COM افتراضي — HC-05 / HC-06)": "Bluetooth Classic SPP (virtual COM port — HC-05 / HC-06)", "يدعم الاكتشاف المباشر للأجهزة القريبة والربط التلقائي بخدمات UART GATT": "Finds nearby devices and links to their UART GATT services", "📡 إعدادات الواي فاي (عبر WebSocket)": "📡 Wi-Fi settings (over WebSocket)", "🌐 إعدادات الإيثرنت (عبر WebSocket)": "🌐 Ethernet settings (over WebSocket)", "عنوان IP أو mDNS:": "IP address or mDNS:", "البروتوكول:": "Protocol:", "WebSocket آمن (wss://)": "Secure WebSocket (wss://)", "☁️ الاتصال عن بعد عبر خادم WSS": "☁️ Remote connection through a WSS server", "رابط الخادم (wss):": "Server link (wss):", "رمز المصادقة (في الذاكرة فقط — لا يُحفظ):": "Access token (kept in memory only — never saved):", "🛰️ أنظمة إضافية عبر محول USB": "🛰️ Extra systems through a USB adapter", "نوع البروتوكول الإضافي:": "Extra protocol:", "LoRa / LoRaWAN (طويل المدى 433/868/915MHz)": "LoRa / LoRaWAN (long range 433/868/915MHz)", "RF اللاسلكي (nRF24 / HC-12 / 433MHz)": "Wireless RF (nRF24 / HC-12 / 433MHz)", "USB-HID المباشر (بدون تعريف COM)": "Direct USB-HID (no COM driver)", "جسر SPI / I2C (FT232H / CH341A / MCP2221)": "SPI / I2C bridge (FT232H / CH341A / MCP2221)", "التردد / القناة:": "Frequency / channel:", "⏳ جاري فتح الاتصال...": "⏳ Opening the connection...", "🔍 جاري البحث في منافذ وأنظمة الاتصال...": "🔍 Searching ports and connections...", "○ غير متصل بميكروكنترولر حالياً": "○ No microcontroller connected", "● المنفذ مفتوح — لا يوجد رد من الجهاز: {}": "● Port open — no reply from the device: {}", "● متصل: {}": "● Connected: {}", "🧪 محاكاة: {}": "🧪 Simulation: {}", "🧪 محاكاة — ليست قراءات ميدانية": "🧪 Simulation — not field readings", "✅ الجهاز المتصل": "✅ Connected device", "🟡 المنفذ مفتوح — لا يوجد رد بعد": "🟡 Port open — no reply yet", "📡 الأجهزة المكتشفة ({})": "📡 Devices found ({})", "اضغط للاتصال": "Press to connect", "⚡ اتصال": "⚡ Connect", "📥 تعريف ويندوز": "📥 Windows driver", "💾 الأجهزة المحفوظة ({})": "💾 Saved devices ({})", "على هذا الحاسوب فقط": "On this computer only", "📥 مساعد التعريف": "📥 Driver helper", "يتعرف على شرائح CH340 و CP210x و FTDI و STM32 و ESP32 و Arduino و RP2040. للقراءة والفحص فقط.": "Recognises CH340, CP210x, FTDI, STM32, ESP32, Arduino and RP2040 chips. For reading and checking only.", "🔍 بحث عن الميكروكنترولر": "🔍 Search for a microcontroller", "🔌 اختيار منفذ من النظام": "🔌 Choose a system port", "🧪 تجربة (محاكاة)": "🧪 Trial (simulation)", "⛔ فصل الاتصال": "⛔ Disconnect", "⚙️ خطوات الاتصال": "⚙️ Connection steps", "الشريحة:": "Chip:", "تعريف ويندوز المناسب:": "Suitable Windows driver:", "وضع الاتصال:": "Connection:", "معرّف USB (VID/PID):": "USB ID (VID/PID):", "📥 ملف مساعد لتعريف ويندوز": "📥 Windows driver helper file", "📟 سجل الإرسال والاستقبال": "📟 Sent and received log", "مسح السجل": "Clear log", "إرسال": "Send", "اختر نوع الاتصال ثم اضغط بحث.": "Choose the connection type, then press search.", "أوامر القراءة المسموحة: IDENT? أو PING أو STATUS? أو VERSION?": "Allowed read commands: IDENT? or PING or STATUS? or VERSION?", "للقراءة فقط:": "Read only:", "لا يرسل البرنامج أي أمر تشغيل، ولا يتحكم في دائرة 1200V. هذا لا يغني عن قفل أمان فعلي داخل الجهاز يراجعه مهندس سلامة كهربائية.": "The program sends no operating command and does not control the 1200V circuit. This does not replace a real safety interlock inside the device, reviewed by an electrical safety engineer.", "🔌 الاتصال بالميكروكنترولر": "🔌 Microcontroller connection", "🔌 تم توصيل جهاز جديد على المنفذ": "🔌 A new device was plugged in", "اختر المنفذ أو وصّل الكابل": "Choose the port or plug in the cable", "تم تنزيل ملف مساعد تعريف ويندوز": "Windows driver helper downloaded", "تم فصل الاتصال عن {}": "Disconnected from {}", "تم اكتشاف ميكروكنترولر: {} [{}] VID={} PID={}": "Found: {} [{}] VID={} PID={}", "مطابقة الشريحة والتعريف: {} → {}": "Chip and driver: {} → {}", "تم حفظ بيانات الجهاز في البرنامج ({}). تعريف ويندوز لا يتغير من هنا": "Device details saved in the program ({}). The Windows driver is not changed from here", "فشل فتح القناة الفيزيائية: {}": "The connection could not be opened: {}", "وضع القراءة فقط — لا تُرسل أي أوامر تشغيل": "Read-only mode — no operating commands are sent", "فتح منفذ تسلسلي {}bps ({})": "Serial port opened at {}bps ({})", "توقف الاستقبال التسلسلي: {}": "Serial receiving stopped: {}", "الرابط يجب أن يبدأ بـ ws أو wss": "The link must start with ws or wss", "المتصفح يمنع الاتصال غير المشفر من الموقع — استخدم wss، أو افتح نسخة الملف الواحد من الإعدادات": "The browser blocks unencrypted connections from the site — use wss, or open the one-file copy from Settings", "انتهت مهلة الاتصال بـ {}": "Connection to {} timed out", "عنوان غير صالح: {}": "Invalid address: {}", "تم فتح قناة الشبكة الحية: {}": "Network connection opened: {}", "لم يُرسل رمز الدخول لأن الرابط غير مشفر — استخدم wss": "The access token was not sent because the link is not encrypted — use wss", "تعذر الوصول إلى {} — تأكد من تشغيل الميكروكنترولر وعنوان IP/المنفذ": "{} could not be reached — check that the device is on, and its address and port", "أُغلقت قناة WebSocket": "WebSocket closed", "انقطع اتصال البلوتوث BLE": "Bluetooth disconnected", "تم ربط خصائص BLE GATT UART لـ {}": "BLE GATT UART linked for {}", "متصل بـ BLE GATT ({}) — جاهز للقراءة": "BLE GATT opened ({}) — ready to read", "بدء البحث الشامل في وضع: {}": "Search started: {}", "بلوتوث: {}": "Bluetooth: {}", "Web Bluetooth يتطلب Chrome / Edge على Windows / Android عبر HTTPS أو localhost": "Web Bluetooth needs Chrome or Edge on Windows or Android, over HTTPS or localhost", "المنفذ التسلسلي: {}": "Serial port: {}", "المتصفح الحالي لا يدعم WebSerial/WebUSB مباشرة — استخدم Chrome أو Edge على Windows للربط الفيزيائي": "This browser does not support WebSerial/WebUSB — use Chrome or Edge on Windows", "لم يُعثر على ميكروكنترولر مربوط مسبقاً — اضغط (🔌 اختيار منفذ من النظام).": "No known device found — press (🔌 Choose a system port).", "تم اكتشاف {} جهاز — اضغط (اتصال) بجانب الجهاز المطلوب.": "{} devices found — press (Connect) beside the one you want.", "🛡️ أمر غير مسموح ولم يُرسل: {}": "🛡️ Command not allowed and not sent: {}", "لا يوجد ميكروكنترولر متصل حالياً — ابحث واتصل أولاً.": "No microcontroller connected — search and connect first.", "مسح العناوين يعمل مع RS485 فقط": "The address scan works with RS485 only", "فحص عناوين RS485 Modbus RTU من {} إلى {}...": "Checking RS485 Modbus RTU addresses {} to {}...", "هذا الاتصال لا يدعم الإرسال من البرنامج": "The program cannot send on this connection", "تم توصيل جهاز جديد": "A new device was plugged in"});
   // Map layers, saved pins and more sounds
@@ -14330,6 +14358,9 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Mode terrain hors ligne et installation de l’application (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrôleur",
+    "Isolate is on: no body stands out in this drawing": "Isoler est activé : aucun corps ne ressort dans ce dessin",
+    "Press “Isolate” again to show all colours": "Appuyez de nouveau sur « Isoler » pour afficher toutes les couleurs",
+    "Section of line {} of {}": "Coupe de la ligne {} sur {}",
     "© Rights of the program": "© Droits du programme",
     "Project owner": "Propriétaire du projet",
     "Email address": "Adresse e-mail",
@@ -16438,6 +16469,9 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo sin conexión e instalación de la aplicación (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
+    "Isolate is on: no body stands out in this drawing": "Aislar está activado: ningún cuerpo destaca en este dibujo",
+    "Press “Isolate” again to show all colours": "Pulse «Aislar» otra vez para mostrar todos los colores",
+    "Section of line {} of {}": "Sección de la línea {} de {}",
     "© Rights of the program": "© Derechos del programa",
     "Project owner": "Titular del proyecto",
     "Email address": "Correo electrónico",
@@ -18544,6 +18578,9 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Offline-Feldmodus und App-Installation (PWA)",
     "🔌 Microcontroller": "🔌 Mikrocontroller",
+    "Isolate is on: no body stands out in this drawing": "Isolieren ist an: In dieser Zeichnung fällt kein Körper auf",
+    "Press “Isolate” again to show all colours": "Erneut „Isolieren“ drücken, um alle Farben zu zeigen",
+    "Section of line {} of {}": "Schnitt der Linie {} von {}",
     "© Rights of the program": "© Rechte am Programm",
     "Project owner": "Projektinhaber",
     "Email address": "E-Mail-Adresse",
@@ -20650,6 +20687,9 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Çevrimdışı saha modu ve uygulama kurulumu (PWA)",
     "🔌 Microcontroller": "🔌 Mikrodenetleyici",
+    "Isolate is on: no body stands out in this drawing": "Ayır açık: bu çizimde öne çıkan cisim yok",
+    "Press “Isolate” again to show all colours": "Tüm renkleri göstermek için yeniden “Ayır”a basın",
+    "Section of line {} of {}": "Hat {} / {} kesiti",
     "© Rights of the program": "© Program hakları",
     "Project owner": "Proje sahibi",
     "Email address": "E-posta adresi",
@@ -22742,6 +22782,9 @@ const L10N = (() => {
     "Default values": "默认值",
     "📡 Offline field mode and app install (PWA)": "📡 离线野外模式与应用安装 (PWA)",
     "🔌 Microcontroller": "🔌 微控制器",
+    "Isolate is on: no body stands out in this drawing": "“仅目标”已开启：此图中没有突出的异常体",
+    "Press “Isolate” again to show all colours": "再按一次“仅目标”即可显示全部颜色",
+    "Section of line {} of {}": "测线 {} / {} 的剖面",
     "© Rights of the program": "© 程序版权",
     "Project owner": "项目所有者",
     "Email address": "电子邮箱",
@@ -24843,6 +24886,9 @@ const L10N = (() => {
     "Update and system state": "更新とシステムの状態",
     "📡 Offline field mode and app install (PWA)": "📡 オフライン現場モードとアプリのインストール (PWA)",
     "🔌 Microcontroller": "🔌 マイコン",
+    "Isolate is on: no body stands out in this drawing": "「抽出」がオンです: この図に目立つ異常体はありません",
+    "Press “Isolate” again to show all colours": "もう一度「抽出」を押すとすべての色が表示されます",
+    "Section of line {} of {}": "測線 {}/{} の断面",
     "© Rights of the program": "© プログラムの権利",
     "Project owner": "プロジェクト所有者",
     "Email address": "メールアドレス",
@@ -26952,6 +26998,9 @@ const L10N = (() => {
     "Update and system state": "업데이트와 시스템 상태",
     "📡 Offline field mode and app install (PWA)": "📡 오프라인 현장 모드 및 앱 설치 (PWA)",
     "🔌 Microcontroller": "🔌 마이크로컨트롤러",
+    "Isolate is on: no body stands out in this drawing": "「분리」가 켜져 있습니다: 이 그림에 두드러진 이상체가 없습니다",
+    "Press “Isolate” again to show all colours": "「분리」를 다시 누르면 모든 색이 표시됩니다",
+    "Section of line {} of {}": "측선 {} / {} 단면",
     "© Rights of the program": "© 프로그램 권리",
     "Project owner": "프로젝트 소유자",
     "Email address": "이메일 주소",
@@ -29061,6 +29110,9 @@ const L10N = (() => {
     "Update and system state": "Atualização e estado do sistema",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo offline e instalação do app (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
+    "Isolate is on: no body stands out in this drawing": "Isolar está ativado: nenhum corpo se destaca neste desenho",
+    "Press “Isolate” again to show all colours": "Pressione “Isolar” novamente para mostrar todas as cores",
+    "Section of line {} of {}": "Seção da linha {} de {}",
     "© Rights of the program": "© Direitos do programa",
     "Project owner": "Titular do projeto",
     "Email address": "Endereço de e-mail",
@@ -31170,6 +31222,9 @@ const L10N = (() => {
     "Update and system state": "Aggiornamento e stato del sistema",
     "📡 Offline field mode and app install (PWA)": "📡 Modalità campo offline e installazione dell'app (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrollore",
+    "Isolate is on: no body stands out in this drawing": "Isola è attivo: nessun corpo risalta in questo disegno",
+    "Press “Isolate” again to show all colours": "Premi di nuovo «Isola» per mostrare tutti i colori",
+    "Section of line {} of {}": "Sezione della linea {} di {}",
     "© Rights of the program": "© Diritti del programma",
     "Project owner": "Titolare del progetto",
     "Email address": "Indirizzo e-mail",
@@ -33140,6 +33195,9 @@ const L10N = (() => {
     "Update and system state": "Update en systeemtoestand",
     "📡 Offline field mode and app install (PWA)": "📡 Offline veldmodus en app-installatie (PWA)",
     "🔌 Microcontroller": "🔌 Microcontroller",
+    "Isolate is on: no body stands out in this drawing": "Isoleren staat aan: in deze tekening valt geen lichaam op",
+    "Press “Isolate” again to show all colours": "Druk nogmaals op “Isoleren” om alle kleuren te tonen",
+    "Section of line {} of {}": "Doorsnede van lijn {} van {}",
     "© Rights of the program": "© Rechten op het programma",
     "Project owner": "Projecteigenaar",
     "Email address": "E-mailadres",
@@ -35249,6 +35307,9 @@ const L10N = (() => {
     "Update and system state": "Aktualizacja i stan systemu",
     "📡 Offline field mode and app install (PWA)": "📡 Tryb terenowy offline i instalacja aplikacji (PWA)",
     "🔌 Microcontroller": "🔌 Mikrokontroler",
+    "Isolate is on: no body stands out in this drawing": "Wydziel jest włączone: żadne ciało nie wyróżnia się na tym rysunku",
+    "Press “Isolate” again to show all colours": "Naciśnij ponownie „Wydziel”, aby pokazać wszystkie kolory",
+    "Section of line {} of {}": "Przekrój linii {} z {}",
     "© Rights of the program": "© Prawa do programu",
     "Project owner": "Właściciel projektu",
     "Email address": "Adres e-mail",
@@ -37385,6 +37446,9 @@ const L10N = (() => {
     "Update and system state": "Pembaruan dan keadaan sistem",
     "📡 Offline field mode and app install (PWA)": "📡 Mode lapangan offline dan pemasangan aplikasi (PWA)",
     "🔌 Microcontroller": "🔌 Mikrokontroler",
+    "Isolate is on: no body stands out in this drawing": "Pisahkan aktif: tidak ada benda yang menonjol pada gambar ini",
+    "Press “Isolate” again to show all colours": "Tekan “Pisahkan” lagi untuk menampilkan semua warna",
+    "Section of line {} of {}": "Penampang lintasan {} dari {}",
     "© Rights of the program": "© Hak atas program",
     "Project owner": "Pemilik proyek",
     "Email address": "Alamat email",
@@ -39447,6 +39511,9 @@ const L10N = (() => {
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Пам’ять заповнена — незбережену роботу завантажено у файл ERT_Backup",
     "📡 Offline field mode and app install (PWA)": "📡 Польовий режим без мережі та встановлення застосунку (PWA)",
     "🔌 Microcontroller": "🔌 Мікроконтролер",
+    "Isolate is on: no body stands out in this drawing": "«Виділити» увімкнено: на цьому рисунку жодне тіло не виділяється",
+    "Press “Isolate” again to show all colours": "Натисніть «Виділити» ще раз, щоб показати всі кольори",
+    "Section of line {} of {}": "Розріз лінії {} з {}",
     "© Rights of the program": "© Права на програму",
     "Project owner": "Власник проєкту",
     "Email address": "Електронна пошта",
@@ -41553,6 +41620,9 @@ const L10N = (() => {
     "Misfit {}%.": "Độ lệch {}%.",
     "📡 Offline field mode and app install (PWA)": "📡 Chế độ thực địa ngoại tuyến và cài đặt ứng dụng (PWA)",
     "🔌 Microcontroller": "🔌 Vi điều khiển",
+    "Isolate is on: no body stands out in this drawing": "Tách đang bật: không có vật thể nào nổi bật trong hình này",
+    "Press “Isolate” again to show all colours": "Nhấn “Tách” lần nữa để hiện tất cả màu",
+    "Section of line {} of {}": "Mặt cắt tuyến {} / {}",
     "© Rights of the program": "© Quyền đối với chương trình",
     "Project owner": "Chủ dự án",
     "Email address": "Địa chỉ email",
@@ -43837,6 +43907,9 @@ const L10N = (() => {
     "Default values": "Значения по умолчанию",
     "📡 Offline field mode and app install (PWA)": "📡 Полевой режим без сети и установка приложения (PWA)",
     "🔌 Microcontroller": "🔌 Микроконтроллер",
+    "Isolate is on: no body stands out in this drawing": "«Выделить» включено: на этом рисунке ни одно тело не выделяется",
+    "Press “Isolate” again to show all colours": "Нажмите «Выделить» ещё раз, чтобы показать все цвета",
+    "Section of line {} of {}": "Разрез линии {} из {}",
     "© Rights of the program": "© Права на программу",
     "Project owner": "Владелец проекта",
     "Email address": "Электронная почта",
