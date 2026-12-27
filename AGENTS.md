@@ -128,7 +128,7 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 
 ## الحالة الآن / Current state
 - **Claude's three scheduled teams (hourly, science, apps) are paused by the owner until Thursday 2026-12-31, 11:00 Cairo**, because the weekly quota is almost used up. ChatGPT and Antigravity go on by their own rules; deliveries wait for the review until then.
-- Waiting for the owner: `claude/ready-26` = `claude/ready-25` + `claude/chatgpt-round16` (grips and panels). It takes the place of `claude/ready-25`: one approval is enough. Do not change it any more; new work starts from it.
+- Live since 2026-12-27, with the owner's approval: `claude/ready-26` = `claude/ready-25` + `claude/chatgpt-round16` (grips and panels). It takes the place of `claude/ready-25`: one approval is enough. Do not change it any more; new work starts from it.
 - Places of the grips are chosen in `dockSync` and, when a side is crowded, `dockSpread`. A new grip or a button fixed to an edge of the work area must be added to `DOCK` or to `fixed` there, and to `tests/panels.py`. A panel at the bottom grows upwards: use its `data-side`, not `DOCK[id].side`, for where it really stands.
 - In `claude/ready-26`: `claude/ready-25` = `main` `aa45a88` + `claude/chatgpt-round15` (map layers come back after closing; the automatic save goes on when the storage is almost full). Do not change it any more; new work starts from it.
 - A setting of the screen that is saved in `viewState` goes into its variable already in `restoreView`, not only when the program is entered: the opening page saves too, and without internet the map never finishes loading.
