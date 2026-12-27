@@ -3265,9 +3265,10 @@ function gridModal(t, b){
 window.addEventListener('resize', () => { if(S.openModalId === 'grid'){ gridRender(); drawGridSections(); } });
 function gridExportCsv(){
   const o = ['# SIMULATION - NOT FIELD DATA', 'Line,Seq,Array,A,B,M,N,X_m,Y_m,Z_m,Rho_a,Lat,Lon'];
-  S.grid.lines.forEach((l, i) => { if(!l) return; const at = packLLText(i*S.grid.gap), Y = (i*S.grid.gap).toFixed(2); l.forEach(d => { const p = at(d); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${Y},${d.z},${d.rho},${p.lat},${p.lon}`); }); });
+  S.grid.lines.forEach((l, i) => { if(!l) return; const at = packLLText(i*S.grid.gap), Y = (i*S.grid.gap).toFixed(2); l.filter(exportEnabled).forEach(d => { const p = at(d); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${Y},${d.z},${d.rho},${p.lat},${p.lon}`); }); });
   if(S.grid.pts.length){ o.push('', 'Point,X_m,Y_m,Z_m,Rho,Lat,Lon'); S.grid.pts.forEach((p, i) => { const q = gridPtInfo(p); o.push(`P${i+1},${q.x.toFixed(2)},${q.y.toFixed(2)},${q.z.toFixed(2)},${q.rho ?? ''},${q.lat.toFixed(7)},${q.lon.toFixed(7)}`); }); }
   dl(`${stampFileName('ERT_PRO_AI_4000_Grid3D')}.csv`, o.join('\n'));
+  const count = omittedCount(S.grid.lines.filter(Boolean).map(l=>({l}))); if(count) setStatus(omittedLabel(count));
 }
 // Map: outline, every line, and the merged plan view at the chosen depth slice
 let _gridMapKey = '', _gridMapFC = null;
@@ -7170,7 +7171,8 @@ function exportKml(){
   dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey - SIMULATION</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
 }
 function exportCsv(){
-  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.filter(exportEnabled).map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
+  const count = omittedCount([{l:S.readings}]); if(count) setStatus(omittedLabel(count));
 }
 
 // ================= REAL-TIME LOOP PACED BY INJECTION PULSE DURATION =================
@@ -8584,11 +8586,11 @@ function renderAiTargetPinsOnMap(targets){
 // Report figures: dark ink on white paper, drawn at double size
 const REP = { navy:'#0f2a5f', ink:'#0f172a', soft:'#475569', grid:'#d7e0ee', font:'"Segoe UI",Tahoma,sans-serif' };
 const REP_STRATA = [
-  { max:45, rng:'< 45 Ω·m', name:'تربة مشبعة / مياه جوفية / طين موصل', col:'#38bdf8' },
-  { max:150, rng:'45 – 150 Ω·m', name:'طمي رطب / تربة زراعية متوسطة التوصيل', col:'#34d399' },
-  { max:500, rng:'150 – 500 Ω·m', name:'تربة رسوبية / رمل جاف متماسك', col:'#bef264' },
-  { max:1200, rng:'500 – 1200 Ω·m', name:'صخر متماسك / تباين معدني محتمل', col:'#fbbf24' },
-  { max:Infinity, rng:'> 1200 Ω·m', name:'فراغ / تجويف / صخر جاف شديد الصلادة', col:'#f87171' }
+  { max:45, rng:'< 45 Ω·m', name:'طين 1–15 / خزان مائي 12–15 (Zarif 2022)', col:'#38bdf8' },
+  { max:100, rng:'45 – 100 Ω·m', name:'حجر جيري متشقق 11–93 (Ammar 2018)', col:'#34d399' },
+  { max:500, rng:'100 – 500 Ω·m', name:'حجر رملي مشبع 130–150 (Zarif 2022)', col:'#bef264' },
+  { max:1200, rng:'500 – 1200 Ω·m', name:'فوق كهف >830 (El-Qady 2005)', col:'#fbbf24' },
+  { max:Infinity, rng:'≥ 1200 Ω·m', name:'صخر مضيف 1100–9000 (Seimetz 2023)', col:'#f87171' }
 ];
 const repBand = rho => REP_STRATA.findIndex(b => rho < b.max);
 const repActive = () => S.readings.slice(0, S.scanIdx || S.readings.length).filter(d => d.active !== false); // the same readings as runAiInterpretation
@@ -8858,7 +8860,7 @@ function buildAiReportHtml(cm, ai){
       </div>
       <div class="rep-box"><div class="rep-ttl">التفسير التنفيذي للنتائج:</div>${ai.summary}<ul>${ai.recommendations.map(r=>`<li>${r}</li>`).join('')}</ul></div>
       <div><div class="rep-ttl">توزيع القراءات حسب نوع التربة</div><div class="rep-bar">${strata.filter(b => b.cnt).map(b => `<i style="background:${b.col};width:${b.cnt / totalR * 100}%">${pct(b.cnt) >= 5 ? pct(b.cnt) + '%' : ''}</i>`).join('')}</div>
-        <div class="rep-info" style="font-size:12.5px;gap:2px 18px;margin-top:7px">${strata.map(b => `<div>${dot(b.col)}<span>${b.name}</span></div>`).join('')}</div></div>
+        <div class="rep-info" style="font-size:12.5px;gap:2px 18px;margin-top:7px">${strata.map(b => `<div>${dot(b.col)}<span>${b.rng}</span></div>`).join('')}</div></div>
       <div><div class="rep-ttl">أبرز الأهداف</div><table class="roomy"><thead><tr><th>الدبوس</th><th>التصنيف الجيوفيزيائي</th><th>المسافة X</th><th>العمق Z</th><th>الثقة</th></tr></thead><tbody>${ai.anomalies.slice(0, 4).map((a, i) => `<tr><td><b>T${i+1}</b></td><td style="font-weight:800;color:${kindCol(a)}">${a.label}</td><td class="mono">${a.x.toFixed(1)} m</td><td class="mono">${a.z.toFixed(1)} m</td><td class="mono">${confTx(a)}</td></tr>`).join('') || '<tr><td colspan="5">لم يتم رصد أهداف شاذة بارزة — التربة متجانسة ضمن النطاق المقاس</td></tr>'}</tbody></table></div>`)}
 
     ${page(3, `<div class="rep-scroll"><table class="roomy">
@@ -8881,9 +8883,9 @@ function buildAiReportHtml(cm, ai){
 
     ${page(5, `${fig(repSectionImg(ai.anomalies))}
       <div class="rep-box"><div class="rep-ttl">توضيح وشرح الخريطة اللونية للمقطع 2D:</div>
-        <ul><li><b>النطاق الأزرق (&lt;45 Ω·m):</b> يشير إلى مناطق عالية التوصيل الكهربائي مثل التربة المشبعة بالمياه الجوفية أو الطين الرطب.</li>
-        <li><b>النطاق الأخضر (45–500 Ω·m):</b> يمثل الطبقات الرسوبية والتربة الطبيعية المتجانسة.</li>
-        <li><b>النطاق الأصفر/الأحمر (&gt;900 Ω·m):</b> يمثل شذوذات عالية المقاومة مثل الفراغات والتجاويف أو الصخور الجافة الصلدة.</li></ul></div>
+        <ul><li>أمثلة ميدانية لا تحدد المادة وحدها</li><li>طين 1–15 / خزان مائي 12–15 (Zarif 2022)</li><li>حجر رملي مشبع 130–150 (Zarif 2022)</li></ul></div>
+
+
       <div class="rep-box gold">النقاط الداكنة هي مواضع القراءات، والمثلثات الخضراء هي الأقطاب، والدبابيس المرقّمة هي الأهداف المذكورة في الصفحة 8. البيانات أقل كثافة كلما زاد العمق، ولذلك يضيق المقطع إلى أسفل.</div>${REAL.cur() ? `<div class="rep-box gold"><span>${REAL.done() ? REAL.WEAK : REAL.WAIT}</span> <span>${REAL.NOTE}</span></div>` : ''}`)}
 
     ${page(6, `${fig(capture3dVolumeImg())}
@@ -8897,9 +8899,9 @@ function buildAiReportHtml(cm, ai){
       ${fig(repTargetsImg(ai.anomalies), 'مواقع الأهداف على الخط وعمقها')}
       <div class="rep-box"><b>شرح الأهداف المرصودة:</b> يتم حساب إحداثي GPS لكل دبوس عن طريق الاستيفاء الجيوديسي الدقيق بين أقرب إلكترودين على المسار الفعلي، مع تقدير العرض والسماكة من انتشار الشذوذ في المصفوفة الكاملة.</div>${hasGrid ? `<div class="rep-box gold">الصفحات من 2 إلى 10 تخص آخر خط تم مسحه فقط. أهداف المربع كله في الصفحة ${totalPages - 1}.</div>` : ''}`)}
 
-    ${page(9, `<div class="rep-scroll"><table class="roomy"><thead><tr><th>نطاق المقاومة</th><th>التفسير الجيولوجي</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strata.map(b => `<tr><td class="mono">${dot(b.col)}<b>${b.rng}</b></td><td>${b.name}</td><td class="mono">${b.cnt}</td><td class="mono"><b>${pct(b.cnt)}%</b></td></tr>`).join('')}</tbody></table></div>
+    ${page(9, `<div class="rep-scroll"><table class="roomy"><thead><tr><th>نطاق المقاومة</th><th>أمثلة ميدانية لا تحدد المادة وحدها</th><th>عدد القراءات</th><th>النسبة</th></tr></thead><tbody>${strata.map(b => `<tr><td class="mono">${dot(b.col)}<b>${b.rng}</b></td><td>${b.name}</td><td class="mono">${b.cnt}</td><td class="mono"><b>${pct(b.cnt)}%</b></td></tr>`).join('')}</tbody></table></div>
       ${fig(repStrataImg())}
-      <div class="rep-box">${REAL.cur() ? REAL.NOTE : `<b>الاستنتاج الطبقي:</b> يعكس توزيع النسب المئوية أعلاه البنية الجيولوجية السائدة في الموقع، حيث يشير ارتفاع نسبة النطاقات فوق 1200 Ω·m إلى وجود تجاويف أو تكوينات صخرية جافة، بينما يشير النطاق دون 45 Ω·m إلى تشبع مائي.`}</div>`)}
+      <div class="rep-box">${REAL.cur() ? REAL.NOTE : `أمثلة ميدانية لا تحدد المادة وحدها`}</div>`)}
 
     ${page(10, `<div class="ai-kpi-grid">${kpi('نسبة الأقطاب الممتازة (&lt;2kΩ)', `${ai.goodElecPct}%`)}${kpi('متوسط الخطأ (RMS Error)', pctTx(ai.rmsPct, 2))}${kpi('إجمالي القراءات الفعالة', active.length)}</div>
       ${fig(captureContactRcImg())}
@@ -9132,15 +9134,32 @@ function csvModal(t, b){
     ${R.length ? `<div class="card" style="gap:6px;margin-top:8px"><div class="card-h"><span>${_csv.name}</span></div>
       <div style="color:#fca5a5;font-size:12px;font-weight:800">${_csv.sim ? '⚠️ هذا الملف من المحاكاة — ليست نتائج ميدانية' : '⚠️ قراءات مستوردة لم يتم التحقق منها — مقطع ظاهري وليس تفسيرًا نهائيًا'}</div>
       <canvas id="csvCv" style="width:100%;height:280px;background:#000;border-radius:8px"></canvas>
+      ${csvScale(_csv.rows)?.html || ''}
       <div class="fv-n" style="font-size:12px"><div>القراءات <b>${R.length}</b></div><div>مرفوضة <b>${_csv.bad}</b></div><div>أقل مقاومية <b>${n1(S2[0])}</b></div><div>الوسيط <b>${n1(S2[S2.length >> 1])}</b></div><div>أعلى مقاومية <b>${n1(S2[S2.length - 1])}</b></div></div>
       <div style="max-height:190px;overflow:auto"><table><thead><tr><th>A</th><th>B</th><th>M</th><th>N</th><th>X (m)</th><th>Z (m)</th><th>Ω·m</th></tr></thead><tbody>${R.slice(0, 200).map(r => `<tr class="mono">${r.p.map(v => `<td dir="ltr">${+v}</td>`).join('')}<td dir="ltr">${n1(r.x)}</td><td>${n1(r.z)}</td><td>${n1(r.rho)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
-  if(R.length) requestAnimationFrame(() => csvDraw(R));
+  if(R.length){ const scale = csvScale(_csv.rows); requestAnimationFrame(() => csvDraw(R, scale)); }
 }
-function csvDraw(R){
+// One logarithmic scale per CSV file, unchanged when selecting another line.
+function csvScale(rows){
+  let lo = Infinity, hi = 0;
+  for(const q of rows){ if(q.rho>0 && Number.isFinite(q.rho)){ lo = Math.min(lo,q.rho); hi = Math.max(hi,q.rho); } }
+  if(!hi) return null;
+  const span = Math.log(hi)-Math.log(lo);
+  const color = value => {
+    const t = span ? Math.max(0,Math.min(1,(Math.log(value)-Math.log(lo))/span)) : .5;
+    return 'hsl('+ (240*(1-t)) +',85%,55%)';
+  };
+  const label = v => String(+v.toPrecision(6));
+  const mid = Math.exp((Math.log(lo)+Math.log(hi))/2);
+  const legend = span ? '<div dir="ltr" style="display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px"><span>'+label(lo)+'</span><span>'+label(mid)+' Ω·m (log)</span><span>'+label(hi)+'</span></div>' : '<div dir="ltr">'+label(lo)+' Ω·m</div>';
+  const bar = span ? 'linear-gradient(to right, '+[240,180,120,60,0].map(h=>'hsl('+h+',85%,55%)').join(',')+')' : color(lo);
+  return { color, html:'<div dir="ltr"><div style="height:8px;background:'+bar+'"></div>'+legend+'</div>' };
+}
+function csvDraw(R, scale = csvScale(R)){
   const P = prepCanvas(document.getElementById('csvCv') || document.createElement('canvas')); if(!P) return; const { ctx:c, W, H } = P, xs = R.map(r => r.x), x0 = Math.min(...xs), x1 = Math.max(...xs), zM = Math.max(...R.map(r => r.z)) * 1.08, l = 52, T = 24, X = v => l + 14 + (x1 > x0 ? (v - x0) / (x1 - x0) : .5) * (W - l - 34), Y = v => T + v / zM * (H - T - 14);
   c.direction = 'ltr'; c.font = '700 11px system-ui'; c.lineWidth = 1;
   for(let k = 0; k <= 4; k++){ const z = zM * k / 4, x = x0 + (x1 - x0) * k / 4; c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(l, Y(z)); c.lineTo(W, Y(z)); c.stroke(); c.fillStyle = '#94a3b8'; c.textAlign = 'right'; c.fillText(z.toFixed(1), l - 6, Y(z) + 4); if(k && x1 === x0) continue; c.textAlign = k === 4 ? 'right' : 'center'; c.fillText(x.toFixed(1), X(x), 14); }
-  const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = ertColor(q.rho, 1); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
+  const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = scale.color(q.rho); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
 }
 
 // ================= UNIVERSAL ALL-FORMATS BUNDLE (ZIP) + GOOGLE DRIVE =================
@@ -9199,7 +9218,14 @@ async function packZip(files){
 // Every exported file says it is a simulation, and holds only the readings that were really scanned
 const SIM_MARK = 'SIMULATION - NOT FIELD RESULTS';
 const packReadings = () => S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx) : [];
-const packLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
+const packRawLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
+const exportEnabled = r => r.active !== false;
+const packLines = () => packRawLines().map(q => ({ ...q, l:q.l.filter(exportEnabled) }));
+const omittedCount = lines => lines.reduce((n,q) => n + q.l.reduce((m,r) => m + (exportEnabled(r) ? 0 : 1),0),0);
+function omittedLabel(n){
+  const labels = { ar:'قراءات مستبعدة', en:'Excluded readings', fr:'Mesures exclues', es:'Lecturas excluidas', de:'Ausgeschlossene Messwerte', tr:'Dışlanan ölçümler', zh:'已排除读数', ja:'除外した測定値', ko:'제외된 측정값', pt:'Leituras excluídas', it:'Letture escluse', nl:'Uitgesloten metingen', pl:'Wykluczone odczyty', id:'Pembacaan dikecualikan', uk:'Виключені вимірювання', vi:'Số đo bị loại', ru:'Исключённые измерения' };
+  return (labels[document.documentElement.lang] || labels.en) + ': ' + n;
+}
 const packLL = (r, y) => S.grid.on ? gridLL(r.x, y) : interpCoordAtX(r.x);
 // Many readings share one X on a line: its position is worked out and written once per line, not once per reading
 const packLLText = y => { const m = new Map(); return r => { let t = m.get(r.x); if(!t){ const q = packLL(r, y); m.set(r.x, t = { lat:q.lat.toFixed(7), lon:q.lon.toFixed(7) }); } return t; }; };
@@ -9208,7 +9234,7 @@ const packTargets = ai => S.grid.on && gridVolume() ? gridTargets().map(t => ({ 
 const resTitle = t => (String(t).replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ _-]+|[ _-]+$/g, '') || 'ERT survey');
 const resX = idx => (idx - 1) * spM();
 const resPos = y => Array.from({ length:S.count + 1 }, (_, i) => resX(i).toFixed(4) + ' ' + y); // text of every electrode position on one line
-const resOk = l => (l || []).filter(r => r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
+const resOk = l => (l || []).filter(r => exportEnabled(r) && r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
 // Line 4 of the RES2DINV file: the number of the array when every reading is of one kind, so that the program can show the pseudosection; 0 for a mixture (Res2DInv manual, section 7.2 and Appendix A)
 const RES_SUB = { WN:1, PP:2, DP:3, WB:4, WG:5, PDF:6, PDR:6, SC:7, GR:15 };
 const resSub = l => { const k = new Set(l.map(r => RES_SUB[r.arrTag] || 0)); return String(k.size === 1 ? [...k][0] : 0); };
@@ -9309,10 +9335,10 @@ function buildAllFormatsPackage(idx){
     { name: `07_Excel_Data_${rawName}.csv`, data: _buildSurveyCsvStr() },
     { name: `08_Project_Backup_${rawName}.ert.json`, data: projJson }
   ];
-  return { rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, get blob(){ return buildZipBlob(files); }, files };
+  return { omitted:omittedCount(packRawLines()), rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, get blob(){ return buildZipBlob(files); }, files };
 }
 
-function packEmpty(idx){ if(typeof idx === 'number' || packLines().some(q => q.l.length)) return false; guardNote('⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً'); return true; }
+function packEmpty(idx){ if(typeof idx === 'number' || packLines().some(q => q.l.length)) return false; const n = omittedCount(packRawLines()); guardNote(n ? omittedLabel(n) : '⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً'); return true; }
 let _packing = false;
 async function exportAllFormatsBundle(idx){
   if(_packing || packEmpty(idx)) return;
@@ -9324,7 +9350,7 @@ async function exportAllFormatsBundle(idx){
   a.download = pkg.zipName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
-  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + ${pkg.files.some(f => /RES3DINV/.test(f.name)) ? 'RES3D + ' : ''}Surfer + KML + TXT + CSV + JSON)`);
+  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + ${pkg.files.some(f => /RES3DINV/.test(f.name)) ? 'RES3D + ' : ''}Surfer + KML + TXT + CSV + JSON)` + (pkg.omitted ? ' • '+omittedLabel(pkg.omitted) : ''));
 }
 
 function getDriveConfig(){
@@ -11918,6 +11944,9 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
+    ['2026-12-27', 'يعرض عارض CSV مقياس ألوان لوغاريتميًا حسب قيم الملف كله', 'The CSV viewer shows a logarithmic colour scale for the whole file'],
+    ['2026-12-27', 'تُحذف القراءات غير المحددة من ملفات القياس وتبقى في النسخة الاحتياطية بعلاماتها', 'Data exports omit unchecked readings and the backup preserves their selection'],
+    ['2026-12-27', 'يعرض التقرير والمساعد أمثلة منشورة لتداخل قيم المقاومة بدل تحديد المادة من رقم واحد', 'Report and assistant use published examples of overlapping resistivities instead of identifying material from a single value'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
@@ -12464,13 +12493,13 @@ window.ERT_AI_VOICE = (() => {
     const w = Math.max(0.5, Math.min(80, +width || 3));
     const N = Math.max(8, Math.min(128, parseInt(count, 10) || S.count || 32));
     const mapInfo = {
-      gold:     { lbl:'عروق ذهب وكوارتز', shape:'vein', rho:'900 – 4,000+ Ω·m (كوارتز) + استقطاب IP مرتفع للكبريتيدات المصاحبة', scen:'gold_void' },
-      void:     { lbl:'فراغات وكهوف وأنفاق', shape:'block', rho:'> 1,500 Ω·m (فراغ هوائي عالي المقاومة)', scen:'void' },
-      arch:     { lbl:'غرف وجدران ومنشآت مدفونة', shape:'block', rho:'600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D', scen:'void' },
-      water:    { lbl:'مياه جوفية وخزان مائي', shape:'layer', rho:'< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض', scen:'water' },
-      ore:      { lbl:'خامات معدنية وكبريتيدات', shape:'block', rho:'< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع', scen:'gold_void' },
+      gold:     { lbl:'عروق ذهب وكوارتز', shape:'vein', rho:'أمثلة ميدانية لا تحدد المادة وحدها · عرق ذهب >1000 Ω·m, IP >30 mV/V (Moreira 2016) · صخر مضيف 1100–9000 Ω·m (Seimetz 2023)', scen:'gold_void' },
+      void:     { lbl:'فراغات وكهوف وأنفاق', shape:'block', rho:'أمثلة ميدانية لا تحدد المادة وحدها · فوق كهف >830 Ω·m (El-Qady 2005)', scen:'void' },
+      arch:     { lbl:'غرف وجدران ومنشآت مدفونة', shape:'block', rho:'لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها', scen:'void' },
+      water:    { lbl:'مياه جوفية وخزان مائي', shape:'layer', rho:'أمثلة ميدانية لا تحدد المادة وحدها · خزان مائي 12–15 Ω·m / طين 1–15 Ω·m / حجر رملي مشبع 130–150 Ω·m (Zarif 2022)', scen:'water' },
+      ore:      { lbl:'خامات معدنية وكبريتيدات', shape:'block', rho:'أمثلة ميدانية لا تحدد المادة وحدها · كبريتيدات فلزية <1 Ω·m (Loke 2015)', scen:'gold_void' },
       fracture: { lbl:'شقوق وفوالق واتجاه صخري', shape:'vein', rho:'تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم', scen:'void' }
-    }[target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'15 – 3,000 Ω·m', scen:'gold_void' };
+    }[target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها', scen:'gold_void' };
 
     // the array is calculated (docs/science/best-array.md): soil gives the resistivity, the current its contact allows, and the noise; these three are examples, not measurements
     let chosen = mapInfo.arr, alt = mapInfo.alt, best = null, other = null;
@@ -14212,7 +14241,9 @@ const L10N = (() => {
   });
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
+  Object.assign(EN, {"أمثلة ميدانية لا تحدد المادة وحدها":"Field examples alone cannot identify the material","طين 1–15 / خزان مائي 12–15 (Zarif 2022)":"Clay 1–15 / Aquifer 12–15 (Zarif 2022)","حجر جيري متشقق 11–93 (Ammar 2018)":"Fractured limestone 11–93 (Ammar 2018)","حجر رملي مشبع 130–150 (Zarif 2022)":"Saturated sandstone 130–150 (Zarif 2022)","فوق كهف >830 (El-Qady 2005)":"Above a cave >830 (El-Qady 2005)","صخر مضيف 1100–9000 (Seimetz 2023)":"Host rock 1100–9000 (Seimetz 2023)","أمثلة ميدانية لا تحدد المادة وحدها · عرق ذهب >1000 Ω·m, IP >30 mV/V (Moreira 2016) · صخر مضيف 1100–9000 Ω·m (Seimetz 2023).":"Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).","أمثلة ميدانية لا تحدد المادة وحدها · فوق كهف >830 Ω·m (El-Qady 2005).":"Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).","أمثلة ميدانية لا تحدد المادة وحدها · خزان مائي 12–15 Ω·m / طين 1–15 Ω·m / حجر رملي مشبع 130–150 Ω·m (Zarif 2022).":"Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).","أمثلة ميدانية لا تحدد المادة وحدها · كبريتيدات فلزية <1 Ω·m (Loke 2015).":"Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).","لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها.":"No fixed threshold · Field examples alone cannot identify the material."});
   const OTHER = { fr:{
+    "Field examples alone cannot identify the material":"Les exemples de terrain ne suffisent pas à identifier le matériau","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argile 1–15 / Aquifère 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcaire fracturé 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Grès saturé 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Au-dessus d’une grotte >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roche encaissante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Filon aurifère >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roche encaissante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Au-dessus d’une grotte >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Aquifère 12–15 Ω·m / Argile 1–15 Ω·m / Grès saturé 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Sulfures métalliques <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Pas de seuil fixe · Les exemples de terrain ne suffisent pas à identifier le matériau.",
     "Readings and section from the equations (trial)": "Mesures et section d’après les équations (essai)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Les mesures sont calculées à partir du sol simulé avec l’équation ; la section, les cibles et l’écart viennent des mesures seules, une fois le levé terminé. Les cibles sont moins nombreuses et plus faibles, comme sur le terrain.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Pour une ligne droite de 8 à 64 électrodes. Le carré et la ligne courbe gardent la méthode actuelle.",
@@ -16326,6 +16357,7 @@ const L10N = (() => {
     "Open AI Voice": "Ouvrir l’assistant vocal",
     "Reset Defaults": "Valeurs par défaut"
   }, es:{
+    "Field examples alone cannot identify the material":"Los ejemplos de campo no bastan para identificar el material","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Arcilla 1–15 / Acuífero 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Caliza fracturada 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Arenisca saturada 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Sobre una cueva >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roca encajante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Los ejemplos de campo no bastan para identificar el material · Filón aurífero >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roca encajante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Los ejemplos de campo no bastan para identificar el material · Sobre una cueva >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Los ejemplos de campo no bastan para identificar el material · Acuífero 12–15 Ω·m / Arcilla 1–15 Ω·m / Arenisca saturada 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Los ejemplos de campo no bastan para identificar el material · Sulfuros metálicos <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Sin umbral fijo · Los ejemplos de campo no bastan para identificar el material.",
     "Readings and section from the equations (trial)": "Lecturas y sección a partir de las ecuaciones (prueba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Las lecturas se calculan a partir del terreno simulado con la ecuación; la sección, los objetivos y el desajuste salen solo de las lecturas al terminar el levantamiento. Aparecen menos objetivos y más débiles, como en el campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para una línea recta de 8 a 64 electrodos. El cuadrado y la línea curva siguen con el método actual.",
@@ -18436,6 +18468,7 @@ const L10N = (() => {
     "Open AI Voice": "Abrir el asistente de voz",
     "Reset Defaults": "Restablecer valores"
   }, de:{
+    "Field examples alone cannot identify the material":"Feldbeispiele allein bestimmen das Material nicht","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Ton 1–15 / Grundwasserleiter 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Klüftiger Kalkstein 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Gesättigter Sandstein 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Über einer Höhle >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Nebengestein 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Feldbeispiele allein bestimmen das Material nicht · Goldgang >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Nebengestein 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Feldbeispiele allein bestimmen das Material nicht · Über einer Höhle >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Feldbeispiele allein bestimmen das Material nicht · Grundwasserleiter 12–15 Ω·m / Ton 1–15 Ω·m / Gesättigter Sandstein 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Feldbeispiele allein bestimmen das Material nicht · Metallsulfide <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Kein fester Schwellenwert · Feldbeispiele allein bestimmen das Material nicht.",
     "Readings and section from the equations (trial)": "Messwerte und Schnitt aus den Gleichungen (Versuch)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Die Messwerte werden mit der Gleichung aus dem simulierten Untergrund berechnet; Schnitt, Ziele und Anpassungsfehler kommen nach der Messung allein aus den Messwerten. Es erscheinen weniger und schwächere Ziele, wie im Feld.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Für eine gerade Linie mit 8 bis 64 Elektroden. Quadrat und gebogene Linie bleiben beim bisherigen Verfahren.",
@@ -20546,6 +20579,7 @@ const L10N = (() => {
     "Open AI Voice": "Sprachassistent öffnen",
     "Reset Defaults": "Standard wiederherstellen"
   }, tr:{
+    "Field examples alone cannot identify the material":"Saha örnekleri tek başına malzemeyi belirlemez","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Kil 1–15 / Akifer 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Çatlaklı kireçtaşı 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Doygun kumtaşı 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Mağara üstü >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Yan kayaç 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Saha örnekleri tek başına malzemeyi belirlemez · Altın damarı >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Yan kayaç 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Saha örnekleri tek başına malzemeyi belirlemez · Mağara üstü >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Saha örnekleri tek başına malzemeyi belirlemez · Akifer 12–15 Ω·m / Kil 1–15 Ω·m / Doygun kumtaşı 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Saha örnekleri tek başına malzemeyi belirlemez · Metalik sülfürler <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Sabit eşik yok · Saha örnekleri tek başına malzemeyi belirlemez.",
     "Readings and section from the equations (trial)": "Denklemlerden ölçümler ve kesit (deneme)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Ölçümler benzetim zemininden denklemle hesaplanır; kesit, hedefler ve çakışmazlık ise tarama bitince yalnız ölçümlerden hesaplanır. Sahada olduğu gibi daha az ve daha zayıf hedef görünür.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8 ile 64 elektrotlu düz hat için. Kare ve bükük hat şimdiki yöntemde kalır.",
@@ -22656,6 +22690,7 @@ const L10N = (() => {
     "Open AI Voice": "Sesli asistanı aç",
     "Reset Defaults": "Varsayılana dön"
   }, zh:{
+    "Field examples alone cannot identify the material":"仅凭现场实例无法确定物质","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"黏土 1–15 / 含水层 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"裂隙石灰岩 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"饱和砂岩 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"洞穴上方 >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"围岩 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"仅凭现场实例无法确定物质 · 金矿脉 >1000 Ω·m, IP >30 mV/V (Moreira 2016) · 围岩 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"仅凭现场实例无法确定物质 · 洞穴上方 >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"仅凭现场实例无法确定物质 · 含水层 12–15 Ω·m / 黏土 1–15 Ω·m / 饱和砂岩 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"仅凭现场实例无法确定物质 · 金属硫化物 <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"无固定阈值 · 仅凭现场实例无法确定物质.",
     "Readings and section from the equations (trial)": "由方程计算读数和剖面（试用）",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "读数由方程从模拟地层计算；测量完成后，剖面、目标和拟合误差仅由读数计算。目标会更少、更弱，与野外情况一致。",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "适用于 8 至 64 个电极的直线。方形测区和弯曲测线仍用现有方法。",
@@ -24769,6 +24804,7 @@ const L10N = (() => {
     "Open AI Voice": "打开语音助手",
     "Reset Defaults": "恢复默认"
   }, ja:{
+    "Field examples alone cannot identify the material":"現地の例だけでは物質を特定できません","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"粘土 1–15 / 帯水層 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"亀裂のある石灰岩 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"飽和砂岩 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"洞窟の上 >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"母岩 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"現地の例だけでは物質を特定できません · 金鉱脈 >1000 Ω·m, IP >30 mV/V (Moreira 2016) · 母岩 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"現地の例だけでは物質を特定できません · 洞窟の上 >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"現地の例だけでは物質を特定できません · 帯水層 12–15 Ω·m / 粘土 1–15 Ω·m / 飽和砂岩 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"現地の例だけでは物質を特定できません · 金属硫化物 <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"固定しきい値なし · 現地の例だけでは物質を特定できません.",
     "Readings and section from the equations (trial)": "方程式による測定値と断面（試用）",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "測定値は模擬地盤から方程式で計算し、断面・ターゲット・残差は測定完了後に測定値だけから計算します。現場と同じく、ターゲットは少なく弱く現れます。",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8～64 電極の直線測線用です。正方形と曲がった測線は今の方法のままです。",
@@ -26882,6 +26918,7 @@ const L10N = (() => {
     "Open AI Voice": "音声アシスタントを開く",
     "Reset Defaults": "初期設定に戻す"
   }, ko:{
+    "Field examples alone cannot identify the material":"현장 사례만으로 물질을 식별할 수 없습니다","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"점토 1–15 / 대수층 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"균열 석회암 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"포화 사암 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"동굴 위 >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"모암 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"현장 사례만으로 물질을 식별할 수 없습니다 · 금맥 >1000 Ω·m, IP >30 mV/V (Moreira 2016) · 모암 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"현장 사례만으로 물질을 식별할 수 없습니다 · 동굴 위 >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"현장 사례만으로 물질을 식별할 수 없습니다 · 대수층 12–15 Ω·m / 점토 1–15 Ω·m / 포화 사암 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"현장 사례만으로 물질을 식별할 수 없습니다 · 금속 황화물 <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"고정 임계값 없음 · 현장 사례만으로 물질을 식별할 수 없습니다.",
     "Readings and section from the equations (trial)": "방정식으로 구한 측정값과 단면 (시험)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "측정값은 모의 지반에서 방정식으로 계산하고, 단면·목표·적합 오차는 측정이 끝난 뒤 측정값만으로 계산합니다. 현장처럼 목표가 더 적고 약하게 나타납니다.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "전극 8~64개의 직선 측선용입니다. 정사각형과 굽은 측선은 현재 방식을 그대로 씁니다.",
@@ -28995,6 +29032,7 @@ const L10N = (() => {
     "Open AI Voice": "음성 도우미 열기",
     "Reset Defaults": "기본값으로 되돌리기"
   }, pt:{
+    "Field examples alone cannot identify the material":"Os exemplos de campo não bastam para identificar o material","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argila 1–15 / Aquífero 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcário fraturado 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Arenito saturado 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Acima de uma caverna >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Rocha encaixante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Os exemplos de campo não bastam para identificar o material · Filão de ouro >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Rocha encaixante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Os exemplos de campo não bastam para identificar o material · Acima de uma caverna >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Os exemplos de campo não bastam para identificar o material · Aquífero 12–15 Ω·m / Argila 1–15 Ω·m / Arenito saturado 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Os exemplos de campo não bastam para identificar o material · Sulfetos metálicos <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Sem limite fixo · Os exemplos de campo não bastam para identificar o material.",
     "Readings and section from the equations (trial)": "Leituras e seção a partir das equações (teste)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "As leituras são calculadas do solo simulado com a equação; a seção, os alvos e o desajuste vêm só das leituras quando o levantamento termina. Aparecem menos alvos e mais fracos, como no campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para uma linha reta de 8 a 64 eletrodos. O quadrado e a linha curva continuam no método atual.",
@@ -31108,6 +31146,7 @@ const L10N = (() => {
     "Open AI Voice": "Abrir o assistente de voz",
     "Reset Defaults": "Restaurar padrão"
   }, it:{
+    "Field examples alone cannot identify the material":"Gli esempi sul campo non bastano a identificare il materiale","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argilla 1–15 / Acquifero 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcare fratturato 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Arenaria satura 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Sopra una grotta >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roccia ospite 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Gli esempi sul campo non bastano a identificare il materiale · Filone aurifero >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roccia ospite 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Gli esempi sul campo non bastano a identificare il materiale · Sopra una grotta >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Gli esempi sul campo non bastano a identificare il materiale · Acquifero 12–15 Ω·m / Argilla 1–15 Ω·m / Arenaria satura 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Gli esempi sul campo non bastano a identificare il materiale · Solfuri metallici <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Nessuna soglia fissa · Gli esempi sul campo non bastano a identificare il materiale.",
     "Readings and section from the equations (trial)": "Letture e sezione dalle equazioni (prova)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Le letture sono calcolate dal terreno simulato con l’equazione; la sezione, gli obiettivi e lo scarto vengono dalle sole letture a rilievo finito. Appaiono meno obiettivi e più deboli, come sul campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Per una linea retta da 8 a 64 elettrodi. Il quadrato e la linea curva restano con il metodo attuale.",
@@ -33221,6 +33260,7 @@ const L10N = (() => {
     "Open AI Voice": "Apri l'assistente vocale",
     "Reset Defaults": "Ripristina valori predefiniti"
   }, nl:{
+    "Field examples alone cannot identify the material":"Veldvoorbeelden alleen identificeren het materiaal niet","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Klei 1–15 / Watervoerende laag 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Gebarsten kalksteen 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Verzadigde zandsteen 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Boven een grot >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Nevengesteente 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Veldvoorbeelden alleen identificeren het materiaal niet · Goudader >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Nevengesteente 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Veldvoorbeelden alleen identificeren het materiaal niet · Boven een grot >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Veldvoorbeelden alleen identificeren het materiaal niet · Watervoerende laag 12–15 Ω·m / Klei 1–15 Ω·m / Verzadigde zandsteen 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Veldvoorbeelden alleen identificeren het materiaal niet · Metaalsulfiden <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Geen vaste drempel · Veldvoorbeelden alleen identificeren het materiaal niet.",
     "Readings and section from the equations (trial)": "Metingen en doorsnede uit de vergelijkingen (proef)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "De meetwaarden worden met de vergelijking uit de gesimuleerde grond berekend; de doorsnede, doelen en afwijking komen na de meting alleen uit de meetwaarden. Er verschijnen minder en zwakkere doelen, zoals in het veld.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Voor een rechte lijn van 8 tot 64 elektroden. Het vierkant en de gebogen lijn houden de huidige methode.",
@@ -35334,6 +35374,7 @@ const L10N = (() => {
     "↺ Original settings": "↺ Oorspronkelijke instellingen",
     "The settings are saved on this device by themselves.": "De instellingen worden vanzelf op dit apparaat opgeslagen."
   }, pl:{
+    "Field examples alone cannot identify the material":"Same przykłady terenowe nie określają materiału","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Glina 1–15 / Warstwa wodonośna 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Spękany wapień 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Nasycony piaskowiec 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Nad jaskinią >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Skała otaczająca 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Same przykłady terenowe nie określają materiału · Żyła złota >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Skała otaczająca 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Same przykłady terenowe nie określają materiału · Nad jaskinią >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Same przykłady terenowe nie określają materiału · Warstwa wodonośna 12–15 Ω·m / Glina 1–15 Ω·m / Nasycony piaskowiec 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Same przykłady terenowe nie określają materiału · Siarczki metali <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Brak stałego progu · Same przykłady terenowe nie określają materiału.",
     "Readings and section from the equations (trial)": "Odczyty i przekrój z równań (próba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Odczyty są liczone równaniem z symulowanego gruntu, a przekrój, cele i błąd dopasowania tylko z odczytów, po zakończeniu pomiaru. Celów jest mniej i są słabsze, jak w terenie.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dla prostej linii od 8 do 64 elektrod. Kwadrat i linia zakrzywiona pozostają przy obecnej metodzie.",
@@ -37447,6 +37488,7 @@ const L10N = (() => {
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Niebieskie punkty to wykonane odczyty; blade czekają, aż kształt układu będzie pełny.",
     "a is the distance between two stakes; 3a means three times that.": "a to odległość między dwoma palikami; 3a oznacza trzy razy tyle."
   }, id:{
+    "Field examples alone cannot identify the material":"Contoh lapangan saja tidak dapat menentukan material","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Lempung 1–15 / Akuifer 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Batugamping retak 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Batupasir jenuh 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Di atas gua >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Batuan induk 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Contoh lapangan saja tidak dapat menentukan material · Urat emas >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Batuan induk 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Contoh lapangan saja tidak dapat menentukan material · Di atas gua >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Contoh lapangan saja tidak dapat menentukan material · Akuifer 12–15 Ω·m / Lempung 1–15 Ω·m / Batupasir jenuh 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Contoh lapangan saja tidak dapat menentukan material · Sulfida logam <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Tidak ada ambang tetap · Contoh lapangan saja tidak dapat menentukan material.",
     "Readings and section from the equations (trial)": "Bacaan dan penampang dari persamaan (uji coba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Bacaan dihitung dari tanah simulasi dengan persamaan; penampang, target, dan galat pencocokan dihitung hanya dari bacaan setelah survei selesai. Target lebih sedikit dan lebih lemah, seperti di lapangan.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Untuk lintasan lurus dengan 8 sampai 64 elektroda. Persegi dan lintasan melengkung tetap memakai cara sekarang.",
@@ -39565,6 +39607,7 @@ const L10N = (() => {
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Jarak B: paling sedikit 5 kali jarak A–M terpanjang = 500 m.",
     "a is the distance between two stakes; 3a means three times that.": "a adalah jarak antara dua patok; 3a berarti tiga kalinya."
   }, uk:{
+    "Field examples alone cannot identify the material":"Лише польові приклади не визначають матеріал","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Глина 1–15 / Водоносний горизонт 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Тріщинуватий вапняк 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Насичений пісковик 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Над печерою >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Вмісна порода 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Лише польові приклади не визначають матеріал · Золотоносна жила >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Вмісна порода 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Лише польові приклади не визначають матеріал · Над печерою >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Лише польові приклади не визначають матеріал · Водоносний горизонт 12–15 Ω·m / Глина 1–15 Ω·m / Насичений пісковик 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Лише польові приклади не визначають матеріал · Сульфіди металів <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Без фіксованого порога · Лише польові приклади не визначають матеріал.",
     "Readings and section from the equations (trial)": "Вимірювання та розріз за рівняннями (проба)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Вимірювання розраховуються за рівнянням для модельного ґрунту, а розріз, цілі й нев’язка — лише за вимірюваннями після завершення зйомки. Цілей менше і вони слабші, як у полі.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямої лінії від 8 до 64 електродів. Квадрат і вигнута лінія лишаються на теперішньому способі.",
@@ -41678,6 +41721,7 @@ const L10N = (() => {
     "(UTC+09:00) Osaka, Sapporo, Tokyo": "(UTC+09:00) Осака, Саппоро, Токіо",
     "(UTC+10:00) Canberra, Melbourne, Sydney": "(UTC+10:00) Канберра, Мельбурн, Сідней",
   }, vi:{
+    "Field examples alone cannot identify the material":"Chỉ ví dụ thực địa không đủ để xác định vật liệu","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Đất sét 1–15 / Tầng chứa nước 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Đá vôi nứt nẻ 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Cát kết bão hòa 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Trên hang >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Đá vây quanh 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Mạch vàng >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Đá vây quanh 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Trên hang >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Tầng chứa nước 12–15 Ω·m / Đất sét 1–15 Ω·m / Cát kết bão hòa 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Chỉ ví dụ thực địa không đủ để xác định vật liệu · Sulfua kim loại <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Không có ngưỡng cố định · Chỉ ví dụ thực địa không đủ để xác định vật liệu.",
     "Readings and section from the equations (trial)": "Số đo và mặt cắt từ phương trình (thử nghiệm)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Số đo được tính từ nền đất mô phỏng bằng phương trình; mặt cắt, mục tiêu và độ lệch chỉ được tính từ số đo sau khi đo xong. Mục tiêu ít hơn và yếu hơn, như ngoài thực địa.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dùng cho tuyến thẳng từ 8 đến 64 điện cực. Ô vuông và tuyến cong vẫn theo cách hiện nay.",
@@ -43791,6 +43835,7 @@ const L10N = (() => {
     "Back to contents": "Về mục lục",
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Bộ nhớ đã đầy — việc chưa lưu đã được tải về thành tệp ERT_Backup",
   }, ru:{
+    "Field examples alone cannot identify the material":"Одни полевые примеры не определяют материал","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Глина 1–15 / Водоносный горизонт 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Трещиноватый известняк 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Насыщенный песчаник 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Над пещерой >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Вмещающая порода 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Одни полевые примеры не определяют материал · Золотоносная жила >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Вмещающая порода 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Одни полевые примеры не определяют материал · Над пещерой >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Одни полевые примеры не определяют материал · Водоносный горизонт 12–15 Ω·m / Глина 1–15 Ω·m / Насыщенный песчаник 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Одни полевые примеры не определяют материал · Сульфиды металлов <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Нет фиксированного порога · Одни полевые примеры не определяют материал.",
     "Readings and section from the equations (trial)": "Измерения и разрез по уравнениям (проба)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Измерения рассчитываются по уравнению для модельного грунта, а разрез, цели и невязка — только по измерениям после завершения съёмки. Целей меньше и они слабее, как в поле.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямой линии от 8 до 64 электродов. Квадрат и изогнутая линия остаются на прежнем способе.",

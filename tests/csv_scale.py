@@ -1,0 +1,20 @@
+"""The viewer must use the imported range rather than the survey palette."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+html = (Path(__file__).resolve().parents[1] / 'index.html').read_text(encoding='utf-8')
+start = html.index('function csvScale(')
+source = html[start:html.index('function csvDraw(', start)]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page()
+    page.add_script_tag(content=source)
+    assert page.evaluate("""() => {
+      const scale = csvScale([1,10,100].map(rho=>({rho})));
+      const narrow = csvScale([{rho:2200},{rho:2201}]);
+      const same = csvScale([{rho:3},{rho:3}]);
+      return !csvScale([]) && !same.html.includes('NaN') &&
+        scale.color(10) === same.color(3) && scale.html.includes('Ω·m') &&
+        narrow.color(2200)!==narrow.color(2201) && narrow.color(2201)===scale.color(100);
+    }""")
+    browser.close()
