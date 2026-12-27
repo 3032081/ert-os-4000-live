@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -46,8 +46,8 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'Geometrically simplest array: one current electrode A and one potential electrode M on the line separated by r_AM = na, with remote B and N placed far away in opposite directions, yielding K = 2π·na and the greatest median depth of any collinear array (z_e = 0.867·na). Finite-distance error scales as ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN, that is about 7.5% for the longest reading with B and N on opposite sides at 20·a_max, and about 5% at 30·a_max. The error disappears when K is worked out from the real positions of B and N.'
     ],
     reciprocal: [
-      'تعتمد على نظرية التبادل لهلمهولتز (Helmholtz Reciprocity Theorem): في أي وسط خطي أومي مهما كان تعقيده ثلاثي الأبعاد، فإن المقاومة الانتقالية المقاسة بتبديل زوجي التيار والجهد متطابقة تماماً R(AB;MN) ≡ R(MN;AB) ولهما نفس دالة الحساسية ونفس العمق الوسيط. بالتالي فإن الفرق المئوي e_rec = 200·|R_N − R_R|/(R_N + R_R) يقيس بدقة الضوضاء العشوائية وأخطاء التلامس الحقيقية في الموقع، ويُستخدم لبناء أوزان الخطأ في برنامج RES2DINV.',
-      'Grounded in Helmholtz Reciprocity: in any linear ohmic 3D heterogeneous earth, swapping current and potential electrode pairs yields identical transfer resistance R(AB;MN) ≡ R(MN;AB) and identical sensitivity depth. Thus the reciprocal discrepancy e_rec = 200·|R_N − R_R|/(R_N + R_R) directly quantifies true field noise and contact error, providing empirical data weights for RES2DINV inversion.'
+      'تعتمد على نظرية التبادل لهلمهولتز (Helmholtz Reciprocity Theorem): في أي وسط خطي أومي مهما كان تعقيده ثلاثي الأبعاد، فإن المقاومة الانتقالية المقاسة بتبديل زوجي التيار والجهد متطابقة تماماً R(AB;MN) ≡ R(MN;AB) ولهما نفس دالة الحساسية ونفس العمق الوسيط. بالتالي فإن الفرق المئوي e_rec = 200·|R_N − R_R|/(R_N + R_R) يقيس التشويش العشوائي وفرق التلامس بين الزوجين، ومنه تُبنى أوزان الخطأ للمعالجة العكسية. ولا يكشف وتدًا في غير مكانه ولا خطأ المعامل K (انظر «جودة القراءة»).',
+      'Grounded in Helmholtz Reciprocity: in any linear ohmic 3D heterogeneous earth, swapping current and potential electrode pairs yields identical transfer resistance R(AB;MN) ≡ R(MN;AB) and identical sensitivity depth. Thus the reciprocal discrepancy e_rec = 200·|R_N − R_R|/(R_N + R_R) measures random noise and the difference in contact between the two pairs, and gives data weights for the inversion. It does not show a stake out of its place or a wrong K (see "Quality of a reading").'
     ]
   };
 
@@ -262,7 +262,38 @@ ${ipSignal()}
 - زمن الحقن والتكرار يغيران الرقم المقيس، فاكتبهما مع كل قراءة ولا تغيرهما في الموقع نفسه.
 ! IP لا يكشف الذهب نفسه. هو يستجيب للكبريتيدات والجرافيت والطين، وقد تكون الكبريتيدات بلا ذهب. الحكم للعينات والحفر. وهذا البرنامج لا يقيس IP ولا يحاكيه في المسح: هذه أرقام محسوبة للشرح، ومنحنى IP في نافذة المنحنيات رسم توضيحي ثابت.
 حدود الحساب: شحن منتشر داخل الجسم، ولا يصلح لخام كتلي شديد التوصيل. وخط مستقيم وسطح مستوٍ وجسم ممتد عموديًا على الخط.
-المصادر: Oldenburg وLi (1994) للمعادلة نقلًا عن Seigel (1959)؛ Loke (2015)، الفصل 5؛ جامعة British Columbia، مقرر EOSC 350 لجدول المعادن؛ Dahlin وLeroux وNissen (2002) للأقطاب؛ Fiandaca وآخرون (2012) لزمن الحقن.`,
+المصادر: Oldenburg وLi (1994) للمعادلة نقلًا عن Seigel (1959)؛ Loke (2015)، الفصل 5؛ جامعة British Columbia، مقرر EOSC 350 لجدول المعادن؛ Dahlin وLeroux وNissen (2002) للأقطاب؛ Fiandaca وآخرون (2012) لزمن الحقن.
+
+### جودة القراءة: كيف نعرف خطأ كل قراءة؟
+هناك فحصان، ولكل منهما ما يراه وما يفوته:
+- **التكرار:** القياس نفسه عدة مرات. يرى التشويش السريع فقط. في مسح منشور كان الخطأ الذي يعطيه أصغر بعشر مرات من خطأ القياس المتبادل، فلا يكفي وحده.
+- **القياس المتبادل:** يُقاس الجهد مكان حقن التيار والعكس. النتيجتان متساويتان في أي أرض، فالفرق بينهما خطأ قياس.
+= R = ΔV / I    |    e = |R₁ − R₂| / 2    |    e% = 200 |R₁ − R₂| / (R₁ + R₂)
+**ماذا يرى كل فحص؟** Dipole-Dipole بمسافة 5 أمتار وn = 3، وأرض 100 أوم·متر، و30 مللي أمبير (الجهد 3.2 مللي فولت). كل الأرقام بالمئة:
+| السبب | خطأ القراءة | يظهر في التكرار | يظهر في القياس المتبادل
+${qcTable()}
+**ماذا نتعلم؟**
+- **الفرق الصغير لا يثبت أن القراءة صحيحة.** وتد أزيح نصف متر يعطي هنا خطأ 15%، ولا يراه أي من الفحصين. مع n = 1 يصل الخطأ إلى 25%. قِس أماكن الأوتاد بشريط.
+- **التلامس السيئ يخفض الجهد المقيس:** الجهد ينقسم بين الأوتاد ودخل الجهاز. القياس المتبادل يرى الفرق بين الزوجين فقط، فإذا ساء تلامس الأوتاد كلها بالقدر نفسه فلا يظهر شيء.
+= V المقيس = V · Z / (Z + R(M) + R(N))    حيث Z مقاومة دخل الجهاز
+- التكرار لا يصلح أيًا من الأخطاء الأربعة الأخيرة، مهما زاد.
+- دخل جهازنا لم يُحدد بعد، فالرقمان 10 و200 ميجا أوم مثالان من أجهزة منشورة.
+**من الأزواج إلى خطأ كل قراءة:**
+1. قِس عينة من القراءات بالطريقتين، من القوية والضعيفة معًا. لا تقس المتبادلة بعد أختها مباشرة: الوتد الذي حُقن فيه التيار يبقى مشحونًا ثواني، وأحيانًا دقائق.
+2. رتب الأزواج حسب R، وقسمها مجموعات، واحسب متوسط الخطأ (RMS) في كل مجموعة.
+3. ارسم خطًا مستقيمًا خلالها:
+= الخطأ = a + b · |R|
+a خطأ ثابت بالأوم يغلب في القراءات الضعيفة، وb نسبة تغلب في القوية. بهذا يكون لكل قراءة خطؤها، حتى التي لم تُقس مرتين.
+**لماذا لا نكتفي برقم واحد؟** جسمان، 1000 و10 أوم·متر، في أرض 100. 16 قطبًا كل 5 أمتار وDipole-Dipole، بتشويش 0.1 مللي فولت و1%، وعشر مرات بتشويش مختلف. في كل مرة تُعطى المعالجة العكسية الخطأ بطريقة أخرى:
+| الخطأ المعطى للمعالجة | ظهر الجسم المقاوم | ظهر الجسم الموصل | أجسام غير موجودة، في المرات العشر | بُعد المقطع عن الحقيقة (مرة)
+${qcInv()}
+- القراءات الضعيفة القليلة ترفع المتوسط الواحد كثيرًا، فتُهمل القراءات الجيدة ويختفي الجسمان.
+- نسبة 3% أقل من خطأ القراءات الضعيفة، فرُسم تشويشها أجسامًا غير موجودة.
+- عندما كان التشويش نصف ذلك (0.05 مللي فولت) نجحت 3% مثل نموذج الأزواج تقريبًا. فائدة الأزواج أنها تقيس الخطأ بدل أن نخمنه.
+**متى تُرفض القراءة؟** لا يوجد حد واحد متفق عليه: في الأبحاث 5% و10% و20%. أعد القياس بعد تحسين التلامس أولًا، ثم استبعد ما بقي مختلفًا، واكتب الحد الذي استخدمته وعدد ما استبعدته.
+! هذا القسم حساب للشرح. البرنامج لا يعطي خطأ لكل قراءة في المسح، وقراءاته محاكاة لا يظهر فيها أثر التلامس.
+حدود الحساب: أرض متجانسة في الجدول الأول، وتشويش عشوائي منتظم. أرقام التشويش والتلامس أمثلة، ولم يُجرّب شيء على أرض حقيقية.
+المصادر: Tso وآخرون (2017)؛ Wilkinson وآخرون (2008) لأخطاء الأماكن؛ Zhou وDahlin (2003)؛ The Groundwater Project، Electrical Imaging for Hydrogeology، الأقسام 3.1 و3.3 و4.3؛ Tomaškovičová وآخرون (2016) لدخل الجهاز؛ Pavoni وآخرون (2022) لحدود الرفض.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -458,7 +489,38 @@ It then decays, so less than this is measured inside the window. IP therefore ne
 - Injection time and stacking change the measured number, so write them with every reading and keep them the same over a site.
 ! IP does not detect gold itself. It responds to sulphides, graphite and clay, and sulphides may hold no gold. Samples and drilling decide. This program neither measures IP nor simulates it in a survey: these numbers are calculated for explanation, and the IP curve in the curves window is a fixed illustration.
 Limits of the calculation: charge spread through the body, so not massive, highly conductive ore; a straight line, a flat surface and a body that extends across the line.
-Sources: Oldenburg and Li (1994) for the equation, after Seigel (1959); Loke (2015), chapter 5; University of British Columbia, course EOSC 350, for the table of minerals; Dahlin, Leroux and Nissen (2002) for the electrodes; Fiandaca and others (2012) for the injection time.`));
+Sources: Oldenburg and Li (1994) for the equation, after Seigel (1959); Loke (2015), chapter 5; University of British Columbia, course EOSC 350, for the table of minerals; Dahlin, Leroux and Nissen (2002) for the electrodes; Fiandaca and others (2012) for the injection time.
+
+### Quality of a reading: how do we know the error of each one?
+There are two checks, and each one sees some things and misses others:
+- **Repeats:** the same measurement several times. It sees fast noise only. In a published survey its error was ten times smaller than the reciprocal error, so it is not enough alone.
+- **Reciprocal reading:** voltage is measured where the current was injected, and the other way round. Both results are equal in any ground, so their difference is measuring error.
+= R = ΔV / I    |    e = |R₁ − R₂| / 2    |    e% = 200 |R₁ − R₂| / (R₁ + R₂)
+**What does each check see?** Dipole-Dipole with a spacing of 5 m and n = 3, ground of 100 Ω·m, 30 mA (a voltage of 3.2 mV). All numbers in percent:
+| Cause | Error of the reading | Seen in repeats | Seen in the reciprocal reading
+${qcTable()}
+**What do we learn?**
+- **A small difference does not prove that the reading is right.** A stake half a metre out of place gives an error of 15% here, and neither check sees it. With n = 1 the error reaches 25%. Measure the places of the stakes with a tape.
+- **Poor contact lowers the measured voltage:** the voltage is shared between the stakes and the input of the instrument. The reciprocal reading sees only the difference between the two pairs, so if all stakes are equally poor nothing shows.
+= V measured = V · Z / (Z + R(M) + R(N))    where Z is the input resistance of the instrument
+- Repeats mend none of the last four errors, however many there are.
+- The input of our instrument is not decided yet, so 10 and 200 MΩ are examples from published instruments.
+**From pairs to the error of each reading:**
+1. Measure a sample of the readings both ways, strong and weak ones. Do not take the reciprocal straight after its twin: a stake that carried current stays charged for seconds, sometimes minutes.
+2. Put the pairs in order of R, divide them into groups, and work out the mean error (RMS) of each group.
+3. Draw a straight line through them:
+= error = a + b · |R|
+a is a fixed error in ohm that rules the weak readings, and b a share that rules the strong ones. Every reading then has its own error, also those not measured twice.
+**Why not one number?** Two bodies, 1000 and 10 Ω·m, in ground of 100. 16 electrodes every 5 m and Dipole-Dipole, with noise of 0.1 mV and 1%, ten times with different noise. Each time the inversion is given the error in another way:
+| Error given to the inversion | Resistive body found | Conductive body found | Bodies that do not exist, in the ten times | Distance of the section from the truth (times)
+${qcInv()}
+- The few weak readings raise the single mean a great deal, so the good readings are ignored and both bodies disappear.
+- 3% is less than the error of the weak readings, so their noise was drawn as bodies that do not exist.
+- With half of that noise (0.05 mV) 3% worked nearly as well as the model of the pairs. The use of the pairs is that they measure the error instead of guessing it.
+**When is a reading rejected?** There is no single agreed limit: published work uses 5%, 10% and 20%. Measure again after improving the contact first, then leave out what still differs, and write down the limit you used and how many you left out.
+! This section is a calculation for explanation. The program gives no error for each reading in a survey, and its readings are simulated and show no effect of contact.
+Limits of the calculation: uniform ground in the first table, and regular random noise. The figures of noise and contact are examples, and nothing was tried on real ground.
+Sources: Tso and others (2017); Wilkinson and others (2008) for errors of place; Zhou and Dahlin (2003); The Groundwater Project, Electrical Imaging for Hydrogeology, sections 3.1, 3.3 and 4.3; Tomaškovičová and others (2016) for the input of the instrument; Pavoni and others (2022) for the limits of rejection.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
