@@ -1,0 +1,40 @@
+"""Numerical and browser checks of simulated VES."""
+import base64
+import os
+import sys
+os.set_blocking(sys.stdout.fileno(),True)
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+app = (Path(__file__).resolve().parents[1] / 'index.html').as_uri()
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width':1366, 'height':768})
+    page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('file:', 'data:', 'blob:')) else r.abort())
+    page.goto(app)
+    page.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
+    assert page.locator('#bootPct').text_content().strip() == '100%'
+    page.evaluate("enterApp('new_gps'); HELP.set({on:false})")
+    for lang in ('ar','en'):
+        page.evaluate("l=>{setLanguage(l);document.getElementById('btnSurveyMethods').click()}", lang)
+        assert page.locator('[data-method]').count() >= 3
+        page.locator('[data-method=ves]').press('Enter')
+        page.locator('#vesModel').select_option('1')
+        page.evaluate("runVes(true)")
+        page.wait_for_selector('#vesResult tbody tr', timeout=60000)
+        assert page.locator('#vesResult svg').count() == 1
+        if lang == 'ar':
+            data=base64.b64encode(page.locator('.ves-view').screenshot(type='jpeg',quality=62)).decode('ascii')
+            for i in range(0,len(data),3000): print('MENU54 ar',i,data[i:i+3000],flush=True)
+        page.evaluate("closeModal(true)")
+    data = page.evaluate("""() => {
+        const a=vesForward(false), b=vesForward(true);
+        const o=INV.run({N:b.N,quads:b.quads,rhoa:b.rhoa,per:.5,maxIter:6});
+        return [a.rhoa, b.rhoa, b.quads, o.rms];
+    }""")
+    a,b,q,misfit = data
+    assert max(abs(x-100) for x in a) < .001, a
+    assert 90 < b[0] < 100 and 20 < b[-1] < 35 and all(i>j for i,j in zip(b,b[1:])), b
+    assert all(a+b==m+n==34 for a,b,m,n in q), q
+    assert misfit < 5, misfit
+    browser.close()
