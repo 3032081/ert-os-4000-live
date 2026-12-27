@@ -5241,7 +5241,7 @@ function openModal(id){
   if(id === 'tbl'){
     t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
-    const rows = S.readings.slice(0, Math.max(40, Math.min(250, S.scanIdx || 60))).map((d,idx)=>{
+    const rows = S.readings.slice(0, Math.min(250, S.scanIdx || 60)).map((d,idx)=>{
       const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
       return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
@@ -6009,46 +6009,51 @@ function closeModal(out){
   document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; S._inSet = false; S._setTrail = []; S._modalKey = null;
 }
 function drawModalCurves(){
-  const plot=(id,pts,col,yLbl)=>{
+  // pos: the place of each value along the axis in metres (X or depth Z), in rising order; without it the values stand at equal steps
+  const plot=(id,pts,col,yLbl,pos,axis)=>{
     const c=document.getElementById(id); if(!c)return;
-    const draw=(hx)=>{
+    const p0=pos&&pos.length?pos[0]:0, pw=pos&&pos.length?pos[pos.length-1]-p0:0;
+    const at=i=>pos?(pw>0?(pos[i]-p0)/pw:.5):i/Math.max(1,pts.length-1);
+    const draw=(hx,hy)=>{
       const P=prepCanvas(c); if(!P)return;
       const {ctx,W,H}=P;
       ctx.fillStyle='#050a14'; ctx.fillRect(0,0,W,H);
       ctx.strokeStyle='rgba(148,163,184,.16)'; ctx.lineWidth=1;
       for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(28,H*i/4);ctx.lineTo(W-10,H*i/4);ctx.stroke();}
       if(!pts.length) return;
-      const mn=Math.min(...pts), mx=Math.max(...pts), span=Math.max(1e-6, mx-mn);
-      ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
-      pts.forEach((v,i)=>{ const x=32+(i/Math.max(1,pts.length-1))*(W-42), y=H-18-((v-mn)/span)*(H-32); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
-      ctx.stroke();
-      ctx.fillStyle='#94a3b8'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
+      let mn=Infinity, mx=-Infinity; for(const v of pts){ if(v<mn)mn=v; if(v>mx)mx=v; }
+      const span=Math.max(1e-6, mx-mn), X=i=>32+at(i)*(W-42), Y=v=>H-18-((v-mn)/span)*(H-32);
+      ctx.strokeStyle=ctx.fillStyle=col; ctx.lineWidth=2.2;
+      if(pos || pts.length===1) pts.forEach((v,i)=>{ ctx.beginPath(); ctx.arc(X(i),Y(v),pts.length>1500?1.3:2.2,0,Math.PI*2); ctx.fill(); }); // many readings share one place: a point each, no line between them
+      else { ctx.beginPath(); pts.forEach((v,i)=>{ const x=X(i), y=Y(v); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }); ctx.stroke(); }
+      ctx.fillStyle='#94a3b8'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left'; if(yLbl==='%') ctx.direction='ltr'; // the minus sign stays before its number
       ctx.fillText(mx.toFixed(1)+(yLbl||''), 4, 12); ctx.fillText(mn.toFixed(1)+(yLbl||''), 4, H-8);
+      if(pos){ ctx.textAlign='right'; ctx.fillText(`${axis}: ${p0.toFixed(1)}${pw>0?' – '+(p0+pw).toFixed(1):''} m`, W-10, H-5); ctx.textAlign='left'; }
       if(typeof hx==='number'){
-        const t=Math.max(0,Math.min(1,(hx-32)/Math.max(1,W-42)));
-        const idx=Math.round(t*(pts.length-1)), v=pts[idx];
-        const px=32+(idx/Math.max(1,pts.length-1))*(W-42), py=H-18-((v-mn)/span)*(H-32);
+        let idx=0, best=Infinity; // the nearest place, and of the readings at that place the nearest value
+        pts.forEach((v,i)=>{ const q=Math.abs(X(i)-hx)*1e4+Math.abs(Y(v)-hy); if(q<best){ best=q; idx=i; } });
+        const v=pts[idx], px=X(idx), py=Y(v);
         ctx.setLineDash([3,3]); ctx.strokeStyle='#fde047'; ctx.beginPath(); ctx.moveTo(px,8); ctx.lineTo(px,H-12); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(px,py,4,0,Math.PI*2); ctx.fill();
-        ctx.fillStyle='rgba(6,10,18,.92)'; ctx.fillRect(Math.min(W-94,Math.max(32,px-42)), 4, 88, 16);
-        ctx.fillStyle='#fde047'; ctx.font='bold 10px ui-monospace,monospace'; ctx.textAlign='center';
-        ctx.fillText(`${v.toFixed(1)}${yLbl||''}`, Math.min(W-50,Math.max(76,px+2)), 15);
+        const tx=`${v.toFixed(1)}${yLbl||''}`+(pos?` • ${axis}: ${pos[idx].toFixed(1)} m`:'');
+        ctx.font='bold 10px ui-monospace,monospace'; ctx.textAlign='center';
+        const bw=Math.max(88,ctx.measureText(tx).width+12), bx=Math.min(W-6-bw/2,Math.max(32+bw/2,px+2));
+        ctx.fillStyle='rgba(6,10,18,.92)'; ctx.fillRect(bx-bw/2, 4, bw, 16);
+        ctx.fillStyle='#fde047'; ctx.fillText(tx, bx, 15);
       }
     };
     draw(null);
-    c.onpointermove = e => { draw(SCR.at(e, c)[0]); };
+    c.onpointermove = e => { draw(...SCR.at(e, c)); };
     c.onpointerleave = () => draw(null);
   };
-  const samp = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).slice(0, 120);
-  const byZ = [...samp].sort((a,b)=>a.z-b.z).map(d=>Math.log10(Math.max(1,d.rho)));
-  const byX = [...samp].sort((a,b)=>a.x-b.x).map(d=>d.rho);
+  const used = repActive(), byZ = [...used].sort((a,b)=>a.z-b.z), byX = [...used].sort((a,b)=>a.x-b.x); // only what was measured, without the unticked readings
   // misfit of the first readings, then of more and more of them
-  const act = (S.scanIdx > 4 ? S.readings.slice(0, S.scanIdx) : S.readings).filter(d => d.active && d.pred != null), rmsIter = []; let sq = 0;
+  const act = used.filter(d => d.pred != null), rmsIter = []; let sq = 0;
   act.forEach((d, i) => { const e = (d.rho - d.pred) / Math.max(1, d.rho) * 100; sq += e * e; if(i === act.length - 1 || (i + 1) % Math.max(1, Math.floor(act.length / 40)) === 0) rmsIter.push(Math.sqrt(sq / (i + 1))); });
   const ipWave = [0, 100, 100, 42, 24, 14, 7, 0, -100, -100, -42, -24, -14, -7, 0];
-  plot('c1', byZ.length?byZ:[1.8,2.1,2.9,3.5,2.7], '#38bdf8', ' log');
-  plot('c2', byX.length?byX:[120,90,45,350,2400,4100,600,140], '#34d399', 'Ω');
-  plot('c3', rmsIter.length ? rmsIter : [0], '#f472b6', '%');
+  plot('c1', byZ.map(d=>Math.log10(Math.max(1,d.rho))), '#38bdf8', ' log', byZ.map(d=>d.z), 'Z');
+  plot('c2', byX.map(d=>d.rho), '#34d399', ' Ω·m', byX.map(d=>d.x), 'X');
+  plot('c3', rmsIter, '#f472b6', '%');
   plot('c4', ipWave, '#fbbf24', '%');
 }
 
@@ -11805,6 +11810,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   // newest first: date, Arabic, English
   const LOG = [
     ['2026-12-27', 'زر «الميكروكنترولر» ونافذته صار اسمهما «الاتصالات»', 'The button «Microcontroller» and its window are now called «Communications»'],
+    ['2026-12-27', 'المنحنيات: السبر والبروفيل يرسمان كل قراءة نقطة في عمقها ومسافتها الحقيقيين مع أرقام المحور والوحدة Ω·m، ويضمان كل ما قيس وحده، دون ما ألغيت علامته. وجدول القياسات أثناء المسح لا يعرض قراءات لم تُقس بعد', 'Curves: the sounding and the profile draw every reading as a point at its real depth and distance, with the numbers of the axis and the unit Ω·m; they hold all that was measured and only that, without unticked readings. During a scan the table of readings no longer shows readings that are not measured yet'],
     ['2026-12-27', 'المكتبة: إذا لم يجد البحث نتيجة يتوقف زرا «طباعة الكتيب» و«تحميل الكتيب»، وكانا يعطيان الكتيب السابق', 'Library: when a search finds nothing, «Print booklet» and «Download booklet» are switched off; they used to give the previous booklet'],
     ['2026-12-27', 'كتاب المصفوفات: المعالجة العكسية للبرنامج أمام 70 قراءة حقيقية منشورة، ومقارنتها بنتيجة أصحابها. وعارض القراءات الحقيقية CSV يكتب علامة السالب في مكانها، ورقمًا واحدًا على المحور إذا كانت القراءات في مكان واحد', 'Arrays book: the inversion of the program on 70 real published readings, compared with the result of those who measured them. The viewer of real CSV readings puts the minus sign in its place, and one number on the axis when all readings are at one place'],
     ['2026-12-27', 'استيراد الملفات: عارض القراءات الحقيقية CSV يقرأ «12,5» بين علامتي تنصيص 12.5 كاملة، ويرفض الرقم الذي يحتمل معنيين والصف الذي تحركت أعمدته ويعدّه مع المرفوض. واستيراد أماكن KML يرفض الموقع الناقص أو الخاطئ ويذكر عدده', 'Import of files: the viewer of real CSV readings reads "12,5" between quotes as the whole 12.5, and refuses and counts a number that can mean two things or a row whose columns have moved. The import of KML places refuses a missing or wrong position and says how many'],
@@ -35712,7 +35718,7 @@ const L10N = (() => {
     "To install the app on Windows / Android / iOS: • Chrome/Edge: press the install icon (+) in the address bar or menu ⋮ ← Install app • Safari iOS: Share ← Add to Home Screen • or use \"Download single-file copy (.html)\" in Settings.": "Aby zainstalować aplikację na Windows / Android / iOS: • Chrome/Edge: naciśnij ikonę instalacji (+) w pasku adresu albo menu ⋮ ← Zainstaluj aplikację • Safari iOS: Udostępnij ← Dodaj do ekranu głównego • albo użyj w Ustawieniach przycisku „Pobierz kopię w jednym pliku (.html)”.",
     "{} tiles": "Fragmenty: {}",
     "Ready for automatic storage": "Gotowe do automatycznego zapisu",
-    "🗑️ Local map tile cache cleared.": "🗑️ Lokalna pamięć fragmentów mapy wyczyszczona.",
+    "🗑️ Local map tile cache cleared.": "🗑️ Lokalna pamięć podręczna fragmentów mapy wyczyszczona.",
     "⚠️ Clearing the map cache is not confirmed: the offline service did not answer. Open the program from its link and try again.": "⚠️ Nie potwierdzono wyczyszczenia pamięci map: usługa offline nie odpowiedziała. Otwórz program z jego linku i spróbuj ponownie.",
     "Could not export the copy:": "Nie udało się wyeksportować kopii:",
     "Survey engineer": "Inżynier pomiaru",
