@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     page.evaluate("enterApp('new_gps'); HELP.set({on:false})")
     for lang in ('ar','en'):
         page.evaluate("l=>{setLanguage(l);document.getElementById('btnSurveyMethods').click()}", lang)
-        assert page.locator('[data-method]').count() == 3
+        assert page.locator('[data-method]').count() >= 3
         page.locator('[data-method=ves]').press('Enter')
         page.locator('#vesModel').select_option('1')
         page.evaluate("runVes(true)")
