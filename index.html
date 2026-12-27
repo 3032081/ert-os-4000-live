@@ -9021,13 +9021,13 @@ function csvModal(t, b){
       <div style="color:#fca5a5;font-size:12px;font-weight:800">${_csv.sim ? '⚠️ هذا الملف من المحاكاة — ليست نتائج ميدانية' : '⚠️ قراءات مستوردة لم يتم التحقق منها — مقطع ظاهري وليس تفسيرًا نهائيًا'}</div>
       <canvas id="csvCv" style="width:100%;height:280px;background:#000;border-radius:8px"></canvas>
       <div class="fv-n" style="font-size:12px"><div>القراءات <b>${R.length}</b></div><div>مرفوضة <b>${_csv.bad}</b></div><div>أقل مقاومية <b>${n1(S2[0])}</b></div><div>الوسيط <b>${n1(S2[S2.length >> 1])}</b></div><div>أعلى مقاومية <b>${n1(S2[S2.length - 1])}</b></div></div>
-      <div style="max-height:190px;overflow:auto"><table><thead><tr><th>A</th><th>B</th><th>M</th><th>N</th><th>X (m)</th><th>Z (m)</th><th>Ω·m</th></tr></thead><tbody>${R.slice(0, 200).map(r => `<tr class="mono">${r.p.map(v => `<td>${+v}</td>`).join('')}<td>${n1(r.x)}</td><td>${n1(r.z)}</td><td>${n1(r.rho)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
+      <div style="max-height:190px;overflow:auto"><table><thead><tr><th>A</th><th>B</th><th>M</th><th>N</th><th>X (m)</th><th>Z (m)</th><th>Ω·m</th></tr></thead><tbody>${R.slice(0, 200).map(r => `<tr class="mono">${r.p.map(v => `<td dir="ltr">${+v}</td>`).join('')}<td dir="ltr">${n1(r.x)}</td><td>${n1(r.z)}</td><td>${n1(r.rho)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
   if(R.length) requestAnimationFrame(() => csvDraw(R));
 }
 function csvDraw(R){
   const P = prepCanvas(document.getElementById('csvCv') || document.createElement('canvas')); if(!P) return; const { ctx:c, W, H } = P, xs = R.map(r => r.x), x0 = Math.min(...xs), x1 = Math.max(...xs), zM = Math.max(...R.map(r => r.z)) * 1.08, l = 52, T = 24, X = v => l + 14 + (x1 > x0 ? (v - x0) / (x1 - x0) : .5) * (W - l - 34), Y = v => T + v / zM * (H - T - 14);
   c.direction = 'ltr'; c.font = '700 11px system-ui'; c.lineWidth = 1;
-  for(let k = 0; k <= 4; k++){ const z = zM * k / 4, x = x0 + (x1 - x0) * k / 4; c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(l, Y(z)); c.lineTo(W, Y(z)); c.stroke(); c.fillStyle = '#94a3b8'; c.textAlign = 'right'; c.fillText(z.toFixed(1), l - 6, Y(z) + 4); c.textAlign = k === 4 ? 'right' : 'center'; c.fillText(x.toFixed(1), X(x), 14); }
+  for(let k = 0; k <= 4; k++){ const z = zM * k / 4, x = x0 + (x1 - x0) * k / 4; c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(l, Y(z)); c.lineTo(W, Y(z)); c.stroke(); c.fillStyle = '#94a3b8'; c.textAlign = 'right'; c.fillText(z.toFixed(1), l - 6, Y(z) + 4); if(k && x1 === x0) continue; c.textAlign = k === 4 ? 'right' : 'center'; c.fillText(x.toFixed(1), X(x), 14); }
   const r = Math.max(3, Math.min(9, (W - l) / Math.sqrt(R.length) / 5)); R.forEach(q => { c.fillStyle = ertColor(q.rho, 1); c.beginPath(); c.arc(X(q.x), Y(q.z), r, 0, 7); c.fill(); });
 }
 
@@ -10884,6 +10884,10 @@ window.ERT_LIBRARY = (() => {
   const qcTable = () => qcRows().map(([ar, en, v, r]) => `| ${T(ar, en)} | ${v.map((q, i) => Math.abs(q) < .005 ? '0' : `\u200e${r ? '±' : i || q < 0 ? '' : '+'}${q.toFixed(1)}`).join(' | ')}`).join('\n');
   // The same noisy readings with three ways to give the inversion their error: ten draws of noise, how often each body came back. Kept, because it takes seconds; tests/quality.py calculates it again
   const QC_DEMO = [['خطأ لكل قراءة من نموذج الأزواج', 'An error for each reading, from the model of the pairs', 'each', 10, 10, 2, 1.57], ['3% لكل القراءات', '3% for all readings', 'flat3', 8, 10, 9, 1.76], ['متوسط واحد لكل القراءات (RMS)', 'One mean error for all readings (RMS)', 'flatRms', 2, 2, 0, 1.97]];
+  // Our inversion on three real soundings of the U.S. Geological Survey (docs/science/real-data.md). Kept, because it takes seconds; tests/real_data.py calculates it again
+  // [sounding, readings, lowest, highest, greatest change with another M-N in %, RMS of our section in %, our section against the layers of the report (times), one value against them (times)]
+  const REAL_USGS = [[1, 22, 3.67, 154, 27, 9.4, 1.28, 1.6], [2, 24, 2.83, 307, 28, 9.8, 1.29, 1.91], [3, 24, 3.53, 92.1, 18, 10, 1.43, 2.47]];
+  const usgsTable = () => REAL_USGS.map(([i, n, a, b, d, r, u, o]) => `| ${i} | ${n} | ${a} – ${b} | ${d}% | ${r}% | ${u.toFixed(2)} | ${o.toFixed(2)}`).join('\n');
   const qcInv = () => QC_DEMO.map(([ar, en, , h, l, no, e]) => `| ${T(ar, en)} | ${h} / 10 | ${l} / 10 | ${no} | ${e.toFixed(2)}`).join('\n');
   // Guide for each field of work (docs/science/fields.md, tests/fields.py). FIELD = [key, depth of the target, its width in m, shape for pickOne]: examples with the depths of the speciality buttons, 32 electrodes
   const FIELD = [['gold', 12, 3, 'vein'], ['void', 15, 7.5, 'block'], ['water', 30, 15, 'layer'], ['ore', 30, 15, 'block']];
@@ -11799,6 +11803,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'كتاب المصفوفات: المعالجة العكسية للبرنامج أمام 70 قراءة حقيقية منشورة، ومقارنتها بنتيجة أصحابها. وعارض القراءات الحقيقية CSV يكتب علامة السالب في مكانها، ورقمًا واحدًا على المحور إذا كانت القراءات في مكان واحد', 'Arrays book: the inversion of the program on 70 real published readings, compared with the result of those who measured them. The viewer of real CSV readings puts the minus sign in its place, and one number on the axis when all readings are at one place'],
     ['2026-12-27', 'استيراد الملفات: عارض القراءات الحقيقية CSV يقرأ «12,5» بين علامتي تنصيص 12.5 كاملة، ويرفض الرقم الذي يحتمل معنيين والصف الذي تحركت أعمدته ويعدّه مع المرفوض. واستيراد أماكن KML يرفض الموقع الناقص أو الخاطئ ويذكر عدده', 'Import of files: the viewer of real CSV readings reads "12,5" between quotes as the whole 12.5, and refuses and counts a number that can mean two things or a row whose columns have moved. The import of KML places refuses a missing or wrong position and says how many'],
     ['2026-12-27', 'دليل العمل الحقلي: التجربة الميدانية الأولى، ما يلزم قبلها، وترتيبها من الطاولة إلى مكان معروف، ومتى نتوقف، ومتى تُرفض القراءة. للدراسة فقط: لا تشغيل قبل موافقة مهندس السلامة', 'Field manual: the first field test, what it needs before it starts, its order from the bench to a known place, when to stop, and when a reading is rejected. For study only: nothing is switched on before the approval of the safety engineer'],
     ['2026-12-27', 'دليل العمل الحقلي: دليل لكل مجال (ذهب وكوارتز، فراغات، مياه جوفية، تعدين) بمقاومات منشورة ومصفوفة ومسافة محسوبتين وعدد الخطوط، وجدول يبين كيف تعطي مادتان مختلفتان القراءات نفسها. جدول المقاومات في كتاب التفسير صار بمصادره', 'Field manual: a guide for each field of work (gold and quartz, voids, groundwater, mining) with published resistivities, a calculated array and spacing, the number of lines, and a table of how two different materials give the same readings. The table of resistivities in the interpretation book now has its sources'],
@@ -11835,7 +11840,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   ];
 
   // Wire full multi-volume encyclopedia books (manuals/book-*.js) when loaded, preserving graceful fallback
-  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, fieldTable, twinTable, firstTable, stakeErrTable });
+  const bookCtx = () => ({ T, isAr, S, spM, f, maxReachM, effDepth, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, guideTable, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, usgsTable, fieldTable, twinTable, firstTable, stakeErrTable });
   const B = window.ERT_BOOKS || {};
   const overrideBook = (id, fnName, tArr, sArr) => {
     if(typeof B[fnName] !== 'function') return;
@@ -11962,7 +11967,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, fieldRows, TWIN, FIRST, stakeErr };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, REAL_USGS, fieldRows, TWIN, FIRST, stakeErr };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
