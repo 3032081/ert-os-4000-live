@@ -676,14 +676,15 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 
 ## 2. جدول النطاقات الجيولوجية المرجعية (إرشادي وليس قاطعاً دون جيولوجيا الموقع)
 | المادة أو البنية الجيولوجية | نطاق المقاومة النموذجي (Ω·m) | استجابة IP المتوقعة | ملاحظة التفسير العلمي
-| مياه مالحة جداً / سبخة | 0.5 – 5 | منخفضة جداً | تتداخل رقمياً مع الخامات الموصلة الكثيفة
-| طين مشبع / مارل | 5 – 25 | منخفضة إلى متوسطة | انخفاض المقاومة لا يعني ماءً صالحاً للشرب
-| مياه جوفية عذبة في رمل وحصى | 20 – 120 | منخفضة | يُؤكَّد ببيانات الآبار المجاورة ومنحنى VES
-| تربة زراعية جافة / طمي جاف | 100 – 450 | منخفضة | تعتمد بشدة على الرطوبة الموسمية
-| حجر رملي / جيري متشقق | 250 – 1,500 | منخفضة | تنخفض المقاومة داخل الشقوق المبللة
-| صخر جيري صلد / جرانيت / بازلت / كوارتز نقي | 1,000 – 10,000+ | منخفضة (مرتفعة مع الكبريتيدات) | يتشابه الصخر الجاف الصلد رقمياً مع الفراغ الهوائي
-| فراغ هوائي جاف / كهف / نفق مفرغ | > 1,500 – 100,000+ | معدومة | إذا امتلأ الفراغ بالماء أو الطين تنقلب مقاومته لمنخفضة جداً
-| عروق كبريتيدية / تمعدن فلزي | 1 – 50 (أو مرتفعة في الكوارتز) | مرتفعة جداً (بطء اضمحلال) | اجتماع شذوذ المقاومة مع شذوذ IP دليل أقوى من أحدهما، ولا يثبت الذهب: البيريت بلا ذهب والجرافيت يعطيان IP أيضًا
+| ماء البحر / طبقة ماؤها مالح | 0.2 / نحو 5 | منخفضة جداً | تتداخل رقمياً مع الخامات الموصلة الكثيفة
+| طين / مارل | 1 – 20 (في مواقع مصرية حتى 40) | منخفضة إلى متوسطة | انخفاض المقاومة لا يعني ماءً صالحاً للشرب
+| رمل مشبع بالماء | 20 – 200 | منخفضة | يتداخل مع الطين الرملي؛ يُؤكَّد ببئر مجاورة ومنحنى VES
+| رمل أو حصى جاف | 50 – 2,000 | منخفضة | تعتمد بشدة على الرطوبة الموسمية
+| حجر جيري مسامي / متشقق فيه ماء | 100 – 1,000 / 11 – 93 | منخفضة | تنخفض المقاومة داخل الشقوق المبللة
+| حجر جيري مصمت / صخور نارية ومتحولة | 1,000 – 1,000,000 / 50 – 1,000,000 | منخفضة (مرتفعة مع الكبريتيدات) | يتشابه الصخر الجاف الصلد رقمياً مع الفراغ الهوائي
+| فراغ هوائي جاف / كهف / نفق مفرغ | الهواء لا يوصل؛ في المقطع يظهر أقل كثيرًا (كهف قرب القطامية: أكثر من 830) | معدومة | إذا امتلأ الفراغ بالماء أو الطين تنقلب مقاومته لمنخفضة جداً
+| كبريتيدات كتلية / منتشرة | أقل من 1 للمعدن نفسه / مثل الصخر حولها أو أعلى | مرتفعة جداً (بطء اضمحلال) | اجتماع شذوذ المقاومة مع شذوذ IP دليل أقوى من أحدهما، ولا يثبت الذهب: البيريت بلا ذهب والجرافيت يعطيان IP أيضًا
+المصادر: US EPA (CLU-IN) للطين والرمل والحجر الجيري والصخور؛ Loke (2015) لماء البحر والكبريتيدات؛ Zarif وآخرون (2022) وAmmar وKamal (2018) للمواقع المصرية؛ El-Qady وآخرون (2005) للكهف. عمود IP وصف عام. الحدود تتداخل، وقد تخرج أرض حقيقية عنها. الخطوات العملية لكل مجال في دليل العمل الحقلي، الفصل 5.
 
 @@PAGEBREAK@@
 ## 3. ظاهرتا التكافؤ (Equivalence) والإخفاء (Suppression) والتأثيرات الجانبية 3D
@@ -701,14 +702,15 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 
 ## 2. Reference Geological Resistivity Ranges (Indicative Only — Requires Site Geology)
 | Geological Material / Structure | Typical Resistivity (Ω·m) | Expected IP Response | Scientific Interpretation Note
-| Saline water / Sabkha brine | 0.5 – 5 | Very Low | Overlaps numerically with massive sulfides
-| Saturated clay / Marl | 5 – 25 | Low to Moderate | Low resistivity does not guarantee potable water
-| Fresh groundwater in sand/gravel | 20 – 120 | Low | Confirm with nearby wells and VES curve
-| Dry topsoil / dry silt | 100 – 450 | Low | Strongly sensitive to seasonal moisture
-| Fractured sandstone / limestone | 250 – 1,500 | Low | Resistivity drops inside wet fracture zones
-| Tight limestone / granite / quartz | 1,000 – 10,000+ | Low (High if sulfide-bearing) | Massive dry rock overlaps numerically with air voids
-| Air-filled dry cavity / cave / tunnel | > 1,500 – 100,000+ | Near Zero | Water- or clay-filled cavities invert to very low resistivity
-| Sulfide veins / metallic mineralization | 1 – 50 (or high inside quartz) | Very High (Slow decay) | Resistivity and IP anomalies together are stronger evidence than one alone, but do not prove gold: barren pyrite and graphite give IP too
+| Seawater / layer with saline water | 0.2 / about 5 | Very Low | Overlaps numerically with massive sulfides
+| Clay / Marl | 1 – 20 (up to 40 at Egyptian sites) | Low to Moderate | Low resistivity does not guarantee potable water
+| Sand saturated with water | 20 – 200 | Low | Overlaps with sandy clay; confirm with a nearby well and the VES curve
+| Dry sand or gravel | 50 – 2,000 | Low | Strongly sensitive to seasonal moisture
+| Porous limestone / fractured with water | 100 – 1,000 / 11 – 93 | Low | Resistivity drops inside wet fracture zones
+| Dense limestone / igneous and metamorphic rocks | 1,000 – 1,000,000 / 50 – 1,000,000 | Low (High if sulfide-bearing) | Massive dry rock overlaps numerically with air voids
+| Air-filled dry cavity / cave / tunnel | Air does not conduct; in a section it appears much lower (a cave near Kattamya, Cairo: over 830) | Near Zero | Water- or clay-filled cavities invert to very low resistivity
+| Massive / scattered sulfides | below 1 for the mineral itself / as the rock around them, or higher | Very High (Slow decay) | Resistivity and IP anomalies together are stronger evidence than one alone, but do not prove gold: barren pyrite and graphite give IP too
+Sources: US EPA (CLU-IN) for clay, sand, limestone and rocks; Loke (2015) for seawater and sulfides; Zarif and others (2022) and Ammar and Kamal (2018) for the Egyptian sites; El-Qady and others (2005) for the cave. The IP column is a general description. The ranges overlap, and real ground may fall outside them. The practical steps for each field of work are in the field manual, chapter 5.
 
 @@PAGEBREAK@@
 ## 3. Equivalence, Suppression & 3D Off-Line Artifacts
@@ -724,7 +726,7 @@ window.ERT_BOOKS.analysisAcademic = function(ctx){
 };
 
 window.ERT_BOOKS.fieldAcademic = function(ctx){
-  const { T } = ctx;
+  const { T, fieldTable, twinTable } = ctx;
   return T(`## 1. استطلاع الموقع وتجنب مصادر التشويش الثقافي (Cultural Noise)
 قبل فرد الكابلات، امسح المنطقة بصرياً لتحديد مصادر التشويش:
 - **خطوط الضغط العالي وأبراج الكهرباء:** ابتعد عنها قدر الإمكان أو وجّه خط المسح متعامداً عليها مع ضبط \`T_on = 1000 ms\` وتكديس \`×4–×8\`.
@@ -746,7 +748,49 @@ window.ERT_BOOKS.fieldAcademic = function(ctx){
 ## 4. الطبوغرافيا والمناخ وسلامة الفريق الميداني
 - **الطبوغرافيا:** إذا زاد ميل الأرض عن 10% سجّل ارتفاع كل قطب (بميزان القامة أو RTK GPS) وأدخله في ملف RES2DINV لأن التضاريس الحادة تخلق شذوذات زائفة (الوديان تبدو موصلة والقمم تبدو مقاومة!).
 - **الطقس والرعد:** أوقف المسح فوراً وافصل الكابلات عند اقتراب عاصفة رعدية؛ كابلات الأقطاب الطويلة تعمل كموصلات صواعق خطيرة.
-- **التوثيق الميداني:** التقط صورة للخط واحفظ دبابيس GPS للقطب الأول والأخير ولكل عائق أو معلم سطحي.`,
+- **التوثيق الميداني:** التقط صورة للخط واحفظ دبابيس GPS للقطب الأول والأخير ولكل عائق أو معلم سطحي.
+
+@@PAGEBREAK@@
+## 5. دليل لكل مجال: ذهب وكوارتز، فراغات، مياه جوفية، تعدين
+! المقاومة لا تسمي المادة. المقطع يقول أين تختلف الأرض، والعينة أو البئر تقول ما هي.
+### مادتان مختلفتان والقراءات نفسها
+كل صف أرضان مختلفتان، حُسبت لهما قراءات 16 قطبًا كل 5 أمتار بمصفوفة Full Matrix. الأرقام بجانب المواد أوم·متر، والعمق بالمتر من أعلى الجسم إلى أسفله:
+| الأرض الأولى | عمقها | الأرض الثانية | عمقها | متوسط الفرق (RMS) | أكبر فرق
+${twinTable()}
+متوسط الفرق أصغر من خطأ قياس 3%، والأرض الحقيقية أقل انتظامًا من هذا المثال، فلا يُعتمد على المسح وحده للتفريق بين الأرضين. يكفي أن يتغير سمك الجسم ليأخذ مكان مادة أخرى. لذلك يحتاج كل مجال إلى دليل ثانٍ غير المقاومة.
+### المصفوفة والمسافة والخطوط
+32 قطبًا، بأعماق أزرار التخصصات وعرض مفترض للهدف. النسبة هي ما يعود من الهدف بعد المعالجة، كما في كتاب المصفوفات:
+| الهدف | منتصفه وعرضه (م) | المصفوفة | البديل | المسافة (م) | طول الخط (م) | أكبر بعد بين الخطوط (م)
+${fieldTable()}
+- **بعد الخطوط:** لا يزيد على مثلي المسافة بين الأقطاب إذا أردت مجسمًا 3D (Loke 2015).
+- **عدد الخطوط** = الطول الذي تريد تغطيته ÷ البعد بينها + 1، ولا يقل عن ثلاثة خطوط متوازية: الجسم الذي يظهر في خط واحد قد يكون بجانبه لا تحته.
+- **الاتجاه:** الخطوط عمودية على العرق أو الصدع، وخط متعامد فوق كل هدف مهم.
+- الفروق الأقل من 3 نقاط بين مصفوفتين تساوٍ. Pole-Dipole تصل إلى العمق نفسه بخط أقصر، وتحتاج إلى قطب بعيد.
+### ذهب وكوارتز
+- **ما نبحث عنه:** عرق الكوارتز أو نطاق التغير حوله، لا الذهب نفسه.
+- **قيم منشورة:** عرق ذهب في البرازيل ظهر أعلى من 1,000 أوم·متر مع IP أعلى من 30 mV/V (Moreira 2016). وفي موقع برازيلي آخر الصخر نفسه من 1,100 إلى 9,000، والتمعدن قد يكون أعلى أو أقل منه حسب الكبريتيدات والمسام (Seimetz 2023).
+- **مثال خطوط:** ثلاثة خطوط متوازية كل 10 أمتار، والأقطاب كل 5، وDipole-Dipole (Moreira 2016).
+- **ما يخدع:** عرق كوارتز بلا ذهب، وسد ناري، وشق جاف، وصخر سليم وسط صخر متحلل. في الموقع الأول ظهر جسم ثانٍ مشابه ولم يجد الفحص الحقلي ما يؤكده.
+- **ما يؤكد:** خريطة جيولوجية، وIP بجهاز يقيسه، ثم خندق أو بئر وتحليل عينة.
+### فراغات وكهوف
+- **ما نبحث عنه:** فراغ جاف مقاومته أعلى من الصخر، أو مملوء بماء أو طين مقاومته أقل منه.
+- **قيم منشورة:** قرب القطامية شرق القاهرة أرض من 19 إلى 40 أوم·متر، وفوق الكهف أكثر من 830 (El-Qady 2005). وفي كهف مملوء بالماء استُخدم للماء 10 وللحجر الجيري من 500 إلى 100,000 (Negri 2025).
+- **ما يخدع:** كتلة صخر مصمت وسط أرض ألين تشبه الفراغ. والشقوق حول الكهف تجعله يبدو أكبر. والكهف المملوء بالماء قد يظهر أعمق أو أكبر من حقيقته، أو أصغر إذا كان فوقه هواء.
+- **ما يؤكد:** رادار أرضي GPR أو جاذبية دقيقة، ثم ثقب استكشافي. **لا تقل إن الأرض آمنة لأن المقطع لم يُظهر فراغًا:** الفراغ الصغير بالنسبة إلى عمقه لا يظهر.
+### مياه جوفية
+- **ما نبحث عنه:** طبقة مشبعة، سمكها وعمقها. تعطي المقاومة ملوحة تقريبية فقط، لا صلاحية الماء للشرب.
+- **قيم منشورة من مصر:** في وادي النطرون حجر رملي مشبع من 130 إلى 150 أوم·متر، وخزان من رمل وطين من 12 إلى 15، وطين من 1 إلى 15، وماء مالح نحو 5 (Zarif 2022). وشرق بني سويف حجر جيري متشقق ماؤه مائل للملوحة من 11 إلى 93، وطين من 2 إلى 40 (Ammar 2018).
+- **فلا يوجد رقم واحد للماء:** الحجر الرملي المشبع في موقع أعلى مقاومة من الحجر الجيري المشبع في آخر.
+- **ما يخدع:** الطين يشبه الماء. وفي طبقة رقيقة لا يعرف المسح إلا السمك ÷ المقاومة (التكافؤ)، فلا يُحسب سمك الخزان دون بئر.
+- **ما يؤكد:** قياس بجانب بئر معروفة أولًا لمعرفة قيمة كل طبقة هناك (هذا ما فعلته الدراستان)، ثم بئر اختبار وتحليل ماء.
+### تعدين
+- **ما نبحث عنه:** جسم موصل إذا كانت الكبريتيدات متصلة، أو أثر IP فقط إذا كانت منتشرة.
+- **قيم منشورة:** معادن الكبريتيد الفلزية أقل من 1 أوم·متر عادة، والجرافيت منخفض أيضًا (Loke 2015). الكبريتيدات المنتشرة قد لا تغير المقاومة أبدًا.
+- **ما يخدع:** الطين، والصدع المبلل، والماء المالح، والجرافيت، وماسورة أو سور معدني.
+- **ما يؤكد:** IP بجهاز يقيسه (هذا الإصدار لا يقيسه)، ومغناطيسية لبعض الخامات، ثم حفر وتحليل. IP لا يفرق بين كبريتيد فيه ذهب وآخر بلا ذهب.
+! الأهداف التي يعرضها البرنامج محاكاة من أرض افتراضية، وليست نتائج ميدانية.
+حدود الحساب: أرض بسيطة، وأجسام ممتدة عموديًا على الخط، وسطح مستوٍ. أعماق الجدول وعروضه أمثلة. لم يُجرّب شيء على أرض حقيقية.
+المصادر: Loke (2015)، الأقسام 1.2 و8.2 و8.5؛ US EPA (CLU-IN)؛ Moreira وآخرون (2016)؛ Seimetz وآخرون (2023)؛ El-Qady وآخرون (2005)؛ Negri وBarbolla (2025)؛ Zarif وآخرون (2022)؛ Ammar وKamal (2018).`,
 `## 1. Site Reconnaissance & Avoiding Cultural Noise
 Before laying cables, walk the site to map cultural interference:
 - **Overhead Powerlines:** Keep distance or orient survey lines perpendicular to powerlines using \`T_on = 1000 ms\` and \`4×–8×\` stacking.
@@ -768,5 +812,47 @@ Before laying cables, walk the site to map cultural interference:
 ## 4. Topography, Weather & Crew Safety
 - **Topography:** Whenever terrain slope exceeds 10%, log elevation at each electrode (level or RTK GNSS) for RES2DINV topographic modeling — unmodeled valleys create fake conductive anomalies and ridges create fake resistive highs.
 - **Lightning:** Suspend work immediately and disconnect cables on any approaching thunderstorm; long multi-core cables act as lightning collectors.
-- **Field Documentation:** Save GPS pins for START, END, and any surface features directly inside the app.`);
+- **Field Documentation:** Save GPS pins for START, END, and any surface features directly inside the app.
+
+@@PAGEBREAK@@
+## 5. A Guide for Each Field of Work: Gold and Quartz, Voids, Groundwater, Mining
+! Resistivity does not name a material. The section says where the ground is different; a sample or a borehole says what it is.
+### Two different materials, the same readings
+Each row is two different grounds, with the readings of 16 electrodes every 5 metres calculated for both, Full Matrix. The numbers beside the materials are Ω·m; depth is in metres from the top of the body to its bottom:
+| First ground | Its depth | Second ground | Its depth | Mean difference (RMS) | Greatest difference
+${twinTable()}
+The mean difference is smaller than a measuring error of 3%, and real ground is less regular than this example, so a survey alone cannot be relied on to tell the two grounds apart. A change in the thickness of the body is enough for one material to take the place of another. So every field of work needs a second kind of evidence besides resistivity.
+### Array, spacing and lines
+32 electrodes, with the depths of the speciality buttons and an assumed width of the target. The share is what comes back from the target after processing, as in the arrays book:
+| Target | Its middle and width (m) | Array | Second choice | Spacing (m) | Line length (m) | Greatest distance between lines (m)
+${fieldTable()}
+- **Distance between lines:** not more than twice the electrode spacing when you want a 3D block (Loke 2015).
+- **Number of lines** = the length to cover ÷ the distance between them + 1, and at least three parallel lines: a body that shows in one line may lie beside it, not under it.
+- **Direction:** lines perpendicular to the vein or fault, and a crossing line over every important target.
+- Differences below 3 points between two arrays count as equal. Pole-Dipole reaches the same depth with a shorter line, and needs a remote electrode.
+### Gold and quartz
+- **What we look for:** the quartz vein or the altered zone around it, not the gold itself.
+- **Published values:** a gold lode in Brazil showed above 1,000 Ω·m with IP above 30 mV/V (Moreira 2016). At another Brazilian site the rock itself is 1,100 to 9,000, and the mineralization may be higher or lower than it, depending on sulfides and pores (Seimetz 2023).
+- **Example of lines:** three parallel lines every 10 metres, electrodes every 5, Dipole-Dipole (Moreira 2016).
+- **What misleads:** a quartz vein without gold, an igneous dyke, a dry crack, sound rock inside weathered rock. At the first site a second, similar body appeared and the field check found nothing to confirm it.
+- **What confirms:** a geological map, IP with an instrument that measures it, then a trench or borehole and an assay.
+### Voids and caves
+- **What we look for:** a dry void more resistive than the rock, or one filled with water or clay and less resistive than it.
+- **Published values:** near Kattamya, east of Cairo, ground of 19 to 40 Ω·m, and over 830 above the cave (El-Qady 2005). For a cave filled with water, 10 was used for the water and 500 to 100,000 for the limestone (Negri 2025).
+- **What misleads:** a block of solid rock in softer ground looks like a void. The cracks around a cave make it look larger. A cave filled with water may appear deeper or larger than it is, or smaller when there is air above it.
+- **What confirms:** ground radar (GPR) or microgravity, then a probe hole. **Do not say that ground is safe because the section shows no void:** a void that is small for its depth does not show.
+### Groundwater
+- **What we look for:** a saturated layer, its thickness and depth. Resistivity gives only a rough salinity, not whether the water is fit to drink.
+- **Published values from Egypt:** at Wadi El Natrun saturated sandstone 130 to 150 Ω·m, an aquifer of sand and clay 12 to 15, clay 1 to 15, saline water about 5 (Zarif 2022). East of Beni Suef fractured limestone with brackish water 11 to 93, and clay 2 to 40 (Ammar 2018).
+- **So there is no one number for water:** saturated sandstone at one site is more resistive than saturated limestone at another.
+- **What misleads:** clay looks like water. In a thin layer a survey knows only thickness ÷ resistivity (equivalence), so the thickness of an aquifer is not calculated without a borehole.
+- **What confirms:** a measurement beside a known well first, to learn the value of each layer there (both studies did this), then a test well and an analysis of the water.
+### Mining
+- **What we look for:** a conductive body when the sulfides are connected, or an IP effect only when they are scattered.
+- **Published values:** metallic sulfide minerals are usually below 1 Ω·m, and graphite is low too (Loke 2015). Scattered sulfides may not change the resistivity at all.
+- **What misleads:** clay, a wet fault, saline water, graphite, a metal pipe or fence.
+- **What confirms:** IP with an instrument that measures it (this version does not), magnetics for some ores, then drilling and assays. IP does not tell a sulfide with gold from one without.
+! The targets the program shows are simulated from an assumed ground; they are not field results.
+Limits of the calculation: simple ground, bodies that continue across the line, flat surface. The depths and widths of the table are examples. Nothing was tried on real ground.
+Sources: Loke (2015), sections 1.2, 8.2 and 8.5; US EPA (CLU-IN); Moreira and others (2016); Seimetz and others (2023); El-Qady and others (2005); Negri and Barbolla (2025); Zarif and others (2022); Ammar and Kamal (2018).`);
 };
