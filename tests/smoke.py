@@ -90,6 +90,10 @@ ASK = {
            ('gua selebar 2 m pada kedalaman 12 m', '(kedalaman 12 m • lebar 2 m'), ('terowongan dengan lebar 2 meter dan kedalaman 12 meter', '(kedalaman 12 m • lebar 2 m'), ('bijih tembaga pada 25,5 m', 'bijih logam dan sulfida (kedalaman 25.5 m'), ('dinding terkubur sedalam 4 m', 'ruang, dinding, dan bangunan terkubur (kedalaman 4 m'), ('Jelaskan konfigurasi Pole-Pole', 'Studi konfigurasi Pole-Pole'), ('konfigurasi kutub-dipol', 'Studi konfigurasi Pole-Dipole (Fwd + Rev)'), ('konfigurasi Wenner beta', 'Studi konfigurasi Wenner-Beta'),
            ('Ringkasan survei saat ini', 'Keadaan alat'), ('bagaimana survei saya', 'Keadaan alat'), ('Bandingkan semua konfigurasi', 'Panduan singkat'), ('konfigurasi apa yang terbaik', 'Panduan singkat'), ('Atasi elektroda merah dan RMS tinggi', 'Perawatan lapangan'), ('Atasi gangguan', 'Perawatan lapangan'), ('kunci gangguan', 'Perawatan lapangan'),
            ('keamanan dan tegangan', 'Keamanan listrik'), ('mikrokontroler', 'Jendela komunikasi'), ('jendela komunikasi', 'Jendela komunikasi'), ('Bagaimana cara mengekspor ke RES2DINV dan Surfer', 'Ekspor dan program'), ('mencetak laporan', 'Ekspor dan program'), ('huruf dan bahasa', 'Pengaturan, huruf'), ('persamaan apa', 'Hukum dan persamaan'), ('hukum Ohm', 'Hukum dan persamaan')],
+    'ur': [('میں 15 میٹر گہرائی میں سونا اور کوارٹز تلاش کر رہا ہوں', '(گہرائی 15 m'), ('میں چٹان میں 20 میٹر گہرائی میں خلا تلاش کر رہا ہوں', 'خلا، غاریں اور سرنگیں (گہرائی 20 m'), ('45 میٹر پر زیرِ زمین پانی', 'زیرِ زمین پانی اور آبی ذخیرہ (گہرائی 45 m'), ('فالٹ، گہرائی 30', 'شگاف، فالٹس اور چٹان کی سمت (گہرائی 30 m'),
+           ('12 میٹر گہرائی میں 2 میٹر چوڑائی والا غار', '(گہرائی 12 m • چوڑائی 2 m'), ('25.5 میٹر پر تانبے کی کچ دھات', 'دھاتی خام دھاتیں اور سلفائیڈز (گہرائی 25.5 m'), ('Pole-Pole ارے کی وضاحت کریں', 'Pole-Pole ایرے کا مطالعہ'), ('پول-ڈائی پول', 'Pole-Dipole (Fwd + Rev) ایرے کا مطالعہ'),
+           ('موجودہ سروے کا خلاصہ', 'آلے اور موجودہ سروے کی صورتحال'), ('تمام ارے کا موازنہ کریں', 'فوری رہنما'), ('سرخ الیکٹروڈ اور زیادہ RMS حل کریں', 'فیلڈ دیکھ بھال'), ('خرابی کا تالا', 'فیلڈ دیکھ بھال'),
+           ('حفاظت اور وولٹیج', 'برقی تحفظ'), ('مائیکرو کنٹرولر', 'مواصلات کی ونڈو'), ('RES2DINV اور Surfer میں کیسے ایکسپورٹ کریں', 'ایکسپورٹ اور تجزیاتی پروگرام'), ('فونٹ اور زبان', 'ترتیبات، فونٹ'), ('کون سی مساوات', 'قوانین اور مساوات')],
 }
 # words of the voice page that are written the same in English
 SAME = {'es': ['⚖️ Natural'], 'pt': ['⚖️ Natural']}
@@ -147,13 +151,13 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi', 'ur'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
             await pg.wait_for_timeout(900)
             check(f'{lang}: scan finishes', await pg.evaluate("S.readings.length>0&&!S.scanning"))
-            if lang != 'ar':
+            if lang not in ('ar', 'ur'):
                 left_main = await pg.evaluate(MAIN)
                 check(f'{lang}: main screen has no Arabic', not left_main, left_main[:8])
             nm = await pg.evaluate(r"""(()=>{ const loc=/[Mm]atrice compl|[Mm]atriz compl|Vollmatrix|[Tt]am matris|матриц|Шлюмберже|[Дд]иполь|[Dd]ip[oô]lo?-[Dd]ip|شلمبرجير|فينر|مصفوفة كاملة|المصفوفة الكاملة|ثنائي القطب/, t=[];
@@ -188,7 +192,7 @@ async def main():
                 await pg.wait_for_timeout(200)
                 left, out, xov, ttl = await pg.evaluate(LEFT)
                 distinct = bool(ttl) and (ttl != prev_title)
-                ok = (not out) and (not xov) and distinct and (not (lang != 'ar' and left))
+                ok = (not out) and (not xov) and distinct and (not (lang not in ('ar', 'ur') and left))
                 if m == 'crv':
                     cut = await pg.evaluate("[...modalBody.querySelectorAll('.curve-box canvas')].filter(c=>c.getBoundingClientRect().bottom>c.parentElement.getBoundingClientRect().bottom+1).map(c=>c.id)")
                     check(f'{lang}: curves stay inside their boxes', not cut, cut)
@@ -583,7 +587,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi', 'ur'):
             pg = await new_page(1280, 720, lang)
             over = await pg.evaluate("(()=>{const n=document.querySelector('.brand-txt b').getBoundingClientRect();return [...document.querySelectorAll('#topHdr button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left<n.right-1&&r.right>n.left+1&&r.top<n.bottom&&r.bottom>n.top}).map(e=>e.textContent.trim())})()")
             check(f'1280x720 {lang}: no button covers the product name', not over, over)
