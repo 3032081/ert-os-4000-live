@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, usgsTable } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -293,7 +293,21 @@ ${qcInv()}
 **متى تُرفض القراءة؟** لا يوجد حد واحد متفق عليه: في الأبحاث 5% و10% و20%. أعد القياس بعد تحسين التلامس أولًا، ثم استبعد ما بقي مختلفًا، واكتب الحد الذي استخدمته وعدد ما استبعدته.
 ! هذا القسم حساب للشرح. البرنامج لا يعطي خطأ لكل قراءة في المسح، وقراءاته محاكاة لا يظهر فيها أثر التلامس.
 حدود الحساب: أرض متجانسة في الجدول الأول، وتشويش عشوائي منتظم. أرقام التشويش والتلامس أمثلة، ولم يُجرّب شيء على أرض حقيقية.
-المصادر: Tso وآخرون (2017)؛ Wilkinson وآخرون (2008) لأخطاء الأماكن؛ Zhou وDahlin (2003)؛ The Groundwater Project، Electrical Imaging for Hydrogeology، الأقسام 3.1 و3.3 و4.3؛ Tomaškovičová وآخرون (2016) لدخل الجهاز؛ Pavoni وآخرون (2022) لحدود الرفض.`,
+المصادر: Tso وآخرون (2017)؛ Wilkinson وآخرون (2008) لأخطاء الأماكن؛ Zhou وDahlin (2003)؛ The Groundwater Project، Electrical Imaging for Hydrogeology، الأقسام 3.1 و3.3 و4.3؛ Tomaškovičová وآخرون (2016) لدخل الجهاز؛ Pavoni وآخرون (2022) لحدود الرفض.
+
+### البرنامج أمام قراءات حقيقية منشورة
+كل ما سبق حساب أو محاكاة. هنا 70 قراءة حقيقية لثلاث نقط سبر رأسي (Schlumberger) من تقرير هيئة المساحة الجيولوجية الأمريكية USGS عن منطقة Long Beach في كاليفورنيا، ومعها الطبقات التي وجدها برنامجهم. أعطينا القراءات وحدها للمعالجة العكسية عندنا، ثم قارنا.
+| النقطة | القراءات | المقاومة الظاهرية (أوم·متر) | أكبر فرق عند تغيير M-N | خطأ مقطعنا RMS | بُعد مقطعنا عن طبقاتهم (مرة) | بُعد رقم واحد للأرض كلها (مرة)
+${usgsTable()}
+الرقم 1.00 في آخر عمودين يعني تطابقًا تامًا. المقارنة من عمق 3 إلى 27 مترًا.
+**ماذا نتعلم؟**
+- **الشكل عاد:** المقاومة تهبط مع العمق عندنا كما هبطت عندهم، والفرق المعتاد من 1.3 إلى 1.4 مرة. والمعالجة لم تخترع جسمًا غير موجود.
+- **النقط القريبة متشابهة:** النقطتان 2 و3 بينهما نحو 250 مترًا، ومقطعنا للنقطة 3 جاء أقرب قليلًا إلى طبقات النقطة 2. فالمقارنة تؤكد شكل الأرض العام، لا كل رقم.
+- **الحقل أصعب من المحاكاة:** المسافة نفسها قيست مرتين بمسافتين مختلفتين بين M وN. نصف الأزواج اختلف نحو 10% أو أكثر، والأكبر 28%. خطأ المحاكاة عندنا نحو 2% فقط. جزء من الفرق سببه طول M-N نفسه، والباقي غالبًا من تغير الأرض قرب الوتدين.
+- **المقاومة المنخفضة ليست ماء شرب:** في هذا التقرير، ما هو أقل من 4.5 أوم·متر منسوب إلى ماء شديد الملوحة من مياه البحر، ومن 4.5 إلى 10 ماء مائل للملوحة أو طين.
+! هذه ليست قراءات جهازنا ولا موقعنا. وطبقاتهم حساب أيضًا، لا بئر محفورة، فالاتفاق معها لا يثبت حقيقة الأرض. قراءات المسح في البرنامج تبقى محاكاة.
+حدود الحساب: السبر ينظر إلى مكان واحد، ففرضنا أن الطبقات مستوية وكررنا القراءات على طول خط من 48 قطبًا كل 3 أمتار، ووصلنا أجزاء المنحنى كما فعل التقرير، وأخذنا القيم بين القراءات بالتقريب. لم نجرب بعد خطًا حقيقيًا كاملًا، ولا موقعًا فيه جسم معروف.
+المصدر: Bisdorf وFitterman (2004)، تقرير USGS رقم 2004-1053، الصفحات 21 إلى 23 والجدول 1.`,
 `## 1. Theoretical & Mathematical Foundation of ERT
 All geophysical array formulas derive from differential Ohm's law in a continuous medium and steady-state current continuity:
 = J = σ · E = −(1 / ρ) · ∇V    |    ∇ · J = I · δ(r − r₀)
@@ -520,7 +534,21 @@ ${qcInv()}
 **When is a reading rejected?** There is no single agreed limit: published work uses 5%, 10% and 20%. Measure again after improving the contact first, then leave out what still differs, and write down the limit you used and how many you left out.
 ! This section is a calculation for explanation. The program gives no error for each reading in a survey, and its readings are simulated and show no effect of contact.
 Limits of the calculation: uniform ground in the first table, and regular random noise. The figures of noise and contact are examples, and nothing was tried on real ground.
-Sources: Tso and others (2017); Wilkinson and others (2008) for errors of place; Zhou and Dahlin (2003); The Groundwater Project, Electrical Imaging for Hydrogeology, sections 3.1, 3.3 and 4.3; Tomaškovičová and others (2016) for the input of the instrument; Pavoni and others (2022) for the limits of rejection.`));
+Sources: Tso and others (2017); Wilkinson and others (2008) for errors of place; Zhou and Dahlin (2003); The Groundwater Project, Electrical Imaging for Hydrogeology, sections 3.1, 3.3 and 4.3; Tomaškovičová and others (2016) for the input of the instrument; Pavoni and others (2022) for the limits of rejection.
+
+### The program against real published readings
+Everything above is calculated or simulated. Here are 70 real readings of three vertical soundings (Schlumberger) from a report of the U.S. Geological Survey (USGS) on the Long Beach area in California, with the layers that their program found. Our inversion was given the readings only, and then the two were compared.
+| Sounding | Readings | Apparent resistivity (Ω·m) | Greatest change with another M-N | RMS of our section | Our section against their layers (times) | One value for all the ground (times)
+${usgsTable()}
+In the last two columns 1.00 means full agreement. Compared from 3 to 27 m of depth.
+**What do we learn?**
+- **The shape came back:** the resistivity falls with depth in our section as it does in theirs, and the usual difference is 1.3 to 1.4 times. The inversion invented no body.
+- **Neighbours look alike:** soundings 2 and 3 are about 250 m apart, and our section of sounding 3 came out a little closer to the layers of sounding 2. So the comparison confirms the general shape of the ground, not every number.
+- **The field is harder than the simulation:** the same spacing was measured twice with two distances between M and N. Half of the pairs differ by about 10% or more, and the greatest by 28%. The error of our simulation is only about 2%. Part of the difference comes from the length of M-N itself, and the rest probably from changes of the ground near the two stakes.
+- **Low resistivity is not drinking water:** in this report values below 4.5 Ω·m are put down to very salty sea water, and 4.5 to 10 to brackish water or clay.
+! These are not readings of our instrument or of our site. Their layers are a calculation too, not a drilled well, so agreeing with them does not prove what the ground is. The readings of a survey in the program are still simulated.
+Limits of the calculation: a sounding looks at one place, so flat layers were assumed and the readings repeated along a line of 48 electrodes every 3 m; the parts of the curve were joined as in the report, and values between the readings were interpolated. A whole real line, or a site with a known body, has not been tried yet.
+Source: Bisdorf and Fitterman (2004), USGS Open-File Report 2004-1053, pages 21 to 23 and table 1.`));
 
   // Individual Academic Monograph Chapters for every collinear array (with live calculations & apply button)
   Object.keys(ARR).forEach((k, idx) => {
