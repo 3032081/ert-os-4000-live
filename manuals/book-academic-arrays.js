@@ -760,7 +760,7 @@ ${twinTable()}
 متوسط الفرق أصغر من خطأ قياس 3%، والأرض الحقيقية أقل انتظامًا من هذا المثال، فلا يُعتمد على المسح وحده للتفريق بين الأرضين. يكفي أن يتغير سمك الجسم ليأخذ مكان مادة أخرى. لذلك يحتاج كل مجال إلى دليل ثانٍ غير المقاومة.
 ### المصفوفة والمسافة والخطوط
 32 قطبًا، بأعماق أزرار التخصصات وعرض مفترض للهدف. النسبة هي ما يعود من الهدف بعد المعالجة، كما في كتاب المصفوفات:
-| الهدف | العمق / العرض (م) | المصفوفة | البديل | المسافة (م) | طول الخط (م) | أكبر بعد بين الخطوط (م)
+| الهدف | منتصفه وعرضه (م) | المصفوفة | البديل | المسافة (م) | طول الخط (م) | أكبر بعد بين الخطوط (م)
 ${fieldTable()}
 - **بعد الخطوط:** لا يزيد على مثلي المسافة بين الأقطاب إذا أردت مجسمًا 3D (Loke 2015).
 - **عدد الخطوط** = الطول الذي تريد تغطيته ÷ البعد بينها + 1، ولا يقل عن ثلاثة خطوط متوازية: الجسم الذي يظهر في خط واحد قد يكون بجانبه لا تحته.
@@ -824,7 +824,7 @@ ${twinTable()}
 The mean difference is smaller than a measuring error of 3%, and real ground is less regular than this example, so a survey alone cannot be relied on to tell the two grounds apart. A change in the thickness of the body is enough for one material to take the place of another. So every field of work needs a second kind of evidence besides resistivity.
 ### Array, spacing and lines
 32 electrodes, with the depths of the speciality buttons and an assumed width of the target. The share is what comes back from the target after processing, as in the arrays book:
-| Target | Depth / width (m) | Array | Second choice | Spacing (m) | Line length (m) | Greatest distance between lines (m)
+| Target | Its middle and width (m) | Array | Second choice | Spacing (m) | Line length (m) | Greatest distance between lines (m)
 ${fieldTable()}
 - **Distance between lines:** not more than twice the electrode spacing when you want a 3D block (Loke 2015).
 - **Number of lines** = the length to cover ÷ the distance between them + 1, and at least three parallel lines: a body that shows in one line may lie beside it, not under it.
