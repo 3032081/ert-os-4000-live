@@ -1,0 +1,16 @@
+# First step of docs/apps-plan.md: shows that builds can run on the branches of the apps team. No secrets, no publishing.
+name: apps-check
+on:
+  push:
+    branches: ['claude/apps', 'claude/apps-*']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node -e "const fs=require('fs');for(const f of ['index.html','sw.js','manuals','vendor','LICENSE'])fs.accessSync(f);console.log(process.platform,fs.statSync('index.html').size)"
