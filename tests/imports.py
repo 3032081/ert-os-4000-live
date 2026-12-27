@@ -81,6 +81,12 @@ async def main():
         await pg.evaluate("setLanguage('tr')")
         got, msg = await places(kml('31,,0', '31.5,30.25,0'))
         check('kml: the message is in the language of the page', 'KML' in msg and not any('\u0600' <= c <= '\u06ff' for c in msg), msg)
+        # rho is a resistivity (ohm metre): a resistance in that column would give wrong numbers
+        for lang, word in (('uk', 'питомий опір (rho)'), ('ru', 'удельное сопротивление (rho)')):
+            await pg.evaluate(f"setLanguage('{lang}')")
+            await csv('A,B,x\n0,3,1\n')
+            r = await pg.evaluate("[document.getElementById('modalBody').innerText,document.getElementById('guardNote').innerText]")
+            check(f'csv: the window and the refusal ask for resistivity, not resistance ({lang})', all(word in x for x in r), r)
         await b.close()
 
 

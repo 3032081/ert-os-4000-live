@@ -30,7 +30,7 @@ window.ERT_BOOKS.maintenanceFull = function(ctx){
 | 9 | الخريطة لا تظهر في الصحراء بدون إنترنت | لم تُحفظ بلاطات المنطقة مسبقاً قبل التحرك | اغلق زر الخريطة للعمل فوراً على الشاشة السوداء المقسمة (تعمل 100% أوفلاين)
 | 10 | رسالة «مساحة التخزين ممتلئة» عند الحفظ | امتلاء سعة \`localStorage\` بالمسوحات القديمة | صدّر نسخة احتياطية كاملة \`.ert.json\` ثم احذف المسوحات القديمة من الأرشيف
 | 11 | عدم إنتاج ملف \`03_RES3DINV.dat\` في حزمة ZIP | المسح خط واحد فقط أو أقل من خطين محفوظين في المربع | احفظ خطين متوازيين على الأقل داخل وضع المربع 3D ثم أعد التصدير
-| 12 | نافذة الميكروكنترولر لا ترسل أوامر حقن | وضع الحماية الإلزامي \`READ_ONLY\` مفعّل | مقصود أمنياً: لا أوامر حقن قبل اعتماد مهندس السلامة الكهربائية
+| 12 | نافذة الاتصالات لا ترسل أوامر حقن | وضع الحماية الإلزامي \`READ_ONLY\` مفعّل | مقصود أمنياً: لا أوامر حقن قبل اعتماد مهندس السلامة الكهربائية
 | 13 | المتحدث الذكي لا يستقبل الصوت (الميكروفون) | المتصفح لا يدعم Web Speech API أو الإذن مرفوض | استخدم Chrome أو Edge واسمح بإذن الميكروفون، أو استخدم الكتابة الفورية
 | 14 | صوت المتحدث سريع جداً أو غير مناسب النبرة | إعدادات استوديو الصوت الافتراضية | افتح (الإعدادات ← 🎙️ صوت المتحدث AI) واختر ذكر/أنثى ورفيع/تخين والسرعة ونمط iOS/Android
 | 15 | بطء طفيف مع 128 قطباً × 33 خطاً | حجم بيانات ضخم (>200,000 قراءة) مع حركة عالية | من (الإعدادات ← الشاشة والجودة) خفّض الحركة لمتوسطة أثناء المسح ثم أعدها للتقرير
@@ -151,8 +151,8 @@ The legacy 48 V battery, 600 V / 1200 V high-voltage path, 3 A stage, and associ
 
 window.ERT_BOOKS.commsFull = function(ctx){
   const { T } = ctx;
-  return T(`## 1. سياسة الحماية: نافذة الميكروكنترولر للقراءة فقط (\`READ_ONLY\`)
-تعرض نافذة الميكروكنترولر (\`openModal("mcu")\`) قنوات الاتصال التسع وتدعم قراءة الهوية (\`IDENT\`) وفحص النبض (\`PING\`) فقط. لا تُعتبر القناة متصلة فعلياً (\`isLive = true\`) إلا بعد استلام رد حقيقي (\`gotRx\`)، ويُرفض أي أمر يطلب حقناً أو تشغيل ريليه أو شحن.
+  return T(`## 1. سياسة الحماية: نافذة الاتصالات للقراءة فقط (\`READ_ONLY\`)
+تعرض نافذة الاتصالات (\`openModal("mcu")\`) قنوات الاتصال التسع وتدعم قراءة الهوية (\`IDENT\`) وفحص النبض (\`PING\`) فقط. لا تُعتبر القناة متصلة فعلياً (\`isLive = true\`) إلا بعد استلام رد حقيقي (\`gotRx\`)، ويُرفض أي أمر يطلب حقناً أو تشغيل ريليه أو شحن.
 
 ## 2. دليل قنوات الاتصال التسع والمعايير الفنية
 | القناة | البروتوكول / الواجهة | السرعة القياسية | الملاحظة الهندسية
@@ -166,7 +166,7 @@ window.ERT_BOOKS.commsFull = function(ctx){
 | Ethernet LAN | TCP/IP Telemetry | 100/1000 Mbps | للربط المختبري الثابت
 | Remote Link | WebSocket مشفر (\`wss://\` فقط) | — | يُرسل رمز الوصول المؤقت من الذاكرة فقط عبر اتصال مشفر`,
 `## 1. Strict \`READ_ONLY\` Safety Posture
-The Microcontroller Center (\`openModal("mcu")\`) surveys all 9 communication channels and permits read-only \`IDENT\` and \`PING\` diagnostics only. A port is marked connected (\`isLive = true\`) only after genuine received bytes (\`gotRx\`), and every HV, relay, or charge command is blocked.
+The Communications window (\`openModal("mcu")\`) surveys all 9 communication channels and permits read-only \`IDENT\` and \`PING\` diagnostics only. A port is marked connected (\`isLive = true\`) only after genuine received bytes (\`gotRx\`), and every HV, relay, or charge command is blocked.
 
 ## 2. Reference Specification of All 9 Communication Channels
 | Channel | Interface / Chipset | Standard Rate | Engineering Note

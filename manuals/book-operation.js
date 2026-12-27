@@ -183,9 +183,9 @@ This book serves as the complete official operating reference for the **ERT PRO 
     tip: ['في الصحراء بدون شبكة إنترنت، استقبل إشارة الأقمار الصناعية مباشرة؛ جهازك سيعرض «🛰️ GPS أوفلاين ✓» مع إحداثيات دقيقة.', 'Even with zero cellular/Wi-Fi signal, satellite GNSS locks cleanly and displays "🛰️ Offline GPS ✓".']
   }));
 
-  sections.push(ctrlCard('4.2', 'أزرار الشريط العلوي: الميكروكنترولر، المتحدث الذكي AI، الإعدادات، عنا، Windows، الصوت، اللغة، الساعة، و✕', 'Header Controls: MCU, AI Voice, Settings, About, Windows Power, Sound, Language, Clock & Close (✕)', {
+  sections.push(ctrlCard('4.2', 'أزرار الشريط العلوي: الاتصالات، المتحدث الذكي AI، الإعدادات، عنا، Windows، الصوت، اللغة، الساعة، و✕', 'Header Controls: Communications, AI Voice, Settings, About, Windows Power, Sound, Language, Clock & Close (✕)', {
     loc: ['الشريط العلوي (#topHdr) من اليمين إلى اليسار حسب تصميم سطح المكتب المعتمد.', 'Top header (#topHdr) organized across primary desktop width (1280×720 up to 4K).'],
-    fn: ['(🔌 الميكروكنترولر): يفتح نافذة المنافذ للقراءة فقط. (🎙️ المتحدث الذكي AI): يفتح المستشار الصوتي والكتابي ومخطط الاستكشاف. (⚙️ الإعدادات): يفتح مركز الإعدادات ذي الـ 13 قسماً. (ℹ️ عنا): معلومات المنظومة. (🪟 Windows): الإيقاف/إعادة التشغيل/التحديث. (🔊): الصوت السريع. (🌐): اللغة. (🕒 الساعة): تضغط عليها لفتح إعدادات الوقت والتاريخ. (✕): إغلاق آمن.', '(🔌 MCU): opens read-only comms window. (🎙️ AI Voice): opens voice/text assistant & survey planner. (⚙️ Settings): opens the 13-section Settings Hub. (ℹ️ About): system overview. (🪟 Windows): power/restart/update dialog. (🔊): quick audio popover. (🌐): live language menu. (🕒 Clock): opens Time & Date settings. (✕): safe close.'],
+    fn: ['(🔌 الاتصالات): يفتح نافذة المنافذ للقراءة فقط. (🎙️ المتحدث الذكي AI): يفتح المستشار الصوتي والكتابي ومخطط الاستكشاف. (⚙️ الإعدادات): يفتح مركز الإعدادات ذي الـ 13 قسماً. (ℹ️ عنا): معلومات المنظومة. (🪟 Windows): الإيقاف/إعادة التشغيل/التحديث. (🔊): الصوت السريع. (🌐): اللغة. (🕒 الساعة): تضغط عليها لفتح إعدادات الوقت والتاريخ. (✕): إغلاق آمن.', '(🔌 Communications): opens read-only comms window. (🎙️ AI Voice): opens voice/text assistant & survey planner. (⚙️ Settings): opens the 13-section Settings Hub. (ℹ️ About): system overview. (🪟 Windows): power/restart/update dialog. (🔊): quick audio popover. (🌐): live language menu. (🕒 Clock): opens Time & Date settings. (✕): safe close.'],
     states: ['يتقلص الشريط تلقائياً تحت `.ui-tight` عند مقاس 1280×720 وتكبير 125%–150% بحيث لا يُقص اسم المنتج `ERT PRO AI 4000` ولا يتداخل أي زر.', 'Header compacts smoothly under `.ui-tight` at 1280×720 with 125%–150% UI zoom so `ERT PRO AI 4000` is never clipped or overlapped.'],
     steps: [
       ['استخدم «🎙️ المتحدث الذكي AI» في أي لحظة للسؤال عن أي مصفوفة أو تخطيط مسح جديد.', 'استخدم «⚙️ الإعدادات» لضبط الخطوط، صوت المتحدث (آيفون/أندرويد)، الخرائط، الشاشة، القفل، وحساب Google.', 'اضغط على الساعة الحية لضبط المنطقة الزمنية أو المزامنة من الإنترنت أو التعديل اليدوي.'],
@@ -199,7 +199,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
   sections.push(chap(5,
     'قائمتا التحكم والمهام العلوية والتحجيم بالسحب من 3 جهات',
     'Top Control & Tasks Floating Docks & 3-Sided Drag Resizing',
-    'يوفر البرنامج مقبضين متساويين في أعلى مساحة العمل: **«▼ التحكم»** (لكل أدوات العمق والمصفوفة والأقطاب والحقن والخط والانحناء والـ GPS) و**«▼ المهام»** (للملفات والتقارير والمكتبة والمتحدث AI والمربع 3D والمنحنيات والجدول والأمان والميكروكنترولر). تنسدل القائمة بحجم مناسب لمحتواها فقط دون تغطية كامل الشاشة.',
+    'يوفر البرنامج مقبضين متساويين في أعلى مساحة العمل: **«▼ التحكم»** (لكل أدوات العمق والمصفوفة والأقطاب والحقن والخط والانحناء والـ GPS) و**«▼ المهام»** (للملفات والتقارير والمكتبة والمتحدث AI والمربع 3D والمنحنيات والجدول والأمان والاتصالات). تنسدل القائمة بحجم مناسب لمحتواها فقط دون تغطية كامل الشاشة.',
     'Two equal top grips anchor the workspace: **"▼ Control"** (depth, array, electrodes, injection, line, bend, GPS) and **"▼ Tasks"** (files, reports, library, AI voice, 3D square, curves, table, safety, MCU). Each panel opens fit-to-content rather than blocking the whole viewport.'));
 
   sections.push(ctrlCard('5.1', 'فتح وإغلاق ونقل قائمتي التحكم (#lineToolsBody) والمهام (#botTaskbarBody)', 'Opening, Closing & Repositioning Control (#lineToolsBody) & Tasks (#botTaskbarBody)', {
@@ -608,10 +608,10 @@ ${guideTable()}
 
   // ==================== CHAPTER 19: SAFETY, LOCKS & READ-ONLY MCU ====================
   sections.push(chap(19,
-    'نظام الأمان، قفل العطل، الأقفال الميدانية، ونافذة الميكروكنترولر للقراءة فقط',
+    'نظام الأمان، قفل العطل، الأقفال الميدانية، ونافذة الاتصالات للقراءة فقط',
     'Safety System, Fault Latching, Survey Locks & Read-Only MCU Center',
-    'صُمّم النظام بثلاث طبقات حماية صارمة: حماية بيانات المسح أثناء العمل (`scanLocked`, `lineLocked`, `presetBlocked`)، وحماية قفل العطل المستمر (`FAULT_LATCHED`)، وعزل نافذة الميكروكنترولر في وضع القراءة فقط (`READ_ONLY`) التزاماً بقاعدة السلامة الكهربائية.',
-    'Three strict protection layers guard every session: active survey data locks (`scanLocked`, `lineLocked`, `presetBlocked`), persistent fault latching (`FAULT_LATCHED`), and strict `READ_ONLY` microcontroller posture.'));
+    'صُمّم النظام بثلاث طبقات حماية صارمة: حماية بيانات المسح أثناء العمل (`scanLocked`, `lineLocked`, `presetBlocked`)، وحماية قفل العطل المستمر (`FAULT_LATCHED`)، وعزل نافذة الاتصالات في وضع القراءة فقط (`READ_ONLY`) التزاماً بقاعدة السلامة الكهربائية.',
+    'Three strict protection layers guard every session: active survey data locks (`scanLocked`, `lineLocked`, `presetBlocked`), persistent fault latching (`FAULT_LATCHED`), and strict `READ_ONLY` communications window.'));
 
   sections.push(ctrlCard('19.1', 'لوحة الأمان (openModal("safe"))، قفل العطل الدائم، وتغيير الرقم السري', 'Safety Panel (openModal("safe")), Persistent Fault Latch & PIN Management', {
     loc: ['الإعدادات ← «🛡️ الأمان REV228»، أو قائمة المهام، أو الشريط العلوي.', 'Settings → "🛡️ Safety REV228", Tasks panel, or top bar.'],
@@ -625,13 +625,13 @@ ${guideTable()}
     tip: ['لا تشارك الرقم السري للجهاز مع غير المصرح لهم، ولا تكتب أي رقم سري في تقارير أو ملفات عامة.', 'Never share device PINs with unauthorized personnel or include PINs in exported reports.']
   }));
 
-  sections.push(ctrlCard('19.2', 'نافذة الميكروكنترولر والاتصال للقراءة فقط (openModal("mcu"))', 'Read-Only Microcontroller & Communications Window (openModal("mcu"))', {
-    loc: ['الشريط العلوي (`🔌 الميكروكنترولر`) أو قائمة المهام.', 'Top header (`🔌 Microcontroller`) or Tasks panel.'],
+  sections.push(ctrlCard('19.2', 'نافذة الاتصالات للقراءة فقط (openModal("mcu"))', 'Read-Only Communications Window (openModal("mcu"))', {
+    loc: ['الشريط العلوي (`🔌 الاتصالات`) أو قائمة المهام.', 'Top header (`🔌 Communications`) or Tasks panel.'],
     fn: ['تستعرض قنوات الاتصال التسع (USB, RS232, RS485, Bluetooth, Wi-Fi, Ethernet, CAN Listen-Only, Fiber Optic, Remote WSS) مع قراءة الهوية `IDENT` والنبض `PING` ومراقب `TX/RX` وتوليد ملف `.bat` مساعد لتعريفات Windows — بوضع `READ_ONLY` صارم يمنع أي أمر تشغيل خرج أو ريليه.', 'Surveys all 9 comms links (USB, RS232, RS485, Bluetooth, Wi-Fi, Ethernet, CAN listen-only, Fiber, Remote WSS) for `IDENT`/`PING` inspection, TX/RX console monitoring, and Windows `.bat` driver helper — strictly `READ_ONLY`, blocking all HV/relay commands.'],
     states: ['لا يُعد الجهاز متصلاً (`isLive = true`) إلا بعد استلام رد فعلي حقيقي (`gotRx`) من المنفذ.', 'A link is marked live (`isLive = true`) only after receiving an authentic reply (`gotRx`).'],
     steps: [
-      ['افتح نافذة «🔌 الميكروكنترولر» واختر القناة المطلوبة.', 'اضغط «🔍 بحث» أو «🔌 اختيار منفذ من النظام» لتحديد منفذ القراءة.', 'استخدم «📡 فحص النبض (PING)» أو «🪪 قراءة الهوية (IDENT)» للتحقق من الاستجابة في سجل TX/RX.'],
-      ['Open "🔌 Microcontroller" and pick the communication channel.', 'Click "🔍 Search" or "🔌 Pick System Port" to select a read-only port.', 'Use "📡 Ping Check" or "🪪 Read ID (IDENT)" to verify responses in the TX/RX console.']
+      ['افتح نافذة «🔌 الاتصالات» واختر القناة المطلوبة.', 'اضغط «🔍 بحث» أو «🔌 اختيار منفذ من النظام» لتحديد منفذ القراءة.', 'استخدم «📡 فحص النبض (PING)» أو «🪪 قراءة الهوية (IDENT)» للتحقق من الاستجابة في سجل TX/RX.'],
+      ['Open "🔌 Communications" and pick the communication channel.', 'Click "🔍 Search" or "🔌 Pick System Port" to select a read-only port.', 'Use "📡 Ping Check" or "🪪 Read ID (IDENT)" to verify responses in the TX/RX console.']
     ],
     locks: ['أي أمر يحتوي على تفعيل حقن أو ريليه أو شحن يُرفض فوراً من مرشّح `READ_ONLY`.', 'Any injection, relay, or charge command is rejected unconditionally by the `READ_ONLY` filter.'],
     tip: ['للمسح والتدريب وتصدير الملفات لا تحتاج لتوصيل أي ميكروكنترولر؛ البرنامج يعمل بكامل قدراته المستقلة.', 'No microcontroller is required for planning, training, or export verification.']
@@ -754,7 +754,7 @@ ${guideTable()}
       items: [
         ['#topHdr', 'الشريط العلوي للقيادة والأوامر', 'Top Command Header Bar', 'يثبت في أعلى التطبيق بارتفاع مدمج ويحتوي على أزرار الحالة والأدوات الرئيسية والساعة الحية وزر الإغلاق.', 'Fixed top bar holding system status buttons, primary shortcuts, live clock, and close control.'],
         ['#btnGpsTop', 'زر حالة وتفعيل GPS (أحمر / أصفر / أخضر)', '3-Color Live GPS Status Button', 'أحمر عند التعذر، أصفر أثناء البحث الداخلي التلقائي بالأقمار، وأخضر عند الالتقاط الفعلي مع عرض أونلاين/أوفلاين.', 'Red when unavailable, yellow while internally searching satellites, green when locked with Online/Offline status.'],
-        ['#btnMcuTop', 'زر فتح نافذة الميكروكنترولر (للقراءة فقط)', 'Read-Only Microcontroller shortcut', 'يفتح نافذة قنوات الاتصال التسع ومراقب TX/RX بوضع حماية القراءة فقط.', 'Opens the 9-bus read-only microcontroller diagnostics and TX/RX monitor window.'],
+        ['#btnMcuTop', 'زر فتح نافذة الاتصالات (للقراءة فقط)', 'Read-Only Communications shortcut', 'يفتح نافذة قنوات الاتصال التسع ومراقب TX/RX بوضع حماية القراءة فقط.', 'Opens the 9-bus read-only microcontroller diagnostics and TX/RX monitor window.'],
         ['#btnAiVoiceTop', 'زر فتح المتحدث الذكي AI', 'AI Voice Assistant header shortcut', 'يفتح نافذة TerraMind AI للدردشة الكتابية والإملاء الصوتي والاتصال الصوتي المباشر ومخطط الاستكشاف.', 'Opens TerraMind AI for chat, voice dictation, hands-free voice call, and scientific target planning.'],
         ['#btnSetTop', 'زر مركز الإعدادات الشامل', 'Master Settings Hub button', 'يفتح صفحة الإعدادات الرئيسية المكونة من 13 قسماً منظماً.', 'Opens the 13-section Master Settings Hub.'],
         ['[data-i18n="about"]', 'زر «ℹ️ عنا» ومعلومات المنظومة', 'About System button', 'يعرض هوية ERT PRO AI 4000 والإصدار ومعايير التصدير والسلامة.', 'Displays system identity, version, export standards, and safety overview.'],
@@ -782,7 +782,7 @@ ${guideTable()}
       enT: 'Appendix C: Exhaustive Control Reference — Control Dock, Tasks Dock, Map Rail & All Modals',
       items: [
         ['#btnLineToolsToggle', 'مقبض قائمة «▼ التحكم» العلوي', 'Top Control Dock Grip', 'يفتح قائمة أدوات الهندسة والـ GPS والحقن والانحناء؛ قابل للسحب لأي حافة من الشاشة.', 'Opens geometry, GPS, injection, and bend tools; draggable to any viewport edge.'],
-        ['#btnTaskbarBelow', 'مقبض قائمة «▼ المهام» العلوي', 'Top Tasks Dock Grip', 'يفتح قائمة الملفات والتقارير والمكتبة والمتحدث AI والمنحنيات والجدول والأمان والميكروكنترولر.', 'Opens archive, reports, library, AI assistant, curves, table, safety, and MCU tools.'],
+        ['#btnTaskbarBelow', 'مقبض قائمة «▼ المهام» العلوي', 'Top Tasks Dock Grip', 'يفتح قائمة الملفات والتقارير والمكتبة والمتحدث AI والمنحنيات والجدول والأمان والاتصالات.', 'Opens archive, reports, library, AI assistant, curves, table, safety, and MCU tools.'],
         ['.dock-rz-*', 'مقابض تغيير الحجم الذهبية من 3 جهات', '3-Sided Gold Resize Handles', 'توسّع أو تضيّق أو تطيل قائمتي التحكم والمهام من اليمين واليسار والأسفل والزاويتين مع حفظ تلقائي.', 'Resize Control and Tasks from Left, Right, Bottom, and lower corners with localStorage persistence.'],
         ['#modalBackSettingsBtn', 'زر «◀ رجوع» داخل الإعدادات', 'Back button inside the settings', 'يعيدك خطوة واحدة داخل الإعدادات، حتى الصفحة الرئيسية لها.', 'Goes one step back inside the settings, up to their main page.'],
         ['#gBtnLayers', 'زر طبقات الخريطة (#gLayersSheet)', 'Google Maps-Style Layers Button', 'يفتح لوحة اختيار الهجين/القمر/التضاريس/الشوارع + المباني 3D + المسطرة + الكاش الأوفلاين.', 'Opens layer selector (Hybrid/Satellite/Terrain/Streets), 3D buildings, distance measure, and offline cache.'],
@@ -809,7 +809,7 @@ ${guideTable()}
         ['S:maps', 'مركز إعدادات الخريطة والموقع الموحد', 'Unified Map & GPS Settings Center', 'كل إعدادات الطبقات، 3D، الشفافية، GPS، الأوفلاين، سجل الأقطاب، والدبابيس.', 'All map layers, 3D, opacity, GPS, offline tiles, electrode log, and saved pins in one page.'],
         ['S:screen', 'إعدادات الشاشة والجودة حتى 4K', 'Screen Resolution (4K) & UI Scaling', 'دقة رسم HD/FHD/QHD/4K، حجم الواجهة 80–250%، الحركة، السطوع، التباين، والتشبع.', 'Canvas resolution up to 4K, 80–250% UI scale, motion quality, brightness, contrast, and saturation.'],
         ['openModal("safe")', 'لوحة الأمان REV228 وقفل العطل والرقم السري', 'Safety Panel, Fault Latch & PIN', 'آلة الحالات السبع، قفل العطل الدائم، التصفير اليدوي بالـ 3 خطوات، وتغيير الرقم السري.', '7-State FSM, persistent fault latch, 3-step manual PIN unlock, and local PIN change.'],
-        ['openModal("mcu")', 'نافذة الميكروكنترولر للقراءة فقط', 'Read-Only Microcontroller Center', 'قنوات الاتصال التسع، فحص `PING` و`IDENT`، سجل `TX/RX`، ومثبّت تعريفات Windows `.bat`.', 'All 9 comms buses, `PING`/`IDENT` checks, TX/RX console, and Windows `.bat` driver helper.']
+        ['openModal("mcu")', 'نافذة الاتصالات للقراءة فقط', 'Read-Only Communications Window', 'قنوات الاتصال التسع، فحص `PING` و`IDENT`، سجل `TX/RX`، ومثبّت تعريفات Windows `.bat`.', 'All 9 comms buses, `PING`/`IDENT` checks, TX/RX console, and Windows `.bat` driver helper.']
       ]
     }
   ];
