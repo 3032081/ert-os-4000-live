@@ -392,3 +392,7 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 - 2026-12-24 — Claude — square survey (`S.grid`: parallel lines merged into one 3D volume, `gridVolume` / `drawGrid3D`), continuous autosave with a second copy and automatic files before work is replaced, heliocentric E4 logo. Next: check on the real map; run without WebGL; PDF colours.
 - 2026-12-24 — Claude — electrode count 4/8/16/24/32/48/64/96/128, default 16 at 8 m spacing; report registry grows to as many pages as needed; real electrode distances in the report. Next: run without WebGL; PDF colours.
 - 2026-12-24 — Claude — living Earth/Moon/Sun E4 logo, sound engine with mute and volume, simulation notice on the report, 12-page PDF print fix (`9689e1f`). Next: PDF colours and empty space; try sounds and map on the real device.
+
+
+### 2026-12-28 ChatGPT — محجوز: ChatGPT — survey-all
+Read-only numerical snapshots for VES, profile, earthing, IP, SP and the cross-hole reference only. Roll and repeat retain their own storage. No field acquisition. Review by Antigravity.

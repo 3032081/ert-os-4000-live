@@ -5214,6 +5214,49 @@ function settingsBack(){
   const T = S._setTrail || []; if(!T.length){ if(S.settingsPage !== 'home') openSettings('home'); return; }
   openModal(T[T.length - 1]);
 }
+// Read-only numerical snapshots. Never restore markup or run a measurement.
+function surveyArchive(id,b){
+  const ar=document.documentElement.lang==='ar';
+  const words=ar?['حفظ','استعادة','تصدير JSON','تم الحفظ','لا توجد نتيجة محفوظة','تعذر الحفظ','نتيجة محفوظة للقراءة فقط • التقرير غير متاح']:
+    ['Save','Restore','Export JSON','Saved','No saved result','Save failed','Read-only snapshot • Report unavailable'];
+  const panel=document.createElement('div');
+  panel.dataset.raw='1';
+  panel.innerHTML='<p>'+words[6]+'</p><div class="row" style="flex-wrap:wrap">'+words.slice(0,3).map(w=>'<button type="button" class="btn" data-help-key="surveyMethods">'+w+'</button>').join('')+'</div><output aria-live="polite"></output><pre dir="ltr" style="max-height:12rem;overflow:auto"></pre>';
+  b.querySelector('section').append(panel);
+  const [save,restore,exportBtn]=panel.querySelectorAll('button');
+  const status=panel.querySelector('output'), preview=panel.querySelector('pre');
+  let current;
+  function show(data){
+    current=data;
+    save.disabled=exportBtn.disabled=!data;
+    status.textContent='';
+    preview.textContent='';
+  }
+  panel.record=values=>show(values?{version:1,method:id,simulation:true,notice:surveyText(4),time:new Date().toISOString(),values}:null);
+  show(null);
+  const key=userKey('ert_survey_v1_'+id);
+  save.onclick=()=>{
+    try{localStorage.setItem(key,JSON.stringify(current));status.textContent=words[3];}
+    catch(e){status.textContent=words[5];}
+  };
+  restore.onclick=()=>{
+    try{
+      const d=JSON.parse(localStorage.getItem(key));
+      if(d?.version!==1||d.method!==id||d.simulation!==true||!d.values||typeof d.values!=='object'||!Number.isFinite(Date.parse(d.time))) throw Error();
+      show({...d,notice:surveyText(4)});
+      preview.textContent=JSON.stringify(current,null,2);
+    }catch(e){status.textContent=words[4];}
+  };
+  exportBtn.onclick=()=>dl('ERT-'+id+'-simulation.json',JSON.stringify(current,null,2));
+  panel.setAttribute('data-archive',id);
+  return panel;
+}
+function surveyRecord(node,values){
+  node.closest('section')?.querySelector('[data-archive]')?.record(values);
+}
+function surveyUnit(unit){
+  return document.documentElement.lang==='ar'?({'m':'م','Ω·m':'أوم·م','mV':'مللي فولت','mV/V':'مللي فولت/فولت','Ω':'أوم'})[unit]||unit:unit;
+}
 const SURVEY_LABELS = {
  "ar": [
   "طريقة المسح",
@@ -5709,7 +5752,7 @@ function profileView(t,b){
     <div class="row" style="flex-wrap:wrap"><label>${profileText(1)} <input id="profileDepth" data-help-key="surveyMethods" type="number" value="5" min=".25" max="100" step=".25"> m</label>
     <select id="profileModel" data-help-key="surveyMethods" aria-label="${surveyText(10)}"><option value="0">${profileText(3)}</option><option value="1">${profileText(4)}</option></select>
     <button type="button" class="btn" data-help-key="surveyMethods" onclick="runProfile()">${surveyText(5)}</button></div>
-    <div id="profileResult" aria-live="polite"></div><p>${surveyText(14)}</p></section>`;
+    <div id="profileResult" aria-live="polite"></div></section>`;
   document.getElementById('modalBg').classList.add('open');
 }
 function runProfile(){
@@ -5717,10 +5760,11 @@ function runProfile(){
   const depth=document.getElementById('profileDepth'), res=document.getElementById('profileResult');
   if(!depth.reportValidity() || !(+depth.value>0)) return;
   const readings=profileForward(+depth.value,document.getElementById('profileModel').value==='1');
+  surveyRecord(res,{depth_m:+depth.value,model:document.getElementById('profileModel').value,columns:['x_m','rho_ohm_m'],rows:readings.map(r=>[r.x,r.rho])});
   const hi=Math.max(...readings.map(q=>q.rho))*1.06, lo=Math.min(...readings.map(q=>q.rho))*.94;
   const xmax=readings.at(-1).x,x=p=>50+p*(550/xmax),y=v=>190-157*(v-lo)/(hi-lo);
   const p=readings.map(q=>[x(q.x),y(q.rho)]);
-  res.innerHTML=`<p>Wenner-Alpha · ${depth.value} m · ${readings.length}</p><svg viewBox="0 0 640 225" role="img" aria-label="${profileText(2)}" width="100%" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><path d="M50 28 V190 H610" fill="none" stroke="#496782"/><text x="6" y="35">${hi.toFixed(1)}</text><text x="6" y="189">${lo.toFixed(1)}</text><text x="6" y="18">Ω·m</text><text x="50" y="210">0 m</text><text x="560" y="210">${xmax.toFixed(1)} m</text><polyline points="${p.join(' ')}" fill="none" stroke="#58e5c2" stroke-width="3"/>${p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#b6f7e9"/>`).join('')}</svg><p>${profileText(5)}</p>`;
+  res.innerHTML=`<p>Wenner-Alpha · ${depth.value} ${surveyUnit('m')} · ${readings.length}</p><svg viewBox="0 0 640 225" role="img" aria-label="${profileText(2)}" width="100%" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><path d="M50 28 V190 H610" fill="none" stroke="#496782"/><text x="6" y="35">${hi.toFixed(1)}</text><text x="6" y="189">${lo.toFixed(1)}</text><text x="6" y="18">${surveyUnit('Ω·m')}</text><text x="50" y="210">0 m</text><text x="560" y="210">${xmax.toFixed(1)} ${surveyUnit('m')}</text><polyline points="${p.join(' ')}" fill="none" stroke="#58e5c2" stroke-width="3"/>${p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#b6f7e9"/>`).join('')}</svg><p>${profileText(5)}</p>`;
 }
 const ROLL_LABELS = {
  "ar": [
@@ -6069,9 +6113,9 @@ function rollChart(rows){
   if(!rows.length) return '';
   const xmax = Math.max(...rows.map(r=>r.distance)), zmax = Math.max(...rows.map(r=>r.depth));
   const x = d => 58+558*d/xmax, y = z => 22+136*z/zmax;
-  const marks = rows.map(r=>`<circle cx="${x(r.distance).toFixed(2)}" cy="${y(r.depth).toFixed(2)}" r="3" fill="#6eead0"><title>${r.rho.toFixed(2)} Ω·m</title></circle>`).join('');
+  const marks = rows.map(r=>`<circle cx="${x(r.distance).toFixed(2)}" cy="${y(r.depth).toFixed(2)}" r="3" fill="#6eead0"><title>${r.rho.toFixed(2)} ${surveyUnit('Ω·m')}</title></circle>`).join('');
   const ticks = [0,.25,.5,.75,1].map(t=>`<text x="${x(t*xmax)}" y="191" text-anchor="middle">${+(t*xmax).toFixed(1)}</text>`).join('');
-  return `<svg width="100%" viewBox="0 0 646 205" role="img" aria-label="${rollText(4)}" style="background:#0a1729;border-radius:12px;fill:#c4dcf3;font:12px system-ui" dir="ltr"><path d="M58 20 V170 H619" fill="none" stroke="#4a6886"/><text x="12" y="25">0 m</text><text x="4" y="159">${zmax.toFixed(1)} m</text><text x="624" y="191">m</text>${ticks}${marks}<text x="610" y="16" text-anchor="end">${rows[0].rho.toFixed(1)} Ω·m</text></svg>`;
+  return `<svg width="100%" viewBox="0 0 646 205" role="img" aria-label="${rollText(4)}" style="background:#0a1729;border-radius:12px;fill:#c4dcf3;font:12px system-ui" dir="ltr"><path d="M58 20 V170 H619" fill="none" stroke="#4a6886"/><text x="12" y="25">0 m</text><text x="4" y="159">${zmax.toFixed(1)} ${surveyUnit('m')}</text><text x="624" y="191">${surveyUnit('m')}</text>${ticks}${marks}<text x="610" y="16" text-anchor="end">${rows[0].rho.toFixed(1)} ${surveyUnit('Ω·m')}</text></svg>`;
 }
 function rollView(t,b){
   const p = ROLL56.load(), ctx = ROLL56.valid(p) ? ROLL56.segment(p,p.index) : null;
@@ -6084,7 +6128,7 @@ function rollView(t,b){
   const ll = pt => `<bdi>${pt.lat.toFixed(6)}, ${pt.lon.toFixed(6)}</bdi>`;
   const lines = segments.map(s=>`<tr><td>${s.index+1}</td><td>${s.first}–${s.last}</td><td>${ll(s.electrodes[0])}</td><td>${ll(s.electrodes.at(-1))}</td></tr>`).join('');
   b.innerHTML = `<section class="roll-view" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p>
-    <p><strong>${rollText(1)} ${p.index+1}</strong> · <bdi>E${ctx.first}–E${ctx.last}</bdi> · <bdi>${p.spacing.toFixed(3)} m</bdi> · Wenner-Alpha</p>
+    <p><strong>${rollText(1)} ${p.index+1}</strong> · <bdi>E${ctx.first}–E${ctx.last}</bdi> · <bdi>${p.spacing.toFixed(3)} ${surveyUnit('m')}</bdi> · Wenner-Alpha</p>
     <p>${rollText(5)} ${ll(ctx.electrodes[0])} · ${rollText(6)} ${ll(ctx.electrodes.at(-1))}</p>
     <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-help-key="surveyMethods" onclick="rollAction('save')" ${p.index<p.saved?'disabled':''}>${rollText(2)}</button>
     <button type="button" class="btn" data-help-key="surveyMethods" onclick="rollAction('next')" ${p.index>=p.saved||p.index+1>=ROLL56.limit?'disabled':''}>${rollText(3)}</button>
@@ -6174,8 +6218,8 @@ function earthingChart(rows) {
   const points = rows.map(({a,rho}) => [x(a),y(rho)]);
   return `<svg viewBox="0 0 640 220" width="100%" role="img" aria-label="${earthingText(5)}" style="background:#091728;border-radius:12px;fill:#c4dcf3;font:12px system-ui">
     <path d="M66 34 V176 H606" stroke="#416283" fill="none"/>
-    <text x="14" y="20">Ω·m</text><text x="56" y="38" text-anchor="end">${hi.toFixed(1)}</text>
-    <text x="56" y="176" text-anchor="end">${lo.toFixed(1)}</text><text x="615" y="199">m</text>
+    <text x="14" y="20">${surveyUnit('Ω·m')}</text><text x="56" y="38" text-anchor="end">${hi.toFixed(1)}</text>
+    <text x="56" y="176" text-anchor="end">${lo.toFixed(1)}</text><text x="615" y="199">${surveyUnit('m')}</text>
     ${ticks}<polyline fill="none" stroke="#58e5c2" stroke-width="3" points="${points.join(' ')}"/>
     ${points.map(([px,py]) => `<circle cx="${px}" cy="${py}" r="4" fill="#9df7e4"/>`).join('')}
   </svg>`;
@@ -6193,7 +6237,7 @@ function earthingView(t,b) {
       </select>
       <button type="button" class="btn" data-help-key="surveyMethods" onclick="runEarthing()">${surveyText(5)}</button>
     </div>
-    <div id="earthingResult" aria-live="polite"></div><p>${surveyText(14)}</p>
+    <div id="earthingResult" aria-live="polite"></div>
   </section>`;
   document.getElementById('modalBg').classList.add('open');
 }
@@ -6205,14 +6249,15 @@ async function runEarthing() {
   const model = document.getElementById('earthingModel');
   if(!result || !model || result.dataset.busy) return;
   const layered = model.value === 'layered';
-  result.dataset.busy = '1';
+  surveyRecord(result,null); result.dataset.busy = '1';
   result.textContent = surveyText(12);
   await new Promise(resolve => setTimeout(resolve,30));
   try {
     const {rows} = earthingForward(layered);
     if(rows.some(row => !Number.isFinite(row.rho) || row.rho<=0)) throw new Error('invalid resistivity');
+    surveyRecord(result,{layered,columns:['spacing_m','R_ohm','rho_ohm_m'],rows:rows.map(r=>[r.a,r.resistance,r.rho])});
     result.innerHTML = earthingChart(rows) + `<table><thead><tr>
-      <th>${earthingText(1)} (m)</th><th>${earthingText(3)} (Ω)</th><th>${surveyText(8)} (Ω·m)</th>
+      <th>${earthingText(1)} (${surveyUnit('m')})</th><th>${earthingText(3)} (${surveyUnit('Ω')})</th><th>${surveyText(8)} (${surveyUnit('Ω·m')})</th>
     </tr></thead><tbody>${rows.map(({a,resistance,rho}) =>
       `<tr><td>${a.toFixed(2)}</td><td>${resistance.toFixed(2)}</td><td>${rho.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
   } catch(error) {
@@ -6320,8 +6365,8 @@ function tlGraph(rows){
     return `<circle cx="${l+r.x/mx*548}" cy="${t+r.z/mz*210}" r="3" fill="${color}"/>`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${tlText(7)}" style="background:#091728;border-radius:12px;fill:#cee2fa;font:12px system-ui">
-    <path d="M${l} ${t} V234 H610" fill="none" stroke="#517090"/><text x="30" y="18">z (m)</text>
-    <text x="12" y="235">${mz.toFixed(1)}</text><text x="570" y="254">${mx.toFixed(1)} m</text>${points}</svg>
+    <path d="M${l} ${t} V234 H610" fill="none" stroke="#517090"/><text x="30" y="18">z (${surveyUnit('m')})</text>
+    <text x="12" y="235">${mz.toFixed(1)}</text><text x="570" y="254">${mx.toFixed(1)} ${surveyUnit('m')}</text>${points}</svg>
     <div dir="ltr" style="display:flex;justify-content:space-between">−${lim.toFixed(1)}%<span>0%</span>+${lim.toFixed(1)}%</div>
     <div style="height:8px;border-radius:5px;background:linear-gradient(90deg,#4196ff,#ebf0ff,#ff5041)"></div>`;
 }
@@ -6379,7 +6424,7 @@ async function tlRun(){
 function tlCsv(){
   const d=document.getElementById('tlResult')?.tlData || tlRestore(); if(!d) return;
   const rows=d.rows.map(r=>[r.key,r.x.toFixed(3),r.z.toFixed(3),r.rho0.toFixed(4),r.rho1.toFixed(4),r.pct.toFixed(3),d.time]);
-  dl('Time-lapse-simulation.csv','# SIMULATION — NOT FIELD RESULTS\nElectrodes,X_m,PseudoDepth_m,Baseline_Ohm_m,Repeat_Ohm_m,Change_pct,Simulation_time_UTC\n'+rows.map(r=>r.join(',')).join('\n'));
+  dl('Time-lapse-simulation.csv','# '+surveyText(4)+'\n# SIMULATION — NOT FIELD RESULTS\nElectrodes,X_m,PseudoDepth_m,Baseline_Ohm_m,Repeat_Ohm_m,Change_pct,Simulation_time_UTC\n'+rows.map(r=>r.join(',')).join('\n'));
 }
 
 const IP_SURVEY_LABELS = {
@@ -6516,16 +6561,17 @@ function surveyIpView(t,b){
   t.textContent=l[0];
   b.innerHTML=`<section class="ip-survey" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p><p>${l[1]}</p>
     <button type="button" class="btn" data-help-key="surveyMethods" onclick="runSurveyIp()">${l[2]}</button>
-    <div id="surveyIpBody" aria-live="polite"></div><p>${l[4]}</p><p>${surveyText(14)}</p></section>`;
+    <div id="surveyIpBody" aria-live="polite"></div><p>${l[4]}</p></section>`;
   document.getElementById('modalBg').classList.add('open');
 }
 function runSurveyIp(){
   const why=scanLocked(); if(why){ guardNote(why); return; }
   const l=ipLabels(), a=spM(), rows=ipRowsForSurvey(false), high=Math.max(...rows.map(r=>r.charge));
   const maxZ=Math.max(...rows.map(r=>r.z));
-  const plot=rows.map(r=>`<circle cx="${38+35*r.x}" cy="${28+156*r.z/maxZ}" r="7" fill="hsl(${230-230*Math.max(0,r.charge)/high},85%,55%)"><title>${r.charge.toFixed(2)} mV/V</title></circle>`).join('');
-  document.getElementById('surveyIpBody').innerHTML=`<svg viewBox="0 0 620 210" width="100%" role="img" aria-label="${l[3]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><text x="12" y="18">0 m</text><text x="530" y="18">${(15*a).toFixed(2)} m</text>${plot}<text x="16" y="204">0–${high.toFixed(1)} mV/V</text></svg>
-    <table><thead><tr><th>x (m)</th><th>z (m)</th><th>mV/V</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${(r.x*a).toFixed(2)}</td><td>${(r.z*a).toFixed(2)}</td><td>${r.charge.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
+  const plot=rows.map(r=>`<circle cx="${38+35*r.x}" cy="${28+156*r.z/maxZ}" r="7" fill="hsl(${230-230*Math.max(0,r.charge)/high},85%,55%)"><title>${r.charge.toFixed(2)} ${surveyUnit('mV/V')}</title></circle>`).join('');
+  surveyRecord(document.getElementById('surveyIpBody'),{columns:['x_m','z_m','charge_mV_V'],rows:rows.map(r=>[r.x*a,r.z*a,r.charge])});
+  document.getElementById('surveyIpBody').innerHTML=`<svg viewBox="0 0 620 210" width="100%" role="img" aria-label="${l[3]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><text x="12" y="18">0 m</text><text x="530" y="18">${(15*a).toFixed(2)} ${surveyUnit('m')}</text>${plot}<text x="16" y="204">0–${high.toFixed(1)} ${surveyUnit('mV/V')}</text></svg>
+    <table><thead><tr><th>x (${surveyUnit('m')})</th><th>z (${surveyUnit('m')})</th><th>${surveyUnit('mV/V')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${(r.x*a).toFixed(2)}</td><td>${(r.z*a).toFixed(2)}</td><td>${r.charge.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
 }
 const SP_SURVEY_LABELS = {
  "ar": [
@@ -6646,7 +6692,7 @@ function surveySpView(t,b){
   t.textContent=l[0];
   b.innerHTML=`<section class="sp-survey" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p><p>${l[1]}</p>
     <button type="button" class="btn" data-help-key="surveyMethods" onclick="runSurveySp()">${l[2]}</button>
-    <div id="surveySpBody" aria-live="polite"></div><p>${surveyText(14)}</p><p><a href="https://doi.org/10.1038/s41598-023-39672-8" target="_blank" rel="noopener noreferrer">Mehanee et al. (2023) · Eq. 1</a></p></section>`;
+    <div id="surveySpBody" aria-live="polite"></div><p><a href="https://doi.org/10.1038/s41598-023-39672-8" target="_blank" rel="noopener noreferrer">Mehanee et al. (2023) · Eq. 1</a></p></section>`;
   document.getElementById('modalBg').classList.add('open');
 }
 function runSurveySp(){
@@ -6654,8 +6700,9 @@ function runSurveySp(){
   const l=spLabels(),a=spM(),ref=-10*a,h=2*a,rows=spCurve(h,100,a,ref);
   const lim=Math.max(...rows.map(r=>Math.abs(r.mv)))||1;
   const points=rows.map((r,i)=>[44+i*26,110-r.mv*78/lim]);
-  document.getElementById('surveySpBody').innerHTML=`<p>${l[3]} <bdi>${ref.toFixed(2)} m</bdi> · h = ${h.toFixed(2)} m</p><svg viewBox="0 0 620 225" width="100%" role="img" aria-label="${l[0]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><path d="M42 110 H581" stroke="#406482"/><text x="8" y="24">mV</text><text x="8" y="114">0</text><polyline fill="none" stroke="#5addc8" stroke-width="3" points="${points.join(' ')}"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#d2fff6"/>`).join('')}<text x="50" y="207">${ref.toFixed(2)} m</text><text x="520" y="207">${(-ref).toFixed(2)} m</text></svg>
-    <table><thead><tr><th>x (m)</th><th>ΔV (mV)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.x.toFixed(2)}</td><td>${r.mv.toFixed(3)}</td></tr>`).join('')}</tbody></table>`;
+  surveyRecord(document.getElementById('surveySpBody'),{ref_m:ref,h_m:h,columns:['x_m','potential_mV'],rows:rows.map(r=>[r.x,r.mv])});
+  document.getElementById('surveySpBody').innerHTML=`<p>${l[3]} <bdi>${ref.toFixed(2)} ${surveyUnit('m')}</bdi> · h = ${h.toFixed(2)} ${surveyUnit('m')}</p><svg viewBox="0 0 620 225" width="100%" role="img" aria-label="${l[0]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:12px system-ui"><path d="M42 110 H581" stroke="#406482"/><text x="8" y="24">${surveyUnit('mV')}</text><text x="8" y="114">0</text><polyline fill="none" stroke="#5addc8" stroke-width="3" points="${points.join(' ')}"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#d2fff6"/>`).join('')}<text x="50" y="207">${ref.toFixed(2)} ${surveyUnit('m')}</text><text x="520" y="207">${(-ref).toFixed(2)} ${surveyUnit('m')}</text></svg>
+    <table><thead><tr><th>x (${surveyUnit('m')})</th><th>ΔV (${surveyUnit('mV')})</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.x.toFixed(2)}</td><td>${r.mv.toFixed(3)}</td></tr>`).join('')}</tbody></table>`;
 }
 const CROSS_SURVEY_LABELS = {
  "ar": [
@@ -6804,12 +6851,13 @@ function crossholeReference(rho,A,B,M,N){
 function crossholeStudy(t,b){
   const l=crossLabels(), a={x:0,z:2}, b1={x:8,z:2}, m={x:0,z:4}, n={x:8,z:4};
   const v=crossholeReference(100,a,b1,m,n);
+  b.study={reference_only:true,electrodes_m:[a,b1,m,n],rho_ohm_m:100,R_ohm:v};
   t.textContent=l[0];
   b.innerHTML=`<section class="crosshole-study" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p><p>${l[1]}</p><p>${l[2]}. ${l[3]}.</p>
     <div style="max-width:680px"><svg viewBox="0 0 640 280" width="100%" role="img" aria-label="${l[0]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:15px system-ui"><path d="M80 56 H560" stroke="#dcbe81" stroke-width="3"/><path d="M160 56 V248 M480 56 V248" stroke="#729dbe" stroke-width="6"/>
     <path d="M160 117 H480 M160 199 H480" stroke="#496782" stroke-dasharray="7 7"/><g fill="#65e0c5"><circle cx="160" cy="117" r="9"/><circle cx="480" cy="117" r="9"/><circle cx="160" cy="199" r="9"/><circle cx="480" cy="199" r="9"/></g>
-    <text x="131" y="121">A</text><text x="504" y="121">B</text><text x="131" y="203">M</text><text x="504" y="203">N</text><text x="281" y="47">8.0 m</text><text x="547" y="121">2 m</text><text x="547" y="203">4 m</text></svg></div>
-    <p>${l[4]} · <bdi>100 Ω·m · ΔV/I = ${v.toFixed(4)} Ω</bdi></p><p>${l[5]}.</p></section>`;
+    <text x="131" y="121">A</text><text x="504" y="121">B</text><text x="131" y="203">M</text><text x="504" y="203">N</text><text x="281" y="47">8.0 ${surveyUnit('m')}</text><text x="547" y="121">2 ${surveyUnit('m')}</text><text x="547" y="203">4 ${surveyUnit('m')}</text></svg></div>
+    <p>${l[4]} · <bdi>100 Ω·m · ΔV/I = ${v.toFixed(4)} ${surveyUnit('Ω')}</bdi></p><p>${l[5]}.</p></section>`;
   document.getElementById('modalBg').classList.add('open');
 }
 const SURVEY_METHODS = {
@@ -6854,7 +6902,7 @@ function vesChart(g, step){
   const points=g.rhoa.map((v,i)=>[x(g.half[i]),y(v)]);
   const xticks=g.half.map(a=>`<text x="${x(a)}" y="${H-18}" text-anchor="middle">${+(a*step).toFixed(2)}</text>`).join('');
   const yticks=[lo,Math.sqrt(lo*hi),hi].map(v=>`<path d="M72 ${y(v)} H610" stroke="#294668"/><text x="66" y="${y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" dir="ltr" role="img" aria-label="${surveyText(16)}" style="background:#091728;border-radius:12px;fill:#c4dcf3;font:12px system-ui"><text x="20" y="23">Ω·m</text>${yticks}<polyline points="${points.join(' ')}" fill="none" stroke="#58e5c2" stroke-width="3"/>${points.map(([px,py])=>`<circle cx="${px}" cy="${py}" r="4" fill="#9df7e4"/>`).join('')}${xticks}<text x="614" y="${H-18}">m</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" dir="ltr" role="img" aria-label="${surveyText(16)}" style="background:#091728;border-radius:12px;fill:#c4dcf3;font:12px system-ui"><text x="20" y="23">${surveyUnit('Ω·m')}</text>${yticks}<polyline points="${points.join(' ')}" fill="none" stroke="#58e5c2" stroke-width="3"/>${points.map(([px,py])=>`<circle cx="${px}" cy="${py}" r="4" fill="#9df7e4"/>`).join('')}${xticks}<text x="614" y="${H-18}">${surveyUnit('m')}</text></svg>`;
 }
 function vesView(t,b){
   t.textContent=surveyText(3);
@@ -6864,7 +6912,7 @@ function vesView(t,b){
     <button type="button" class="btn" data-help-key="surveyMethods" onclick="runVes(false)">${surveyText(5)}</button>
     <button type="button" class="btn" data-help-key="surveyMethods" onclick="runVes(true)">${surveyText(6)}</button></div>
     <div id="vesResult" aria-live="polite"></div>
-    <p>${surveyText(14)}</p></section>`;
+    </section>`;
   document.getElementById('modalBg').classList.add('open');
 }
 async function runVes(invert){
@@ -6872,17 +6920,20 @@ async function runVes(invert){
   const result=document.getElementById('vesResult'), model=document.getElementById('vesModel');
   if(!result || !model || result.dataset.busy || (invert && INV_BG.busy())) return;
   const step=spM(), layered=model.value==='1';
-  result.dataset.busy='1'; result.textContent=surveyText(12);
+  surveyRecord(result,null); result.dataset.busy='1'; result.textContent=surveyText(12);
   await new Promise(resolve=>setTimeout(resolve,30));
   try{
     const g=vesForward(layered);
+    const archive={layered,half_spacing_m:g.half.map(x=>x*step),rho_ohm_m:Array.from(g.rhoa)};
+    surveyRecord(result,archive);
     result.innerHTML=vesChart(g,step)+`<div class="row" style="flex-wrap:wrap"><span>${surveyText(7)} (AB/2)</span><span>${surveyText(8)} (ρa)</span></div>`;
     if(invert){
       const o=await INV_BG.run({N:g.N,quads:g.quads,rhoa:g.rhoa,per:.5,err:.03,maxIter:6});
       if(!o) return;
+      surveyRecord(result,{...archive,inversion:{depth_m:Array.from(o.zs,z=>z*step),width:o.X,rho_ohm_m:Array.from(o.rho),rms:o.rms}});
       const rows=o.zs.slice(0,-1).map((z,i)=>{
         const v=o.rho.slice(i*o.X,(i+1)*o.X).sort((a,b)=>a-b);
-        return `<tr><td>${(z*step).toFixed(2)}–${(o.zs[i+1]*step).toFixed(2)} m</td><td>${v[v.length>>1].toFixed(2)} Ω·m</td></tr>`;
+        return `<tr><td>${(z*step).toFixed(2)}–${(o.zs[i+1]*step).toFixed(2)} ${surveyUnit('m')}</td><td>${v[v.length>>1].toFixed(2)} ${surveyUnit('Ω·m')}</td></tr>`;
       });
       result.insertAdjacentHTML('beforeend',`<p>${surveyText(17)} · RMS ${Number(o.rms).toFixed(3)}</p><table><tbody>${rows.join('')}</tbody></table>`);
     }
@@ -6905,12 +6956,12 @@ function openModal(id){
   if(id === 'surveyMethods'){ surveyMethods(t,b); return; }
   if(id === 'roll'){ rollView(t,b); return; }
   if(id === 'timelapse'){ timeLapseView(t,b); return; }
-  if(id === 'earthing'){ earthingView(t,b); return; }
-  if(id === 'ip'){ surveyIpView(t,b); return; }
-  if(id === 'sp'){ surveySpView(t,b); return; }
-  if(id === 'crosshole'){ crossholeStudy(t,b); return; }
-  if(id === 'ves'){ vesView(t,b); return; }
-  if(id === 'profile'){ profileView(t,b); return; }
+  if(id === 'earthing'){ earthingView(t,b); surveyArchive(id,b); return; }
+  if(id === 'ip'){ surveyIpView(t,b); surveyArchive(id,b); return; }
+  if(id === 'sp'){ surveySpView(t,b); surveyArchive(id,b); return; }
+  if(id === 'crosshole'){ crossholeStudy(t,b); surveyArchive(id,b).record(b.study); return; }
+  if(id === 'ves'){ vesView(t,b); surveyArchive(id,b); return; }
+  if(id === 'profile'){ profileView(t,b); surveyArchive(id,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
   if(id === 'tomo'){
@@ -14472,6 +14523,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','حفظ واستعادة وتصدير لقطات نتائج المحاكاة','Save, restore and export simulation snapshots'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
