@@ -8979,6 +8979,7 @@ function setLanguage(lang){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-work-label]').forEach(el=>el.textContent=(WORK_LABELS[lang]||WORK_LABELS.en)[el.dataset.workLabel]);
   if(typeof buildScenSelects==='function') buildScenSelects();
+  if(typeof markPreset==='function') markPreset();
   document.querySelectorAll('[data-survey-label]').forEach(el=>el.textContent=(SURVEY_LABELS[lang]||SURVEY_LABELS.en)[el.dataset.surveyLabel]);
   document.documentElement.dir = t.dir; SCR.paint();
   populateLangSelects();
@@ -10235,6 +10236,14 @@ function markPreset(){
   document.querySelectorAll('[data-sp-mode]').forEach(b => {
     const m = b.getAttribute('data-sp-mode'), on = m === 'map3d' ? _spWantMap3D : m === S.preset;
     b.classList.toggle('active', on); if(m !== 'map3d' && !b.classList.contains('sp-pill')) b.classList.toggle('on', on);
+  });
+  const wp = S.preset && SP_PRESETS[S.preset];
+  const wTxt = wp ? workText(wp.i) : (S.arr === 'full_matrix' ? workText(16) : workText(15));
+  document.querySelectorAll('[data-work-label="15"]').forEach(el => {
+    el.textContent = wTxt;
+    const btn = el.closest('button');
+    if(btn && !btn.classList.contains('sp-pill')) btn.classList.toggle('on', !!(wp || S.arr === 'full_matrix'));
+    if(btn && btn.classList.contains('sp-pill')) btn.classList.toggle('active', !!(wp || S.arr === 'full_matrix'));
   });
 }
 function restoreView(v){
