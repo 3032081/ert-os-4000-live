@@ -10144,19 +10144,30 @@ const MCU_HUB = (() => {
 
   // Real USB Vendor ID / Product ID driver knowledge base for automatic chip & driver identification
   const DRIVER_DB = [
-    { vid:0x1A86, pids:[0x7523,0x5523,0x55D4,0x55D3], chip:'WCH CH340 / CH341 / CH9102', family:'USB-UART', winDrv:'CH341SER.INF (WCH Official USB-SERIAL)', url:'https://www.wch-ic.com/downloads/CH341SER_EXE.html', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','fiber','extra'] },
-    { vid:0x10C4, pids:[0xEA60,0xEA70,0xEA71],        chip:'Silicon Labs CP2102 / CP2104 / CP210x', family:'USB-UART', winDrv:'silabser.inf (CP210x Universal Windows Driver)', url:'https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','fiber','extra'] },
-    { vid:0x0403, pids:[0x6001,0x6010,0x6011,0x6014,0x6015], chip:'FTDI FT232R / FT2232H / FT232H', family:'USB-UART / SPI-I2C', winDrv:'ftdibus.inf + ftdiport.inf (FTDI CDM Certified)', url:'https://ftdichip.com/drivers/vcp-drivers/', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','can','fiber','extra'] },
-    { vid:0x0483, pids:[0x5740,0x3748,0x374B,0x374E,0xDF11], chip:'STMicroelectronics STM32 VCP / ST-Link', family:'STM32 ARM Cortex-M', winDrv:'stmcdc.inf + stlink_winusb.inf (STM32 VCP/STSW)', url:'https://www.st.com/en/development-tools/stsw-stm32102.html', baud:115200, framing:'8N1', modes:['usb','can','fiber'] },
-    { vid:0x303A, pids:[0x1001,0x0002,0x0009,0x4001], chip:'Espressif ESP32-S2 / ESP32-S3 / ESP32-C3', family:'ESP32 Native USB-JTAG/CDC', winDrv:'usbser.sys (Windows Built-in CDC ACM + Espressif JTAG)', url:'https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/get-started/establish-serial-connection.html', baud:115200, framing:'8N1', modes:['usb','wifi','ble','can'] },
-    { vid:0x2341, pids:[0x0043,0x0042,0x0010,0x003D,0x003E], chip:'Arduino Uno / Mega 2560 / Due', family:'AVR / SAM3X MCU', winDrv:'arduino.inf (Arduino Certified USB CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232','rs485'] },
-    { vid:0x2A03, pids:[0x0043,0x0042],               chip:'Arduino.org Mega / Uno', family:'AVR MCU', winDrv:'arduino.inf (Arduino USB CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232'] },
-    { vid:0x2E8A, pids:[0x0005,0x000A,0x000F],        chip:'Raspberry Pi Pico RP2040 / RP2350', family:'RP2040 Dual-Core', winDrv:'usbser.sys (Built-in USB CDC ACM)', url:'https://www.raspberrypi.com/documentation/microcontrollers/', baud:115200, framing:'8N1', modes:['usb','can','extra'] },
-    { vid:0x067B, pids:[0x2303,0x23A3,0x23C3],        chip:'Prolific PL2303 / PL2303GC', family:'USB-RS232/485', winDrv:'ser2pl.inf (Prolific PL2303 Windows Driver)', url:'https://www.prolific.com.tw/', baud:9600, framing:'8N1', modes:['usb','rs232','rs485','fiber'] },
-    { vid:0x1D50, pids:[0x606F,0x606E],               chip:'CANable / candleLight (gs_usb / SLCAN)', family:'USB-CAN / CAN-FD', winDrv:'winusb.sys / usbser.sys (CANable SLCAN/gs_usb)', url:'https://canable.io/', baud:115200, framing:'SLCAN', modes:['can','usb'] },
-    { vid:0x0C72, pids:[0x000C,0x0012],               chip:'PEAK PCAN-USB / PCAN-USB FD', family:'Industrial CAN-FD', winDrv:'pcan_usb.inf (PEAK-System Driver)', url:'https://www.peak-system.com/', baud:500000, framing:'CAN-FD', modes:['can'] },
-    { vid:0x04D8, pids:[0x00DD,0x00DF,0x000A],        chip:'Microchip PIC / MCP2221 / MCP2515', family:'USB-HID / I2C / CAN', winDrv:'mchpcdc.inf / WinUSB HID', url:'https://www.microchip.com/', baud:115200, framing:'8N1', modes:['usb','can','extra'] },
-    { vid:0x16C0, pids:[0x0483,0x05DF],               chip:'Teensy / Lawicel CANUSB', family:'ARM Cortex-M7 / CAN', winDrv:'usbser.sys (Teensy CDC / Lawicel)', url:'https://www.pjrc.com/teensy/', baud:115200, framing:'8N1', modes:['usb','can','extra'] }
+    // Arduino (AVR, SAMD, Renesas R4, RP2040, ESP32, Giga)
+    { cat:'arduino', vid:0x2341, pids:[0x0043,0x0001],                    chip:'Arduino Uno R3 (ATmega328P / 16U2)', family:'Arduino AVR', winDrv:'arduino.inf (Arduino Official USB CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232','rs485'] },
+    { cat:'arduino', vid:0x2341, pids:[0x0042,0x0010,0x0044],             chip:'Arduino Mega 2560 / Mega ADK', family:'Arduino AVR', winDrv:'arduino.inf (Arduino Mega 2560 CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232','rs485'] },
+    { cat:'arduino', vid:0x2341, pids:[0x0036,0x8036,0x0037,0x8037],      chip:'Arduino Leonardo / Micro (ATmega32U4)', family:'Arduino AVR USB', winDrv:'arduino.inf (Arduino CDC ACM)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232'] },
+    { cat:'arduino', vid:0x2341, pids:[0x003D,0x003E],                    chip:'Arduino Due (SAM3X8E Prog / Native)', family:'Arduino ARM SAM3X', winDrv:'arduino.inf (BOSSA / Native CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','can'] },
+    { cat:'arduino', vid:0x2341, pids:[0x0058,0x8057,0x805A,0x804D,0x804E,0x804F,0x8054], chip:'Arduino Nano Every / Nano 33 IoT / BLE / MKR / Zero', family:'Arduino Nano & MKR', winDrv:'arduino.inf + usbser.sys (SAMD/nRF52840/ATmega4809)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','ble','wifi'] },
+    { cat:'arduino', vid:0x2341, pids:[0x0069,0x1002,0x0070,0x0266],      chip:'Arduino Uno R4 (Minima/WiFi) / Nano ESP32 / Giga R1', family:'Arduino R4 / ESP32 / H7', winDrv:'usbser.sys + arduino-renesas/esp32 INF', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','wifi','ble','can'] },
+    { cat:'arduino', vid:0x2A03, pids:[0x0043,0x0042,0x0036,0x003D],      chip:'Arduino.org Uno / Mega / Leonardo / Due', family:'Arduino.org', winDrv:'arduino.inf (Arduino USB CDC)', url:'https://www.arduino.cc/en/software', baud:115200, framing:'8N1', modes:['usb','rs232'] },
+    { cat:'arduino', vid:0x1B4F, pids:[0x9206,0x9204,0x0016],             chip:'SparkFun Pro Micro / RedBoard / SAMD', family:'Arduino Compatible', winDrv:'sparkfun.inf / usbser.sys', url:'https://learn.sparkfun.com/tutorials/pro-micro--fio-v3-hookup-guide', baud:115200, framing:'8N1', modes:['usb','rs232'] },
+    { cat:'arduino', vid:0x239A, pids:[0x800B,0x801B,0x8022,0x80F4],      chip:'Adafruit Feather / Metro / QT Py', family:'Arduino Compatible', winDrv:'adafruit.inf / usbser.sys (UF2 + CDC)', url:'https://learn.adafruit.com/', baud:115200, framing:'8N1', modes:['usb','ble','wifi'] },
+    // ESP (ESP8266, ESP32, ESP32-S2, ESP32-S3, ESP32-C3, ESP32-C6, ESP32-H2)
+    { cat:'esp',     vid:0x303A, pids:[0x1001,0x0002,0x0009,0x4001,0x1002,0x80D1], chip:'Espressif ESP32-S2 / S3 / C3 / C6 / H2 (Native USB)', family:'Espressif ESP32 Native', winDrv:'usbser.sys + Espressif USB-JTAG/Serial (WinUSB)', url:'https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/get-started/establish-serial-connection.html', baud:115200, framing:'8N1', modes:['usb','wifi','ble','can'] },
+    { cat:'uart',    vid:0x1A86, pids:[0x7523,0x5523,0x55D4,0x55D3,0x7522,0x55D2], chip:'WCH CH340 / CH341 / CH343 / CH9102 (ESP8266 / ESP32 / Arduino Clone)', family:'USB-UART (CH34x)', winDrv:'CH341SER.INF (WCH Official USB-SERIAL)', url:'https://www.wch-ic.com/downloads/CH341SER_EXE.html', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','wifi','fiber','extra'] },
+    { cat:'uart',    vid:0x10C4, pids:[0xEA60,0xEA70,0xEA71],             chip:'Silicon Labs CP2102 / CP2102N / CP2104 / CP2108 (ESP32 DevKit / NodeMCU)', family:'USB-UART (CP210x)', winDrv:'silabser.inf (CP210x Universal Windows Driver)', url:'https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','wifi','fiber','extra'] },
+    { cat:'uart',    vid:0x0403, pids:[0x6001,0x6010,0x6011,0x6014,0x6015], chip:'FTDI FT232R / FT2232H / FT232H / ESP-Prog', family:'USB-UART / JTAG', winDrv:'ftdibus.inf + ftdiport.inf (FTDI CDM Certified)', url:'https://ftdichip.com/drivers/vcp-drivers/', baud:115200, framing:'8N1', modes:['usb','rs232','rs485','can','fiber','extra'] },
+    { cat:'uart',    vid:0x067B, pids:[0x2303,0x23A3,0x23C3,0x23D3],      chip:'Prolific PL2303 / PL2303TA / PL2303GC / GS', family:'USB-RS232/485', winDrv:'ser2pl.inf (Prolific PL2303 Windows Driver)', url:'https://www.prolific.com.tw/', baud:9600, framing:'8N1', modes:['usb','rs232','rs485','fiber'] },
+    { cat:'uart',    vid:0x04B4, pids:[0x0002,0x0003,0xF232],             chip:'Cypress / Infineon CY7C65213 USB-UART', family:'USB-UART', winDrv:'cyusb3.inf / usbser.sys', url:'https://www.infineon.com/', baud:115200, framing:'8N1', modes:['usb','rs232','rs485'] },
+    // STM32, RP2040, Teensy, PIC, CAN
+    { cat:'arm',     vid:0x0483, pids:[0x5740,0x3748,0x374B,0x374E,0x374F,0x3753,0xDF11], chip:'STMicroelectronics STM32 VCP / ST-Link V2-V3 / DFU', family:'STM32 ARM Cortex-M', winDrv:'stmcdc.inf + stlink_winusb.inf (STM32 VCP/STSW)', url:'https://www.st.com/en/development-tools/stsw-stm32102.html', baud:115200, framing:'8N1', modes:['usb','can','fiber'] },
+    { cat:'arm',     vid:0x2E8A, pids:[0x0005,0x000A,0x000F,0x0003],      chip:'Raspberry Pi Pico RP2040 / Pico 2 RP2350', family:'RP2040 / RP2350', winDrv:'usbser.sys (Built-in USB CDC ACM)', url:'https://www.raspberrypi.com/documentation/microcontrollers/', baud:115200, framing:'8N1', modes:['usb','can','extra'] },
+    { cat:'arm',     vid:0x16C0, pids:[0x0483,0x0487,0x05DF],             chip:'Teensy 3.x / 4.0 / 4.1 / Lawicel CANUSB', family:'ARM Cortex-M7 / CAN', winDrv:'usbser.sys (Teensy CDC / Lawicel)', url:'https://www.pjrc.com/teensy/', baud:115200, framing:'8N1', modes:['usb','can','extra'] },
+    { cat:'arm',     vid:0x04D8, pids:[0x00DD,0x00DF,0x000A],             chip:'Microchip PIC / MCP2200 / MCP2221 / MCP2515', family:'USB-HID / I2C / CAN', winDrv:'mchpcdc.inf / WinUSB HID', url:'https://www.microchip.com/', baud:115200, framing:'8N1', modes:['usb','can','extra'] },
+    { cat:'can',     vid:0x1D50, pids:[0x606F,0x606E],                    chip:'CANable / candleLight (gs_usb / SLCAN)', family:'USB-CAN / CAN-FD', winDrv:'winusb.sys / usbser.sys (CANable SLCAN/gs_usb)', url:'https://canable.io/', baud:115200, framing:'SLCAN', modes:['can','usb'] },
+    { cat:'can',     vid:0x0C72, pids:[0x000C,0x0012],                    chip:'PEAK PCAN-USB / PCAN-USB FD', family:'Industrial CAN-FD', winDrv:'pcan_usb.inf (PEAK-System Driver)', url:'https://www.peak-system.com/', baud:500000, framing:'CAN-FD', modes:['can'] }
   ];
 
   const DEFAULT_CFG = {
@@ -10203,6 +10214,7 @@ const MCU_HUB = (() => {
   let state = {
     status: 'disconnected', // disconnected | scanning | installing | connected
     activeMode: cfg.mode || 'all',
+    drvFilter: 'all',
     activeDevice: null,
     isSimulated: false,
     progress: 0,
@@ -11210,7 +11222,36 @@ const MCU_HUB = (() => {
       </div>
 
       ${instHtml}
+
+      <div class="card gold" style="gap:8px">
+        <div class="card-h" style="color:var(--gold2)">
+          <span>📚 مكتبة تعريفات الميكروكنترولر (Arduino / ESP / USB-UART / STM32 / CAN)</span>
+          <span class="mono" style="font-size:10.5px;color:#7dd3fc">${DRIVER_DB.length} تعريف</span>
+        </div>
+        <div class="row" style="gap:5px;flex-wrap:wrap">
+          ${[['all','الكل'],['arduino','Arduino بأنواعه'],['esp','ESP32 / ESP8266'],['uart','CH340 / CP210x / FTDI / PL2303'],['arm','STM32 / RP2040 / Teensy'],['can','CAN-FD']].map(([k, lbl]) => `<button type="button" onclick="MCU_HUB.setDrvFilter('${k}')" class="btn ${state.drvFilter===k?'btn-gold':''}" style="min-height:30px;padding:3px 10px;font-size:11px">${lbl}</button>`).join('')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;max-height:210px;overflow:auto">
+          ${DRIVER_DB.map((d, idx) => ({ d, idx })).filter(({ d }) => state.drvFilter==='all' || d.cat===state.drvFilter || (state.drvFilter==='esp' && d.cat==='uart' && /ESP/i.test(d.chip))).map(({ d, idx }) => `<div class="mcu-dev-row" style="border-color:rgba(251,191,36,.25)">
+            <div>
+              <b style="color:#fef08a;font-size:11.5px">${_safe(d.chip)}</b>
+              <div class="mono" style="font-size:10px;color:#7dd3fc">VID:${_hex4(d.vid)} • PIDs:${d.pids.map(_hex4).join('/')} • ${_safe(d.winDrv)}</div>
+            </div>
+            <div class="row" style="gap:5px;flex-shrink:0">
+              <button type="button" onclick="MCU_HUB.downloadDriverFromDb(${idx})" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:10.5px">📥 مساعد ويندوز</button>
+              ${d.url?`<a href="${d.url}" target="_blank" rel="noopener noreferrer" class="btn" style="min-height:28px;padding:2px 8px;font-size:10.5px;text-decoration:none">🌐 الرسمي</a>`:''}
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
     </div>`;
+  }
+
+  function setDrvFilter(f){ state.drvFilter = f || 'all'; refreshModalIfOpen(); }
+  function downloadDriverFromDb(idx){
+    const d = DRIVER_DB[idx];
+    if(!d) return;
+    downloadWindowsAutoDriverPack({ name: d.chip, chip: d.chip, winDrv: d.winDrv, vid: d.vid, pid: d.pids[0], mode: (d.modes && d.modes[0]) || 'usb' });
   }
 
   // Browser hardware plug-in auto-listener (auto-detects USB/Serial plug-in events)
@@ -11228,7 +11269,7 @@ const MCU_HUB = (() => {
 
   return {
     renderModal, startSearch, connectDiscovered, disconnect, testAutoInstallDemo,
-    setMode, updateCfg, sendSafeCommand, downloadWindowsAutoDriverPack, removeInstalled,
+    setMode, setDrvFilter, downloadDriverFromDb, updateCfg, sendSafeCommand, downloadWindowsAutoDriverPack, removeInstalled,
     clearLogs: () => { state.logs = []; refreshModalIfOpen(); },
     getDiscovered: i => state.discovered[i],
     getInstalled: i => installed[i],
@@ -14961,7 +15002,7 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   Object.assign(EN, {"أمثلة ميدانية لا تحدد المادة وحدها":"Field examples alone cannot identify the material","طين 1–15 / خزان مائي 12–15 (Zarif 2022)":"Clay 1–15 / Aquifer 12–15 (Zarif 2022)","حجر جيري متشقق 11–93 (Ammar 2018)":"Fractured limestone 11–93 (Ammar 2018)","حجر رملي مشبع 130–150 (Zarif 2022)":"Saturated sandstone 130–150 (Zarif 2022)","فوق كهف >830 (El-Qady 2005)":"Above a cave >830 (El-Qady 2005)","صخر مضيف 1100–9000 (Seimetz 2023)":"Host rock 1100–9000 (Seimetz 2023)","أمثلة ميدانية لا تحدد المادة وحدها · عرق ذهب >1000 Ω·m, IP >30 mV/V (Moreira 2016) · صخر مضيف 1100–9000 Ω·m (Seimetz 2023).":"Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).","أمثلة ميدانية لا تحدد المادة وحدها · فوق كهف >830 Ω·m (El-Qady 2005).":"Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).","أمثلة ميدانية لا تحدد المادة وحدها · خزان مائي 12–15 Ω·m / طين 1–15 Ω·m / حجر رملي مشبع 130–150 Ω·m (Zarif 2022).":"Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).","أمثلة ميدانية لا تحدد المادة وحدها · كبريتيدات فلزية <1 Ω·m (Loke 2015).":"Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).","لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها.":"No fixed threshold · Field examples alone cannot identify the material."});
-  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result"});
+  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result","📚 مكتبة تعريفات الميكروكنترولر (Arduino / ESP / USB-UART / STM32 / CAN)":"📚 MCU Driver Catalog (Arduino / ESP / USB-UART / STM32 / CAN)","تعريف":"drivers","الكل":"All","Arduino بأنواعه":"All Arduino","📥 مساعد ويندوز":"📥 Win Helper","🌐 الرسمي":"🌐 Official"});
   const OTHER = { fr:{
     "Field examples alone cannot identify the material":"Les exemples de terrain ne suffisent pas à identifier le matériau","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argile 1–15 / Aquifère 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcaire fracturé 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Grès saturé 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Au-dessus d’une grotte >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roche encaissante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Filon aurifère >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roche encaissante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Au-dessus d’une grotte >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Aquifère 12–15 Ω·m / Argile 1–15 Ω·m / Grès saturé 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Sulfures métalliques <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Pas de seuil fixe · Les exemples de terrain ne suffisent pas à identifier le matériau.",
     "Buried chambers and walls":"Chambres et murs enfouis","Utility pipes and tunnels":"Conduites et galeries techniques","Fractures and faults":"Fractures et failles","Depth to bedrock for foundations":"Profondeur du substratum pour les fondations","Cavities and subsidence":"Cavités et affaissements","Seawater intrusion":"Intrusion marine","Dam and embankment seepage":"Infiltrations dans les barrages et digues","Landfills and soil contamination":"Décharges et pollution des sols","Landslides":"Glissements de terrain","Sand, gravel and quarries":"Sable, gravier et carrières","Ground model (simulation)":"Modèle du sous-sol (simulation)","All work types":"Tous les types de travaux","Full Matrix — all readings":"Full Matrix — toutes les mesures","Approximate simulation, not a field result":"Simulation approximative, pas un résultat de terrain",
