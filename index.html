@@ -5515,7 +5515,163 @@ const SURVEY_LABELS = {
  ]
 };
 const surveyText = i => (SURVEY_LABELS[document.documentElement.lang] || SURVEY_LABELS.en)[i];
+const CROSS_SURVEY_LABELS = {
+ "ar": [
+  "بين بئرين Cross-hole",
+  "دراسة دعم الأقطاب المدفونة",
+  "المحرك الحالي يحسب أقطاب السطح",
+  "هندسة بين بئرين تحتاج محركًا يدعم أعماق الأقطاب",
+  "مرجع الأرض المتجانسة",
+  "تحتاج دائرة وأقطابًا خاصة لم تُحدد بعد"
+ ],
+ "en": [
+  "Cross-hole",
+  "Study of support for buried electrodes",
+  "The current solver models surface electrodes",
+  "Cross-hole geometry requires a solver that supports electrode depths",
+  "Homogeneous earth reference",
+  "Requires a special circuit and electrodes, yet to be specified"
+ ],
+ "fr": [
+  "Entre deux forages (Cross-hole)",
+  "Étude de la prise en charge des électrodes enterrées",
+  "Le solveur actuel modélise les électrodes de surface",
+  "La géométrie entre forages nécessite un solveur tenant compte de la profondeur des électrodes",
+  "Référence en terrain homogène",
+  "Circuit et électrodes spécifiques requis, à définir"
+ ],
+ "es": [
+  "Entre dos pozos (Cross-hole)",
+  "Estudio de compatibilidad con electrodos enterrados",
+  "El motor actual modela electrodos de superficie",
+  "La geometría entre pozos requiere un motor que admita la profundidad de los electrodos",
+  "Referencia de terreno homogéneo",
+  "Requiere un circuito y electrodos especiales aún por definir"
+ ],
+ "de": [
+  "Zwischen zwei Bohrungen (Cross-hole)",
+  "Untersuchung zur Unterstützung vergrabener Elektroden",
+  "Der aktuelle Rechenkern modelliert Oberflächenelektroden",
+  "Die Bohrlochgeometrie erfordert einen Rechenkern, der Elektrodentiefen berücksichtigt",
+  "Referenz für homogenen Untergrund",
+  "Spezielle Schaltung und Elektroden erforderlich, noch festzulegen"
+ ],
+ "tr": [
+  "İki kuyu arasında (Cross-hole)",
+  "Gömülü elektrot desteği incelemesi",
+  "Mevcut hesaplama motoru yüzey elektrotlarını modeller",
+  "Kuyular arası geometri, elektrot derinliklerini destekleyen bir hesaplama motoru gerektirir",
+  "Homojen yer referansı",
+  "Henüz tanımlanmamış özel bir devre ve elektrotlar gerekir"
+ ],
+ "zh": [
+  "跨孔测量（Cross-hole）",
+  "埋地电极支持方案研究",
+  "当前求解器对地表电极进行建模",
+  "跨孔几何需要支持电极深度的求解器",
+  "均匀大地参考模型",
+  "需专用电路和电极，规格尚未确定"
+ ],
+ "ja": [
+  "孔間探査（Cross-hole）",
+  "埋設電極への対応の検討",
+  "現在のソルバーは地表電極をモデル化します",
+  "孔間配置には電極の深度に対応したソルバーが必要です",
+  "均質地盤の参照モデル",
+  "専用回路と電極が必要です。仕様は未定です"
+ ],
+ "ko": [
+  "시추공 간 탐사(Cross-hole)",
+  "매설 전극 지원 검토",
+  "현재 계산 엔진은 지표 전극을 모델링합니다",
+  "시추공 간 배치에는 전극 깊이를 지원하는 계산 엔진이 필요합니다",
+  "균질 지반 기준 모델",
+  "사양이 아직 정해지지 않은 특수 회로와 전극이 필요합니다"
+ ],
+ "pt": [
+  "Entre dois poços (Cross-hole)",
+  "Estudo de suporte a eletrodos enterrados",
+  "O motor de cálculo atual modela eletrodos de superfície",
+  "A geometria entre poços exige um motor que considere a profundidade dos eletrodos",
+  "Referência de terreno homogêneo",
+  "Exige circuito e eletrodos especiais ainda por definir"
+ ],
+ "it": [
+  "Tra due pozzi (Cross-hole)",
+  "Studio del supporto per elettrodi interrati",
+  "Il motore attuale modella elettrodi di superficie",
+  "La geometria tra pozzi richiede un motore che supporti la profondità degli elettrodi",
+  "Riferimento per terreno omogeneo",
+  "Richiede un circuito e degli elettrodi speciali ancora da definire"
+ ],
+ "nl": [
+  "Tussen twee boorgaten (Cross-hole)",
+  "Onderzoek naar ondersteuning van ingegraven elektroden",
+  "De huidige rekenkern modelleert oppervlakte-elektroden",
+  "Een opstelling tussen boorgaten vereist een rekenkern die rekening houdt met elektrodediepten",
+  "Referentie voor homogene bodem",
+  "Speciale schakeling en elektroden nodig, specificaties nog te bepalen"
+ ],
+ "pl": [
+  "Między otworami (Cross-hole)",
+  "Analiza obsługi elektrod zagłębionych",
+  "Obecny silnik obliczeniowy modeluje elektrody powierzchniowe",
+  "Układ między otworami wymaga silnika uwzględniającego głębokości elektrod",
+  "Odniesienie dla jednorodnego podłoża",
+  "Wymaga specjalnego układu i elektrod, których jeszcze nie określono"
+ ],
+ "id": [
+  "Antarlubang bor (Cross-hole)",
+  "Kajian dukungan elektroda tertanam",
+  "Mesin hitung saat ini memodelkan elektroda permukaan",
+  "Geometri antarlubang bor memerlukan mesin hitung yang mendukung kedalaman elektroda",
+  "Acuan bumi homogen",
+  "Memerlukan rangkaian dan elektroda khusus yang belum ditentukan"
+ ],
+ "uk": [
+  "Між свердловинами (Cross-hole)",
+  "Аналіз підтримки заглиблених електродів",
+  "Поточний обчислювальний модуль моделює поверхневі електроди",
+  "Міжсвердловинна геометрія потребує модуля, який враховує глибини електродів",
+  "Еталон для однорідного середовища",
+  "Потрібні спеціальна схема й електроди, параметри ще не визначено"
+ ],
+ "vi": [
+  "Giữa hai lỗ khoan (Cross-hole)",
+  "Nghiên cứu hỗ trợ điện cực chôn sâu",
+  "Bộ giải hiện tại mô hình hóa điện cực bề mặt",
+  "Cấu hình giữa hai lỗ khoan cần bộ giải hỗ trợ độ sâu điện cực",
+  "Mô hình tham chiếu nền đất đồng nhất",
+  "Cần mạch và điện cực chuyên dụng chưa được xác định"
+ ],
+ "ru": [
+  "Между скважинами (Cross-hole)",
+  "Исследование поддержки заглублённых электродов",
+  "Текущий расчётный модуль моделирует поверхностные электроды",
+  "Межскважинная геометрия требует модуля, учитывающего глубины электродов",
+  "Эталон для однородной среды",
+  "Требуются специальная схема и электроды, параметры ещё не определены"
+ ]
+};
+const crossLabels = () => CROSS_SURVEY_LABELS[document.documentElement.lang] || CROSS_SURVEY_LABELS.en;
+// Homogeneous insulating half-space reference only; the running survey does not use this kernel.
+function crossholeReference(rho,A,B,M,N){
+  const p=(s,r)=>1/Math.hypot(r.x-s.x,r.z-s.z)+1/Math.hypot(r.x-s.x,r.z+s.z);
+  return rho/(4*Math.PI)*(p(A,M)-p(B,M)-p(A,N)+p(B,N));
+}
+function crossholeStudy(t,b){
+  const l=crossLabels(), a={x:0,z:2}, b1={x:8,z:2}, m={x:0,z:4}, n={x:8,z:4};
+  const v=crossholeReference(100,a,b1,m,n);
+  t.textContent=l[0];
+  b.innerHTML=`<section class="crosshole-study" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p><p>${l[1]}</p><p>${l[2]}. ${l[3]}.</p>
+    <div style="max-width:680px"><svg viewBox="0 0 640 280" width="100%" role="img" aria-label="${l[0]}" style="background:#091728;border-radius:12px;fill:#d4e6fa;font:15px system-ui"><path d="M80 56 H560" stroke="#dcbe81" stroke-width="3"/><path d="M160 56 V248 M480 56 V248" stroke="#729dbe" stroke-width="6"/>
+    <path d="M160 117 H480 M160 199 H480" stroke="#496782" stroke-dasharray="7 7"/><g fill="#65e0c5"><circle cx="160" cy="117" r="9"/><circle cx="480" cy="117" r="9"/><circle cx="160" cy="199" r="9"/><circle cx="480" cy="199" r="9"/></g>
+    <text x="131" y="121">A</text><text x="504" y="121">B</text><text x="131" y="203">M</text><text x="504" y="203">N</text><text x="281" y="47">8.0 m</text><text x="547" y="121">2 m</text><text x="547" y="203">4 m</text></svg></div>
+    <p>${l[4]} · <bdi>100 Ω·m · ΔV/I = ${v.toFixed(4)} Ω</bdi></p><p>${l[5]}.</p></section>`;
+  document.getElementById('modalBg').classList.add('open');
+}
 const SURVEY_METHODS = {
+  crosshole:{label:()=>crossLabels()[0],run(){ openModal('crosshole'); }},
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
   ves:{i:3, run(){ openModal('ves'); }}
@@ -5523,7 +5679,7 @@ const SURVEY_METHODS = {
 function surveyMethods(t,b){
   t.textContent=surveyText(0);
   b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
-    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${surveyText(method.i)}</strong></button>`).join('')+'</div>';
+    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
   b.querySelector('[data-method]').focus({preventScroll:true});
 }
@@ -5593,6 +5749,7 @@ function openModal(id){
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'surveyMethods'){ surveyMethods(t,b); return; }
+  if(id === 'crosshole'){ crossholeStudy(t,b); return; }
   if(id === 'ves'){ vesView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
@@ -11586,6 +11743,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 - Files live in the browser of this device. Make a **backup of all surveys** often and keep it elsewhere, as clearing the browser data deletes them.`) },
 
   { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
+  { id:'survey-crosshole', icon:'📉', t:["دراسة بين بئرين Cross-hole","Document surface solver limits for cross-hole acquisition"], body:()=>T("## طريقة المسح\nيختبر المرجع التحليلي أثر عمق الأقطاب في أرض متجانسة. محرك FWD الحالي يقتصر على أقطاب السطح؛ لذلك لا توجد محاكاة مسح بين بئرين من هذا المحرك.","## Method\nThe homogeneous reference shows the influence of electrode depth. The existing FWD solver only accepts surface electrodes and does not run cross-hole surveys.") },
   { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
     '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
     '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
@@ -12306,6 +12464,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27',"دراسة بين بئرين Cross-hole","Document surface solver limits for cross-hole acquisition"],
     ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
