@@ -3265,9 +3265,10 @@ function gridModal(t, b){
 window.addEventListener('resize', () => { if(S.openModalId === 'grid'){ gridRender(); drawGridSections(); } });
 function gridExportCsv(){
   const o = ['# SIMULATION - NOT FIELD DATA', 'Line,Seq,Array,A,B,M,N,X_m,Y_m,Z_m,Rho_a,Lat,Lon'];
-  S.grid.lines.forEach((l, i) => { if(!l) return; const at = packLLText(i*S.grid.gap), Y = (i*S.grid.gap).toFixed(2); l.forEach(d => { const p = at(d); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${Y},${d.z},${d.rho},${p.lat},${p.lon}`); }); });
+  S.grid.lines.forEach((l, i) => { if(!l) return; const at = packLLText(i*S.grid.gap), Y = (i*S.grid.gap).toFixed(2); l.filter(exportEnabled).forEach(d => { const p = at(d); o.push(`${i+1},${d.seq},${d.arrTag},${d.a},${d.b},${d.m},${d.n},${d.x},${Y},${d.z},${d.rho},${p.lat},${p.lon}`); }); });
   if(S.grid.pts.length){ o.push('', 'Point,X_m,Y_m,Z_m,Rho,Lat,Lon'); S.grid.pts.forEach((p, i) => { const q = gridPtInfo(p); o.push(`P${i+1},${q.x.toFixed(2)},${q.y.toFixed(2)},${q.z.toFixed(2)},${q.rho ?? ''},${q.lat.toFixed(7)},${q.lon.toFixed(7)}`); }); }
   dl(`${stampFileName('ERT_PRO_AI_4000_Grid3D')}.csv`, o.join('\n'));
+  const count = omittedCount(S.grid.lines.filter(Boolean).map(l=>({l}))); if(count) setStatus(omittedLabel(count));
 }
 // Map: outline, every line, and the merged plan view at the chosen depth slice
 let _gridMapKey = '', _gridMapFC = null;
@@ -7149,7 +7150,8 @@ function exportKml(){
   dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey - SIMULATION</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
 }
 function exportCsv(){
-  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.filter(exportEnabled).map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
+  const count = omittedCount([{l:S.readings}]); if(count) setStatus(omittedLabel(count));
 }
 
 // ================= REAL-TIME LOOP PACED BY INJECTION PULSE DURATION =================
@@ -9176,7 +9178,14 @@ async function packZip(files){
 // Every exported file says it is a simulation, and holds only the readings that were really scanned
 const SIM_MARK = 'SIMULATION - NOT FIELD RESULTS';
 const packReadings = () => S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx) : [];
-const packLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
+const packRawLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
+const exportEnabled = r => r.active !== false;
+const packLines = () => packRawLines().map(q => ({ ...q, l:q.l.filter(exportEnabled) }));
+const omittedCount = lines => lines.reduce((n,q) => n + q.l.reduce((m,r) => m + (exportEnabled(r) ? 0 : 1),0),0);
+function omittedLabel(n){
+  const labels = { ar:'قراءات مستبعدة', en:'Excluded readings', fr:'Mesures exclues', es:'Lecturas excluidas', de:'Ausgeschlossene Messwerte', tr:'Dışlanan ölçümler', zh:'已排除读数', ja:'除外した測定値', ko:'제외된 측정값', pt:'Leituras excluídas', it:'Letture escluse', nl:'Uitgesloten metingen', pl:'Wykluczone odczyty', id:'Pembacaan dikecualikan', uk:'Виключені вимірювання', vi:'Số đo bị loại', ru:'Исключённые измерения' };
+  return (labels[document.documentElement.lang] || labels.en) + ': ' + n;
+}
 const packLL = (r, y) => S.grid.on ? gridLL(r.x, y) : interpCoordAtX(r.x);
 // Many readings share one X on a line: its position is worked out and written once per line, not once per reading
 const packLLText = y => { const m = new Map(); return r => { let t = m.get(r.x); if(!t){ const q = packLL(r, y); m.set(r.x, t = { lat:q.lat.toFixed(7), lon:q.lon.toFixed(7) }); } return t; }; };
@@ -9185,7 +9194,7 @@ const packTargets = ai => S.grid.on && gridVolume() ? gridTargets().map(t => ({ 
 const resTitle = t => (String(t).replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ _-]+|[ _-]+$/g, '') || 'ERT survey');
 const resX = idx => (idx - 1) * spM();
 const resPos = y => Array.from({ length:S.count + 1 }, (_, i) => resX(i).toFixed(4) + ' ' + y); // text of every electrode position on one line
-const resOk = l => (l || []).filter(r => r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
+const resOk = l => (l || []).filter(r => exportEnabled(r) && r.rho > 0 && Number.isFinite(r.rho)); // a missing value is left out, never replaced
 // Line 4 of the RES2DINV file: the number of the array when every reading is of one kind, so that the program can show the pseudosection; 0 for a mixture (Res2DInv manual, section 7.2 and Appendix A)
 const RES_SUB = { WN:1, PP:2, DP:3, WB:4, WG:5, PDF:6, PDR:6, SC:7, GR:15 };
 const resSub = l => { const k = new Set(l.map(r => RES_SUB[r.arrTag] || 0)); return String(k.size === 1 ? [...k][0] : 0); };
@@ -9286,10 +9295,10 @@ function buildAllFormatsPackage(idx){
     { name: `07_Excel_Data_${rawName}.csv`, data: _buildSurveyCsvStr() },
     { name: `08_Project_Backup_${rawName}.ert.json`, data: projJson }
   ];
-  return { rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, get blob(){ return buildZipBlob(files); }, files };
+  return { omitted:omittedCount(packRawLines()), rawName, zipName: `ERT_All_Formats_${rawName}_SIMULATION.zip`, get blob(){ return buildZipBlob(files); }, files };
 }
 
-function packEmpty(idx){ if(typeof idx === 'number' || packLines().some(q => q.l.length)) return false; guardNote('⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً'); return true; }
+function packEmpty(idx){ if(typeof idx === 'number' || packLines().some(q => q.l.length)) return false; const n = omittedCount(packRawLines()); guardNote(n ? omittedLabel(n) : '⚠️ لا توجد قراءات للتصدير — شغّل المسح أولاً'); return true; }
 let _packing = false;
 async function exportAllFormatsBundle(idx){
   if(_packing || packEmpty(idx)) return;
@@ -9301,7 +9310,7 @@ async function exportAllFormatsBundle(idx){
   a.download = pkg.zipName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
-  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + ${pkg.files.some(f => /RES3DINV/.test(f.name)) ? 'RES3D + ' : ''}Surfer + KML + TXT + CSV + JSON)`);
+  setStatus(`📦 تم تصدير حزمة كاملة (${pkg.files.length} ملفات: HTML + RES2D + ${pkg.files.some(f => /RES3DINV/.test(f.name)) ? 'RES3D + ' : ''}Surfer + KML + TXT + CSV + JSON)` + (pkg.omitted ? ' • '+omittedLabel(pkg.omitted) : ''));
 }
 
 function getDriveConfig(){
@@ -11892,6 +11901,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'تُحذف القراءات غير المحددة من ملفات القياس وتبقى في النسخة الاحتياطية بعلاماتها', 'Data exports omit unchecked readings and the backup preserves their selection'],
     ['2026-12-27', 'يعرض التقرير والمساعد أمثلة منشورة لتداخل قيم المقاومة بدل تحديد المادة من رقم واحد', 'Report and assistant use published examples of overlapping resistivities instead of identifying material from a single value'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],

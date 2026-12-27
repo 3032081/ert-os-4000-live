@@ -41,6 +41,19 @@ async def main():
             await pg.evaluate(f"setLanguage('{lang}');enterApp('new_gps')"); await pg.wait_for_timeout(600)
             await pg.evaluate(SCAN); await pg.wait_for_function(DONE, timeout=60000)
             n, k, a = await pg.evaluate("[S.readings.length,S.count,spM()]"); d2, d3, su = await pg.evaluate(FILES)
+            omitted = await pg.evaluate(r"""() => {
+                const row = S.readings[0], old = row.active;
+                try {
+                    row.active = false;
+                    const pkg = buildAllFormatsPackage();
+                    const get = key => pkg.files.find(f=>f.name.includes(key)).data;
+                    return [pkg.omitted, +get('RES2DINV').split('\n')[6],
+                        get('Surfer').split('\n').length-1, get('Excel_Data').split('\n').length-1,
+                        +get('Universal_Analysis').match(/Total Readings\s*:\s*(\d+)/)[1],
+                        JSON.parse(get('Project_Backup')).state.readings[0].active];
+                } finally { row.active = old; }
+            }""")
+            check(t + 'excluded row and backup', omitted == [1, n-1, n-1, n-1, n-1, False], omitted)
             tried(t + 'line, RES2DINV', d2, 2, lambda f: MARK in f['title'] and f['dx'] == a and len(f['rows']) == n and max(max(r[1:9:2]) for r in f['rows']) <= (k - 1) * a)
             check(t + 'line: no RES3DINV file', d3 is None)
             ok = await pg.evaluate("(()=>{const q=S.readings.map(r=>r.rho);S.readings[0].rho=0;const t=_buildRes2dinvDat('موقع تجربة');S.readings[0].rho=q[0];return t})()")
@@ -58,6 +71,12 @@ async def main():
             st = await pg.evaluate("({done:gridDone(),cur:S.grid.cur,idx:S.scanIdx,gap:S.grid.gap,n:S.grid.lines.map(l=>l?l.length:0)})"); d2, d3, su = await pg.evaluate(FILES)
             check(t + 'square: two lines saved, third empty', st['done'] == 2 and st['cur'] == 2 and st['idx'] == 0, st)
             tried(t + 'square, RES2DINV holds the last saved line', d2, 2, lambda f: ' - line 2 - ' in f['title'] and len(f['rows']) == st['n'][1])
+            reduced = await pg.evaluate(r"""() => {
+                const row = S.grid.lines[0][0], old = row.active;
+                try { row.active = false; return +_buildRes3dinvDat('test').split('\n')[9]; }
+                finally { row.active = old; }
+            }""")
+            check(t + '3D excludes unchecked reading', reduced == sum(st['n'])-1, reduced)
             tried(t + 'square, RES3DINV', d3, 3, lambda f: f['ny'] == 3 and abs(f['dy'] - st['gap']) < 1e-3 and len(f['rows']) == sum(st['n']) and sorted({r[2] for r in f['rows']}) == [0, round(st['gap'], 4)])
             R = [shlex.split(l) for l in su.split('\r\n')]; check(t + 'square, Surfer', len(R) == sum(st['n']) + 1 and all(len(r) == len(R[0]) and [float(v) for v in r[:-2]] and r[-2] == 'SIMULATION' and float(r[-1]) == -float(r[2]) for r in R[1:]), R[:2])
             check(t + 'no page errors', not er, er); await c.close()
