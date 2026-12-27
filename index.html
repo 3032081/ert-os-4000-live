@@ -5515,7 +5515,406 @@ const SURVEY_LABELS = {
  ]
 };
 const surveyText = i => (SURVEY_LABELS[document.documentElement.lang] || SURVEY_LABELS.en)[i];
+const ROLL_LABELS = {
+ "ar": [
+  "الخط الطويل المتتابع",
+  "النقلة",
+  "احفظ النقلة",
+  "انتقل بالأقطاب",
+  "المقطع الظاهري المدمج",
+  "البداية",
+  "النهاية",
+  "الأقطاب",
+  "تعذر استخدام الخط أو حفظه",
+  "تصدير CSV",
+  "خط جديد",
+  "هل تريد استبدال الخط المحفوظ بمحاكاة جديدة؟",
+  "الحفظ والاستعادة في هذا المتصفح. التقرير غير متاح لهذه الطريقة."
+ ],
+ "en": [
+  "Long line roll-along",
+  "Segment",
+  "Save segment",
+  "Move electrodes",
+  "Combined pseudosection",
+  "Start",
+  "End",
+  "Electrodes",
+  "Could not use or save this line",
+  "Export CSV",
+  "New line",
+  "Replace the saved line with a new simulation?",
+  "This browser saves and restores the line. Reports are unavailable for this method."
+ ],
+ "fr": [
+  "Profil continu par déplacement",
+  "Segment",
+  "Enregistrer le segment",
+  "Déplacer les électrodes",
+  "Pseudo-section combinée",
+  "Début",
+  "Fin",
+  "Électrodes",
+  "Impossible d’utiliser ou d’enregistrer ce profil",
+  "Exporter le CSV",
+  "Nouveau profil",
+  "Remplacer le profil enregistré par une nouvelle simulation ?",
+  "Ce navigateur enregistre et restaure le profil. Les rapports ne sont pas disponibles pour cette méthode."
+ ],
+ "es": [
+  "Perfil largo por desplazamientos",
+  "Tramo",
+  "Guardar tramo",
+  "Desplazar electrodos",
+  "Pseudosección combinada",
+  "Inicio",
+  "Fin",
+  "Electrodos",
+  "No se pudo utilizar ni guardar el perfil",
+  "Exportar CSV",
+  "Perfil nuevo",
+  "¿Sustituir el perfil guardado por una nueva simulación?",
+  "Este navegador guarda y restaura el perfil. Este método no admite informes."
+ ],
+ "de": [
+  "Langes Profil mit Roll-along",
+  "Abschnitt",
+  "Abschnitt speichern",
+  "Elektroden versetzen",
+  "Zusammengeführte Pseudosektion",
+  "Anfang",
+  "Ende",
+  "Elektroden",
+  "Profil konnte nicht verwendet oder gespeichert werden",
+  "CSV exportieren",
+  "Neues Profil",
+  "Gespeichertes Profil durch eine neue Simulation ersetzen?",
+  "Dieser Browser speichert und lädt das Profil. Berichte sind für diese Methode nicht verfügbar."
+ ],
+ "tr": [
+  "Kaydırmalı uzun profil",
+  "Kesim",
+  "Kesimi kaydet",
+  "Elektrotları kaydır",
+  "Birleştirilmiş yalancı kesit",
+  "Başlangıç",
+  "Bitiş",
+  "Elektrotlar",
+  "Profil kullanılamadı veya kaydedilemedi",
+  "CSV olarak dışa aktar",
+  "Yeni profil",
+  "Kaydedilen profil yeni bir simülasyonla değiştirilsin mi?",
+  "Bu tarayıcı profili kaydeder ve geri yükler. Bu yöntemde rapor yoktur."
+ ],
+ "zh": [
+  "滚动长测线",
+  "测段",
+  "保存测段",
+  "移动电极",
+  "拼接视电阻率拟断面",
+  "起点",
+  "终点",
+  "电极",
+  "无法使用或保存此测线",
+  "导出 CSV",
+  "新测线",
+  "用新模拟替换已保存的测线？",
+  "此浏览器保存并恢复测线。此方法不提供报告。"
+ ],
+ "ja": [
+  "ロールアロング長測線",
+  "区間",
+  "区間を保存",
+  "電極を移動",
+  "結合擬似断面",
+  "始点",
+  "終点",
+  "電極",
+  "測線を使用または保存できません",
+  "CSV を出力",
+  "新規測線",
+  "保存済みの測線を新しいシミュレーションに置き換えますか？",
+  "このブラウザーで測線を保存・復元します。この方法では報告書を作成できません。"
+ ],
+ "ko": [
+  "전극 이동 장거리 측선",
+  "구간",
+  "구간 저장",
+  "전극 이동",
+  "통합 가단면",
+  "시작",
+  "끝",
+  "전극",
+  "측선을 사용하거나 저장할 수 없습니다",
+  "CSV 내보내기",
+  "새 측선",
+  "저장된 측선을 새 시뮬레이션으로 바꾸시겠습니까?",
+  "이 브라우저에 측선이 저장되고 복원됩니다. 이 방법은 보고서를 지원하지 않습니다."
+ ],
+ "pt": [
+  "Perfil longo com avanço de elétrodos",
+  "Segmento",
+  "Guardar segmento",
+  "Deslocar elétrodos",
+  "Pseudosecção combinada",
+  "Início",
+  "Fim",
+  "Elétrodos",
+  "Não foi possível usar ou guardar o perfil",
+  "Exportar CSV",
+  "Novo perfil",
+  "Substituir o perfil guardado por uma nova simulação?",
+  "Este navegador guarda e restaura o perfil. O método não inclui relatórios."
+ ],
+ "it": [
+  "Profilo lungo con avanzamento",
+  "Tratto",
+  "Salva tratto",
+  "Sposta gli elettrodi",
+  "Pseudosezione combinata",
+  "Inizio",
+  "Fine",
+  "Elettrodi",
+  "Impossibile usare o salvare il profilo",
+  "Esporta CSV",
+  "Nuovo profilo",
+  "Sostituire il profilo salvato con una nuova simulazione?",
+  "Il browser salva e ripristina il profilo. Questo metodo non offre rapporti."
+ ],
+ "nl": [
+  "Lang profiel met doorschuiven",
+  "Segment",
+  "Segment opslaan",
+  "Elektroden verschuiven",
+  "Gecombineerde pseudodoorsnede",
+  "Begin",
+  "Einde",
+  "Elektroden",
+  "Profiel kon niet worden gebruikt of opgeslagen",
+  "CSV exporteren",
+  "Nieuw profiel",
+  "Opgeslagen profiel vervangen door een nieuwe simulatie?",
+  "Deze browser slaat het profiel op en herstelt het. Rapporten zijn voor deze methode niet beschikbaar."
+ ],
+ "pl": [
+  "Długi profil z przesuwaniem elektrod",
+  "Odcinek",
+  "Zapisz odcinek",
+  "Przesuń elektrody",
+  "Połączony pseudoprzekrój",
+  "Początek",
+  "Koniec",
+  "Elektrody",
+  "Nie można użyć ani zapisać profilu",
+  "Eksportuj CSV",
+  "Nowy profil",
+  "Zastąpić zapisany profil nową symulacją?",
+  "Ta przeglądarka zapisuje i przywraca profil. Raporty dla tej metody są niedostępne."
+ ],
+ "id": [
+  "Lintasan panjang bergeser",
+  "Segmen",
+  "Simpan segmen",
+  "Geser elektrode",
+  "Penampang semu gabungan",
+  "Awal",
+  "Akhir",
+  "Elektrode",
+  "Lintasan tidak dapat digunakan atau disimpan",
+  "Ekspor CSV",
+  "Lintasan baru",
+  "Ganti lintasan tersimpan dengan simulasi baru?",
+  "Peramban ini menyimpan dan memulihkan lintasan. Metode ini belum menyediakan laporan."
+ ],
+ "uk": [
+  "Довгий профіль із перенесенням електродів",
+  "Сегмент",
+  "Зберегти сегмент",
+  "Перенести електроди",
+  "Об’єднаний псевдорозріз",
+  "Початок",
+  "Кінець",
+  "Електроди",
+  "Не вдалося використати або зберегти профіль",
+  "Експорт CSV",
+  "Новий профіль",
+  "Замінити збережений профіль новою симуляцією?",
+  "Цей браузер зберігає й відновлює профіль. Звіти для цього методу недоступні."
+ ],
+ "vi": [
+  "Tuyến dài dịch chuyển điện cực",
+  "Đoạn",
+  "Lưu đoạn",
+  "Dịch chuyển điện cực",
+  "Mặt cắt giả ghép",
+  "Điểm đầu",
+  "Điểm cuối",
+  "Điện cực",
+  "Không thể dùng hoặc lưu tuyến",
+  "Xuất CSV",
+  "Tuyến mới",
+  "Thay tuyến đã lưu bằng mô phỏng mới?",
+  "Trình duyệt này lưu và khôi phục tuyến. Phương pháp này chưa có báo cáo."
+ ],
+ "ru": [
+  "Длинный профиль с переносом электродов",
+  "Сегмент",
+  "Сохранить сегмент",
+  "Перенести электроды",
+  "Объединённый псевдоразрез",
+  "Начало",
+  "Конец",
+  "Электроды",
+  "Не удалось использовать или сохранить профиль",
+  "Экспорт CSV",
+  "Новый профиль",
+  "Заменить сохранённый профиль новой симуляцией?",
+  "Этот браузер сохраняет и восстанавливает профиль. Отчёты для этого метода недоступны."
+ ]
+};
+// Local simulation for a single straight line. A segment keeps eight of the
+// sixteen electrodes in place; electrode IDs always refer to the whole line.
+const ROLL56 = (() => {
+  const STORE = 'ert_roll_along_v1', ELECTRODES = 16, SHIFT = 8, MAX_SEGMENTS = 16;
+  let readings;
+  const blank = () => ({
+    version:1, lat:S.startLat, lon:S.startLon, bearing:S.azDeg, spacing:spM(), saved:0, index:0
+  });
+  const valid = p => p?.version === 1
+    && Number.isFinite(p.lat) && Math.abs(p.lat) <= 90
+    && Number.isFinite(p.lon) && Math.abs(p.lon) <= 180
+    && Number.isFinite(p.bearing) && Number.isFinite(p.spacing) && p.spacing > 0 && p.spacing <= 200
+    && Number.isInteger(p.saved) && p.saved >= 0 && p.saved <= MAX_SEGMENTS
+    && Number.isInteger(p.index) && p.index >= Math.max(0,p.saved-1)
+    && p.index <= p.saved && p.index < MAX_SEGMENTS;
+
+  // Every station is projected from the same original position and bearing.
+  // Calculating from each previous segment would round and shift the overlap.
+  function point(p, metres){
+    const rad = Math.PI/180, lat = p.lat*rad, lon = p.lon*rad, b = p.bearing*rad, d = metres/6378137;
+    if(!metres) return {lat:p.lat,lon:p.lon};
+    const t = Math.sin(lat)*Math.cos(d)+Math.cos(lat)*Math.sin(d)*Math.cos(b);
+    const end = Math.asin(Math.max(-1,Math.min(1,t)));
+    const east = lon + Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(lat), Math.cos(d)-Math.sin(lat)*Math.sin(end));
+    return {lat:end/rad, lon:((east/rad+540)%360)-180};
+  }
+  function segment(p, index){
+    if(!valid(p) || !Number.isInteger(index) || index < 0 || index >= MAX_SEGMENTS) throw new RangeError('roll-along geometry');
+    const quads = arrayQuads('wenner',ELECTRODES);
+    if(!readings){
+      readings = FWD.apparent(()=>100,ELECTRODES,quads.map(q=>[q.a,q.b,q.m,q.n]));
+      if(readings.length!==quads.length || !readings.every(v=>Number.isFinite(v)&&v>0)) throw new Error('roll-along forward model');
+    }
+    const shift = SHIFT*index;
+    return {
+      index, first:shift+1, last:shift+ELECTRODES,
+      electrodes:Array.from({length:ELECTRODES},(_,i)=>({id:shift+i+1, ...point(p,(shift+i)*p.spacing)})),
+      rows:quads.map((q,i)=>{
+        const distance = (shift+q.x)*p.spacing;
+        return {electrodes:[q.a,q.b,q.m,q.n].map(v=>v+shift),distance,depth:q.z*p.spacing,rho:readings[i],...point(p,distance)};
+      })
+    };
+  }
+  function merge(segments){
+    const rows = new Map();
+    for(const s of segments){
+      for(const r of s.rows){
+        const key = r.electrodes.join('/');
+        if(!rows.has(key)) rows.set(key,r);
+      }
+    }
+    return [...rows.values()].sort((a,b)=>a.distance-b.distance || a.depth-b.depth);
+  }
+  function load(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(userKey(STORE)));
+      if(valid(saved)) return saved;
+    }catch(e){ /* Start a new simulation when saved data cannot be read. */ }
+    return blank();
+  }
+  function persist(p){
+    if(!valid(p)) throw new RangeError('roll-along project');
+    localStorage.setItem(userKey(STORE),JSON.stringify(p));
+    return p;
+  }
+  function advance(p, action){
+    if(!valid(p)) throw new RangeError('roll-along project');
+    if(action==='save' && p.index===p.saved){
+      segment(p,p.index); // Validate the simulation before saving its geometry.
+      return persist({...p,saved:p.saved+1});
+    }
+    if(action==='next' && p.index<p.saved && p.index+1<MAX_SEGMENTS) return persist({...p,index:p.index+1});
+    return p;
+  }
+  function savedSegments(p){ return Array.from({length:p.saved},(_,i)=>segment(p,i)); }
+  function csv(p, note){
+    const lines = [JSON.stringify(note),'A,B,M,N,distance_m,pseudodepth_m,apparent_resistivity_ohm_m,latitude,longitude'];
+    for(const r of merge(savedSegments(p))){
+      lines.push([...r.electrodes,r.distance.toFixed(4),r.depth.toFixed(4),r.rho.toFixed(4),r.lat.toFixed(8),r.lon.toFixed(8)].join(','));
+    }
+    return lines.join('\n');
+  }
+  return {blank,valid,point,segment,merge,load,persist,advance,savedSegments,csv,limit:MAX_SEGMENTS};
+})();
+
+const rollText = i => (ROLL_LABELS[document.documentElement.lang] || ROLL_LABELS.en)[i];
+function rollChart(rows){
+  if(!rows.length) return '';
+  const xmax = Math.max(...rows.map(r=>r.distance)), zmax = Math.max(...rows.map(r=>r.depth));
+  const x = d => 58+558*d/xmax, y = z => 22+136*z/zmax;
+  const marks = rows.map(r=>`<circle cx="${x(r.distance).toFixed(2)}" cy="${y(r.depth).toFixed(2)}" r="3" fill="#6eead0"><title>${r.rho.toFixed(2)} Ω·m</title></circle>`).join('');
+  const ticks = [0,.25,.5,.75,1].map(t=>`<text x="${x(t*xmax)}" y="191" text-anchor="middle">${+(t*xmax).toFixed(1)}</text>`).join('');
+  return `<svg width="100%" viewBox="0 0 646 205" role="img" aria-label="${rollText(4)}" style="background:#0a1729;border-radius:12px;fill:#c4dcf3;font:12px system-ui" dir="ltr"><path d="M58 20 V170 H619" fill="none" stroke="#4a6886"/><text x="12" y="25">0 m</text><text x="4" y="159">${zmax.toFixed(1)} m</text><text x="624" y="191">m</text>${ticks}${marks}<text x="610" y="16" text-anchor="end">${rows[0].rho.toFixed(1)} Ω·m</text></svg>`;
+}
+function rollView(t,b){
+  const p = ROLL56.load(), ctx = ROLL56.valid(p) ? ROLL56.segment(p,p.index) : null;
+  t.textContent = rollText(0);
+  if(!ctx){
+    b.innerHTML = `<p data-raw="1">${rollText(8)}</p>`;
+    document.getElementById('modalBg').classList.add('open'); return;
+  }
+  const segments = ROLL56.savedSegments(p), merged = ROLL56.merge(segments);
+  const ll = pt => `<bdi>${pt.lat.toFixed(6)}, ${pt.lon.toFixed(6)}</bdi>`;
+  const lines = segments.map(s=>`<tr><td>${s.index+1}</td><td>${s.first}–${s.last}</td><td>${ll(s.electrodes[0])}</td><td>${ll(s.electrodes.at(-1))}</td></tr>`).join('');
+  b.innerHTML = `<section class="roll-view" data-raw="1"><p style="color:#f8ca7a">${surveyText(4)}</p>
+    <p><strong>${rollText(1)} ${p.index+1}</strong> · <bdi>E${ctx.first}–E${ctx.last}</bdi> · <bdi>${p.spacing.toFixed(3)} m</bdi> · Wenner-Alpha</p>
+    <p>${rollText(5)} ${ll(ctx.electrodes[0])} · ${rollText(6)} ${ll(ctx.electrodes.at(-1))}</p>
+    <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-help-key="surveyMethods" onclick="rollAction('save')" ${p.index<p.saved?'disabled':''}>${rollText(2)}</button>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="rollAction('next')" ${p.index>=p.saved||p.index+1>=ROLL56.limit?'disabled':''}>${rollText(3)}</button>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="rollAction('export')" ${merged.length?'':'disabled'}>${rollText(9)}</button>
+    <button type="button" class="btn" data-help-key="surveyMethods" onclick="rollAction('reset')" ${p.saved?'':'disabled'}>${rollText(10)}</button></div>
+    <p id="rollStatus" role="status"></p>
+    <h3>${rollText(4)} · <bdi>${merged.length}</bdi></h3>${rollChart(merged)}
+    ${lines ? `<div style="overflow:auto"><table><thead><tr><th>${rollText(1)}</th><th>${rollText(7)}</th><th>${rollText(5)}</th><th>${rollText(6)}</th></tr></thead><tbody>${lines}</tbody></table></div>` : ''}
+    <p>${rollText(12)}</p></section>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+function rollAction(action){
+  const why = scanLocked() || presetBlocked();
+  if(why){ guardNote(why); return; }
+  const p = ROLL56.load();
+  try{
+    if(action==='export'){
+      if(p.saved) dl('ERT-roll-along-simulation.csv',ROLL56.csv(p,surveyText(4)));
+      return;
+    }
+    if(action==='reset'){
+      if(!window.confirm(rollText(11))) return;
+      ROLL56.persist(ROLL56.blank());
+    }else{
+      ROLL56.advance(p,action);
+    }
+    rollView(document.getElementById('modalTitle'),document.getElementById('modalBody'));
+    const next = document.querySelector('.roll-view button:not(:disabled)');
+    next?.focus({preventScroll:true});
+  }catch(e){
+    const status = document.getElementById('rollStatus');
+    if(status) status.textContent = rollText(8);
+  }
+}
+
 const SURVEY_METHODS = {
+  roll:{label:()=>rollText(0),run(){ openModal('roll'); }},
   line:{i:1, run(){ if(!lineLocked() && !presetBlocked()){ if(S.grid.on) gridApply('on',false); closeModal(true); } }},
   grid:{i:2, run(){ openModal('grid'); }},
   ves:{i:3, run(){ openModal('ves'); }}
@@ -5523,7 +5922,7 @@ const SURVEY_METHODS = {
 function surveyMethods(t,b){
   t.textContent=surveyText(0);
   b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
-    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${surveyText(method.i)}</strong></button>`).join('')+'</div>';
+    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
   b.querySelector('[data-method]').focus({preventScroll:true});
 }
@@ -5593,6 +5992,7 @@ function openModal(id){
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'surveyMethods'){ surveyMethods(t,b); return; }
+  if(id === 'roll'){ rollView(t,b); return; }
   if(id === 'ves'){ vesView(t,b); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
   if(id === 'save_name'){ saveNameModal(t, b); return; }
@@ -11586,6 +11986,7 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 - Files live in the browser of this device. Make a **backup of all surveys** often and keep it elsewhere, as clearing the browser data deletes them.`) },
 
   { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
+  { id:'survey-roll', icon:'📉', t:["الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"], body:()=>T("## طريقة المسح\nاحفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.","## Method\nSave each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.") },
   { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
     '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
     '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
@@ -12306,6 +12707,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27',"الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"],
     ['2026-12-27','نافذة طرق المسح تجمع الخط والمربع والسبر الرأسي المحاكى','The survey methods chooser includes line, grid and simulated VES'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
