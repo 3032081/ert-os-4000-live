@@ -15,16 +15,26 @@
 2. المطوّر: بند واحد في الجولة على `claude/apps` أو `claude/apps-<topic>`.
 3. المختبر: يقرأ نتيجة البناء، ويشغّل ما يمكن تشغيله، ويكتب بوضوح ما لم يُجرَّب على جهاز حقيقي.
 
+## فريقان متوازيان / Two parallel teams (owner's request, 2026-12-27, 17:56)
+| الفريق | البنود | الفروع | المجلد وملف البناء |
+|---|---|---|---|
+| Antigravity | Windows EXE (2، 3) ثم Android (4، 5، 6) | `antigravity/apps-windows`، `antigravity/apps-android` | `apps/windows` و`apps-windows.yml`، `apps/android` و`apps-android.yml` |
+| Claude (متوقف حتى الخميس 2026-12-31، 11:00) | iOS (7) والدليل (9)، ومراجعة عمل Antigravity | `claude/apps`، `claude/apps-ios` | `apps/ios` و`apps-ios.yml` |
+- `apps/shared/` مشترك: من يغيّره يكتب ذلك في Issue #1 أولًا.
+- كل ملف بناء يعمل على فروع فريقه فقط، بصلاحية `contents: read`، دون أسرار ولا Release. الناتج artifact مؤقت.
+- في غلاف Windows: `contextIsolation` و`sandbox` مفعّلان و`nodeIntegration` مغلق، والروابط الخارجية تُفتح في المتصفح.
+- لا يعمل فريق على بند الآخر، إلا بكلمة من صاحب المشروع.
+
 ## القائمة / List (in order)
 1. [x] التأكد أن GitHub Actions يعمل على هذا الفرع (`apps-check.yml`). — تم: Claude — فريق التطبيقات، `b43172e` (2026-12-27)
-2. [ ] Windows: Electron، ملف تثبيت ونسخة محمولة، يعمل دون إنترنت، اختيار منفذ USB التسلسلي (`select-serial-port`)، حفظ الملفات والطباعة PDF. نافذة 1280×720 فأكبر.
-3. [ ] Windows: اختبار آلي على `windows-latest`: يفتح حتى 100% دون أخطاء، ويحفظ جلسة ويستعيدها.
-4. [ ] Android: Capacitor، ملف APK للتجربة. موقع GPS، وحفظ ومشاركة الملفات، وزر الرجوع. WebView في Android لا يدعم Web Serial: التوصيل يحتاج إضافة خاصة، في بند منفصل.
-5. [ ] Android: شكل الشاشة على الهاتف والتابلت. أي تغيير في الشكل يُعرض على صاحب المشروع أولًا.
-6. [ ] Android: قراءة الجهاز بـ USB أو Bluetooth، للقراءة فقط (`READ_ONLY`).
-7. [ ] iOS: Capacitor، بناء للمحاكي على `macos-latest`. لا يدعم iOS منفذًا تسلسليًا من صفحة ويب: التوصيل بـ Bluetooth LE أو Wi-Fi.
+2. [ ] Windows: Electron، ملف تثبيت ونسخة محمولة، يعمل دون إنترنت، اختيار منفذ USB التسلسلي (`select-serial-port`)، حفظ الملفات والطباعة PDF. نافذة 1280×720 فأكبر. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+3. [ ] Windows: اختبار آلي على `windows-latest`: يفتح حتى 100% دون أخطاء، ويحفظ جلسة ويستعيدها. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+4. [ ] Android: Capacitor، ملف APK للتجربة. موقع GPS، وحفظ ومشاركة الملفات، وزر الرجوع. WebView في Android لا يدعم Web Serial: التوصيل يحتاج إضافة خاصة، في بند منفصل. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+5. [ ] Android: شكل الشاشة على الهاتف والتابلت. أي تغيير في الشكل يُعرض على صاحب المشروع أولًا. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+6. [ ] Android: قراءة الجهاز بـ USB أو Bluetooth، للقراءة فقط (`READ_ONLY`). — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+7. [ ] iOS: Capacitor، بناء للمحاكي على `macos-latest`. لا يدعم iOS منفذًا تسلسليًا من صفحة ويب: التوصيل بـ Bluetooth LE أو Wi-Fi. — محجوز: Claude — فريق التطبيقات (بعد الخميس 2026-12-31)
 8. [ ] iOS: نسخة TestFlight، بعد أن يشترك صاحب المشروع في Apple Developer Program.
-9. [ ] دليل تثبيت قصير بالعربية لكل نظام.
+9. [ ] دليل تثبيت قصير بالعربية لكل نظام. — محجوز: Claude — فريق التطبيقات (بعد الخميس 2026-12-31)
 
 ## بانتظار صاحب المشروع / Waiting for the owner
 - Apple Developer Program: 99 دولارًا في السنة. لا يلزم قبل البند 8.
