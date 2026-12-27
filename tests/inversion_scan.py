@@ -67,6 +67,11 @@ async def main():
             if l != 'ar': ok = ok and not re.search('[\u0600-\u06ff]', t) and '1.6' in r['cap'] and '3' in r['run']
             if l not in ('ar', 'en'): ok = ok and all(x != y for x, y in zip([r['card'], *r['rep'], *r['lab'], r['cap'], r['st'], r['run']], [base['card'], *base['rep'], *base['lab'], base['cap'], base['st'], base['run']]))
             check(f'texts of the setting and the report ({l})', ok, [r['wide'], r['btn'], re.findall('.{0,20}[\u0600-\u06ff].{0,30}', t)[:4] if l != 'ar' else '', t[:1500]])
+        # both sentences about the bodies name what is compared: the resistivity (a body "twice as different" from the ground says nothing)
+        WORD = dict(ar='مقاومت', en='resistivity', fr='résistivité', es='resistividad', de='spezifische', tr='özdirenci', ru='удельное сопротивление', zh='电阻率', ja='比抵抗', ko='비저항', pt='resistividade', it='resistività', nl='soortelijke weerstand', pl='oporno', id='resistivitas', uk='питомий опір', vi='điện trở suất')
+        for l, w in WORD.items():
+            r = await ev("l=>{setLanguage(l);return ['عدد الأجسام التي تختلف مقاومتها عن الأرض المجاورة لها في المقطع المحسوب: 2.','لم يظهر في المقطع المحسوب جسم تختلف مقاومته عن جواره مرتين أو أكثر. هذا لا يعني أن الأرض خالية: الجسم الصغير أو العميق قد لا يظهر.'].map(t=>L10N.txt(t))}", l)
+            check(f'the bodies are compared by their resistivity ({l})', all(w in x.lower() for x in r) and '2' in r[0], r)
         check('no page errors', not err, err); await b.close()
 if __name__ == '__main__':
     asyncio.run(main()); print('\nfailed:', bad or 'none'); sys.exit(1 if bad else 0)
