@@ -2075,7 +2075,7 @@ let electrodeMarkers = [], gpsMarker = null, tempStartMarker = null, savedPinMar
 const emptyFC = () => ({ type:'FeatureCollection', features:[] });
 
 map.on('load', () => {
-  mapReady = true;
+  mapReady = true; syncMapDetails();
   map.addSource('ert-gps', { type:'geojson', data:emptyFC() });
   map.addLayer({ id:'ert-gps-fill', type:'fill', source:'ert-gps', paint:{ 'fill-color':'#3b82f6', 'fill-opacity':0.16 } });
   map.addLayer({ id:'ert-gps-line', type:'line', source:'ert-gps', paint:{ 'line-color':'#60a5fa', 'line-width':1.5 } });
@@ -2146,6 +2146,13 @@ function toggleGMapLayersSheet(force){
   const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
   el.classList.toggle('open', open);
   document.getElementById('gBtnLayers')?.classList.toggle('on', open);
+}
+// The saved layers go into GM_DETAILS as soon as the session is read, and on the map itself when it has loaded
+function syncMapDetails(){
+  ['traffic','transit','bike'].forEach(k => {
+    document.getElementById('gmDet-'+k)?.classList.toggle('on', GM_DETAILS[k]);
+    if(mapReady && map.getLayer('layer-'+k)) map.setLayoutProperty('layer-'+k, 'visibility', GM_DETAILS[k] ? 'visible' : 'none');
+  });
 }
 function toggleGMapDetail(key){
   GM_DETAILS[key] = !GM_DETAILS[key];
@@ -7777,14 +7784,12 @@ function restoreView(v){
   ['gBtnFlip','gmUg-flip'].forEach(k => document.getElementById(k)?.classList.toggle('on', S.flipped));
   setUndergroundStyle(v.ug === '2d' ? '2d' : '3d');
   S.calOn = v.cal !== false; document.getElementById('ms-cal')?.classList.toggle('on', S.calOn);
-  S.miniFrac = v.mini > .05 && v.mini < .95 ? v.mini : null; S._det = v.det || null;
+  S.miniFrac = v.mini > .05 && v.mini < .95 ? v.mini : null;
+  if(v.det){ ['traffic','transit','bike'].forEach(k => { GM_DETAILS[k] = !!v.det[k]; }); syncMapDetails(); }
 }
 function showRestoredView(){ // on entering the program, when the map has its size
   if(S.miniFrac) setMiniHeightPct(S.miniFrac * 100);
   if(S.flipped) map.easeTo({ pitch:76, bearing:S.mapYaw, duration:600 });
-  const D = S._det; S._det = null; if(!D) return;
-  const go = () => Object.keys(D).forEach(k => { if(k in GM_DETAILS && k !== '3d' && !!D[k] !== !!GM_DETAILS[k]) toggleGMapDetail(k); });
-  if(mapReady) go(); else map.once('load', () => setTimeout(go, 0));
 }
 function saveLastSession(){
   try{
@@ -7801,8 +7806,10 @@ function saveLastSession(){
       unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), off: offState(), view: viewState()
     });
     const k = userKey('ert_os_last_session_v1'), prev = localStorage.getItem(k);
-    if(prev && prev.endsWith('}')) localStorage.setItem(k + '_prev', prev); // second copy in case power is cut during a write
-    localStorage.setItem(k, data); showAutosave(true);
+    if(prev && prev.endsWith('}')) try{ localStorage.setItem(k + '_prev', prev); }catch(_){} // second copy in case power is cut during a write
+    try{ localStorage.setItem(k, data); }
+    catch(e){ if(!prev || !prev.endsWith('}')) throw e; localStorage.removeItem(k + '_prev'); localStorage.setItem(k, data); } // storage full: the newest work is worth more than its second copy, unless that copy is the only good one
+    showAutosave(true);
   }catch(_){ showAutosave(false); }
 }
 function getLastSession(){
@@ -11850,6 +11857,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
     ['2026-12-27', 'المسح المربع: بعد حفظ كل الخطوط يعرض «مجسم ثلاثي الأبعاد» المربع كله ويبقى كذلك بعد فتح الصفحات الأخرى، وكان يعرض آخر خط وحده. والمقطع الثنائي يكتب رقم خطه. وإذا كان «عزل» مفعلًا ولا يوجد جسم شاذ يكتب الرسم السبب', 'Square survey: when all lines are saved, the 3D block shows the whole square and stays so after other pages are opened; it used to show the last line only. The 2D section names its line. When Isolate is on and no body stands out, the drawing says why'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه: القراءة التي ألغيت علامتها في جدول القياسات تبقى مستبعدة، ونتيجة فحص الأقطاب تبقى بألوانها على الخريطة، وكذلك في الملفات المحفوظة. وفي المسح المربع يعود الخط المحفوظ بعلاماته', 'After the program is closed and opened: a reading unticked in the table of readings stays left out, and the result of the electrode check keeps its colours on the map, also in saved files. In a square survey a saved line comes back with its ticks'],
     ['2026-12-27', 'ملخص المقطع المحسوب من القراءات (وضع التجربة) يقول إن الأجسام تُقارن بالأرض المجاورة في المقاومة، وكان لا يذكر ما الذي يُقارن', 'The summary of the section calculated from the readings (trial setting) says that bodies are compared with the ground beside them by their resistivity; it did not say what was compared'],
