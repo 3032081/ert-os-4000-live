@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Copyright (c) 2026 Eng. Shawky Elsharkawy. All rights reserved. Not open source: see LICENSE. Third-party parts keep their own licences. -->
+<!-- Copyright (c) 2026 Eng. Shawky Elsharkawy, shawky.elsharkawy@gmail.com. All rights reserved. Not open source: see LICENSE. Third-party parts keep their own licences. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -5785,7 +5785,16 @@ function openModal(id){
     </div>`;
   } else if(id === 'about'){
     t.textContent = 'ℹ️ عن النظام — ERT OS 4000 & TerraMind AI';
-    b.innerHTML = `${DEVICE.card()}<div class="grid2" style="gap:10px;margin-top:10px">
+    b.innerHTML = `<div class="card gold" id="ownerCard" style="margin-bottom:10px">
+      <div class="card-h">© حقوق البرنامج</div>
+      <div class="grid2" style="gap:6px">
+        <div class="dev-row"><span>صاحب المشروع</span><b data-raw>Eng. Shawky Elsharkawy</b></div>
+        <div class="dev-row"><span>البريد الإلكتروني</span><b data-raw>shawky.elsharkawy@gmail.com</b></div>
+        <div class="dev-row"><span>الهاتف</span><b data-raw>01097162516</b></div>
+        <div class="dev-row"><span>هاتف آخر</span><b data-raw>01065447798</b></div>
+      </div>
+      <p style="margin:8px 0 0;font-size:12px;line-height:1.7;color:#cbd5e1">جميع الحقوق محفوظة. لا يجوز نسخ البرنامج أو استخدامه في منتج أو بحث دون إذن كتابي.</p>
+    </div>${DEVICE.card()}<div class="grid2" style="gap:10px;margin-top:10px">
       <div class="card gold">
         <div class="card-h">منظومة ERT PRO AI 4000</div>
         <p style="margin:0;font-size:11.5px;line-height:1.7;color:#cbd5e1">
@@ -11809,6 +11818,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'نافذة «عنا»: اسم صاحب المشروع وطرق التواصل وحقوق البرنامج', 'About window: the project owner, how to reach him, and the rights of the program'],
     ['2026-12-27', 'زر «الميكروكنترولر» ونافذته صار اسمهما «الاتصالات»', 'The button «Microcontroller» and its window are now called «Communications»'],
     ['2026-12-27', 'المنحنيات: السبر والبروفيل يرسمان كل قراءة نقطة في عمقها ومسافتها الحقيقيين مع أرقام المحور والوحدة Ω·m، ويضمان كل ما قيس وحده، دون ما ألغيت علامته. وجدول القياسات أثناء المسح لا يعرض قراءات لم تُقس بعد', 'Curves: the sounding and the profile draw every reading as a point at its real depth and distance, with the numbers of the axis and the unit Ω·m; they hold all that was measured and only that, without unticked readings. During a scan the table of readings no longer shows readings that are not measured yet'],
     ['2026-12-27', 'المكتبة: إذا لم يجد البحث نتيجة يتوقف زرا «طباعة الكتيب» و«تحميل الكتيب»، وكانا يعطيان الكتيب السابق', 'Library: when a search finds nothing, «Print booklet» and «Download booklet» are switched off; they used to give the previous booklet'],
@@ -13797,6 +13807,8 @@ const L10N = (() => {
   Object.assign(EN, {"تعديل اسم الملف": "Rename file", "حفظ": "Save", "⚠️ اكتب اسم الملف أولاً": "⚠️ Type the file name first", "⚠️ يوجد ملف بنفس الاسم — اختر اسمًا آخر": "⚠️ A file with this name exists — choose another name", "✏️ تم تغيير اسم الملف إلى \"{}\"": "✏️ File renamed to \"{}\""});
   // Name of the connection window and its button: «الاتصالات» (owner, 2026-12-27); the device itself stays «الميكروكنترولر»
   Object.assign(EN, {"🔌 الاتصالات": "🔌 Communications", "الاتصالات": "Communications", "🟢 الاتصالات: {}": "🟢 Communications: {}", "الملفات والتقارير والمكتبة والمتحدث AI والأمان والاتصالات": "Files, reports, library, AI assistant, safety & communications", "🔌 نافذة الاتصالات (للقراءة فقط):": "🔌 Communications window (read-only):", "🔌 فتح نافذة الاتصالات": "🔌 Open the communications window", "📖 كتيب الاتصالات": "📖 Communications booklet"});
+  // Owner and rights in the about window (owner's request, 2026-12-27)
+  Object.assign(EN, {"© حقوق البرنامج": "© Rights of the program", "صاحب المشروع": "Project owner", "البريد الإلكتروني": "Email address", "الهاتف": "Telephone", "هاتف آخر": "Second telephone", "جميع الحقوق محفوظة. لا يجوز نسخ البرنامج أو استخدامه في منتج أو بحث دون إذن كتابي.": "All rights reserved. The program may not be copied or used in a product or a study without written permission."});
   // Microcontroller section
   Object.assign(EN, {"سرعة الاتصال:": "Baud rate:", "بت التكافؤ:": "Parity:", "بدون": "None", "زوجي": "Even", "فردي": "Odd", "التحكم بالتدفق:": "Flow control:", "بأسلاك RTS/CTS": "RTS/CTS wires", "عنوان الجهاز:": "Device address:", "زمن التبديل (م.ث):": "Turnaround time (ms):", "سرعة الناقل:": "Bus speed:", "معرّف العقدة:": "Node ID:", "رقم المنفذ:": "Port number:", "معرّف الجهاز:": "Device ID:", "القناة:": "Channel:", "العنوان:": "Address:", "أشعة تحت حمراء IrDA": "IrDA infrared", "مودم صوتي FSK": "FSK audio modem", "اختياري": "Optional", "COM / DB9 صناعي": "Industrial COM / DB9", "Modbus RTU + ماسح": "Modbus RTU + scan", "كابل ألياف ضوئية": "Optical fibre cable", "عبر WebSocket": "Over WebSocket", "خادم WSS": "WSS server", "عبر محول USB": "Through a USB adapter", "1. كشف المنفذ والهوية": "1. Find the port", "2. التعرف على الشريحة": "2. Recognise the chip", "3. حفظ بيانات الجهاز": "3. Save device details", "4. رد من الجهاز": "4. Reply from the device", "5. وضع القراءة فقط": "5. Read-only mode", "✅ الجهاز يرد — الاتصال يعمل": "✅ The device replies — connection works", "🟡 المنفذ مفتوح — لا يوجد رد": "🟡 Port open — no reply", "محاكاة": "Simulation", "🟢 الميكروكنترولر: {}": "🟢 Microcontroller: {}", "🔌 الميكروكنترولر": "🔌 Microcontroller", "الميكروكنترولر": "Microcontroller", "الاتصال بالجهاز وقراءة حالته": "Connect to the device and read its state", "الاتصال بالميكروكنترولر": "Microcontroller connection", "📥 تم تنزيل ملف مساعد تعريف ويندوز": "📥 Windows driver helper downloaded", "🔌 تم فصل اتصال الميكروكنترولر": "🔌 Microcontroller disconnected", "🧪 تجربة اتصال (محاكاة) — لا يوجد جهاز حقيقي": "🧪 Connection trial (simulation) — no real device", "🟡 المنفذ مفتوح — لم يرد الجهاز بعد": "🟡 Port open — the device has not replied yet", "⚠️ المتصفح يمنع هذا الاتصال من الموقع — التفاصيل في السجل": "⚠️ The browser blocks this connection from the site — see the log", "🔍 لم يُعثر على جهاز متصل حالياً — اختر المنفذ أو وصّل الكابل ثم ابحث مجدداً": "🔍 No device found — choose the port, or plug in the cable and search again", "🛡️ لم يُرسل الأمر — المسموح أوامر القراءة فقط": "🛡️ Not sent — only read commands are allowed", "🌐 البحث الشامل": "🌐 Full search", "كشف وتعرف": "Find and recognise", "يبحث في المنافذ التي سمحت بها من قبل، ثم في عنواني الواي فاي والإيثرنت المكتوبين في إعداداتهما. لجهاز جديد اضغط (🔌 اختيار منفذ من النظام).": "Searches the ports you allowed before, then the Wi-Fi and Ethernet addresses written in their settings. For a new device press (🔌 Choose a system port).", "نزّل ملف مساعد تعريف ويندوز عند اكتشاف جهاز جديد": "Download the Windows driver helper when a new device is found", "🔌 إعدادات USB (WebSerial / WebUSB)": "🔌 USB settings (WebSerial / WebUSB)", "🖥️ إعدادات RS232 (COM / DB9 الصناعي)": "🖥️ RS232 settings (industrial COM / DB9)", "🔗 إعدادات RS485 الصناعي (Modbus RTU + CRC-16)": "🔗 Industrial RS485 settings (Modbus RTU + CRC-16)", "🚘 إعدادات CAN / CAN-FD / CANopen (SLCAN & USB-CAN)": "🚘 CAN / CAN-FD / CANopen settings (SLCAN & USB-CAN)", "500 kbps (قياسي)": "500 kbps (standard)", "1 Mbps (عالي السرعة)": "1 Mbps (high speed)", "تفعيل CAN-FD (64 بايت)": "Use CAN-FD (64 bytes)", "💡 اتصال الفايبر أوبتك": "💡 Optical fibre connection", "قراءة فقط": "Read only", "نوع محول الفايبر:": "Fibre adapter type:", "فايبر تسلسلي (POF / Optical-to-USB/RS232)": "Serial fibre (POF / Optical-to-USB/RS232)", "فايبر شبكي (SFP Optical Ethernet / Media Converter)": "Network fibre (SFP Optical Ethernet / Media Converter)", "عنوان IP لمحول الفايبر:": "Fibre adapter IP address:", "العزل يعتمد على المحول والكابل، ويجب قياسه. البرنامج لا يتحقق منه.": "Isolation depends on the adapter and cable and must be measured. The program does not check it.", "📶 إعدادات البلوتوث (BLE GATT & Classic SPP)": "📶 Bluetooth settings (BLE GATT & Classic SPP)", "نوع اتصال البلوتوث:": "Bluetooth type:", "Bluetooth Classic SPP (منفذ COM افتراضي — HC-05 / HC-06)": "Bluetooth Classic SPP (virtual COM port — HC-05 / HC-06)", "يدعم الاكتشاف المباشر للأجهزة القريبة والربط التلقائي بخدمات UART GATT": "Finds nearby devices and links to their UART GATT services", "📡 إعدادات الواي فاي (عبر WebSocket)": "📡 Wi-Fi settings (over WebSocket)", "🌐 إعدادات الإيثرنت (عبر WebSocket)": "🌐 Ethernet settings (over WebSocket)", "عنوان IP أو mDNS:": "IP address or mDNS:", "البروتوكول:": "Protocol:", "WebSocket آمن (wss://)": "Secure WebSocket (wss://)", "☁️ الاتصال عن بعد عبر خادم WSS": "☁️ Remote connection through a WSS server", "رابط الخادم (wss):": "Server link (wss):", "رمز المصادقة (في الذاكرة فقط — لا يُحفظ):": "Access token (kept in memory only — never saved):", "🛰️ أنظمة إضافية عبر محول USB": "🛰️ Extra systems through a USB adapter", "نوع البروتوكول الإضافي:": "Extra protocol:", "LoRa / LoRaWAN (طويل المدى 433/868/915MHz)": "LoRa / LoRaWAN (long range 433/868/915MHz)", "RF اللاسلكي (nRF24 / HC-12 / 433MHz)": "Wireless RF (nRF24 / HC-12 / 433MHz)", "USB-HID المباشر (بدون تعريف COM)": "Direct USB-HID (no COM driver)", "جسر SPI / I2C (FT232H / CH341A / MCP2221)": "SPI / I2C bridge (FT232H / CH341A / MCP2221)", "التردد / القناة:": "Frequency / channel:", "⏳ جاري فتح الاتصال...": "⏳ Opening the connection...", "🔍 جاري البحث في منافذ وأنظمة الاتصال...": "🔍 Searching ports and connections...", "○ غير متصل بميكروكنترولر حالياً": "○ No microcontroller connected", "● المنفذ مفتوح — لا يوجد رد من الجهاز: {}": "● Port open — no reply from the device: {}", "● متصل: {}": "● Connected: {}", "🧪 محاكاة: {}": "🧪 Simulation: {}", "🧪 محاكاة — ليست قراءات ميدانية": "🧪 Simulation — not field readings", "✅ الجهاز المتصل": "✅ Connected device", "🟡 المنفذ مفتوح — لا يوجد رد بعد": "🟡 Port open — no reply yet", "📡 الأجهزة المكتشفة ({})": "📡 Devices found ({})", "اضغط للاتصال": "Press to connect", "⚡ اتصال": "⚡ Connect", "📥 تعريف ويندوز": "📥 Windows driver", "💾 الأجهزة المحفوظة ({})": "💾 Saved devices ({})", "على هذا الحاسوب فقط": "On this computer only", "📥 مساعد التعريف": "📥 Driver helper", "يتعرف على شرائح CH340 و CP210x و FTDI و STM32 و ESP32 و Arduino و RP2040. للقراءة والفحص فقط.": "Recognises CH340, CP210x, FTDI, STM32, ESP32, Arduino and RP2040 chips. For reading and checking only.", "🔍 بحث عن الميكروكنترولر": "🔍 Search for a microcontroller", "🔌 اختيار منفذ من النظام": "🔌 Choose a system port", "🧪 تجربة (محاكاة)": "🧪 Trial (simulation)", "⛔ فصل الاتصال": "⛔ Disconnect", "⚙️ خطوات الاتصال": "⚙️ Connection steps", "الشريحة:": "Chip:", "تعريف ويندوز المناسب:": "Suitable Windows driver:", "وضع الاتصال:": "Connection:", "معرّف USB (VID/PID):": "USB ID (VID/PID):", "📥 ملف مساعد لتعريف ويندوز": "📥 Windows driver helper file", "📟 سجل الإرسال والاستقبال": "📟 Sent and received log", "مسح السجل": "Clear log", "إرسال": "Send", "اختر نوع الاتصال ثم اضغط بحث.": "Choose the connection type, then press search.", "أوامر القراءة المسموحة: IDENT? أو PING أو STATUS? أو VERSION?": "Allowed read commands: IDENT? or PING or STATUS? or VERSION?", "للقراءة فقط:": "Read only:", "لا يرسل البرنامج أي أمر تشغيل، ولا يتحكم في دائرة 1200V. هذا لا يغني عن قفل أمان فعلي داخل الجهاز يراجعه مهندس سلامة كهربائية.": "The program sends no operating command and does not control the 1200V circuit. This does not replace a real safety interlock inside the device, reviewed by an electrical safety engineer.", "🔌 الاتصال بالميكروكنترولر": "🔌 Microcontroller connection", "🔌 تم توصيل جهاز جديد على المنفذ": "🔌 A new device was plugged in", "اختر المنفذ أو وصّل الكابل": "Choose the port or plug in the cable", "تم تنزيل ملف مساعد تعريف ويندوز": "Windows driver helper downloaded", "تم فصل الاتصال عن {}": "Disconnected from {}", "تم اكتشاف ميكروكنترولر: {} [{}] VID={} PID={}": "Found: {} [{}] VID={} PID={}", "مطابقة الشريحة والتعريف: {} → {}": "Chip and driver: {} → {}", "تم حفظ بيانات الجهاز في البرنامج ({}). تعريف ويندوز لا يتغير من هنا": "Device details saved in the program ({}). The Windows driver is not changed from here", "فشل فتح القناة الفيزيائية: {}": "The connection could not be opened: {}", "وضع القراءة فقط — لا تُرسل أي أوامر تشغيل": "Read-only mode — no operating commands are sent", "فتح منفذ تسلسلي {}bps ({})": "Serial port opened at {}bps ({})", "توقف الاستقبال التسلسلي: {}": "Serial receiving stopped: {}", "الرابط يجب أن يبدأ بـ ws أو wss": "The link must start with ws or wss", "المتصفح يمنع الاتصال غير المشفر من الموقع — استخدم wss، أو افتح نسخة الملف الواحد من الإعدادات": "The browser blocks unencrypted connections from the site — use wss, or open the one-file copy from Settings", "انتهت مهلة الاتصال بـ {}": "Connection to {} timed out", "عنوان غير صالح: {}": "Invalid address: {}", "تم فتح قناة الشبكة الحية: {}": "Network connection opened: {}", "لم يُرسل رمز الدخول لأن الرابط غير مشفر — استخدم wss": "The access token was not sent because the link is not encrypted — use wss", "تعذر الوصول إلى {} — تأكد من تشغيل الميكروكنترولر وعنوان IP/المنفذ": "{} could not be reached — check that the device is on, and its address and port", "أُغلقت قناة WebSocket": "WebSocket closed", "انقطع اتصال البلوتوث BLE": "Bluetooth disconnected", "تم ربط خصائص BLE GATT UART لـ {}": "BLE GATT UART linked for {}", "متصل بـ BLE GATT ({}) — جاهز للقراءة": "BLE GATT opened ({}) — ready to read", "بدء البحث الشامل في وضع: {}": "Search started: {}", "بلوتوث: {}": "Bluetooth: {}", "Web Bluetooth يتطلب Chrome / Edge على Windows / Android عبر HTTPS أو localhost": "Web Bluetooth needs Chrome or Edge on Windows or Android, over HTTPS or localhost", "المنفذ التسلسلي: {}": "Serial port: {}", "المتصفح الحالي لا يدعم WebSerial/WebUSB مباشرة — استخدم Chrome أو Edge على Windows للربط الفيزيائي": "This browser does not support WebSerial/WebUSB — use Chrome or Edge on Windows", "لم يُعثر على ميكروكنترولر مربوط مسبقاً — اضغط (🔌 اختيار منفذ من النظام).": "No known device found — press (🔌 Choose a system port).", "تم اكتشاف {} جهاز — اضغط (اتصال) بجانب الجهاز المطلوب.": "{} devices found — press (Connect) beside the one you want.", "🛡️ أمر غير مسموح ولم يُرسل: {}": "🛡️ Command not allowed and not sent: {}", "لا يوجد ميكروكنترولر متصل حالياً — ابحث واتصل أولاً.": "No microcontroller connected — search and connect first.", "مسح العناوين يعمل مع RS485 فقط": "The address scan works with RS485 only", "فحص عناوين RS485 Modbus RTU من {} إلى {}...": "Checking RS485 Modbus RTU addresses {} to {}...", "هذا الاتصال لا يدعم الإرسال من البرنامج": "The program cannot send on this connection", "تم توصيل جهاز جديد": "A new device was plugged in"});
   // Map layers, saved pins and more sounds
@@ -14308,6 +14320,12 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Mode terrain hors ligne et installation de l’application (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrôleur",
+    "© Rights of the program": "© Droits du programme",
+    "Project owner": "Propriétaire du projet",
+    "Email address": "Adresse e-mail",
+    "Telephone": "Téléphone",
+    "Second telephone": "Autre téléphone",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Tous droits réservés. Il est interdit de copier le programme ou de l’utiliser dans un produit ou une étude sans autorisation écrite.",
     "🔌 Communications": "🔌 Communications",
     "Communications": "Communications",
     "🟢 Communications: {}": "🟢 Communications : {}",
@@ -16410,6 +16428,12 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo sin conexión e instalación de la aplicación (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
+    "© Rights of the program": "© Derechos del programa",
+    "Project owner": "Titular del proyecto",
+    "Email address": "Correo electrónico",
+    "Telephone": "Teléfono",
+    "Second telephone": "Otro teléfono",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Todos los derechos reservados. No se permite copiar el programa ni usarlo en un producto o estudio sin permiso escrito.",
     "🔌 Communications": "🔌 Comunicaciones",
     "Communications": "Comunicaciones",
     "🟢 Communications: {}": "🟢 Comunicaciones: {}",
@@ -18510,6 +18534,12 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Offline-Feldmodus und App-Installation (PWA)",
     "🔌 Microcontroller": "🔌 Mikrocontroller",
+    "© Rights of the program": "© Rechte am Programm",
+    "Project owner": "Projektinhaber",
+    "Email address": "E-Mail-Adresse",
+    "Telephone": "Telefon",
+    "Second telephone": "Weiteres Telefon",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Alle Rechte vorbehalten. Das Programm darf ohne schriftliche Erlaubnis nicht kopiert oder in einem Produkt oder einer Studie verwendet werden.",
     "🔌 Communications": "🔌 Verbindungen",
     "Communications": "Verbindungen",
     "🟢 Communications: {}": "🟢 Verbindungen: {}",
@@ -20610,6 +20640,12 @@ const L10N = (() => {
     "Reciprocal QC": "Reciprocal QC",
     "📡 Offline field mode and app install (PWA)": "📡 Çevrimdışı saha modu ve uygulama kurulumu (PWA)",
     "🔌 Microcontroller": "🔌 Mikrodenetleyici",
+    "© Rights of the program": "© Program hakları",
+    "Project owner": "Proje sahibi",
+    "Email address": "E-posta adresi",
+    "Telephone": "Telefon",
+    "Second telephone": "Diğer telefon",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Tüm hakları saklıdır. Program yazılı izin olmadan kopyalanamaz, bir üründe veya araştırmada kullanılamaz.",
     "🔌 Communications": "🔌 Bağlantılar",
     "Communications": "Bağlantılar",
     "🟢 Communications: {}": "🟢 Bağlantılar: {}",
@@ -22696,6 +22732,12 @@ const L10N = (() => {
     "Default values": "默认值",
     "📡 Offline field mode and app install (PWA)": "📡 离线野外模式与应用安装 (PWA)",
     "🔌 Microcontroller": "🔌 微控制器",
+    "© Rights of the program": "© 程序版权",
+    "Project owner": "项目所有者",
+    "Email address": "电子邮箱",
+    "Telephone": "电话",
+    "Second telephone": "备用电话",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "保留所有权利。未经书面许可，不得复制本程序或将其用于产品或研究。",
     "🔌 Communications": "🔌 通信",
     "Communications": "通信",
     "🟢 Communications: {}": "🟢 通信：{}",
@@ -24791,6 +24833,12 @@ const L10N = (() => {
     "Update and system state": "更新とシステムの状態",
     "📡 Offline field mode and app install (PWA)": "📡 オフライン現場モードとアプリのインストール (PWA)",
     "🔌 Microcontroller": "🔌 マイコン",
+    "© Rights of the program": "© プログラムの権利",
+    "Project owner": "プロジェクト所有者",
+    "Email address": "メールアドレス",
+    "Telephone": "電話",
+    "Second telephone": "別の電話",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "無断転載を禁じます。書面による許可なく、プログラムを複製したり、製品や研究に使用したりすることはできません。",
     "🔌 Communications": "🔌 通信",
     "Communications": "通信",
     "🟢 Communications: {}": "🟢 通信：{}",
@@ -26894,6 +26942,12 @@ const L10N = (() => {
     "Update and system state": "업데이트와 시스템 상태",
     "📡 Offline field mode and app install (PWA)": "📡 오프라인 현장 모드 및 앱 설치 (PWA)",
     "🔌 Microcontroller": "🔌 마이크로컨트롤러",
+    "© Rights of the program": "© 프로그램 권리",
+    "Project owner": "프로젝트 소유자",
+    "Email address": "이메일 주소",
+    "Telephone": "전화",
+    "Second telephone": "다른 전화",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "모든 권리 보유. 서면 허가 없이 프로그램을 복제하거나 제품 또는 연구에 사용할 수 없습니다.",
     "🔌 Communications": "🔌 통신",
     "Communications": "통신",
     "🟢 Communications: {}": "🟢 통신: {}",
@@ -28997,6 +29051,12 @@ const L10N = (() => {
     "Update and system state": "Atualização e estado do sistema",
     "📡 Offline field mode and app install (PWA)": "📡 Modo de campo offline e instalação do app (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrolador",
+    "© Rights of the program": "© Direitos do programa",
+    "Project owner": "Titular do projeto",
+    "Email address": "Endereço de e-mail",
+    "Telephone": "Telefone",
+    "Second telephone": "Outro telefone",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Todos os direitos reservados. O programa não pode ser copiado nem usado em produto ou estudo sem autorização por escrito.",
     "🔌 Communications": "🔌 Comunicações",
     "Communications": "Comunicações",
     "🟢 Communications: {}": "🟢 Comunicações: {}",
@@ -31100,6 +31160,12 @@ const L10N = (() => {
     "Update and system state": "Aggiornamento e stato del sistema",
     "📡 Offline field mode and app install (PWA)": "📡 Modalità campo offline e installazione dell'app (PWA)",
     "🔌 Microcontroller": "🔌 Microcontrollore",
+    "© Rights of the program": "© Diritti del programma",
+    "Project owner": "Titolare del progetto",
+    "Email address": "Indirizzo e-mail",
+    "Telephone": "Telefono",
+    "Second telephone": "Altro telefono",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Tutti i diritti riservati. Il programma non può essere copiato né usato in un prodotto o in uno studio senza autorizzazione scritta.",
     "🔌 Communications": "🔌 Comunicazioni",
     "Communications": "Comunicazioni",
     "🟢 Communications: {}": "🟢 Comunicazioni: {}",
@@ -33064,6 +33130,12 @@ const L10N = (() => {
     "Update and system state": "Update en systeemtoestand",
     "📡 Offline field mode and app install (PWA)": "📡 Offline veldmodus en app-installatie (PWA)",
     "🔌 Microcontroller": "🔌 Microcontroller",
+    "© Rights of the program": "© Rechten op het programma",
+    "Project owner": "Projecteigenaar",
+    "Email address": "E-mailadres",
+    "Telephone": "Telefoon",
+    "Second telephone": "Tweede telefoon",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Alle rechten voorbehouden. Het programma mag niet zonder schriftelijke toestemming worden gekopieerd of in een product of studie worden gebruikt.",
     "🔌 Communications": "🔌 Verbindingen",
     "Communications": "Verbindingen",
     "🟢 Communications: {}": "🟢 Verbindingen: {}",
@@ -35167,6 +35239,12 @@ const L10N = (() => {
     "Update and system state": "Aktualizacja i stan systemu",
     "📡 Offline field mode and app install (PWA)": "📡 Tryb terenowy offline i instalacja aplikacji (PWA)",
     "🔌 Microcontroller": "🔌 Mikrokontroler",
+    "© Rights of the program": "© Prawa do programu",
+    "Project owner": "Właściciel projektu",
+    "Email address": "Adres e-mail",
+    "Telephone": "Telefon",
+    "Second telephone": "Drugi telefon",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Wszelkie prawa zastrzeżone. Bez pisemnej zgody nie wolno kopiować programu ani używać go w produkcie lub badaniach.",
     "🔌 Communications": "🔌 Łączność",
     "Communications": "Łączność",
     "🟢 Communications: {}": "🟢 Łączność: {}",
@@ -37297,6 +37375,12 @@ const L10N = (() => {
     "Update and system state": "Pembaruan dan keadaan sistem",
     "📡 Offline field mode and app install (PWA)": "📡 Mode lapangan offline dan pemasangan aplikasi (PWA)",
     "🔌 Microcontroller": "🔌 Mikrokontroler",
+    "© Rights of the program": "© Hak atas program",
+    "Project owner": "Pemilik proyek",
+    "Email address": "Alamat email",
+    "Telephone": "Telepon",
+    "Second telephone": "Telepon lain",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Semua hak dilindungi. Program tidak boleh disalin atau dipakai dalam produk atau penelitian tanpa izin tertulis.",
     "🔌 Communications": "🔌 Komunikasi",
     "Communications": "Komunikasi",
     "🟢 Communications: {}": "🟢 Komunikasi: {}",
@@ -39353,6 +39437,12 @@ const L10N = (() => {
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Пам’ять заповнена — незбережену роботу завантажено у файл ERT_Backup",
     "📡 Offline field mode and app install (PWA)": "📡 Польовий режим без мережі та встановлення застосунку (PWA)",
     "🔌 Microcontroller": "🔌 Мікроконтролер",
+    "© Rights of the program": "© Права на програму",
+    "Project owner": "Власник проєкту",
+    "Email address": "Електронна пошта",
+    "Telephone": "Телефон",
+    "Second telephone": "Інший телефон",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Усі права захищено. Без письмового дозволу програму не можна копіювати чи використовувати у виробі або дослідженні.",
     "🔌 Communications": "🔌 Зв’язок",
     "Communications": "Зв’язок",
     "🟢 Communications: {}": "🟢 Зв’язок: {}",
@@ -41453,6 +41543,12 @@ const L10N = (() => {
     "Misfit {}%.": "Độ lệch {}%.",
     "📡 Offline field mode and app install (PWA)": "📡 Chế độ thực địa ngoại tuyến và cài đặt ứng dụng (PWA)",
     "🔌 Microcontroller": "🔌 Vi điều khiển",
+    "© Rights of the program": "© Quyền đối với chương trình",
+    "Project owner": "Chủ dự án",
+    "Email address": "Địa chỉ email",
+    "Telephone": "Điện thoại",
+    "Second telephone": "Điện thoại khác",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Bảo lưu mọi quyền. Không được sao chép chương trình hoặc dùng trong sản phẩm hay nghiên cứu khi chưa có sự cho phép bằng văn bản.",
     "🔌 Communications": "🔌 Kết nối",
     "Communications": "Kết nối",
     "🟢 Communications: {}": "🟢 Kết nối: {}",
@@ -43731,6 +43827,12 @@ const L10N = (() => {
     "Default values": "Значения по умолчанию",
     "📡 Offline field mode and app install (PWA)": "📡 Полевой режим без сети и установка приложения (PWA)",
     "🔌 Microcontroller": "🔌 Микроконтроллер",
+    "© Rights of the program": "© Права на программу",
+    "Project owner": "Владелец проекта",
+    "Email address": "Электронная почта",
+    "Telephone": "Телефон",
+    "Second telephone": "Другой телефон",
+    "All rights reserved. The program may not be copied or used in a product or a study without written permission.": "Все права защищены. Без письменного разрешения программу нельзя копировать или использовать в изделии либо исследовании.",
     "🔌 Communications": "🔌 Связь",
     "Communications": "Связь",
     "🟢 Communications: {}": "🟢 Связь: {}",
