@@ -477,6 +477,13 @@ const SCR = (() => {
   #splashScreen .sp-pill:active{transform:translateY(1px)}
   #splashScreen .sp-pill.active{background:linear-gradient(180deg,rgba(217,119,6,.55) 0%,rgba(251,191,36,.32) 100%);border:1.5px solid #fde047!important;border-bottom-width:1.5px!important;transform:translateY(2px)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.72),0 0 18px rgba(251,191,36,.65)!important;color:#fffbeb!important}
   [data-sp-mode].btn.on{background:linear-gradient(180deg,rgba(217,119,6,.55) 0%,rgba(251,191,36,.32) 100%);border:1.5px solid #fde047;border-bottom-width:1.5px;transform:translateY(1.5px);box-shadow:inset 0 3px 7px rgba(0,0,0,.68),0 0 14px rgba(251,191,36,.55);color:#fffbeb}
+  .work-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#fcd78d;margin-bottom:12px}
+  .work-head .btn{background:#18354f;border-color:#5ac4eb;white-space:normal}
+  .modal.wide .hub.work-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .modal.wide .hub.work-grid button{border:1px solid #304863;border-top:3px solid var(--c);gap:5px;min-height:98px;padding:10px 6px;overflow-wrap:anywhere;white-space:normal;line-height:1.35}
+  .work-grid strong{font-size:15px}.work-grid small{font:700 14px system-ui;color:var(--c)}.work-grid bdi{font:12px system-ui;color:#c4d6ed}
+  .modal .work-grid button:is(:hover,:focus-visible,[aria-pressed=true]){background:#163353;outline:2px solid var(--c);outline-offset:-2px}
+  @media(max-width:850px){.modal.wide .hub.work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.work-grid strong{font-size:13px}.work-grid bdi{font-size:11px}}
   .sp-pills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:8px}
   .sp-pill{font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:12px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:1px solid rgba(148,163,184,.45);border-bottom:3.5px solid #020617;color:#f1f5f9;box-shadow:0 5px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
   /* two rows, three and two, as wide as the buttons below them: one row left the card where the Windows font is wider */
@@ -845,11 +852,12 @@ const SCR = (() => {
             <option value="pole_pole">Pole-Pole</option>
             <option value="reciprocal">Reciprocal QC</option>
           </select>
+          <label style="display:grid;gap:3px;min-width:0;font-size:11px;color:#b4d5f5"><span data-work-label="14" data-raw="1">نموذج الأرض (محاكاة)</span>
           <select id="selScen" onchange="rebuildSurvey(false)">
             <option value="gold_void">فراغ + عرق ذهب</option>
             <option value="void">فراغ أثري عميق</option>
             <option value="water">مياه جوفية</option>
-          </select>
+          </select></label>
         </div>
         <div class="grid2" style="gap:5px">
           <button type="button" class="btn" data-sp-mode="gold" onclick="applySplashPreset('gold',this,true)" style="font-size:11px;min-height:32px">🥇 ذهب وكوارتز</button>
@@ -857,6 +865,7 @@ const SCR = (() => {
           <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:11px;min-height:32px">🌊 مياه جوفية</button>
           <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:11px;min-height:32px">⛏️ التعدين</button>
         </div>
+          <button type="button" class="btn" style="width:100%;white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
       </div>
 
       <!-- 3. SECTION, ANALYSIS, CALIBRATION & SAVE TOOLS -->
@@ -1324,11 +1333,12 @@ const SCR = (() => {
                 <option value="pole_pole">Pole-Pole</option>
                 <option value="reciprocal">Reciprocal QC</option>
               </select>
+          <label style="display:grid;gap:3px;min-width:0;font-size:11px;color:#b4d5f5"><span data-work-label="14" data-raw="1">نموذج الأرض (محاكاة)</span>
               <select data-sync="selScen" onchange="syncFromMirror(this)">
                 <option value="gold_void">فراغ + عرق ذهب</option>
                 <option value="void">فراغ أثري عميق</option>
                 <option value="water">مياه جوفية</option>
-              </select>
+              </select></label>
             </div>
             <div class="grid2" style="gap:4px">
               <button type="button" class="btn" data-sp-mode="gold" onclick="applySplashPreset('gold',this,true)" style="font-size:10.5px;min-height:30px">🥇 ذهب وكوارتز</button>
@@ -1336,6 +1346,7 @@ const SCR = (() => {
               <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:10.5px;min-height:30px">🌊 مياه جوفية</button>
               <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:10.5px;min-height:30px">⛏️ التعدين</button>
             </div>
+          <button type="button" class="btn" style="width:100%;white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
           </div>
 
           <!-- INJECTION PULSE DURATION & DUAL PULSE (NEXT TO LINE TOOLS) -->
@@ -3948,6 +3959,7 @@ function rebuildSurvey(fitBounds=false){
   S.count = parseInt(document.getElementById('selCount').value, 10);
   S.arr = document.getElementById('selArray').value;
   S.scen = document.getElementById('selScen').value;
+  if(S.preset && SP_PRESETS[S.preset]?.scen !== S.scen){ S.preset = null; markPreset(); }
   S.scanning = false; S.checking = false; S.scanIdx = 0; S.checkIdx = 0; S.pulseAccumMs = 0;
 
   const opts = Array.from({length:S.count}, (_,i)=>`<option value="${i}">E${i+1}</option>`).join('');
@@ -5180,8 +5192,9 @@ function openModal(id){
   const t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn'), key = id + (id === 'settings' ? pg : ''), nav = document.getElementById('setNav'), list = inSet && !(id === 'settings' && pg === 'home');
   if(S._modalKey !== key){ S._modalKey = key; b.scrollTop = 0; }
   document.getElementById('modalBackSettingsBtn').style.display = list ? 'inline-flex' : 'none';
-  act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
+  act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
   if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
+  if(id === 'workTypes'){ workHub(t,b); return; }
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -6573,10 +6586,421 @@ function populateLangSelects(){
     renderLangPicker('cfgLangWrap', cur, code => { if(cfgH) cfgH.value = code; setLanguage(code); });
   }
 }
+const WORK_LABELS = {
+ "ar": [
+  "ذهب وكوارتز",
+  "فراغات وكهوف",
+  "مياه جوفية",
+  "التعدين",
+  "غرف وجدران مدفونة",
+  "مواسير وأنفاق مرافق",
+  "شقوق وفوالق",
+  "عمق الصخر للأساسات",
+  "تكهفات وهبوط أرضي",
+  "تداخل مياه البحر",
+  "تسرب السدود والجسور",
+  "مدافن وتلوث التربة",
+  "انزلاق المنحدرات",
+  "رمل وزلط ومحاجر",
+  "نموذج الأرض (محاكاة)",
+  "كل أنواع الأعمال",
+  "Full Matrix — كل القراءات",
+  "نموذج محاكاة تقريبي، ليس نتيجة ميدانية",
+  "البديل",
+  "قراءة",
+  "اختر نوع العمل لضبط العمق المبدئي والمصفوفة ونموذج الأرض",
+  "استخدم كل القراءات المتاحة للمصفوفات"
+ ],
+ "en": [
+  "Gold and quartz",
+  "Voids and caves",
+  "Groundwater",
+  "Mining",
+  "Buried chambers and walls",
+  "Utility pipes and tunnels",
+  "Fractures and faults",
+  "Depth to bedrock for foundations",
+  "Cavities and subsidence",
+  "Seawater intrusion",
+  "Dam and embankment seepage",
+  "Landfills and soil contamination",
+  "Landslides",
+  "Sand, gravel and quarries",
+  "Ground model (simulation)",
+  "All work types",
+  "Full Matrix — all readings",
+  "Approximate simulation, not a field result",
+  "Alternative",
+  "readings",
+  "Choose a work type to set the initial depth, array and ground model",
+  "Use all available readings across arrays"
+ ],
+ "fr": [
+  "Or et quartz",
+  "Vides et grottes",
+  "Eaux souterraines",
+  "Exploitation minière",
+  "Chambres et murs enfouis",
+  "Conduites et galeries techniques",
+  "Fractures et failles",
+  "Profondeur du substratum pour les fondations",
+  "Cavités et affaissements",
+  "Intrusion marine",
+  "Infiltrations dans les barrages et digues",
+  "Décharges et pollution des sols",
+  "Glissements de terrain",
+  "Sable, gravier et carrières",
+  "Modèle du sous-sol (simulation)",
+  "Tous les types de travaux",
+  "Full Matrix — toutes les mesures",
+  "Simulation approximative, pas un résultat de terrain",
+  "Alternative",
+  "mesures",
+  "Choisissez un type de travaux pour régler la profondeur initiale, le dispositif et le modèle du sous-sol",
+  "Utiliser toutes les mesures disponibles pour les dispositifs"
+ ],
+ "es": [
+  "Oro y cuarzo",
+  "Huecos y cuevas",
+  "Aguas subterráneas",
+  "Minería",
+  "Cámaras y muros enterrados",
+  "Tuberías y túneles de servicio",
+  "Fracturas y fallas",
+  "Profundidad de la roca para cimentaciones",
+  "Cavidades y subsidencia",
+  "Intrusión marina",
+  "Filtraciones en presas y diques",
+  "Vertederos y contaminación del suelo",
+  "Deslizamientos de ladera",
+  "Arena, grava y canteras",
+  "Modelo del subsuelo (simulación)",
+  "Todos los tipos de trabajo",
+  "Full Matrix — todas las lecturas",
+  "Simulación aproximada, no es un resultado de campo",
+  "Alternativa",
+  "lecturas",
+  "Elija el tipo de trabajo para ajustar la profundidad inicial, el arreglo y el modelo del subsuelo",
+  "Usar todas las lecturas disponibles de los arreglos"
+ ],
+ "de": [
+  "Gold und Quarz",
+  "Hohlräume und Höhlen",
+  "Grundwasser",
+  "Bergbau",
+  "Verschüttete Kammern und Mauern",
+  "Versorgungsleitungen und -tunnel",
+  "Klüfte und Verwerfungen",
+  "Felstiefe für Fundamente",
+  "Hohlräume und Bodensenkungen",
+  "Meerwasserintrusion",
+  "Sickerwasser an Dämmen und Deichen",
+  "Deponien und Bodenbelastung",
+  "Hangrutschungen",
+  "Sand, Kies und Steinbrüche",
+  "Untergrundmodell (Simulation)",
+  "Alle Arbeitsarten",
+  "Full Matrix — alle Messwerte",
+  "Näherungssimulation, kein Feldergebnis",
+  "Alternative",
+  "Messwerte",
+  "Arbeitsart wählen, um Anfangstiefe, Anordnung und Untergrundmodell festzulegen",
+  "Alle verfügbaren Messwerte der Anordnungen verwenden"
+ ],
+ "tr": [
+  "Altın ve kuvars",
+  "Boşluklar ve mağaralar",
+  "Yeraltı suyu",
+  "Madencilik",
+  "Gömülü odalar ve duvarlar",
+  "Altyapı boruları ve tünelleri",
+  "Çatlaklar ve faylar",
+  "Temeller için ana kaya derinliği",
+  "Boşluklar ve zemin çökmesi",
+  "Deniz suyu girişimi",
+  "Baraj ve set sızıntıları",
+  "Atık sahaları ve toprak kirliliği",
+  "Heyelanlar",
+  "Kum, çakıl ve taş ocakları",
+  "Yer modeli (simülasyon)",
+  "Tüm iş türleri",
+  "Full Matrix — tüm ölçümler",
+  "Yaklaşık simülasyondur, saha sonucu değildir",
+  "Alternatif",
+  "ölçüm",
+  "Başlangıç derinliği, dizilim ve yer modelini ayarlamak için iş türünü seçin",
+  "Dizilimlerdeki tüm kullanılabilir ölçümleri kullan"
+ ],
+ "zh": [
+  "黄金与石英",
+  "空洞与洞穴",
+  "地下水",
+  "采矿",
+  "地下室与埋藏墙体",
+  "市政管道与隧道",
+  "裂隙与断层",
+  "地基基岩埋深",
+  "地下空洞与地面沉降",
+  "海水入侵",
+  "堤坝渗漏",
+  "填埋场与土壤污染",
+  "滑坡",
+  "砂石与采石场",
+  "地下模型（模拟）",
+  "所有作业类型",
+  "Full Matrix — 全部读数",
+  "近似模拟模型，并非实测结果",
+  "备选",
+  "条读数",
+  "选择作业类型以设置初始深度、电极排列和地下模型",
+  "使用各电极排列的所有可用读数"
+ ],
+ "ja": [
+  "金と石英",
+  "空洞と洞窟",
+  "地下水",
+  "鉱業",
+  "埋没した部屋と壁",
+  "埋設管と共同溝",
+  "亀裂と断層",
+  "基礎工事のための岩盤深度",
+  "空洞と地盤沈下",
+  "海水侵入",
+  "ダムと堤防の漏水",
+  "埋立処分場と土壌汚染",
+  "地すべり",
+  "砂・砂利・採石場",
+  "地盤モデル（シミュレーション）",
+  "すべての作業種別",
+  "Full Matrix — 全測定値",
+  "近似シミュレーションであり、現地の測定結果ではありません",
+  "代替候補",
+  "測定値",
+  "作業種別を選択し、初期深度、電極配置、地盤モデルを設定します",
+  "各電極配置の利用可能な測定値をすべて使用します"
+ ],
+ "ko": [
+  "금과 석영",
+  "공동과 동굴",
+  "지하수",
+  "광업",
+  "매몰된 방과 벽",
+  "지하 배관과 공동구",
+  "균열과 단층",
+  "기초 공사용 기반암 깊이",
+  "공동과 지반 침하",
+  "해수 침투",
+  "댐과 제방 누수",
+  "매립지와 토양 오염",
+  "산사태",
+  "모래, 자갈 및 채석장",
+  "지반 모델(시뮬레이션)",
+  "모든 작업 유형",
+  "Full Matrix — 모든 측정값",
+  "근사 시뮬레이션이며 현장 측정 결과가 아닙니다",
+  "대안",
+  "측정값",
+  "작업 유형을 선택하여 초기 깊이, 전극 배열 및 지반 모델을 설정하세요",
+  "모든 전극 배열에서 사용 가능한 측정값을 모두 사용합니다"
+ ],
+ "pt": [
+  "Ouro e quartzo",
+  "Vazios e cavernas",
+  "Águas subterrâneas",
+  "Mineração",
+  "Câmaras e paredes enterradas",
+  "Tubulações e túneis de serviço",
+  "Fraturas e falhas",
+  "Profundidade da rocha para fundações",
+  "Cavidades e subsidência",
+  "Intrusão marinha",
+  "Infiltrações em barragens e diques",
+  "Aterros sanitários e contaminação do solo",
+  "Deslizamentos de encostas",
+  "Areia, cascalho e pedreiras",
+  "Modelo do subsolo (simulação)",
+  "Todos os tipos de trabalho",
+  "Full Matrix — todas as leituras",
+  "Simulação aproximada, não é um resultado de campo",
+  "Alternativa",
+  "leituras",
+  "Escolha o tipo de trabalho para definir a profundidade inicial, o arranjo e o modelo do subsolo",
+  "Usar todas as leituras disponíveis dos arranjos"
+ ],
+ "it": [
+  "Oro e quarzo",
+  "Vuoti e grotte",
+  "Acque sotterranee",
+  "Attività mineraria",
+  "Camere e muri sepolti",
+  "Condotte e gallerie di servizio",
+  "Fratture e faglie",
+  "Profondità del substrato per fondazioni",
+  "Cavità e subsidenza",
+  "Intrusione marina",
+  "Infiltrazioni in dighe e argini",
+  "Discariche e contaminazione del suolo",
+  "Frane",
+  "Sabbia, ghiaia e cave",
+  "Modello del sottosuolo (simulazione)",
+  "Tutti i tipi di lavoro",
+  "Full Matrix — tutte le letture",
+  "Simulazione approssimativa, non è un risultato sul campo",
+  "Alternativa",
+  "letture",
+  "Scegli il tipo di lavoro per impostare profondità iniziale, configurazione e modello del sottosuolo",
+  "Usa tutte le letture disponibili delle configurazioni"
+ ],
+ "nl": [
+  "Goud en kwarts",
+  "Holten en grotten",
+  "Grondwater",
+  "Mijnbouw",
+  "Begraven kamers en muren",
+  "Leidingen en nutsvoorzieningstunnels",
+  "Breuken en scheuren",
+  "Diepte tot gesteente voor funderingen",
+  "Holten en bodemdaling",
+  "Zeewaterintrusie",
+  "Kwel door dammen en dijken",
+  "Stortplaatsen en bodemverontreiniging",
+  "Aardverschuivingen",
+  "Zand, grind en steengroeven",
+  "Bodemmodel (simulatie)",
+  "Alle werktypen",
+  "Full Matrix — alle metingen",
+  "Benaderende simulatie, geen veldresultaat",
+  "Alternatief",
+  "metingen",
+  "Kies het werktype om de begindiepte, elektrodeopstelling en het bodemmodel in te stellen",
+  "Gebruik alle beschikbare metingen van de opstellingen"
+ ],
+ "pl": [
+  "Złoto i kwarc",
+  "Pustki i jaskinie",
+  "Wody podziemne",
+  "Górnictwo",
+  "Zasypane komory i mury",
+  "Rurociągi i tunele techniczne",
+  "Spękania i uskoki",
+  "Głębokość skały pod fundamenty",
+  "Pustki i osiadanie gruntu",
+  "Intruzja wody morskiej",
+  "Przecieki zapór i wałów",
+  "Składowiska i skażenie gleby",
+  "Osuwiska",
+  "Piasek, żwir i kamieniołomy",
+  "Model podłoża (symulacja)",
+  "Wszystkie rodzaje prac",
+  "Full Matrix — wszystkie odczyty",
+  "Symulacja przybliżona, nie wynik terenowy",
+  "Alternatywa",
+  "odczyty",
+  "Wybierz rodzaj prac, aby ustawić głębokość początkową, układ elektrod i model podłoża",
+  "Użyj wszystkich dostępnych odczytów z układów elektrod"
+ ],
+ "id": [
+  "Emas dan kuarsa",
+  "Rongga dan gua",
+  "Air tanah",
+  "Pertambangan",
+  "Ruangan dan dinding tertimbun",
+  "Pipa dan terowongan utilitas",
+  "Rekahan dan sesar",
+  "Kedalaman batuan dasar untuk fondasi",
+  "Rongga dan penurunan tanah",
+  "Intrusi air laut",
+  "Rembesan bendungan dan tanggul",
+  "TPA dan pencemaran tanah",
+  "Longsor lereng",
+  "Pasir, kerikil dan tambang batu",
+  "Model bawah permukaan (simulasi)",
+  "Semua jenis pekerjaan",
+  "Full Matrix — semua bacaan",
+  "Simulasi perkiraan, bukan hasil lapangan",
+  "Alternatif",
+  "bacaan",
+  "Pilih jenis pekerjaan untuk mengatur kedalaman awal, konfigurasi elektroda, dan model bawah permukaan",
+  "Gunakan semua bacaan yang tersedia dari setiap konfigurasi"
+ ],
+ "uk": [
+  "Золото й кварц",
+  "Порожнини й печери",
+  "Підземні води",
+  "Гірнича справа",
+  "Засипані камери й стіни",
+  "Інженерні трубопроводи й тунелі",
+  "Тріщини й розломи",
+  "Глибина скельної основи для фундаментів",
+  "Порожнини й осідання ґрунту",
+  "Проникнення морської води",
+  "Фільтрація крізь греблі й дамби",
+  "Звалища й забруднення ґрунту",
+  "Зсуви схилів",
+  "Пісок, гравій і кар’єри",
+  "Модель надр (симуляція)",
+  "Усі види робіт",
+  "Full Matrix — усі покази",
+  "Приблизна симуляція, не польовий результат",
+  "Альтернатива",
+  "покази",
+  "Виберіть вид робіт, щоб задати початкову глибину, схему електродів і модель надр",
+  "Використати всі доступні покази електродних схем"
+ ],
+ "vi": [
+  "Vàng và thạch anh",
+  "Khoang rỗng và hang động",
+  "Nước ngầm",
+  "Khai khoáng",
+  "Phòng và tường bị chôn vùi",
+  "Đường ống và hầm kỹ thuật",
+  "Khe nứt và đứt gãy",
+  "Độ sâu đá gốc cho nền móng",
+  "Hang rỗng và sụt lún",
+  "Xâm nhập nước biển",
+  "Thấm qua đập và đê",
+  "Bãi chôn lấp và ô nhiễm đất",
+  "Trượt lở mái dốc",
+  "Cát, sỏi và mỏ đá",
+  "Mô hình nền đất (mô phỏng)",
+  "Tất cả loại công việc",
+  "Full Matrix — mọi số đo",
+  "Mô phỏng gần đúng, không phải kết quả thực địa",
+  "Phương án khác",
+  "số đo",
+  "Chọn loại công việc để đặt độ sâu ban đầu, cấu hình điện cực và mô hình nền đất",
+  "Dùng mọi số đo có sẵn của các cấu hình điện cực"
+ ],
+ "ru": [
+  "Золото и кварц",
+  "Полости и пещеры",
+  "Подземные воды",
+  "Горное дело",
+  "Засыпанные камеры и стены",
+  "Трубопроводы и технические тоннели",
+  "Трещины и разломы",
+  "Глубина скального основания под фундамент",
+  "Полости и просадки грунта",
+  "Проникновение морской воды",
+  "Фильтрация через плотины и дамбы",
+  "Полигоны отходов и загрязнение почвы",
+  "Оползни",
+  "Песок, гравий и карьеры",
+  "Модель грунта (симуляция)",
+  "Все виды работ",
+  "Full Matrix — все показания",
+  "Приближённая симуляция, не полевой результат",
+  "Альтернатива",
+  "показания",
+  "Выберите вид работ, чтобы задать начальную глубину, установку электродов и модель грунта",
+  "Использовать все доступные показания электродных установок"
+ ]
+};
 function setLanguage(lang){
   if(!I18N[lang]) lang = 'ar';
   const t = I18N[lang];
   document.documentElement.lang = lang;
+  document.querySelectorAll('[data-work-label]').forEach(el=>el.textContent=(WORK_LABELS[lang]||WORK_LABELS.en)[el.dataset.workLabel]);
   document.documentElement.dir = t.dir; SCR.paint();
   populateLangSelects();
   const cfgH = document.getElementById('cfgLang'); if(cfgH) cfgH.value = lang;
@@ -7943,11 +8367,79 @@ function openSplash(withBoot=false, forceLock=false){
 }
 // A speciality is only remembered here on the splash screen; it is applied by «مسح جديد», so touching one never changes the session waiting to be resumed
 const SP_PRESETS = {
-  gold:  { scen:'gold_void', depth:12, arr:'full_matrix', msg:'🥇 وضع عروق الذهب والكوارتز: مصفوفة كاملة • عمق 12m' },
-  void:  { scen:'void',      depth:15, arr:'full_matrix', msg:'🕳️ وضع الفراغات والكهوف: مصفوفة كاملة • عمق 15m' },
-  water: { scen:'water',     depth:30, arr:'schlum',      msg:'🌊 وضع المياه الجوفية: مصفوفة شلمبرجير • عمق 30m' },
-  mine:  { scen:'gold_void', depth:30, arr:'full_matrix', msg:'⛏️ وضع التعدين: مصفوفة كاملة • عمق 30m' }
+  gold: { i:0, depth:12, shape:'vein', scen:'gold_void', lbl:'عروق ذهب وكوارتز', rho:'900 – 4,000+ Ω·m (كوارتز) + استقطاب IP مرتفع للكبريتيدات المصاحبة', msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  void: { i:1, depth:15, shape:'block', scen:'void', lbl:'فراغات وكهوف وأنفاق', rho:'> 1,500 Ω·m (فراغ هوائي عالي المقاومة)', msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  water: { i:2, depth:30, shape:'layer', scen:'water', lbl:'مياه جوفية وخزان مائي', rho:'< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض', msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  mine: { i:3, depth:30, shape:'block', scen:'gold_void', lbl:'خامات معدنية وكبريتيدات', rho:'< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع', msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  arch: { i:4, depth:5, shape:'block', scen:'void', lbl:'غرف وجدران ومنشآت مدفونة', rho:'600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D', msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  utility: { i:5, depth:4, shape:'block', scen:'void', lbl:WORK_LABELS.ar[5], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  fracture: { i:6, depth:25, shape:'vein', scen:'void', lbl:'شقوق وفوالق واتجاه صخري', rho:'تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم', msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  bedrock: { i:7, depth:10, shape:'layer', scen:'gold_void', lbl:WORK_LABELS.ar[7], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  subsidence: { i:8, depth:20, shape:'block', scen:'void', lbl:WORK_LABELS.ar[8], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  seawater: { i:9, depth:20, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[9], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  seepage: { i:10, depth:10, shape:'block', scen:'water', lbl:WORK_LABELS.ar[10], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  landfill: { i:11, depth:8, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[11], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  slide: { i:12, depth:15, shape:'layer', scen:'water', lbl:WORK_LABELS.ar[12], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } },
+  quarry: { i:13, depth:12, shape:'layer', scen:'gold_void', lbl:WORK_LABELS.ar[13], rho:WORK_LABELS.ar[17], msg(){ return workText(this.i)+' • '+this.depth+' m'; } }
 };
+const workText = i => (WORK_LABELS[document.documentElement.lang] || WORK_LABELS.en)[i];
+function recommendWork(p){
+  const d = p.depth, N = +document.getElementById('selCount').value;
+  const lib = ERT_LIBRARY;
+  const near = lib.pickArrays({ d, w:lib.PICK_W[p.shape]*d, shape:p.shape, N })
+    .filter(q => q.k !== 'pole_dipole' && q.k !== 'pole_pole');
+  return { arr:near[0].k, alt:near[1].k };
+}
+function setWorkDepth(p, arr){
+  const depth = document.getElementById('inpTargetDepth');
+  if(p){
+    depth.value = p.depth;
+    document.getElementById('selScen').value = p.scen;
+  }
+  const n = +document.getElementById('selCount').value;
+  S.targetDepthM = Math.min(500, Math.max(1, +depth.value || S.targetDepthM));
+  const a = S.targetDepthM / arrayQuads(arr,n).reach * (S.unit === 'm' ? 1 : 100);
+  if(Number.isFinite(a)) S.spacingVal = Math.max(.25, Math.ceil(a*4-1e-6)/4);
+  document.getElementById('inpSpacing').value = S.spacingVal.toFixed(2);
+  document.getElementById('selArray').value = arr;
+  rebuildSurvey(true);
+  syncAllMirrors();
+  markPreset();
+}
+function chooseWork(key){
+  const reason = presetBlocked() || scanLocked();
+  if(reason){ guardNote(reason); return; }
+  const p = SP_PRESETS[key];
+  if(!p && key !== 'full_matrix') return;
+  const choice = p ? recommendWork(p) : { arr:key };
+  if(S.openModalId==='workTypes') closeModal(true);
+  if(p) S.preset = key;
+  setWorkDepth(p, choice.arr);
+  const names = ERT_LIBRARY.sci;
+  const title = p ? p.msg() : workText(16);
+  const alt = p ? ' • '+workText(18)+': '+names[choice.alt] : '';
+  const msg = title+' • '+names[choice.arr]+alt+' • '+S.readings.length+' '+workText(19);
+  setStatus(msg);
+  guardNote(msg,true);
+  saveLastSession();
+}
+function workHub(t,b){
+  t.textContent = workText(15);
+  const cards = Object.entries(SP_PRESETS).map(([key,p])=>{
+    const arr = recommendWork(p).arr;
+    const color = {vein:'#facc65', block:'#77bdfa', layer:'#5be1c0'}[p.shape];
+    return `<button type="button" data-lockset data-help-key="chooseWork(" data-work="${key}" aria-pressed="${S.preset===key}" style="--c:${color}" onclick="chooseWork('${key}')"><strong>${workText(p.i)}</strong><small dir="ltr">${p.depth} m</small><bdi dir="ltr">${ERT_LIBRARY.sci[arr]}</bdi></button>`;
+  });
+  b.innerHTML = `<section data-raw="1" class="work-menu"><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div></section>`;
+  const bg=document.getElementById('modalBg');
+  bg.classList.add('open');
+  b.querySelector('[aria-pressed=true], [data-work]:first-child')?.focus({preventScroll:true});
+}
+
+
+
+
+
 S.preset = S.preset || null; let _spWantMap3D = false, _preset0 = null, _hadSession = false, _entered = false; // _preset0: the speciality of the last use
 // A speciality rebuilds the survey from zero, so it waits while there is work that would be lost
 function presetBlocked(){
@@ -8008,24 +8500,24 @@ function applySplashPreset(mode, btn, insideApp){
     return;
   }
   const p = SP_PRESETS[mode]; if(!p) return;
-  S.preset = mode;
-  document.querySelectorAll('[data-sp-mode]').forEach(b => {
-    const m = b.getAttribute('data-sp-mode');
-    if(m !== 'map3d'){
-      b.classList.toggle('active', m === mode);
-      if(!b.classList.contains('sp-pill')) b.classList.toggle('on', m === mode);
-    }
-  });
-  try{
-    const sc = document.getElementById('selScen'); if(sc) sc.value = p.scen;
-    const dp = document.getElementById('inpTargetDepth'); if(dp) dp.value = p.depth;
-    const un = document.getElementById('selUnit'); if(un) un.value = 'm';
-    if(typeof autoFitMatrixToDepth === 'function') autoFitMatrixToDepth();
-    const ar = document.getElementById('selArray'); if(ar) ar.value = p.arr;
-    if(typeof rebuildSurvey === 'function') rebuildSurvey(p.arr !== 'full_matrix');
-    if(typeof syncAllMirrors === 'function') syncAllMirrors();
-  }catch(_){}
-  if(typeof setStatus === 'function') setStatus(p.msg);
+  chooseWork(mode);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 function enterApp(mode){
   const picked = S.preset && S.preset !== _preset0 && SP_PRESETS[S.preset] ? S.preset : null; // chosen now on the opening page
@@ -8052,8 +8544,8 @@ function enterApp(mode){
   if(mode === 'new_gps'){
     if(!_hadSession) document.getElementById('selCount').value = DEFAULT_ELECTRODES;
     const p = SP_PRESETS[picked], keep = _hadSession && !picked; _hadSession = true; // a new survey starts with the settings of the last use
-    if(p){ document.getElementById('selScen').value = p.scen; document.getElementById('inpTargetDepth').value = p.depth; }
-    if(!keep) autoFitMatrixToDepth(); if(p && p.arr !== 'full_matrix'){ document.getElementById('selArray').value = p.arr; rebuildSurvey(true); } resetSurveyScan();
+    if(p) chooseWork(picked); else if(!keep) autoFitMatrixToDepth();
+    resetSurveyScan();
     if(S.gpsLat !== null) snapStartToGps(); else activateRealGps();
   } else if(mode === 'files'){
     openModal('files');
@@ -11892,6 +12384,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'اختيار نوع العمل من 14 بطاقة يقترح العمق والمصفوفة حسب عدد الأقطاب، مع زر للعودة إلى كل القراءات', 'Choose from 14 work types with a starting depth and an array based on electrode count, or return to Full Matrix'],
     ['2026-12-27', 'أزرار «التحكم» و«المهام» و«طريقة الحقن» لا يغطي أحدها الآخر ولا زر اللوحة الجانبية أينما سحبتها. واللوحة المثبتة بالأسفل لا تغطي الشريط العلوي، ويتغير ارتفاعها بسحب حافتها العليا', 'The grips Control, Tasks and Injection method never cover each other or the button of the side panel, wherever you drag them. A panel at the bottom no longer covers the top bar, and its height is changed by pulling its upper edge'],
     ['2026-12-27', 'اختيار بداية الخط ونهايته على الخريطة: آخر قطب يقف عند النقطة التي اخترتها، وكان يبتعد عنها أمتارًا في الخط الطويل لأن الاتجاه كان يُقرَّب إلى درجة كاملة. والرسالة تذكر طول الخط الفعلي، وتنبه إذا كانت المسافة لا تتسع لعدد الأقطاب', 'Choosing the start and end of the line on the map: the last electrode stands at the point you chose; on a long line it was metres away, because the direction was rounded to a whole degree. The message gives the real length of the line, and warns when the distance is too short for the number of electrodes'],
     ['2026-12-27', 'بعد إغلاق البرنامج وفتحه تبقى طبقات الخريطة (حركة المرور والمواصلات والدراجات) كما تركتها، حتى إذا أُغلق من شاشة الفتح أو عمل يومًا دون إنترنت. وعندما تكاد مساحة التخزين تمتلئ يستمر الحفظ التلقائي للعمل الجديد، وكان يتوقف', 'After the program is closed and opened, the map layers (traffic, transit, bicycling) stay as you left them, also when it is closed on the opening page or used for a day without internet. When the storage is almost full, the automatic save of new work goes on; it used to stop'],
@@ -12068,7 +12561,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     </div><div id="libDocBody" class="lib-doc" data-raw="1"></div></div></div>`;
     b.querySelector('.lib-search').value = searchQ; renderView();
   }
-  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, REAL_USGS, fieldRows, TWIN, FIRST, stakeErr };
+  return { withRoles, open, select, go, onSearch, applyArray, printManual, downloadHtml, downloadTxt, register, buildPrintableHtml, toText, docs, arrays:ARR, offArrays:OFF, sci:SCI, depthRows, sens2, sensMap, sensPos:SENS, sigRows, sigCount, stakeR, stakeI, SIG, PICK_W, pickArrays, pickOne, pickCells, fwdRows, pickRows, PICK, INV_DEMO, FIND, IP_DEMO, ipRows, qcRows, QC_DEMO, REAL_USGS, fieldRows, TWIN, FIRST, stakeErr };
 })();
 
 // ================= AI VOICE SPOKESPERSON, LIVE CALL & SCIENTIFIC SURVEY ADVISOR =================
@@ -12437,14 +12930,14 @@ window.ERT_AI_VOICE = (() => {
     const d = Math.max(1, Math.min(250, +depth || 15));
     const w = Math.max(0.5, Math.min(80, +width || 3));
     const N = Math.max(8, Math.min(128, parseInt(count, 10) || S.count || 32));
-    const mapInfo = {
-      gold:     { lbl:'عروق ذهب وكوارتز', shape:'vein', rho:'900 – 4,000+ Ω·m (كوارتز) + استقطاب IP مرتفع للكبريتيدات المصاحبة', scen:'gold_void' },
-      void:     { lbl:'فراغات وكهوف وأنفاق', shape:'block', rho:'> 1,500 Ω·m (فراغ هوائي عالي المقاومة)', scen:'void' },
-      arch:     { lbl:'غرف وجدران ومنشآت مدفونة', shape:'block', rho:'600 – 3,000+ Ω·m (غرف جافة وأحجار) • يفضل المربع 3D', scen:'void' },
-      water:    { lbl:'مياه جوفية وخزان مائي', shape:'layer', rho:'< 45 Ω·m (مشبع) إلى 120 Ω·m (عذب رملي) مع IP منخفض', scen:'water' },
-      ore:      { lbl:'خامات معدنية وكبريتيدات', shape:'block', rho:'< 40 Ω·m (موصل) + اضمحلال IP بطيء ومرتفع', scen:'gold_void' },
-      fracture: { lbl:'شقوق وفوالق واتجاه صخري', shape:'vein', rho:'تباين جانبي واضح على الخط، ويُنصح بخطين متعامدين أو دراسة Square Array (α/β) خارج الخط المستقيم', scen:'void' }
-    }[target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'15 – 3,000 Ω·m', scen:'gold_void' };
+    const mapInfo = SP_PRESETS[target==='ore' ? 'mine' : target] || { lbl:'استكشاف عام', arr:'full_matrix', alt:'schlum', rho:'15 – 3,000 Ω·m', scen:'gold_void' };
+
+
+
+
+
+
+
 
     // the array is calculated (docs/science/best-array.md): soil gives the resistivity, the current its contact allows, and the noise; these three are examples, not measurements
     let chosen = mapInfo.arr, alt = mapInfo.alt, best = null, other = null;
@@ -14186,7 +14679,9 @@ const L10N = (() => {
   });
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
+  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result"});
   const OTHER = { fr:{
+    "Buried chambers and walls":"Chambres et murs enfouis","Utility pipes and tunnels":"Conduites et galeries techniques","Fractures and faults":"Fractures et failles","Depth to bedrock for foundations":"Profondeur du substratum pour les fondations","Cavities and subsidence":"Cavités et affaissements","Seawater intrusion":"Intrusion marine","Dam and embankment seepage":"Infiltrations dans les barrages et digues","Landfills and soil contamination":"Décharges et pollution des sols","Landslides":"Glissements de terrain","Sand, gravel and quarries":"Sable, gravier et carrières","Ground model (simulation)":"Modèle du sous-sol (simulation)","All work types":"Tous les types de travaux","Full Matrix — all readings":"Full Matrix — toutes les mesures","Approximate simulation, not a field result":"Simulation approximative, pas un résultat de terrain",
     "Readings and section from the equations (trial)": "Mesures et section d’après les équations (essai)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Les mesures sont calculées à partir du sol simulé avec l’équation ; la section, les cibles et l’écart viennent des mesures seules, une fois le levé terminé. Les cibles sont moins nombreuses et plus faibles, comme sur le terrain.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Pour une ligne droite de 8 à 64 électrodes. Le carré et la ligne courbe gardent la méthode actuelle.",
@@ -16300,6 +16795,7 @@ const L10N = (() => {
     "Open AI Voice": "Ouvrir l’assistant vocal",
     "Reset Defaults": "Valeurs par défaut"
   }, es:{
+    "Buried chambers and walls":"Cámaras y muros enterrados","Utility pipes and tunnels":"Tuberías y túneles de servicio","Fractures and faults":"Fracturas y fallas","Depth to bedrock for foundations":"Profundidad de la roca para cimentaciones","Cavities and subsidence":"Cavidades y subsidencia","Seawater intrusion":"Intrusión marina","Dam and embankment seepage":"Filtraciones en presas y diques","Landfills and soil contamination":"Vertederos y contaminación del suelo","Landslides":"Deslizamientos de ladera","Sand, gravel and quarries":"Arena, grava y canteras","Ground model (simulation)":"Modelo del subsuelo (simulación)","All work types":"Todos los tipos de trabajo","Full Matrix — all readings":"Full Matrix — todas las lecturas","Approximate simulation, not a field result":"Simulación aproximada, no es un resultado de campo",
     "Readings and section from the equations (trial)": "Lecturas y sección a partir de las ecuaciones (prueba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Las lecturas se calculan a partir del terreno simulado con la ecuación; la sección, los objetivos y el desajuste salen solo de las lecturas al terminar el levantamiento. Aparecen menos objetivos y más débiles, como en el campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para una línea recta de 8 a 64 electrodos. El cuadrado y la línea curva siguen con el método actual.",
@@ -18410,6 +18906,7 @@ const L10N = (() => {
     "Open AI Voice": "Abrir el asistente de voz",
     "Reset Defaults": "Restablecer valores"
   }, de:{
+    "Buried chambers and walls":"Verschüttete Kammern und Mauern","Utility pipes and tunnels":"Versorgungsleitungen und -tunnel","Fractures and faults":"Klüfte und Verwerfungen","Depth to bedrock for foundations":"Felstiefe für Fundamente","Cavities and subsidence":"Hohlräume und Bodensenkungen","Seawater intrusion":"Meerwasserintrusion","Dam and embankment seepage":"Sickerwasser an Dämmen und Deichen","Landfills and soil contamination":"Deponien und Bodenbelastung","Landslides":"Hangrutschungen","Sand, gravel and quarries":"Sand, Kies und Steinbrüche","Ground model (simulation)":"Untergrundmodell (Simulation)","All work types":"Alle Arbeitsarten","Full Matrix — all readings":"Full Matrix — alle Messwerte","Approximate simulation, not a field result":"Näherungssimulation, kein Feldergebnis",
     "Readings and section from the equations (trial)": "Messwerte und Schnitt aus den Gleichungen (Versuch)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Die Messwerte werden mit der Gleichung aus dem simulierten Untergrund berechnet; Schnitt, Ziele und Anpassungsfehler kommen nach der Messung allein aus den Messwerten. Es erscheinen weniger und schwächere Ziele, wie im Feld.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Für eine gerade Linie mit 8 bis 64 Elektroden. Quadrat und gebogene Linie bleiben beim bisherigen Verfahren.",
@@ -20520,6 +21017,7 @@ const L10N = (() => {
     "Open AI Voice": "Sprachassistent öffnen",
     "Reset Defaults": "Standard wiederherstellen"
   }, tr:{
+    "Buried chambers and walls":"Gömülü odalar ve duvarlar","Utility pipes and tunnels":"Altyapı boruları ve tünelleri","Fractures and faults":"Çatlaklar ve faylar","Depth to bedrock for foundations":"Temeller için ana kaya derinliği","Cavities and subsidence":"Boşluklar ve zemin çökmesi","Seawater intrusion":"Deniz suyu girişimi","Dam and embankment seepage":"Baraj ve set sızıntıları","Landfills and soil contamination":"Atık sahaları ve toprak kirliliği","Landslides":"Heyelanlar","Sand, gravel and quarries":"Kum, çakıl ve taş ocakları","Ground model (simulation)":"Yer modeli (simülasyon)","All work types":"Tüm iş türleri","Full Matrix — all readings":"Full Matrix — tüm ölçümler","Approximate simulation, not a field result":"Yaklaşık simülasyondur, saha sonucu değildir",
     "Readings and section from the equations (trial)": "Denklemlerden ölçümler ve kesit (deneme)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Ölçümler benzetim zemininden denklemle hesaplanır; kesit, hedefler ve çakışmazlık ise tarama bitince yalnız ölçümlerden hesaplanır. Sahada olduğu gibi daha az ve daha zayıf hedef görünür.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8 ile 64 elektrotlu düz hat için. Kare ve bükük hat şimdiki yöntemde kalır.",
@@ -22630,6 +23128,7 @@ const L10N = (() => {
     "Open AI Voice": "Sesli asistanı aç",
     "Reset Defaults": "Varsayılana dön"
   }, zh:{
+    "Buried chambers and walls":"地下室与埋藏墙体","Utility pipes and tunnels":"市政管道与隧道","Fractures and faults":"裂隙与断层","Depth to bedrock for foundations":"地基基岩埋深","Cavities and subsidence":"地下空洞与地面沉降","Seawater intrusion":"海水入侵","Dam and embankment seepage":"堤坝渗漏","Landfills and soil contamination":"填埋场与土壤污染","Landslides":"滑坡","Sand, gravel and quarries":"砂石与采石场","Ground model (simulation)":"地下模型（模拟）","All work types":"所有作业类型","Full Matrix — all readings":"Full Matrix — 全部读数","Approximate simulation, not a field result":"近似模拟模型，并非实测结果",
     "Readings and section from the equations (trial)": "由方程计算读数和剖面（试用）",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "读数由方程从模拟地层计算；测量完成后，剖面、目标和拟合误差仅由读数计算。目标会更少、更弱，与野外情况一致。",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "适用于 8 至 64 个电极的直线。方形测区和弯曲测线仍用现有方法。",
@@ -24743,6 +25242,7 @@ const L10N = (() => {
     "Open AI Voice": "打开语音助手",
     "Reset Defaults": "恢复默认"
   }, ja:{
+    "Buried chambers and walls":"埋没した部屋と壁","Utility pipes and tunnels":"埋設管と共同溝","Fractures and faults":"亀裂と断層","Depth to bedrock for foundations":"基礎工事のための岩盤深度","Cavities and subsidence":"空洞と地盤沈下","Seawater intrusion":"海水侵入","Dam and embankment seepage":"ダムと堤防の漏水","Landfills and soil contamination":"埋立処分場と土壌汚染","Landslides":"地すべり","Sand, gravel and quarries":"砂・砂利・採石場","Ground model (simulation)":"地盤モデル（シミュレーション）","All work types":"すべての作業種別","Full Matrix — all readings":"Full Matrix — 全測定値","Approximate simulation, not a field result":"近似シミュレーションであり、現地の測定結果ではありません",
     "Readings and section from the equations (trial)": "方程式による測定値と断面（試用）",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "測定値は模擬地盤から方程式で計算し、断面・ターゲット・残差は測定完了後に測定値だけから計算します。現場と同じく、ターゲットは少なく弱く現れます。",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "8～64 電極の直線測線用です。正方形と曲がった測線は今の方法のままです。",
@@ -26856,6 +27356,7 @@ const L10N = (() => {
     "Open AI Voice": "音声アシスタントを開く",
     "Reset Defaults": "初期設定に戻す"
   }, ko:{
+    "Buried chambers and walls":"매몰된 방과 벽","Utility pipes and tunnels":"지하 배관과 공동구","Fractures and faults":"균열과 단층","Depth to bedrock for foundations":"기초 공사용 기반암 깊이","Cavities and subsidence":"공동과 지반 침하","Seawater intrusion":"해수 침투","Dam and embankment seepage":"댐과 제방 누수","Landfills and soil contamination":"매립지와 토양 오염","Landslides":"산사태","Sand, gravel and quarries":"모래, 자갈 및 채석장","Ground model (simulation)":"지반 모델(시뮬레이션)","All work types":"모든 작업 유형","Full Matrix — all readings":"Full Matrix — 모든 측정값","Approximate simulation, not a field result":"근사 시뮬레이션이며 현장 측정 결과가 아닙니다",
     "Readings and section from the equations (trial)": "방정식으로 구한 측정값과 단면 (시험)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "측정값은 모의 지반에서 방정식으로 계산하고, 단면·목표·적합 오차는 측정이 끝난 뒤 측정값만으로 계산합니다. 현장처럼 목표가 더 적고 약하게 나타납니다.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "전극 8~64개의 직선 측선용입니다. 정사각형과 굽은 측선은 현재 방식을 그대로 씁니다.",
@@ -28969,6 +29470,7 @@ const L10N = (() => {
     "Open AI Voice": "음성 도우미 열기",
     "Reset Defaults": "기본값으로 되돌리기"
   }, pt:{
+    "Buried chambers and walls":"Câmaras e paredes enterradas","Utility pipes and tunnels":"Tubulações e túneis de serviço","Fractures and faults":"Fraturas e falhas","Depth to bedrock for foundations":"Profundidade da rocha para fundações","Cavities and subsidence":"Cavidades e subsidência","Seawater intrusion":"Intrusão marinha","Dam and embankment seepage":"Infiltrações em barragens e diques","Landfills and soil contamination":"Aterros sanitários e contaminação do solo","Landslides":"Deslizamentos de encostas","Sand, gravel and quarries":"Areia, cascalho e pedreiras","Ground model (simulation)":"Modelo do subsolo (simulação)","All work types":"Todos os tipos de trabalho","Full Matrix — all readings":"Full Matrix — todas as leituras","Approximate simulation, not a field result":"Simulação aproximada, não é um resultado de campo",
     "Readings and section from the equations (trial)": "Leituras e seção a partir das equações (teste)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "As leituras são calculadas do solo simulado com a equação; a seção, os alvos e o desajuste vêm só das leituras quando o levantamento termina. Aparecem menos alvos e mais fracos, como no campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Para uma linha reta de 8 a 64 eletrodos. O quadrado e a linha curva continuam no método atual.",
@@ -31082,6 +31584,7 @@ const L10N = (() => {
     "Open AI Voice": "Abrir o assistente de voz",
     "Reset Defaults": "Restaurar padrão"
   }, it:{
+    "Buried chambers and walls":"Camere e muri sepolti","Utility pipes and tunnels":"Condotte e gallerie di servizio","Fractures and faults":"Fratture e faglie","Depth to bedrock for foundations":"Profondità del substrato per fondazioni","Cavities and subsidence":"Cavità e subsidenza","Seawater intrusion":"Intrusione marina","Dam and embankment seepage":"Infiltrazioni in dighe e argini","Landfills and soil contamination":"Discariche e contaminazione del suolo","Landslides":"Frane","Sand, gravel and quarries":"Sabbia, ghiaia e cave","Ground model (simulation)":"Modello del sottosuolo (simulazione)","All work types":"Tutti i tipi di lavoro","Full Matrix — all readings":"Full Matrix — tutte le letture","Approximate simulation, not a field result":"Simulazione approssimativa, non è un risultato sul campo",
     "Readings and section from the equations (trial)": "Letture e sezione dalle equazioni (prova)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Le letture sono calcolate dal terreno simulato con l’equazione; la sezione, gli obiettivi e lo scarto vengono dalle sole letture a rilievo finito. Appaiono meno obiettivi e più deboli, come sul campo.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Per una linea retta da 8 a 64 elettrodi. Il quadrato e la linea curva restano con il metodo attuale.",
@@ -33195,6 +33698,7 @@ const L10N = (() => {
     "Open AI Voice": "Apri l'assistente vocale",
     "Reset Defaults": "Ripristina valori predefiniti"
   }, nl:{
+    "Buried chambers and walls":"Begraven kamers en muren","Utility pipes and tunnels":"Leidingen en nutsvoorzieningstunnels","Fractures and faults":"Breuken en scheuren","Depth to bedrock for foundations":"Diepte tot gesteente voor funderingen","Cavities and subsidence":"Holten en bodemdaling","Seawater intrusion":"Zeewaterintrusie","Dam and embankment seepage":"Kwel door dammen en dijken","Landfills and soil contamination":"Stortplaatsen en bodemverontreiniging","Landslides":"Aardverschuivingen","Sand, gravel and quarries":"Zand, grind en steengroeven","Ground model (simulation)":"Bodemmodel (simulatie)","All work types":"Alle werktypen","Full Matrix — all readings":"Full Matrix — alle metingen","Approximate simulation, not a field result":"Benaderende simulatie, geen veldresultaat",
     "Readings and section from the equations (trial)": "Metingen en doorsnede uit de vergelijkingen (proef)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "De meetwaarden worden met de vergelijking uit de gesimuleerde grond berekend; de doorsnede, doelen en afwijking komen na de meting alleen uit de meetwaarden. Er verschijnen minder en zwakkere doelen, zoals in het veld.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Voor een rechte lijn van 8 tot 64 elektroden. Het vierkant en de gebogen lijn houden de huidige methode.",
@@ -35308,6 +35812,7 @@ const L10N = (() => {
     "↺ Original settings": "↺ Oorspronkelijke instellingen",
     "The settings are saved on this device by themselves.": "De instellingen worden vanzelf op dit apparaat opgeslagen."
   }, pl:{
+    "Buried chambers and walls":"Zasypane komory i mury","Utility pipes and tunnels":"Rurociągi i tunele techniczne","Fractures and faults":"Spękania i uskoki","Depth to bedrock for foundations":"Głębokość skały pod fundamenty","Cavities and subsidence":"Pustki i osiadanie gruntu","Seawater intrusion":"Intruzja wody morskiej","Dam and embankment seepage":"Przecieki zapór i wałów","Landfills and soil contamination":"Składowiska i skażenie gleby","Landslides":"Osuwiska","Sand, gravel and quarries":"Piasek, żwir i kamieniołomy","Ground model (simulation)":"Model podłoża (symulacja)","All work types":"Wszystkie rodzaje prac","Full Matrix — all readings":"Full Matrix — wszystkie odczyty","Approximate simulation, not a field result":"Symulacja przybliżona, nie wynik terenowy",
     "Readings and section from the equations (trial)": "Odczyty i przekrój z równań (próba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Odczyty są liczone równaniem z symulowanego gruntu, a przekrój, cele i błąd dopasowania tylko z odczytów, po zakończeniu pomiaru. Celów jest mniej i są słabsze, jak w terenie.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dla prostej linii od 8 do 64 elektrod. Kwadrat i linia zakrzywiona pozostają przy obecnej metodzie.",
@@ -37421,6 +37926,7 @@ const L10N = (() => {
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Niebieskie punkty to wykonane odczyty; blade czekają, aż kształt układu będzie pełny.",
     "a is the distance between two stakes; 3a means three times that.": "a to odległość między dwoma palikami; 3a oznacza trzy razy tyle."
   }, id:{
+    "Buried chambers and walls":"Ruangan dan dinding tertimbun","Utility pipes and tunnels":"Pipa dan terowongan utilitas","Fractures and faults":"Rekahan dan sesar","Depth to bedrock for foundations":"Kedalaman batuan dasar untuk fondasi","Cavities and subsidence":"Rongga dan penurunan tanah","Seawater intrusion":"Intrusi air laut","Dam and embankment seepage":"Rembesan bendungan dan tanggul","Landfills and soil contamination":"TPA dan pencemaran tanah","Landslides":"Longsor lereng","Sand, gravel and quarries":"Pasir, kerikil dan tambang batu","Ground model (simulation)":"Model bawah permukaan (simulasi)","All work types":"Semua jenis pekerjaan","Full Matrix — all readings":"Full Matrix — semua bacaan","Approximate simulation, not a field result":"Simulasi perkiraan, bukan hasil lapangan",
     "Readings and section from the equations (trial)": "Bacaan dan penampang dari persamaan (uji coba)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Bacaan dihitung dari tanah simulasi dengan persamaan; penampang, target, dan galat pencocokan dihitung hanya dari bacaan setelah survei selesai. Target lebih sedikit dan lebih lemah, seperti di lapangan.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Untuk lintasan lurus dengan 8 sampai 64 elektroda. Persegi dan lintasan melengkung tetap memakai cara sekarang.",
@@ -39539,6 +40045,7 @@ const L10N = (() => {
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Jarak B: paling sedikit 5 kali jarak A–M terpanjang = 500 m.",
     "a is the distance between two stakes; 3a means three times that.": "a adalah jarak antara dua patok; 3a berarti tiga kalinya."
   }, uk:{
+    "Buried chambers and walls":"Засипані камери й стіни","Utility pipes and tunnels":"Інженерні трубопроводи й тунелі","Fractures and faults":"Тріщини й розломи","Depth to bedrock for foundations":"Глибина скельної основи для фундаментів","Cavities and subsidence":"Порожнини й осідання ґрунту","Seawater intrusion":"Проникнення морської води","Dam and embankment seepage":"Фільтрація крізь греблі й дамби","Landfills and soil contamination":"Звалища й забруднення ґрунту","Landslides":"Зсуви схилів","Sand, gravel and quarries":"Пісок, гравій і кар’єри","Ground model (simulation)":"Модель надр (симуляція)","All work types":"Усі види робіт","Full Matrix — all readings":"Full Matrix — усі покази","Approximate simulation, not a field result":"Приблизна симуляція, не польовий результат",
     "Readings and section from the equations (trial)": "Вимірювання та розріз за рівняннями (проба)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Вимірювання розраховуються за рівнянням для модельного ґрунту, а розріз, цілі й нев’язка — лише за вимірюваннями після завершення зйомки. Цілей менше і вони слабші, як у полі.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямої лінії від 8 до 64 електродів. Квадрат і вигнута лінія лишаються на теперішньому способі.",
@@ -41652,6 +42159,7 @@ const L10N = (() => {
     "(UTC+09:00) Osaka, Sapporo, Tokyo": "(UTC+09:00) Осака, Саппоро, Токіо",
     "(UTC+10:00) Canberra, Melbourne, Sydney": "(UTC+10:00) Канберра, Мельбурн, Сідней",
   }, vi:{
+    "Buried chambers and walls":"Phòng và tường bị chôn vùi","Utility pipes and tunnels":"Đường ống và hầm kỹ thuật","Fractures and faults":"Khe nứt và đứt gãy","Depth to bedrock for foundations":"Độ sâu đá gốc cho nền móng","Cavities and subsidence":"Hang rỗng và sụt lún","Seawater intrusion":"Xâm nhập nước biển","Dam and embankment seepage":"Thấm qua đập và đê","Landfills and soil contamination":"Bãi chôn lấp và ô nhiễm đất","Landslides":"Trượt lở mái dốc","Sand, gravel and quarries":"Cát, sỏi và mỏ đá","Ground model (simulation)":"Mô hình nền đất (mô phỏng)","All work types":"Tất cả loại công việc","Full Matrix — all readings":"Full Matrix — mọi số đo","Approximate simulation, not a field result":"Mô phỏng gần đúng, không phải kết quả thực địa",
     "Readings and section from the equations (trial)": "Số đo và mặt cắt từ phương trình (thử nghiệm)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Số đo được tính từ nền đất mô phỏng bằng phương trình; mặt cắt, mục tiêu và độ lệch chỉ được tính từ số đo sau khi đo xong. Mục tiêu ít hơn và yếu hơn, như ngoài thực địa.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Dùng cho tuyến thẳng từ 8 đến 64 điện cực. Ô vuông và tuyến cong vẫn theo cách hiện nay.",
@@ -43765,6 +44273,7 @@ const L10N = (() => {
     "Back to contents": "Về mục lục",
     "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file": "⚠️ Bộ nhớ đã đầy — việc chưa lưu đã được tải về thành tệp ERT_Backup",
   }, ru:{
+    "Buried chambers and walls":"Засыпанные камеры и стены","Utility pipes and tunnels":"Трубопроводы и технические тоннели","Fractures and faults":"Трещины и разломы","Depth to bedrock for foundations":"Глубина скального основания под фундамент","Cavities and subsidence":"Полости и просадки грунта","Seawater intrusion":"Проникновение морской воды","Dam and embankment seepage":"Фильтрация через плотины и дамбы","Landfills and soil contamination":"Полигоны отходов и загрязнение почвы","Landslides":"Оползни","Sand, gravel and quarries":"Песок, гравий и карьеры","Ground model (simulation)":"Модель грунта (симуляция)","All work types":"Все виды работ","Full Matrix — all readings":"Full Matrix — все показания","Approximate simulation, not a field result":"Приближённая симуляция, не полевой результат",
     "Readings and section from the equations (trial)": "Измерения и разрез по уравнениям (проба)",
     "The readings are calculated from the simulated ground with the equation, and the section, targets and misfit from the readings alone once the survey is complete. Fewer targets appear, with weaker values, as in the field.": "Измерения рассчитываются по уравнению для модельного грунта, а разрез, цели и невязка — только по измерениям после завершения съёмки. Целей меньше и они слабее, как в поле.",
     "For a straight line of 8 to 64 electrodes. The square and the bent line stay on the present method.": "Для прямой линии от 8 до 64 электродов. Квадрат и изогнутая линия остаются на прежнем способе.",
