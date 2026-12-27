@@ -1,0 +1,46 @@
+name: apps-windows
+on:
+  push:
+    branches: ['antigravity/apps-windows', 'antigravity/apps-windows-*']
+permissions:
+  contents: read
+concurrency:
+  group: apps-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy app source (one source)
+        run: node apps/shared/copy-app.mjs apps/windows/www
+      - name: Install Electron & electron-builder
+        working-directory: apps/windows
+        run: npm install --no-audit --no-fund
+      - name: Build NSIS Installer & Portable EXE
+        working-directory: apps/windows
+        run: npm run pack
+      - name: Smoke-launch built Portable EXE & capture screenshot
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem apps/windows/dist/*.exe | Where-Object { $_.Name -notmatch 'Setup' } | Select-Object -First 1
+          if (-not $exe) { throw "Portable EXE not found" }
+          $env:ERT_SMOKE_TEST = "1"
+          $env:ERT_SMOKE_SHOT = "$PWD/apps/windows/dist/smoke-windows.png"
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "Smoke launch timed out" }
+          if ($p.ExitCode -ne 0) { throw "Portable EXE exited with code $($p.ExitCode)" }
+          if (-not (Test-Path $env:ERT_SMOKE_SHOT)) { throw "Screenshot not created" }
+      - name: Upload Windows EXE & Screenshot
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ert-os-4000-windows-exe
+          path: |
+            apps/windows/dist/*.exe
+            apps/windows/dist/smoke-windows.png
+          retention-days: 14
