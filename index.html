@@ -1072,6 +1072,8 @@ const SCR = (() => {
           </div>
           <div class="g-col">
             <button id="gBtnAccount" data-raw onclick="openModal('g_account')" class="g-btn g-btn-gm" title="بيانات الحساب والخرائط المحفوظة" style="font-weight:900;font-size:14px;color:#0f766e;border-color:#0f766e">G</button>
+            <button id="gBtnMapSource" onclick="openModal('map_sources')" data-help-key="mapSources" class="g-btn" title="مصدر الخريطة والصور القديمة" style="border-color:#fbbf24;color:#fef08a;width:auto;padding:0 8px;font-size:11.5px;font-weight:900">🗺️ مصدر الخريطة</button>
+            <span id="mapSourceBadge" style="background:rgba(6,10,18,.88);border:1px solid rgba(251,191,36,.5);color:#fef08a;border-radius:8px;padding:3px 8px;font-size:10.5px;font-weight:800;white-space:nowrap">Google Maps • حالي</span>
             <button id="gBtnFlip" onclick="toggleFlipUnderground()" class="g-btn" title="قلب الخريطة (عرض العمق)" style="border-color:#38bdf8;color:#bae6fd">🔄</button>
             <button id="gBtn3D" data-raw onclick="toggleMap3D()" class="g-btn" title="2D / 3D">3D</button>
             <div class="g-zoom-grp">
@@ -2143,6 +2145,114 @@ function setGoogleLayer(k){
     const b1 = document.getElementById('ly-'+id); if(b1) b1.classList.toggle('on', id===k);
     const b2 = document.getElementById('gmType-'+id); if(b2) b2.classList.toggle('on', id===k);
   });
+}
+
+// ================= MAP SOURCES & HISTORICAL IMAGERY (BAND 52) =================
+const ALLOW_NON_COMMERCIAL_MAP_SOURCES = true; // Set false for commercial build to disable all non-commercial sources (e.g. CORONA Atlas)
+const WAYBACK_RELEASES = [
+  { year:'2025', date:'2025-07-31', id:'56102', lbl:'2025-07-31' },
+  { year:'2023', date:'2023-06-14', id:'16453', lbl:'2023-06-14' },
+  { year:'2021', date:'2021-11-03', id:'45134', lbl:'2021-11-03' },
+  { year:'2019', date:'2019-06-12', id:'21968', lbl:'2019-06-12' },
+  { year:'2016', date:'2016-08-10', id:'1034',  lbl:'2016-08-10' },
+  { year:'2014', date:'2014-02-20', id:'90',    lbl:'2014-02-20' }
+];
+const MAP_SRC = { active:'google', waybackIdx:2, opacity:85, nonCommercialAllowed: ALLOW_NON_COMMERCIAL_MAP_SOURCES };
+
+function _updateMapSourceBadge(){
+  const b = document.getElementById('mapSourceBadge');
+  if(!b) return;
+  const _t = s => (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt(s) : s;
+  if(MAP_SRC.active === 'wayback'){
+    const r = WAYBACK_RELEASES[MAP_SRC.waybackIdx] || WAYBACK_RELEASES[0];
+    b.textContent = `Esri Wayback • ${r.year} (${MAP_SRC.opacity}%)`;
+  } else if(MAP_SRC.active === 'corona' && ALLOW_NON_COMMERCIAL_MAP_SOURCES){
+    b.textContent = `CORONA Atlas • 1960–1972 (${_t('غير تجاري')})`;
+  } else {
+    b.textContent = `Google Maps • ${_t('حالي')}`;
+  }
+}
+
+function setHistoricalMapSource(src, waybackIdx, opacity){
+  if(src === 'corona' && !ALLOW_NON_COMMERCIAL_MAP_SOURCES) src = 'google';
+  MAP_SRC.active = src || 'google';
+  if(typeof waybackIdx === 'number' && waybackIdx >= 0 && waybackIdx < WAYBACK_RELEASES.length) MAP_SRC.waybackIdx = waybackIdx;
+  if(typeof opacity === 'number') MAP_SRC.opacity = Math.max(0, Math.min(100, opacity));
+  _updateMapSourceBadge();
+  if(mapReady && typeof map !== 'undefined'){
+    try{
+      if(map.getLayer('layer-hist-overlay')) map.removeLayer('layer-hist-overlay');
+      if(map.getSource('src-hist-overlay')) map.removeSource('src-hist-overlay');
+      if(MAP_SRC.active === 'wayback' && navigator.onLine){
+        const r = WAYBACK_RELEASES[MAP_SRC.waybackIdx] || WAYBACK_RELEASES[0];
+        map.addSource('src-hist-overlay', {
+          type:'raster',
+          tiles:[`https://wayback.maptiles.arcgis.com/arcgis/rest/services/world_imagery/wmts/1.0.0/default028mm/mapserver/tile/${r.id}/{z}/{y}/{x}`],
+          tileSize:256, maxzoom:19,
+          attribution:'Esri, Maxar, Earthstar Geographics'
+        });
+        const beforeId = map.getLayer('ert-gps-fill') ? 'ert-gps-fill' : undefined;
+        map.addLayer({ id:'layer-hist-overlay', type:'raster', source:'src-hist-overlay', paint:{ 'raster-opacity': MAP_SRC.opacity / 100 } }, beforeId);
+      }
+    }catch(_){}
+  }
+  if(!navigator.onLine && MAP_SRC.active !== 'google'){
+    setStatus('⚠️ لا يوجد اتصال — الصور القديمة غير محفوظة دون إنترنت');
+  }
+  if(S.openModalId === 'map_sources') openModal('map_sources');
+}
+
+function openGoogleEarthAtSurvey(){
+  const c = typeof _gmCenter === 'function' ? _gmCenter() : { lat:30.0444, lon:31.2357 };
+  const url = `https://earth.google.com/web/@${c.lat.toFixed(6)},${c.lon.toFixed(6)},0a,1200d,35y,0h,0t,0r`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function openCoronaAtlasAtSurvey(){
+  if(!ALLOW_NON_COMMERCIAL_MAP_SOURCES) return;
+  const c = typeof _gmCenter === 'function' ? _gmCenter() : { lat:30.0444, lon:31.2357 };
+  const url = `https://corona.cast.uark.edu/atlas#zoom=13&center=${c.lon.toFixed(5)},${c.lat.toFixed(5)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function renderMapSourcesModal(t, b){
+  t.textContent = '🗺️ مصدر الخريطة والصور التاريخية';
+  const r = WAYBACK_RELEASES[MAP_SRC.waybackIdx] || WAYBACK_RELEASES[0];
+  const offMsg = !navigator.onLine ? `<div class="card" style="border-color:#f59e0b;color:#fde68a;font-size:12px">⚠️ الجهاز غير متصل بالإنترنت — لا تُحفظ بلاطات الصور القديمة دون إنترنت، وتبقى خريطة Google المخزنة أو وضع بدون خريطة متاحين.</div>` : '';
+  b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
+    ${offMsg}
+    <div class="card sky" style="gap:8px">
+      <div class="card-h" style="color:#7dd3fc"><span>🌍 المصادر الأساسية والصور التاريخية</span><span class="mono" style="font-size:11px;color:#fef08a">${MAP_SRC.active==='wayback'?'Esri Wayback '+r.year:MAP_SRC.active==='corona'?'CORONA Atlas 1960–1972':'Google Maps'}</span></div>
+      <div class="grid2" style="gap:8px">
+        <button type="button" onclick="setHistoricalMapSource('google')" class="btn ${MAP_SRC.active==='google'?'btn-gold':''}">🗺️ Google Maps (الافتراضي)</button>
+        <button type="button" onclick="openGoogleEarthAtSurvey()" class="btn btn-sky">🌍 افتح في Google Earth</button>
+      </div>
+    </div>
+    <div class="card gold" style="gap:8px">
+      <div class="card-h" style="color:var(--gold2)"><span>🕰️ صور قديمة بشريط سنين (Esri World Imagery Wayback)</span><span class="mono" style="font-size:11px;color:#86efac">${r.lbl}</span></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        ${WAYBACK_RELEASES.map((w, idx) => `<button type="button" onclick="setHistoricalMapSource('wayback',${idx})" class="btn ${MAP_SRC.active==='wayback'&&MAP_SRC.waybackIdx===idx?'btn-gold':''}" style="min-height:34px;padding:4px 10px">${w.year}</button>`).join('')}
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:4px">
+          <span>شفافية المقارنة مع الخريطة الحالية:</span><b style="color:var(--gold2)">${MAP_SRC.opacity}%</b>
+        </div>
+        <input id="inpMapSrcOpacity" type="range" min="0" max="100" step="5" value="${MAP_SRC.opacity}" oninput="setHistoricalMapSource(MAP_SRC.active==='google'?'wayback':MAP_SRC.active,MAP_SRC.waybackIdx,+this.value)" style="width:100%">
+      </div>
+      <div style="font-size:11px;color:#cbd5e1">المصدر: Esri Living Atlas (للعرض فقط دون حفظ أوفلاين). إن لم تظهر تغطية لسنة محددة في موقعك فاختر سنة أخرى أو افتح Google Earth.</div>
+    </div>
+    ${ALLOW_NON_COMMERCIAL_MAP_SOURCES ? `<div class="card" style="border-color:#a78bfa;gap:8px">
+      <div class="card-h" style="color:#ddd6fe"><span>🛰️ أرشيف CORONA Atlas (1960–1972)</span><span style="font-size:10.5px;color:#fca5a5">غير تجاري • CC BY-SA 4.0</span></div>
+      <div class="grid2" style="gap:8px">
+        <button type="button" onclick="setHistoricalMapSource('corona')" class="btn ${MAP_SRC.active==='corona'?'btn-purp':''}">📍 تفعيل شارة CORONA (1960–1972)</button>
+        <button type="button" onclick="openCoronaAtlasAtSurvey()" class="btn btn-sky">🔗 فتح الموقع في CORONA Atlas</button>
+      </div>
+      <div style="font-size:11px;color:#cbd5e1">رخصة غير تجارية مع ذكر المصدر (University of Arkansas CAST — CC BY-SA 4.0). يُوقف بمفتاح واحد في النسخة التجارية.</div>
+    </div>` : ''}
+    <div style="font-size:11.5px;color:#fde68a;background:rgba(245,158,11,.12);border:1px solid rgba(251,191,36,.4);padding:8px 10px;border-radius:8px">
+      ⚠️ الصور القديمة خلفية للمقارنة البصرية فقط: لا يستنتج البرنامج منها شيئاً تحت الأرض.
+    </div>
+  </div>`;
 }
 
 // ================= GOOGLE MAPS LAYERS, TOOLS & SAVED PINS =================
@@ -5199,6 +5309,7 @@ function openModal(id){
   act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
   if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
   if(id === 'workTypes'){ workHub(t,b); return; }
+  if(id === 'map_sources'){ renderMapSourcesModal(t,b); bg.classList.add('open'); return; }
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
   if(id === 'grid'){ gridModal(t, b); return; }
@@ -12659,6 +12770,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'زر «مصدر الخريطة» للمقارنة مع صور Esri Wayback القديمة ورابط Google Earth وCORONA Atlas مع شريط شفافية ومفتاح إيقاف للمصادر غير التجارية', 'Map Source switcher to compare Esri Wayback historical imagery, Google Earth link and CORONA Atlas with opacity slider and commercial-build toggle'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
@@ -14961,7 +15073,7 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   Object.assign(EN, {"أمثلة ميدانية لا تحدد المادة وحدها":"Field examples alone cannot identify the material","طين 1–15 / خزان مائي 12–15 (Zarif 2022)":"Clay 1–15 / Aquifer 12–15 (Zarif 2022)","حجر جيري متشقق 11–93 (Ammar 2018)":"Fractured limestone 11–93 (Ammar 2018)","حجر رملي مشبع 130–150 (Zarif 2022)":"Saturated sandstone 130–150 (Zarif 2022)","فوق كهف >830 (El-Qady 2005)":"Above a cave >830 (El-Qady 2005)","صخر مضيف 1100–9000 (Seimetz 2023)":"Host rock 1100–9000 (Seimetz 2023)","أمثلة ميدانية لا تحدد المادة وحدها · عرق ذهب >1000 Ω·m, IP >30 mV/V (Moreira 2016) · صخر مضيف 1100–9000 Ω·m (Seimetz 2023).":"Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).","أمثلة ميدانية لا تحدد المادة وحدها · فوق كهف >830 Ω·m (El-Qady 2005).":"Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).","أمثلة ميدانية لا تحدد المادة وحدها · خزان مائي 12–15 Ω·m / طين 1–15 Ω·m / حجر رملي مشبع 130–150 Ω·m (Zarif 2022).":"Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).","أمثلة ميدانية لا تحدد المادة وحدها · كبريتيدات فلزية <1 Ω·m (Loke 2015).":"Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).","لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها.":"No fixed threshold · Field examples alone cannot identify the material."});
-  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result"});
+  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result","🗺️ مصدر الخريطة":"🗺️ Map Source","Google Maps • حالي":"Google Maps • Current","حالي":"Current","غير تجاري":"Non-commercial","🗺️ مصدر الخريطة والصور التاريخية":"🗺️ Map Source & Historical Imagery","🌍 المصادر الأساسية والصور التاريخية":"🌍 Base Maps & Historical Imagery","🗺️ Google Maps (الافتراضي)":"🗺️ Google Maps (Default)","🌍 افتح في Google Earth":"🌍 Open in Google Earth","🕰️ صور قديمة بشريط سنين (Esri World Imagery Wayback)":"🕰️ Historical Imagery Year Bar (Esri World Imagery Wayback)","شفافية المقارنة مع الخريطة الحالية:":"Comparison opacity with current map:","المصدر: Esri Living Atlas (للعرض فقط دون حفظ أوفلاين). إن لم تظهر تغطية لسنة محددة في موقعك فاختر سنة أخرى أو افتح Google Earth.":"Source: Esri Living Atlas (view only, no offline caching). If a year lacks coverage at your site, pick another year or open Google Earth.","🛰️ أرشيف CORONA Atlas (1960–1972)":"🛰️ CORONA Atlas Archive (1960–1972)","غير تجاري • CC BY-SA 4.0":"Non-commercial • CC BY-SA 4.0","📍 تفعيل شارة CORONA (1960–1972)":"📍 Enable CORONA Badge (1960–1972)","🔗 فتح الموقع في CORONA Atlas":"🔗 Open Site in CORONA Atlas","رخصة غير تجارية مع ذكر المصدر (University of Arkansas CAST — CC BY-SA 4.0). يُوقف بمفتاح واحد في النسخة التجارية.":"Non-commercial licence with attribution (University of Arkansas CAST — CC BY-SA 4.0). Disabled by one flag in commercial builds.","⚠️ الصور القديمة خلفية للمقارنة البصرية فقط: لا يستنتج البرنامج منها شيئاً تحت الأرض.":"⚠️ Historical imagery is a visual comparison background only: the program infers nothing underground from it."});
   const OTHER = { fr:{
     "Field examples alone cannot identify the material":"Les exemples de terrain ne suffisent pas à identifier le matériau","Clay 1–15 / Aquifer 12–15 (Zarif 2022)":"Argile 1–15 / Aquifère 12–15 (Zarif 2022)","Fractured limestone 11–93 (Ammar 2018)":"Calcaire fracturé 11–93 (Ammar 2018)","Saturated sandstone 130–150 (Zarif 2022)":"Grès saturé 130–150 (Zarif 2022)","Above a cave >830 (El-Qady 2005)":"Au-dessus d’une grotte >830 (El-Qady 2005)","Host rock 1100–9000 (Seimetz 2023)":"Roche encaissante 1100–9000 (Seimetz 2023)","Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Filon aurifère >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Roche encaissante 1100–9000 Ω·m (Seimetz 2023).","Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Au-dessus d’une grotte >830 Ω·m (El-Qady 2005).","Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Aquifère 12–15 Ω·m / Argile 1–15 Ω·m / Grès saturé 130–150 Ω·m (Zarif 2022).","Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).":"Les exemples de terrain ne suffisent pas à identifier le matériau · Sulfures métalliques <1 Ω·m (Loke 2015).","No fixed threshold · Field examples alone cannot identify the material.":"Pas de seuil fixe · Les exemples de terrain ne suffisent pas à identifier le matériau.",
     "Buried chambers and walls":"Chambres et murs enfouis","Utility pipes and tunnels":"Conduites et galeries techniques","Fractures and faults":"Fractures et failles","Depth to bedrock for foundations":"Profondeur du substratum pour les fondations","Cavities and subsidence":"Cavités et affaissements","Seawater intrusion":"Intrusion marine","Dam and embankment seepage":"Infiltrations dans les barrages et digues","Landfills and soil contamination":"Décharges et pollution des sols","Landslides":"Glissements de terrain","Sand, gravel and quarries":"Sable, gravier et carrières","Ground model (simulation)":"Modèle du sous-sol (simulation)","All work types":"Tous les types de travaux","Full Matrix — all readings":"Full Matrix — toutes les mesures","Approximate simulation, not a field result":"Simulation approximative, pas un résultat de terrain",
