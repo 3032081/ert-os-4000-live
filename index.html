@@ -5240,11 +5240,19 @@ function openModal(id){
   if(id === 'tbl'){
     t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
-    const rows = S.readings.slice(0, Math.min(250, S.scanIdx || 60)).map((d,idx)=>{
+    const all = S.readings, from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
+      const idx = i + k;
       const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
       return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
-    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
+    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
+    // a long survey: the next rows come when the last one is seen, so that every measured reading can be reached
+    const tb = b.querySelector('tbody'), seen = new IntersectionObserver(q => {
+      if(!q.some(e => e.isIntersecting) || S.readings !== all) return;
+      const n = tb.rows.length; tb.insertAdjacentHTML('beforeend', from(n, n));
+      if(tb.rows.length > n){ seen.disconnect(); seen.observe(tb.lastElementChild); }
+    });
+    if(tb.lastElementChild) seen.observe(tb.lastElementChild);
   } else if(id === 'crv'){
     t.textContent = '📈 المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)';
     b.innerHTML = `<div class="curves-grid">
@@ -11808,6 +11816,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'جدول القياسات: يصل إلى كل القراءات المقيسة، فتظهر الصفوف التالية عند النزول إلى آخر الجدول. كان يتوقف عند 250 قراءة، فلا يمكن استبعاد ما بعدها', 'Table of readings: it reaches every measured reading; the next rows appear when you scroll to the end of the table. It used to stop at 250, so later readings could not be left out'],
     ['2026-12-27', 'المنحنيات: السبر والبروفيل يرسمان كل قراءة نقطة في عمقها ومسافتها الحقيقيين مع أرقام المحور والوحدة Ω·m، ويضمان كل ما قيس وحده، دون ما ألغيت علامته. وجدول القياسات أثناء المسح لا يعرض قراءات لم تُقس بعد', 'Curves: the sounding and the profile draw every reading as a point at its real depth and distance, with the numbers of the axis and the unit Ω·m; they hold all that was measured and only that, without unticked readings. During a scan the table of readings no longer shows readings that are not measured yet'],
     ['2026-12-27', 'المكتبة: إذا لم يجد البحث نتيجة يتوقف زرا «طباعة الكتيب» و«تحميل الكتيب»، وكانا يعطيان الكتيب السابق', 'Library: when a search finds nothing, «Print booklet» and «Download booklet» are switched off; they used to give the previous booklet'],
     ['2026-12-27', 'كتاب المصفوفات: المعالجة العكسية للبرنامج أمام 70 قراءة حقيقية منشورة، ومقارنتها بنتيجة أصحابها. وعارض القراءات الحقيقية CSV يكتب علامة السالب في مكانها، ورقمًا واحدًا على المحور إذا كانت القراءات في مكان واحد', 'Arrays book: the inversion of the program on 70 real published readings, compared with the result of those who measured them. The viewer of real CSV readings puts the minus sign in its place, and one number on the axis when all readings are at one place'],
@@ -38002,7 +38011,7 @@ const L10N = (() => {
     "🗺️ Map Mode, Layers, 3D & Opacity": "🗺️ Mode Peta, Lapisan, 3D & Transparansi",
     "🌐 Toggle 3D View": "🌐 Ganti Tampilan 3D",
     "🧭 Reset North": "🧭 Kembali ke Utara",
-    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS Langsung, Petak Offline & Penanda Tersimpan",
+    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS Langsung, Peta Offline & Penanda Tersimpan",
     "📍 Electrode Coordinates Log": "📍 Catatan Koordinat Elektroda",
     "📌 Saved Pins": "📌 Penanda Tersimpan",
     "📍 Save New Pin": "📍 Simpan Penanda Baru",
@@ -39189,7 +39198,7 @@ const L10N = (() => {
     "Text size in the bubble:": "Ukuran teks dalam gelembung:",
     "Show it also when moving with the arrow keys": "Tampilkan juga saat bergerak dengan tombol panah",
     "Show it by a long press on a touch screen": "Tampilkan dengan tekan lama di layar sentuh",
-    "Explain readouts and drawings too": "Jelaskan juga penunjuk dan gambar",
+    "Explain readouts and drawings too": "Jelaskan juga nilai yang ditampilkan dan gambar",
     "Try it here": "Coba di sini",
     "Rest on this button": "Diamkan di atas tombol ini",
     "↺ Original settings": "↺ Pengaturan asli",
