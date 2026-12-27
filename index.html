@@ -5241,11 +5241,19 @@ function openModal(id){
   if(id === 'tbl'){
     t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
-    const rows = S.readings.slice(0, Math.min(250, S.scanIdx || 60)).map((d,idx)=>{
+    const all = S.readings, from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
+      const idx = i + k;
       const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
       return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="S.readings[${idx}].active=!S.readings[${idx}].active;updateQualityBar();"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
-    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${rows}</tbody></table>`;
+    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
+    // a long survey: the next rows come when the last one is seen, so that every measured reading can be reached
+    const tb = b.querySelector('tbody'), seen = new IntersectionObserver(q => {
+      if(!q.some(e => e.isIntersecting) || S.readings !== all) return;
+      const n = tb.rows.length; tb.insertAdjacentHTML('beforeend', from(n, n));
+      if(tb.rows.length > n){ seen.disconnect(); seen.observe(tb.lastElementChild); }
+    });
+    if(tb.lastElementChild) seen.observe(tb.lastElementChild);
   } else if(id === 'crv'){
     t.textContent = '📈 المنحنيات العلمية الأربعة (VES • Profile • RMS • IP)';
     b.innerHTML = `<div class="curves-grid">
@@ -11818,6 +11826,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-27', 'جدول القياسات: يصل إلى كل القراءات المقيسة، فتظهر الصفوف التالية عند النزول إلى آخر الجدول. كان يتوقف عند 250 قراءة، فلا يمكن استبعاد ما بعدها', 'Table of readings: it reaches every measured reading; the next rows appear when you scroll to the end of the table. It used to stop at 250, so later readings could not be left out'],
     ['2026-12-27', 'نافذة «عنا»: اسم صاحب المشروع وطرق التواصل وحقوق البرنامج', 'About window: the project owner, how to reach him, and the rights of the program'],
     ['2026-12-27', 'زر «الميكروكنترولر» ونافذته صار اسمهما «الاتصالات»', 'The button «Microcontroller» and its window are now called «Communications»'],
     ['2026-12-27', 'المنحنيات: السبر والبروفيل يرسمان كل قراءة نقطة في عمقها ومسافتها الحقيقيين مع أرقام المحور والوحدة Ω·m، ويضمان كل ما قيس وحده، دون ما ألغيت علامته. وجدول القياسات أثناء المسح لا يعرض قراءات لم تُقس بعد', 'Curves: the sounding and the profile draw every reading as a point at its real depth and distance, with the numbers of the axis and the unit Ω·m; they hold all that was measured and only that, without unticked readings. During a scan the table of readings no longer shows readings that are not measured yet'],
@@ -38174,7 +38183,7 @@ const L10N = (() => {
     "🗺️ Map Mode, Layers, 3D & Opacity": "🗺️ Mode Peta, Lapisan, 3D & Transparansi",
     "🌐 Toggle 3D View": "🌐 Ganti Tampilan 3D",
     "🧭 Reset North": "🧭 Kembali ke Utara",
-    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS Langsung, Petak Offline & Penanda Tersimpan",
+    "📡 Live GPS, Offline Tiles & Saved Pins": "📡 GPS Langsung, Peta Offline & Penanda Tersimpan",
     "📍 Electrode Coordinates Log": "📍 Catatan Koordinat Elektroda",
     "📌 Saved Pins": "📌 Penanda Tersimpan",
     "📍 Save New Pin": "📍 Simpan Penanda Baru",
@@ -39361,7 +39370,7 @@ const L10N = (() => {
     "Text size in the bubble:": "Ukuran teks dalam gelembung:",
     "Show it also when moving with the arrow keys": "Tampilkan juga saat bergerak dengan tombol panah",
     "Show it by a long press on a touch screen": "Tampilkan dengan tekan lama di layar sentuh",
-    "Explain readouts and drawings too": "Jelaskan juga penunjuk dan gambar",
+    "Explain readouts and drawings too": "Jelaskan juga nilai yang ditampilkan dan gambar",
     "Try it here": "Coba di sini",
     "Rest on this button": "Diamkan di atas tombol ini",
     "↺ Original settings": "↺ Pengaturan asli",
@@ -39421,7 +39430,7 @@ const L10N = (() => {
     "Misfit {}%": "Нев’язка {}%",
     "Calculating the section — step {}": "Розрахунок розрізу — крок {}",
     "Pseudosection, before inversion": "Псевдорозріз, до інверсії",
-    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Сам лише опір не визначає матеріал: перед рішенням потрібне інше вимірювання або свердловина.",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Сам лише питомий опір не визначає матеріал: перед рішенням потрібне інше вимірювання або свердловина.",
     "The calculation of the section and targets is not complete yet.": "Розрахунок розрізу й цілей ще не завершено.",
     "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Розріз розраховано за вимірюваннями методом інверсії; тіло в ньому виглядає слабшим, ніж насправді.",
     "Bodies in the calculated section that differ from the ground beside them: {}.": "Тіл у розрахованому розрізі, що відрізняються від ґрунту поруч: {}.",
@@ -39430,7 +39439,7 @@ const L10N = (() => {
     "Higher resistivity than around it at X = {}m, depth {}m.": "Опір вищий, ніж поруч: X = {}m, глибина {}m.",
     "Lower resistivity than around it at X = {}m, depth {}m.": "Опір нижчий, ніж поруч: X = {}m, глибина {}m.",
     "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Щоб побачити менше тіло, поставте електроди ближче або повторіть зйомку іншою установкою.",
-    "Calculated resistivity (Ω·m) — logarithmic scale": "Розрахований опір (Ω·m) — логарифмічна шкала",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Розрахований питомий опір (Ω·m) — логарифмічна шкала",
     "Misfit {}%.": "Нев’язка {}%.",
     "Book contents": "Зміст книги",
     "Back to contents": "Назад до змісту",
@@ -40861,7 +40870,7 @@ const L10N = (() => {
     "✅ {} surveys and {} places restored": "✅ Відновлено зйомок: {}, місць: {}",
     "✅ {} surveys, {} places and {} map areas restored — download the map pictures again": "✅ Відновлено зйомок: {}, місць: {}, ділянок карти: {} — завантажте зображення карт ще раз",
     "⚠️ The file is empty or has no readings": "⚠️ Файл порожній або не містить вимірювань",
-    "⚠️ Needed columns: A, B, M and N, then resistivity (rho) or voltage (V) and current (I)": "⚠️ Потрібні стовпці: A, B, M і N, потім опір (rho) або напруга (V) і струм (I)",
+    "⚠️ Needed columns: A, B, M and N, then resistivity (rho) or voltage (V) and current (I)": "⚠️ Потрібні стовпці: A, B, M і N, потім питомий опір (rho) або напруга (V) і струм (I)",
     "⚠️ There is no valid reading in this file": "⚠️ У цьому файлі немає жодного правильного вимірювання",
     "⚠️ Type the electrode spacing in metres": "⚠️ Введіть крок електродів у метрах",
     "⚠️ Large file: shown now, but not kept after the program closes": "⚠️ Великий файл: зараз показано, але після закриття програми він не збережеться",
@@ -40872,7 +40881,7 @@ const L10N = (() => {
     "Electrode spacing (m):": "Крок електродів (м):",
     "📂 Choose a CSV file": "📂 Вибрати файл CSV",
     "Line:": "Лінія:",
-    "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Потрібно: A, B, M і N, потім опір (rho) або напруга (V_mV) і струм (I_mA). Вимірювання показано лише тут; вони не потрапляють до розрізів і звіту.",
+    "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Потрібно: A, B, M і N, потім питомий опір (rho) або напруга (V_mV) і струм (I_mA). Вимірювання показано лише тут; вони не потрапляють до розрізів і звіту.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Цей файл походить із симуляції — не польові результати",
     "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Імпортовані вимірювання, не перевірені — розріз уявного опору, а не остаточна інтерпретація",
     "Rejected": "Відхилено",
@@ -43639,7 +43648,7 @@ const L10N = (() => {
     "Misfit {}%": "Невязка {}%",
     "Calculating the section — step {}": "Расчёт разреза — шаг {}",
     "Pseudosection, before inversion": "Псевдоразрез, до инверсии",
-    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Одно сопротивление не определяет материал: до любого решения нужно другое измерение или скважина.",
+    "Resistivity alone does not identify the material: another measurement or a test hole is needed before any decision.": "Одно удельное сопротивление не определяет материал: до любого решения нужно другое измерение или скважина.",
     "The calculation of the section and targets is not complete yet.": "Расчёт разреза и целей ещё не завершён.",
     "The section is calculated from the readings by inversion, and a body in it is weaker than it really is.": "Разрез рассчитан по измерениям методом инверсии; тело в нём выглядит слабее, чем на самом деле.",
     "Bodies in the calculated section that differ from the ground beside them: {}.": "Тел в рассчитанном разрезе, отличающихся от соседнего грунта: {}.",
@@ -43648,7 +43657,7 @@ const L10N = (() => {
     "Higher resistivity than around it at X = {}m, depth {}m.": "Сопротивление выше, чем рядом: X = {}m, глубина {}m.",
     "Lower resistivity than around it at X = {}m, depth {}m.": "Сопротивление ниже, чем рядом: X = {}m, глубина {}m.",
     "To see a smaller body: put the electrodes closer together, or repeat the survey with another array.": "Чтобы увидеть меньшее тело, поставьте электроды ближе или повторите съёмку другой установкой.",
-    "Calculated resistivity (Ω·m) — logarithmic scale": "Рассчитанное сопротивление (Ω·m) — логарифмическая шкала",
+    "Calculated resistivity (Ω·m) — logarithmic scale": "Рассчитанное удельное сопротивление (Ω·m) — логарифмическая шкала",
     "Misfit {}%.": "Невязка {}%.",
     "Book contents": "Оглавление",
     "Back to contents": "Вернуться к оглавлению",
@@ -44739,7 +44748,7 @@ const L10N = (() => {
     "✅ {} surveys and {} places restored": "✅ Восстановлено съёмок: {}, мест: {}",
     "✅ {} surveys, {} places and {} map areas restored — download the map pictures again": "✅ Восстановлено съёмок: {}, мест: {}, участков карты: {} — загрузите изображения карт ещё раз",
     "⚠️ The file is empty or has no readings": "⚠️ Файл пуст или не содержит измерений",
-    "⚠️ Needed columns: A, B, M and N, then resistivity (rho) or voltage (V) and current (I)": "⚠️ Нужные столбцы: A, B, M и N, затем сопротивление (rho) или напряжение (V) и ток (I)",
+    "⚠️ Needed columns: A, B, M and N, then resistivity (rho) or voltage (V) and current (I)": "⚠️ Нужные столбцы: A, B, M и N, затем удельное сопротивление (rho) или напряжение (V) и ток (I)",
     "⚠️ There is no valid reading in this file": "⚠️ В этом файле нет ни одного верного измерения",
     "⚠️ Type the electrode spacing in metres": "⚠️ Введите шаг электродов в метрах",
     "⚠️ Large file: shown now, but not kept after the program closes": "⚠️ Большой файл: показан сейчас, но после закрытия программы не сохранится",
@@ -44750,7 +44759,7 @@ const L10N = (() => {
     "Electrode spacing (m):": "Шаг электродов (м):",
     "📂 Choose a CSV file": "📂 Выбрать файл CSV",
     "Line:": "Линия:",
-    "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Нужны: A, B, M и N, затем сопротивление (rho) или напряжение (V_mV) и ток (I_mA). Измерения показаны только здесь; в разрезы и отчёт они не входят.",
+    "Needed: A, B, M and N, then resistivity (rho), or voltage (V_mV) and current (I_mA). The readings are shown only here; they do not enter the sections or the report.": "Нужны: A, B, M и N, затем удельное сопротивление (rho) или напряжение (V_mV) и ток (I_mA). Измерения показаны только здесь; в разрезы и отчёт они не входят.",
     "⚠️ This file comes from the simulation — not field results": "⚠️ Этот файл получен из симуляции — не полевые результаты",
     "⚠️ Imported readings, not verified — an apparent section, not a final interpretation": "⚠️ Загруженные измерения не проверены — это разрез кажущегося сопротивления, а не итоговая интерпретация",
     "Rejected": "Отклонено",

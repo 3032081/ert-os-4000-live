@@ -59,6 +59,19 @@ async def main():
                 for idx, rows in ((4, 4), (0, 60), (r['n'], min(250, r['n']))):
                     n = await pg.evaluate("i=>{S.scanIdx=i;openModal('tbl');return modalBody.querySelectorAll('tbody tr').length}", idx)
                     check(f'{t}: the table at {idx} shows only measured readings', n == rows, n)
+                # a long survey: scrolling to the end brings the later readings, and the tick of the last one works
+                n = await pg.evaluate("()=>{document.getElementById('selCount').value=48;rebuildSurvey();S.scanIdx=S.readings.length;openModal('tbl');return S.readings.length}")
+                tr = pg.locator('#modalBody tbody tr')
+                first = await tr.count()
+                for _ in range(12):
+                    if await tr.count() >= n:
+                        break
+                    await tr.last.scroll_into_view_if_needed()
+                    await pg.wait_for_timeout(200)
+                same = await pg.evaluate("[...modalBody.querySelectorAll('tbody tr')].every((r,i)=>+r.cells[1].textContent===S.readings[i].seq)")
+                await tr.last.locator('input').click()
+                off = await pg.evaluate("[S.readings.at(-1).active,S.readings.filter(d=>!d.active).length]")
+                check(f'{t}: every reading of a long survey can be reached and unticked', n > 1000 and first == 250 and await tr.count() == n and same and off == [False, 1], (n, first, await tr.count(), same, off))
                 check(f'{t}: no errors', not err, err[:3])
                 await pg.close()
         await b.close()
