@@ -6531,3 +6531,20 @@ window.ERT_HELP.viAreas = {
   "#miniSecCanvas": ["Mặt cắt dưới tuyến","Màu điện trở suất dưới tuyến, tính từ mô hình mô phỏng. Nhấn hoặc kéo để đọc một điểm bất kỳ."],
   ".dock-rz": ["Đổi cỡ","Kéo để phóng to bảng và nội dung bên trong. Nhấp đúp để trở lại cỡ tự động."],
 };
+
+ERT_HELP.keys.surveyMethods = ["اختيار طريقة المسح","Choose survey method"];
+Object.assign(ERT_HELP.fr, {"surveyMethods":"Choisir la méthode de prospection"});
+Object.assign(ERT_HELP.es, {"surveyMethods":"Elegir el método de prospección"});
+Object.assign(ERT_HELP.de, {"surveyMethods":"Messverfahren wählen"});
+Object.assign(ERT_HELP.tr, {"surveyMethods":"Ölçüm yöntemi seçin"});
+Object.assign(ERT_HELP.zh, {"surveyMethods":"选择测量方法"});
+Object.assign(ERT_HELP.ja, {"surveyMethods":"探査方法を選択"});
+Object.assign(ERT_HELP.ko, {"surveyMethods":"탐사 방법 선택"});
+Object.assign(ERT_HELP.pt, {"surveyMethods":"Escolher o método de levantamento"});
+Object.assign(ERT_HELP.it, {"surveyMethods":"Scegli il metodo di indagine"});
+Object.assign(ERT_HELP.nl, {"surveyMethods":"Meetmethode kiezen"});
+Object.assign(ERT_HELP.pl, {"surveyMethods":"Wybierz metodę pomiaru"});
+Object.assign(ERT_HELP.id, {"surveyMethods":"Pilih metode survei"});
+Object.assign(ERT_HELP.uk, {"surveyMethods":"Виберіть метод дослідження"});
+Object.assign(ERT_HELP.vi, {"surveyMethods":"Chọn phương pháp khảo sát"});
+Object.assign(ERT_HELP.ru, {"surveyMethods":"Выберите метод съёмки"});
