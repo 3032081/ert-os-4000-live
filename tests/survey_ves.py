@@ -16,7 +16,14 @@ with sync_playwright() as pw:
     assert page.locator('#bootPct').text_content().strip() == '100%'
     page.evaluate("enterApp('new_gps'); HELP.set({on:false})")
     for lang in ('ar','en'):
-        page.evaluate("l=>{setLanguage(l);document.getElementById('btnSurveyMethods').click()}", lang)
+        page.evaluate("l=>{setLanguage(l);document.querySelector('[data-help-key=workTypes]').click()}",lang)
+        assert page.locator('[data-work]').count()==22
+        assert page.locator('#btnSurveyMethods').count()==1
+        page.locator('.work-menu #btnSurveyMethods').click()
+        assert page.locator('[data-method]').evaluate_all("els=>els.map(e=>e.dataset.method)") == ['line','grid','ves','profile','roll','timelapse','earthing','ip','sp','crosshole']
+        page.locator('#backToWorks').click()
+        assert page.locator('[data-work]').count()==22
+        page.locator('.work-menu #btnSurveyMethods').click()
         assert page.locator('[data-method]').count() >= 3
         page.locator('[data-method=ves]').press('Enter')
         page.locator('#vesModel').select_option('1')

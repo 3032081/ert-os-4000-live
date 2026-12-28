@@ -886,7 +886,7 @@ const SCR = (() => {
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
           <button onclick="openModal('tbl')" data-i18n="tbl" class="btn">📋 الجدول</button>
-          <button id="btnSurveyMethods" data-help-key="surveyMethods" onclick="openModal('surveyMethods')" class="btn btn-purp" style="grid-column:1 / -1"><span data-survey-label="0" data-raw="1">طريقة المسح</span></button>
+
           <button onclick="openModal('ai_report')" class="btn btn-smart" style="grid-column:1 / -1">🤖 تحليل AI واستخراج تقرير PDF</button>
         </div>
       </div>
@@ -6831,7 +6831,7 @@ const SURVEY_SUBS = {
 function surveyMethods(t,b){
   t.textContent=surveyText(0);
   const subs = SURVEY_SUBS[document.documentElement.lang] || SURVEY_SUBS.en;
-  b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
+  b.innerHTML=`<button type="button" class="btn" id="backToWorks" data-raw="1" data-help-key="workTypes" onclick="openModal('workTypes')" style="width:100%;white-space:normal;margin-bottom:8px">${workText(15)}</button><div class="hub" data-raw="1">`+Object.entries(SURVEY_METHODS).map(([key, method]) =>
     `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong><small style="opacity:.85;font-size:12px">${subs[key]||''}</small></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
   (b.querySelector(S.preset==='earthing' ? '[data-method=earthing]' : '[data-method=line]') || b.querySelector('[data-method]')).focus({preventScroll:true});
@@ -10481,7 +10481,7 @@ function workHub(t,b){
     });
     return `<section style="--c:${color}"><h3>${workText(30+i)}</h3>${row.join('')}</section>`;
   });
-  b.innerHTML = `<section data-raw="1" class="work-menu"><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div></section>`;
+  b.innerHTML = `<section data-raw="1" class="work-menu"><button type="button" class="btn btn-purp" id="btnSurveyMethods" data-help-key="surveyMethods" style="width:100%;white-space:normal;margin-bottom:8px" onclick="openModal('surveyMethods')">${surveyText(0)}</button><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div></section>`;
   const bg=document.getElementById('modalBg');
   bg.classList.add('open');
   b.querySelector('[aria-pressed=true], [data-work]:first-child')?.focus({preventScroll:true});
@@ -14472,6 +14472,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','فتح طرق المسح من قائمة الأعمال والعودة إليها','Open survey methods from work types and return to the list'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
