@@ -281,14 +281,16 @@ const SCR = (() => {
   #mapProviderFrame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:20;display:none;background:#050a14}
   #geoDepthCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
   .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{z-index:25!important}
-  .prov-bar{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;padding:5px 10px;background:#070d18;border-bottom:1.5px solid rgba(56,189,248,.45);font-size:11.5px;color:#e2e8f0;width:100%;z-index:770;flex-shrink:0}
+  .prov-bar{display:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;padding:5px 10px;background:#070d18;border-bottom:1.5px solid rgba(56,189,248,.45);font-size:11.5px;color:#e2e8f0;width:100%;z-index:770;flex-shrink:0}
   .prov-bar.open{display:flex}
   .prov-bar .p-btn{min-height:28px;padding:3px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.45);background:#0f172a;color:#e2e8f0;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
   .prov-bar .p-btn:hover{border-color:#fde047;color:#fef08a}
   .prov-bar .p-btn.on{background:#1d4ed8;border-color:#93c5fd;color:#fff}
   .prov-bar .p-sep{width:1px;height:18px;background:rgba(148,163,184,.35);margin:0 2px}
+  .prov-bar.open + .map-stage .g-btn{width:33px;height:33px;font-size:11px}
+  .prov-bar.open + .map-stage .g-zoom-grp .g-btn{height:27px}
   body.ext-map-active .float-top,body.ext-map-active .float-bot,body.ext-map-active .g-ctrls,body.ext-map-active .g-layers-sheet,body.ext-map-active .maplibregl-ctrl-bottom-right{display:none!important}
-  @media(max-width:700px){.prov-bar{padding:4px 6px;gap:4px}.prov-bar .p-btn{font-size:10.5px;padding:2px 6px}}
+  @media(max-width:700px){.prov-bar{padding:4px 6px;gap:4px;justify-content:center}.prov-bar .p-btn{font-size:10.5px;padding:2px 6px}}
 
   /* REAL GOOGLE MAPS-STYLE FLOATING CONTROLS (LAYERS / COMPASS / PIN / SAVED / SHARE / GPS / DIRECTIONS / ZOOM) */
   .g-ctrls{position:absolute;inset-inline-end:10px;bottom:8px;z-index:760;display:flex;flex-direction:column;gap:4px;align-items:center}
