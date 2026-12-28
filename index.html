@@ -12878,7 +12878,7 @@ function buildAiReportHtml(cm, ai){
         <div><b>📞 رقم الهاتف:</b> ${cm.clientPhone || '—'}</div>
         <div><b>📍 الموقع / المشروع:</b> ${cm.siteName || 'مسح ميداني'}</div>
         <div><b>👷 المهندس المشرف:</b> ${cm.engineer || '—'}</div>
-        <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب × ${fmtD(spM())} = ${Lm.toFixed(1)} m</div>
+        <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب • (${S.count} − 1) × ${fmtD(spM())} = ${fmtD(Lm)}</div>
         <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM} m • ${arrName}</div>
         ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
       </div>
@@ -12898,7 +12898,7 @@ function buildAiReportHtml(cm, ai){
         <thead><tr><th>المعيار الفني</th><th>القيمة المضبوطة</th><th>الدلالة الهندسية</th></tr></thead>
         <tbody>
           <tr><td>نوع المصفوفة (Array)</td><td class="mono"><b>${arrName}</b></td><td>توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة</td></tr>
-          <tr><td>عدد الأقطاب والمسافة (a)</td><td class="mono"><b>${S.count} قطب × ${fmtD(spM())}</b></td><td>طول خط المسح الإجمالي ${Lm.toFixed(1)} متر</td></tr>
+          <tr><td>عدد الأقطاب والمسافة (a)</td><td class="mono"><b>${S.count} قطب • (${S.count} − 1) × ${fmtD(spM())}</b></td><td>طول خط المسح الإجمالي ${fmtD(Lm)}</td></tr>
           <tr><td>العمق المستهدف / الفعلي</td><td class="mono"><b>${S.targetDepthM}m / ${effDepth().toFixed(1)}m</b></td><td>نطاق الاختراق الجيوفيزيائي الفعال تحت سطح الأرض</td></tr>
           <tr><td>مدة الحقن (T_on) والتكديس</td><td class="mono"><b>${S.tonMs} ms × ${S.stacks}</b></td><td>نبضة ثنائية (+T_on / IP / -T_on) لإلغاء جهد الاستقطاب الذاتي</td></tr>
           <tr><td>زاوية الخط (Azimuth)</td><td class="mono"><b>${S.azDeg}°</b></td><td>اتجاه خط المسح الجيوديسي من نقطة البداية إلى النهاية</td></tr>
@@ -16020,6 +16020,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','تصحيح عدد الفواصل ووحدة طول الخط في التقرير','Use electrode intervals and selected units in report lengths'],
     ['2026-12-28','مطابقة مسافات الشرح مع عدد الأقطاب','Match guide distances to electrode count'],
     ['2026-12-28','تصحيح عمق عينات المقطع والمجسم تحت الخريطة','Match map overlay samples to visible depth'],
     ['2026-12-28','ترجمة أوصاف طرق المسح بالأردية','Survey method descriptions (ur)'],
