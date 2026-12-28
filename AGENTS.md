@@ -427,3 +427,4 @@ Five-point offset for SCR.at drawing touches only. Independent sixth target, loc
 ChatGPT 2026-12-28 #8143864873: touch help in 22 languages, regression check for both keys. Previous smoke failure 52247615426.
 
 ChatGPT chatgpt/lang-fa 2026-12-28: survey descriptions only, remaining localization pending.
+ChatGPT chatgpt/lang-th 2026-12-28: survey descriptions only, remaining localization pending.
