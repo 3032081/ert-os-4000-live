@@ -8297,6 +8297,32 @@ function openModal(id){
           • أرشفة محلية للمسوحات وإعدادات متعددة اللغات
         </div>
       </div>
+    </div>
+    <div class="card" id="aboutContactCard" style="border-color:rgba(56,189,248,.65);gap:9px;margin-top:10px">
+      <div class="card-h" style="color:#7dd3fc"><span>📩 تواصل معنا — الاقتراحات والشكاوى وبلاغات الأعطال</span><span class="mono" style="font-size:10.5px;color:#4ade80">واتساب + بريد</span></div>
+      <div class="grid2" style="gap:8px">
+        <label style="font-size:11.5px;color:#cbd5e1">نوع الرسالة:
+          <select id="fbType" style="width:100%;margin-top:4px">
+            <option value="💡 اقتراح لتعديل البرنامج">💡 اقتراح لتعديل البرنامج</option>
+            <option value="🛠️ مشكلة أو عطل فني">🛠️ مشكلة أو عطل فني</option>
+            <option value="⚠️ أداة أو وسيلة معطلة">⚠️ أداة أو وسيلة معطلة</option>
+            <option value="❓ استفسار عام">❓ استفسار عام</option>
+          </select>
+        </label>
+        <label style="font-size:11.5px;color:#cbd5e1">اسم العميل ورقم التواصل (للرد):
+          <input id="fbSender" type="text" placeholder="الاسم / رقم الهاتف أو البريد" style="width:100%;margin-top:4px">
+        </label>
+      </div>
+      <label style="font-size:11.5px;color:#cbd5e1">تفاصيل المشكلة أو الاقتراح أو الوسيلة المعطلة:
+        <textarea id="fbMessage" rows="3" placeholder="اكتب هنا المشكلة أو التعديل المطلوب أو اسم الأداة المعطلة..." style="width:100%;margin-top:4px;background:#070d18;color:#f8fafc;border:1px solid rgba(56,189,248,.45);border-radius:8px;padding:8px;font-size:12px;resize:vertical"></textarea>
+      </label>
+      <div id="fbReplyBox" style="display:none;background:#051412;border:1px solid #22c55e;border-radius:8px;padding:8px 10px;font-size:12px;color:#86efac;line-height:1.6"></div>
+      <div class="grid2" style="gap:8px">
+        <button type="button" onclick="submitAboutFeedback('both')" class="btn btn-gold">🚀 إرسال إلى البريد والواتساب معاً</button>
+        <button type="button" onclick="submitAboutFeedback('wa1')" class="btn btn-green">💬 واتساب (+20 1097162516)</button>
+        <button type="button" onclick="submitAboutFeedback('wa2')" class="btn btn-sky">💬 واتساب (+20 1065447798)</button>
+        <button type="button" onclick="submitAboutFeedback('email')" class="btn btn-purp">📧 إرسال إلى البريد الإلكتروني</button>
+      </div>
     </div>`;
   } else if(id === 'save_pin'){
     const d = window._pinDraft || { id:null, lat:_gmCenter().lat, lon:_gmCenter().lon, icon:'📍' };
@@ -10331,6 +10357,44 @@ async function forceHardRefresh(){
     }
   }catch(_){}
   location.replace(location.pathname + '?v=' + Date.now());
+}
+function submitAboutFeedback(mode){
+  const tp = (document.getElementById('fbType')?.value || '💡 اقتراح لتعديل البرنامج').trim();
+  const sender = (document.getElementById('fbSender')?.value || '').trim() || 'عميل غير مسمى';
+  const msg = (document.getElementById('fbMessage')?.value || '').trim();
+  const box = document.getElementById('fbReplyBox');
+  if(!msg){
+    if(box){ box.style.display = 'block'; box.style.borderColor = '#f59e0b'; box.style.color = '#fde68a'; box.textContent = '⚠️ اكتب المشكلة أو الاقتراح أولاً قبل الإرسال.'; }
+    return;
+  }
+  const refId = 'ERT-' + Date.now().toString(36).toUpperCase().slice(-6);
+  const fullText = `📩 تواصل معنا (${refId})\n• النوع: ${tp}\n• المرسل: ${sender}\n• النظام: ERT OS 4000 (${navigator.platform || 'Web'})\n• التفاصيل:\n${msg}`;
+  try{
+    const list = JSON.parse(localStorage.getItem('ert_feedback_log_v1') || '[]');
+    list.unshift({ refId, tp, sender, msg, at: new Date().toISOString() });
+    localStorage.setItem('ert_feedback_log_v1', JSON.stringify(list.slice(0, 50)));
+  }catch(_){}
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(fullText).catch(()=>{});
+  }
+  const enc = encodeURIComponent(fullText);
+  const wa1Url = `https://wa.me/201097162516?text=${enc}`;
+  const wa2Url = `https://wa.me/201065447798?text=${enc}`;
+  const mailUrl = `mailto:shawky.elsharkawy@gmail.com?subject=${encodeURIComponent(`[${refId}] ${tp} - ERT OS 4000`)}&body=${enc}`;
+  if(mode === 'wa1') window.open(wa1Url, '_blank', 'noopener');
+  else if(mode === 'wa2') window.open(wa2Url, '_blank', 'noopener');
+  else if(mode === 'email') window.location.href = mailUrl;
+  else {
+    window.open(wa1Url, '_blank', 'noopener');
+    setTimeout(() => { try{ window.location.href = mailUrl; }catch(_){} }, 350);
+  }
+  if(box){
+    box.style.display = 'block';
+    box.style.borderColor = '#22c55e';
+    box.style.color = '#86efac';
+    box.innerHTML = `✅ تم تجهيز وحفظ البلاغ برقم مرجعي <b class="mono">${refId}</b> ونسخه للحافظة، وفتح الإرسال إلى البريد (<b>shawky.elsharkawy@gmail.com</b>) والواتساب. سيتم الرد عليك في أقرب وقت.`;
+  }
+  setStatus(`✅ تم إرسال البلاغ (${refId}) إلى تواصل معنا`);
 }
 
 // ================= EXPORTS =================
