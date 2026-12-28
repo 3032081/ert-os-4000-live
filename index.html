@@ -6825,8 +6825,8 @@ const SURVEY_METHODS = {
   crosshole:{label:()=>crossLabels()[0],run(){ openModal('crosshole'); }}
 };
 const SURVEY_SUBS = {
-  ar: { line:'مسح خطي 2D بالخريطة أو الشاشة السوداء', grid:'شبكة خطوط متوازية ومجسم 3D', ves:'7 تباعدات شلمبرجير حول منتصف الخط', profile:'عمق ثابت بمصفوفة Wenner-Alpha', roll:'نقلات متداخلة لخط طويل مع التصدير', timelapse:'مقارنة تكرار مسح خط محفوظ', earthing:'4 أوتاد متساوية لتصميم التأريض', ip:'محاكاة الشحنية الظاهرية (دائرة خاصة)', sp:'محاكاة الجهد الذاتي (دائرة خاصة)', crosshole:'دراسة حدود المحرك بين بئرين' },
-  en: { line:'2D line survey on map or black field screen', grid:'Parallel lines grid and 3D block', ves:'7 Schlumberger spacings around line center', profile:'Fixed depth with moving Wenner-Alpha', roll:'Overlapping spreads for long lines', timelapse:'Repeat simulation on a saved line', earthing:'4 equal pins for grounding resistivity', ip:'Apparent chargeability (special circuit)', sp:'Passive self-potential (special circuit)', crosshole:'Surface solver limits between boreholes' }
+  ar: { line:'مسح خطي 2D بالخريطة أو الشاشة السوداء', grid:'شبكة خطوط متوازية ومجسم 3D', ves:'7 تباعدات شلمبرجير حول منتصف الخط', profile:'مسح جانبي بتباعد ثابت للأقطاب (Wenner-Alpha)', roll:'نقلات متداخلة لخط طويل مع التصدير', timelapse:'مقارنة تكرار مسح خط محفوظ', earthing:'4 أقطاب متساوية التباعد لقياس مقاومية التربة', ip:'محاكاة الشحنية الظاهرية (دائرة خاصة)', sp:'محاكاة الجهد الذاتي (دائرة خاصة)', crosshole:'دراسة حدود المحرك بين بئرين' },
+  en: { line:'2D line survey on map or black field screen', grid:'Parallel lines grid and 3D block', ves:'7 Schlumberger spacings around line center', profile:'Moving Wenner-Alpha array with fixed spacing', roll:'Overlapping spreads for long lines', timelapse:'Repeat simulation on a saved line', earthing:'4 equally spaced electrodes for soil resistivity', ip:'Apparent chargeability (special circuit)', sp:'Passive self-potential (special circuit)', crosshole:'Surface solver limits between boreholes' }
 };
 function surveyLesson(){
   const ar=document.documentElement.lang==='ar';
@@ -10552,7 +10552,176 @@ function onScenSelect(el){
   if(v.startsWith('work:')) chooseWork(v.slice(5));
   else rebuildSurvey(false);
 }
+const SURVEY_HINTS={
+  "fr": [
+    "Couches uniformes",
+    "Variation latérale",
+    "Direction constante",
+    "Direction variable",
+    "Corps localisé",
+    "Uniforme hors profil"
+  ],
+  "es": [
+    "Capas uniformes",
+    "Cambio lateral",
+    "Rumbo constante",
+    "Rumbo variable",
+    "Cuerpo localizado",
+    "Uniforme fuera del perfil"
+  ],
+  "de": [
+    "Gleichförmige Schichten",
+    "Seitliche Änderung",
+    "Konstantes Streichen",
+    "Wechselndes Streichen",
+    "Lokaler Körper",
+    "Quer zum Profil einheitlich"
+  ],
+  "tr": [
+    "Düzgün katmanlar",
+    "Yanal değişim",
+    "Sabit doğrultu",
+    "Değişken doğrultu",
+    "Yerel kütle",
+    "Profile dik yönde tekdüze"
+  ],
+  "ru": [
+    "Однородные слои",
+    "Боковые изменения",
+    "Постоянное простирание",
+    "Переменное простирание",
+    "Локальное тело",
+    "Однородно поперёк профиля"
+  ],
+  "zh": [
+    "均匀地层",
+    "横向变化",
+    "走向稳定",
+    "走向变化",
+    "局部异常体",
+    "垂直测线方向均匀"
+  ],
+  "ja": [
+    "均一な地層",
+    "側方変化",
+    "走向が一定",
+    "走向が変化",
+    "局所的な物体",
+    "測線直交方向に均一"
+  ],
+  "ko": [
+    "균일한 지층",
+    "측방 변화",
+    "일정한 주향",
+    "변하는 주향",
+    "국소 물체",
+    "측선 직각 방향으로 균일"
+  ],
+  "pt": [
+    "Camadas uniformes",
+    "Variação lateral",
+    "Direção constante",
+    "Direção variável",
+    "Corpo localizado",
+    "Uniforme na direção perpendicular ao perfil"
+  ],
+  "it": [
+    "Strati uniformi",
+    "Variazione laterale",
+    "Direzione costante",
+    "Direzione variabile",
+    "Corpo localizzato",
+    "Uniforme trasversalmente al profilo"
+  ],
+  "fa": [
+    "لایه‌های یکنواخت",
+    "تغییر جانبی",
+    "امتداد ثابت",
+    "امتداد متغیر",
+    "جسم موضعی",
+    "یکنواخت عمود بر خط"
+  ],
+  "ur": [
+    "یکساں تہیں",
+    "جانبی تبدیلی",
+    "مستقل سمت",
+    "بدلتی سمت",
+    "محدود جسم",
+    "خط کے عمود میں یکساں"
+  ],
+  "hi": [
+    "समान परतें",
+    "पार्श्व बदलाव",
+    "स्थिर दिशा",
+    "बदलती दिशा",
+    "सीमित पिंड",
+    "रेखा के लंबवत एकसमान"
+  ],
+  "id": [
+    "Lapisan seragam",
+    "Perubahan lateral",
+    "Jurus tetap",
+    "Jurus berubah",
+    "Benda lokal",
+    "Seragam tegak lurus lintasan"
+  ],
+  "nl": [
+    "Uniforme lagen",
+    "Laterale verandering",
+    "Vaste strekking",
+    "Wisselende strekking",
+    "Lokaal object",
+    "Uniform dwars op het profiel"
+  ],
+  "pl": [
+    "Jednorodne warstwy",
+    "Zmiana boczna",
+    "Stała rozciągłość",
+    "Zmienna rozciągłość",
+    "Obiekt lokalny",
+    "Jednorodność w poprzek profilu"
+  ],
+  "el": [
+    "Ομοιόμορφα στρώματα",
+    "Πλευρική μεταβολή",
+    "Σταθερή διεύθυνση",
+    "Μεταβαλλόμενη διεύθυνση",
+    "Τοπικό σώμα",
+    "Ομοιομορφία κάθετα στην τομή"
+  ],
+  "uk": [
+    "Однорідні шари",
+    "Бічна зміна",
+    "Сталий напрям простягання",
+    "Змінний напрям простягання",
+    "Локальне тіло",
+    "Однорідність поперек профілю"
+  ],
+  "vi": [
+    "Lớp đồng nhất",
+    "Biến đổi ngang",
+    "Phương ổn định",
+    "Phương thay đổi",
+    "Vật thể cục bộ",
+    "Đồng nhất vuông góc tuyến"
+  ],
+  "th": [
+    "ชั้นสม่ำเสมอ",
+    "เปลี่ยนแปลงด้านข้าง",
+    "แนวคงที่",
+    "แนวเปลี่ยนแปลง",
+    "วัตถุเฉพาะจุด",
+    "สม่ำเสมอตั้งฉากกับแนวสำรวจ"
+  ]
+};
 function surveyHint(geometry){
+  const hints=SURVEY_HINTS[document.documentElement.lang];
+  if(hints && geometry!=='earthing'){
+    const [layers,lateral,strike,variable,body,uniform]=hints;
+    if(geometry==='layer')return layers+' → VES · '+lateral+' → 2D';
+    if(geometry==='vein')return strike+' → 2D ⟂ · '+variable+' → 3D';
+    return body+' → 3D · '+uniform+' → 2D';
+  }
   const ar=document.documentElement.lang==='ar';
   if(geometry==='earthing') return earthingText(0);
   if(geometry==='layer') return ar?'سبر VES للطبقات المنتظمة جانبيًا، أو خط 2D لتتبّع تغيّرها':'VES for laterally uniform layers, or 2D along a change';
@@ -14559,6 +14728,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','ترجمة شروط المسح وتصحيح وصف التباعد','Localized survey hints and clearer spacing labels'],
     ['2026-12-28','مساعدة وترجمة باب المسح','Survey guide navigation help and translations'],
     ['2026-12-28','شرح محاذاة الخط وتجنب تداخل شريط الحالة','Line alignment help and dock clearance'],
     ['2026-12-28','شروط اختيار هندسة المسح في بطاقات الأعمال','Conditional survey geometry hints in work cards'],

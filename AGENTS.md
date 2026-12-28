@@ -406,3 +406,5 @@ ChatGPT 2026-12-28 #8134002725: conditional geometry hints for 22 simulation pre
 محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.
 
 2026-12-28 ChatGPT #8134002725: smoke 161571462219 missing guide navigation help and translations; both entry points use surveyMethods help, localized titles and descriptions. Retest pending.
+
+ChatGPT 2026-12-28: owner language priority. Survey geometry hints in 22 locales; fixed spacing terminology. Other guide translations pending.
