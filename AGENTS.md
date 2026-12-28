@@ -431,3 +431,4 @@ ChatGPT chatgpt/lang-th 2026-12-28: survey descriptions only, remaining localiza
 ChatGPT chatgpt/lang-hi 2026-12-28: survey descriptions only, remaining localization pending.
 
 محجوز: ChatGPT — 38 chatgpt/code-overlay. Depth sampling regression: tests/overlay_depth.py. See docs/reviews/code-overlay.md.
+ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL and overflow in tests/survey_labels_ur.py.
