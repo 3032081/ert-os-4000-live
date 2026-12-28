@@ -5225,8 +5225,44 @@ function surveyArchive(id,b){
   b.querySelector('section').after(panel);
   const [save,restore,exportBtn]=panel.querySelectorAll('button');
   const status=panel.querySelector('output'), preview=panel.querySelector('pre');
+  const summary=document.createElement('div');
+  summary.style.cssText='overflow:auto;max-height:16rem';
+  preview.before(summary);
+  function restoredTable(d){
+    const v=d.values;
+    const fields={
+      profile:['x_m','rho_ohm_m'],ip:['x_m','z_m','charge_mV_V'],
+      sp:['x_m','potential_mV'],earthing:['spacing_m','R_ohm','rho_ohm_m']
+    };
+    let columns=fields[id], rows=v.rows;
+    if(id==='ves'){
+      columns=['AB/2','rho_ohm_m'];
+      if(!Array.isArray(v.half_spacing_m)||!Array.isArray(v.rho_ohm_m)||v.half_spacing_m.length!==v.rho_ohm_m.length)throw Error();
+      rows=v.half_spacing_m.map((x,i)=>[x,v.rho_ohm_m[i]]);
+    }else if(id==='crosshole'){
+      if(v.reference_only!==true)throw Error();
+      columns=['rho_ohm_m','R_ohm'];rows=[[v.rho_ohm_m,v.R_ohm]];
+    }else if(!columns||JSON.stringify(v.columns)!==JSON.stringify(columns))throw Error();
+    if(!Array.isArray(rows)||!rows.length||rows.length>5000||!rows.every(r=>Array.isArray(r)&&r.length===columns.length&&r.every(Number.isFinite)))throw Error();
+    const labels={x_m:ar?'المسافة':'Distance',z_m:ar?'العمق الزائف':'Pseudo-depth',spacing_m:ar?'التباعد':'Spacing','AB/2':'AB/2',rho_ohm_m:id==='crosshole'?'ρ':'ρa',R_ohm:'ΔV/I',charge_mV_V:ar?'الشحنية':'Chargeability',potential_mV:'ΔV'};
+    const table=document.createElement('table');
+    table.style.cssText='width:100%;text-align:center';
+    table.createCaption().textContent=surveyText(4)+' · '+new Date(d.time).toLocaleString(ar?'ar-EG':'en-GB');
+    const head=table.createTHead().insertRow();
+    for(const c of columns){
+      const unit=({R_ohm:'Ω',rho_ohm_m:'Ω·m',charge_mV_V:'mV/V',potential_mV:'mV'})[c]||'m';
+      const th=document.createElement('th');th.scope='col';th.textContent=labels[c]+' ('+surveyUnit(unit)+')';head.append(th);
+    }
+    const body=table.createTBody();
+    for(const values of rows){
+      const tr=body.insertRow();
+      for(const n of values){const td=tr.insertCell();td.dir='ltr';td.textContent=String(+n.toPrecision(6));}
+    }
+    return table;
+  }
   let current;
   function show(data){
+    summary.replaceChildren();
     current=data;
     save.disabled=exportBtn.disabled=!data;
     status.textContent='';
@@ -5243,7 +5279,9 @@ function surveyArchive(id,b){
     try{
       const d=JSON.parse(localStorage.getItem(key));
       if(d?.version!==1||d.method!==id||d.simulation!==true||!d.values||typeof d.values!=='object'||!Number.isFinite(Date.parse(d.time))) throw Error();
+      const table=restoredTable(d);
       show({...d,notice:surveyText(4)});
+      summary.append(table);
       preview.textContent=JSON.stringify(current,null,2);
     }catch(e){status.textContent=words[4];}
   };
@@ -14523,6 +14561,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','جدول للنتائج المستعادة مع فحص صفوف القياسات','Validate and tabulate restored simulation readings'],
     ['2026-12-28','حفظ واستعادة وتصدير لقطات نتائج المحاكاة','Save, restore and export simulation snapshots'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
