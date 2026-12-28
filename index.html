@@ -8009,6 +8009,7 @@ function openModal(id){
             <button type="button" onclick="openModal('saved_pins')" class="btn btn-sky">📌 الدبابيس المحفوظة</button>
             <button type="button" onclick="openModal('save_pin')" class="btn">📍 حفظ دبوس جديد</button>
           </div>
+          <button type="button" onclick="openModal('map_sources')" class="btn btn-purp">🗺️ مصدر الخرائط والصور التاريخية (Google / Esri / Earth / OSM / CORONA)</button>
           <button type="button" onclick="openModal('g_account')" class="btn btn-gold" style="margin-top:auto">⭐ المحفوظات والمفضلات والخرائط الأوفلاين</button>
         </div>
       </div>
@@ -8231,16 +8232,19 @@ function openModal(id){
   } else if(id === 'update'){
     t.textContent = '🔄 التحديث وحالة النظام (ERT OS 4000)';
     b.innerHTML = `<div class="card gold" style="gap:10px">
-      <div class="card-h"><span>الإصدار الحالي: ERT OS 4000 v4.6 (WebGL 3D + TerraMind AI)</span><span style="color:#4ade80">● متصل</span></div>
-      <div class="mono" style="background:#050810;padding:10px;border-radius:8px;font-size:11px;line-height:1.8;color:#cbd5e1">
-        • خريطة Google Maps 3D حقيقية (MapLibre WebGL + مباني 3D + GPS حي)<br>
-        • قلب الخريطة وعرض صور العمق تحت السطح + شريحة العمق والشفافية<br>
-        • المصفوفة الشاملة حسب العمق المطلوب (WN + DP + SC + GR) + مدة الحقن<br>
-        • خطين أفقي ورأسي متحركين + تحديد البداية والنهاية والعرض والارتفاع<br>
-        • شريط فحص وتشغيل وإيقاف مؤقت أسفل الخريطة + شريط مهام قابل للتوسيع
+      <div class="card-h"><span>الإصدار الحالي: ERT OS 4000 v4.6 (${APP_BUILD_REV})</span><span style="color:${navigator.onLine?'#4ade80':'#fbbf24'}">${navigator.onLine?'● متصل':'● أوفلاين'}</span></div>
+      <div id="updateStatusBox" style="background:#050810;border:1px solid rgba(56,189,248,.35);padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.7;color:#cbd5e1">
+        اضغط <b>🔍 فحص التحديثات</b> لمعرفة هل يوجد تحديث جديد متاح وتنزيله مباشرة للبرنامج أو التطبيق.
+      </div>
+      <div class="grid2" style="gap:8px">
+        <button type="button" onclick="checkForAppUpdates(true)" class="btn btn-sky">🔍 فحص التحديثات المتاحة الآن</button>
+        <button type="button" onclick="forceHardRefresh()" class="btn btn-gold">🔄 تحديث فوري للواجهة (مسح الكاش)</button>
+      </div>
+      <div id="updateDownloadRow" class="grid2" style="gap:8px">
+        <a id="updWinLink" href="https://github.com/3032081/ert-os-4000-live/actions/workflows/windows-exe.yml" target="_blank" rel="noopener" class="btn">🪟 تحديث برنامج Windows (.exe)</a>
+        <a id="updAndLink" href="https://github.com/3032081/ert-os-4000-live/actions/workflows/android-apk.yml" target="_blank" rel="noopener" class="btn btn-green">🤖 تحديث تطبيق Android (.apk)</a>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
-        <button onclick="forceHardRefresh()" class="btn btn-gold">🔄 فحص وتحديث النسخة الآن (تحديث فوري)</button>
         <button onclick="closeModal()" class="btn">إغلاق</button>
       </div>
     </div>`;
@@ -10259,7 +10263,75 @@ function loginAs(found, p, factory){ // the factory PIN is never remembered on t
   if(box) box.textContent = `👤 ${found.user} (${L10N.txt(found.role)}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
 }
 function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); applyFontSettings(FONT_DEF); setLanguage('ar'); openModal('settings'); }
-function forceHardRefresh(){ location.replace(location.pathname + '?v=' + Date.now()); }
+const APP_BUILD_REV = '2026-12-28T11:00:00Z';
+async function checkForAppUpdates(autoPrompt){
+  const box = document.getElementById('updateStatusBox');
+  if(!navigator.onLine){
+    const msg = '⚠️ الجهاز غير متصل بالإنترنت — لا يمكن فحص التحديثات حالياً.';
+    if(box) box.innerHTML = `<span style="color:#fde68a">${msg}</span>`;
+    setStatus(msg);
+    return;
+  }
+  if(box) box.innerHTML = '<span style="color:#7dd3fc">⏳ جاري فحص التحديثات المتاحة من الخادم...</span>';
+  try{
+    const [cRes, rRes] = await Promise.all([
+      fetch('https://api.github.com/repos/3032081/ert-os-4000-live/commits/main', { cache:'no-store' }),
+      fetch('https://api.github.com/repos/3032081/ert-os-4000-live/releases/latest', { cache:'no-store' }).catch(()=>null)
+    ]);
+    let remoteDate = '', remoteSha = '', hasUpdate = false, winUrl = '', andUrl = '';
+    if(cRes && cRes.ok){
+      const c = await cRes.json();
+      remoteSha = (c.sha || '').slice(0, 7);
+      remoteDate = (c.commit && c.commit.committer && c.commit.committer.date) || '';
+      const installedSha = localStorage.getItem('ert_installed_sha') || '';
+      if(installedSha && remoteSha && installedSha !== remoteSha) hasUpdate = true;
+      else if(remoteDate && new Date(remoteDate).getTime() > new Date(APP_BUILD_REV).getTime() + 60000) hasUpdate = true;
+    }
+    if(rRes && rRes.ok){
+      const rel = await rRes.json();
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+      const exe = assets.find(a => /\.exe$/i.test(a.name || ''));
+      const apk = assets.find(a => /\.apk$/i.test(a.name || ''));
+      if(exe && exe.browser_download_url) winUrl = exe.browser_download_url;
+      if(apk && apk.browser_download_url) andUrl = apk.browser_download_url;
+    }
+    const wEl = document.getElementById('updWinLink');
+    const aEl = document.getElementById('updAndLink');
+    if(wEl && winUrl) wEl.href = winUrl;
+    if(aEl && andUrl) aEl.href = andUrl;
+    if(hasUpdate){
+      const txt = `🆕 يوجد تحديث جديد متاح! (${remoteSha || 'جديد'} — ${remoteDate ? remoteDate.slice(0,16).replace('T',' ') : ''})`;
+      if(box) box.innerHTML = `<b style="color:#4ade80">${txt}</b><br><span style="font-size:11px;color:#cbd5e1">اضغط «تحديث فوري للواجهة» للتحديث الآن، أو نزّل نسخة Windows (.exe) / Android (.apk) أدناه.</span>`;
+      setStatus(txt);
+      if(remoteSha) localStorage.setItem('ert_latest_sha', remoteSha);
+    } else {
+      const txt = `✅ أنت على أحدث إصدار — لا يوجد تحديث متاح حالياً (${remoteSha || APP_BUILD_REV.slice(0,10)}).`;
+      if(box) box.innerHTML = `<b style="color:#86efac">${txt}</b>`;
+      setStatus(txt);
+      if(remoteSha) localStorage.setItem('ert_installed_sha', remoteSha);
+    }
+  }catch(_){
+    const msg = '⚠️ تعذر الوصول لخادم التحديثات — تحقق من الإنترنت وحاول مرة أخرى.';
+    if(box) box.innerHTML = `<span style="color:#fca5a5">${msg}</span>`;
+    setStatus(msg);
+  }
+}
+
+async function forceHardRefresh(){
+  try{
+    const latest = localStorage.getItem('ert_latest_sha');
+    if(latest) localStorage.setItem('ert_installed_sha', latest);
+    if('caches' in window){
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
+    }
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(()=>{})));
+    }
+  }catch(_){}
+  location.replace(location.pathname + '?v=' + Date.now());
+}
 
 // ================= EXPORTS =================
 function dl(n,t){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download=n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
