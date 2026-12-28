@@ -886,7 +886,7 @@ const SCR = (() => {
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
           <button onclick="openModal('tbl')" data-i18n="tbl" class="btn">📋 الجدول</button>
-          <button id="btnSurveyMethods" data-help-key="surveyMethods" onclick="openModal('surveyMethods')" class="btn btn-purp" style="grid-column:1 / -1"><span data-survey-label="0" data-raw="1">طريقة المسح</span></button>
+
           <button onclick="openModal('ai_report')" class="btn btn-smart" style="grid-column:1 / -1">🤖 تحليل AI واستخراج تقرير PDF</button>
         </div>
       </div>
@@ -1949,11 +1949,11 @@ const ARR_GUIDE = (() => {
   }
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
-  function words(k, note){ const g = info(k); return `${roles(k)}${distHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
+  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
   const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><canvas data-ag="${k}"></canvas><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
-    const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit].join(), box = el('fvGInfo');
+    const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit, S.grid.on, document.documentElement.lang].join(), box = el('fvGInfo');
     if(!sel.options.length && window.ERT_LIBRARY) sel.innerHTML = '<option value="">المصفوفة الحالية</option>' + Object.keys(G).map(k => `<option value="${k}">${nm(k)}</option>`).join('');
     if(!el('fvGSpeed')) sel.closest('label').insertAdjacentHTML('afterend', speedSel('fvGSpeed')); if(sel.value !== pick) sel.value = pick; if(box._k !== key){ box._k = key; box.innerHTML = words(w.k, pick && pick !== S.arr); }
   }
@@ -5205,7 +5205,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -5296,6 +5296,11 @@ function surveyUnit(unit){
   return document.documentElement.lang==='ar'?({'m':'م','Ω·m':'أوم·م','mV':'مللي فولت','mV/V':'مللي فولت/فولت','Ω':'أوم'})[unit]||unit:unit;
 }
 const SURVEY_LABELS = {
+ "hi": ["सर्वेक्षण विधि","2D रेखा","3D वर्ग","ऊर्ध्वाधर विद्युत साउंडिंग (VES)","सिमुलेशन — स्थल पर मापे गए परिणाम नहीं","वक्र की गणना करें","प्रतिलोम गणना","धारा इलेक्ट्रोडों के बीच की आधी दूरी","आभासी प्रतिरोधकता","गहराई सीमा से परे","समांगी मॉडल","दो परतों का मॉडल","गणना जारी है","गणना विफल","इस दृश्य में सहेजना, रिपोर्ट और निर्यात उपलब्ध नहीं हैं","सर्वेक्षण विधि चुनें","रेखा के मध्य बिंदु पर केंद्रित साउंडिंग वक्र","प्रतिलोम गणना से अनुमानित क्षैतिज परतें"],
+ "th": ["วิธีสำรวจ","แนวสำรวจ 2D","พื้นที่สี่เหลี่ยมจัตุรัส 3D","การหยั่งลึกทางไฟฟ้าแนวดิ่ง (VES)","การจำลอง — ไม่ใช่ผลภาคสนาม","คำนวณเส้นโค้ง","การแปลผลแบบผกผัน","ครึ่งหนึ่งของระยะห่างระหว่างขั้วกระแส","สภาพต้านทานไฟฟ้าปรากฏ","เกินขีดจำกัดความลึก","แบบจำลองเนื้อเดียว","แบบจำลองสองชั้น","กำลังคำนวณ","คำนวณไม่สำเร็จ","มุมมองนี้ไม่รองรับการบันทึก รายงาน และการส่งออก","เลือกวิธีสำรวจ","เส้นโค้งการหยั่งลึกที่มีศูนย์กลางตรงกึ่งกลางแนวสำรวจ","ชั้นแนวนอนโดยประมาณจากการแปลผลแบบผกผัน"],
+ "fa": ["روش برداشت","خط دوبعدی 2D","مربع سه‌بعدی 3D","سونداژ الکتریکی قائم (VES)","شبیه‌سازی — نه نتایج میدانی","محاسبه منحنی","وارون‌سازی","نصف فاصله بین الکترودهای جریان","مقاومت ویژه ظاهری","فراتر از حد عمق","مدل همگن","مدل دولایه","در حال محاسبه","محاسبه ناموفق بود","ذخیره، گزارش و خروجی در این نما در دسترس نیست","روش برداشت را انتخاب کنید","منحنی سونداژ با مرکز در وسط خط","لایه‌های افقی تقریبی حاصل از وارون‌سازی"],
+ "ur": ["سروے کا طریقہ","2D خط","3D مربع","عمودی برقی ساؤنڈنگ (VES)","سیمولیشن — میدانی نتائج نہیں","منحنی کا حساب لگائیں","معکوس تجزیہ","کرنٹ کے الیکٹروڈز کے درمیان نصف فاصلہ","ظاہری مخصوص مزاحمت","گہرائی کی حد سے باہر","یکساں ماڈل","دو تہوں کا ماڈل","حساب جاری ہے","حساب ناکام رہا","اس منظر میں محفوظ کرنے، رپورٹ اور برآمد کی سہولت دستیاب نہیں","سروے کا طریقہ منتخب کریں","خط کے وسط پر مرکوز ساؤنڈنگ منحنی","معکوس تجزیے سے حاصل شدہ تخمینی افقی تہیں"],
+ "el": ["Μέθοδος διασκόπησης","Γραμμή 2D","Τετράγωνο 3D","Κατακόρυφη ηλεκτρική βυθοσκόπηση (VES)","Προσομοίωση — όχι αποτελέσματα πεδίου","Υπολογισμός καμπύλης","Αντιστροφή","Μισή απόσταση μεταξύ ηλεκτροδίων ρεύματος","Φαινόμενη ειδική αντίσταση","Πέρα από το όριο βάθους","Ομογενές μοντέλο","Μοντέλο δύο στρωμάτων","Υπολογισμός σε εξέλιξη","Αποτυχία υπολογισμού","Δεν διατίθενται αποθήκευση, αναφορά και εξαγωγή σε αυτή την προβολή","Επιλογή μεθόδου διασκόπησης","Καμπύλη βυθοσκόπησης με κέντρο το μέσο της γραμμής","Εκτίμηση οριζόντιων στρωμάτων από την αντιστροφή"],
  "ar": [
   "طريقة المسح",
   "خط ثنائي الأبعاد",
@@ -6911,13 +6916,46 @@ const SURVEY_METHODS = {
   crosshole:{label:()=>crossLabels()[0],run(){ openModal('crosshole'); }}
 };
 const SURVEY_SUBS = {
-  ar: { line:'مسح خطي 2D بالخريطة أو الشاشة السوداء', grid:'شبكة خطوط متوازية ومجسم 3D', ves:'7 تباعدات شلمبرجير حول منتصف الخط', profile:'عمق ثابت بمصفوفة Wenner-Alpha', roll:'نقلات متداخلة لخط طويل مع التصدير', timelapse:'مقارنة تكرار مسح خط محفوظ', earthing:'4 أوتاد متساوية لتصميم التأريض', ip:'محاكاة الشحنية الظاهرية (دائرة خاصة)', sp:'محاكاة الجهد الذاتي (دائرة خاصة)', crosshole:'دراسة حدود المحرك بين بئرين' },
-  en: { line:'2D line survey on map or black field screen', grid:'Parallel lines grid and 3D block', ves:'7 Schlumberger spacings around line center', profile:'Fixed depth with moving Wenner-Alpha', roll:'Overlapping spreads for long lines', timelapse:'Repeat simulation on a saved line', earthing:'4 equal pins for grounding resistivity', ip:'Apparent chargeability (special circuit)', sp:'Passive self-potential (special circuit)', crosshole:'Surface solver limits between boreholes' }
+  ar: { line:'مسح خطي 2D بالخريطة أو الشاشة السوداء', grid:'شبكة خطوط متوازية ومجسم 3D', ves:'7 تباعدات شلمبرجير حول منتصف الخط', profile:'مسح جانبي بتباعد ثابت للأقطاب (Wenner-Alpha)', roll:'نقلات متداخلة لخط طويل مع التصدير', timelapse:'مقارنة تكرار مسح خط محفوظ', earthing:'4 أقطاب متساوية التباعد لقياس مقاومية التربة', ip:'محاكاة الشحنية الظاهرية (دائرة خاصة)', sp:'محاكاة الجهد الذاتي (دائرة خاصة)', crosshole:'دراسة حدود المحرك بين بئرين' },
+  en: { line:'2D line survey on map or black field screen', grid:'Parallel lines grid and 3D block', ves:'7 Schlumberger spacings around line center', profile:'Moving Wenner-Alpha array with fixed spacing', roll:'Overlapping spreads for long lines', timelapse:'Repeat simulation on a saved line', earthing:'4 equally spaced electrodes for soil resistivity', ip:'Apparent chargeability (special circuit)', sp:'Passive self-potential (special circuit)', crosshole:'Surface solver limits between boreholes' }
 };
+function surveyLesson(){
+  const ar=document.documentElement.lang==='ar';
+  const notes={
+    line:['تتغير أدوار الأقطاب على خط واحد لدراسة مقطع. لا يحدد الخط وحده امتداد الجسم خارج المقطع.','Roles change along one line to image a section. A single line cannot determine off-line extent.'],
+    grid:['كرر خطوطًا متوازية لدراسة الامتداد الجانبي. الفراغ بين الخطوط لا يمثل قياسات إضافية.','Repeat parallel lines for lateral coverage. Interpolation does not add measurements between lines.'],
+    ves:['ثبّت المركز ووسّع تباعد الطرفين لدراسة التطبق. التغير الجانبي قد يلتبس مع تغير العمق.','Expand the outer pair about a fixed centre to study layering. Lateral variation may mimic depth variation.'],
+    profile:['انقل المجموعة بنفس التباعد لتتبّع تغير جانبي. التباعد الثابت لا يعزل طبقة واحدة.','Translate the same spacing to trace lateral changes. Fixed spacing does not isolate one layer.'],
+    roll:['تتداخل نهاية النقلة الأولى مع بداية الثانية لتطويل المسار. راجع تطابق المواضع قبل الجمع.','Overlap successive spreads to extend a line. Match shared positions before combining.'],
+    timelapse:['قارن نفس المواضع في زمنين. المرجع هنا يعاد حسابه من إعدادات الخط المحفوظ.','Compare matching positions at two times. This baseline is recalculated from saved line settings.'],
+    earthing:['قارن مقاومية التربة عند تباعدات متساوية داخل كل مجموعة. لا تمثل النتيجة مقاومة شبكة تأريض منفذة.','Compare soil resistivity at several spacings, equal within each set. This does not measure an installed ground grid.'],
+    ip:['توضح المحاكاة توزيع الشحنية الظاهرية. لا تحدد الشحنية وحدها نوع المعدن.','Simulated apparent chargeability maps a response. It cannot identify a mineral on its own.'],
+    sp:['قارن الجهد عند مواضع متتابعة بمرجع ثابت دون حقن. تغير المرجع يؤثر في المقارنة.','Compare successive potentials to a fixed reference without injection. Reference drift affects comparisons.'],
+    crosshole:['بئران ومواضع على أعماق مختلفة. الرسم لدراسة الهندسة فقط، والمحرك السطحي لا يعالج الأقطاب المدفونة.','Two boreholes with positions at depth. Geometry study only. The surface solver does not model buried electrodes.']
+  };
+  return '<section data-raw="1"><p>'+(ar?'رسوم تعليمية غير مقياسية. الأرقام تبيّن الترتيب.':'Schematic views, not to scale. Numbers indicate sequence.')+'</p>'+Object.entries(SURVEY_METHODS).map(([key,m])=>{
+    const title=m.label?m.label():surveyText(m.i);
+    const row=(y,xs,n)=>'<text x="8" y="'+(y+4)+'" fill="#ffda79">'+n+'</text><path stroke="#789bbc" d="M30 '+y+'H295"/>'+xs.map(x=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#65e1d3"/>').join('');
+    const steps={
+      ves:[[108,150,170,212],[48,150,170,272]],
+      profile:[[40,80,120,160],[80,120,160,200]],
+      roll:[[40,70,100,130,160,190],[130,160,190,220,250,280]],
+      earthing:[[100,140,180,220],[40,120,200,280]],
+      sp:[[40,120],[40,210]],
+      timelapse:[[40,100,160,220,280],[40,100,160,220,280]]
+    };
+    const all=[40,70,100,130,160,190,220,250,280];
+    let fig=key==='crosshole'?[90,230].map(x=>'<path d="M'+x+' 5v78" stroke="#789bbc"/>'+[24,64].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#65e1d3"/>').join('')).join(''):
+      key==='grid'?[16,44,72].map((y,i)=>row(y,all,i+1)).join(''):
+      steps[key]?steps[key].map((xs,i)=>row(22+i*42,xs,i+1)).join(''):
+      row(20,all,1)+'<path d="M40 38H276l-10 -6m10 6l-10 6" stroke="#ffda79" fill="none"/>'+[80,120,160,200,240].map((x,i)=>'<circle cx="'+x+'" cy="64" r="7" fill="'+(i===2?'#ffda79':'#6795bc')+'"/>').join('');
+    return `<article data-lesson="${key}" style="padding:12px;margin:10px 0;border:1px solid #5186aa;border-radius:12px"><strong>${title}</strong><svg dir="ltr" role="img" aria-label="${title}" viewBox="0 0 310 88" style="display:block;width:100%;max-width:420px;background:#08192d;margin:10px auto">${fig}</svg><p>${notes[key][ar?0:1]}</p></article>`;
+  }).join('')+'</section>';
+}
 function surveyMethods(t,b){
   t.textContent=surveyText(0);
   const subs = SURVEY_SUBS[document.documentElement.lang] || SURVEY_SUBS.en;
-  b.innerHTML='<div class="hub" data-raw="1">'+Object.entries(SURVEY_METHODS).map(([key, method]) =>
+  b.innerHTML=`<button type="button" class="btn" id="backToWorks" data-raw="1" data-help-key="workTypes" onclick="openModal('workTypes')" style="width:100%;white-space:normal;margin-bottom:8px">${workText(15)}</button><div class="hub" data-raw="1">`+Object.entries(SURVEY_METHODS).map(([key, method]) =>
     `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong><small style="opacity:.85;font-size:12px">${subs[key]||''}</small></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
   (b.querySelector(S.preset==='earthing' ? '[data-method=earthing]' : '[data-method=line]') || b.querySelector('[data-method]')).focus({preventScroll:true});
@@ -6987,7 +7025,7 @@ function openModal(id){
   if(S._modalKey !== key){ S._modalKey = key; b.scrollTop = 0; }
   document.getElementById('modalBackSettingsBtn').style.display = list ? 'inline-flex' : 'none';
   act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
-  if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
+  if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" ${k==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
   if(id === 'workTypes'){ workHub(t,b); return; }
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
@@ -7192,7 +7230,7 @@ function openModal(id){
     const _backBar = () => ''; // the side list and the back button of the window do this now
     if(spg === 'home'){
       t.textContent = '⚙️ الإعدادات';
-      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
+      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
       b.innerHTML = `<div class="hub">
         ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
         ${_hubCard('tools','🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والاتصالات','rgba(245,158,11,.85)')}
@@ -7205,6 +7243,7 @@ function openModal(id){
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
         ${_hubCard('W:safe','🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
+        ${_hubCard('surveyLesson','▤','شرح طرق المسح','توزيع الأقطاب ومسار المسح والقيود','#65e1d3')}
         ${_hubCard('arrays','📐','طريقة حقن المصفوفات','رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك','rgba(253,224,71,.75)')}
         ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
         ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات على Drive','rgba(74,222,128,.6)')}
@@ -7347,6 +7386,9 @@ function openModal(id){
     } else if(spg === 'screen'){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
+    } else if(spg === 'surveyLesson'){
+      t.textContent=L10N.txt('شرح طرق المسح');
+      b.innerHTML=surveyLesson();
     } else if(spg === 'arrays'){
       t.textContent = '📐 طريقة حقن المصفوفات'; b.innerHTML = ARR_GUIDE.page(); ARR_GUIDE.run();
     } else if(spg === 'compat'){
@@ -8413,6 +8455,10 @@ function populateLangSelects(){
   }
 }
 const WORK_LABELS = {
+ "hi": ["सोना और क्वार्ट्ज़","रिक्तियाँ और गुफाएँ","भूजल","खनन","दबे हुए कक्ष और दीवारें","सेवा पाइप और सुरंगें","दरारें और भ्रंश","नींव के लिए आधारशिला की गहराई","गुहाएँ और भूधँसाव","समुद्री जल का प्रवेश","बाँध और तटबंध में रिसाव","कचरा भराव और मृदा प्रदूषण","भूस्खलन","रेत, बजरी और खदानें","भूमि मॉडल (सिमुलेशन)","सभी कार्य प्रकार","पूर्ण मैट्रिक्स — सभी माप","अनुमानित सिमुलेशन, वास्तविक स्थल परिणाम नहीं","विकल्प","माप","आरंभिक गहराई, इलेक्ट्रोड विन्यास और भूमि मॉडल तय करने के लिए कार्य चुनें","सभी विन्यासों के उपलब्ध माप लें","शेल और चिकनी मिट्टी","कृषि भूमि की नमी और लवणता","सड़क और रेलमार्ग की परतें","दबे टैंक और धातुएँ","मृदा ग्राउटिंग की निगरानी","गर्म जल और गहरे भ्रंश","अर्थिंग के लिए मृदा प्रतिरोधकता","पाइप का क्षरण","खनन","जल और पर्यावरण","इंजीनियरिंग और निर्माण","दबी वस्तुएँ"],
+ "fa": ["طلا و کوارتز","فضاهای خالی و غارها","آب زیرزمینی","معدن‌کاری","اتاق‌ها و دیوارهای مدفون","لوله‌ها و تونل‌های تأسیسات","شکستگی‌ها و گسل‌ها","عمق سنگ بستر برای پی‌سازی","حفره‌ها و فرونشست زمین","نفوذ آب دریا","نشت از سدها و خاکریزها","محل دفن پسماند و آلودگی خاک","زمین‌لغزش","ماسه، شن و معادن سنگ","مدل زمین (شبیه‌سازی)","همه انواع کار","ماتریس کامل — همه قرائت‌ها","شبیه‌سازی تقریبی، نه نتیجه میدانی","جایگزین","قرائت","برای تعیین عمق اولیه، آرایش الکترودها و مدل زمین، نوع کار را انتخاب کنید","از همه قرائت‌های موجود در آرایش‌ها استفاده کنید","شیل و رس","رطوبت و شوری خاک کشاورزی","لایه‌های راه و راه‌آهن","مخازن و فلزات مدفون","پایش تزریق دوغاب در خاک","آب‌های گرم و گسل‌های عمیق","مقاومت ویژه خاک برای اتصال زمین","خوردگی لوله‌ها","معدن‌کاری","آب و محیط زیست","مهندسی و ساخت‌وساز","اجسام مدفون"],
+ "ur": ["سونا اور کوارٹز","خالی جگہیں اور غاریں","زیر زمین پانی","کان کنی","دبے ہوئے کمرے اور دیواریں","زیر زمین پائپ اور سرنگیں","دراڑیں اور فالٹ","بنیادوں کے لیے ٹھوس چٹان کی گہرائی","کھوکھلے حصے اور زمین کا دھنسنا","سمندری پانی کی دراندازی","ڈیم اور پشتوں سے رساؤ","کچرا دفن کرنے کے مقامات اور مٹی کی آلودگی","زمین کھسکنا","ریت، بجری اور پتھر کی کانیں","زمین کا ماڈل (سیمولیشن)","کام کی تمام اقسام","مکمل میٹرکس — تمام پیمائشیں","تخمینی سیمولیشن، میدانی نتیجہ نہیں","متبادل","پیمائشیں","ابتدائی گہرائی، الیکٹروڈ کی ترتیب اور زمین کا ماڈل مقرر کرنے کے لیے کام منتخب کریں","تمام ترتیبوں کی دستیاب پیمائشیں استعمال کریں","شیل اور چکنی مٹی","زرعی زمین کی نمی اور نمکیات","سڑک اور ریلوے کی تہیں","دبے ہوئے ٹینک اور دھاتیں","مٹی میں گراؤٹ کے انجیکشن کی نگرانی","گرم پانی اور گہرے فالٹ","ارتھنگ کے لیے مٹی کی مخصوص مزاحمت","پائپوں کا زنگ اور خوردگی","کان کنی","پانی اور ماحول","انجینئرنگ اور تعمیرات","دبی ہوئی اشیا"],
+ "th": ["ทองคำและควอตซ์","โพรงและถ้ำ","น้ำบาดาล","เหมืองแร่","ห้องและผนังใต้ดิน","ท่อและอุโมงค์สาธารณูปโภค","รอยแตกและรอยเลื่อน","ความลึกถึงชั้นหินฐานสำหรับฐานราก","โพรงและแผ่นดินทรุด","การรุกล้ำของน้ำทะเล","การรั่วซึมของเขื่อนและคันดิน","บ่อฝังกลบและการปนเปื้อนในดิน","ดินถล่ม","ทราย กรวด และเหมืองหิน","แบบจำลองใต้ดิน (การจำลอง)","ประเภทงานทั้งหมด","เมทริกซ์เต็ม — ค่าที่อ่านได้ทั้งหมด","การจำลองโดยประมาณ ไม่ใช่ผลภาคสนาม","ทางเลือก","ค่าที่อ่านได้","เลือกประเภทงานเพื่อกำหนดความลึกเริ่มต้น รูปแบบขั้วไฟฟ้า และแบบจำลองใต้ดิน","ใช้ค่าที่มีจากทุกรูปแบบขั้วไฟฟ้า","หินดินดานและดินเหนียว","ความชื้นและความเค็มของดินเกษตร","ชั้นโครงสร้างถนนและทางรถไฟ","ถังและโลหะฝังดิน","ติดตามการอัดฉีดวัสดุในดิน","น้ำร้อนและรอยเลื่อนระดับลึก","สภาพต้านทานไฟฟ้าของดินสำหรับระบบต่อลงดิน","การกัดกร่อนของท่อ","เหมืองแร่","น้ำและสิ่งแวดล้อม","วิศวกรรมและก่อสร้าง","วัตถุฝังดิน"],
  "ar": [
   "ذهب وكوارتز",
   "فراغات وكهوف",
@@ -10505,13 +10551,123 @@ const SP_PRESETS = {
 };
 const workM = d => d + ' ' + ({ ar:'م', ru:'м', uk:'м' }[document.documentElement.lang] || 'm'); // the unit in the language of the screen
 const workText = i => (WORK_LABELS[document.documentElement.lang] || WORK_LABELS.en)[i];
+const WORK_GUIDE_MESSAGES={
+  "ar": [
+    "حسب إعدادات المحاكاة الحالية",
+    "لا يوجد نوع عمل مطابق لهذه الإعدادات."
+  ],
+  "en": [
+    "Based on current simulation settings",
+    "No matching work presets for this configuration."
+  ],
+  "fr": [
+    "Selon les paramètres actuels de simulation",
+    "Aucun type de travail ne correspond à ces paramètres."
+  ],
+  "es": [
+    "Según los ajustes actuales de simulación",
+    "Ningún tipo de trabajo coincide con estos ajustes."
+  ],
+  "de": [
+    "Gemäß den aktuellen Simulationseinstellungen",
+    "Keine Aufgabe passt zu diesen Einstellungen."
+  ],
+  "tr": [
+    "Geçerli simülasyon ayarlarına göre",
+    "Bu ayarlara uygun iş türü yok."
+  ],
+  "ru": [
+    "По текущим настройкам моделирования",
+    "Нет подходящих видов работ для этих настроек."
+  ],
+  "zh": [
+    "根据当前模拟设置",
+    "没有与当前设置匹配的作业类型。"
+  ],
+  "ja": [
+    "現在のシミュレーション設定に基づく表示",
+    "この設定に合う作業種別はありません。"
+  ],
+  "ko": [
+    "현재 시뮬레이션 설정 기준",
+    "이 설정에 맞는 작업 유형이 없습니다."
+  ],
+  "pt": [
+    "Com base nas configurações atuais da simulação",
+    "Nenhum tipo de trabalho corresponde a estas configurações."
+  ],
+  "it": [
+    "In base alle impostazioni attuali della simulazione",
+    "Nessun tipo di lavoro corrisponde a queste impostazioni."
+  ],
+  "fa": [
+    "بر اساس تنظیمات فعلی شبیه‌سازی",
+    "هیچ نوع کاری با این تنظیمات مطابقت ندارد."
+  ],
+  "ur": [
+    "نقلی تجربے کی موجودہ ترتیبات کے مطابق",
+    "ان ترتیبات سے کام کی کوئی قسم مطابقت نہیں رکھتی۔"
+  ],
+  "hi": [
+    "मौजूदा सिमुलेशन सेटिंग के अनुसार",
+    "इन सेटिंग से कोई कार्य प्रकार मेल नहीं खाता।"
+  ],
+  "id": [
+    "Berdasarkan pengaturan simulasi saat ini",
+    "Tidak ada jenis pekerjaan yang sesuai dengan pengaturan ini."
+  ],
+  "nl": [
+    "Op basis van de huidige simulatie-instellingen",
+    "Geen enkel werktype past bij deze instellingen."
+  ],
+  "pl": [
+    "Na podstawie bieżących ustawień symulacji",
+    "Żaden rodzaj prac nie pasuje do tych ustawień."
+  ],
+  "el": [
+    "Με βάση τις τρέχουσες ρυθμίσεις προσομοίωσης",
+    "Δεν υπάρχει τύπος εργασίας που να ταιριάζει σε αυτές τις ρυθμίσεις."
+  ],
+  "uk": [
+    "За поточними параметрами моделювання",
+    "Жоден вид робіт не відповідає цим параметрам."
+  ],
+  "vi": [
+    "Theo cài đặt mô phỏng hiện tại",
+    "Không có loại công việc phù hợp với cài đặt này."
+  ],
+  "th": [
+    "ตามการตั้งค่าการจำลองปัจจุบัน",
+    "ไม่มีประเภทงานที่ตรงกับการตั้งค่านี้"
+  ]
+};
+function workMethodBox(k){
+  const ar=document.documentElement.lang==='ar';
+  const primary=[],other=[];
+  for(const p of Object.values(SP_PRESETS)){
+    const choice=recommendWork(p);
+    if(choice.arr===k)primary.push(workText(p.i));
+    else if(choice.alt===k)other.push(workText(p.i));
+  }
+  const names=xs=>xs.join(ar?'، ':', ');
+  const [note,empty]=WORK_GUIDE_MESSAGES[document.documentElement.lang]||WORK_GUIDE_MESSAGES.en;
+  const mode=surveyText(S.grid.on?2:1);
+  return `<aside data-raw="1" data-work-guide="${k}" style="padding:8px;border:1px solid #5287aa;border-radius:9px;overflow-wrap:anywhere">
+    <strong>${surveyText(0)}</strong> · ${mode}
+    <div>${note}</div>
+    ${primary.length?'<div>'+workText(15)+' · '+names(primary)+'</div>':''}
+    ${other.length?'<div>'+workText(18)+' · '+names(other)+'</div>':''}
+    ${!primary.length&&!other.length?empty:''}
+  </aside>`;
+}
 function recommendWork(p){
   const d = p.depth, N = +document.getElementById('selCount').value;
   const lib = ERT_LIBRARY;
   const near = lib.pickArrays({ d, w:lib.PICK_W[p.shape]*d, shape:p.shape, N })
     .filter(q => q.k !== 'pole_dipole' && q.k !== 'pole_pole');
   const arr = p.fixedArray || near[0].k;
-  return { arr, alt:p.fixedArray ? null : near.find(q=>q.k!==arr)?.k };
+  const geometry=p===SP_PRESETS.earthing ? "earthing" : p.shape;
+  return { arr, geometry, alt:p.fixedArray ? null : near.find(q=>q.k!==arr)?.k };
 }
 function setWorkDepth(p, arr){
   const depth = document.getElementById('inpTargetDepth');
@@ -10584,16 +10740,192 @@ function onScenSelect(el){
   if(v.startsWith('work:')) chooseWork(v.slice(5));
   else rebuildSurvey(false);
 }
+const SURVEY_HINTS={
+  "fr": [
+    "Couches uniformes",
+    "Variation latérale",
+    "Direction constante",
+    "Direction variable",
+    "Corps localisé",
+    "Uniforme hors profil"
+  ],
+  "es": [
+    "Capas uniformes",
+    "Cambio lateral",
+    "Rumbo constante",
+    "Rumbo variable",
+    "Cuerpo localizado",
+    "Uniforme fuera del perfil"
+  ],
+  "de": [
+    "Gleichförmige Schichten",
+    "Seitliche Änderung",
+    "Konstantes Streichen",
+    "Wechselndes Streichen",
+    "Lokaler Körper",
+    "Quer zum Profil einheitlich"
+  ],
+  "tr": [
+    "Düzgün katmanlar",
+    "Yanal değişim",
+    "Sabit doğrultu",
+    "Değişken doğrultu",
+    "Yerel kütle",
+    "Profile dik yönde tekdüze"
+  ],
+  "ru": [
+    "Однородные слои",
+    "Боковые изменения",
+    "Постоянное простирание",
+    "Переменное простирание",
+    "Локальное тело",
+    "Однородно поперёк профиля"
+  ],
+  "zh": [
+    "均匀地层",
+    "横向变化",
+    "走向稳定",
+    "走向变化",
+    "局部异常体",
+    "垂直测线方向均匀"
+  ],
+  "ja": [
+    "均一な地層",
+    "側方変化",
+    "走向が一定",
+    "走向が変化",
+    "局所的な物体",
+    "測線直交方向に均一"
+  ],
+  "ko": [
+    "균일한 지층",
+    "측방 변화",
+    "일정한 주향",
+    "변하는 주향",
+    "국소 물체",
+    "측선 직각 방향으로 균일"
+  ],
+  "pt": [
+    "Camadas uniformes",
+    "Variação lateral",
+    "Direção constante",
+    "Direção variável",
+    "Corpo localizado",
+    "Uniforme na direção perpendicular ao perfil"
+  ],
+  "it": [
+    "Strati uniformi",
+    "Variazione laterale",
+    "Direzione costante",
+    "Direzione variabile",
+    "Corpo localizzato",
+    "Uniforme trasversalmente al profilo"
+  ],
+  "fa": [
+    "لایه‌های یکنواخت",
+    "تغییر جانبی",
+    "امتداد ثابت",
+    "امتداد متغیر",
+    "جسم موضعی",
+    "یکنواخت عمود بر خط"
+  ],
+  "ur": [
+    "یکساں تہیں",
+    "جانبی تبدیلی",
+    "مستقل سمت",
+    "بدلتی سمت",
+    "محدود جسم",
+    "خط کے عمود میں یکساں"
+  ],
+  "hi": [
+    "समान परतें",
+    "पार्श्व बदलाव",
+    "स्थिर दिशा",
+    "बदलती दिशा",
+    "सीमित पिंड",
+    "रेखा के लंबवत एकसमान"
+  ],
+  "id": [
+    "Lapisan seragam",
+    "Perubahan lateral",
+    "Jurus tetap",
+    "Jurus berubah",
+    "Benda lokal",
+    "Seragam tegak lurus lintasan"
+  ],
+  "nl": [
+    "Uniforme lagen",
+    "Laterale verandering",
+    "Vaste strekking",
+    "Wisselende strekking",
+    "Lokaal object",
+    "Uniform dwars op het profiel"
+  ],
+  "pl": [
+    "Jednorodne warstwy",
+    "Zmiana boczna",
+    "Stała rozciągłość",
+    "Zmienna rozciągłość",
+    "Obiekt lokalny",
+    "Jednorodność w poprzek profilu"
+  ],
+  "el": [
+    "Ομοιόμορφα στρώματα",
+    "Πλευρική μεταβολή",
+    "Σταθερή διεύθυνση",
+    "Μεταβαλλόμενη διεύθυνση",
+    "Τοπικό σώμα",
+    "Ομοιομορφία κάθετα στην τομή"
+  ],
+  "uk": [
+    "Однорідні шари",
+    "Бічна зміна",
+    "Сталий напрям простягання",
+    "Змінний напрям простягання",
+    "Локальне тіло",
+    "Однорідність поперек профілю"
+  ],
+  "vi": [
+    "Lớp đồng nhất",
+    "Biến đổi ngang",
+    "Phương ổn định",
+    "Phương thay đổi",
+    "Vật thể cục bộ",
+    "Đồng nhất vuông góc tuyến"
+  ],
+  "th": [
+    "ชั้นสม่ำเสมอ",
+    "เปลี่ยนแปลงด้านข้าง",
+    "แนวคงที่",
+    "แนวเปลี่ยนแปลง",
+    "วัตถุเฉพาะจุด",
+    "สม่ำเสมอตั้งฉากกับแนวสำรวจ"
+  ]
+};
+function surveyHint(geometry){
+  const hints=SURVEY_HINTS[document.documentElement.lang];
+  if(hints && geometry!=='earthing'){
+    const [layers,lateral,strike,variable,body,uniform]=hints;
+    if(geometry==='layer')return layers+' → VES · '+lateral+' → 2D';
+    if(geometry==='vein')return strike+' → 2D ⟂ · '+variable+' → 3D';
+    return body+' → 3D · '+uniform+' → 2D';
+  }
+  const ar=document.documentElement.lang==='ar';
+  if(geometry==='earthing') return earthingText(0);
+  if(geometry==='layer') return ar?'سبر VES للطبقات المنتظمة جانبيًا، أو خط 2D لتتبّع تغيّرها':'VES for laterally uniform layers, or 2D along a change';
+  if(geometry==='vein') return ar?'خط 2D عمودي على امتداد منتظم، أو شبكة 3D لامتداد متغيّر':'2D across a uniform strike, or 3D for changing strike';
+  return ar?'شبكة 3D لجسم محدود، أو خط 2D إذا امتد بانتظام عموديًا على الخط':'3D for a local body, or 2D if uniform perpendicular to the line';
+}
 function workHub(t,b){
   t.textContent = workText(15);
   const cards = WORK_GROUPS.map(([color, keys], i)=>{
     const row = keys.split(' ').map(key=>{
-      const p = SP_PRESETS[key], arr = recommendWork(p).arr;
-      return `<button type="button" data-lockset data-help-key="chooseWork(" data-work="${key}" aria-pressed="${S.preset===key}" onclick="chooseWork('${key}')"><strong>${workText(p.i)}</strong><span dir="ltr"><bdi>${ERT_LIBRARY.sci[arr]}</bdi><small dir="auto">${workM(p.depth)}</small></span></button>`;
+      const p = SP_PRESETS[key], {arr,geometry} = recommendWork(p);
+      return `<button type="button" data-lockset data-help-key="chooseWork(" data-work="${key}" aria-pressed="${S.preset===key}" onclick="chooseWork('${key}')"><strong>${workText(p.i)}</strong><span dir="ltr"><bdi>${ERT_LIBRARY.sci[arr]}</bdi><small dir="auto">${workM(p.depth)}</small></span><span data-geometry="${geometry}" dir="auto">${surveyHint(geometry)}</span></button>`;
     });
     return `<section style="--c:${color}"><h3>${workText(30+i)}</h3>${row.join('')}</section>`;
   });
-  b.innerHTML = `<section data-raw="1" class="work-menu"><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div></section>`;
+  b.innerHTML = `<section data-raw="1" class="work-menu"><button type="button" class="btn btn-purp" id="btnSurveyMethods" data-help-key="surveyMethods" style="width:100%;white-space:normal;margin-bottom:8px" onclick="openModal('surveyMethods')">${surveyText(0)}</button><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div><footer style="font:12px system-ui;padding:8px" dir="auto">${document.documentElement.lang==='ar'?'شروط هندسة المسح فقط، والعمق افتراضي للمحاكاة':'Survey geometry only. Depth is a simulation preset.'} <bdi>M.H. Loke (2000), Electrical imaging surveys for environmental and engineering studies, §2.1 · pages.mtu.edu/~ctyoung/LOKENOTE.PDF</bdi></footer></section>`;
   const bg=document.getElementById('modalBg');
   bg.classList.add('open');
   b.querySelector('[aria-pressed=true], [data-work]:first-child')?.focus({preventScroll:true});
@@ -14625,9 +14957,17 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','استكمال عناوين الأعمال والمسح','Complete work and survey label tables'],
+    ['2026-12-28','ترجمة رسائل توافق الأعمال مع المصفوفة','Localized work and array compatibility messages'],
+    ['2026-12-28','ترجمة شروط المسح وتصحيح وصف التباعد','Localized survey hints and clearer spacing labels'],
+    ['2026-12-28','مساعدة وترجمة باب المسح','Survey guide navigation help and translations'],
     ['2026-12-28','شرح محاذاة الخط وتجنب تداخل شريط الحالة','Line alignment help and dock clearance'],
     ['2026-12-28','جدول للنتائج المستعادة مع فحص صفوف القياسات','Validate and tabulate restored simulation readings'],
     ['2026-12-28','حفظ واستعادة وتصدير لقطات نتائج المحاكاة','Save, restore and export simulation snapshots'],
+    ['2026-12-28','شروط اختيار هندسة المسح في بطاقات الأعمال','Conditional survey geometry hints in work cards'],
+    ['2026-12-28','باب شرح طرق المسح في الإعدادات','Illustrated survey methods guide in Settings'],
+    ['2026-12-28','عرض وضع المسح والأعمال المرتبطة بجوار رسم المصفوفة','Show current survey geometry and related work alongside array diagrams'],
+    ['2026-12-28','فتح طرق المسح من قائمة الأعمال والعودة إليها','Open survey methods from work types and return to the list'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
@@ -16062,7 +16402,7 @@ const L10N = (() => {
     "متوسط الخطأ {}%.": "Misfit {}%.",
   });
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
-  Object.assign(EN, ARR_GUIDE.txt, { "⚠️ مساحة التخزين ممتلئة — نزل عملك غير المحفوظ في ملف ERT_Backup على جهازك": "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file", "سرعة العرض:": "Drawing speed:", "بطيء جدًا": "Very slow", "متوسط": "Medium", "سريع جدًا": "Very fast", "▲ ثابت": "▲ Fixed", "⇄ يتحرك": "⇄ Moves", "∞ بعيد وثابت": "∞ Remote and fixed", "حقن +": "Injection +", "حقن −": "Injection −", "قياس +": "Measuring +", "قياس −": "Measuring −", "المسافة الثابتة:": "Fixed distance:", "المسافة المتغيرة:": "Changing distance:", "ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.": "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.", "ثم ينتقل الترتيب ويتكرر حتى آخر الخط.": "Then the layout moves on and repeats to the end of the line.", "النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.": "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.", "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الحقن": "Injection method", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة حقن المصفوفات": "Injection methods of the arrays", "📐 طريقة حقن المصفوفات": "📐 Injection methods of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الحقن": "📐 Injection method", "📐 طريقة الحقن:": "📐 Injection method:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
+  Object.assign(EN, ARR_GUIDE.txt, { "شرح طرق المسح":"Survey methods guide","توزيع الأقطاب ومسار المسح والقيود":"Electrode layout, sequence and limitations", "⚠️ مساحة التخزين ممتلئة — نزل عملك غير المحفوظ في ملف ERT_Backup على جهازك": "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file", "سرعة العرض:": "Drawing speed:", "بطيء جدًا": "Very slow", "متوسط": "Medium", "سريع جدًا": "Very fast", "▲ ثابت": "▲ Fixed", "⇄ يتحرك": "⇄ Moves", "∞ بعيد وثابت": "∞ Remote and fixed", "حقن +": "Injection +", "حقن −": "Injection −", "قياس +": "Measuring +", "قياس −": "Measuring −", "المسافة الثابتة:": "Fixed distance:", "المسافة المتغيرة:": "Changing distance:", "ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.": "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.", "ثم ينتقل الترتيب ويتكرر حتى آخر الخط.": "Then the layout moves on and repeats to the end of the line.", "النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.": "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.", "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الحقن": "Injection method", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة حقن المصفوفات": "Injection methods of the arrays", "📐 طريقة حقن المصفوفات": "📐 Injection methods of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الحقن": "📐 Injection method", "📐 طريقة الحقن:": "📐 Injection method:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
@@ -50828,6 +51168,9 @@ const L10N = (() => {
     "Open AI Voice": "Открыть голосового помощника",
     "Reset Defaults": "Сбросить настройки"
   } };
+  for(const [code,[title,detail]] of Object.entries({"fr":["Guide des méthodes de prospection","Disposition des électrodes, séquence et limites"],"es":["Guía de métodos de prospección","Disposición de electrodos, secuencia y límites"],"de":["Leitfaden zu Messverfahren","Elektrodenanordnung, Ablauf und Grenzen"],"tr":["Ölçüm yöntemleri kılavuzu","Elektrot düzeni, sıra ve sınırlar"],"ru":["Методы съёмки","Расстановка электродов, порядок и ограничения"],"zh":["测量方法指南","电极布置、顺序与限制"],"ja":["探査方法ガイド","電極配置、順序と制約"],"ko":["탐사 방법 안내","전극 배치, 순서 및 한계"],"pt":["Guia dos métodos de levantamento","Disposição dos eletrodos, sequência e limites"],"it":["Guida ai metodi di rilievo","Disposizione degli elettrodi, sequenza e limiti"],"nl":["Gids voor meetmethoden","Elektrodeopstelling, volgorde en beperkingen"],"pl":["Przewodnik po metodach pomiaru","Układ elektrod, kolejność i ograniczenia"],"id":["Panduan metode survei","Susunan elektrode, urutan dan batasan"],"uk":["Посібник із методів зйомки","Розташування електродів, порядок та обмеження"],"vi":["Hướng dẫn phương pháp khảo sát","Bố trí điện cực, trình tự và giới hạn"],"el":["Οδηγός μεθόδων διασκόπησης","Διάταξη ηλεκτροδίων, σειρά και περιορισμοί"]})){
+    if(OTHER[code]) Object.assign(OTHER[code],{'Survey methods guide':title,'Electrode layout, sequence and limitations':detail});
+  }
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k] });

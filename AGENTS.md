@@ -401,5 +401,21 @@ Survey-all 2026-12-28: restored numeric rows are validated and displayed with lo
 
 ### 2026-12-28 محجوز: ChatGPT — library-expansion
 First bilingual array lab on resolution and repeatability. Illustrative values only. Remaining work-specific chapters pending.
+### 2026-12-28 محجوز: ChatGPT — work-survey-links
+Navigation phase: work hub opens all ten survey entries and supports return. No change to recommendation logic. Method selection and scientific review pending.
+
+Work guide 2026-12-28: show line/grid state and reverse lookup of existing recommendWork primary and alternate choices. No automatic new method assignments or field approval.
+
+Survey lesson 2026-12-28: ten bilingual schematic cards in Settings, no hardware control or method assignment. Reviewed general background https://www.epa.gov/environmental-geophysics/electrical-resistivity. Work-specific validation still pending.
+
+ChatGPT 2026-12-28 #8134002725: conditional geometry hints for 22 simulation presets, survey_ves checks. Site-specific selection and validation pending.
 
 محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.
+
+2026-12-28 ChatGPT #8134002725: smoke 161571462219 missing guide navigation help and translations; both entry points use surveyMethods help, localized titles and descriptions. Retest pending.
+
+ChatGPT 2026-12-28: owner language priority. Survey geometry hints in 22 locales; fixed spacing terminology. Other guide translations pending.
+
+ChatGPT #8134002725: 22 locales for simulation context and unmatched work in array guide. Remaining guide text under review.
+
+ChatGPT 2026-12-28 #8134002725: work labels hi/th/fa/ur and survey labels hi/th/fa/ur/el. Full language packs remain separate.
