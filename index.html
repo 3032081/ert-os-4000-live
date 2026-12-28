@@ -89,7 +89,7 @@ const touchFit=(()=>{
 })();
 
 const SCR = (() => {
-  const KEY = 'ert_os_screen_v1', DEF = { res:'auto', ui:'auto', motion:'mid', bright:100, contrast:100, sat:100 }, SIZE = { hd:[1280,720], fhd:[1920,1080], qhd:[2560,1440], uhd:[3840,2160] };
+  const KEY = 'ert_os_screen_v1', DEF = { res:'auto', ui:'auto', motion:'mid', bright:100, contrast:125, sat:100 }, SIZE = { hd:[1280,720], fhd:[1920,1080], qhd:[2560,1440], uhd:[3840,2160] };
   let c = { ...DEF }; try{ Object.assign(c, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(_){}
   const lim = (v, a, b) => Math.max(a, Math.min(b, v)), root = document.documentElement;
   const auto = () => { const q = Math.min(innerWidth / 1920, innerHeight / 1080); return q < 1.25 ? 1 : lim(Math.floor(q * 4) / 4, 1, 2.5); };
