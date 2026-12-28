@@ -13257,44 +13257,41 @@ const MCU_HUB = (() => {
     return ['C\r', (rateMap[cfg.canBitrate] || 'S6') + '\r', 'L\r', 'V\r']; // L = listen only: the program never writes to the CAN bus
   }
 
-  // Generate automatic Windows Self-Installing Driver script (.bat) with pnputil / vendor driver setup
+  // Safe Windows Driver Guide (.txt) + Clipboard PowerShell command (avoids Windows 11 Smart App Control blocking unsigned .bat downloads)
   function downloadWindowsAutoDriverPack(dev){
     const d = dev || state.activeDevice || { name:'ERT-MCU-4000', chip:'Universal USB-UART / STM32 / ESP32', winDrv:'usbser.sys / CH341SER / CP210x / FTDI', vid:0x1A86, pid:0x7523, mode:state.activeMode };
     const vidStr = _hex4(d.vid), pidStr = _hex4(d.pid);
     const safeName = (_safe(d.chip || d.name || 'MCU').replace(/[^A-Za-z0-9_-]+/g, '_')).slice(0, 36);
     const bt = v => String(v ?? '').replace(/[^A-Za-z0-9 ._+-]/g, ' ').replace(/ +/g, ' ').trim().slice(0, 90) || '-', link = /^https:\/\/[A-Za-z0-9._\/-]+$/.test(d.url || '') ? d.url : '';
-    const bat = [
-      '@echo off',
-      'title ERT OS 4000 - Windows driver helper',
-      'echo ERT PRO AI 4000 - Windows driver helper',
-      `echo Device     : ${bt(d.chip || d.name)}`,
-      `echo Interface  : ${bt((d.mode || 'usb').toUpperCase())}`,
-      `echo USB ID     : ${vidStr === '—' ? '-' : vidStr} ${pidStr === '—' ? '-' : pidStr}`,
-      `echo Driver     : ${bt(d.winDrv || 'Windows standard USB serial')}`,
-      link ? `echo Maker page : ${link}` : 'echo Windows usually has this driver already.',
-      'echo.',
-      'echo Ports that Windows sees now:',
-      'powershell -NoProfile -Command "Get-PnpDevice -Class Ports -ErrorAction SilentlyContinue | Format-Table Status,FriendlyName -AutoSize"',
-      'if not exist "%~dp0ERT_drivers\\*.inf" goto end',
-      'echo Drivers found in the folder ERT_drivers next to this file.',
-      'choice /M "Install them now (needs Run as administrator)"',
-      'if errorlevel 2 goto end',
-      'for %%F in ("%~dp0ERT_drivers\\*.inf") do pnputil /add-driver "%%F" /install',
-      'pnputil /scan-devices',
-      ':end',
-      'echo.',
-      'echo Finished. Go back to the program and search again.',
-      'pause'
+    const psCmd = 'Get-PnpDevice -Class Ports -ErrorAction SilentlyContinue | Format-Table Status,FriendlyName,InstanceId -AutoSize; pnputil /scan-devices';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(psCmd).catch(()=>{});
+    }
+    const guide = [
+      'ERT PRO AI 4000 - Windows Driver Guide (Smart App Control Safe)',
+      '================================================================',
+      `Device     : ${bt(d.chip || d.name)}`,
+      `Interface  : ${bt((d.mode || 'usb').toUpperCase())}`,
+      `USB ID     : ${vidStr === '—' ? '-' : vidStr} ${pidStr === '—' ? '-' : pidStr}`,
+      `Driver     : ${bt(d.winDrv || 'Windows standard USB serial')}`,
+      link ? `Official Signed Installer : ${link}` : 'Driver Note: Windows 10/11 includes usbser.sys built-in.',
+      '',
+      'PowerShell Command (already copied to your clipboard):',
+      psCmd,
+      '',
+      'Note: Windows 11 Smart App Control blocks unsigned .bat files downloaded from the browser.',
+      'Use the official signed installer link above or paste the PowerShell command in Windows Terminal.'
     ].join('\r\n');
-    const blob = new Blob([bat], { type:'text/plain;charset=utf-8' });
+    const blob = new Blob([guide], { type:'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     const u = URL.createObjectURL(blob);
     a.href = u;
-    a.download = `ERT_Driver_Helper_${safeName}.bat`;
+    a.download = `ERT_Driver_Guide_${safeName}.txt`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(u), 2000);
-    addLog('DRV', 'تم تنزيل ملف مساعد تعريف ويندوز');
-    setStatus('📥 تم تنزيل ملف مساعد تعريف ويندوز');
+    if(link) window.open(link, '_blank', 'noopener,noreferrer');
+    addLog('DRV', 'تم نسخ أمر PowerShell وتنزيل دليل التعريف الآمن (.txt) لتفادي حظر Smart App Control');
+    setStatus('📋 تم نسخ أمر فحص المنافذ لـ PowerShell وتنزيل الدليل (.txt) — أو ثبّت التعريف الرسمي الموقّع من الصفحة المفتوحة');
   }
 
   async function disconnect(){
@@ -14157,7 +14154,7 @@ const MCU_HUB = (() => {
   function downloadDriverFromDb(idx){
     const d = DRIVER_DB[idx];
     if(!d) return;
-    downloadWindowsAutoDriverPack({ name: d.chip, chip: d.chip, winDrv: d.winDrv, vid: d.vid, pid: d.pids[0], mode: (d.modes && d.modes[0]) || 'usb' });
+    downloadWindowsAutoDriverPack({ name: d.chip, chip: d.chip, winDrv: d.winDrv, vid: d.vid, pid: d.pids[0], url: d.url, mode: (d.modes && d.modes[0]) || 'usb' });
   }
 
   // Browser hardware plug-in auto-listener (auto-detects USB/Serial plug-in events)
