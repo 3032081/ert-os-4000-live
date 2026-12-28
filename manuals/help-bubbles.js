@@ -6976,3 +6976,26 @@ Object.assign(ERT_HELP.uk, {"surveyMethods":"Виберіть метод дос�
 Object.assign(ERT_HELP.vi, {"surveyMethods":"Chọn phương pháp khảo sát"});
 Object.assign(ERT_HELP.ru, {"surveyMethods":"Выберите метод съёмки"});
 Object.assign(ERT_HELP.el,{"workTypes": "Επιλέξτε τύπο εργασίας για να ορίσετε το αρχικό βάθος, τη διάταξη ηλεκτροδίων και το μοντέλο υπεδάφους", "chooseWork(": "Επιλέξτε τύπο εργασίας για να ορίσετε το αρχικό βάθος, τη διάταξη ηλεκτροδίων και το μοντέλο υπεδάφους", "workFull": "Χρήση όλων των διαθέσιμων μετρήσεων των διατάξεων", "surveyMethods": "Επιλέξτε μέθοδο έρευνας"});
+
+ERT_HELP.keys['#gBtnAlignLine'] = ["يدوّر الخريطة ليظهر خط المسح أفقيًا أو رأسيًا ويوقف تتبع البوصلة.","Rotates the map to show the survey line horizontally or vertically and stops compass tracking."];
+ERT_HELP.extra = ERT_HELP.extra || {};
+(ERT_HELP.fr || (ERT_HELP.extra.fr ??= {}))['#gBtnAlignLine'] = "Oriente le profil horizontalement ou verticalement et coupe le suivi du compas.";
+(ERT_HELP.es || (ERT_HELP.extra.es ??= {}))['#gBtnAlignLine'] = "Gira el mapa para alinear el perfil horizontal o verticalmente y desactiva la brújula automática.";
+(ERT_HELP.de || (ERT_HELP.extra.de ??= {}))['#gBtnAlignLine'] = "Richtet das Profil waagerecht oder senkrecht aus und beendet die Kompassnachführung.";
+(ERT_HELP.tr || (ERT_HELP.extra.tr ??= {}))['#gBtnAlignLine'] = "Haritayı hat yatay veya dikey olacak şekilde döndürür ve pusula takibini durdurur.";
+(ERT_HELP.ru || (ERT_HELP.extra.ru ??= {}))['#gBtnAlignLine'] = "Поворачивает карту по горизонтали или вертикали вдоль профиля и отключает слежение за компасом.";
+(ERT_HELP.zh || (ERT_HELP.extra.zh ??= {}))['#gBtnAlignLine'] = "旋转地图，使测线水平或垂直，并停止跟随指南针。";
+(ERT_HELP.ja || (ERT_HELP.extra.ja ??= {}))['#gBtnAlignLine'] = "測線が水平または垂直になるよう地図を回転し、コンパス追従を解除します。";
+(ERT_HELP.ko || (ERT_HELP.extra.ko ??= {}))['#gBtnAlignLine'] = "측선이 수평 또는 수직이 되도록 지도를 돌리고 나침반 추적을 끕니다.";
+(ERT_HELP.pt || (ERT_HELP.extra.pt ??= {}))['#gBtnAlignLine'] = "Gira o mapa para alinhar o perfil na horizontal ou vertical e desativa o acompanhamento da bússola.";
+(ERT_HELP.it || (ERT_HELP.extra.it ??= {}))['#gBtnAlignLine'] = "Ruota la mappa per allineare il profilo in orizzontale o verticale e disattiva il tracciamento della bussola.";
+(ERT_HELP.fa || (ERT_HELP.extra.fa ??= {}))['#gBtnAlignLine'] = "نقشه را برای نمایش افقی یا عمودی خط می‌چرخاند و دنبال کردن قطب‌نما را متوقف می‌کند.";
+(ERT_HELP.ur || (ERT_HELP.extra.ur ??= {}))['#gBtnAlignLine'] = "لکیر کو افقی یا عمودی دکھانے کے لیے نقشہ گھماتا ہے اور قطب نما کی پیروی روکتا ہے۔";
+(ERT_HELP.hi || (ERT_HELP.extra.hi ??= {}))['#gBtnAlignLine'] = "रेखा को क्षैतिज या लंबवत दिखाने के लिए नक्शा घुमाता है और कम्पास का अनुसरण रोकता है।";
+(ERT_HELP.id || (ERT_HELP.extra.id ??= {}))['#gBtnAlignLine'] = "Memutar peta agar lintasan mendatar atau tegak dan menghentikan pelacakan kompas.";
+(ERT_HELP.nl || (ERT_HELP.extra.nl ??= {}))['#gBtnAlignLine'] = "Draait de kaart tot de lijn horizontaal of verticaal staat en stopt het volgen van het kompas.";
+(ERT_HELP.pl || (ERT_HELP.extra.pl ??= {}))['#gBtnAlignLine'] = "Obraca mapę, ustawiając profil poziomo lub pionowo, i wyłącza śledzenie kompasu.";
+(ERT_HELP.el || (ERT_HELP.extra.el ??= {}))['#gBtnAlignLine'] = "Περιστρέφει τον χάρτη ώστε η γραμμή να είναι οριζόντια ή κατακόρυφη και σταματά την παρακολούθηση της πυξίδας.";
+(ERT_HELP.uk || (ERT_HELP.extra.uk ??= {}))['#gBtnAlignLine'] = "Повертає карту, вирівнюючи профіль горизонтально або вертикально, і вимикає стеження за компасом.";
+(ERT_HELP.vi || (ERT_HELP.extra.vi ??= {}))['#gBtnAlignLine'] = "Xoay bản đồ để tuyến nằm ngang hoặc dọc và tắt theo dõi la bàn.";
+(ERT_HELP.th || (ERT_HELP.extra.th ??= {}))['#gBtnAlignLine'] = "หมุนแผนที่ให้แนวสำรวจอยู่ในแนวนอนหรือแนวตั้งและหยุดติดตามเข็มทิศ";
