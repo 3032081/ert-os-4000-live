@@ -549,7 +549,7 @@ const SCR = (() => {
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
   .fv-n .big{font-size:16px;color:#fde047;line-height:1.1}
-  @media(max-width:700px){#fieldActionBar>.row>div{flex-wrap:nowrap!important;flex-shrink:0;margin-inline-start:0!important}body.map-off #mapOff{grid-template:minmax(0,.8fr) auto minmax(0,1.2fr)/1fr 1fr}.fv{padding:3px 7px}.fv:last-child{grid-column:1/-1} body.map-off:not(.sq-on) #mapOff{grid-template-rows:minmax(0,1fr) auto} body.map-off.sq-on #mapOff{grid-template-columns:1fr 1fr}.fv-i canvas,.fv-r canvas{display:none}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}.fv-e .fv-h span{display:none}}
+  @media(max-width:700px){#fieldActionBar>.row>div{flex-wrap:nowrap!important;flex-shrink:0;margin-inline-start:0!important}body.map-off #mapOff{grid-template:minmax(0,.72fr) minmax(0,1.28fr)/1fr 1fr}.fv{padding:3px 7px}.fv:last-child{grid-column:1/-1} body.map-off:not(.sq-on) #mapOff{grid-template-rows:minmax(0,.72fr) minmax(0,1.28fr)} body.map-off.sq-on #mapOff{grid-template:minmax(0,.65fr) minmax(0,1fr) minmax(0,.85fr)/1fr 1fr}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}.fv-e .fv-h span{display:none}}
   #sndPanel{position:fixed;z-index:3600;width:min(270px,calc(100vw - 16px));display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;background:#0c162b;border:1.5px solid rgba(56,189,248,.6);box-shadow:0 18px 50px rgba(0,0,0,.75);font-size:13px;color:#f1f5f9}
   #sndPanel[hidden]{display:none}
   #sndPanel .snd-h,#sndPanel .snd-v{display:flex;justify-content:space-between;align-items:center}
@@ -10842,16 +10842,20 @@ function syncMapOverlaysLayout(){
   const wgVis = wg && wg.offsetParent !== null;
   const fbR = fbVis ? fb.getBoundingClientRect() : null;
   const fbH = fbR ? fbR.height / z : 0, fbW = fbR ? fbR.width / z : 0;
+  let wgBottomPx = 8, wgH = 0;
   if(wgVis){
     if(mapOff || narrow){
       wg.style.top = 'auto';
       const wgR = wg.getBoundingClientRect(), wgW = wgR.width / z;
+      wgH = Math.ceil(wgR.height / z);
       const canSideBySide = fbVis && fb.classList.contains('min') && wg.classList.contains('min') && (fbW + wgW + 56 <= wr.width / z);
       if(canSideBySide){
+        wgBottomPx = 8;
         wg.style.bottom = '8px';
         wg.style.insetInlineStart = (Math.ceil(fbW) + 14) + 'px';
       } else {
-        wg.style.bottom = (fbVis ? Math.ceil(fbH) + 14 : 8) + 'px';
+        wgBottomPx = fbVis ? Math.ceil(fbH) + 14 : 8;
+        wg.style.bottom = wgBottomPx + 'px';
         wg.style.insetInlineStart = '8px';
       }
     } else {
@@ -10877,15 +10881,10 @@ function syncMapOverlaysLayout(){
   }
   if(mo){
     if(mapOff){
-      let bottomNeed = 0;
-      for(const el of [fb, wg]){
-        if(!el || el.offsetParent === null) continue;
-        const r = el.getBoundingClientRect();
-        if(r.top > wr.top + wr.height * 0.35){
-          bottomNeed = Math.max(bottomNeed, Math.ceil((wr.bottom - r.top) / z) + 6);
-        }
-      }
+      let bottomNeed = fbVis ? Math.ceil(fbH) + 14 : 0;
+      if(wgVis && (mapOff || narrow)) bottomNeed = Math.max(bottomNeed, wgBottomPx + wgH + 6);
       mo.style.paddingBottom = bottomNeed ? bottomNeed + 'px' : '';
+      if(typeof drawFieldSide === 'function') drawFieldSide();
     } else {
       mo.style.paddingBottom = '';
     }
