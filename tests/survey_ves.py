@@ -16,7 +16,11 @@ with sync_playwright() as pw:
     assert page.locator('#bootPct').text_content().strip() == '100%'
     page.evaluate("enterApp('new_gps'); HELP.set({on:false})")
     for lang in ('ar','en'):
-        page.evaluate("l=>{setLanguage(l);openSettings('arrays')}",lang)
+        page.evaluate("l=>{setLanguage(l);openSettings('home')}",lang)
+        page.locator("button[onclick=\"openSettings('surveyLesson')\"]:visible").first.click()
+        assert page.locator('[data-lesson] svg').count()==10
+        assert ('دون حقن' if lang=='ar' else 'without injection') in page.locator('[data-lesson=sp]').inner_text()
+        page.evaluate("openSettings('arrays')")
         assert page.locator('.ag-grid [data-work-guide]').count()==page.locator('.ag-grid canvas').count()>0
         assert page.evaluate("""()=>Object.values(SP_PRESETS).every(p=>{
             const k=recommendWork(p).arr;

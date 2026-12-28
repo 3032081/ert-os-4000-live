@@ -398,3 +398,5 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 Navigation phase: work hub opens all ten survey entries and supports return. No change to recommendation logic. Method selection and scientific review pending.
 
 Work guide 2026-12-28: show line/grid state and reverse lookup of existing recommendWork primary and alternate choices. No automatic new method assignments or field approval.
+
+Survey lesson 2026-12-28: ten bilingual schematic cards in Settings, no hardware control or method assignment. Reviewed general background https://www.epa.gov/environmental-geophysics/electrical-resistivity. Work-specific validation still pending.
