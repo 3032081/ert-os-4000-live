@@ -2031,9 +2031,14 @@ const ARR_GUIDE = (() => {
   const DIST = { wenner:['', 'A–M = M–N = N–B'], wenner_beta:['', 'B–A = A–M = M–N'], wenner_gamma:['', 'A–M = M–B = B–N'], schlum:['M–N', 'A–M = N–B'], dipole:['A–B = M–N', 'A–M'], gradient:['M–N', 'A–M'], pole_dipole:['M–N', 'A–M'], pole_pole:['', 'A–M'] }, FIXD = { schlum:['MN'], dipole:['AB', 'MN'], gradient:['MN'], pole_dipole:['MN'] };
   function dist(k){
     const d = DIST[k]; if(!d) return null; const a = spM(), l = document.documentElement.lang || 'ar', u = l.startsWith('ar') ? 'م' : l === 'ru' || l === 'uk' ? 'м' : 'm', ar = l.startsWith('ar'), v = (...n) => n.map(x => +(x * a).toFixed(2)).join(ar ? '، ' : ', '), L = S.count - 1, spans = [...new Set([Math.min(L, 12), Math.min(L, 18), L])].filter(n => n >= 4);
-    return { fix:[d[0] && [`${d[0]} = a`, `${v(1)} ${u}`], k === 'gradient' && spans.length && [`A–B = ${spans.map(n => n + 'a').join(', ')}`, `${v(...spans)} ${u}`]].filter(Boolean), mov:[`${d[1]} = a, 2a, 3a…`, `${v(1, 2, 3)}… ${u}`], wide:['schlum', 'dipole', 'pole_dipole'].includes(k) };
+    const widePair = ['schlum','dipole','pole_dipole'].includes(k);
+    const quads = arrayQuads(k,S.count);
+    const widths = widePair ? [...new Set(quads.map(q=>Math.abs(q.m-q.n)))].sort((x,y)=>x-y) : [];
+    const moves = [...new Set(quads.filter(q=>!widePair || Math.abs(q.m-q.n)===1).map(q=>Math.abs(q.m-q.a)))].sort((x,y)=>x-y);
+    const first = moves.slice(0,3), more = moves.length>3 ? '…' : '';
+    return { fix:[d[0] && [`${d[0]} = a`, `${v(1)} ${u}`], k === 'gradient' && spans.length && [`A–B = ${spans.map(n => n + 'a').join(', ')}`, `${v(...spans)} ${u}`]].filter(Boolean), mov:[`${d[1]} = ${first.map(n=>n===1?'a':n+'a').join(', ')}${more}`, `${v(...first)}${more} ${u}`], wide:widths.slice(1) };
   }
-  const distHtml = k => { const d = dist(k), one = ([f, m], c) => `<b class="${c} ds" data-raw dir="ltr">${f}</b> <span class="${c}" data-raw>(${m})</span>`; return !d ? '' : `${d.fix.length ? `<div><span class="fx">المسافة الثابتة:</span> ${d.fix.map(t => one(t, 'fx')).join(' &nbsp; ')}</div>` : ''}<div><span class="mv">المسافة المتغيرة:</span> ${one(d.mov, 'mv')}</div>${d.wide ? '<div>ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.</div>' : ''}`; };
+  const distHtml = k => { const d = dist(k), one = ([f, m], c) => `<b class="${c} ds" data-raw dir="ltr">${f}</b> <span class="${c}" data-raw>(${m})</span>`; return !d ? '' : `${d.fix.length ? `<div><span class="fx">المسافة الثابتة:</span> ${d.fix.map(t => one(t, 'fx')).join(' &nbsp; ')}</div>` : ''}<div><span class="mv">المسافة المتغيرة:</span> ${one(d.mov, 'mv')}</div>${d.wide.length ? `<div data-raw dir="ltr">${k==='dipole'?'A–B = M–N':'M–N'} → ${d.wide.map(n=>n+'a').join(' → ')}</div>` : ''}`; };
   // What each electrode does in this array, in its order along the line; a remote one stands at its end. The reciprocal array exchanges the roles
   const ORD = { wenner:'AMNB', wenner_beta:'BAMN', wenner_gamma:'AMBN', schlum:'AMNB', dipole:'BAMN', gradient:'AMNB', pole_dipole:'BAMN', pole_pole:'BAMN', reciprocal:'AMNB' }, FAR = { pole_dipole:'B', pole_pole:'BN' }, FM = ['wenner', 'dipole', 'schlum', 'gradient'];
   const ROLE = { A:['حقن +', 'Injection +'], B:['حقن −', 'Injection −'], M:['قياس +', 'Measuring +'], N:['قياس −', 'Measuring −'] }, SWAP = { A:'M', B:'N', M:'A', N:'B' }, DOES = { far:['∞ بعيد وثابت', '∞ Remote and fixed'], fix:['▲ ثابت', '▲ Fixed'], go:['⇄ يتحرك', '⇄ Moves'] };
@@ -15935,6 +15940,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','مطابقة مسافات الشرح مع عدد الأقطاب','Match guide distances to electrode count'],
     ['2026-12-28','تصحيح عمق عينات المقطع والمجسم تحت الخريطة','Match map overlay samples to visible depth'],
     ['2026-12-28','ترجمة أوصاف طرق المسح بالأردية','Survey method descriptions (ur)'],
     ['2026-12-28','ترجمة أوصاف طرق المسح (fa)','Survey method descriptions (fa)'],
