@@ -398,3 +398,5 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 Read-only numerical snapshots for VES, profile, earthing, IP, SP and the cross-hole reference only. Roll and repeat retain their own storage. No field acquisition. Review by Antigravity.
 
 Survey-all 2026-12-28: restored numeric rows are validated and displayed with localized units, timestamp and simulation notice. Raw JSON remains available. Cross-hole remains a reference only.
+
+محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.
