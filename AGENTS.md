@@ -440,3 +440,11 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 محجوز: ChatGPT — chatgpt/fix-csv-scale Load actual palette dependencies for CSV scale checks across all palettes
 محجوز: ChatGPT — chatgpt/fix-files Require successful saved survey load before CSV, KML, report or print actions
 محجوز: ChatGPT — 47 chatgpt/fix-assistant. ASK regression in tests/assistant_dashes.py.
+
+محجوز: ChatGPT — 46 chatgpt/fix-bundle-selection. Missing saved index must stop both bundle paths. tests/bundle_selection.py uses synthetic data only.
+
+2026-12-28 • ChatGPT • chatgpt/fix-smoke-2 — شروح الأزرار وترجمة الإعدادات وعرض التحكم مع إصلاح اختيار الحزمة. يلزم التحقق من Chromium على نفس الالتزام.
+
+2026-12-29 ChatGPT — محجوز: ChatGPT — 41–44 chatgpt/extra-nav • 14 shared navigation, archive and library labels per locale. Chromium extra_nav.
+
+2026-12-29 ChatGPT — محجوز: ChatGPT — 41–44 chatgpt/extra-survey-terms • 20 survey labels per locale. Chromium extra_survey_terms.
