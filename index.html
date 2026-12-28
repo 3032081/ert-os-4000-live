@@ -2204,6 +2204,11 @@ const map = makeMap({
       'esri-labels': { type:'raster', tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'], tileSize:256, maxzoom:19 },
       'osm-std': { type:'raster', tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize:256, maxzoom:19, attribution:'© OpenStreetMap contributors' },
       'osm-topo': { type:'raster', tiles:['https://tile.opentopomap.org/{z}/{x}/{y}.png'], tileSize:256, maxzoom:17, attribution:'© OpenTopoMap (CC-BY-SA)' },
+      'sentinel-2': { type:'raster', tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2021_3857/default/g/{z}/{y}/{x}.jpg'], tileSize:256, maxzoom:14, attribution:'Sentinel-2 cloudless by EOX (CC BY 4.0)' },
+      'carto-dark': { type:'raster', tiles:['https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'], tileSize:256, maxzoom:19, attribution:'© CARTO, © OpenStreetMap' },
+      'carto-voyager': { type:'raster', tiles:['https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png'], tileSize:256, maxzoom:19, attribution:'© CARTO, © OpenStreetMap' },
+      'esri-relief': { type:'raster', tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}'], tileSize:256, maxzoom:13, attribution:'Esri World Shaded Relief' },
+      'nasa-gibs': { type:'raster', tiles:['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2024-06-15/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg'], tileSize:256, maxzoom:9, attribution:'NASA EOSDIS GIBS' },
       'ofm': { type:'vector', url:'https://tiles.openfreemap.org/planet' }
     },
     layers: [
@@ -2218,6 +2223,11 @@ const map = makeMap({
       { id:'layer-esri-labels', type:'raster', source:'esri-labels', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.95 } },
       { id:'layer-osm-std', type:'raster', source:'osm-std', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
       { id:'layer-osm-topo', type:'raster', source:'osm-topo', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-sentinel-2', type:'raster', source:'sentinel-2', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-carto-dark', type:'raster', source:'carto-dark', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-carto-voyager', type:'raster', source:'carto-voyager', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-esri-relief', type:'raster', source:'esri-relief', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
+      { id:'layer-nasa-gibs', type:'raster', source:'nasa-gibs', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1 } },
       { id:'layer-traffic', type:'raster', source:'g-traffic', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.92 } },
       { id:'layer-transit', type:'raster', source:'g-transit', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.9 } },
       { id:'layer-bike', type:'raster', source:'g-bike', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.9 } },
@@ -2315,6 +2325,7 @@ const WAYBACK_RELEASES = [
 const MAP_SRC = {
   active:'google', waybackIdx:2, opacity:85,
   esriStyle:'imagery', esriLabels:true, osmStyle:'std',
+  cartoStyle:'dark', sentinelLabels:true, reliefLabels:true,
   nonCommercialAllowed: ALLOW_NON_COMMERCIAL_MAP_SOURCES
 };
 
@@ -2335,6 +2346,16 @@ function _updateMapSourceBadge(){
   } else if(MAP_SRC.active === 'osm'){
     const lbl = MAP_SRC.osmStyle === 'topo' ? 'OpenTopoMap' : _tMap('قياسي');
     b.textContent = `OpenStreetMap • ${lbl}`;
+  } else if(MAP_SRC.active === 'sentinel'){
+    b.textContent = `Sentinel-2 • ${_tMap('فضائي')}`;
+  } else if(MAP_SRC.active === 'carto'){
+    b.textContent = `Carto • ${MAP_SRC.cartoStyle === 'dark' ? _tMap('ليلي') : 'Voyager'}`;
+  } else if(MAP_SRC.active === 'relief'){
+    b.textContent = `Esri Relief • ${_tMap('تضاريس')}`;
+  } else if(MAP_SRC.active === 'nasa'){
+    b.textContent = `NASA GIBS • MODIS`;
+  } else if(MAP_SRC.active === 'egipto'){
+    b.textContent = `Egipto • ${_tMap('خريطة الآثار')}`;
   } else if(MAP_SRC.active === 'corona' && ALLOW_NON_COMMERCIAL_MAP_SOURCES){
     b.textContent = `CORONA Atlas • 1960–1972 (${_tMap('غير تجاري')})`;
   } else {
@@ -2357,6 +2378,13 @@ function setOsmStyle(st){
   _updateMapSourceBadge();
 }
 
+function setCartoStyle(st){
+  if(st) MAP_SRC.cartoStyle = st;
+  if(MAP_SRC.active !== 'carto') MAP_SRC.active = 'carto';
+  _applyMapProviderLayers();
+  _updateMapSourceBadge();
+}
+
 function _renderProviderBar(){
   const bar = document.getElementById('providerBar');
   if(!bar) return;
@@ -2367,6 +2395,7 @@ function _renderProviderBar(){
     return;
   }
   bar.classList.add('open');
+  const locBtn = `<button type="button" class="p-btn" onclick="goToMyLiveLocation(false)" style="border-color:#22c55e;color:#86efac">📍 ${_tMap('موقعي')}</button>`;
   if(act === 'esri'){
     bar.innerHTML = `
       <span style="color:#7dd3fc;font-weight:900">🌐 Esri ArcGIS:</span>
@@ -2374,12 +2403,11 @@ function _renderProviderBar(){
       <button type="button" class="p-btn ${MAP_SRC.esriStyle==='topo'?'on':''}" onclick="setEsriStyle('topo')">⛰️ ${_tMap('تضاريس')}</button>
       <button type="button" class="p-btn ${MAP_SRC.esriStyle==='street'?'on':''}" onclick="setEsriStyle('street')">🛣️ ${_tMap('شوارع')}</button>
       <button type="button" class="p-btn ${MAP_SRC.esriLabels?'on':''}" onclick="setEsriStyle(null,${!MAP_SRC.esriLabels})">🏷️ ${_tMap('الأسماء')}</button>
-      <span class="p-sep"></span>
+      <span class="p-sep"></span>${locBtn}
       <button type="button" class="p-btn" onclick="toggleMeasureMode()">📏 ${_tMap('قياس المسافة')}</button>
       <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
     `;
   } else if(act === 'wayback'){
-    const r = WAYBACK_RELEASES[MAP_SRC.waybackIdx] || WAYBACK_RELEASES[0];
     const prevIdx = Math.min(WAYBACK_RELEASES.length - 1, MAP_SRC.waybackIdx + 1);
     const nextIdx = Math.max(0, MAP_SRC.waybackIdx - 1);
     bar.innerHTML = `
@@ -2393,6 +2421,7 @@ function _renderProviderBar(){
         <input type="range" min="10" max="100" step="5" value="${MAP_SRC.opacity}" oninput="setHistoricalMapSource('wayback',${MAP_SRC.waybackIdx},+this.value)" style="width:68px">
         <b style="color:#fde047">${MAP_SRC.opacity}%</b>
       </label>
+      ${locBtn}
       <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
     `;
   } else if(act === 'earth'){
@@ -2402,6 +2431,7 @@ function _renderProviderBar(){
       <button type="button" class="p-btn" onclick="if(map&&map.easeTo)map.easeTo({pitch:Math.max(0,(map.getPitch()||0)-15),duration:350})">⤓ ${_tMap('إمالة أسفل')}</button>
       <button type="button" class="p-btn" onclick="rotateMap3D(-25)">↺ ${_tMap('مدار يسار')}</button>
       <button type="button" class="p-btn" onclick="rotateMap3D(25)">↻ ${_tMap('مدار يمين')}</button>
+      ${locBtn}
       <button type="button" class="p-btn" onclick="toggleMeasureMode()">📏 ${_tMap('مسطرة')}</button>
       <button type="button" class="p-btn" onclick="openGoogleEarthAtSurvey()">↗️ Google Earth Web</button>
       <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
@@ -2411,14 +2441,59 @@ function _renderProviderBar(){
       <span style="color:#93c5fd;font-weight:900">🗺️ OpenStreetMap:</span>
       <button type="button" class="p-btn ${MAP_SRC.osmStyle==='std'?'on':''}" onclick="setOsmStyle('std')">🗺️ ${_tMap('قياسي')}</button>
       <button type="button" class="p-btn ${MAP_SRC.osmStyle==='topo'?'on':''}" onclick="setOsmStyle('topo')">⛰️ OpenTopoMap</button>
+      <span class="p-sep"></span>${locBtn}
       <button type="button" class="p-btn" onclick="toggleMeasureMode()">📏 ${_tMap('قياس المسافة')}</button>
       <button type="button" class="p-btn" onclick="openOsmExternal()">↗️ OSM.org</button>
+      <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
+    `;
+  } else if(act === 'sentinel'){
+    bar.innerHTML = `
+      <span style="color:#38bdf8;font-weight:900">🛰️ Sentinel-2 Cloudless:</span>
+      <button type="button" class="p-btn ${MAP_SRC.sentinelLabels?'on':''}" onclick="MAP_SRC.sentinelLabels=!MAP_SRC.sentinelLabels;_applyMapProviderLayers()">🏷️ ${_tMap('الأسماء')}</button>
+      ${locBtn}
+      <button type="button" class="p-btn" onclick="toggleMeasureMode()">📏 ${_tMap('قياس المسافة')}</button>
+      <button type="button" class="p-btn" onclick="window.open('https://browser.dataspace.copernicus.eu/','_blank','noopener')">↗️ Copernicus Browser</button>
+      <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
+    `;
+  } else if(act === 'carto'){
+    bar.innerHTML = `
+      <span style="color:#c4b5fd;font-weight:900">🗺️ Carto:</span>
+      <button type="button" class="p-btn ${MAP_SRC.cartoStyle==='dark'?'on':''}" onclick="setCartoStyle('dark')">🌙 ${_tMap('ليلي')}</button>
+      <button type="button" class="p-btn ${MAP_SRC.cartoStyle==='voyager'?'on':''}" onclick="setCartoStyle('voyager')">☀️ Voyager</button>
+      <span class="p-sep"></span>${locBtn}
+      <button type="button" class="p-btn" onclick="toggleMeasureMode()">📏 ${_tMap('قياس المسافة')}</button>
+      <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
+    `;
+  } else if(act === 'relief'){
+    bar.innerHTML = `
+      <span style="color:#fdba74;font-weight:900">⛰️ Esri Shaded Relief:</span>
+      <button type="button" class="p-btn ${MAP_SRC.reliefLabels?'on':''}" onclick="MAP_SRC.reliefLabels=!MAP_SRC.reliefLabels;_applyMapProviderLayers()">🏷️ ${_tMap('الأسماء')}</button>
+      ${locBtn}
+      <button type="button" class="p-btn" onclick="toggleMeasureMode()">📏 ${_tMap('قياس المسافة')}</button>
+      <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
+    `;
+  } else if(act === 'nasa'){
+    bar.innerHTML = `
+      <span style="color:#fca5a5;font-weight:900">🛰️ NASA GIBS (MODIS):</span>
+      ${locBtn}
+      <button type="button" class="p-btn" onclick="toggleMeasureMode()">📏 ${_tMap('قياس المسافة')}</button>
+      <button type="button" class="p-btn" onclick="window.open('https://worldview.earthdata.nasa.gov/','_blank','noopener')">↗️ NASA Worldview</button>
+      <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
+    `;
+  } else if(act === 'egipto'){
+    bar.innerHTML = `
+      <span style="color:#fde047;font-weight:900">🏺 ${_tMap('خريطة آثار مصر')}</span>
+      <button type="button" class="p-btn" onclick="openModal('grid')">▦ ${_tMap('إعدادات المربع')}</button>
+      ${locBtn}
+      <button type="button" class="p-btn" onclick="setHistoricalMapSource('google')">↩️ ${_tMap('العودة لخريطة المسح')}</button>
+      <button type="button" class="p-btn" onclick="window.open('https://egipto.javiermolinero.es/mapa.html','_blank','noopener')">↗️ ${_tMap('فتح في نافذة مستقلة')}</button>
       <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
     `;
   } else if(act === 'corona'){
     bar.innerHTML = `
       <span style="color:#ddd6fe;font-weight:900">🛰️ CORONA Atlas (1960–1972)</span>
       <button type="button" class="p-btn" onclick="openModal('grid')">▦ ${_tMap('إعدادات المربع')}</button>
+      ${locBtn}
       <button type="button" class="p-btn" onclick="setHistoricalMapSource('google')">↩️ ${_tMap('العودة لخريطة المسح')}</button>
       <button type="button" class="p-btn" onclick="openCoronaAtlasAtSurvey()">↗️ ${_tMap('فتح في نافذة مستقلة')}</button>
       <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
@@ -2429,7 +2504,9 @@ function _renderProviderBar(){
 function _applyMapProviderLayers(){
   const act = MAP_SRC.active;
   const isCorona = (act === 'corona' && ALLOW_NON_COMMERCIAL_MAP_SOURCES);
-  document.body.classList.toggle('ext-map-active', isCorona);
+  const isEgipto = (act === 'egipto');
+  const isExtFrame = isCorona || isEgipto;
+  document.body.classList.toggle('ext-map-active', isExtFrame);
   const frame = document.getElementById('mapProviderFrame');
   const gCtrls = document.querySelector('.g-ctrls');
   const sheet = document.getElementById('gLayersSheet');
@@ -2442,10 +2519,13 @@ function _applyMapProviderLayers(){
   if(act !== 'google' && sheet) sheet.classList.remove('open');
 
   if(frame){
-    if(isCorona){
-      const c = typeof _gmCenter === 'function' ? _gmCenter() : { lat:30.0444, lon:31.2357 };
-      const z = (typeof map !== 'undefined' && map && map.getZoom) ? Math.max(10, Math.min(16, Math.round(map.getZoom()))) : 13;
-      const targetUrl = `https://corona.cast.uark.edu/atlas#zoom=${z}&center=${c.lon.toFixed(5)},${c.lat.toFixed(5)}`;
+    if(isExtFrame){
+      let targetUrl = 'https://egipto.javiermolinero.es/mapa.html';
+      if(isCorona){
+        const c = typeof _gmCenter === 'function' ? _gmCenter() : { lat:30.0444, lon:31.2357 };
+        const z = (typeof map !== 'undefined' && map && map.getZoom) ? Math.max(10, Math.min(16, Math.round(map.getZoom()))) : 13;
+        targetUrl = `https://corona.cast.uark.edu/atlas#zoom=${z}&center=${c.lon.toFixed(5)},${c.lat.toFixed(5)}`;
+      }
       if(frame.getAttribute('data-url') !== targetUrl){
         frame.src = targetUrl;
         frame.setAttribute('data-url', targetUrl);
@@ -2475,22 +2555,25 @@ function _applyMapProviderLayers(){
         }
       });
 
-      // 2. Esri layers
-      const esriShow = {
+      // 2. Esri, OSM, Sentinel-2, Carto, Relief, NASA layers
+      const layerVis = {
         'esri-imagery': (act === 'esri' && MAP_SRC.esriStyle === 'imagery') || (act === 'wayback'),
         'esri-topo': (act === 'esri' && MAP_SRC.esriStyle === 'topo'),
         'esri-street': (act === 'esri' && MAP_SRC.esriStyle === 'street'),
-        'esri-labels': (act === 'esri' && MAP_SRC.esriLabels) || (act === 'earth')
+        'esri-labels': (act === 'esri' && MAP_SRC.esriLabels) || (act === 'earth') || (act === 'sentinel' && MAP_SRC.sentinelLabels) || (act === 'relief' && MAP_SRC.reliefLabels),
+        'osm-std': (act === 'osm' && MAP_SRC.osmStyle === 'std'),
+        'osm-topo': (act === 'osm' && MAP_SRC.osmStyle === 'topo'),
+        'sentinel-2': (act === 'sentinel'),
+        'carto-dark': (act === 'carto' && MAP_SRC.cartoStyle === 'dark'),
+        'carto-voyager': (act === 'carto' && MAP_SRC.cartoStyle === 'voyager'),
+        'esri-relief': (act === 'relief'),
+        'nasa-gibs': (act === 'nasa')
       };
-      Object.keys(esriShow).forEach(k => {
-        if(map.getLayer('layer-'+k)) map.setLayoutProperty('layer-'+k, 'visibility', esriShow[k] ? 'visible' : 'none');
+      Object.keys(layerVis).forEach(k => {
+        if(map.getLayer('layer-'+k)) map.setLayoutProperty('layer-'+k, 'visibility', layerVis[k] ? 'visible' : 'none');
       });
 
-      // 3. OSM layers
-      if(map.getLayer('layer-osm-std')) map.setLayoutProperty('layer-osm-std', 'visibility', (act === 'osm' && MAP_SRC.osmStyle === 'std') ? 'visible' : 'none');
-      if(map.getLayer('layer-osm-topo')) map.setLayoutProperty('layer-osm-topo', 'visibility', (act === 'osm' && MAP_SRC.osmStyle === 'topo') ? 'visible' : 'none');
-
-      // 4. Wayback historical overlay
+      // 3. Wayback historical overlay
       if(map.getLayer('layer-hist-overlay')) map.removeLayer('layer-hist-overlay');
       if(map.getSource('src-hist-overlay')) map.removeSource('src-hist-overlay');
       if(act === 'wayback' && navigator.onLine){
@@ -2505,7 +2588,7 @@ function _applyMapProviderLayers(){
         map.addLayer({ id:'layer-hist-overlay', type:'raster', source:'src-hist-overlay', paint:{ 'raster-opacity': MAP_SRC.opacity / 100 } }, beforeId);
       }
 
-      // 5. Google Earth 3D pitch & buildings
+      // 4. Google Earth 3D pitch & buildings
       if(act === 'earth'){
         if(map.getLayer('3d-buildings')) map.setLayoutProperty('3d-buildings', 'visibility', 'visible');
         if(map.getPitch && map.getPitch() < 35) map.easeTo({ pitch: 55, duration: 500 });
@@ -2558,6 +2641,11 @@ function renderMapSourcesModal(t, b){
     : MAP_SRC.active==='esri' ? 'Esri ArcGIS ('+MAP_SRC.esriStyle+')'
     : MAP_SRC.active==='earth' ? 'Google Earth 3D'
     : MAP_SRC.active==='osm' ? 'OpenStreetMap'
+    : MAP_SRC.active==='sentinel' ? 'Sentinel-2 Cloudless'
+    : MAP_SRC.active==='carto' ? 'Carto '+MAP_SRC.cartoStyle
+    : MAP_SRC.active==='relief' ? 'Esri Shaded Relief'
+    : MAP_SRC.active==='nasa' ? 'NASA GIBS MODIS'
+    : MAP_SRC.active==='egipto' ? _tMap('خريطة آثار مصر')
     : MAP_SRC.active==='corona' ? 'CORONA Atlas 1960–1972'
     : 'Google Maps';
   b.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
@@ -2569,8 +2657,15 @@ function renderMapSourcesModal(t, b){
         <button type="button" onclick="setHistoricalMapSource('earth')" class="btn ${MAP_SRC.active==='earth'?'btn-gold':''}">🌍 وضع Google Earth 3D</button>
         <button type="button" onclick="setHistoricalMapSource('esri')" class="btn ${MAP_SRC.active==='esri'?'btn-gold':''}">🛰️ Esri ArcGIS الحية</button>
         <button type="button" onclick="setHistoricalMapSource('osm')" class="btn ${MAP_SRC.active==='osm'?'btn-gold':''}">🧭 OpenStreetMap / Topo</button>
+        <button type="button" onclick="setHistoricalMapSource('sentinel')" class="btn ${MAP_SRC.active==='sentinel'?'btn-gold':''}">🛰️ Sentinel-2 Cloudless</button>
+        <button type="button" onclick="setHistoricalMapSource('carto')" class="btn ${MAP_SRC.active==='carto'?'btn-gold':''}">🌙 Carto ليلي / نهاري</button>
+        <button type="button" onclick="setHistoricalMapSource('relief')" class="btn ${MAP_SRC.active==='relief'?'btn-gold':''}">⛰️ تضاريس Esri Relief</button>
+        <button type="button" onclick="setHistoricalMapSource('nasa')" class="btn ${MAP_SRC.active==='nasa'?'btn-gold':''}">🛰️ صور ناسا NASA GIBS</button>
       </div>
-      <button type="button" onclick="openGoogleEarthAtSurvey()" class="btn btn-sky">🌍 افتح في Google Earth</button>
+      <div class="grid2" style="gap:8px">
+        <button type="button" onclick="setHistoricalMapSource('egipto')" class="btn ${MAP_SRC.active==='egipto'?'btn-gold':'btn-purp'}">🏺 خريطة آثار مصر (egipto)</button>
+        <button type="button" onclick="openGoogleEarthAtSurvey()" class="btn btn-sky">🌍 افتح في Google Earth</button>
+      </div>
     </div>
     <div class="card gold" style="gap:8px">
       <div class="card-h" style="color:var(--gold2)"><span>🕰️ صور قديمة بشريط سنين (Esri World Imagery Wayback)</span><span class="mono" style="font-size:11px;color:#86efac">${r.lbl}</span></div>
@@ -2977,31 +3072,48 @@ if(map && map.on){
     }
   });
 }
-function cycleGoogleLocMode(){
+function goToMyLiveLocation(forceCycle){
   if(S.gpsLat === null){
     S.locMode = 'follow';
     _updateLocBtnUI();
     activateRealGps();
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(pos => {
+        if(!pos || !pos.coords) return;
+        S.gpsLat = pos.coords.latitude; S.gpsLon = pos.coords.longitude; S.gpsAcc = pos.coords.accuracy || 10;
+        if(typeof renderGpsBlueDot === 'function') renderGpsBlueDot();
+        goToMyLiveLocation(false);
+      }, () => {}, { enableHighAccuracy:true, timeout:8000 });
+    }
     return;
   }
-  if(!S.locMode || S.locMode === 'off'){
-    S.locMode = 'follow';
-    if(!surveyBusy()){ S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0; buildBentLine(); drawAllMapLayers(); }
-    if(!MAP_OFF) map.easeTo({ center:[S.gpsLon, S.gpsLat], zoom: Math.max(map.getZoom(), 18), duration:550 });
-    _updateLocBtnUI();
-    setStatus('🎯 الخريطة مثبتة على موقعك — اضغط مرة أخرى لتحريك الخريطة حسب البوصلة');
-  } else if(S.locMode === 'follow'){
-    S.locMode = 'compass';
-    if(!MAP_OFF) map.easeTo({ center:[S.gpsLon, S.gpsLat], duration:400 });
-    _updateLocBtnUI();
-    toggleCompassMode(true);
-  } else {
-    S.locMode = 'off';
-    S.compassLive = false;
-    document.getElementById('gBtnCompass')?.classList.remove('on');
-    _updateLocBtnUI();
-    setStatus('🗺️ تم إلغاء تثبيت الخريطة (حركة حرة)');
+  if(!S.locMode || S.locMode === 'off') S.locMode = 'follow';
+  if(!surveyBusy()){ S.startLat = S.gpsLat; S.startLon = S.gpsLon; S.shiftM = 0; buildBentLine(); drawAllMapLayers(); }
+  if(MAP_SRC && MAP_SRC.active === 'corona'){
+    _applyMapProviderLayers();
+    setStatus(`📍 تم الانتقال إلى موقعك المباشر في CORONA: ${S.gpsLat.toFixed(5)}, ${S.gpsLon.toFixed(5)}`);
+    return;
   }
+  if(MAP_SRC && MAP_SRC.active === 'egipto'){
+    const msg = `📍 موقعك المباشر: ${S.gpsLat.toFixed(5)}, ${S.gpsLon.toFixed(5)}`;
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(`${S.gpsLat.toFixed(6)}, ${S.gpsLon.toFixed(6)}`).catch(()=>{});
+    setStatus(msg + ' (تم نسخ الإحداثيات)');
+    return;
+  }
+  const maxZ = (MAP_SRC && MAP_SRC.active === 'nasa') ? 9 : (MAP_SRC && MAP_SRC.active === 'relief') ? 13 : (MAP_SRC && MAP_SRC.active === 'sentinel') ? 14 : 18;
+  if(!MAP_OFF && map && map.flyTo){
+    map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom: Math.min(maxZ, Math.max(map.getZoom() || 14, Math.min(17, maxZ))), duration:650 });
+  }
+  if(forceCycle && S.locMode === 'follow'){
+    S.locMode = 'compass';
+    toggleCompassMode(true);
+  }
+  _updateLocBtnUI();
+  setStatus(`📍 تم الانتقال إلى موقعك المباشر (${S.gpsLat.toFixed(5)}, ${S.gpsLon.toFixed(5)})`);
+}
+
+function cycleGoogleLocMode(){
+  goToMyLiveLocation(true);
 }
 
 function snapStartToGps(){
@@ -4839,7 +4951,7 @@ function setMapSlice(pct){
 function setMapOpacity(v){
   S.mapOpacity = Math.max(0, Math.min(1, v / 100));
   if(mapReady){
-    ['y','s','p','m'].forEach(id => {
+    ['y','s','p','m','esri-imagery','esri-topo','esri-street','osm-std','osm-topo','sentinel-2','carto-dark','carto-voyager','esri-relief','nasa-gibs'].forEach(id => {
       if(map.getLayer('layer-'+id)) map.setPaintProperty('layer-'+id, 'raster-opacity', S.mapOpacity);
     });
     if(map.getLayer('3d-buildings')) map.setPaintProperty('3d-buildings', 'fill-extrusion-opacity', +(0.35 * S.mapOpacity).toFixed(2));
@@ -17847,7 +17959,7 @@ const L10N = (() => {
   // Other languages: the key is the English phrase from EN, the value its translation. Keep the {} and the numbers in the same order.
   // A phrase that is missing here shows in English; L10N.missing('pt') lists the missing ones.
   Object.assign(EN, {"أمثلة ميدانية لا تحدد المادة وحدها":"Field examples alone cannot identify the material","طين 1–15 / خزان مائي 12–15 (Zarif 2022)":"Clay 1–15 / Aquifer 12–15 (Zarif 2022)","حجر جيري متشقق 11–93 (Ammar 2018)":"Fractured limestone 11–93 (Ammar 2018)","حجر رملي مشبع 130–150 (Zarif 2022)":"Saturated sandstone 130–150 (Zarif 2022)","فوق كهف >830 (El-Qady 2005)":"Above a cave >830 (El-Qady 2005)","صخر مضيف 1100–9000 (Seimetz 2023)":"Host rock 1100–9000 (Seimetz 2023)","أمثلة ميدانية لا تحدد المادة وحدها · عرق ذهب >1000 Ω·m, IP >30 mV/V (Moreira 2016) · صخر مضيف 1100–9000 Ω·m (Seimetz 2023).":"Field examples alone cannot identify the material · Gold lode >1000 Ω·m, IP >30 mV/V (Moreira 2016) · Host rock 1100–9000 Ω·m (Seimetz 2023).","أمثلة ميدانية لا تحدد المادة وحدها · فوق كهف >830 Ω·m (El-Qady 2005).":"Field examples alone cannot identify the material · Above a cave >830 Ω·m (El-Qady 2005).","أمثلة ميدانية لا تحدد المادة وحدها · خزان مائي 12–15 Ω·m / طين 1–15 Ω·m / حجر رملي مشبع 130–150 Ω·m (Zarif 2022).":"Field examples alone cannot identify the material · Aquifer 12–15 Ω·m / Clay 1–15 Ω·m / Saturated sandstone 130–150 Ω·m (Zarif 2022).","أمثلة ميدانية لا تحدد المادة وحدها · كبريتيدات فلزية <1 Ω·m (Loke 2015).":"Field examples alone cannot identify the material · Metallic sulfides <1 Ω·m (Loke 2015).","لا توجد عتبة ثابتة · أمثلة ميدانية لا تحدد المادة وحدها.":"No fixed threshold · Field examples alone cannot identify the material."});
-  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result","📚 مكتبة تعريفات الميكروكنترولر (Arduino / ESP / USB-UART / STM32 / CAN)":"📚 MCU Driver Catalog (Arduino / ESP / USB-UART / STM32 / CAN)","تعريف":"drivers","الكل":"All","Arduino بأنواعه":"All Arduino","📥 مساعد ويندوز":"📥 Win Helper","🌐 الرسمي":"🌐 Official","🗺️ مصدر الخريطة":"🗺️ Map Source","Google Maps • حالي":"Google Maps • Current","حالي":"Current","غير تجاري":"Non-commercial","🗺️ مصدر الخريطة والصور التاريخية":"🗺️ Map Source & Historical Imagery","🌍 المصادر الأساسية والصور التاريخية":"🌍 Base Maps & Historical Imagery","🗺️ Google Maps (الافتراضي)":"🗺️ Google Maps (Default)","🌍 افتح في Google Earth":"🌍 Open in Google Earth","🕰️ صور قديمة بشريط سنين (Esri World Imagery Wayback)":"🕰️ Historical Imagery Year Bar (Esri World Imagery Wayback)","شفافية المقارنة مع الخريطة الحالية:":"Comparison opacity with current map:","المصدر: Esri Living Atlas (للعرض فقط دون حفظ أوفلاين). إن لم تظهر تغطية لسنة محددة في موقعك فاختر سنة أخرى أو افتح Google Earth.":"Source: Esri Living Atlas (view only, no offline caching). If a year lacks coverage at your site, pick another year or open Google Earth.","🛰️ أرشيف CORONA Atlas (1960–1972)":"🛰️ CORONA Atlas Archive (1960–1972)","غير تجاري • CC BY-SA 4.0":"Non-commercial • CC BY-SA 4.0","📍 تفعيل شارة CORONA (1960–1972)":"📍 Enable CORONA Badge (1960–1972)","🔗 فتح الموقع في CORONA Atlas":"🔗 Open Site in CORONA Atlas","رخصة غير تجارية مع ذكر المصدر (University of Arkansas CAST — CC BY-SA 4.0). يُوقف بمفتاح واحد في النسخة التجارية.":"Non-commercial licence with attribution (University of Arkansas CAST — CC BY-SA 4.0). Disabled by one flag in commercial builds.","⚠️ الصور القديمة خلفية للمقارنة البصرية فقط: لا يستنتج البرنامج منها شيئاً تحت الأرض.":"⚠️ Historical imagery is a visual comparison background only: the program infers nothing underground from it.","🌍 وضع Google Earth 3D":"🌍 Google Earth 3D Mode","🛰️ Esri ArcGIS الحية":"🛰️ Esri ArcGIS Live","🧭 OpenStreetMap / Topo":"🧭 OpenStreetMap / Topo","🛰️ تفعيل CORONA داخل البرنامج":"🛰️ Activate CORONA Inside App","الأسماء":"Labels","تغيير":"Change","سنة أقدم":"Older year","سنة أحدث":"Newer year","الشفافية":"Opacity","إمالة أعلى":"Tilt up","إمالة أسفل":"Tilt down","مدار يسار":"Orbit left","مدار يمين":"Orbit right","مسطرة":"Ruler","قياسي":"Standard","العودة لخريطة المسح":"Back to Survey Map","فتح في نافذة مستقلة":"Open in New Tab","⚠️ لا يوجد اتصال — الخرائط والصور القديمة تحتاج اتصالاً بالإنترنت":"⚠️ Offline — maps and historical imagery require an internet connection"});
+  Object.assign(EN,{"غرف وجدران مدفونة":"Buried chambers and walls","مواسير وأنفاق مرافق":"Utility pipes and tunnels","شقوق وفوالق":"Fractures and faults","عمق الصخر للأساسات":"Depth to bedrock for foundations","تكهفات وهبوط أرضي":"Cavities and subsidence","تداخل مياه البحر":"Seawater intrusion","تسرب السدود والجسور":"Dam and embankment seepage","مدافن وتلوث التربة":"Landfills and soil contamination","انزلاق المنحدرات":"Landslides","رمل وزلط ومحاجر":"Sand, gravel and quarries","نموذج الأرض (محاكاة)":"Ground model (simulation)","كل أنواع الأعمال":"All work types","Full Matrix — كل القراءات":"Full Matrix — all readings","نموذج محاكاة تقريبي، ليس نتيجة ميدانية":"Approximate simulation, not a field result","📚 مكتبة تعريفات الميكروكنترولر (Arduino / ESP / USB-UART / STM32 / CAN)":"📚 MCU Driver Catalog (Arduino / ESP / USB-UART / STM32 / CAN)","تعريف":"drivers","الكل":"All","Arduino بأنواعه":"All Arduino","📥 مساعد ويندوز":"📥 Win Helper","🌐 الرسمي":"🌐 Official","🗺️ مصدر الخريطة":"🗺️ Map Source","Google Maps • حالي":"Google Maps • Current","حالي":"Current","غير تجاري":"Non-commercial","🗺️ مصدر الخريطة والصور التاريخية":"🗺️ Map Source & Historical Imagery","🌍 المصادر الأساسية والصور التاريخية":"🌍 Base Maps & Historical Imagery","🗺️ Google Maps (الافتراضي)":"🗺️ Google Maps (Default)","🌍 افتح في Google Earth":"🌍 Open in Google Earth","🕰️ صور قديمة بشريط سنين (Esri World Imagery Wayback)":"🕰️ Historical Imagery Year Bar (Esri World Imagery Wayback)","شفافية المقارنة مع الخريطة الحالية:":"Comparison opacity with current map:","المصدر: Esri Living Atlas (للعرض فقط دون حفظ أوفلاين). إن لم تظهر تغطية لسنة محددة في موقعك فاختر سنة أخرى أو افتح Google Earth.":"Source: Esri Living Atlas (view only, no offline caching). If a year lacks coverage at your site, pick another year or open Google Earth.","🛰️ أرشيف CORONA Atlas (1960–1972)":"🛰️ CORONA Atlas Archive (1960–1972)","غير تجاري • CC BY-SA 4.0":"Non-commercial • CC BY-SA 4.0","📍 تفعيل شارة CORONA (1960–1972)":"📍 Enable CORONA Badge (1960–1972)","🔗 فتح الموقع في CORONA Atlas":"🔗 Open Site in CORONA Atlas","رخصة غير تجارية مع ذكر المصدر (University of Arkansas CAST — CC BY-SA 4.0). يُوقف بمفتاح واحد في النسخة التجارية.":"Non-commercial licence with attribution (University of Arkansas CAST — CC BY-SA 4.0). Disabled by one flag in commercial builds.","⚠️ الصور القديمة خلفية للمقارنة البصرية فقط: لا يستنتج البرنامج منها شيئاً تحت الأرض.":"⚠️ Historical imagery is a visual comparison background only: the program infers nothing underground from it.","🌍 وضع Google Earth 3D":"🌍 Google Earth 3D Mode","🛰️ Esri ArcGIS الحية":"🛰️ Esri ArcGIS Live","🧭 OpenStreetMap / Topo":"🧭 OpenStreetMap / Topo","🛰️ تفعيل CORONA داخل البرنامج":"🛰️ Activate CORONA Inside App","الأسماء":"Labels","تغيير":"Change","سنة أقدم":"Older year","سنة أحدث":"Newer year","الشفافية":"Opacity","إمالة أعلى":"Tilt up","إمالة أسفل":"Tilt down","مدار يسار":"Orbit left","مدار يمين":"Orbit right","مسطرة":"Ruler","قياسي":"Standard","العودة لخريطة المسح":"Back to Survey Map","فتح في نافذة مستقلة":"Open in New Tab","⚠️ لا يوجد اتصال — الخرائط والصور القديمة تحتاج اتصالاً بالإنترنت":"⚠️ Offline — maps and historical imagery require an internet connection","فضائي":"Satellite","ليلي":"Dark","خريطة الآثار":"Archaeology Map","خريطة آثار مصر":"Egypt Archaeology Map","موقعي":"My Location","🌙 Carto ليلي / نهاري":"🌙 Carto Dark / Light","⛰️ تضاريس Esri Relief":"⛰️ Esri Shaded Relief","🛰️ صور ناسا NASA GIBS":"🛰️ NASA GIBS Imagery","🏺 خريطة آثار مصر (egipto)":"🏺 Egypt Archaeology Map (egipto)"});
   const OTHER = {
   fr:{
     "🗺️ Map Source":"🗺️ Source de carte","Google Maps • Current":"Google Maps • Actuel","Current":"Actuel","Non-commercial":"Non commercial","🗺️ Map Source & Historical Imagery":"🗺️ Source de carte et imagerie historique","🌍 Base Maps & Historical Imagery":"🌍 Cartes de base et imagerie historique","🗺️ Google Maps (Default)":"🗺️ Google Maps (par défaut)","🌍 Open in Google Earth":"🌍 Ouvrir dans Google Earth","🕰️ Historical Imagery Year Bar (Esri World Imagery Wayback)":"🕰️ Barre d'années d'imagerie historique (Esri World Imagery Wayback)","Comparison opacity with current map:":"Opacité de comparaison avec la carte actuelle :","Source: Esri Living Atlas (view only, no offline caching). If a year lacks coverage at your site, pick another year or open Google Earth.":"Source : Esri Living Atlas (consultation uniquement, sans cache hors ligne). Si une année manque pour votre site, choisissez une autre année ou ouvrez Google Earth.","🛰️ CORONA Atlas Archive (1960–1972)":"🛰️ Archive CORONA Atlas (1960–1972)","Non-commercial • CC BY-SA 4.0":"Non commercial • CC BY-SA 4.0","📍 Enable CORONA Badge (1960–1972)":"📍 Activer le badge CORONA (1960–1972)","🔗 Open Site in CORONA Atlas":"🔗 Ouvrir le site dans CORONA Atlas","Non-commercial licence with attribution (University of Arkansas CAST — CC BY-SA 4.0). Disabled by one flag in commercial builds.":"Licence non commerciale avec attribution (University of Arkansas CAST — CC BY-SA 4.0). Désactivée par un indicateur dans les versions commerciales.","⚠️ Historical imagery is a visual comparison background only: the program infers nothing underground from it.":"⚠️ L'imagerie historique sert uniquement de fond de comparaison visuelle : le programme n'en déduit rien sous terre.",
