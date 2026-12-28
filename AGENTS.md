@@ -429,3 +429,5 @@ ChatGPT 2026-12-28 #8143864873: touch help in 22 languages, regression check for
 ChatGPT chatgpt/lang-fa 2026-12-28: survey descriptions only, remaining localization pending.
 ChatGPT chatgpt/lang-th 2026-12-28: survey descriptions only, remaining localization pending.
 ChatGPT chatgpt/lang-hi 2026-12-28: survey descriptions only, remaining localization pending.
+
+ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL and overflow in tests/survey_labels_ur.py.
