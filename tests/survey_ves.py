@@ -16,6 +16,14 @@ with sync_playwright() as pw:
     assert page.locator('#bootPct').text_content().strip() == '100%'
     page.evaluate("enterApp('new_gps'); HELP.set({on:false})")
     for lang in ('ar','en'):
+        page.evaluate("l=>{setLanguage(l);openSettings('arrays')}",lang)
+        assert page.locator('.ag-grid [data-work-guide]').count()==page.locator('.ag-grid canvas').count()>0
+        assert page.evaluate("""()=>Object.values(SP_PRESETS).every(p=>{
+            const k=recommendWork(p).arr;
+            const box=document.querySelector('.ag-grid [data-work-guide="'+k+'"]');
+            return box && box.textContent.includes(workText(p.i)) && box.textContent.includes(surveyText(S.grid.on?2:1));
+        })""")
+        page.evaluate('closeModal(true)')
         page.evaluate("l=>{setLanguage(l);document.querySelector('[data-help-key=workTypes]').click()}",lang)
         assert page.locator('[data-work]').count()==22
         assert page.locator('#btnSurveyMethods').count()==1

@@ -1949,11 +1949,11 @@ const ARR_GUIDE = (() => {
   }
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
-  function words(k, note){ const g = info(k); return `${roles(k)}${distHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
+  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
   const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><canvas data-ag="${k}"></canvas><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
-    const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit].join(), box = el('fvGInfo');
+    const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit, S.grid.on, document.documentElement.lang].join(), box = el('fvGInfo');
     if(!sel.options.length && window.ERT_LIBRARY) sel.innerHTML = '<option value="">المصفوفة الحالية</option>' + Object.keys(G).map(k => `<option value="${k}">${nm(k)}</option>`).join('');
     if(!el('fvGSpeed')) sel.closest('label').insertAdjacentHTML('afterend', speedSel('fvGSpeed')); if(sel.value !== pick) sel.value = pick; if(box._k !== key){ box._k = key; box.innerHTML = words(w.k, pick && pick !== S.arr); }
   }
@@ -10393,6 +10393,25 @@ const SP_PRESETS = {
 };
 const workM = d => d + ' ' + ({ ar:'م', ru:'м', uk:'м' }[document.documentElement.lang] || 'm'); // the unit in the language of the screen
 const workText = i => (WORK_LABELS[document.documentElement.lang] || WORK_LABELS.en)[i];
+function workMethodBox(k){
+  const ar=document.documentElement.lang==='ar';
+  const primary=[],other=[];
+  for(const p of Object.values(SP_PRESETS)){
+    const choice=recommendWork(p);
+    if(choice.arr===k)primary.push(workText(p.i));
+    else if(choice.alt===k)other.push(workText(p.i));
+  }
+  const names=xs=>xs.join(ar?'، ':', ');
+  const note=ar?'حسب إعدادات المحاكاة الحالية':'Based on current simulation settings';
+  const mode=surveyText(S.grid.on?2:1);
+  return `<aside data-raw="1" data-work-guide="${k}" style="padding:8px;border:1px solid #5287aa;border-radius:9px;overflow-wrap:anywhere">
+    <strong>${surveyText(0)}</strong> · ${mode}
+    <div>${note}</div>
+    ${primary.length?'<div>'+workText(15)+' · '+names(primary)+'</div>':''}
+    ${other.length?'<div>'+workText(18)+' · '+names(other)+'</div>':''}
+    ${!primary.length&&!other.length?(ar?'لا يوجد ترشيح لهذا الترتيب في الإعدادات الحالية.':'No matching work presets for this configuration.'):''}
+  </aside>`;
+}
 function recommendWork(p){
   const d = p.depth, N = +document.getElementById('selCount').value;
   const lib = ERT_LIBRARY;
@@ -14472,6 +14491,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','عرض وضع المسح والأعمال المرتبطة بجوار رسم المصفوفة','Show current survey geometry and related work alongside array diagrams'],
     ['2026-12-28','فتح طرق المسح من قائمة الأعمال والعودة إليها','Open survey methods from work types and return to the list'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
