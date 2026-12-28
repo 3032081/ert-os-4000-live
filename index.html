@@ -10372,6 +10372,7 @@ function _applyBackupPayload(payload){
 function restoreDatedBackup(idx){
   const bk = getDatedBackupsList()[idx];
   if(!bk || !_applyBackupPayload(bk)) return;
+  openSettings('backup_reset');
   const box = document.getElementById('backupResetMsg');
   if(box){ box.style.display = 'block'; box.textContent = `✅ تمت استعادة نسخة "${bk.label || ''}" بتاريخ ${bk.stamp}.`; }
 }
