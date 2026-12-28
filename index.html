@@ -9812,6 +9812,29 @@ function dockSync(){
     if(b._h !== h + side + len){ b._h = h + side + len; b.innerHTML = h; const sp = b.lastChild; for(let k = .95; k > .6 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1); k -= .05) sp.style.fontSize = k.toFixed(2) + 'em'; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = side;
     if(open){ dockApplySize(id); dockSyncHandles(id); } else dockSyncHandles(id);
   });
+  clearDockOverlap();
+}
+// Measure the rendered text after map toggles and localization, in screen pixels.
+// Translate only when the unshifted status strip actually intersects a grip.
+function clearDockOverlap(){
+  const bar=document.querySelector('.float-top'), pill=bar?.querySelector('.pill-bar');
+  if(!pill) return;
+  bar.style.translate='';
+  const p=pill.getBoundingClientRect();
+  if(!p.width || !p.height) return;
+  let dy=0;
+  for(const {btn} of Object.values(DOCK)){
+    const el=dockEl(btn);
+    if(el?.dataset.side!=='top') continue;
+    const r=el.getBoundingClientRect();
+    if(r.left<p.right && r.right>p.left && r.top<p.bottom && r.bottom>p.top)
+      dy=Math.max(dy,r.bottom-p.top+4);
+  }
+  if(dy) bar.style.translate='0 '+Math.ceil(dy/SCR.zoomOf(bar))+'px';
+}
+if(window.ResizeObserver){
+  const ro=new ResizeObserver(clearDockOverlap);
+  for(const el of document.querySelectorAll('.float-top,.float-top .pill-bar,#mapQuickBar')) ro.observe(el);
 }
 (function(){
   const app = document.querySelector('.app'); let sv = {}; try{ sv = JSON.parse(localStorage.getItem('ert_os_dock_v1')) || {}; }catch(_){}
@@ -10110,7 +10133,7 @@ const HELP = (() => {
   let cur = null, tm = 0, end = 0, watch = 0, at = [0, 0], shown = false, byKey = false, hold = 0, swallow = false, hid = [], calls = null;
   const box = () => { let e = document.getElementById('helpBubble'); if(!e){ e = document.createElement('div'); e.id = 'helpBubble'; e.setAttribute('role', 'tooltip'); e.setAttribute('data-raw', '1'); e.innerHTML = '<b></b><span></span><i></i>'; document.body.appendChild(e); } return e; };
   const lang = () => document.documentElement.lang || 'ar';
-  const pick = (v, key, own) => lang() === 'ar' ? v[0] : (T()[own] || {})[key] || v[1];
+  const pick = (v, key, own) => lang() === 'ar' ? v[0] : (T()[own] || {})[key] || T().extra?.[own]?.[key] || v[1];
   // which line of the table belongs to this control
   function keyOf(e){
     const K = T().keys; if(e.dataset.helpKey) return e.dataset.helpKey;
@@ -14542,6 +14565,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','شرح محاذاة الخط وتجنب تداخل شريط الحالة','Line alignment help and dock clearance'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
