@@ -5161,7 +5161,7 @@ function drawGeoDepthOverlay(){
       const e0 = S.electrodes[i], e1 = S.electrodes[i+1];
       let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
       for(let iz=0; iz<rows; iz++){
-        const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
+        const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) * S.volSliceZ / 2;
         if(!isCellMeasured(xN, zNm)) continue;
         const rho = shownRho(xN, zNm);
         if(S.isoOnly && !isOddRho(rho, zNm)) continue;
@@ -5182,7 +5182,7 @@ function drawGeoDepthOverlay(){
           const p1 = offsetLL(e1.lat, e1.lon, (bearingLL(e0,e1)+90)%360, side * halfW);
           let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
           for(let iz=0; iz<rows; iz++){
-            const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) / 2;
+            const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) * S.volSliceZ / 2;
             if(!isCellMeasured(xN, zNm)) continue;
             const rho = evalVolume(xN, side * 0.42, zNm);
             const a0 = projUG(p0.lat, p0.lon, zN0 * zShow), a1 = projUG(p1.lat, p1.lon, zN0 * zShow);
@@ -15934,6 +15934,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','تصحيح عمق عينات المقطع والمجسم تحت الخريطة','Match map overlay samples to visible depth'],
     ['2026-12-28','ترجمة أوصاف طرق المسح (fa)','Survey method descriptions (fa)'],
     ['2026-12-28','ترجمة أوصاف طرق المسح (th)','Survey method descriptions (th)'],
     ['2026-12-28','ترجمة أوصاف طرق المسح (hi)','Survey method descriptions (hi)'],
