@@ -8246,6 +8246,12 @@ function openModal(id){
       </div>
       <div class="card" style="border-color:rgba(248,113,113,.65);gap:9px;margin-top:8px">
         <div class="card-h" style="color:#fca5a5"><span>⚠️ استعادة ضبط الإعدادات وضبط المصنع</span></div>
+        <div class="row" style="gap:6px;align-items:center">
+          <div style="position:relative;flex:1;display:flex;align-items:center">
+            <input id="inpFactoryResetPin" type="password" placeholder="الرقم السري الخاص بالعميل أو المصنع (مطلوب لضبط المصنع)" style="width:100%;padding-inline-end:34px">
+            <button type="button" id="btnToggleFrPin" onclick="togglePassVis('inpFactoryResetPin','btnToggleFrPin')" style="position:absolute;inset-inline-end:6px;background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:14px">👁️</button>
+          </div>
+        </div>
         <div class="grid2" style="gap:8px">
           <button type="button" onclick="resetSettingsKeepData()" class="btn btn-gold">↺ استعادة ضبط الإعدادات (مع حفظ المسوحات)</button>
           <button type="button" onclick="factoryResetAllData()" class="btn btn-red">🧨 ضبط المصنع الكامل (مسح كل البيانات)</button>
@@ -10414,15 +10420,24 @@ function resetSettingsKeepData(){
   if(box){ box.style.display = 'block'; box.textContent = '✅ تمت استعادة ضبط الإعدادات الافتراضية مع الحفاظ على المسوحات والدبابيس والنسخ المحفوظة.'; }
   setStatus('↺ تمت استعادة ضبط الإعدادات');
 }
-function factoryResetAllData(){
-  if(!window._factoryResetArm){
-    window._factoryResetArm = true;
-    const box = document.getElementById('backupResetMsg');
-    if(box){ box.style.display = 'block'; box.style.borderColor = '#ef4444'; box.style.color = '#fca5a5'; box.textContent = '⚠️ تحذير: سيؤدي ضبط المصنع لمسح كل الإعدادات والمسوحات والدبابيس! اضغط «ضبط المصنع الكامل» مرة أخرى للتأكيد.'; }
-    setTimeout(() => { window._factoryResetArm = false; }, 8000);
+async function factoryResetAllData(){
+  const pin = (document.getElementById('inpFactoryResetPin')?.value || '').trim();
+  const box = document.getElementById('backupResetMsg');
+  const showErr = m => {
+    if(box){ box.style.display = 'block'; box.style.borderColor = '#ef4444'; box.style.color = '#fca5a5'; box.textContent = m; }
+    setStatus(m);
+  };
+  if(!pin){
+    showErr('⚠️ أدخل الرقم السري الخاص بالعميل أو المصنع أولاً لإتمام ضبط المصنع.');
     return;
   }
-  window._factoryResetArm = false;
+  const lc = typeof getLockCfg === 'function' ? getLockCfg() : { users:[] };
+  const clientOk = (lc.users || []).some(x => x.pass && x.pass === pin);
+  const factoryOk = clientOk ? true : await isFactoryPin(typeof pinTxt === 'function' ? pinTxt(pin) : pin);
+  if(!clientOk && !factoryOk){
+    showErr('⛔ الرقم السري غير صحيح — لم يتم مسح أي بيانات.');
+    return;
+  }
   try{
     const ks = [];
     for(let i = 0; i < localStorage.length; i++){
