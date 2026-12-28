@@ -7093,7 +7093,7 @@ Object.assign(ERT_HELP.uk,{"#btnWgToggle":"Показати або сховат�
 Object.assign(ERT_HELP.vi,{"#btnWgToggle":"Hiện hoặc ẩn thẻ loại công việc và lý thuyết"});
 Object.assign(ERT_HELP.ru,{"#btnWgToggle":"Показать или скрыть карточку вида работ и теории"});
 Object.assign(ERT_HELP.el,{"#btnWgToggle":"Εμφάνιση ή απόκρυψη κάρτας εργασίας και θεωρίας"});
-Object.assign(ERT_HELP.el, {"mapSources": "Επιλογή πηγής χάρτη, ιστορικών δορυφορικών εικόνων Esri Wayback (κατά έτος) και συνδέσμων Google Earth και CORONA Atlas 1960–1972."});
+Object.assign(ERT_HELP.el, {"mapSources": "Επιλέξτε πηγή χάρτη ή συγκρίνετε ιστορικές εικόνες (Esri Wayback / Google Earth / CORONA)."});
 
 Object.assign(ERT_HELP.keys, {
   "#btnColorPal": [
