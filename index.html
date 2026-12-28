@@ -9863,7 +9863,7 @@ function saveCurrentSurvey(){
   setStatus(`💾 تم حفظ الملف "${name}" ومواقع ${S.electrodes.length} قطب في ملفات ${S.currentUser?.user || 'الجهاز'}`);
 }
 function loadSavedSurvey(idx){
-  const f = getSavedFiles()[idx]; if(!f) return;
+  const f = getSavedFiles()[idx]; if(!f) return false;
   S.scanning = false; stashUnsaved(); S.shiftM = f.shiftM || 0;
   S.startLat=f.startLat; S.startLon=f.startLon; S.azDeg=f.azDeg; S.unit=f.unit; S.spacingVal=f.spacingVal;
   S.targetDepthM=f.targetDepthM; S.tonMs=f.tonMs; S.stacks=f.stacks;
@@ -9881,15 +9881,16 @@ function loadSavedSurvey(idx){
   syncScanBtns(); gridFit(); saveLastSession();
   updateQualityBar(); drawAllMapLayers(); drawMiniSection(); closeModal(true);
   setStatus(`📂 تم فتح المسح المحفوظ "${f.name}"`);
+  return true;
 }
 function deleteSavedSurvey(idx){
   const list = getSavedFiles(); list.splice(idx, 1);
   localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list));
   openModal('files');
 }
-function exportSavedCsv(idx){ loadSavedSurvey(idx); exportCsv(); }
-function exportSavedKml(idx){ loadSavedSurvey(idx); exportKml(); }
-function openSavedAiReport(idx){ loadSavedSurvey(idx); openModal('ai_report'); }
+function exportSavedCsv(idx){ if(!loadSavedSurvey(idx)) return; exportCsv(); }
+function exportSavedKml(idx){ if(!loadSavedSurvey(idx)) return; exportKml(); }
+function openSavedAiReport(idx){ if(!loadSavedSurvey(idx)) return; openModal('ai_report'); }
 
 function getLockCfg(){
   try{ return Object.assign({ lockEnabled:false, users:[] }, JSON.parse(localStorage.getItem('ert_os_lock_v1') || '{}')); }
@@ -13042,7 +13043,7 @@ async function shareAiReportSocial(channel){
 }
 
 function printSavedSurvey(idx){
-  loadSavedSurvey(idx);
+  if(!loadSavedSurvey(idx)) return;
   exportAiPdfReport();
 }
 
@@ -16021,6 +16022,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   const LOG = [
     ['2026-12-28','تصحيح عدد الفواصل ووحدة طول الخط في التقرير','Use electrode intervals and selected units in report lengths'],
     ['2026-12-28','إزالة زر المسح المكرر والإبقاء على مدخل الأعمال','Keep a single survey methods button inside work types'],
+    ['2026-12-28','منع تصدير المسح الحالي عند غياب الملف المختار','Stop saved-file actions when loading fails'],
     ['2026-12-28','مطابقة مسافات الشرح مع عدد الأقطاب','Match guide distances to electrode count'],
     ['2026-12-28','تصحيح عمق عينات المقطع والمجسم تحت الخريطة','Match map overlay samples to visible depth'],
     ['2026-12-28','ترجمة أوصاف طرق المسح بالأردية','Survey method descriptions (ur)'],
