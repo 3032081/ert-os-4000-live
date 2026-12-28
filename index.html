@@ -972,7 +972,6 @@ const SCR = (() => {
             <span data-survey-label="0" data-raw="1">طريقة المسح</span>
             <div style="display:flex;gap:4px">
               <select id="selSurveyMethod" data-help-key="surveyMethods" onchange="onSurveyMethodSelect(this)" style="flex:1;min-width:0"></select>
-              <button id="btnSurveyMethods" type="button" class="btn btn-purp" style="padding:0 9px;min-height:34px;flex-shrink:0" data-help-key="surveyMethods" onclick="openModal('surveyMethods')" title="طريقة المسح">🧭</button>
             </div>
           </label>
         </div>
@@ -9864,7 +9863,7 @@ function saveCurrentSurvey(){
   setStatus(`💾 تم حفظ الملف "${name}" ومواقع ${S.electrodes.length} قطب في ملفات ${S.currentUser?.user || 'الجهاز'}`);
 }
 function loadSavedSurvey(idx){
-  const f = getSavedFiles()[idx]; if(!f) return;
+  const f = getSavedFiles()[idx]; if(!f) return false;
   S.scanning = false; stashUnsaved(); S.shiftM = f.shiftM || 0;
   S.startLat=f.startLat; S.startLon=f.startLon; S.azDeg=f.azDeg; S.unit=f.unit; S.spacingVal=f.spacingVal;
   S.targetDepthM=f.targetDepthM; S.tonMs=f.tonMs; S.stacks=f.stacks;
@@ -9882,15 +9881,16 @@ function loadSavedSurvey(idx){
   syncScanBtns(); gridFit(); saveLastSession();
   updateQualityBar(); drawAllMapLayers(); drawMiniSection(); closeModal(true);
   setStatus(`📂 تم فتح المسح المحفوظ "${f.name}"`);
+  return true;
 }
 function deleteSavedSurvey(idx){
   const list = getSavedFiles(); list.splice(idx, 1);
   localStorage.setItem(userKey('ert_os_saved_files_v1'), JSON.stringify(list));
   openModal('files');
 }
-function exportSavedCsv(idx){ loadSavedSurvey(idx); exportCsv(); }
-function exportSavedKml(idx){ loadSavedSurvey(idx); exportKml(); }
-function openSavedAiReport(idx){ loadSavedSurvey(idx); openModal('ai_report'); }
+function exportSavedCsv(idx){ if(!loadSavedSurvey(idx)) return; exportCsv(); }
+function exportSavedKml(idx){ if(!loadSavedSurvey(idx)) return; exportKml(); }
+function openSavedAiReport(idx){ if(!loadSavedSurvey(idx)) return; openModal('ai_report'); }
 
 function getLockCfg(){
   try{ return Object.assign({ lockEnabled:false, users:[] }, JSON.parse(localStorage.getItem('ert_os_lock_v1') || '{}')); }
@@ -12878,7 +12878,7 @@ function buildAiReportHtml(cm, ai){
         <div><b>📞 رقم الهاتف:</b> ${cm.clientPhone || '—'}</div>
         <div><b>📍 الموقع / المشروع:</b> ${cm.siteName || 'مسح ميداني'}</div>
         <div><b>👷 المهندس المشرف:</b> ${cm.engineer || '—'}</div>
-        <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب × ${fmtD(spM())} = ${Lm.toFixed(1)} m</div>
+        <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب • (${S.count} − 1) × ${fmtD(spM())} = ${fmtD(Lm)}</div>
         <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM} m • ${arrName}</div>
         ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
       </div>
@@ -12898,7 +12898,7 @@ function buildAiReportHtml(cm, ai){
         <thead><tr><th>المعيار الفني</th><th>القيمة المضبوطة</th><th>الدلالة الهندسية</th></tr></thead>
         <tbody>
           <tr><td>نوع المصفوفة (Array)</td><td class="mono"><b>${arrName}</b></td><td>توزيع شامل لثنائيات القطب لتغطية أفقية ورأسية كاملة</td></tr>
-          <tr><td>عدد الأقطاب والمسافة (a)</td><td class="mono"><b>${S.count} قطب × ${fmtD(spM())}</b></td><td>طول خط المسح الإجمالي ${Lm.toFixed(1)} متر</td></tr>
+          <tr><td>عدد الأقطاب والمسافة (a)</td><td class="mono"><b>${S.count} قطب • (${S.count} − 1) × ${fmtD(spM())}</b></td><td>طول خط المسح الإجمالي ${fmtD(Lm)}</td></tr>
           <tr><td>العمق المستهدف / الفعلي</td><td class="mono"><b>${S.targetDepthM}m / ${effDepth().toFixed(1)}m</b></td><td>نطاق الاختراق الجيوفيزيائي الفعال تحت سطح الأرض</td></tr>
           <tr><td>مدة الحقن (T_on) والتكديس</td><td class="mono"><b>${S.tonMs} ms × ${S.stacks}</b></td><td>نبضة ثنائية (+T_on / IP / -T_on) لإلغاء جهد الاستقطاب الذاتي</td></tr>
           <tr><td>زاوية الخط (Azimuth)</td><td class="mono"><b>${S.azDeg}°</b></td><td>اتجاه خط المسح الجيوديسي من نقطة البداية إلى النهاية</td></tr>
@@ -13043,7 +13043,7 @@ async function shareAiReportSocial(channel){
 }
 
 function printSavedSurvey(idx){
-  loadSavedSurvey(idx);
+  if(!loadSavedSurvey(idx)) return;
   exportAiPdfReport();
 }
 
@@ -16020,6 +16020,10 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','تصحيح عدد الفواصل ووحدة طول الخط في التقرير','Use electrode intervals and selected units in report lengths'],
+    ['2026-12-28','إزالة زر المسح المكرر والإبقاء على مدخل الأعمال','Keep a single survey methods button inside work types'],
+    ['2026-12-28','منع تصدير المسح الحالي عند غياب الملف المختار','Stop saved-file actions when loading fails'],
+    ['2026-12-28','تعرّف المساعد على الشرطات المختلفة في أسماء المصفوفات','Recognize Unicode dashes in array questions'],
     ['2026-12-28','مطابقة مسافات الشرح مع عدد الأقطاب','Match guide distances to electrode count'],
     ['2026-12-28','تصحيح عمق عينات المقطع والمجسم تحت الخريطة','Match map overlay samples to visible depth'],
     ['2026-12-28','ترجمة أوصاف طرق المسح بالأردية','Survey method descriptions (ur)'],
@@ -16888,7 +16892,7 @@ window.ERT_AI_VOICE = (() => {
     ]
   };
   function known(q){
-    const w = WORDS[document.documentElement.lang], t = q.toLowerCase();
+    const w = WORDS[document.documentElement.lang], t = q.toLowerCase().replace(/[‐‑‒–—−]/g, '-');
     return w && !/[\u0600-\u06ff]/.test(t) ? w.reduce((o, [a, b]) => o.replace(a, b), t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFKC')) : t; // NFKC joins the Korean and Japanese letters again and makes full-width digits normal
   }
 
