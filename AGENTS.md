@@ -400,3 +400,5 @@ Navigation phase: work hub opens all ten survey entries and supports return. No 
 Work guide 2026-12-28: show line/grid state and reverse lookup of existing recommendWork primary and alternate choices. No automatic new method assignments or field approval.
 
 Survey lesson 2026-12-28: ten bilingual schematic cards in Settings, no hardware control or method assignment. Reviewed general background https://www.epa.gov/environmental-geophysics/electrical-resistivity. Work-specific validation still pending.
+
+ChatGPT 2026-12-28 #8134002725: conditional geometry hints for 22 simulation presets, survey_ves checks. Site-specific selection and validation pending.

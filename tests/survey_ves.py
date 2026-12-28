@@ -16,6 +16,7 @@ with sync_playwright() as pw:
     assert page.locator('#bootPct').text_content().strip() == '100%'
     page.evaluate("enterApp('new_gps'); HELP.set({on:false})")
     for lang in ('ar','en'):
+        page.set_viewport_size({'width':390 if lang=='ar' else 1366,'height':844})
         page.evaluate("l=>{setLanguage(l);openSettings('home')}",lang)
         page.locator("button[onclick=\"openSettings('surveyLesson')\"]:visible").first.click()
         assert page.locator('[data-lesson] svg').count()==10
@@ -31,6 +32,10 @@ with sync_playwright() as pw:
         page.evaluate("l=>{setLanguage(l);document.querySelector('[data-help-key=workTypes]').click()}",lang)
         assert page.locator('[data-work]').count()==22
         assert page.locator('#btnSurveyMethods').count()==1
+        assert page.locator('[data-work] [data-geometry]').count()==22
+        for key, phrase in [('water','طبقات' if lang=='ar' else 'layers'),('gold','امتداد' if lang=='ar' else 'strike'),('void','جسم' if lang=='ar' else 'body')]:
+            assert phrase in page.locator(f'[data-work="{key}"] [data-geometry]').inner_text()
+        assert page.locator('[data-work=earthing] [data-geometry=earthing]').count()==1
         page.locator('.work-menu #btnSurveyMethods').click()
         assert page.locator('[data-method]').evaluate_all("els=>els.map(e=>e.dataset.method)") == ['line','grid','ves','profile','roll','timelapse','earthing','ip','sp','crosshole']
         page.locator('#backToWorks').click()

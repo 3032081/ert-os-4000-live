@@ -10455,7 +10455,8 @@ function recommendWork(p){
   const near = lib.pickArrays({ d, w:lib.PICK_W[p.shape]*d, shape:p.shape, N })
     .filter(q => q.k !== 'pole_dipole' && q.k !== 'pole_pole');
   const arr = p.fixedArray || near[0].k;
-  return { arr, alt:p.fixedArray ? null : near.find(q=>q.k!==arr)?.k };
+  const geometry=p===SP_PRESETS.earthing ? "earthing" : p.shape;
+  return { arr, geometry, alt:p.fixedArray ? null : near.find(q=>q.k!==arr)?.k };
 }
 function setWorkDepth(p, arr){
   const depth = document.getElementById('inpTargetDepth');
@@ -10528,16 +10529,23 @@ function onScenSelect(el){
   if(v.startsWith('work:')) chooseWork(v.slice(5));
   else rebuildSurvey(false);
 }
+function surveyHint(geometry){
+  const ar=document.documentElement.lang==='ar';
+  if(geometry==='earthing') return earthingText(0);
+  if(geometry==='layer') return ar?'سبر VES للطبقات المنتظمة جانبيًا، أو خط 2D لتتبّع تغيّرها':'VES for laterally uniform layers, or 2D along a change';
+  if(geometry==='vein') return ar?'خط 2D عمودي على امتداد منتظم، أو شبكة 3D لامتداد متغيّر':'2D across a uniform strike, or 3D for changing strike';
+  return ar?'شبكة 3D لجسم محدود، أو خط 2D إذا امتد بانتظام عموديًا على الخط':'3D for a local body, or 2D if uniform perpendicular to the line';
+}
 function workHub(t,b){
   t.textContent = workText(15);
   const cards = WORK_GROUPS.map(([color, keys], i)=>{
     const row = keys.split(' ').map(key=>{
-      const p = SP_PRESETS[key], arr = recommendWork(p).arr;
-      return `<button type="button" data-lockset data-help-key="chooseWork(" data-work="${key}" aria-pressed="${S.preset===key}" onclick="chooseWork('${key}')"><strong>${workText(p.i)}</strong><span dir="ltr"><bdi>${ERT_LIBRARY.sci[arr]}</bdi><small dir="auto">${workM(p.depth)}</small></span></button>`;
+      const p = SP_PRESETS[key], {arr,geometry} = recommendWork(p);
+      return `<button type="button" data-lockset data-help-key="chooseWork(" data-work="${key}" aria-pressed="${S.preset===key}" onclick="chooseWork('${key}')"><strong>${workText(p.i)}</strong><span dir="ltr"><bdi>${ERT_LIBRARY.sci[arr]}</bdi><small dir="auto">${workM(p.depth)}</small></span><span data-geometry="${geometry}" dir="auto">${surveyHint(geometry)}</span></button>`;
     });
     return `<section style="--c:${color}"><h3>${workText(30+i)}</h3>${row.join('')}</section>`;
   });
-  b.innerHTML = `<section data-raw="1" class="work-menu"><button type="button" class="btn btn-purp" id="btnSurveyMethods" data-help-key="surveyMethods" style="width:100%;white-space:normal;margin-bottom:8px" onclick="openModal('surveyMethods')">${surveyText(0)}</button><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div></section>`;
+  b.innerHTML = `<section data-raw="1" class="work-menu"><button type="button" class="btn btn-purp" id="btnSurveyMethods" data-help-key="surveyMethods" style="width:100%;white-space:normal;margin-bottom:8px" onclick="openModal('surveyMethods')">${surveyText(0)}</button><div class="work-head"><span>${workText(17)}</span><button type="button" class="btn" data-lockset data-help-key="workFull" onclick="chooseWork('full_matrix')">${workText(16)}</button></div><div class="hub work-grid">${cards.join('')}</div><footer style="font:12px system-ui;padding:8px" dir="auto">${document.documentElement.lang==='ar'?'شروط هندسة المسح فقط، والعمق افتراضي للمحاكاة':'Survey geometry only. Depth is a simulation preset.'} <bdi>M.H. Loke (2000), Electrical imaging surveys for environmental and engineering studies, §2.1 · pages.mtu.edu/~ctyoung/LOKENOTE.PDF</bdi></footer></section>`;
   const bg=document.getElementById('modalBg');
   bg.classList.add('open');
   b.querySelector('[aria-pressed=true], [data-work]:first-child')?.focus({preventScroll:true});
@@ -14528,6 +14536,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','شروط اختيار هندسة المسح في بطاقات الأعمال','Conditional survey geometry hints in work cards'],
     ['2026-12-28','باب شرح طرق المسح في الإعدادات','Illustrated survey methods guide in Settings'],
     ['2026-12-28','عرض وضع المسح والأعمال المرتبطة بجوار رسم المصفوفة','Show current survey geometry and related work alongside array diagrams'],
     ['2026-12-28','فتح طرق المسح من قائمة الأعمال والعودة إليها','Open survey methods from work types and return to the list'],
