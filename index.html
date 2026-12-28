@@ -483,7 +483,7 @@ const SCR = (() => {
     #fieldActionBar .btn{flex-shrink:0;white-space:nowrap;min-height:38px;padding:4px 11px;font-size:12.5px}
     #btnRunBelow{order:-3}#fieldActionBar>.row>.btn-purp{order:-2}#btnPauseBelow{order:-1}
     .mini-sec-h{padding:4px 6px}.mini-sec{height:205px}
-    .float-top{top:6px;left:6px;right:6px;flex-direction:column;flex-wrap:nowrap;gap:5px}
+    .float-top{top:6px;left:6px;right:auto;max-width:calc(100vw / var(--ui,1) - 12px);flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:5px}
     .float-top .pill-bar{max-width:100%}
     .taskbar-edge-btn{display:none!important}
     .drawer-edge-btn{top:105px;transform:none;width:24px;min-height:110px;padding:8px 2px;font-size:11px;border-start-end-radius:10px;border-end-end-radius:10px}
@@ -952,9 +952,15 @@ const SCR = (() => {
           <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:11px;min-height:32px">🌊 مياه جوفية</button>
           <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:11px;min-height:32px">⛏️ التعدين</button>
         </div>
-        <div class="grid2" style="gap:5px">
+        <div class="grid2" style="gap:5px;align-items:end">
           <button type="button" class="btn" style="white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
-          <button id="btnSurveyMethods" type="button" class="btn btn-purp" style="white-space:normal" data-help-key="surveyMethods" onclick="openModal('surveyMethods')">🧭 <span data-survey-label="0" data-raw="1">طريقة المسح</span></button>
+          <label style="display:grid;gap:3px;min-width:0;font-size:11px;color:#b4d5f5">
+            <span data-survey-label="0" data-raw="1">طريقة المسح</span>
+            <div style="display:flex;gap:4px">
+              <select id="selSurveyMethod" data-help-key="surveyMethods" onchange="onSurveyMethodSelect(this)" style="flex:1;min-width:0"></select>
+              <button id="btnSurveyMethods" type="button" class="btn btn-purp" style="padding:0 9px;min-height:34px;flex-shrink:0" data-help-key="surveyMethods" onclick="openModal('surveyMethods')" title="طريقة المسح">🧭</button>
+            </div>
+          </label>
         </div>
       </div>
 
@@ -1447,9 +1453,15 @@ const SCR = (() => {
               <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:10.5px;min-height:30px">🌊 مياه جوفية</button>
               <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:10.5px;min-height:30px">⛏️ التعدين</button>
             </div>
-          <div class="grid2" style="gap:4px">
+          <div class="grid2" style="gap:4px;align-items:end">
             <button type="button" class="btn" style="white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
-            <button type="button" class="btn btn-purp" style="white-space:normal" data-help-key="surveyMethods" onclick="openModal('surveyMethods')">🧭 <span data-survey-label="0" data-raw="1">طريقة المسح</span></button>
+            <label style="display:grid;gap:2px;min-width:0;font-size:10.5px;color:#b4d5f5">
+              <span data-survey-label="0" data-raw="1">طريقة المسح</span>
+              <div style="display:flex;gap:4px">
+                <select data-sync="selSurveyMethod" data-help-key="surveyMethods" onchange="syncFromMirror(this)" style="flex:1;min-width:0"></select>
+                <button type="button" class="btn btn-purp" style="padding:0 8px;min-height:30px;flex-shrink:0" data-help-key="surveyMethods" onclick="openModal('surveyMethods')" title="طريقة المسح">🧭</button>
+              </div>
+            </label>
           </div>
           </div>
 
@@ -10901,6 +10913,12 @@ function setWorkDepth(p, arr){
   syncAllMirrors();
   markPreset();
 }
+const WORK_METHOD_MAP = {
+  earthing:'earthing',
+  water:'ves', thermal:'ves', seawater:'ves',
+  seepage:'timelapse', grout:'timelapse', slide:'timelapse',
+  road:'profile', utility:'profile', corrosion:'profile'
+};
 function chooseWork(key){
   const reason = presetBlocked() || scanLocked();
   if(reason){ guardNote(reason); if(typeof buildScenSelects==='function') buildScenSelects(); return; }
@@ -10908,11 +10926,15 @@ function chooseWork(key){
   if(!p && key !== 'full_matrix') return;
   const choice = p ? recommendWork(p) : { arr:key };
   if(S.openModalId==='workTypes') closeModal(true);
-  if(p) S.preset = key;
+  if(p){
+    S.preset = key;
+    S.surveyMethod = WORK_METHOD_MAP[key] || (S.grid?.on ? 'grid' : 'line');
+  }
   setWorkDepth(p, choice.arr);
   if(p){
     const ss = document.getElementById('selScen');
     if(ss && ss.querySelector(`option[value="work:${key}"]`)){ ss.value = 'work:' + key; syncAllMirrors(); }
+    if(typeof buildSurveyMethodSelects==='function') buildSurveyMethodSelects();
   }
   const names = ERT_LIBRARY.sci;
   const title = p ? p.msg() : workText(16);
@@ -10921,6 +10943,36 @@ function chooseWork(key){
   setStatus(msg);
   guardNote(msg,true);
   saveLastSession();
+}
+function buildSurveyMethodSelects(){
+  if(typeof SURVEY_METHODS === 'undefined') return;
+  const lang = document.documentElement.lang || 'ar';
+  const isAr = lang === 'ar';
+  const groups = [
+    [isAr ? 'مسح 2D / 3D' : '2D / 3D Survey', '#38bdf8', ['line', 'grid']],
+    [isAr ? 'السبر والقطاع والتأريض' : 'Sounding, Profile & Earthing', '#fbbf24', ['ves', 'profile', 'roll', 'timelapse', 'earthing']],
+    [isAr ? 'دوائر خاصة (محاكاة)' : 'Special Circuits (Sim)', '#c084fc', ['ip', 'sp', 'crosshole']]
+  ];
+  const markup = groups.map(([lbl, col, keys]) => {
+    const opts = keys.map(k => {
+      const m = SURVEY_METHODS[k];
+      const txt = m ? (m.label ? m.label() : surveyText(m.i)) : k;
+      return `<option value="${k}" style="color:#f8fafc;background:#0f172a;font-weight:600">${txt}</option>`;
+    }).join('');
+    return `<optgroup label="━━ ${lbl} ━━" style="color:${col};background:#091120;font-weight:800">${opts}</optgroup>`;
+  }).join('');
+  const cur = S.surveyMethod || (S.grid?.on ? 'grid' : 'line');
+  document.querySelectorAll('#selSurveyMethod, select[data-sync="selSurveyMethod"]').forEach(sel => {
+    sel.innerHTML = markup;
+    sel.value = sel.querySelector(`option[value="${cur}"]`) ? cur : 'line';
+  });
+}
+function onSurveyMethodSelect(el){
+  const key = el?.value || 'line';
+  S.surveyMethod = key;
+  syncAllMirrors();
+  if(typeof updateWorkGuideCard === 'function') updateWorkGuideCard();
+  if(typeof SURVEY_METHODS !== 'undefined' && SURVEY_METHODS[key]) SURVEY_METHODS[key].run();
 }
 const WORK_GROUPS = [
   ['#f8c45f','gold mine clay quarry'],
@@ -10949,6 +11001,7 @@ function buildScenSelects(){
     sel.innerHTML = markup;
     sel.value = sel.querySelector(`option[value="${wantVal}"]`) ? wantVal : (S.scen || 'gold_void');
   });
+  if(typeof buildSurveyMethodSelects==='function') buildSurveyMethodSelects();
   if(typeof updateWorkGuideCard==='function') setTimeout(updateWorkGuideCard, 0);
 }
 function toggleWorkGuideCard(){

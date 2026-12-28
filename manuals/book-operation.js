@@ -865,5 +865,16 @@ ${ar ? descAr : descEn}
 + ${T('خطوات التنفيذ في البرنامج:', 'In-App Execution Steps:')} ${T(`اختر ${nE} قطباً ← اضبط a = ${sp} ← اختر ${arrNm} ← فحص الأقطاب ⚡ ← تشغيل المسح ▶ ← مراجعة الاستوديو والمنحنيات ← حفظ وتصدير حزمة ZIP.`, `Select ${nE} electrodes → set a = ${sp} → pick ${arrNm} → Check electrodes ⚡ → Run survey ▶ → verify Studio & Curves → Save & export ZIP bundle.`)}`);
   });
 
+  sections.push(`\n@@PAGEBREAK@@\n## ${T('الملحق هـ: الاختيار الذاتي لطريقة المسح حسب نوع العمل', 'Appendix E: Automatic Survey Method Selection by Work Type')}\n${T(
+    'عند اختيار أي نوع عمل من الـ 22 نوعاً، يضبط البرنامج ذاتياً: العمق المبدئي، والمصفوفة العلمية الأنسب، وطريقة المسح الموصى بها، مع إمكانية تغيير الطريقة يدوياً في أي وقت من قائمة «طريقة المسح»:',
+    'When you choose any of the 22 work types, the program automatically selects the initial depth, recommended scientific array, and recommended survey method (while allowing manual override from the Survey Method selector at any time):'
+  )}
+| ${T('نوع العمل', 'Work Type')} | ${T('طريقة المسح المختارة ذاتياً', 'Auto-Selected Survey Method')} | ${T('السبب العلمي والهندسي', 'Scientific & Engineering Rationale')}
+| ${T('مقاومية التربة للتأريض', 'Soil Earthing Resistivity')} | **${T('مقاومية التربة للتأريض (4 أوتاد)', 'Soil Earthing (4-Pin Wenner)')}** | ${T('قياس مباشر لـ 4 أوتاد متساوية لتصميم شبكة التأريض.', 'Direct 4-pin equal-spacing measurement for earthing grid design.')}
+| ${T('مياه جوفية / مياه حرارية / تداخل البحر', 'Groundwater / Thermal / Seawater')} | **${T('السبر الرأسي VES', 'Vertical Electrical Sounding (VES)')}** | ${T('تتبع تغير المقاومة رأسياً مع العمق لتحديد الطبقات الحاملة للمياه.', 'Tracks vertical resistivity change with depth to delineate aquifers.')}
+| ${T('تسرب السدود / حقن التربة / انزلاق المنحدرات', 'Dam Seepage / Grouting / Landslides')} | **${T('المسح المتكرر Time-lapse', 'Time-lapse Repeat Survey')}** | ${T('مقارنة نفس الخط عبر الزمن لرصد تغير الرطوبة أو الحقن.', 'Compares the same line over time to track seepage or grout spread.')}
+| ${T('الطرق والسكك / المواسير والأنفاق / التآكل', 'Roads / Utility Pipes / Corrosion')} | **${T('القطاع الأفقي Profiling', 'Horizontal Profiling')}** | ${T('عمق ثابت وحركة أفقية سريعة لرصد العروق والمواسير بطول المسار.', 'Fixed depth along the profile for fast lateral target detection.')}
+| ${T('التعدين والذهب / الفراغات / الأساسات / الآثار', 'Mining & Gold / Voids / Bedrock / Archaeology')} | **${T('خط ثنائي الأبعاد 2D (أو مربع 3D)', '2D Line (or 3D Square Grid)')}** | ${T('تصوير مقطعي كامل للأعماق والأجسام الشاذة (ويمكن التبديل لـ IP/SP عند توفر الدائرة).', 'Full 2D/3D cross-sectional imaging (switchable to IP/SP when special hardware is connected).')}`);
+
   return sections.join('\n\n');
 };
