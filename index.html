@@ -5422,7 +5422,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','المهام'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['W:safe','🛡️','الأمان REV228'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -7451,7 +7451,7 @@ function openModal(id){
       const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
       b.innerHTML = `<div class="hub">
         ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
-        ${_hubCard('tools','🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والاتصالات','rgba(245,158,11,.85)')}
+        ${_hubCard('tools','🧰','مهام التصوير والعمل','المنحنيات والجدول والأقطاب والمربعات والمجسم والمعايرة والتقارير','rgba(245,158,11,.85)')}
         ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
         ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
@@ -7460,12 +7460,18 @@ function openModal(id){
         ${_hubCard('ai_voice_cfg','🎙️','صوت المتحدث AI','ذكر/أنثى، رفيع/تخين، السرعة، وإعدادات آيفون وأندرويد','rgba(192,132,252,.82)')}
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
-        ${_hubCard('W:safe','🛡️','الأمان REV228','قفل العطل والرقم السري والفحص الأرضي','rgba(239,68,68,.75)')}
         ${_hubCard('surveyLesson','▤','شرح طرق المسح','توزيع الأقطاب ومسار المسح والقيود','#65e1d3')}
         ${_hubCard('arrays','📐','طريقة حقن المصفوفات','رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك','rgba(253,224,71,.75)')}
         ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
+        ${_hubCard('W:mcu','🔌','الاتصالات','توصيل الجهاز بالكابل أو لاسلكيًا','rgba(56,189,248,.85)')}
         ${_hubCard('google','📧','حساب Google','تسجيل الدخول ورفع الملفات على Drive','rgba(74,222,128,.6)')}
         ${_hubCard('offline','📡','العمل بدون إنترنت','تثبيت البرنامج ونسخة في ملف واحد','rgba(14,165,233,.6)')}
+        ${_hubCard('W:files','📂','الملفات والحفظ','حفظ المسح وفتحه وتصدير الملفات','rgba(251,191,36,.7)')}
+        ${_hubCard('W:saved_pins','🔖','الأماكن المحفوظة','الدبابيس والمواقع التي حفظتها','rgba(192,132,252,.82)')}
+        ${_hubCard('W:ai_voice','🎙️','المتحدث الذكي AI','اسأل بالصوت أو الكتابة واطلب خطة مسح','rgba(192,132,252,.82)')}
+        ${_hubCard('W:manual','📚','المكتبة والتعليمات','كتب التشغيل والصيانة والشرح','rgba(251,191,36,.7)')}
+        ${_hubCard('W:update','🔄','التحديث وحالة النظام','إصدار البرنامج وتحديثه','rgba(251,191,36,.7)')}
+        ${_hubCard('W:about','ℹ️','عنا','الشركة والبرنامج ورقم الإصدار','rgba(148,163,184,.6)')}
         ${_hubCard('W:power','⏻','الإيقاف والتشغيل','إيقاف الجهاز أو إعادة تشغيله أو التحديث','rgba(96,165,250,.6)')}
       </div>`;
     } else if(spg === 'lang'){
@@ -7863,9 +7869,8 @@ function openModal(id){
       </div>`;
       refreshTileStats();
     } else if(spg === 'tools'){
-      t.textContent = '🧰 المهام والتقارير والأدوات';
-      b.innerHTML = `${_backBar('🧰 المهام والتقارير وأدوات المسح')}<div class="hub">
-        <button type="button" onclick="openModal('files')" style="--c:rgba(251,191,36,.7)"><span>📂</span><b>الملفات والحفظ</b><small>حفظ المسح وفتحه وتصدير الملفات</small></button>
+      t.textContent = '🧰 مهام التصوير والعمل';
+      b.innerHTML = `${_backBar('🧰 مهام التصوير والعمل وضبطه')}<div class="hub">
         <button type="button" onclick="openModal('ai_report')" style="--c:rgba(192,132,252,.82)"><span>🤖</span><b>التقرير الذكي والمشاركة</b><small>تقرير كامل للطباعة والإرسال</small></button>
         <button type="button" onclick="openModal('crv')" style="--c:rgba(56,189,248,.85)"><span>📈</span><b>المنحنيات</b><small>رسوم القراءات مع العمق والمسافة</small></button>
         <button type="button" onclick="openModal('tbl')" style="--c:rgba(56,189,248,.85)"><span>📊</span><b>جدول القراءات</b><small>كل قراءة بأقطابها وقيمها</small></button>
@@ -7875,12 +7880,6 @@ function openModal(id){
         <button type="button" onclick="openModal('grid')" style="--c:rgba(192,132,252,.82)"><span>▦</span><b>مسح المربعات</b><small>مسح مساحة كاملة خطًا بخط</small></button>
         <button type="button" onclick="openModal('tomo')" style="--c:rgba(251,191,36,.7)"><span>🧊</span><b>المقطع والمجسم</b><small>صورة باطن الأرض من كل الاتجاهات</small></button>
         <button type="button" onclick="openModal('csv_read')" style="--c:rgba(56,189,248,.85)"><span>📥</span><b>قراءات حقيقية من CSV</b><small>فتح ملف قراءات من جهاز آخر</small></button>
-        <button type="button" onclick="openModal('saved_pins')" style="--c:rgba(192,132,252,.82)"><span>🔖</span><b>الأماكن المحفوظة</b><small>الدبابيس والمواقع التي حفظتها</small></button>
-        <button type="button" onclick="openModal('update')" style="--c:rgba(251,191,36,.7)"><span>🔄</span><b>التحديث وحالة النظام</b><small>إصدار البرنامج وتحديثه</small></button>
-        <button type="button" onclick="openModal('mcu')" style="--c:rgba(56,189,248,.85)"><span>🔌</span><b>الاتصالات</b><small>توصيل الجهاز بالكابل أو لاسلكيًا</small></button>
-        <button type="button" onclick="openModal('ai_voice')" style="--c:rgba(192,132,252,.82)"><span>🎙️</span><b>المتحدث الذكي AI</b><small>اسأل بالصوت أو الكتابة واطلب خطة مسح</small></button>
-        <button type="button" onclick="openModal('manual')" style="--c:rgba(251,191,36,.7)"><span>📚</span><b>المكتبة والتعليمات</b><small>كتب التشغيل والصيانة والشرح</small></button>
-        <button type="button" onclick="openModal('about')" style="--c:rgba(148,163,184,.6)"><span>ℹ️</span><b>عنا</b><small>الشركة والبرنامج ورقم الإصدار</small></button>
       </div>`;
     }
   } else if(id === 'mcu'){
