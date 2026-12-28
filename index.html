@@ -5762,7 +5762,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -7803,6 +7803,7 @@ function openModal(id){
         ${_hubCard('ai_voice_cfg','🎙️','صوت المتحدث AI','ذكر/أنثى، رفيع/تخين، السرعة، وإعدادات آيفون وأندرويد','rgba(192,132,252,.82)')}
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
+        ${_hubCard('backup_reset','💾','النسخ الاحتياطي وضبط المصنع','حفظ نسخة بالتواريخ، استعادة نسخة، وضبط الإعدادات والمصنع','rgba(34,197,94,.75)')}
         ${_hubCard('surveyLesson','▤','شرح طرق المسح','توزيع الأقطاب ومسار المسح والقيود','#65e1d3')}
         ${_hubCard('arrays','📐','طريقة حقن المصفوفات','رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك','rgba(253,224,71,.75)')}
         ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
@@ -8212,6 +8213,45 @@ function openModal(id){
         </div>
       </div>`;
       refreshTileStats();
+    } else if(spg === 'backup_reset'){
+      t.textContent = '💾 النسخ الاحتياطي وضبط المصنع';
+      const bks = getDatedBackupsList();
+      b.innerHTML = `${_backBar('💾 النسخ الاحتياطي واستعادة الإعدادات وضبط المصنع')}
+      <div class="card sky" style="gap:9px">
+        <div class="card-h" style="color:#7dd3fc"><span>💾 حفظ نسخة احتياطية بالتواريخ</span><span class="mono" style="font-size:11px;color:#86efac">${bks.length} نسخة محفوظة</span></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input id="inpBackupLabel" type="text" placeholder="اسم اختياري للنسخة (مثلاً: قبل تعديل الموقع)" style="flex:1 1 210px">
+          <button type="button" onclick="createDatedBackup(true)" class="btn btn-green">💾 حفظ نسخة الآن بالتاريخ + تنزيل ملف</button>
+          <button type="button" onclick="createDatedBackup(false)" class="btn btn-sky">📌 حفظ نسخة داخلية بالتاريخ فقط</button>
+        </div>
+        <div style="font-size:11.5px;color:#cbd5e1">تُحفظ كل نسخة بالتاريخ والوقت وتشمل الإعدادات، اللغة، الخطوط، الصوت، الدبابيس، والمسوحات.</div>
+      </div>
+      <div class="card gold" style="gap:9px;margin-top:8px">
+        <div class="card-h" style="color:var(--gold2)"><span>📥 استعادة نسخة (من التواريخ أو من ملف)</span></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <label class="btn btn-sky" style="cursor:pointer">📂 اختيار ملف نسخة (.json) للاستعادة<input type="file" accept=".json" onchange="restoreBackupFromFile(this)" style="display:none"></label>
+        </div>
+        <div style="max-height:190px;overflow:auto">
+          <table><thead><tr><th>التاريخ والوقت</th><th>الوصف</th><th>استعادة / تنزيل / حذف</th></tr></thead>
+          <tbody>${bks.length ? bks.map((bk, i) => `<tr>
+            <td class="mono" style="font-size:11px;color:#fde047">${bk.stamp}</td>
+            <td style="font-size:11.5px">${bk.label || 'نسخة احتياطية'}</td>
+            <td class="row" style="gap:4px;justify-content:center">
+              <button type="button" onclick="restoreDatedBackup(${i})" class="btn btn-green" style="min-height:28px;padding:2px 8px;font-size:11px">♻️ استعادة</button>
+              <button type="button" onclick="downloadDatedBackup(${i})" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:11px">⬇️</button>
+              <button type="button" onclick="deleteDatedBackup(${i})" class="btn btn-red" style="min-height:28px;padding:2px 8px;font-size:11px">🗑️</button>
+            </td>
+          </tr>`).join('') : '<tr><td colspan="3" style="color:#94a3b8">لا توجد نسخ محفوظة بالتاريخ بعد — اضغط «حفظ نسخة الآن» أعلاه</td></tr>'}</tbody></table>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(248,113,113,.65);gap:9px;margin-top:8px">
+        <div class="card-h" style="color:#fca5a5"><span>⚠️ استعادة ضبط الإعدادات وضبط المصنع</span></div>
+        <div class="grid2" style="gap:8px">
+          <button type="button" onclick="resetSettingsKeepData()" class="btn btn-gold">↺ استعادة ضبط الإعدادات (مع حفظ المسوحات)</button>
+          <button type="button" onclick="factoryResetAllData()" class="btn btn-red">🧨 ضبط المصنع الكامل (مسح كل البيانات)</button>
+        </div>
+        <div id="backupResetMsg" style="display:none;font-size:12px;padding:7px 9px;border-radius:8px;background:#081020;border:1px solid #38bdf8;color:#bae6fd"></div>
+      </div>`;
     } else if(spg === 'tools'){
       t.textContent = '🧰 مهام التصوير والعمل';
       b.innerHTML = `${_backBar('🧰 مهام التصوير والعمل وضبطه')}<div class="hub">
@@ -10289,6 +10329,109 @@ function loginAs(found, p, factory){ // the factory PIN is never remembered on t
   if(box) box.textContent = `👤 ${found.user} (${L10N.txt(found.role)}) • ` + (d ? `آخر استخدام (${d.savedAt}): ${d.count} قطب • عمق ${d.targetDepthM}m` : 'حساب جديد جاهز');
 }
 function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); applyFontSettings(FONT_DEF); setLanguage('ar'); openModal('settings'); }
+const DATED_BACKUPS_KEY = 'ert_dated_backups_v1';
+function getDatedBackupsList(){
+  try{ const a = JSON.parse(localStorage.getItem(DATED_BACKUPS_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
+}
+function _collectAllAppState(){
+  const kv = {};
+  for(let i = 0; i < localStorage.length; i++){
+    const k = localStorage.key(i);
+    if(!k || k === DATED_BACKUPS_KEY) continue;
+    if(k.startsWith('ert_')) kv[k] = localStorage.getItem(k);
+  }
+  return kv;
+}
+function createDatedBackup(alsoDownload){
+  const c = typeof getCurrentClockParts === 'function' ? getCurrentClockParts() : { isoDate: new Date().toISOString().slice(0,10), isoTime: new Date().toTimeString().slice(0,8) };
+  const stamp = `${c.isoDate} ${c.isoTime}`;
+  const label = (document.getElementById('inpBackupLabel')?.value || '').trim() || `نسخة ${c.isoDate}`;
+  const payload = { app:'ERT_OS_4000', type:'dated_backup', v:1, stamp, label, kv:_collectAllAppState() };
+  const list = getDatedBackupsList();
+  list.unshift(payload);
+  try{ localStorage.setItem(DATED_BACKUPS_KEY, JSON.stringify(list.slice(0, 20))); }catch(_){}
+  if(alsoDownload && typeof dl === 'function'){
+    dl(`ERT_Backup_${c.isoDate}_${c.isoTime.replace(/:/g,'-')}.json`, JSON.stringify(payload, null, 2));
+  }
+  setStatus(`💾 تم حفظ النسخة الاحتياطية بتاريخ ${stamp}`);
+  if(S.openModalId === 'settings' && S.settingsPage === 'backup_reset') openSettings('backup_reset');
+}
+function _applyBackupPayload(payload){
+  if(!payload || typeof payload.kv !== 'object') return false;
+  Object.keys(payload.kv).forEach(k => {
+    if(k.startsWith('ert_') && k !== DATED_BACKUPS_KEY && payload.kv[k] !== null){
+      try{ localStorage.setItem(k, payload.kv[k]); }catch(_){}
+    }
+  });
+  const cfg = getAppSettings();
+  if(typeof applyFontSettings === 'function') applyFontSettings(cfg);
+  if(typeof setLanguage === 'function') setLanguage(cfg.lang || 'ar');
+  setStatus(`♻️ تمت استعادة النسخة (${payload.stamp || ''}) بنجاح`);
+  return true;
+}
+function restoreDatedBackup(idx){
+  const bk = getDatedBackupsList()[idx];
+  if(!bk || !_applyBackupPayload(bk)) return;
+  const box = document.getElementById('backupResetMsg');
+  if(box){ box.style.display = 'block'; box.textContent = `✅ تمت استعادة نسخة "${bk.label || ''}" بتاريخ ${bk.stamp}.`; }
+}
+function downloadDatedBackup(idx){
+  const bk = getDatedBackupsList()[idx];
+  if(!bk || typeof dl !== 'function') return;
+  const fn = `ERT_Backup_${(bk.stamp || 'saved').replace(/[: ]/g,'_')}.json`;
+  dl(fn, JSON.stringify(bk, null, 2));
+}
+function deleteDatedBackup(idx){
+  const list = getDatedBackupsList();
+  list.splice(idx, 1);
+  try{ localStorage.setItem(DATED_BACKUPS_KEY, JSON.stringify(list)); }catch(_){}
+  openSettings('backup_reset');
+}
+function restoreBackupFromFile(inp){
+  const f = inp && inp.files && inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const p = JSON.parse(String(r.result || '{}'));
+      if(_applyBackupPayload(p)) openSettings('backup_reset');
+      else setStatus('⚠️ ملف النسخة غير صالح');
+    }catch(_){ setStatus('⚠️ تعذر قراءة ملف النسخة'); }
+  };
+  r.readAsText(f);
+}
+function resetSettingsKeepData(){
+  try{
+    localStorage.removeItem(userKey('ert_os_settings_v1'));
+    localStorage.removeItem('ert_os_sound_v2');
+    localStorage.removeItem('ert_os_clock_v1');
+    localStorage.removeItem('ert_os_help_v1');
+  }catch(_){}
+  applyFontSettings(FONT_DEF);
+  setLanguage('ar');
+  openSettings('backup_reset');
+  const box = document.getElementById('backupResetMsg');
+  if(box){ box.style.display = 'block'; box.textContent = '✅ تمت استعادة ضبط الإعدادات الافتراضية مع الحفاظ على المسوحات والدبابيس والنسخ المحفوظة.'; }
+  setStatus('↺ تمت استعادة ضبط الإعدادات');
+}
+function factoryResetAllData(){
+  if(!window._factoryResetArm){
+    window._factoryResetArm = true;
+    const box = document.getElementById('backupResetMsg');
+    if(box){ box.style.display = 'block'; box.style.borderColor = '#ef4444'; box.style.color = '#fca5a5'; box.textContent = '⚠️ تحذير: سيؤدي ضبط المصنع لمسح كل الإعدادات والمسوحات والدبابيس! اضغط «ضبط المصنع الكامل» مرة أخرى للتأكيد.'; }
+    setTimeout(() => { window._factoryResetArm = false; }, 8000);
+    return;
+  }
+  window._factoryResetArm = false;
+  try{
+    const ks = [];
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith('ert_')) ks.push(k);
+    }
+    ks.forEach(k => localStorage.removeItem(k));
+  }catch(_){}
+  location.reload();
+}
 const APP_BUILD_REV = '2026-12-28T11:00:00Z';
 async function checkForAppUpdates(autoPrompt){
   const box = document.getElementById('updateStatusBox');
