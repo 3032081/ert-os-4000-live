@@ -6931,7 +6931,7 @@ function openModal(id){
   if(S._modalKey !== key){ S._modalKey = key; b.scrollTop = 0; }
   document.getElementById('modalBackSettingsBtn').style.display = list ? 'inline-flex' : 'none';
   act.style.display = 'none'; if(box.classList.contains('wide') !== !!(inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes')) box.style.width = box.style.height = ''; /* the size given by hand belongs to its kind of window */ box.classList.toggle('wide', inSet || id === 'mcu' || id === 'manual' || id === 'ai_voice' || id === 'workTypes'); box.classList.toggle('in-set', inSet); box.classList.toggle('has-nav', list); box.classList.toggle('win', inSet && !['settings', 'mcu', 'manual', 'ai_voice'].includes(id));
-  if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
+  if(list) nav.innerHTML = SET_NAV.map(([k, i, n]) => `<button type="button" class="${k === S._setRoot ? 'on' : ''}" ${k==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${k}')"><span>${i}</span><b>${n}</b></button>`).join('');
   if(id === 'workTypes'){ workHub(t,b); return; }
   if(id === 'manual'){ if(window.ERT_LIBRARY) ERT_LIBRARY.open(t, b); bg.classList.add('open'); return; }
   if(id === 'ai_voice'){ if(window.ERT_AI_VOICE) ERT_AI_VOICE.open(t, b); bg.classList.add('open'); return; }
@@ -7136,7 +7136,7 @@ function openModal(id){
     const _backBar = () => ''; // the side list and the back button of the window do this now
     if(spg === 'home'){
       t.textContent = '⚙️ الإعدادات';
-      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
+      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
       b.innerHTML = `<div class="hub">
         ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
         ${_hubCard('tools','🧰','المهام','الملفات والتقارير والمكتبة والمتحدث AI والأمان والاتصالات','rgba(245,158,11,.85)')}
@@ -7293,7 +7293,7 @@ function openModal(id){
       t.textContent = '🖥️ الشاشة والجودة';
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
     } else if(spg === 'surveyLesson'){
-      t.textContent=document.documentElement.lang==='ar'?'شرح طرق المسح':'Survey methods guide';
+      t.textContent=L10N.txt('شرح طرق المسح');
       b.innerHTML=surveyLesson();
     } else if(spg === 'arrays'){
       t.textContent = '📐 طريقة حقن المصفوفات'; b.innerHTML = ARR_GUIDE.page(); ARR_GUIDE.run();
@@ -14559,6 +14559,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','مساعدة وترجمة باب المسح','Survey guide navigation help and translations'],
     ['2026-12-28','شرح محاذاة الخط وتجنب تداخل شريط الحالة','Line alignment help and dock clearance'],
     ['2026-12-28','شروط اختيار هندسة المسح في بطاقات الأعمال','Conditional survey geometry hints in work cards'],
     ['2026-12-28','باب شرح طرق المسح في الإعدادات','Illustrated survey methods guide in Settings'],
@@ -50747,6 +50748,9 @@ const L10N = (() => {
     "Open AI Voice": "Открыть голосового помощника",
     "Reset Defaults": "Сбросить настройки"
   } };
+  for(const [code,[title,detail]] of Object.entries({"fr":["Guide des méthodes de prospection","Disposition des électrodes, séquence et limites"],"es":["Guía de métodos de prospección","Disposición de electrodos, secuencia y límites"],"de":["Leitfaden zu Messverfahren","Elektrodenanordnung, Ablauf und Grenzen"],"tr":["Ölçüm yöntemleri kılavuzu","Elektrot düzeni, sıra ve sınırlar"],"ru":["Методы съёмки","Расстановка электродов, порядок и ограничения"],"zh":["测量方法指南","电极布置、顺序与限制"],"ja":["探査方法ガイド","電極配置、順序と制約"],"ko":["탐사 방법 안내","전극 배치, 순서 및 한계"],"pt":["Guia dos métodos de levantamento","Disposição dos eletrodos, sequência e limites"],"it":["Guida ai metodi di rilievo","Disposizione degli elettrodi, sequenza e limiti"],"nl":["Gids voor meetmethoden","Elektrodeopstelling, volgorde en beperkingen"],"pl":["Przewodnik po metodach pomiaru","Układ elektrod, kolejność i ograniczenia"],"id":["Panduan metode survei","Susunan elektrode, urutan dan batasan"],"uk":["Посібник із методів зйомки","Розташування електродів, порядок та обмеження"],"vi":["Hướng dẫn phương pháp khảo sát","Bố trí điện cực, trình tự và giới hạn"],"el":["Οδηγός μεθόδων διασκόπησης","Διάταξη ηλεκτροδίων, σειρά και περιορισμοί"]})){
+    if(OTHER[code]) Object.assign(OTHER[code],{'Survey methods guide':title,'Electrode layout, sequence and limitations':detail});
+  }
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k] });

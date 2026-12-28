@@ -404,3 +404,5 @@ Survey lesson 2026-12-28: ten bilingual schematic cards in Settings, no hardware
 ChatGPT 2026-12-28 #8134002725: conditional geometry hints for 22 simulation presets, survey_ves checks. Site-specific selection and validation pending.
 
 محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.
+
+2026-12-28 ChatGPT #8134002725: smoke 161571462219 missing guide navigation help and translations; both entry points use surveyMethods help, localized titles and descriptions. Retest pending.
