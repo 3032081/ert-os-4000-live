@@ -402,3 +402,5 @@ Work guide 2026-12-28: show line/grid state and reverse lookup of existing recom
 Survey lesson 2026-12-28: ten bilingual schematic cards in Settings, no hardware control or method assignment. Reviewed general background https://www.epa.gov/environmental-geophysics/electrical-resistivity. Work-specific validation still pending.
 
 ChatGPT 2026-12-28 #8134002725: conditional geometry hints for 22 simulation presets, survey_ves checks. Site-specific selection and validation pending.
+
+محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.

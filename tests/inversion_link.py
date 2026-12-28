@@ -32,12 +32,41 @@ async def main():
         Q = await quads('full_matrix')
         for e in (.02, .05): o = await inv(Q, noisy([250] * len(Q), e), e); check(f'uniform ground, noise {e:.0%}: no body', not o['bodies'])
         o = await inv(Q, noisy([app(q, contact(100, 1000, 7.5)) for q in Q], .02), .02); check('vertical contact: two halves, both marked as open at the side', len(strong(o)) == 2 and all('side' in q['open'] for q in strong(o)))
-        r = await pg.evaluate("""()=>{const out=[];let s=9;const u=()=>(s=s*16807%2147483647)/2147483647;selCount.value='16';for(const c of [...selScen.options].map(x=>x.value))for(const k of ['full_matrix','dipole','schlum','wenner']){selScen.value=c;selArray.value=k;rebuildSurvey(false);const was=JSON.stringify(S.readings),D=effDepth(),a=spM(),Q=S.readings.map(d=>[d.a,d.b,d.m,d.n]);
+        r = await pg.evaluate("""()=>{const out=[],seeds=new Map();let s=9;const u=()=>(s=s*16807%2147483647)/2147483647;selCount.value='16';for(const c of [...selScen.options].map(x=>x.value))for(const k of ['full_matrix','dipole','schlum','wenner']){selScen.value=c;selArray.value=k;rebuildSurvey(false);
+          // Replay the original noise realization for each alias of a physical model.
+          const tag=S.scen+':'+k;if(c.startsWith('work:')){if(!seeds.has(tag))throw Error(tag);s=seeds.get(tag)}else seeds.set(tag,s);
+          const was=JSON.stringify(S.readings),D=effDepth(),a=spM(),Q=S.readings.map(d=>[d.a,d.b,d.m,d.n]);
           const g=(x,z)=>evalSubsurface(Math.max(0,Math.min(1,x/15)),Math.min(1,z*a/D)),o=INV.run({N:16,quads:Q,rhoa:FWD.apparent(g,16,Q).map(v=>v*(1+.0226*Math.sqrt(-2*Math.log(u()))*Math.cos(6.2832*u()))),err:.0226,per:2});out.push([c,k,D/a,INV.bodies(o),was===JSON.stringify(S.readings)])}return out}""")
         WANT = {'gold_void': [(1, .64, .44), (0, .34, .36)], 'void': [(1, .5, .42)], 'water': [(0, .52, .5)]}
+        # Independent fixture: aliases must recover the same bodies as their reference ground.
+        models = {
+            "work:gold": "gold_void",
+            "work:void": "void",
+            "work:water": "water",
+            "work:mine": "gold_void",
+            "work:arch": "void",
+            "work:utility": "void",
+            "work:fracture": "void",
+            "work:bedrock": "gold_void",
+            "work:subsidence": "void",
+            "work:seawater": "water",
+            "work:seepage": "water",
+            "work:landfill": "water",
+            "work:slide": "water",
+            "work:quarry": "gold_void",
+            "work:clay": "water",
+            "work:agri": "water",
+            "work:road": "gold_void",
+            "work:tank": "void",
+            "work:grout": "void",
+            "work:thermal": "water",
+            "work:earthing": "water",
+            "work:corrosion": "water"
+        }
+        WANT.update({key: WANT[model] for key, model in models.items()})
         for c, k, D, B, same in r:
             B = [q for q in B if not q['weak']]; w = WANT[c]; hit = [any(q['high'] == bool(h) and abs(q['x'] / 15 - x) < .1 and abs(q['z'] / D - z) < .35 for q in B) for h, x, z in w]
-            need = 0 if (c, k) == ('water', 'wenner') else 1 if k in ('schlum', 'wenner') else len(w) # these two blur the second body of the first ground, and Wenner-Alpha the wide one
+            need = 0 if (models.get(c,c), k) == ('water', 'wenner') else 1 if k in ('schlum', 'wenner') else len(w) # these two blur the second body of the first ground, and Wenner-Alpha the wide one
             check(f'ground of the program {c}, {k}: its bodies and no other', same and sum(hit) >= need and len(B) == sum(hit), [('high' if q['high'] else 'low', round(q['x'], 1), round(q['z'], 1), round(q['ratio'], 1)) for q in B])
         r = await pg.evaluate("""()=>{let s=7;const u=()=>(s=s*16807%2147483647)/2147483647,F=ERT_LIBRARY.FIND,R={};let extra=0;for(const k in F.res){const Q=arrayQuads(k,16).map(q=>[q.a,q.b,q.m,q.n]);R[k]=F.body.map(([z,w])=>[1000,10].map(v=>[6,7.5,9].reduce((n,x0)=>{
           const r=FWD.apparent((x,y)=>Math.hypot(x-x0,y-z)<w/2?v:100,16,Q).map(q=>q*(1+.03*Math.sqrt(-2*Math.log(u()))*Math.cos(6.2832*u()))),b=INV.bodies(INV.run({N:16,quads:Q,rhoa:r,err:.03,per:2})).filter(q=>!q.weak&&!q.open.includes('layer')),h=b.some(q=>q.high===(v>100)&&Math.abs(q.x-x0)<1);extra+=b.length-h;return n+h},0)))}return [R,F.res,extra]}""")
