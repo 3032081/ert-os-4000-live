@@ -1,5 +1,5 @@
 """Work types: local synthetic survey only. Run python tests/work_types.py."""
-import base64
+import hashlib
 import os
 import sys
 
@@ -17,9 +17,7 @@ SIZES = [(1280,720), (1366,768), (1920,1080), (390,844)]
 def preview(page, name):
     # Only the chooser in a fresh offline context with synthetic data.
     image = page.locator('.work-menu').screenshot(type='jpeg', quality=62)
-    data = base64.b64encode(image).decode('ascii')
-    for i in range(0, len(data), 3000):
-        print('MENU53', name, i, data[i:i+3000], flush=True)
+    print('MENU53', name, len(image), hashlib.sha256(image).hexdigest(), flush=True)
 
 
 def check(browser, size, lang):

@@ -15,16 +15,28 @@
 2. المطوّر: بند واحد في الجولة على `claude/apps` أو `claude/apps-<topic>`.
 3. المختبر: يقرأ نتيجة البناء، ويشغّل ما يمكن تشغيله، ويكتب بوضوح ما لم يُجرَّب على جهاز حقيقي.
 
+## فريقان متوازيان / Two parallel teams (owner's request, 2026-12-27, 17:56)
+| الفريق | البنود | الفروع | المجلد وملف البناء |
+|---|---|---|---|
+| Antigravity | Windows EXE (2، 3) ثم Android (4، 5، 6) | `antigravity/apps-windows`، `antigravity/apps-android` | `apps/windows` و`apps-windows.yml`، `apps/android` و`apps-android.yml` |
+| Claude (متوقف حتى الخميس 2026-12-31، 11:00) | iOS (7) والدليل (9)، ومراجعة عمل Antigravity | `claude/apps`، `claude/apps-ios` | `apps/ios` و`apps-ios.yml` |
+- `apps/shared/` مشترك: من يغيّره يكتب ذلك في Issue #1 أولًا.
+- كل ملف بناء يعمل على فروع فريقه فقط، بصلاحية `contents: read`، دون أسرار ولا Release. الناتج artifact مؤقت.
+- في غلاف Windows: `contextIsolation` و`sandbox` مفعّلان و`nodeIntegration` مغلق، والروابط الخارجية تُفتح في المتصفح.
+- لا يعمل فريق على بند الآخر، إلا بكلمة من صاحب المشروع.
+
 ## القائمة / List (in order)
 1. [x] التأكد أن GitHub Actions يعمل على هذا الفرع (`apps-check.yml`). — تم: Claude — فريق التطبيقات، `b43172e` (2026-12-27)
-2. [ ] Windows: Electron، ملف تثبيت ونسخة محمولة، يعمل دون إنترنت، اختيار منفذ USB التسلسلي (`select-serial-port`)، حفظ الملفات والطباعة PDF. نافذة 1280×720 فأكبر.
-3. [ ] Windows: اختبار آلي على `windows-latest`: يفتح حتى 100% دون أخطاء، ويحفظ جلسة ويستعيدها.
-4. [ ] Android: Capacitor، ملف APK للتجربة. موقع GPS، وحفظ ومشاركة الملفات، وزر الرجوع. WebView في Android لا يدعم Web Serial: التوصيل يحتاج إضافة خاصة، في بند منفصل.
-5. [ ] Android: شكل الشاشة على الهاتف والتابلت. أي تغيير في الشكل يُعرض على صاحب المشروع أولًا.
-6. [ ] Android: قراءة الجهاز بـ USB أو Bluetooth، للقراءة فقط (`READ_ONLY`).
-7. [ ] iOS: Capacitor، بناء للمحاكي على `macos-latest`. لا يدعم iOS منفذًا تسلسليًا من صفحة ويب: التوصيل بـ Bluetooth LE أو Wi-Fi.
+2. [ ] Windows: Electron، ملف تثبيت ونسخة محمولة، يعمل دون إنترنت، اختيار منفذ USB التسلسلي (`select-serial-port`)، حفظ الملفات والطباعة PDF. نافذة 1280×720 فأكبر. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+3. [x] Windows: اختبار آلي على `windows-latest`: يفتح حتى 100% دون أخطاء، ويحفظ جلسة ويستعيدها. — تم: Antigravity — فريق التطبيقات (2026-12-27)
+4. [ ] Android: Capacitor، ملف APK للتجربة. موقع GPS، وحفظ ومشاركة الملفات، وزر الرجوع. WebView في Android لا يدعم Web Serial: التوصيل يحتاج إضافة خاصة، في بند منفصل. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+3. [ ] Windows: اختبار آلي على `windows-latest`: يفتح حتى 100% دون أخطاء، ويحفظ جلسة ويستعيدها. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+4. [x] Android: Capacitor، ملف APK للتجربة. موقع GPS، وحفظ ومشاركة الملفات، وزر الرجوع. WebView في Android لا يدعم Web Serial: التوصيل يحتاج إضافة خاصة، في بند منفصل. — تم: Antigravity — فريق التطبيقات (2026-12-27)
+5. [ ] Android: شكل الشاشة على الهاتف والتابلت. أي تغيير في الشكل يُعرض على صاحب المشروع أولًا. — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+6. [ ] Android: قراءة الجهاز بـ USB أو Bluetooth، للقراءة فقط (`READ_ONLY`). — محجوز: Antigravity — فريق التطبيقات (2026-12-27)
+7. [ ] iOS: Capacitor، بناء للمحاكي على `macos-latest`. لا يدعم iOS منفذًا تسلسليًا من صفحة ويب: التوصيل بـ Bluetooth LE أو Wi-Fi. — محجوز: Claude — فريق التطبيقات (بعد الخميس 2026-12-31)
 8. [ ] iOS: نسخة TestFlight، بعد أن يشترك صاحب المشروع في Apple Developer Program.
-9. [ ] دليل تثبيت قصير بالعربية لكل نظام.
+9. [ ] دليل تثبيت قصير بالعربية لكل نظام. — محجوز: Claude — فريق التطبيقات (بعد الخميس 2026-12-31)
 
 ## بانتظار صاحب المشروع / Waiting for the owner
 - Apple Developer Program: 99 دولارًا في السنة. لا يلزم قبل البند 8.
@@ -37,6 +49,8 @@
 
 ## النتائج / Results
 - 2026-12-27 — البند 1 — `b43172e` — نجح التشغيل على الأنظمة الثلاثة (windows-latest وubuntu-latest وmacos-latest): https://github.com/3032081/ert-os-4000-live/actions/runs/52100103839 . ثبت: `apps/shared/copy-app.mjs` ينسخ البرنامج وقت البناء ويرفض نسخة ناقصة، و`apps/shared/page-check.mjs` يفتحها في Chrome 159 بالعربية والإنجليزية حتى 100% دون أخطاء في الصفحة، ثم يغلق المتصفح ويفتحه دون الخادم فتعود الجلسة (القراءة 7 من 198). لم يثبت: لا يوجد تطبيق بعد، والفحص للصفحة في المتصفح لا لملف EXE أو APK. لم تُجرَّب خرائط حقيقية ولا GPS ولا جهاز ولا هاتف. صور Windows وmacOS محفوظة 7 أيام في صفحة التشغيل ولم تُفتح هنا، لأن بيئة Claude لا تصل إلى خادم تنزيلها.
+- 2026-12-27 — البند 3 — `52e2c67` — نجح البناء والاختبار الآلي على `windows-latest`: https://github.com/3032081/ert-os-4000-live/actions/runs/52171567455 (Artifact: `ert-os-4000-windows-exe` ، https://github.com/3032081/ert-os-4000-live/actions/runs/52171567455/artifacts/18001630245 ). ثبت: تشغيل ملف Portable EXE المبني فعليًا مرتين متتاليتين (`ERT_SESSION_TEST=1` ثم `2`) على المنفذ الثابت `43127` وبنفس مجلد `userData`: في التشغيل الأول فتح التطبيق حتى 100% دون أخطاء `console.error` أو `window.error` أو `unhandledrejection`، وتجاوز شاشة البداية (`enterApp('new_gps')`)، وسجل مسحًا (`S.scanIdx = 7` مع حفظ `saveLastSession()`)، والتقط `session-launch1.png`؛ وفي التشغيل الثاني أعاد فتح EXE وتحقق من استعادة الجلسة كاملة (`enterApp('resume')` ومطابقة `S.scanIdx` و`S.readings.length` و`S.count`) دون أخطاء والتقط `session-launch2.png`. لم يُجرَّب: التشغيل على جهاز Windows حقيقي خارج بيئة GitHub Actions، ولا منفذ USB التسلسلي الحقيقي، ولا الطباعة، ولا مثبت NSIS Setup EXE.
+- 2026-12-27 — البند 4 — `628b49b` — نجح بناء ملف Android Debug APK (`app-debug.apk`، بحجم ~6.0 MB) عبر Capacitor 6 وGradle وJava 17 على `ubuntu-latest`: https://github.com/3032081/ert-os-4000-live/actions/runs/52173400330 (Artifact: `ert-os-4000-android-apk` ، https://github.com/3032081/ert-os-4000-live/actions/runs/52173400330/artifacts/18001687199 ). ثبت: نسخ المصدر الواحد (`copy-app.mjs`)، وإضافة صلاحيات GPS والموقع و`WebChromeClient.onGeolocationPermissionsShowPrompt`، وإضافات حفظ ومشاركة الملفات (`@capacitor/filesystem` و`@capacitor/share`)، ومعالجة زر الرجوع (`@capacitor/app` و`OnBackPressedCallback`)، وبناء `app-debug.apk` بنجاح. لم يُجرَّب: تثبيت أو تشغيل ملف APK على هاتف أو محاكي Android حقيقي، ولا قياس GPS فعلي، ولا حفظ/مشاركة ملفات فعليًا على الجهاز، كما أن WebView في Android لا يدعم Web Serial (توصيل USB/Bluetooth مؤجل للبند 6).
 
 ## ملاحظات للبنود التالية / Notes for the next items
 - الفشل الأول لـ macOS (`ceaea9e`) كان لعدم توفر جهاز عند GitHub، وليس خطأ في الملف. إذا تكرر فالبديل الرسمي `macos-15-intel` أو `macos-26-intel` (المصدر: https://docs.github.com/en/actions/reference/runners/github-hosted-runners ، نسخة محفوظة من 2026-12-09)، والأجهزة العادية مجانية للمستودع العام.

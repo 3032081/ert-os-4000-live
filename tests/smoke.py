@@ -90,6 +90,10 @@ ASK = {
            ('gua selebar 2 m pada kedalaman 12 m', '(kedalaman 12 m • lebar 2 m'), ('terowongan dengan lebar 2 meter dan kedalaman 12 meter', '(kedalaman 12 m • lebar 2 m'), ('bijih tembaga pada 25,5 m', 'bijih logam dan sulfida (kedalaman 25.5 m'), ('dinding terkubur sedalam 4 m', 'ruang, dinding, dan bangunan terkubur (kedalaman 4 m'), ('Jelaskan konfigurasi Pole-Pole', 'Studi konfigurasi Pole-Pole'), ('konfigurasi kutub-dipol', 'Studi konfigurasi Pole-Dipole (Fwd + Rev)'), ('konfigurasi Wenner beta', 'Studi konfigurasi Wenner-Beta'),
            ('Ringkasan survei saat ini', 'Keadaan alat'), ('bagaimana survei saya', 'Keadaan alat'), ('Bandingkan semua konfigurasi', 'Panduan singkat'), ('konfigurasi apa yang terbaik', 'Panduan singkat'), ('Atasi elektroda merah dan RMS tinggi', 'Perawatan lapangan'), ('Atasi gangguan', 'Perawatan lapangan'), ('kunci gangguan', 'Perawatan lapangan'),
            ('keamanan dan tegangan', 'Keamanan listrik'), ('mikrokontroler', 'Jendela komunikasi'), ('jendela komunikasi', 'Jendela komunikasi'), ('Bagaimana cara mengekspor ke RES2DINV dan Surfer', 'Ekspor dan program'), ('mencetak laporan', 'Ekspor dan program'), ('huruf dan bahasa', 'Pengaturan, huruf'), ('persamaan apa', 'Hukum dan persamaan'), ('hukum Ohm', 'Hukum dan persamaan')],
+    'el': [('Θέλω να βρω χρυσό και χαλαζία σε βάθος 15 m', '(βάθος 15 m'), ('Θέλω να βρω κενό σε βάθος 20 μέτρα σε βράχο', 'κοιλότητες, σπήλαια και σήραγγες (βάθος 20 m'), ('υπόγεια ύδατα στα 45 μέτρα', 'υπόγεια ύδατα και υδροφορέας (βάθος 45 m'), ('ρήγμα, βάθος 30', 'ρωγμές, ρήγματα και κατεύθυνση πετρωμάτων (βάθος 30 m'),
+           ('σπήλαιο πλάτους 2 m σε βάθος 12 m', '(βάθος 12 m • πλάτος 2 m'), ('σήραγγα, πλάτος 2 μέτρα, βάθος 12 μέτρα', '(βάθος 12 m • πλάτος 2 m'), ('μετάλλευμα χαλκού στα 25,5 m', 'μεταλλικά ορυκτά και σουλφίδια (βάθος 25.5 m'), ('θαμμένοι τοίχοι σε βάθος 4 m', 'θαμμένοι θάλαμοι, τοίχοι και κατασκευές (βάθος 4 m'), ('Εξήγησε τη διάταξη Pole-Pole', 'Μελέτη της διάταξης Pole-Pole'), ('διάταξη πόλου-διπόλου', 'Μελέτη της διάταξης Pole-Dipole (Fwd + Rev)'), ('διάταξη Wenner βήτα', 'Μελέτη της διάταξης Wenner-Beta'), ('διάταξη Σλουμπερζέ', 'Μελέτη της διάταξης Wenner-Schlumberger'),
+           ('Σύνοψη τρέχουσας σάρωσης', 'Κατάσταση συσκευής'), ('Η σάρωσή μου τώρα', 'Κατάσταση συσκευής'), ('Σύγκριση όλων των διατάξεων', 'Γρήγορος οδηγός'), ('ποια διάταξη είναι καλύτερη', 'Γρήγορος οδηγός'), ('Επίλυση κόκκινων ηλεκτροδίων και υψηλού RMS', 'Συντήρηση πεδίου'), ('Επίλυση βλαβών', 'Συντήρηση πεδίου'), ('κλείδωμα βλάβης', 'Συντήρηση πεδίου'),
+           ('ασφάλεια και τάση', 'Ηλεκτρική ασφάλεια'), ('μικροελεγκτής', 'Παράθυρο επικοινωνιών'), ('επικοινωνίες', 'Παράθυρο επικοινωνιών'), ('Πώς εξάγω σε RES2DINV και Surfer', 'Εξαγωγή και προγράμματα'), ('εκτύπωση αναφοράς', 'Εξαγωγή και προγράμματα'), ('γραμματοσειρά και γλώσσα', 'Ρυθμίσεις, γραμματοσειρές'), ('ποια εξίσωση', 'νόμοι και εξισώσεις'), ('νόμος του Ohm', 'νόμοι και εξισώσεις')],
 }
 # words of the voice page that are written the same in English
 SAME = {'es': ['⚖️ Natural'], 'pt': ['⚖️ Natural']}
@@ -147,7 +151,7 @@ async def main():
             await pg.context.close()
 
         # 2. Full scan + all 28 windows sweep in AR, EN, FR, ES, DE, TR & RU (including distinct non-empty #modalTitle & scanLocked)
-        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi'):
+        for lang in ('ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi', 'el'):
             pg = await new_page(1366, 768, lang)
             check(f'{lang}: start page stays inside its card', not pg.splash_out, pg.splash_out)
             await pg.evaluate("S.simSpeed=999;S.checking=false;startSurveyScan()")
@@ -583,7 +587,7 @@ async def main():
         await pg.context.close()
 
         # 6. Item 5 — 1280x720 at 125% and 150% UI size (AR, EN, DE, TR & RU, Map On + Map Off)
-        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi'):
+        for lang in ('ar', 'en', 'de', 'tr', 'ru', 'zh', 'ja', 'ko', 'pt', 'it', 'nl', 'pl', 'id', 'uk', 'vi', 'el'):
             pg = await new_page(1280, 720, lang)
             over = await pg.evaluate("(()=>{const n=document.querySelector('.brand-txt b').getBoundingClientRect();return [...document.querySelectorAll('#topHdr button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left<n.right-1&&r.right>n.left+1&&r.top<n.bottom&&r.bottom>n.top}).map(e=>e.textContent.trim())})()")
             check(f'1280x720 {lang}: no button covers the product name', not over, over)
