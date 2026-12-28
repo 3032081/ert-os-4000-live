@@ -398,3 +398,5 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 Five-point offset for SCR.at drawing touches only. Independent sixth target, local viewport-specific profile. Hardware validation pending.
 
 محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.
+
+ChatGPT 2026-12-28 #8143864873: touch help in 22 languages, regression check for both keys. Previous smoke failure 52247615426.

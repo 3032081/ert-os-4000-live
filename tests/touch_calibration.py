@@ -1,4 +1,4 @@
-"""Numerical and browser checks of simulated VES."""
+"""Check drawing touch calibration and localized help."""
 import base64
 import os
 import sys
@@ -17,6 +17,12 @@ with sync_playwright() as pw:
             page.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'",timeout=60000)
             assert page.locator('#bootPct').text_content().strip()=='100%'
             page.evaluate("l=>{enterApp('new_gps');HELP.set({on:false});setLanguage(l);openSettings('screen')}",lang)
+            assert page.evaluate("""()=>Object.keys(LANG_CC).every(l=>
+                ['#touchFitStart','#touchFitReset'].every(k=>{
+                    const v=l==='ar'||l==='en'?ERT_HELP.keys[k]?.[l==='ar'?0:1]:
+                        ERT_HELP[l]?.[k]||ERT_HELP.extra?.[l]?.[k];
+                    return document.querySelector(k) && v?.trim();
+                }))""")
             page.locator('#touchFitStart').tap()
             dialog=page.locator('#touchFitDialog')
             save=dialog.locator('button').last
