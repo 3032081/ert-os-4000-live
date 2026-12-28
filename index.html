@@ -326,6 +326,17 @@ const SCR = (() => {
   .float-bot{position:absolute;bottom:8px;inset-inline-start:8px;z-index:750;background:rgba(8,14,28,.96);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:6px 8px;width:236px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11.5px;font-weight:700;transition:.18s}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
+  .work-guide-card{position:absolute;top:6px;inset-inline-start:8px;z-index:745;background:rgba(8,14,28,.93);border:1px solid rgba(56,189,248,.48);border-radius:10px;padding:5px 8px;width:270px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11px;line-height:1.5;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.55);transition:.18s}
+  .work-guide-card.min{width:auto;padding:4px 8px}
+  .work-guide-card.min .wg-body{display:none}
+  .wg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:800;color:#7dd3fc;cursor:pointer}
+  .wg-body{margin-top:5px;display:grid;gap:4px;border-top:1px solid rgba(56,189,248,.22);padding-top:5px}
+  .wg-row{background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.2);border-radius:7px;padding:4px 6px}
+  .wg-row b{color:#fde047;display:block;font-size:10.5px}
+  .wg-acts{display:flex;gap:5px;margin-top:2px}
+  .wg-acts .btn{flex:1;min-height:26px;padding:2px 6px;font-size:10.5px}
+  body.map-off .work-guide-card{display:none!important}
+  @media(max-width:700px){.work-guide-card{top:auto;bottom:44px;width:236px}}
   .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0;z-index:660}
   .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:14px;font-weight:800;border-radius:10px}
   .sec-splitter{height:8px;min-height:8px;padding:0;background:linear-gradient(90deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650;transition:.15s}
@@ -941,7 +952,10 @@ const SCR = (() => {
           <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:11px;min-height:32px">🌊 مياه جوفية</button>
           <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:11px;min-height:32px">⛏️ التعدين</button>
         </div>
-          <button type="button" class="btn" style="width:100%;white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
+        <div class="grid2" style="gap:5px">
+          <button type="button" class="btn" style="white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
+          <button id="btnSurveyMethods" type="button" class="btn btn-purp" style="white-space:normal" data-help-key="surveyMethods" onclick="openModal('surveyMethods')">🧭 <span data-survey-label="0" data-raw="1">طريقة المسح</span></button>
+        </div>
       </div>
 
       <!-- 3. SECTION, ANALYSIS, CALIBRATION & SAVE TOOLS -->
@@ -957,7 +971,6 @@ const SCR = (() => {
           <button onclick="openModal('rc')" data-i18n="rc" class="btn btn-sky">⚡ مقاومة الأقطاب</button>
           <button onclick="openModal('crv')" data-i18n="crv" class="btn">📈 المنحنيات</button>
           <button onclick="openModal('tbl')" data-i18n="tbl" class="btn">📋 الجدول</button>
-
           <button onclick="openModal('ai_report')" class="btn btn-smart" style="grid-column:1 / -1">🤖 تحليل AI واستخراج تقرير PDF</button>
         </div>
       </div>
@@ -1302,6 +1315,13 @@ const SCR = (() => {
             <div id="quadTxt" class="mono" style="color:#7dd3fc;font-size:9px;text-align:center;margin-top:3px">A:1 B:4</div>
           </div>
         </div>
+        <div id="workGuideCard" class="work-guide-card">
+          <div class="wg-head" onclick="toggleWorkGuideCard()">
+            <span id="wgHeadTitle">📘 نوع العمل والنظرية</span>
+            <button id="btnWgToggle" type="button" class="btn" style="padding:1px 8px;min-height:22px;font-size:11px">▲</button>
+          </div>
+          <div id="wgBody" class="wg-body"></div>
+        </div>
       </div>
 
       <!-- TEST / FIX / RUN / PAUSE ACTION BAR BELOW GOOGLE MAPS -->
@@ -1425,7 +1445,10 @@ const SCR = (() => {
               <button type="button" class="btn" data-sp-mode="water" onclick="applySplashPreset('water',this,true)" style="font-size:10.5px;min-height:30px">🌊 مياه جوفية</button>
               <button type="button" class="btn" data-sp-mode="mine" onclick="applySplashPreset('mine',this,true)" style="font-size:10.5px;min-height:30px">⛏️ التعدين</button>
             </div>
-          <button type="button" class="btn" style="width:100%;white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
+          <div class="grid2" style="gap:4px">
+            <button type="button" class="btn" style="white-space:normal" data-lockset data-help-key="workTypes" onclick="openModal('workTypes')"><span data-work-label="15" data-raw="1">كل أنواع الأعمال</span></button>
+            <button type="button" class="btn btn-purp" style="white-space:normal" data-help-key="surveyMethods" onclick="openModal('surveyMethods')">🧭 <span data-survey-label="0" data-raw="1">طريقة المسح</span></button>
+          </div>
           </div>
 
           <!-- INJECTION PULSE DURATION & DUAL PULSE (NEXT TO LINE TOOLS) -->
@@ -4047,6 +4070,7 @@ function rebuildSurvey(fitBounds=false){
   S.scen = _sv.startsWith('work:') ? (SP_PRESETS[_sv.slice(5)]?.scen || 'gold_void') : _sv;
   if(_sv.startsWith('work:')) S.preset = _sv.slice(5);
   else if(S.preset && SP_PRESETS[S.preset]?.scen !== S.scen){ S.preset = null; markPreset(); }
+  if(typeof updateWorkGuideCard==='function') setTimeout(updateWorkGuideCard, 0);
   S.scanning = false; S.checking = false; S.scanIdx = 0; S.checkIdx = 0; S.pulseAccumMs = 0;
 
   const opts = Array.from({length:S.count}, (_,i)=>`<option value="${i}">E${i+1}</option>`).join('');
@@ -7027,7 +7051,7 @@ function surveyMethods(t,b){
   t.textContent=surveyText(0);
   const subs = SURVEY_SUBS[document.documentElement.lang] || SURVEY_SUBS.en;
   b.innerHTML=`<button type="button" class="btn" id="backToWorks" data-raw="1" data-help-key="workTypes" onclick="openModal('workTypes')" style="width:100%;white-space:normal;margin-bottom:8px">${workText(15)}</button><div class="hub" data-raw="1">`+Object.entries(SURVEY_METHODS).map(([key, method]) =>
-    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong><small style="opacity:.85;font-size:12px">${subs[key]||''}</small></button>`).join('')+'</div>';
+    `<button type="button" data-method="${key}" data-help-key="surveyMethods" onclick="S.surveyMethod='${key}';if(typeof updateWorkGuideCard==='function')updateWorkGuideCard();SURVEY_METHODS.${key}.run()" style="--c:#6ebeff"><strong>${method.label ? method.label() : surveyText(method.i)}</strong><small style="opacity:.85;font-size:12px">${subs[key]||''}</small></button>`).join('')+'</div>';
   document.getElementById('modalBg').classList.add('open');
   (b.querySelector(S.preset==='earthing' ? '[data-method=earthing]' : '[data-method=line]') || b.querySelector('[data-method]')).focus({preventScroll:true});
 }
@@ -10814,6 +10838,52 @@ function buildScenSelects(){
     sel.innerHTML = markup;
     sel.value = sel.querySelector(`option[value="${wantVal}"]`) ? wantVal : (S.scen || 'gold_void');
   });
+  if(typeof updateWorkGuideCard==='function') setTimeout(updateWorkGuideCard, 0);
+}
+function toggleWorkGuideCard(){
+  const card = document.getElementById('workGuideCard');
+  if(!card) return;
+  const min = card.classList.toggle('min');
+  const btn = document.getElementById('btnWgToggle');
+  if(btn) btn.textContent = min ? '▼' : '▲';
+}
+function updateWorkGuideCard(){
+  const body = document.getElementById('wgBody'), ttl = document.getElementById('wgHeadTitle');
+  if(!body) return;
+  const lang = document.documentElement.lang || 'ar';
+  const isAr = lang === 'ar';
+  const p = S.preset && SP_PRESETS[S.preset];
+  const workName = p ? workText(p.i) : (S.scen === 'void' ? (WORK_LABELS[lang]?.[2] || 'فراغ أثري عميق') : S.scen === 'water' ? (WORK_LABELS[lang]?.[4] || 'مياه جوفية') : (WORK_LABELS[lang]?.[0] || 'فراغ + عرق ذهب'));
+  const arrName = (typeof ERT_LIBRARY !== 'undefined' && ERT_LIBRARY.sci && ERT_LIBRARY.sci[S.arr]) || S.arr || 'Dipole-Dipole';
+  const g = typeof ARR_GUIDE !== 'undefined' ? ARR_GUIDE[S.arr] : null;
+  const layTxt = g?.lay ? (g.lay[isAr ? 0 : 1] || g.lay[0]) : '';
+  const opTxt = g?.op ? (g.op[isAr ? 0 : 1] || g.op[0]) : '';
+  const methKey = S.surveyMethod || (S.grid?.on ? 'grid' : 'line');
+  const mObj = typeof SURVEY_METHODS !== 'undefined' ? SURVEY_METHODS[methKey] : null;
+  const methName = mObj ? (mObj.label ? mObj.label() : (typeof surveyText === 'function' ? surveyText(mObj.i) : methKey)) : (S.grid?.on ? 'مربع ثلاثي الأبعاد' : 'خط ثنائي الأبعاد');
+  const methSub = (typeof SURVEY_SUBS !== 'undefined' && (SURVEY_SUBS[lang]?.[methKey] || SURVEY_SUBS[isAr?'ar':'en']?.[methKey])) || '';
+  if(ttl) ttl.textContent = isAr ? `📘 ${workName}` : `📘 ${workName}`;
+  body.innerHTML = `
+    <div class="wg-row">
+      <b>🎯 ${isAr ? 'نوع العمل والهدف' : 'Work Type & Target'}</b>
+      <div>${workName} • ${workM(S.targetDepthM || (p?.depth || 15))}</div>
+      <div style="color:#94a3b8;font-size:10px">${workText(17)}</div>
+    </div>
+    <div class="wg-row">
+      <b>🧭 ${isAr ? 'طريقة المسح' : 'Survey Method'}</b>
+      <div>${methName}${methSub ? ' — ' + methSub : ''}</div>
+    </div>
+    <div class="wg-row">
+      <b>📐 ${isAr ? 'النظرية والمصفوفة' : 'Theory & Array'}</b>
+      <div dir="ltr" style="color:#7dd3fc;font-weight:800">${arrName}</div>
+      ${layTxt ? `<div style="font-size:10px;color:#cbd5e1">${layTxt}</div>` : ''}
+      ${opTxt ? `<div style="font-size:10px;color:#86efac">${opTxt}</div>` : ''}
+      <div style="font-size:10px;color:#fde68a">${S.count} ${isAr ? 'قطب' : 'el.'} × ${S.spacingVal}${S.unit} • ${S.readings?.length || 0} ${workText(19)}</div>
+    </div>
+    <div class="wg-acts">
+      <button type="button" class="btn btn-gold" data-lockset onclick="openModal('workTypes')">🎯 ${isAr ? 'نوع العمل' : 'Work'}</button>
+      <button type="button" class="btn btn-sky" onclick="openModal('surveyMethods')">🧭 ${isAr ? 'طريقة المسح' : 'Method'}</button>
+    </div>`;
 }
 function onScenSelect(el){
   const v = el?.value || 'gold_void';
