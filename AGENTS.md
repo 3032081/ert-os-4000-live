@@ -399,4 +399,7 @@ Read-only numerical snapshots for VES, profile, earthing, IP, SP and the cross-h
 
 Survey-all 2026-12-28: restored numeric rows are validated and displayed with localized units, timestamp and simulation notice. Raw JSON remains available. Cross-hole remains a reference only.
 
+### 2026-12-28 محجوز: ChatGPT — library-expansion
+First bilingual array lab on resolution and repeatability. Illustrative values only. Remaining work-specific chapters pending.
+
 محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.

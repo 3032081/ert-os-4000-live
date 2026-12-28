@@ -609,6 +609,60 @@ ${extra}
 ! ${T('أقطابها ليست على خط مستقيم واحد، ولذلك لا يقيسها البرنامج على كابل خطي واحد.', 'Its electrodes do not lie on a single straight line, so the software does not offer it for collinear line scanning.')}`);
   });
 
+  parts.push(T(`## مختبر اختيار المصفوفة • الدقة والضوضاء
+! محاكاة تعليمية. الأرقام التالية مصطنعة للتدريب، وليست بيانات موقع أو حدود قبول معتمدة.
+
+### ما السؤال الذي نختبره؟
+نريد تحديد حافتي نطاق ضيق على خط مسح، ولدينا تفسير بديل هو تغير تدريجي واسع. نرسم خطًا يقطع الاتجاه المفترض للنطاق. إذا كان اتجاهه مجهولًا، نقارن بخط متقاطع قبل تعميم مقطع واحد. اسم العمل وحده لا يحدد هندسة الهدف. سجّل عرض الهدف المتوقع وعمقه واتجاهه وطول الخط الممكن ونطاق الضوضاء.
+
+### قراءة رسم الأقطاب
+| الترتيب من اليسار إلى اليمين | المواضع بالمتر | معنى الرسم |
+| وينر ألفا A ‒ M ‒ N ‒ B | 0، 2، 4، 6 | ثلاث مسافات متساوية |
+| ثنائي القطب A ‒ B ‒‒ M ‒ N | 0، 2، 6، 8 | زوجان يفصل بين أقرب قطبين منهما 4 م |
+يمثل A وB زوج التيار وM وN زوج فرق الجهد. يوضح الرسم ترتيب قراءة واحدة. تكرار الترتيب في مواضع أخرى يعطي تغطية جانبية. لاحظ أن طول الانتشار هنا مختلف. لا تفترض تساوي عمق الحساسية لمجرد أن المسافة داخل الزوج تساوي مترين في الحالتين.
+
+### تجربة عددية قابلة للإعادة
+نفترض خلفية ظاهرية قدرها 100 أوم·م. نقارن قراءتين مكررتين لكل ترتيب في مركز النطاق. نحسب المتوسط ثم فرق التكرار النسبي بقسمة الفرق المطلق على المتوسط وضربه في 100.
+| المصفوفة | القراءتان بأوم·م | المتوسط | فرق التكرار |
+| وينر ألفا | 80 و82 | 81 | 2.47% |
+| ثنائي القطب | 52 و68 | 60 | 26.67% |
+في الصف الأول الفرق 2 والمتوسط 81، أي 200 ÷ 81. في الثاني الفرق 16 والمتوسط 60. الانخفاض عن الخلفية أكبر في الثاني، لكن تكراره أضعف. هاتان القراءتان لا تكفيان لتقدير توزيع الخطأ. لا تحسب المؤشر إذا اقترب المتوسط من الصفر، وافحص القيم الموقعة منفردة.
+
+### كيف نقرر؟
+ابدأ بمقارنة مواضع تكرار الشذوذ على الخط. افحص إحداثيات الأقطاب وأي تغير في الظروف بين التكرارات. إذا بقي تشتت ثنائي القطب كبيرًا، أعط الأولوية للبيانات الأكثر ثباتًا في المقارنة الأولية. إذا تحسن التكرار، قارن قدرة النموذجين على فصل الحافتين بنفس شبكة التفسير ومعيار الخطأ. لا تستنتج نوع المادة أو وجود معدن محدد من مقدار الانخفاض وحده.
+
+### تمرين وحل
+أصبحت قراءتا ثنائي القطب 59 و61. هل تغير موقع الحافتين؟ المتوسط ما زال 60 وفرق التكرار أصبح 3.33%. تحسن الاتفاق عند نقطة واحدة فقط. تحديد الحافتين يتطلب قراءات موزعة على جانبي الهدف واختبار نموذج بديل. احتفظ بسجل القراءات الأصلية مع سبب استبعاد أي قراءة.
+
+### سند المقارنة
+قارن الباحثان عشر مصفوفات في خمسة نماذج اصطناعية. في تلك النماذج كان وينر ألفا أقل تأثرًا بالضوضاء من عدة بدائل، وأمكن لثنائي القطب إظهار تفاصيل أفضل مع حساسية أكبر للضوضاء. هذه النتيجة مشروطة بالنموذج. المثال العددي أعلاه مستقل عن بيانات الدراسة.`,
+`## Array selection lab • Resolution and noise
+! Educational simulation. The invented values below are neither field observations nor acceptance thresholds.
+
+### Define the question
+Can we distinguish both edges of a narrow zone from a broad gradual transition? Sketch a line across the expected strike. If strike is unknown, compare a crossing line before extrapolating one section. Record the expected width, depth, orientation, available line length and noise. The job title alone cannot supply these assumptions.
+
+### Read the electrode diagram
+| Order from left to right | Positions in metres | Geometry |
+| Wenner alpha A ‒ M ‒ N ‒ B | 0, 2, 4, 6 | Three equal intervals |
+| Dipole–dipole A ‒ B ‒‒ M ‒ N | 0, 2, 6, 8 | Two pairs with a 4 m inner gap |
+A and B form the current pair. M and N form the potential pair. Each sketch represents one reading. Translating the geometry samples lateral changes. The spreads have different lengths. Equal 2 m pair spacing does not imply equal depth sensitivity.
+
+### Reproducible numerical example
+Assume an apparent background of 100 ohm metres. Repeat a reading near the centre for each array. Compute the mean, then multiply the absolute difference by 100 and divide by the mean.
+| Array | Readings in ohm metres | Mean | Relative repeat difference |
+| Wenner alpha | 80 and 82 | 81 | 2.47% |
+| Dipole–dipole | 52 and 68 | 60 | 26.67% |
+The first difference is 2, giving 200 divided by 81. The second is 16 over a mean of 60 before conversion to percent. The second pair shows a larger drop from background but poorer agreement. Two samples cannot establish an error distribution. Near zero mean, inspect signed readings individually instead of dividing.
+
+### Decide what to compare
+Check where the anomaly repeats along the line. Review electrode coordinates and conditions between repeats. If dipole–dipole remains unstable, prioritize repeatable data for the initial comparison. If agreement improves, compare edge separation using the same inversion mesh and error criterion. A drop alone cannot identify a specific material or mineral.
+
+### Exercise and solution
+A new dipole–dipole pair reads 59 and 61. Did the edges move? The mean remains 60 and the repeat difference falls to 3.33%. Only agreement at one point has improved. Locating edges requires observations on both flanks and testing an alternative model. Preserve the raw readings and record reasons for exclusions.
+
+### Evidence
+The authors compared ten arrays across five synthetic models. Within those trials Wenner alpha was relatively noise tolerant and dipole–dipole could recover finer detail at a cost in noise sensitivity. The result depends on the model. The worked numbers above are independent of the paper.`) + '\n\nT. Dahlin & B. Zhou (2004). A numerical comparison of 2D resistivity imaging with 10 electrode arrays. Geophysical Prospecting 52, 379–398. Abstract. https://doi.org/10.1111/j.1365-2478.2004.00423.x');
   return parts.join('\n\n');
 };
 
