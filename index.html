@@ -9752,6 +9752,13 @@ function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
   if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){ const a = SCR.rect(app), r = dr.getBoundingClientRect(); used.push({ side:(r.left - a.left) / a.z > W / 2 ? 'right' : 'left', c:(r.top + r.height / 2 - a.top) / a.z, len:r.height / a.z }); }
+  // Treat the visible status strip as occupied only where it intersects the top grips.
+  const pill=document.querySelector('.float-top .pill-bar');
+  if(pill?.offsetParent){
+    const a=SCR.rect(app), r=pill.getBoundingClientRect();
+    if(r.top<a.top+(T+DOCK_THICK)*a.z && r.bottom>a.top+T*a.z && W-r.width/a.z>3*96+28)
+      used.push({side:'top',c:(r.left+r.width/2-a.left)/a.z,len:r.width/a.z});
+  }
   const entries = Object.entries(DOCK), pairOverride = {}, fixed = [...used];
   if(W < DOCK_LEN * 3 + 24){ // the two grips of the top stand side by side on a narrow screen
     const [[id1, d1], [id2, d2], [id3, d3]] = entries; // Control and Tasks, and the layout grip while it stands beside them
@@ -10086,7 +10093,7 @@ const HELP = (() => {
   let cur = null, tm = 0, end = 0, watch = 0, at = [0, 0], shown = false, byKey = false, hold = 0, swallow = false, hid = [], calls = null;
   const box = () => { let e = document.getElementById('helpBubble'); if(!e){ e = document.createElement('div'); e.id = 'helpBubble'; e.setAttribute('role', 'tooltip'); e.setAttribute('data-raw', '1'); e.innerHTML = '<b></b><span></span><i></i>'; document.body.appendChild(e); } return e; };
   const lang = () => document.documentElement.lang || 'ar';
-  const pick = (v, key, own) => lang() === 'ar' ? v[0] : (T()[own] || {})[key] || v[1];
+  const pick = (v, key, own) => lang() === 'ar' ? v[0] : (T()[own] || {})[key] || T().extra?.[own]?.[key] || v[1];
   // which line of the table belongs to this control
   function keyOf(e){
     const K = T().keys; if(e.dataset.helpKey) return e.dataset.helpKey;
@@ -14472,6 +14479,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','شرح محاذاة الخط وتجنب تداخل شريط الحالة','Line alignment help and dock clearance'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],
