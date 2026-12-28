@@ -434,3 +434,9 @@ ChatGPT chatgpt/lang-hi 2026-12-28: survey descriptions only, remaining localiza
 ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL and overflow in tests/survey_labels_ur.py.
 
 محجوز: ChatGPT — 39 chatgpt/code-array-guide. Check distances with tests/guide_widths.py.
+
+محجوز: ChatGPT — chatgpt/code-units تصحيح عدد الفواصل ووحدة طول الخط في التقرير
+محجوز: ChatGPT — chatgpt/work-survey-nav إزالة زر المسح المكرر والإبقاء على مدخل الأعمال
+محجوز: ChatGPT — chatgpt/fix-csv-scale Load actual palette dependencies for CSV scale checks across all palettes
+محجوز: ChatGPT — chatgpt/fix-files Require successful saved survey load before CSV, KML, report or print actions
+محجوز: ChatGPT — 47 chatgpt/fix-assistant. ASK regression in tests/assistant_dashes.py.
