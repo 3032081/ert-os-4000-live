@@ -16023,6 +16023,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-28','تصحيح عدد الفواصل ووحدة طول الخط في التقرير','Use electrode intervals and selected units in report lengths'],
     ['2026-12-28','إزالة زر المسح المكرر والإبقاء على مدخل الأعمال','Keep a single survey methods button inside work types'],
     ['2026-12-28','منع تصدير المسح الحالي عند غياب الملف المختار','Stop saved-file actions when loading fails'],
+    ['2026-12-28','تعرّف المساعد على الشرطات المختلفة في أسماء المصفوفات','Recognize Unicode dashes in array questions'],
     ['2026-12-28','مطابقة مسافات الشرح مع عدد الأقطاب','Match guide distances to electrode count'],
     ['2026-12-28','تصحيح عمق عينات المقطع والمجسم تحت الخريطة','Match map overlay samples to visible depth'],
     ['2026-12-28','ترجمة أوصاف طرق المسح بالأردية','Survey method descriptions (ur)'],
@@ -16891,7 +16892,7 @@ window.ERT_AI_VOICE = (() => {
     ]
   };
   function known(q){
-    const w = WORDS[document.documentElement.lang], t = q.toLowerCase();
+    const w = WORDS[document.documentElement.lang], t = q.toLowerCase().replace(/[‐‑‒–—−]/g, '-');
     return w && !/[\u0600-\u06ff]/.test(t) ? w.reduce((o, [a, b]) => o.replace(a, b), t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFKC')) : t; // NFKC joins the Korean and Japanese letters again and makes full-width digits normal
   }
 

@@ -439,3 +439,4 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 محجوز: ChatGPT — chatgpt/work-survey-nav إزالة زر المسح المكرر والإبقاء على مدخل الأعمال
 محجوز: ChatGPT — chatgpt/fix-csv-scale Load actual palette dependencies for CSV scale checks across all palettes
 محجوز: ChatGPT — chatgpt/fix-files Require successful saved survey load before CSV, KML, report or print actions
+محجوز: ChatGPT — 47 chatgpt/fix-assistant. ASK regression in tests/assistant_dashes.py.
