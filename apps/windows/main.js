@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, session } = require('electron');
+const { app, BrowserWindow, shell, session, ipcMain } = require('electron');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -199,5 +199,9 @@ app.whenReady().then(() => createWindow().catch((err) => {
 }));
 app.on('window-all-closed', () => {
   if (staticSrv) staticSrv.close();
+  app.quit();
+});
+ipcMain.on('ert-quit-app', () => {
+  try { if (staticSrv) staticSrv.close(); } catch (_) {}
   app.quit();
 });
