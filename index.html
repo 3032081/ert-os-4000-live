@@ -560,7 +560,9 @@ const SCR = (() => {
   #sndPanel input[type=range]{width:100%;accent-color:#fbbf24}
   #sndPanel input[type=checkbox]{width:18px;height:18px;accent-color:#fbbf24;flex-shrink:0}
   #splashScreen .win3d-badge{zoom:.82;margin:0;position:relative;z-index:5}
-  #btnCloseSplash{position:fixed;top:12px;right:12px;left:auto;z-index:40;min-width:30px;width:30px;height:30px;min-height:30px;padding:0;font-size:13px;font-weight:800;border-radius:9px}
+  html,body,body *:not(input):not(textarea):not(select):not([contenteditable]):not(pre):not(code):not(.selectable){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  input,textarea,select,[contenteditable],pre,code,.selectable{user-select:text;-webkit-user-select:text}
+  #btnCloseSplash{position:fixed;top:10px;right:10px;left:auto;z-index:40;min-width:22px;width:22px;height:22px;min-height:22px;padding:0;font-size:11px;font-weight:800;border-radius:7px;line-height:1}
   @media(min-width:1200px){#splashScreen .win3d-badge{position:fixed;top:auto;bottom:92px;right:18px;left:auto;margin:0;zoom:.96;padding:8px 14px;gap:10px;z-index:35}}
   #splashScreen .win3d-badge div{white-space:nowrap}
   @media(max-width:480px){#splashScreen .win3d-badge{zoom:.72}}
@@ -12067,7 +12069,7 @@ function closeEntireApp(){
   saveLastSession();
   try{ window.Capacitor?.Plugins?.App?.exitApp?.(); }catch(_){}
   try{ navigator.app?.exitApp?.(); }catch(_){}
-  try{ window.ertDesktop?.quit?.() || window.electronAPI?.quit?.(); }catch(_){}
+  try{ window.ERT_DESKTOP?.quit?.() || window.ertDesktop?.quit?.() || window.electronAPI?.quit?.(); }catch(_){}
   try{ fetch('/api/system/exit', { method:'POST' }).catch(()=>{}); }catch(_){}
   try{ window.open('','_self'); window.close(); }catch(_){}
   showPowerScreen('✕ تم إغلاق برنامج ERT PRO AI 4000 بالكامل', 'تم حفظ آخر جلسة وإعدادات المستخدم بنجاح — يمكنك إغلاق التبويب الآن', 100, true);
