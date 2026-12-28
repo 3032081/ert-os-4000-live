@@ -10453,6 +10453,96 @@ const SP_PRESETS = {
 };
 const workM = d => d + ' ' + ({ ar:'م', ru:'м', uk:'м' }[document.documentElement.lang] || 'm'); // the unit in the language of the screen
 const workText = i => (WORK_LABELS[document.documentElement.lang] || WORK_LABELS.en)[i];
+const WORK_GUIDE_MESSAGES={
+  "ar": [
+    "حسب إعدادات المحاكاة الحالية",
+    "لا يوجد نوع عمل مطابق لهذه الإعدادات."
+  ],
+  "en": [
+    "Based on current simulation settings",
+    "No matching work presets for this configuration."
+  ],
+  "fr": [
+    "Selon les paramètres actuels de simulation",
+    "Aucun type de travail ne correspond à ces paramètres."
+  ],
+  "es": [
+    "Según los ajustes actuales de simulación",
+    "Ningún tipo de trabajo coincide con estos ajustes."
+  ],
+  "de": [
+    "Gemäß den aktuellen Simulationseinstellungen",
+    "Keine Aufgabe passt zu diesen Einstellungen."
+  ],
+  "tr": [
+    "Geçerli simülasyon ayarlarına göre",
+    "Bu ayarlara uygun iş türü yok."
+  ],
+  "ru": [
+    "По текущим настройкам моделирования",
+    "Нет подходящих видов работ для этих настроек."
+  ],
+  "zh": [
+    "根据当前模拟设置",
+    "没有与当前设置匹配的作业类型。"
+  ],
+  "ja": [
+    "現在のシミュレーション設定に基づく表示",
+    "この設定に合う作業種別はありません。"
+  ],
+  "ko": [
+    "현재 시뮬레이션 설정 기준",
+    "이 설정에 맞는 작업 유형이 없습니다."
+  ],
+  "pt": [
+    "Com base nas configurações atuais da simulação",
+    "Nenhum tipo de trabalho corresponde a estas configurações."
+  ],
+  "it": [
+    "In base alle impostazioni attuali della simulazione",
+    "Nessun tipo di lavoro corrisponde a queste impostazioni."
+  ],
+  "fa": [
+    "بر اساس تنظیمات فعلی شبیه‌سازی",
+    "هیچ نوع کاری با این تنظیمات مطابقت ندارد."
+  ],
+  "ur": [
+    "نقلی تجربے کی موجودہ ترتیبات کے مطابق",
+    "ان ترتیبات سے کام کی کوئی قسم مطابقت نہیں رکھتی۔"
+  ],
+  "hi": [
+    "मौजूदा सिमुलेशन सेटिंग के अनुसार",
+    "इन सेटिंग से कोई कार्य प्रकार मेल नहीं खाता।"
+  ],
+  "id": [
+    "Berdasarkan pengaturan simulasi saat ini",
+    "Tidak ada jenis pekerjaan yang sesuai dengan pengaturan ini."
+  ],
+  "nl": [
+    "Op basis van de huidige simulatie-instellingen",
+    "Geen enkel werktype past bij deze instellingen."
+  ],
+  "pl": [
+    "Na podstawie bieżących ustawień symulacji",
+    "Żaden rodzaj prac nie pasuje do tych ustawień."
+  ],
+  "el": [
+    "Με βάση τις τρέχουσες ρυθμίσεις προσομοίωσης",
+    "Δεν υπάρχει τύπος εργασίας που να ταιριάζει σε αυτές τις ρυθμίσεις."
+  ],
+  "uk": [
+    "За поточними параметрами моделювання",
+    "Жоден вид робіт не відповідає цим параметрам."
+  ],
+  "vi": [
+    "Theo cài đặt mô phỏng hiện tại",
+    "Không có loại công việc phù hợp với cài đặt này."
+  ],
+  "th": [
+    "ตามการตั้งค่าการจำลองปัจจุบัน",
+    "ไม่มีประเภทงานที่ตรงกับการตั้งค่านี้"
+  ]
+};
 function workMethodBox(k){
   const ar=document.documentElement.lang==='ar';
   const primary=[],other=[];
@@ -10462,14 +10552,14 @@ function workMethodBox(k){
     else if(choice.alt===k)other.push(workText(p.i));
   }
   const names=xs=>xs.join(ar?'، ':', ');
-  const note=ar?'حسب إعدادات المحاكاة الحالية':'Based on current simulation settings';
+  const [note,empty]=WORK_GUIDE_MESSAGES[document.documentElement.lang]||WORK_GUIDE_MESSAGES.en;
   const mode=surveyText(S.grid.on?2:1);
   return `<aside data-raw="1" data-work-guide="${k}" style="padding:8px;border:1px solid #5287aa;border-radius:9px;overflow-wrap:anywhere">
     <strong>${surveyText(0)}</strong> · ${mode}
     <div>${note}</div>
     ${primary.length?'<div>'+workText(15)+' · '+names(primary)+'</div>':''}
     ${other.length?'<div>'+workText(18)+' · '+names(other)+'</div>':''}
-    ${!primary.length&&!other.length?(ar?'لا يوجد ترشيح لهذا الترتيب في الإعدادات الحالية.':'No matching work presets for this configuration.'):''}
+    ${!primary.length&&!other.length?empty:''}
   </aside>`;
 }
 function recommendWork(p){
@@ -14728,6 +14818,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','ترجمة رسائل توافق الأعمال مع المصفوفة','Localized work and array compatibility messages'],
     ['2026-12-28','ترجمة شروط المسح وتصحيح وصف التباعد','Localized survey hints and clearer spacing labels'],
     ['2026-12-28','مساعدة وترجمة باب المسح','Survey guide navigation help and translations'],
     ['2026-12-28','شرح محاذاة الخط وتجنب تداخل شريط الحالة','Line alignment help and dock clearance'],

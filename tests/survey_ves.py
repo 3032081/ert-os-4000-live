@@ -18,6 +18,8 @@ with sync_playwright() as pw:
     assert page.evaluate("""()=>{const prev=document.documentElement.lang;
       try {return Object.keys(LANG_CC).every(lang=>{
         document.documentElement.lang=lang;
+        const box=workMethodBox('test-unmatched-array');
+        if(!WORK_GUIDE_MESSAGES[lang].every(v=>box.includes(v)))return false;
         return ['layer','vein','block'].every(k=>surveyHint(k).includes('2D') && (['ar','en'].includes(lang)||surveyHint(k).includes(SURVEY_HINTS[lang][{layer:0,vein:2,block:4}[k]])))
       })} finally {document.documentElement.lang=prev}}""")
     for lang in ('ar','en'):
