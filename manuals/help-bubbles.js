@@ -7032,3 +7032,5 @@ Object.assign(ERT_HELP.uk,{"mcuDriverCatalog":"Фільтрувати драйв
 Object.assign(ERT_HELP.vi,{"mcuDriverCatalog":"Lọc trình điều khiển vi điều khiển và tải trình hỗ trợ Windows"});
 Object.assign(ERT_HELP.ru,{"mcuDriverCatalog":"Фильтровать драйверы микроконтроллеров и скачать помощник Windows"});
 Object.assign(ERT_HELP.el,{"mcuDriverCatalog":"Φιλτράρισμα προγραμμάτων οδήγησης μικροελεγκτών και λήψη βοηθού Windows"});
+
+Object.assign(ERT_HELP.el, {"mapSources": "Επιλογή πηγής χάρτη, ιστορικών δορυφορικών εικόνων Esri Wayback (κατά έτος) και συνδέσμων Google Earth και CORONA Atlas 1960–1972."});
