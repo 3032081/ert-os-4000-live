@@ -281,13 +281,14 @@ const SCR = (() => {
   #mapProviderFrame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:20;display:none;background:#050a14}
   #geoDepthCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
   .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{z-index:25!important}
-  .prov-bar{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:770;display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-radius:12px;background:rgba(6,10,18,.92);border:1.5px solid rgba(56,189,248,.55);box-shadow:0 8px 24px rgba(0,0,0,.65);backdrop-filter:blur(6px);max-width:calc(100% - 24px);font-size:11.5px;color:#e2e8f0}
+  .prov-bar{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;padding:5px 10px;background:#070d18;border-bottom:1.5px solid rgba(56,189,248,.45);font-size:11.5px;color:#e2e8f0;width:100%;z-index:770;flex-shrink:0}
   .prov-bar.open{display:flex}
   .prov-bar .p-btn{min-height:28px;padding:3px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.45);background:#0f172a;color:#e2e8f0;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
   .prov-bar .p-btn:hover{border-color:#fde047;color:#fef08a}
   .prov-bar .p-btn.on{background:#1d4ed8;border-color:#93c5fd;color:#fff}
   .prov-bar .p-sep{width:1px;height:18px;background:rgba(148,163,184,.35);margin:0 2px}
-  @media(max-width:700px){.prov-bar{top:96px;padding:5px 7px;gap:4px}.prov-bar .p-btn{font-size:10.5px;padding:2px 6px}}
+  body.ext-map-active .float-top,body.ext-map-active .float-bot,body.ext-map-active .g-ctrls,body.ext-map-active .g-layers-sheet,body.ext-map-active .maplibregl-ctrl-bottom-right{display:none!important}
+  @media(max-width:700px){.prov-bar{padding:4px 6px;gap:4px}.prov-bar .p-btn{font-size:10.5px;padding:2px 6px}}
 
   /* REAL GOOGLE MAPS-STYLE FLOATING CONTROLS (LAYERS / COMPASS / PIN / SAVED / SHARE / GPS / DIRECTIONS / ZOOM) */
   .g-ctrls{position:absolute;inset-inline-end:10px;bottom:8px;z-index:760;display:flex;flex-direction:column;gap:4px;align-items:center}
@@ -1124,22 +1125,21 @@ const SCR = (() => {
 
     <!-- MAIN REAL GOOGLE MAPS 3D WEBGL VIEWPORT -->
     <div class="map-wrap">
-      <!-- TOP STATUS BANNER -->
-      <div class="float-top">
-        <div id="mapQuickBar">
-          <button onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع</button>
-          <button onclick="toggleMapEnabled()" id="mapBtnToggleMap" class="btn btn-sky">🗺️ الخريطة: مفعّلة</button>
-        </div>
-        <div class="pill-bar" style="font-size:10.5px">
-          <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — استخدم الشريط الجانبي للطبقات والـ 3D والدبابيس</span>
-        </div>
-      </div>
-
+      <div id="providerBar" class="prov-bar"></div>
       <!-- TRUE WEBGL 3D GOOGLE MAP + GEO-LOCKED UNDERGROUND 2D/3D CANVAS + GOOGLE CONTROLS -->
       <div id="mapStage" class="map-stage">
+        <!-- TOP STATUS BANNER -->
+        <div class="float-top">
+          <div id="mapQuickBar">
+            <button onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع</button>
+            <button onclick="toggleMapEnabled()" id="mapBtnToggleMap" class="btn btn-sky">🗺️ الخريطة: مفعّلة</button>
+          </div>
+          <div class="pill-bar" style="font-size:10.5px">
+            <span id="statusBanner" data-i18n="bannerReady" style="color:var(--gold2);font-weight:800">خريطة Google 3D الحية جاهزة — استخدم الشريط الجانبي للطبقات والـ 3D والدبابيس</span>
+          </div>
+        </div>
         <div id="map"></div>
         <iframe id="mapProviderFrame" title="External Map Provider" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-        <div id="providerBar" class="prov-bar"></div>
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
           <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
@@ -2416,6 +2416,7 @@ function _renderProviderBar(){
   } else if(act === 'corona'){
     bar.innerHTML = `
       <span style="color:#ddd6fe;font-weight:900">🛰️ CORONA Atlas (1960–1972)</span>
+      <button type="button" class="p-btn" onclick="openModal('grid')">▦ ${_tMap('إعدادات المربع')}</button>
       <button type="button" class="p-btn" onclick="setHistoricalMapSource('google')">↩️ ${_tMap('العودة لخريطة المسح')}</button>
       <button type="button" class="p-btn" onclick="openCoronaAtlasAtSurvey()">↗️ ${_tMap('فتح في نافذة مستقلة')}</button>
       <button type="button" class="p-btn" onclick="openModal('map_sources')">🗺️ ${_tMap('تغيير')}</button>
@@ -2426,9 +2427,11 @@ function _renderProviderBar(){
 function _applyMapProviderLayers(){
   const act = MAP_SRC.active;
   const isCorona = (act === 'corona' && ALLOW_NON_COMMERCIAL_MAP_SOURCES);
+  document.body.classList.toggle('ext-map-active', isCorona);
   const frame = document.getElementById('mapProviderFrame');
   const gCtrls = document.querySelector('.g-ctrls');
   const sheet = document.getElementById('gLayersSheet');
+  setTimeout(() => { try{ if(typeof map !== 'undefined' && map && map.resize) map.resize(); }catch(_){} }, 40);
 
   // Toggle Google-only controls vs shared/ERT controls
   document.querySelectorAll('[data-prov="google"]').forEach(el => {
