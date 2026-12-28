@@ -497,7 +497,8 @@ const SCR = (() => {
   body.map-off .g-ctrls,body.map-off .g-layers-sheet{display:none!important}
   /* Control panel: part of the map always stays in view, and the side handle never sits on a button */
   @media(max-height:900px){body.tools-open .g-ctrls,body.tools-open .float-bot{display:none!important}}
-  .drawer .btn,.modal-b .btn{white-space:normal}
+  .drawer .btn,.modal-b .btn,.splash-card .btn,.grid2 .btn,.grid3 .btn,.sp-row3 .btn,.card .btn,.dock-panel .btn,.sp-pills .sp-pill{white-space:normal;text-align:center;overflow-wrap:anywhere;max-width:100%}
+  @media(max-width:700px){.sp-row3{grid-template-columns:1fr 1fr;gap:7px}.sp-row3>*:first-child{grid-column:1 / -1}.splash-card{padding:14px 12px 20px}.splash-card .btn{font-size:12.5px;padding:6px 8px;min-height:40px}}
   #lineToolsBody .btn{white-space:normal;min-width:0;line-height:1.25;padding-inline:5px} #lineToolsBody :is(input,select){min-width:0}
   /* Map buttons shrink with a short map instead of leaving its edge */
   .map-stage{container-type:size}
@@ -546,7 +547,7 @@ const SCR = (() => {
   #sndPanel input[type=range]{width:100%;accent-color:#fbbf24}
   #sndPanel input[type=checkbox]{width:18px;height:18px;accent-color:#fbbf24;flex-shrink:0}
   #splashScreen .win3d-badge{zoom:.82;margin:0;position:relative;z-index:5}
-  #btnCloseSplash{position:fixed;top:14px;right:14px;left:auto;z-index:40;min-width:44px;min-height:44px;padding:6px 13px;font-size:18px;font-weight:800;border-radius:12px}
+  #btnCloseSplash{position:fixed;top:12px;right:12px;left:auto;z-index:40;min-width:30px;width:30px;height:30px;min-height:30px;padding:0;font-size:13px;font-weight:800;border-radius:9px}
   @media(min-width:1200px){#splashScreen .win3d-badge{position:fixed;top:auto;bottom:92px;right:18px;left:auto;margin:0;zoom:.96;padding:8px 14px;gap:10px;z-index:35}}
   #splashScreen .win3d-badge div{white-space:nowrap}
   @media(max-width:480px){#splashScreen .win3d-badge{zoom:.72}}
