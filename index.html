@@ -26,7 +26,7 @@ const SCR = (() => {
     cfg:() => ({ ...c }), SIZE,
     // pixels drawn per page pixel; cap is the limit used by the automatic choice
     k(cap = 2){ const d = devicePixelRatio || 1, t = SIZE[c.res]; return t ? lim(Math.min(t[0] / innerWidth, t[1] / innerHeight), .5, 4) : Math.min(cap, d); },
-    ui(){ if(c.ui === 'auto') return auto(); const wide = innerWidth >= 1000; return lim(+c.ui / 100, .5, Math.max(1, Math.min(innerWidth / (wide ? 1180 : 340), innerHeight / (wide ? 640 : 600)))); },
+    ui(){ if(c.ui === 'auto') return auto(); const wide = innerWidth >= 1000; return lim(+c.ui / 100, .25, Math.max(1, Math.min(innerWidth / (wide ? 1180 : 340), innerHeight / (wide ? 640 : 600)))); },
     uiSplash:() => auto(),
     ms:base => c.motion === 'high' ? 15 : c.motion === 'low' ? Math.max(base, 110) : base,
     zoomOf(e){ const w = e.offsetWidth; return w ? e.getBoundingClientRect().width / w || 1 : 1; },
@@ -711,7 +711,7 @@ const SCR = (() => {
   <header id="topHdr">
     <div class="hdr-row1">
       <div class="hdr-right">
-        <button onclick="closeEntireApp()" id="btnCloseApp" class="btn btn-red" style="min-width:36px;min-height:36px;padding:5px 10px;font-size:15px;font-weight:700" title="إغلاق البرنامج بالكامل">✕</button>
+        <button onclick="closeEntireApp()" id="btnCloseApp" class="btn btn-red" style="min-width:26px;width:26px;height:26px;min-height:26px;padding:0;font-size:12px;font-weight:700;line-height:1" title="إغلاق البرنامج بالكامل">✕</button>
         <div id="osClockWidget" class="os-clock" onclick="S.settingsPage='time';openModal('settings')" title="إعدادات الوقت والتاريخ والمنطقة الزمنية">
           <span id="osClockIcon" style="font-size:15px">🕒</span>
           <div>
@@ -4798,7 +4798,7 @@ function screenCard(){
     <div class="card-h" style="color:#7dd3fc"><span>🖥️ إعدادات الشاشة والجودة</span></div>
     <div class="grid3" style="gap:8px;align-items:end">
       ${lab('دقة الرسم:', opt('res', [['auto','تلقائي (حسب الشاشة)'],['hd','موفرة 1280×720'],['fhd','عالية 1920×1080'],['qhd','عالية جدًا 2560×1440'],['uhd','فائقة 3840×2160 (4K)']]))}
-      ${lab('حجم الواجهة:', opt('ui', [['auto','تلقائي (حسب الشاشة)'], ...['80','90','100','110','125','150','175','200','250'].map(v => [v, v + '%'])]))}
+      ${lab('حجم الواجهة:', opt('ui', [['auto','تلقائي (حسب الشاشة)'], ...['25','30','40','50','60','70','80','90','100','110','125','150','175','200','250'].map(v => [v, v + '%'])]))}
       ${lab('سلاسة الحركة:', opt('motion', [['high','عالية (60 إطارًا)'],['mid','متوازنة'],['low','موفرة للطاقة']]))}
     </div>
     <div class="grid3" style="gap:8px;margin-top:6px">${bar('bright', 'السطوع', 60, 140)}${bar('contrast', 'التباين', 70, 140)}${bar('sat', 'تشبع الألوان', 50, 150)}</div>
@@ -11282,6 +11282,9 @@ function winPowerAction(mode){
 }
 function closeEntireApp(){
   saveLastSession();
+  try{ window.Capacitor?.Plugins?.App?.exitApp?.(); }catch(_){}
+  try{ navigator.app?.exitApp?.(); }catch(_){}
+  try{ window.ertDesktop?.quit?.() || window.electronAPI?.quit?.(); }catch(_){}
   try{ fetch('/api/system/exit', { method:'POST' }).catch(()=>{}); }catch(_){}
   try{ window.open('','_self'); window.close(); }catch(_){}
   showPowerScreen('✕ تم إغلاق برنامج ERT PRO AI 4000 بالكامل', 'تم حفظ آخر جلسة وإعدادات المستخدم بنجاح — يمكنك إغلاق التبويب الآن', 100, true);
