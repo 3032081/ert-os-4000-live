@@ -410,3 +410,5 @@ ChatGPT 2026-12-28 #8134002725: conditional geometry hints for 22 simulation pre
 ChatGPT 2026-12-28: owner language priority. Survey geometry hints in 22 locales; fixed spacing terminology. Other guide translations pending.
 
 ChatGPT #8134002725: 22 locales for simulation context and unmatched work in array guide. Remaining guide text under review.
+
+ChatGPT 2026-12-28 #8134002725: work labels hi/th/fa/ur and survey labels hi/th/fa/ur/el. Full language packs remain separate.
