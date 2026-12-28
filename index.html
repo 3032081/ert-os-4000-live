@@ -9752,13 +9752,6 @@ function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
   if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){ const a = SCR.rect(app), r = dr.getBoundingClientRect(); used.push({ side:(r.left - a.left) / a.z > W / 2 ? 'right' : 'left', c:(r.top + r.height / 2 - a.top) / a.z, len:r.height / a.z }); }
-  // Treat the visible status strip as occupied only where it intersects the top grips.
-  const pill=document.querySelector('.float-top .pill-bar');
-  if(pill?.offsetParent){
-    const a=SCR.rect(app), r=pill.getBoundingClientRect();
-    if(r.top<a.top+(T+DOCK_THICK)*a.z && r.bottom>a.top+T*a.z && W-r.width/a.z>3*96+28)
-      used.push({side:'top',c:(r.left+r.width/2-a.left)/a.z,len:r.width/a.z});
-  }
   const entries = Object.entries(DOCK), pairOverride = {}, fixed = [...used];
   if(W < DOCK_LEN * 3 + 24){ // the two grips of the top stand side by side on a narrow screen
     const [[id1, d1], [id2, d2], [id3, d3]] = entries; // Control and Tasks, and the layout grip while it stands beside them
@@ -9795,6 +9788,29 @@ function dockSync(){
     if(b._h !== h + side + len){ b._h = h + side + len; b.innerHTML = h; const sp = b.lastChild; for(let k = .95; k > .6 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1); k -= .05) sp.style.fontSize = k.toFixed(2) + 'em'; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = side;
     if(open){ dockApplySize(id); dockSyncHandles(id); } else dockSyncHandles(id);
   });
+  clearDockOverlap();
+}
+// Measure the rendered text after map toggles and localization, in screen pixels.
+// Translate only when the unshifted status strip actually intersects a grip.
+function clearDockOverlap(){
+  const bar=document.querySelector('.float-top'), pill=bar?.querySelector('.pill-bar');
+  if(!pill) return;
+  bar.style.translate='';
+  const p=pill.getBoundingClientRect();
+  if(!p.width || !p.height) return;
+  let dy=0;
+  for(const {btn} of Object.values(DOCK)){
+    const el=dockEl(btn);
+    if(el?.dataset.side!=='top') continue;
+    const r=el.getBoundingClientRect();
+    if(r.left<p.right && r.right>p.left && r.top<p.bottom && r.bottom>p.top)
+      dy=Math.max(dy,r.bottom-p.top+4);
+  }
+  if(dy) bar.style.translate='0 '+Math.ceil(dy/SCR.zoomOf(bar))+'px';
+}
+if(window.ResizeObserver){
+  const ro=new ResizeObserver(clearDockOverlap);
+  for(const el of document.querySelectorAll('.float-top,.float-top .pill-bar,#mapQuickBar')) ro.observe(el);
 }
 (function(){
   const app = document.querySelector('.app'); let sv = {}; try{ sv = JSON.parse(localStorage.getItem('ert_os_dock_v1')) || {}; }catch(_){}
