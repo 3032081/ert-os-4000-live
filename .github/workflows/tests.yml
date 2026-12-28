@@ -1,0 +1,42 @@
+# Runs every file of tests/ in a real Chromium, for tools that have no browser of their own.
+# No secrets, no publishing: read access only. Results: one job for each test file.
+name: tests
+on:
+  push:
+    branches: ['chatgpt/**', 'antigravity/**', 'claude/ci-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      files: ${{ steps.l.outputs.files }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "files=$(ls tests/*.py | xargs -n1 basename -s .py | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
+  run:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJSON(needs.list.outputs.files) }}
+    name: ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
+      - name: test
+        env:
+          FILE: ${{ matrix.file }}
+        run: |
+          set -o pipefail
+          python "tests/$FILE.py" 2>&1 | tee out.txt || { echo "::error title=$FILE::$(grep -E '^FAIL|^failed|Error' out.txt | tail -5 | cut -c1-400 | tr '\n' ' ')"; exit 1; }

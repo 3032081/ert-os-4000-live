@@ -54,6 +54,32 @@ async def main():
         r = await pg.evaluate("""()=>{const o=[];selCount.value='16';for(const c of [...selScen.options].map(x=>x.value))for(const k of ['full_matrix','dipole']){selScen.value=c;selArray.value=k;rebuildSurvey(false);const was=JSON.stringify([S.readings,S.scanIdx]),D=effDepth(),a=spM(),Q=S.readings.map(d=>[d.a,d.b,d.m,d.n]);let s=9;const u=()=>(s=s*16807%2147483647)/2147483647;
           const g=(x,z)=>evalSubsurface(Math.max(0,Math.min(1,x/15)),Math.min(1,z*a/D)),r=FWD.apparent(g,16,Q).map(v=>v*(1+.0226*Math.sqrt(-2*Math.log(u()))*Math.cos(6.2832*u()))),R=INV.run({N:16,quads:Q,rhoa:r,err:.0226}),P=f=>{const v=f(...R.rho),i=R.rho.indexOf(v);return [Math.round(v),(i%15+.5)/15,(R.zs[Math.floor(i/15)]+R.zs[Math.floor(i/15)+1])/2*a/D]};o.push([c,k,P(Math.max),P(Math.min),+R.rms.toFixed(1),was===JSON.stringify([S.readings,S.scanIdx])])}return o}""")
         near = lambda q, x, z: abs(q[1] - x) < .12 and abs(q[2] - z) < .3; WANT = {'gold_void': ((.64, .44), (.34, .36)), 'void': ((.5, .42), None), 'water': (None, (.52, .5))}
+        # Independent fixture: aliases must recover the same bodies as their reference ground.
+        models = {
+            "work:gold": "gold_void",
+            "work:void": "void",
+            "work:water": "water",
+            "work:mine": "gold_void",
+            "work:arch": "void",
+            "work:utility": "void",
+            "work:fracture": "void",
+            "work:bedrock": "gold_void",
+            "work:subsidence": "void",
+            "work:seawater": "water",
+            "work:seepage": "water",
+            "work:landfill": "water",
+            "work:slide": "water",
+            "work:quarry": "gold_void",
+            "work:clay": "water",
+            "work:agri": "water",
+            "work:road": "gold_void",
+            "work:tank": "void",
+            "work:grout": "void",
+            "work:thermal": "water",
+            "work:earthing": "water",
+            "work:corrosion": "water"
+        }
+        WANT.update({key: WANT[model] for key, model in models.items()})
         for c, k, hi, lo, rms, same in r: w = WANT.get(c); check(f'ground of the program {c}, {k}: its bodies come back in their place', bool(w) and same and (not w[0] or near(hi, *w[0])) and (not w[1] or near(lo, *w[1])), [hi, lo, rms])
         for l in ('ar', 'en'):
             t = await pg.evaluate("""async l=>{setLanguage(l);openModal('manual');ERT_LIBRARY.select('arrays');await new Promise(r=>setTimeout(r,300));const b=document.getElementById('libDocBody'),f=b.querySelector('[data-inv]');if(f)f.scrollIntoView({block:'center'});

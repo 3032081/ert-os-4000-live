@@ -6,6 +6,11 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 window.ERT_BOOKS.REFS = [
   { g:['المصفوفات والعمق والحساسية', 'Arrays, depth and sensitivity'], list:[
+    { t:'IEEE 81-2025', by:'IEEE', y:'2025', read:'abstract', u:'https://standards.ieee.org/ieee/81/11218/', p:['نطاق الدليل المنشور.', 'Published scope.'], w:['مقاومية التربة للتأريض.', 'Earth resistivity for grounding.'], at:['arrays',1] },
+    { t:'ASTM G57-20 — Wenner Four-Electrode Method', by:'ASTM International', y:'2020', read:'named', u:'https://store.astm.org/g0057-20.html', p:['عنوان طريقة وينر.', 'Title of the Wenner method.'], w:['مقاومية التربة لتقييم التآكل.', 'Soil resistivity for corrosion evaluation.'], at:['arrays',1] },
+    { t:'Design Guide for Rural Substations, Bulletin 1724E-300', by:'USDA Rural Utilities Service', y:'2001', read:'part', u:'https://www.rd.usda.gov/sites/default/files/UEP_Bulletin_1724E-300.pdf#page=504', p:['الفصل 9، الشكل 9-1، أربعة أوتاد متساوية التباعد.', 'Chapter 9, Fig. 9-1: four equally spaced pins.'], w:['ترتيب وينر في المحاكاة.', 'Wenner geometry in simulation.'], at:['arrays',1] },
+    { t:'A fast imaging method for the interpretation of self-potential data with application to geothermal systems and mineral investigation', by:'Mehanee, Essa, Soliman and Diab', y:'2023', read:'part', u:'https://doi.org/10.1038/s41598-023-39672-8',
+      p:['المعادلة 1، نموذج الكرة ثنائية القطب.', 'Equation 1, spherical dipole model.'], w:['محاكاة الجهد الذاتي بالنسبة إلى قطب مرجعي دون حقن.', 'Simulated self-potential relative to a reference electrode without injection.'], at:['arrays',1] },
     { t:'Tutorial: 2-D and 3-D electrical imaging surveys', by:'M.H. Loke', y:'2015', read:'part', u:'https://www.geomatrix.co.uk/cms/resources/downloads/dc-resistivity-notes-2015.pdf',
       p:['الجدول 2.1، والأقسام 1.4 و2.4 و2.5 و4.3 و4.4 و4.7 و4.10. طبعة أحدث من Loke (2004) المذكور في كتاب المصفوفات.', 'Table 2.1, sections 1.4, 2.4, 2.5, 4.3, 4.4, 4.7 and 4.10. A later edition of the Loke (2004) named in the arrays book.'],
       w:['جدول المعامل K والعمق المتوسط لكل المصفوفات، وخرائط الحساسية، وقواعد القطب البعيد، ومعادلة المعالجة العكسية.', 'The table of K and median depth of every array, the sensitivity maps, the rules for remote electrodes, and the equation of the inversion.'], at:['arrays', 3] },
@@ -245,6 +250,8 @@ window.ERT_BOOKS.REFS = [
       p:['Multiple-Gradient وStapel', 'Multiple-Gradient, Stapel'], w:['مراجعة مصطلحات الشاشات الألمانية.', 'Checking the terms of the German screens.'] },
     { t:'Geoelektrik', by:'Hessisches Landesamt für Naturschutz, Umwelt und Geologie', y:'', read:'term', u:'https://www.hlnug.de/themen/geologie/geologische-landesaufnahme/geophysik/geoelektrik',
       p:['geoelektrische Tomografie وMesselektroden وMesslinie', 'geoelektrische Tomografie, Messelektroden, Messlinie'], w:['مراجعة مصطلحات الشاشات الألمانية.', 'Checking the terms of the German screens.'] },
+    { t:'Zoutindringing – Geofysische meetsimulaties bij Kornwerderzand', by:'Roeland Nieboer, Eline Leentvaar', y:'2025', in:'Deltares, 11210325-008', read:'term', u:'https://publications.deltares.nl/11210325_008.pdf#page=13',
+      p:['afwijking (صفحة 13: انحراف المقاومية المستعادة عن القيمة المرجعية)', 'afwijking (p. 13: deviation of recovered resistivity from reference)'], w:['مراجعة مصطلحات الشاشة الهولندية.', 'Checking the terms of the Dutch screens.'] },
     { t:'Filtro Savitzky y Golay de segundo grado en datos de tomografía', by:'UNAM', y:'', read:'term', u:'https://ru.dgb.unam.mx/server/api/core/bitstreams/81b159ad-5616-42e2-bb86-8ab319f07198/content',
       p:['arreglo electródico وdispositivo electródico وsondeo eléctrico vertical', 'arreglo electródico, dispositivo electródico, sondeo eléctrico vertical'], w:['مراجعة مصطلحات الشاشات الإسبانية.', 'Checking the terms of the Spanish screens.'] },
     { t:'Tavsiye edilen asgari birim ücret tarifesi 2026', by:'TMMOB Jeofizik Mühendisleri Odası', y:'2026', read:'term', u:'https://www.jeofizik.org.tr/uploads/ContentFiles/2026-02-03-17-52-35-821087.pdf',

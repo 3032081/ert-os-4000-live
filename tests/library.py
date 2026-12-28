@@ -41,6 +41,12 @@ async def main():
         one, every = ('downloadHtml(true)', 'printManual(true)'), ('downloadHtml(false)', 'printManual(false)', 'downloadTxt(false)')
         for l in ('ar', 'en'):
             await pg.evaluate("l=>{setLanguage(l);openModal('manual');ERT_LIBRARY.onSearch('');ERT_LIBRARY.select('operation')}", l)
+            await pg.evaluate("ERT_LIBRARY.select('arrays')")
+            link=pg.locator('#libDocBody .lib-toc a').filter(has_text='مختبر اختيار المصفوفة' if l=='ar' else 'Array selection lab')
+            await link.first.click()
+            body=await pg.locator('#libDocBody').text_content()
+            check('array lab '+l, all(v in body for v in ['2.47%', '26.67%', '3.33%', '10.1111/j.1365-2478.2004.00423.x']))
+            await pg.evaluate("ERT_LIBRARY.select('operation')")
             title = await pg.evaluate("l=>ERT_LIBRARY.docs.find(d=>d.id==='field').t[l==='ar'?0:1]", l)
             await pg.fill('.lib-search', 'no_match_fixture_47853')
             empty = await pg.evaluate("!libDocBody.innerText.trim()&&!libNavList.querySelector('.lib-nav-item')")
