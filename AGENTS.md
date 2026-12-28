@@ -440,3 +440,5 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 محجوز: ChatGPT — chatgpt/fix-csv-scale Load actual palette dependencies for CSV scale checks across all palettes
 محجوز: ChatGPT — chatgpt/fix-files Require successful saved survey load before CSV, KML, report or print actions
 محجوز: ChatGPT — 47 chatgpt/fix-assistant. ASK regression in tests/assistant_dashes.py.
+
+محجوز: ChatGPT — 46 chatgpt/fix-bundle-selection. Missing saved index must stop both bundle paths. tests/bundle_selection.py uses synthetic data only.

@@ -13348,7 +13348,7 @@ function _buildSurveyCsvStr(){
 }
 
 function buildAllFormatsPackage(idx){
-  if(typeof idx === 'number') loadSavedSurvey(idx);
+  if(typeof idx === 'number' && !loadSavedSurvey(idx)) return null;
   const cm = saveClientMeta(), ai = runAiInterpretation();
   const rawName = (cm.clientName || cm.siteName || 'Survey').replace(/[\\/:*?"<>|]/g, '_');
   const body = L10N.html(buildAiReportHtml(cm, ai));
@@ -13373,7 +13373,7 @@ let _packing = false;
 async function exportAllFormatsBundle(idx){
   if(_packing || packEmpty(idx)) return;
   _packing = true; let pkg, zip;
-  try{ pkg = buildAllFormatsPackage(idx); zip = await packZip(pkg.files); } finally { _packing = false; }
+  try{ pkg = buildAllFormatsPackage(idx); if(!pkg) return; zip = await packZip(pkg.files); } finally { _packing = false; }
   const a = document.createElement('a');
   const u = URL.createObjectURL(zip);
   a.href = u;
@@ -13399,6 +13399,7 @@ function saveDriveConfig(){
 async function uploadBundleToGoogleDrive(idx){
   if(packEmpty(idx)) return;
   const pkg = buildAllFormatsPackage(idx);
+  if(!pkg) return;
   const cfg = getDriveConfig();
   if(cfg.token){
     try{
@@ -16019,6 +16020,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
 
   // newest first: date, Arabic, English
   const LOG = [
+    ['2026-12-28','إيقاف حزمة التصدير عند غياب الملف المختار','Stop bundle creation when the selected survey is missing'],
     ['2026-12-28','تصحيح عدد الفواصل ووحدة طول الخط في التقرير','Use electrode intervals and selected units in report lengths'],
     ['2026-12-28','إزالة زر المسح المكرر والإبقاء على مدخل الأعمال','Keep a single survey methods button inside work types'],
     ['2026-12-28','منع تصدير المسح الحالي عند غياب الملف المختار','Stop saved-file actions when loading fails'],
