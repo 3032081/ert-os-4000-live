@@ -17,6 +17,77 @@
 <script>
 // ================= SCREEN SETTINGS =================
 // Drawing resolution (up to 4K), interface size, motion and picture. A web page cannot change the monitor's own mode, only how finely it draws.
+// Touch offset in CSS pixels, limited to app drawing coordinates.
+const touchFit=(()=>{
+  const key=()=>['ert.touch.v1',screen.width,screen.height,devicePixelRatio,screen.orientation?.angle,innerWidth,innerHeight].join('.');
+  const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.hypot(...p)<=24;
+  function read(){
+    try{const p=JSON.parse(localStorage.getItem(key()));if(valid(p))return p;}catch{}
+    return [0,0];
+  }
+  function point(e){
+    const [x,y]=e.pointerType==='touch'&&(!window.visualViewport||window.visualViewport.scale===1)?read():[0,0];
+    return [e.clientX+x,e.clientY+y];
+  }
+  function card(){
+    const ar=document.documentElement.lang==='ar';
+    return `<section data-raw="1"><button class="btn" id="touchFitStart" onclick="touchFit.start()">${ar?'معايرة لمس الرسوم':'Calibrate drawing touch'}</button>
+    <button class="btn" id="touchFitReset" onclick="touchFit.reset(this)">${ar?'إعادة ضبط اللمس':'Reset touch'}</button>
+    <p role="status">${ar?'للرسوم داخل التطبيق فقط. أعد المعايرة عند تغير أبعاد العرض.':'In-app drawings only. Recalibrate if display dimensions change.'}</p></section>`;
+  }
+  function reset(btn){
+    const ar=document.documentElement.lang==='ar';
+    try{localStorage.removeItem(key());btn.nextElementSibling.textContent=ar?'تمت إعادة الضبط':'Reset complete';}
+    catch{btn.nextElementSibling.textContent=ar?'تعذر المسح':'Reset failed';}
+  }
+  function start(){
+    const ar=document.documentElement.lang==='ar',k=key(),d=document.createElement('dialog');
+    d.id='touchFitDialog';d.dataset.raw='1';
+    d.style.cssText='width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:0;background:#081933;color:white;text-align:center';
+    d.innerHTML='<p role="status" style="position:absolute;top:27%;width:100%"></p><div style="position:absolute;width:48px;height:48px;transform:translate(-50%,-50%);border:3px solid #fc5;border-radius:50%;font:40px/48px sans-serif;touch-action:manipulation">+</div><footer style="position:absolute;bottom:3%;width:100%"><button class="btn">'+(ar?'إلغاء':'Cancel')+'</button> <button class="btn" disabled>'+(ar?'حفظ':'Save')+'</button></footer>';
+    document.body.append(d);
+    const dot=d.querySelector('div'),msg=d.querySelector('p'),[cancel,save]=d.querySelectorAll('button');
+    const targets=[[15,15],[85,15],[85,78],[15,78],[50,50],[65,58]],errors=[];
+    let fit,down;
+    function close(){d.close();}
+    d.onclose=()=>{window.removeEventListener('resize',close);d.remove();};
+    cancel.onclick=close;
+    window.addEventListener('resize',close);
+    function show(){
+      const i=errors.length;
+      dot.style.left=targets[i][0]+'%';dot.style.top=targets[i][1]+'%';
+      msg.textContent=i===5?(ar?'المس المركز للتحقق':'Tap target center to verify'):(ar?'المس مركز العلامة ':'Tap target center ')+(i+1)+'/5';
+    }
+    function fail(){dot.hidden=true;save.disabled=true;msg.textContent=ar?'المعايرة غير دقيقة أو تعذر الحفظ. ألغِ وأعد المحاولة.':'Calibration inaccurate or storage unavailable. Cancel and retry.';}
+    d.onpointerdown=e=>{down=e.pointerType==='touch'&&e.isPrimary&&e.target===dot?e:null;};
+    d.onpointercancel=()=>down=null;
+    dot.onpointerup=e=>{
+      const p=down;down=null;
+      if(!p||p.pointerId!==e.pointerId||Math.hypot(e.clientX-p.clientX,e.clientY-p.clientY)>6)return;
+      if(key()!==k||window.visualViewport?.scale!==1)return fail();
+      const r=dot.getBoundingClientRect(),x=r.left+r.width/2-e.clientX,y=r.top+r.height/2-e.clientY;
+      if(fit){
+        const residual=Math.hypot(x-fit[0],y-fit[1]);
+        if(residual>6)return fail();
+        dot.hidden=true;save.disabled=false;
+        msg.textContent=(ar?'الخطأ بعد التصحيح ':'Residual error ')+residual.toFixed(1)+' px';return;
+      }
+      errors.push([x,y]);
+      if(errors.length===5){
+        fit=[0,1].map(i=>errors.map(v=>v[i]).sort((a,b)=>a-b)[2]);
+        if(!valid(fit)||errors.some(([a,b])=>Math.hypot(a-fit[0],b-fit[1])>8))return fail();
+      }
+      show();
+    };
+    save.onclick=()=>{
+      if(!valid(fit)||k!==key()||save.disabled)return;
+      try{localStorage.setItem(k,JSON.stringify(fit));close();}catch{fail();}
+    };
+    d.showModal();show();
+  }
+  return {point,card,start,reset};
+})();
+
 const SCR = (() => {
   const KEY = 'ert_os_screen_v1', DEF = { res:'auto', ui:'auto', motion:'mid', bright:100, contrast:100, sat:100 }, SIZE = { hd:[1280,720], fhd:[1920,1080], qhd:[2560,1440], uhd:[3840,2160] };
   let c = { ...DEF }; try{ Object.assign(c, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(_){}
@@ -31,7 +102,7 @@ const SCR = (() => {
     ms:base => c.motion === 'high' ? 15 : c.motion === 'low' ? Math.max(base, 110) : base,
     zoomOf(e){ const w = e.offsetWidth; return w ? e.getBoundingClientRect().width / w || 1 : 1; },
     rect(e){ const r = e.getBoundingClientRect(), z = me.zoomOf(e); return { left:r.left, top:r.top, width:r.width / z, height:r.height / z, z }; }, // size in the element's own pixels
-    at(ev, e){ const r = me.rect(e); return [(ev.clientX - r.left) / r.z, (ev.clientY - r.top) / r.z]; },
+    at(ev, e){ const r = me.rect(e), [x,y]=touchFit.point(ev); return [(x - r.left) / r.z, (y - r.top) / r.z]; },
     paint(){ root.style.setProperty('--ui', me.ui()); root.style.setProperty('--ui-splash', me.uiSplash()); const w = innerWidth / me.ui(); root.classList.toggle('ui-tight', w >= 1000 && w < (root.lang === 'ar' ? 1345 : 1500)); root.style.filter = c.bright === 100 && c.contrast === 100 && c.sat === 100 ? '' : `brightness(${c.bright}%) contrast(${c.contrast}%) saturate(${c.sat}%)`; },
     set(p){ c = { ...c, ...p }; try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(_){} me.paint(); if('res' in p || 'ui' in p) me.redraw(); },
     reset(){ me.set(DEF); },
@@ -7385,7 +7456,7 @@ function openModal(id){
       </div>`;
     } else if(spg === 'screen'){
       t.textContent = '🖥️ الشاشة والجودة';
-      b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${typeof screenCard==='function' ? screenCard() : ''}`;
+      b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${touchFit.card()}${typeof screenCard==='function' ? screenCard() : ''}`;
     } else if(spg === 'surveyLesson'){
       t.textContent=L10N.txt('شرح طرق المسح');
       b.innerHTML=surveyLesson();
@@ -14980,6 +15051,9 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     ['2026-12-28','باب شرح طرق المسح في الإعدادات','Illustrated survey methods guide in Settings'],
     ['2026-12-28','عرض وضع المسح والأعمال المرتبطة بجوار رسم المصفوفة','Show current survey geometry and related work alongside array diagrams'],
     ['2026-12-28','فتح طرق المسح من قائمة الأعمال والعودة إليها','Open survey methods from work types and return to the list'],
+    ['2026-12-28','شرح زري معايرة اللمس وإعادة الضبط','Touch calibration and reset help'],
+    ['2026-12-28','شرح محاذاة الخط وتجنب تداخل شريط الحالة','Line alignment help and dock clearance'],
+    ['2026-12-28','معايرة لمس الرسوم بخمس نقاط والتحقق قبل الحفظ','Five-point drawing touch calibration with verification'],
     ['2026-12-27', 'تستخدم الساعة اليدوية والمصدر الاحتياطي منطقة الوقت المختارة عند تسمية الملفات', 'Manual time and fallback sync use the selected time zone for file timestamps'],
     ['2026-12-27', 'يحتفظ رابط المحاكاة ورمز QR باستبعادات القراءات', 'Simulation links and QR codes preserve excluded readings'],
     ['2026-12-27', 'يعرض سجل الأقطاب شرطة للمقاومة قبل الفحص ويترك خانتها فارغة في CSV', 'Unchecked contact resistance appears as a dash in the electrode register and a blank CSV field'],

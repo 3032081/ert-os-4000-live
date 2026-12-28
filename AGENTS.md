@@ -419,3 +419,9 @@ ChatGPT 2026-12-28: owner language priority. Survey geometry hints in 22 locales
 ChatGPT #8134002725: 22 locales for simulation context and unmatched work in array guide. Remaining guide text under review.
 
 ChatGPT 2026-12-28 #8134002725: work labels hi/th/fa/ur and survey labels hi/th/fa/ur/el. Full language packs remain separate.
+### 2026-12-28 محجوز: ChatGPT — touch-calibration
+Five-point offset for SCR.at drawing touches only. Independent sixth target, local viewport-specific profile. Hardware validation pending.
+
+محجوز: ChatGPT — chatgpt/fix-main #8142032417. Owner assignment: align-line help, dock collision, explicit work alias fixtures for inversion and compact work preview logs. No tolerance changes.
+
+ChatGPT 2026-12-28 #8143864873: touch help in 22 languages, regression check for both keys. Previous smoke failure 52247615426.
