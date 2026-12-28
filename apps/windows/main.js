@@ -81,6 +81,7 @@ async function createWindow() {
     minWidth: 1280,
     minHeight: 720,
     title: 'ERT OS 4000',
+    icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       contextIsolation: true,
       sandbox: true,

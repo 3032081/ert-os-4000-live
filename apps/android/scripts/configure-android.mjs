@@ -115,3 +115,25 @@ public class MainActivity extends BridgeActivity {
 fs.mkdirSync(path.dirname(mainActivityPath), { recursive: true });
 fs.writeFileSync(mainActivityPath, mainActivityJava, 'utf8');
 console.log('Configured MainActivity.java with GPS WebChromeClient & back-button navigation');
+
+const resDir = path.join(androidDir, 'app', 'src', 'main', 'res');
+const srcIconsDir = path.resolve('res-icons');
+if (fs.existsSync(srcIconsDir)) {
+  for (const density of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+    const srcPng = path.join(srcIconsDir, `${density}.png`);
+    const mipDir = path.join(resDir, `mipmap-${density}`);
+    if (fs.existsSync(srcPng) && fs.existsSync(mipDir)) {
+      fs.copyFileSync(srcPng, path.join(mipDir, 'ic_launcher.png'));
+      fs.copyFileSync(srcPng, path.join(mipDir, 'ic_launcher_round.png'));
+      const fgSrc = path.join(srcIconsDir, 'fg.png');
+      if (fs.existsSync(fgSrc)) {
+        fs.copyFileSync(fgSrc, path.join(mipDir, 'ic_launcher_foreground.png'));
+      }
+    }
+  }
+  const bgXml = path.join(resDir, 'values', 'ic_launcher_background.xml');
+  if (fs.existsSync(path.dirname(bgXml))) {
+    fs.writeFileSync(bgXml, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#050A14</color>\n</resources>\n', 'utf8');
+  }
+  console.log('Installed Sun/Earth/Moon E4 launcher icons into Android mipmap resources');
+}
