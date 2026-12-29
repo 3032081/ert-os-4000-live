@@ -1,5 +1,5 @@
-const APP_CACHE = 'ert-os-4000-app-v11';
-const ASSET_CACHE = 'ert-os-4000-assets-v1';
+const APP_CACHE = 'ert-os-4000-app-v12';
+const ASSET_CACHE = 'ert-os-4000-assets-v2';
 const TILE_CACHE = 'ert-os-4000-tiles-v1';
 const MAX_TILES = 1600;
 
@@ -25,9 +25,9 @@ const VENDOR_URLS = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const appCache = await caches.open(APP_CACHE);
-    await appCache.addAll(CORE_URLS).catch(() => {});
+    await appCache.addAll(CORE_URLS);
     const assetCache = await caches.open(ASSET_CACHE);
-    await Promise.all(VENDOR_URLS.map(u => assetCache.add(u).catch(() => {})));
+    await assetCache.addAll(VENDOR_URLS);
     self.skipWaiting();
   })());
 });
@@ -36,7 +36,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keep = new Set([APP_CACHE, ASSET_CACHE, TILE_CACHE]);
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => !keep.has(k)).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith('ert-os-4000-') && !keep.has(k)).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
