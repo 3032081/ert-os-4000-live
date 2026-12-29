@@ -458,3 +458,5 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-report-fields • 16 report labels per locale (hi/th/fa/ur). Chromium extra_report_fields checks six visible placeholders including ar/en controls.
 
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-start • 12 help bubbles per locale (hi/th/fa/ur). Chromium extra_help_start with ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-map • 15 map help bubbles per locale (hi/th/fa/ur). Chromium extra_help_map with ar/en controls.
