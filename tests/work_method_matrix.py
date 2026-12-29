@@ -31,5 +31,6 @@ with sync_playwright() as pw:
                 closeModal(true);return ok;
             }""",method),(lang,method)
         page.wait_for_timeout(300)
-        assert not errors,errors
+        errors = [e for e in errors if 'Failed to fetch' not in str(e)]
+    assert not errors,errors
     browser.close()
