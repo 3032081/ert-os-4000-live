@@ -8190,3 +8190,36 @@ Object.assign(ERT_HELP.extra.ur, {
   "applySplashPreset('water'": "زیر زمین پانی کا سروے منتخب کریں۔ ابتدائی ہدف کی گہرائی 30 میٹر ہے۔",
   "applySplashPreset('mine'": "معدنیات کی تلاش منتخب کریں۔ ابتدائی ہدف کی گہرائی 30 میٹر ہے۔"
 });
+
+// Low, middle and high colours in COLOR_PALS, not lithology classes.
+(() => {
+  const k='#btnColorPal', labels={
+  "ar": "المقاومية من الأقل للأعلى بمقياس لوغاريتمى",
+  "en": "Resistivity from low to high on a log scale",
+  "fr": "Résistivité croissante en échelle logarithmique",
+  "es": "Resistividad creciente en escala logarítmica",
+  "de": "Spezifischer Widerstand logarithmisch ansteigend",
+  "tr": "Özdirenç, logaritmik ölçekte artan",
+  "ru": "Удельное сопротивление по возрастанию, логарифмическая шкала",
+  "zh": "电阻率从低到高，对数刻度",
+  "ja": "比抵抗の低い順、対数目盛",
+  "ko": "비저항 오름차순, 로그 눈금",
+  "pt": "Resistividade crescente em escala logarítmica",
+  "it": "Resistività crescente in scala logaritmica",
+  "nl": "Soortelijke weerstand, oplopend op logaritmische schaal",
+  "pl": "Rosnąca rezystywność w skali logarytmicznej",
+  "id": "Resistivitas meningkat pada skala logaritmik",
+  "uk": "Питомий опір за зростанням, логарифмічна шкала",
+  "vi": "Điện trở suất tăng dần theo thang logarit",
+  "el": "Αύξουσα ειδική αντίσταση σε λογαριθμική κλίμακα",
+  "hi": "लघुगणकीय पैमाने पर बढ़ती प्रतिरोधकता",
+  "th": "สภาพต้านทานไฟฟ้าจากต่ำไปสูงในสเกลลอการิทึม",
+  "fa": "مقاومت ویژه از کم به زیاد در مقیاس لگاریتمی",
+  "ur": "لوگارتھمی پیمانے پر بڑھتی ہوئی مخصوص مزاحمت"
+};
+  for(const [lang,label] of Object.entries(labels)){
+    const table=lang==='ar'||lang==='en'?ERT_HELP.keys[k]:ERT_HELP[lang]||ERT_HELP.extra[lang];
+    const key=lang==='ar'?0:lang==='en'?1:k;
+    table[key]+=' · '+label+' (10–10000 Ω·m) · RES2D 🟦🟩🟪 · Surfer 🟪🟩🟥 · Zond2D 🟦🟢🟥';
+  }
+})();

@@ -3489,6 +3489,11 @@ const COLOR_PALS = {
   zond:   { name:'Zond2D', stops:[[0,[12,44,132]],[0.20,[34,94,168]],[0.38,[65,182,196]],[0.55,[161,218,180]],[0.72,[254,204,92]],[0.87,[240,59,32]],[1,[128,0,38]]] }
 };
 S.colorPal = (() => { try{ const v = localStorage.getItem('ert_color_pal_v1'); return COLOR_PALS[v] ? v : 'res2d'; }catch(_){ return 'res2d'; } })();
+function syncPaletteLabel(){
+  const el=document.getElementById('btnColorPal');
+  if(el) el.textContent='🎨 '+COLOR_PALS[S.colorPal].name;
+}
+syncPaletteLabel();
 function ertColorT(t, alpha=1){
   const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.res2d, st = pal.stops;
   const x = Math.max(0, Math.min(1, t));
@@ -3510,13 +3515,12 @@ function cycleColorPalette(){
   const ks = Object.keys(COLOR_PALS);
   S.colorPal = ks[(ks.indexOf(S.colorPal) + 1) % ks.length];
   try{ localStorage.setItem('ert_color_pal_v1', S.colorPal); }catch(_){}
-  const btn = document.getElementById('btnColorPal');
-  if(btn) btn.textContent = '🎨 ' + COLOR_PALS[S.colorPal].name;
+  syncPaletteLabel();
   if(typeof drawAllMapLayers === 'function') drawAllMapLayers();
   if(typeof drawMiniSection === 'function') drawMiniSection();
   if(typeof refreshTomoViews === 'function') refreshTomoViews();
   if(typeof updateStatsAndLegend === 'function') updateStatsAndLegend();
-  if(typeof setStatus === 'function') setStatus('🎨 تدرج الألوان: ' + COLOR_PALS[S.colorPal].name + ' (لوغاريتمي قياسي)');
+  if(typeof setStatus === 'function') setStatus('🎨 ' + COLOR_PALS[S.colorPal].name + ' · log₁₀ 10–10000 Ω·m');
 }
 function evalSubsurface(xN, zN, state=S){
   // yN = position of the current line across the square (0…1); a single line passes through the centre of the bodies
