@@ -176,6 +176,40 @@ const SCR = (() => {
   #uiAddDrawer{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:4850;display:none;flex-direction:column;gap:8px;width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:14px;border-radius:16px;background:#0a1426;border:1.5px solid #fbbf24;box-shadow:0 18px 48px rgba(0,0,0,.85);color:#f1f5f9}
   #uiAddDrawer.show{display:flex}
   .ui-hidden-el{display:none!important}
+  /* Windows-style On-Screen Keyboard (OSK) */
+  #oskFab{position:fixed;bottom:14px;inset-inline-end:14px;z-index:5100;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 100%);color:#fef08a;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.72);cursor:pointer;touch-action:manipulation;user-select:none}
+  #oskFab.show{display:inline-flex}
+  #oskFab:hover{background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);color:#050a14}
+  #oskPanel{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:5200;display:none;flex-direction:column;gap:5px;width:min(680px,calc(100vw - 12px));padding:8px;border-radius:14px;background:rgba(15,23,42,.97);border:1.5px solid rgba(148,163,184,.45);box-shadow:0 18px 50px rgba(0,0,0,.85);user-select:none;-webkit-user-select:none;direction:ltr}
+  #oskPanel.show{display:flex}
+  #oskPanel .osk-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 4px;border-bottom:1px solid rgba(148,163,184,.2);cursor:grab;touch-action:none;color:#e2e8f0;font-size:12px;font-weight:800}
+  #oskPanel .osk-head:active{cursor:grabbing}
+  #oskPanel .osk-row{display:flex;gap:4px;justify-content:center}
+  #oskPanel .osk-k{flex:1;min-width:0;min-height:36px;padding:0 3px;border-radius:7px;border:1px solid rgba(148,163,184,.28);border-bottom:2px solid #020617;background:linear-gradient(180deg,#334155 0%,#1e293b 100%);color:#f8fafc;font-size:14px;font-weight:700;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+  #oskPanel .osk-k:active{background:#0ea5e9;color:#050a14;transform:translateY(1px)}
+  #oskPanel .osk-k.fn{flex:1.4;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);color:#bae6fd;font-size:12px}
+  #oskPanel .osk-k.fn.on{background:#fbbf24;color:#050a14}
+  #oskPanel .osk-k.sp{flex:4.2}
+  #oskPanel .osk-k.ok{flex:1.5;background:linear-gradient(180deg,#16a34a 0%,#15803d 100%);color:#fff}
+  @media(max-width:600px){#oskPanel .osk-k{min-height:38px;font-size:13px;border-radius:6px}#oskPanel{padding:6px 5px;gap:4px}}
+  /* MCU link + tiny TX/RX LEDs */
+  #mcuLedBar{display:inline-flex;align-items:center;gap:4px;padding:0 7px;min-height:30px;border-radius:9px;background:rgba(6,12,24,.9);border:1px solid rgba(56,189,248,.45);font-size:10px;font-weight:900;color:#bae6fd;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  .led-g{display:inline-flex;align-items:center;gap:2px}
+  .led-dot{width:7px;height:7px;border-radius:50%;background:#334155;box-shadow:inset 0 0 2px #000;transition:.12s}
+  .led-dot.conn{background:#22c55e;box-shadow:0 0 6px #22c55e}
+  .led-dot.disc{background:#ef4444;box-shadow:0 0 5px rgba(239,68,68,.65)}
+  .led-dot.tx.on{background:#fbbf24;box-shadow:0 0 7px #fbbf24}
+  .led-dot.rx.on{background:#38bdf8;box-shadow:0 0 7px #38bdf8}
+  /* Global AI Search Modal */
+  #aiSearchModal{position:fixed;inset:0;z-index:5000;display:none;align-items:flex-start;justify-content:center;padding-top:min(10vh,72px);background:rgba(2,6,15,.72);backdrop-filter:blur(4px)}
+  #aiSearchModal.show{display:flex}
+  #aiSearchCard{width:min(580px,calc(100vw - 20px));max-height:78vh;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:#0a1426;border:1.5px solid #fbbf24;box-shadow:0 20px 60px rgba(0,0,0,.85);color:#f1f5f9}
+  #aiSearchList{display:flex;flex-direction:column;gap:5px;overflow-y:auto;max-height:52vh}
+  .ais-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#13203a;border:1px solid rgba(56,189,248,.28);color:#e2e8f0;font-size:13px;font-weight:700;cursor:pointer;text-align:start}
+  .ais-item:hover{background:#1e3a8a;border-color:#fbbf24;color:#fef08a}
+  .ais-cat{font-size:10.5px;color:#7dd3fc;white-space:nowrap}
+  body.cursor-cross,body.cursor-cross *{cursor:crosshair!important}
+  body.cursor-large,body.cursor-large *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 2l22 14-10 2-4 10z' fill='%23fde047' stroke='%23050a14' stroke-width='2'/%3E%3C/svg%3E") 4 2,auto!important}
   /* the place of the keyboard, drawn only while keys are used */
   :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(56,189,248,.85)!important}
   [data-kedit]:focus{outline:3px solid #facc15!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(250,204,21,.45)!important} /* the arrows change its value now */
@@ -372,11 +406,11 @@ const SCR = (() => {
   .float-bot[data-edge="bottom"],.work-guide-card[data-edge="bottom"]{border-bottom:none!important;border-radius:12px 12px 0 0!important;flex-direction:row}
   .float-bot[data-edge="left"],.work-guide-card[data-edge="left"]{border-left:none!important;border-radius:0 12px 12px 0!important}
   .float-bot[data-edge="right"],.work-guide-card[data-edge="right"]{border-right:none!important;border-radius:12px 0 0 12px!important}
-  .float-bot.min:is([data-edge="left"],[data-edge="right"]),.work-guide-card.min:is([data-edge="left"],[data-edge="right"]){width:28px!important;min-width:28px!important;padding:10px 2px!important;max-height:calc(100% - 16px);overflow:hidden}
-  .float-bot.min:is([data-edge="left"],[data-edge="right"])>div,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) .wg-head{flex-direction:column!important;gap:6px!important;align-items:center!important}
-  .float-bot.min:is([data-edge="left"],[data-edge="right"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #wgHeadTitle{writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;max-height:170px;overflow:hidden;text-overflow:ellipsis;font-size:11px!important}
+  .float-bot.min:is([data-edge="left"],[data-edge="right"]),.work-guide-card.min:is([data-edge="left"],[data-edge="right"]){width:30px!important;min-width:30px!important;max-width:30px!important;padding:10px 3px!important;max-height:calc(100% - 16px);overflow:hidden;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+  .float-bot.min:is([data-edge="left"],[data-edge="right"])>div,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) .wg-head{flex-direction:column!important;gap:6px!important;align-items:center!important;justify-content:center!important;width:100%!important}
+  .float-bot.min:is([data-edge="left"],[data-edge="right"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #wgHeadTitle{writing-mode:vertical-rl!important;text-orientation:mixed!important;white-space:nowrap!important;max-height:175px;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;line-height:1.2!important;transform:rotate(180deg)}
   .float-bot.min:is([data-edge="left"],[data-edge="right"]) #btnHudMin,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #btnWgToggle{padding:2px 4px!important;min-height:22px!important;min-width:22px!important;font-size:11px!important}
-  .float-bot.min:is([data-edge="top"],[data-edge="bottom"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="top"],[data-edge="bottom"]) #wgHeadTitle{writing-mode:horizontal-tb!important}
+  .float-bot.min:is([data-edge="top"],[data-edge="bottom"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="top"],[data-edge="bottom"]) #wgHeadTitle{writing-mode:horizontal-tb!important;transform:none!important}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
   .work-guide-card{position:absolute;top:6px;inset-inline-start:8px;z-index:745;background:rgba(8,14,28,.93);border:1px solid rgba(56,189,248,.48);border-radius:10px;padding:5px 8px;width:270px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11px;line-height:1.5;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.55);transition:none;cursor:grab;touch-action:none}
@@ -855,6 +889,9 @@ const SCR = (() => {
             <div class="os-clock-d"><span id="osClockDate">----/--/--</span> <span id="osClockTz" class="os-clock-tz mono">Cairo (UTC+02:00)</span></div>
           </div>
         </div>
+        <div id="osBatteryWidget" class="os-clock" onclick="S.settingsPage='battery';openModal('settings')" title="إعدادات البطارية والطاقة" style="min-width:auto;padding:3px 7px;gap:4px">
+          <span id="osBatHtml" class="mono" style="font-size:11.5px;font-weight:800;color:#86efac">🔋 --%</span>
+        </div>
         <div class="brand">
           <div class="hdr-earth-wrap">
             <span class="brand-oem">NORTH NAVIGER P</span>
@@ -868,6 +905,13 @@ const SCR = (() => {
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
         <button onclick="openModal('mcu')" id="btnMcuTop" class="btn" style="border-color:#38bdf8;color:#e0f2fe" title="توصيل الجهاز بالكابل أو لاسلكيًا">🔌 الاتصالات</button>
+        <div id="mcuLedBar" onclick="openModal('mcu')" title="حالة اتصال الميكروكنترولر ولمبتي الإرسال والاستقبال TX / RX">
+          <span class="led-dot disc" id="ledMcuConn"></span>
+          <span class="led-g">TX<span class="led-dot tx" id="ledMcuTx"></span></span>
+          <span class="led-g">RX<span class="led-dot rx" id="ledMcuRx"></span></span>
+        </div>
+        <button type="button" id="btnGlobalSearch" onclick="AI_SEARCH.open()" class="btn btn-sky" title="بحث ذكي في جميع الصفحات والأدوات">🔍 بحث</button>
+        <button type="button" id="btnGlobalAi" onclick="AI_SEARCH.openAi()" class="btn btn-purp" title="المساعد الذكي AI">🤖 AI</button>
         <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
         <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
@@ -3542,14 +3586,18 @@ let _setTap = -1e9; document.addEventListener('click', e => { if(e.target.closes
 function setStatus(t){ document.getElementById('statusBanner').textContent = t; if(S._inSet && performance.now() - _setTap < 700) guardNote(t, !/^[⚠🔒]/u.test(t)); } // the banner is hidden behind the settings
 
 const COLOR_PALS = {
+  ert4k:  { name:'ERT-4000', stops:[[0,[0,22,165]],[0.16,[0,88,245]],[0.32,[0,205,235]],[0.48,[22,216,64]],[0.64,[255,230,0]],[0.80,[255,130,0]],[0.92,[220,16,12]],[1,[150,0,0]]] },
   res2d:  { name:'RES2D', stops:[[0,[0,0,145]],[0.14,[0,85,255]],[0.28,[0,212,255]],[0.43,[0,200,83]],[0.58,[255,230,0]],[0.73,[255,123,0]],[0.87,[230,0,0]],[1,[130,0,115]]] },
   surfer: { name:'Surfer', stops:[[0,[59,15,112]],[0.16,[0,102,255]],[0.33,[0,229,255]],[0.50,[0,230,118]],[0.67,[255,234,0]],[0.84,[255,109,0]],[1,[213,0,0]]] },
   zond:   { name:'Zond2D', stops:[[0,[12,44,132]],[0.20,[34,94,168]],[0.38,[65,182,196]],[0.55,[161,218,180]],[0.72,[254,204,92]],[0.87,[240,59,32]],[1,[128,0,38]]] }
 };
-S.colorPal = (() => { try{ const v = localStorage.getItem('ert_color_pal_v1'); return COLOR_PALS[v] ? v : 'res2d'; }catch(_){ return 'res2d'; } })();
+S.colorPal = (() => { try{ const v = localStorage.getItem('ert_color_pal_v1'); return COLOR_PALS[v] ? v : 'ert4k'; }catch(_){ return 'ert4k'; } })();
 function syncPaletteLabel(){
   const el=document.getElementById('btnColorPal');
-  if(el) el.textContent='🎨 '+COLOR_PALS[S.colorPal].name;
+  if(!el) return;
+  const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.ert4k;
+  const grad = 'linear-gradient(90deg,' + pal.stops.map(([p,c]) => `rgb(${c[0]},${c[1]},${c[2]}) ${Math.round(p*100)}%`).join(',') + ')';
+  el.innerHTML = `<span style="display:inline-block;width:22px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.55);background:${grad};vertical-align:middle;margin-inline-end:4px"></span>${pal.name}`;
 }
 syncPaletteLabel();
 function ertColorT(t, alpha=1){
@@ -5860,7 +5908,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['battery','🔋','البطارية والطاقة'],['input_devices','🖱️','الماوس ولوحة المفاتيح'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -7915,6 +7963,8 @@ function openModal(id){
         ${_hubCard('time','🕒','الوقت والتاريخ','المزامنة والمنطقة الزمنية ونظام الساعة','rgba(167,139,250,.6)')}
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
         ${_hubCard('backup_reset','💾','النسخ الاحتياطي وضبط المصنع','حفظ نسخة بالتواريخ، استعادة نسخة، وضبط الإعدادات والمصنع','rgba(34,197,94,.75)')}
+        ${_hubCard('battery','🔋','البطارية والطاقة','إظهار البطارية جنب الساعة، اختيار الشكل، حد التنبيه وتوفير الطاقة','rgba(34,197,94,.85)')}
+        ${_hubCard('input_devices','🖱️','الماوس ولوحة المفاتيح','تفعيل لوحة مفاتيح الويندوز، اللغة والحجم، ومؤشر الماوس','rgba(56,189,248,.85)')}
         ${_hubCard('surveyLesson','▤','شرح طرق المسح','توزيع الأقطاب ومسار المسح والقيود','#65e1d3')}
         ${_hubCard('arrays','📐','طريقة حقن المصفوفات','رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك','rgba(253,224,71,.75)')}
         ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
@@ -8324,6 +8374,57 @@ function openModal(id){
         </div>
       </div>`;
       refreshTileStats();
+    } else if(spg === 'battery'){
+      const bc = BAT_UI.getCfg();
+      const st = BAT_UI.getState();
+      b.innerHTML = `<div class="card gold">
+        <div class="card-h"><span>🔋 حالة البطارية المباشرة</span><span class="mono" style="color:${st.level !== null && st.level <= bc.warnPct ? '#f87171' : '#86efac'}">${st.level !== null ? st.level + '%' : '—'} ${st.charging ? '⚡ يشحن' : ''}</span></div>
+        <div style="font-size:12px;color:#cbd5e1;line-height:1.7">${st.supported ? 'تمت القراءة المباشرة من بطارية الجهاز.' : 'المتصفح لا يوفّر قراءة مباشرة للبطارية على هذا الجهاز — يتم عرض الإعدادات الجاهزة للاستخدام على الموبايل واللاب توب.'}</div>
+      </div>
+      <div class="card sky" style="margin-top:8px">
+        <div class="card-h"><span>⚙️ إعدادات عرض البطارية والطاقة</span></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${bc.showInHdr ? 'checked' : ''} onchange="BAT_UI.setCfg({showInHdr:this.checked})"> إظهار نسبة البطارية بجانب الساعة</label>
+        <label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>شكل عرض البطارية بجانب الساعة:</span>
+          <select onchange="BAT_UI.setCfg({style:this.value})">
+            <option value="icon_pct" ${bc.style==='icon_pct'?'selected':''}>🔋 أيقونة + نسبة (85%)</option>
+            <option value="bar" ${bc.style==='bar'?'selected':''}>▮▮▮░ شريط مستوى ملون + نسبة</option>
+            <option value="pct_only" ${bc.style==='pct_only'?'selected':''}>% نسبة فقط</option>
+          </select>
+        </label>
+        <label style="font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>حد التنبيه بانخفاض البطارية: <b class="mono" style="color:#fde047">${bc.warnPct}%</b></span>
+          <input type="range" min="10" max="45" step="5" value="${bc.warnPct}" onchange="BAT_UI.setCfg({warnPct:+this.value});openSettings('battery')" style="max-width:160px">
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${bc.lowAlert ? 'checked' : ''} onchange="BAT_UI.setCfg({lowAlert:this.checked})"> تنبيه مرئي عند انخفاض البطارية عن الحد</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${bc.powerSave ? 'checked' : ''} onchange="BAT_UI.setCfg({powerSave:this.checked})"> وضع توفير الطاقة (تقليل المؤثرات والحركة)</label>
+      </div>`;
+    } else if(spg === 'input_devices'){
+      const ic = INPUT_UI.getCfg();
+      b.innerHTML = `<div class="card sky">
+        <div class="card-h"><span>⌨️ لوحة مفاتيح الويندوز على الشاشة</span></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.oskEnabled ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskEnabled:this.checked})"> إظهار أيقونة لوحة المفاتيح (⌨) عند فتح أي حقل للكتابة</label>
+        <label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>لغة لوحة المفاتيح الافتراضية:</span>
+          <select onchange="INPUT_UI.setCfg({oskLang:this.value})">
+            <option value="ar" ${ic.oskLang==='ar'?'selected':''}>العربية (AR)</option>
+            <option value="en" ${ic.oskLang==='en'?'selected':''}>English (EN)</option>
+          </select>
+        </label>
+        <label style="font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>حجم لوحة المفاتيح: <b class="mono" style="color:#fde047">${ic.oskScale}%</b></span>
+          <input type="range" min="80" max="130" step="5" value="${ic.oskScale}" onchange="INPUT_UI.setCfg({oskScale:+this.value});openSettings('input_devices')" style="max-width:160px">
+        </label>
+        <button type="button" class="btn btn-gold" onclick="OSK.open()">⌨️ فتح لوحة المفاتيح الآن</button>
+      </div>
+      <div class="card gold" style="margin-top:8px">
+        <div class="card-h"><span>🖱️ إعدادات الماوس والمؤشر</span></div>
+        <label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>شكل وحجم مؤشر الماوس:</span>
+          <select onchange="INPUT_UI.setCfg({cursor:this.value})">
+            <option value="default" ${ic.cursor==='default'?'selected':''}>عادي (افتراضي)</option>
+            <option value="large" ${ic.cursor==='large'?'selected':''}>كبير واضح باللون الذهبي (للعمل الميداني)</option>
+            <option value="cross" ${ic.cursor==='cross'?'selected':''}>صليب دقيق (+) لتحديد النقاط على الخريطة</option>
+          </select>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.soundClick ? 'checked' : ''} onchange="INPUT_UI.setCfg({soundClick:this.checked})"> صوت نقر خفيف عند استخدام أزرار لوحة المفاتيح</label>
+        <button type="button" class="btn btn-sky" onclick="UI_EDIT.set(true)">✥ فتح وضع ترتيب الأزرار والشاشة الآن</button>
+      </div>`;
     } else if(spg === 'backup_reset'){
       t.textContent = '💾 النسخ الاحتياطي وضبط المصنع';
       const bks = getDatedBackupsList();
@@ -10983,25 +11084,35 @@ function syncMapOverlaysLayout(){
     if(el && el.dataset.dragged === '1' && el.offsetParent !== null) clampFloatBox(el, wrap, z);
   }
 }
-function applyFloatEdgeSnap(el, wrap){
-  const SNAP = 22;
-  const maxL = Math.max(0, wrap.clientWidth - el.offsetWidth);
-  const maxT = Math.max(0, wrap.clientHeight - el.offsetHeight);
+function applyFloatEdgeSnap(el, wrap, clientX, clientY){
+  const SNAP = 42, TOP_GUARD = document.body.classList.contains('map-off') ? 28 : 0;
+  const wr = wrap.getBoundingClientRect(), z = SCR.zoomOf(wrap) || 1;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
   let l = parseFloat(el.style.left) || 0, t = parseFloat(el.style.top) || 0;
   let edge = '';
-  if(t <= SNAP){ t = 0; edge = 'top'; }
-  else if(t >= maxT - SNAP){ t = maxT; edge = 'bottom'; }
-  else if(l <= SNAP){ l = 0; edge = 'left'; }
-  else if(l >= maxL - SNAP){ l = maxL; edge = 'right'; }
+  if(typeof clientX === 'number' && typeof clientY === 'number'){
+    const px = (clientX - wr.left) / z, py = (clientY - wr.top) / z;
+    const dL = px, dR = W - px, dT = py, dB = H - py;
+    if(dL <= SNAP && dL <= dR && dL <= Math.min(dT, dB) + 18) edge = 'left';
+    else if(dR <= SNAP && dR <= Math.min(dT, dB) + 18) edge = 'right';
+    else if(dT <= SNAP) edge = 'top';
+    else if(dB <= SNAP) edge = 'bottom';
+  } else {
+    const maxL = Math.max(0, W - el.offsetWidth), maxT = Math.max(0, H - el.offsetHeight);
+    if(l <= SNAP) edge = 'left';
+    else if(l >= maxL - SNAP) edge = 'right';
+    else if(t <= SNAP) edge = 'top';
+    else if(t >= maxT - SNAP) edge = 'bottom';
+  }
   if(edge){
     el.dataset.edge = edge;
     const w2 = el.offsetWidth, h2 = el.offsetHeight;
-    if(edge === 'top') t = 0;
-    else if(edge === 'bottom') t = Math.max(0, wrap.clientHeight - h2);
+    if(edge === 'top') t = Math.min(Math.max(0, H - h2), TOP_GUARD);
+    else if(edge === 'bottom') t = Math.max(0, H - h2);
     else if(edge === 'left') l = 0;
-    else if(edge === 'right') l = Math.max(0, wrap.clientWidth - w2);
-    el.style.left = Math.max(0, Math.min(Math.max(0, wrap.clientWidth - w2), l)) + 'px';
-    el.style.top = Math.max(0, Math.min(Math.max(0, wrap.clientHeight - h2), t)) + 'px';
+    else if(edge === 'right') l = Math.max(0, W - w2);
+    el.style.left = Math.max(0, Math.min(Math.max(0, W - w2), l)) + 'px';
+    el.style.top = Math.max(0, Math.min(Math.max(0, H - h2), t)) + 'px';
     const arrows = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' };
     const min = el.classList.contains('min');
     const btn = el.id === 'floatBot' ? document.getElementById('btnHudMin') : el.id === 'workGuideCard' ? document.getElementById('btnWgToggle') : null;
@@ -11134,7 +11245,7 @@ function resolveFloatOverlap(el, wrap, z, allowSwap){
       el.releasePointerCapture?.(e.pointerId);
       if(moved){
         const wrap = el.closest('.map-wrap') || document.body, z = SCR.zoomOf(wrap) || 1;
-        applyFloatEdgeSnap(el, wrap);
+        applyFloatEdgeSnap(el, wrap, e.clientX, e.clientY);
         const swapped = resolveFloatOverlap(el, wrap, z, true);
         if(swapped){ applyFloatEdgeSnap(swapped, wrap); saveEl(swapped); }
         saveEl(el);
@@ -11160,7 +11271,7 @@ window.UI_EDIT = (() => {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
   if(!Array.isArray(state.hidden)) state.hidden = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(_){} };
-  const CONTAINERS = ['.hdr-acts', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar .row', '.modal-b .grid2', '.modal-b .grid3'];
+  const CONTAINERS = ['.hdr-row1', '.hdr-right', '.hdr-acts', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3'];
   let active = false, selEl = null, dragEl = null, holdTimer = null, holdTick = null, holdStart = 0, barEl = null, tipEl = null, addEl = null;
 
   const itemKey = el => el.id || el.dataset.uiKey || '';
@@ -11250,7 +11361,7 @@ window.UI_EDIT = (() => {
   document.addEventListener('pointerdown', e => {
     if(active || e.button > 0) return;
     if(e.target.closest('input,select,textarea,#uiEditBar,#uiAddDrawer')) return;
-    const target = e.target.closest('button,.card,.float-bot,.work-guide-card');
+    const target = e.target.closest('button,.card,.float-bot,.work-guide-card,.brand,#osClockWidget,.fv,#segBar>*');
     if(!target) return;
     ensureChrome();
     holdStart = Date.now();
@@ -11340,6 +11451,335 @@ window.UI_EDIT = (() => {
   };
   setTimeout(applyLayout, 150);
   return { set, toggle: () => set(!active), isOn: () => active, holdMs: HOLD_MS, applyLayout, resize, hideSelected, openAdd, restoreKey, reset };
+})();
+// ================= WINDOWS-STYLE ON-SCREEN KEYBOARD (OSK) =================
+window.OSK = (() => {
+  const ROWS = {
+    ar: [
+      ['1','2','3','4','5','6','7','8','9','0','-','.'],
+      ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د'],
+      ['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],
+      ['ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ','،']
+    ],
+    en: [
+      ['1','2','3','4','5','6','7','8','9','0','-','.'],
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l'],
+      ['z','x','c','v','b','n','m',',','/','@']
+    ]
+  };
+  let target = null, lang = 'ar', shift = false, open = false, fab = null, panel = null;
+  const isEditable = el => el && (el.matches('textarea,[contenteditable="true"]') || (el.matches('input') && !/^(checkbox|radio|range|color|file|button|submit|reset|hidden)$/i.test(el.type || 'text')));
+  const fire = el => { el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); };
+  const ensure = () => {
+    if(!fab){
+      fab = document.createElement('button');
+      fab.id = 'oskFab'; fab.type = 'button'; fab.title = 'لوحة المفاتيح (Windows)';
+      fab.textContent = '⌨';
+      fab.addEventListener('pointerdown', e => { e.preventDefault(); toggle(); });
+      document.body.appendChild(fab);
+    }
+    if(!panel){
+      panel = document.createElement('div');
+      panel.id = 'oskPanel';
+      panel.addEventListener('pointerdown', e => { if(e.target.closest('.osk-k')) e.preventDefault(); });
+      document.body.appendChild(panel);
+      render();
+      // Draggable header like Windows OSK
+      let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
+      panel.addEventListener('pointerdown', e => {
+        if(!e.target.closest('.osk-head') || e.target.closest('button')) return;
+        const r = panel.getBoundingClientRect();
+        drag = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+        panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.bottom = 'auto'; panel.style.transform = 'none';
+        panel.setPointerCapture?.(e.pointerId);
+      });
+      panel.addEventListener('pointermove', e => {
+        if(!drag) return;
+        const maxL = Math.max(0, window.innerWidth - panel.offsetWidth);
+        const maxT = Math.max(0, window.innerHeight - panel.offsetHeight);
+        panel.style.left = Math.max(0, Math.min(maxL, sl + e.clientX - sx)) + 'px';
+        panel.style.top = Math.max(0, Math.min(maxT, st + e.clientY - sy)) + 'px';
+      });
+      const stop = () => { drag = false; };
+      panel.addEventListener('pointerup', stop);
+      panel.addEventListener('pointercancel', stop);
+    }
+  };
+  const insert = txt => {
+    if(!target) return;
+    if(target.isContentEditable){ document.execCommand('insertText', false, txt); return; }
+    const v = target.value || '';
+    try {
+      const s = target.selectionStart ?? v.length, e = target.selectionEnd ?? v.length;
+      target.value = v.slice(0, s) + txt + v.slice(e);
+      target.setSelectionRange?.(s + txt.length, s + txt.length);
+    } catch(_){ target.value = v + txt; }
+    fire(target);
+  };
+  const backspace = () => {
+    if(!target) return;
+    if(target.isContentEditable){ document.execCommand('delete'); return; }
+    const v = target.value || '';
+    try {
+      const s = target.selectionStart ?? v.length, e = target.selectionEnd ?? v.length;
+      if(s !== e){ target.value = v.slice(0, s) + v.slice(e); target.setSelectionRange?.(s, s); }
+      else if(s > 0){ target.value = v.slice(0, s - 1) + v.slice(s); target.setSelectionRange?.(s - 1, s - 1); }
+    } catch(_){ target.value = v.slice(0, -1); }
+    fire(target);
+  };
+  const move = dir => {
+    if(!target || target.isContentEditable) return;
+    try {
+      const p = Math.max(0, Math.min((target.value || '').length, (target.selectionStart ?? 0) + dir));
+      target.setSelectionRange?.(p, p);
+    } catch(_){}
+  };
+  const key = (label, fn, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'osk-k' + (cls ? ' ' + cls : ''); b.textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const render = () => {
+    if(!panel) return;
+    panel.innerHTML = '';
+    const hd = document.createElement('div');
+    hd.className = 'osk-head';
+    hd.innerHTML = `<span>⌨ لوحة المفاتيح • ${lang === 'ar' ? 'العربية' : 'English'}</span>`;
+    const cls = document.createElement('button');
+    cls.type = 'button'; cls.className = 'btn btn-red';
+    cls.style.cssText = 'min-height:24px;padding:1px 8px;font-size:11px';
+    cls.textContent = '✕';
+    cls.addEventListener('pointerdown', e => { e.preventDefault(); setOpen(false); });
+    hd.appendChild(cls);
+    panel.appendChild(hd);
+    const rows = ROWS[lang];
+    rows.forEach((r, ri) => {
+      const row = document.createElement('div');
+      row.className = 'osk-row';
+      r.forEach(ch => {
+        const out = (lang === 'en' && shift) ? ch.toUpperCase() : ch;
+        row.appendChild(key(out, () => { insert(out); if(shift && lang === 'en'){ shift = false; render(); } }));
+      });
+      if(ri === 0) row.appendChild(key('⌫', backspace, 'fn'));
+      panel.appendChild(row);
+    });
+    const bot = document.createElement('div');
+    bot.className = 'osk-row';
+    bot.appendChild(key(lang === 'ar' ? '🌐 EN' : '🌐 عربي', () => { lang = lang === 'ar' ? 'en' : 'ar'; render(); }, 'fn'));
+    if(lang === 'en') bot.appendChild(key('⇧', () => { shift = !shift; render(); }, 'fn' + (shift ? ' on' : '')));
+    bot.appendChild(key('مسح', () => { if(target){ target.value = ''; fire(target); } }, 'fn'));
+    bot.appendChild(key('مسافة', () => insert(' '), 'sp'));
+    bot.appendChild(key('←', () => move(-1), 'fn'));
+    bot.appendChild(key('→', () => move(1), 'fn'));
+    bot.appendChild(key('↵', () => { if(target && target.tagName === 'TEXTAREA') insert('\n'); else setOpen(false); }, 'fn'));
+    bot.appendChild(key('✓ تم', () => setOpen(false), 'ok'));
+    panel.appendChild(bot);
+  };
+  const setOpen = v => {
+    ensure(); open = !!v;
+    panel.classList.toggle('show', open);
+    if(open && target) target.focus?.();
+  };
+  const toggle = () => setOpen(!open);
+  document.addEventListener('focusin', e => {
+    if(e.target.closest?.('#oskPanel,#oskFab')) return;
+    if(isEditable(e.target)){
+      ensure(); target = e.target;
+      if(document.documentElement.lang && !document.documentElement.lang.startsWith('ar') && !open) lang = 'en';
+      fab.classList.add('show');
+    }
+  });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      if(open) return;
+      const ae = document.activeElement;
+      if(!ae || (!isEditable(ae) && !ae.closest?.('#oskPanel,#oskFab'))){
+        if(fab) fab.classList.remove('show');
+      }
+    }, 180);
+  });
+  return { open: () => setOpen(true), close: () => setOpen(false), toggle, isOpen: () => open, setLang: l => { lang = l === 'en' ? 'en' : 'ar'; render(); } };
+})();
+// ================= BATTERY WIDGET & SETTINGS =================
+window.BAT_UI = (() => {
+  const KEY = 'ert_os_battery_cfg_v1';
+  let cfg = { showInHdr:true, style:'icon_pct', warnPct:20, lowAlert:true, powerSave:false };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
+  let state = { supported:false, level:null, charging:false };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch(_){} };
+  const render = () => {
+    const box = document.getElementById('osBatteryWidget'), out = document.getElementById('osBatHtml');
+    if(!box || !out) return;
+    box.style.display = cfg.showInHdr ? '' : 'none';
+    const pct = state.level !== null ? state.level : '--';
+    const isLow = state.level !== null && state.level <= cfg.warnPct && !state.charging;
+    const col = state.charging ? '#38bdf8' : isLow ? '#f87171' : (state.level !== null && state.level <= 40 ? '#fde047' : '#86efac');
+    const ic = state.charging ? '⚡' : '🔋';
+    if(cfg.style === 'pct_only'){
+      out.innerHTML = `<span style="color:${col}">${pct}%</span>`;
+    } else if(cfg.style === 'bar'){
+      const w = state.level !== null ? Math.max(4, Math.min(100, state.level)) : 0;
+      out.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;color:${col}"><span style="display:inline-block;width:24px;height:9px;border:1px solid ${col};border-radius:2px;padding:1px;background:#020617"><span style="display:block;height:100%;width:${w}%;background:${col}"></span></span>${pct}%</span>`;
+    } else {
+      out.innerHTML = `<span style="color:${col}">${ic} ${pct}%</span>`;
+    }
+    document.body.classList.toggle('power-save', !!cfg.powerSave);
+  };
+  if(navigator.getBattery){
+    navigator.getBattery().then(bat => {
+      state.supported = true;
+      const sync = () => {
+        state.level = Math.round((bat.level ?? 0) * 100);
+        state.charging = !!bat.charging;
+        render();
+        if(cfg.lowAlert && state.level <= cfg.warnPct && !state.charging && typeof setStatus === 'function'){
+          setStatus(`🔋 تنبيه: البطارية منخفضة (${state.level}%)`);
+        }
+      };
+      sync();
+      bat.addEventListener?.('levelchange', sync);
+      bat.addEventListener?.('chargingchange', sync);
+    }).catch(() => render());
+  }
+  setTimeout(render, 80);
+  return { getCfg: () => ({...cfg}), setCfg: p => { Object.assign(cfg, p); save(); render(); }, getState: () => ({...state}), render };
+})();
+
+// ================= MOUSE & KEYBOARD SETTINGS =================
+window.INPUT_UI = (() => {
+  const KEY = 'ert_os_input_cfg_v1';
+  let cfg = { oskEnabled:true, oskLang:'ar', oskScale:100, cursor:'default', soundClick:false };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch(_){} };
+  const apply = () => {
+    document.body.classList.remove('cursor-large', 'cursor-cross');
+    if(cfg.cursor === 'large') document.body.classList.add('cursor-large');
+    else if(cfg.cursor === 'cross') document.body.classList.add('cursor-cross');
+    const fab = document.getElementById('oskFab'), pnl = document.getElementById('oskPanel');
+    if(fab && !cfg.oskEnabled) fab.classList.remove('show');
+    if(pnl) pnl.style.zoom = (cfg.oskScale || 100) / 100;
+    if(window.OSK && cfg.oskLang) OSK.setLang?.(cfg.oskLang);
+  };
+  document.addEventListener('focusin', () => {
+    if(!cfg.oskEnabled){ const fab = document.getElementById('oskFab'); if(fab) fab.classList.remove('show'); }
+  }, true);
+  setTimeout(apply, 120);
+  return { getCfg: () => ({...cfg}), setCfg: p => { Object.assign(cfg, p); save(); apply(); }, apply };
+})();
+
+// ================= MCU LINK + TX/RX LED INDICATOR =================
+window.MCU_LED = (() => {
+  let txT = null, rxT = null;
+  const setConnected = on => {
+    const d = document.getElementById('ledMcuConn');
+    if(!d) return;
+    d.classList.toggle('conn', !!on);
+    d.classList.toggle('disc', !on);
+  };
+  const pulse = which => {
+    const id = which === 'tx' ? 'ledMcuTx' : 'ledMcuRx';
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.add('on');
+    clearTimeout(which === 'tx' ? txT : rxT);
+    const t = setTimeout(() => el.classList.remove('on'), 180);
+    if(which === 'tx') txT = t; else rxT = t;
+  };
+  setTimeout(() => setConnected(!!(window.MCU_PORT || S?.mcuConnected)), 200);
+  return { setConnected, pulseTx: () => pulse('tx'), pulseRx: () => pulse('rx') };
+})();
+
+// ================= GLOBAL AI SEARCH WITH LIVE AUTOCOMPLETE =================
+window.AI_SEARCH = (() => {
+  let modal = null, inp = null, list = null;
+  const buildIndex = () => {
+    const items = [];
+    if(typeof SET_NAV !== 'undefined'){
+      SET_NAV.forEach(([k, ic, lbl]) => items.push({ lbl:`${ic} ${lbl}`, cat:'الإعدادات', keys:`${lbl} ${k}`, run:() => openSettings(k) }));
+    }
+    [
+      ['🎛️ التحكم الكامل','واجهة','control drawer تحكم لوحة', () => typeof toggleDrawer==='function' && toggleDrawer(false)],
+      ['🗺️ مصدر الخريطة والصور القديمة','الخريطة','map sources google wayback corona اثار', () => openModal('map_sources')],
+      ['🧭 طريقة المسح','المسح','survey method ves profiling roll timelapse earthing ip sp crosshole', () => openModal('surveyMethods')],
+      ['🎯 نوع العمل والهدف','المسح','work types ذهب فراغ مياه اثار', () => openModal('workTypes')],
+      ['🔌 الاتصالات والميكروكنترولر','الاتصال','mcu arduino esp32 serial usb wifi bluetooth rx tx', () => openModal('mcu')],
+      ['💾 الملفات المحفوظة','ملفات','files save load export csv kml', () => openModal('files')],
+      ['🤖 تحليل AI وتقرير PDF','AI','report ai pdf تقرير', () => openModal('ai_report')],
+      ['🎙️ المساعد الذكي AI','AI','assistant voice chat سؤال مساعدة', () => openModal('ai_voice')],
+      ['🎨 تبديل تدرج الألوان (ERT-4000 / RES2D / Surfer)','ألوان','palette color ert-4000 res2d surfer zond', () => typeof cycleColorPalette==='function' && cycleColorPalette()],
+      ['⌨️ لوحة مفاتيح الويندوز','إدخال','keyboard osk لوحة مفاتيح', () => window.OSK?.open()],
+      ['✥ وضع ترتيب الشاشة والأزرار','تخصيص','edit layout move resize سحب ترتيب', () => window.UI_EDIT?.set(true)],
+      ['🔄 تحديث البرنامج','النظام','update apk exe تحديث', () => openModal('update')],
+      ['ℹ️ عنا وتواصل معنا','مساعدة','about contact whatsapp feedback تواصل شكوى اقتراح', () => openModal('about')],
+      ['📚 المكتبة والتعليمات','مساعدة','manual library help كتيب مراجع', () => openModal('manual')],
+      ['📈 المنحنيات','عرض','curves منحنى', () => openModal('crv')],
+      ['📋 جدول القراءات','عرض','table readings جدول', () => openModal('tbl')],
+      ['⚡ مقاومة الأقطاب','فحص','contact resistance rc أقطاب', () => openModal('rc')]
+    ].forEach(([lbl, cat, keys, run]) => items.push({ lbl, cat, keys, run }));
+    return items;
+  };
+  const ensure = () => {
+    if(modal) return;
+    modal = document.createElement('div');
+    modal.id = 'aiSearchModal';
+    modal.innerHTML = `<div id="aiSearchCard">
+      <div style="display:flex;align-items:center;gap:6px">
+        <input id="aiSearchInput" type="text" placeholder="ابحث عن أداة، إعداد، وظيفة، أو اكتب سؤالك..." style="flex:1;min-width:0;font-size:14px">
+        <button type="button" class="btn btn-purp" onclick="AI_SEARCH.askAi()" title="إرسال السؤال مباشرة إلى الذكاء الاصطناعي">🤖 اسأل AI</button>
+        <button type="button" class="btn btn-red" style="min-height:34px;padding:0 10px" onclick="AI_SEARCH.close()">✕</button>
+      </div>
+      <div id="aiSearchList"></div>
+    </div>`;
+    modal.addEventListener('click', e => { if(e.target === modal) close(); });
+    document.body.appendChild(modal);
+    inp = document.getElementById('aiSearchInput');
+    list = document.getElementById('aiSearchList');
+    inp.addEventListener('input', renderList);
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'Escape') close();
+      else if(e.key === 'Enter'){
+        const first = list.querySelector('.ais-item');
+        if(first) first.click(); else askAi();
+      }
+    });
+  };
+  const renderList = () => {
+    const q = (inp?.value || '').trim().toLowerCase();
+    const all = buildIndex();
+    const hits = q ? all.filter(it => (it.lbl + ' ' + it.cat + ' ' + it.keys).toLowerCase().includes(q)) : all.slice(0, 12);
+    list.innerHTML = '';
+    hits.slice(0, 14).forEach(it => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'ais-item';
+      btn.innerHTML = `<span>${it.lbl}</span><span class="ais-cat">${it.cat}</span>`;
+      btn.onclick = () => { close(); it.run(); };
+      list.appendChild(btn);
+    });
+    if(q){
+      const ask = document.createElement('button');
+      ask.type = 'button'; ask.className = 'ais-item';
+      ask.style.borderColor = '#a855f7';
+      ask.innerHTML = `<span>🤖 اسأل المساعد الذكي عن: «${q.replace(/[<>&]/g,'')}»</span><span class="ais-cat">AI</span>`;
+      ask.onclick = askAi;
+      list.appendChild(ask);
+    }
+  };
+  const open = () => { ensure(); modal.classList.add('show'); renderList(); setTimeout(() => inp?.focus(), 40); };
+  const close = () => { if(modal) modal.classList.remove('show'); };
+  const askAi = () => {
+    const q = (inp?.value || '').trim();
+    close();
+    openModal('ai_voice');
+    if(q){
+      setTimeout(() => {
+        const box = document.querySelector('#modalBody input[type=text], #modalBody textarea');
+        if(box){ box.value = q; box.dispatchEvent(new Event('input', { bubbles:true })); box.focus?.(); }
+      }, 180);
+    }
+  };
+  return { open, close, openAi: askAi, search: q => { open(); inp.value = q; renderList(); } };
 })();
 function clearDockOverlap(){
   const bar=document.querySelector('.float-top'), pill=bar?.querySelector('.pill-bar');
