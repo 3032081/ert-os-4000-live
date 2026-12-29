@@ -176,6 +176,22 @@ const SCR = (() => {
   #uiAddDrawer{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:4850;display:none;flex-direction:column;gap:8px;width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:14px;border-radius:16px;background:#0a1426;border:1.5px solid #fbbf24;box-shadow:0 18px 48px rgba(0,0,0,.85);color:#f1f5f9}
   #uiAddDrawer.show{display:flex}
   .ui-hidden-el{display:none!important}
+  /* Windows-style On-Screen Keyboard (OSK) */
+  #oskFab{position:fixed;bottom:14px;inset-inline-end:14px;z-index:5100;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 100%);color:#fef08a;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.72);cursor:pointer;touch-action:manipulation;user-select:none}
+  #oskFab.show{display:inline-flex}
+  #oskFab:hover{background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);color:#050a14}
+  #oskPanel{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:5200;display:none;flex-direction:column;gap:5px;width:min(680px,calc(100vw - 12px));padding:8px;border-radius:14px;background:rgba(15,23,42,.97);border:1.5px solid rgba(148,163,184,.45);box-shadow:0 18px 50px rgba(0,0,0,.85);user-select:none;-webkit-user-select:none;direction:ltr}
+  #oskPanel.show{display:flex}
+  #oskPanel .osk-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 4px;border-bottom:1px solid rgba(148,163,184,.2);cursor:grab;touch-action:none;color:#e2e8f0;font-size:12px;font-weight:800}
+  #oskPanel .osk-head:active{cursor:grabbing}
+  #oskPanel .osk-row{display:flex;gap:4px;justify-content:center}
+  #oskPanel .osk-k{flex:1;min-width:0;min-height:36px;padding:0 3px;border-radius:7px;border:1px solid rgba(148,163,184,.28);border-bottom:2px solid #020617;background:linear-gradient(180deg,#334155 0%,#1e293b 100%);color:#f8fafc;font-size:14px;font-weight:700;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+  #oskPanel .osk-k:active{background:#0ea5e9;color:#050a14;transform:translateY(1px)}
+  #oskPanel .osk-k.fn{flex:1.4;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);color:#bae6fd;font-size:12px}
+  #oskPanel .osk-k.fn.on{background:#fbbf24;color:#050a14}
+  #oskPanel .osk-k.sp{flex:4.2}
+  #oskPanel .osk-k.ok{flex:1.5;background:linear-gradient(180deg,#16a34a 0%,#15803d 100%);color:#fff}
+  @media(max-width:600px){#oskPanel .osk-k{min-height:38px;font-size:13px;border-radius:6px}#oskPanel{padding:6px 5px;gap:4px}}
   /* the place of the keyboard, drawn only while keys are used */
   :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(56,189,248,.85)!important}
   [data-kedit]:focus{outline:3px solid #facc15!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(250,204,21,.45)!important} /* the arrows change its value now */
@@ -11354,6 +11370,156 @@ window.UI_EDIT = (() => {
   };
   setTimeout(applyLayout, 150);
   return { set, toggle: () => set(!active), isOn: () => active, holdMs: HOLD_MS, applyLayout, resize, hideSelected, openAdd, restoreKey, reset };
+})();
+// ================= WINDOWS-STYLE ON-SCREEN KEYBOARD (OSK) =================
+window.OSK = (() => {
+  const ROWS = {
+    ar: [
+      ['1','2','3','4','5','6','7','8','9','0','-','.'],
+      ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د'],
+      ['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],
+      ['ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ','،']
+    ],
+    en: [
+      ['1','2','3','4','5','6','7','8','9','0','-','.'],
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l'],
+      ['z','x','c','v','b','n','m',',','/','@']
+    ]
+  };
+  let target = null, lang = 'ar', shift = false, open = false, fab = null, panel = null;
+  const isEditable = el => el && (el.matches('textarea,[contenteditable="true"]') || (el.matches('input') && !/^(checkbox|radio|range|color|file|button|submit|reset|hidden)$/i.test(el.type || 'text')));
+  const fire = el => { el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); };
+  const ensure = () => {
+    if(!fab){
+      fab = document.createElement('button');
+      fab.id = 'oskFab'; fab.type = 'button'; fab.title = 'لوحة المفاتيح (Windows)';
+      fab.textContent = '⌨';
+      fab.addEventListener('pointerdown', e => { e.preventDefault(); toggle(); });
+      document.body.appendChild(fab);
+    }
+    if(!panel){
+      panel = document.createElement('div');
+      panel.id = 'oskPanel';
+      panel.addEventListener('pointerdown', e => { if(e.target.closest('.osk-k')) e.preventDefault(); });
+      document.body.appendChild(panel);
+      render();
+      // Draggable header like Windows OSK
+      let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
+      panel.addEventListener('pointerdown', e => {
+        if(!e.target.closest('.osk-head') || e.target.closest('button')) return;
+        const r = panel.getBoundingClientRect();
+        drag = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+        panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.bottom = 'auto'; panel.style.transform = 'none';
+        panel.setPointerCapture?.(e.pointerId);
+      });
+      panel.addEventListener('pointermove', e => {
+        if(!drag) return;
+        const maxL = Math.max(0, window.innerWidth - panel.offsetWidth);
+        const maxT = Math.max(0, window.innerHeight - panel.offsetHeight);
+        panel.style.left = Math.max(0, Math.min(maxL, sl + e.clientX - sx)) + 'px';
+        panel.style.top = Math.max(0, Math.min(maxT, st + e.clientY - sy)) + 'px';
+      });
+      const stop = () => { drag = false; };
+      panel.addEventListener('pointerup', stop);
+      panel.addEventListener('pointercancel', stop);
+    }
+  };
+  const insert = txt => {
+    if(!target) return;
+    if(target.isContentEditable){ document.execCommand('insertText', false, txt); return; }
+    const v = target.value || '';
+    try {
+      const s = target.selectionStart ?? v.length, e = target.selectionEnd ?? v.length;
+      target.value = v.slice(0, s) + txt + v.slice(e);
+      target.setSelectionRange?.(s + txt.length, s + txt.length);
+    } catch(_){ target.value = v + txt; }
+    fire(target);
+  };
+  const backspace = () => {
+    if(!target) return;
+    if(target.isContentEditable){ document.execCommand('delete'); return; }
+    const v = target.value || '';
+    try {
+      const s = target.selectionStart ?? v.length, e = target.selectionEnd ?? v.length;
+      if(s !== e){ target.value = v.slice(0, s) + v.slice(e); target.setSelectionRange?.(s, s); }
+      else if(s > 0){ target.value = v.slice(0, s - 1) + v.slice(s); target.setSelectionRange?.(s - 1, s - 1); }
+    } catch(_){ target.value = v.slice(0, -1); }
+    fire(target);
+  };
+  const move = dir => {
+    if(!target || target.isContentEditable) return;
+    try {
+      const p = Math.max(0, Math.min((target.value || '').length, (target.selectionStart ?? 0) + dir));
+      target.setSelectionRange?.(p, p);
+    } catch(_){}
+  };
+  const key = (label, fn, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'osk-k' + (cls ? ' ' + cls : ''); b.textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const render = () => {
+    if(!panel) return;
+    panel.innerHTML = '';
+    const hd = document.createElement('div');
+    hd.className = 'osk-head';
+    hd.innerHTML = `<span>⌨ لوحة المفاتيح • ${lang === 'ar' ? 'العربية' : 'English'}</span>`;
+    const cls = document.createElement('button');
+    cls.type = 'button'; cls.className = 'btn btn-red';
+    cls.style.cssText = 'min-height:24px;padding:1px 8px;font-size:11px';
+    cls.textContent = '✕';
+    cls.addEventListener('pointerdown', e => { e.preventDefault(); setOpen(false); });
+    hd.appendChild(cls);
+    panel.appendChild(hd);
+    const rows = ROWS[lang];
+    rows.forEach((r, ri) => {
+      const row = document.createElement('div');
+      row.className = 'osk-row';
+      r.forEach(ch => {
+        const out = (lang === 'en' && shift) ? ch.toUpperCase() : ch;
+        row.appendChild(key(out, () => { insert(out); if(shift && lang === 'en'){ shift = false; render(); } }));
+      });
+      if(ri === 0) row.appendChild(key('⌫', backspace, 'fn'));
+      panel.appendChild(row);
+    });
+    const bot = document.createElement('div');
+    bot.className = 'osk-row';
+    bot.appendChild(key(lang === 'ar' ? '🌐 EN' : '🌐 عربي', () => { lang = lang === 'ar' ? 'en' : 'ar'; render(); }, 'fn'));
+    if(lang === 'en') bot.appendChild(key('⇧', () => { shift = !shift; render(); }, 'fn' + (shift ? ' on' : '')));
+    bot.appendChild(key('مسح', () => { if(target){ target.value = ''; fire(target); } }, 'fn'));
+    bot.appendChild(key('مسافة', () => insert(' '), 'sp'));
+    bot.appendChild(key('←', () => move(-1), 'fn'));
+    bot.appendChild(key('→', () => move(1), 'fn'));
+    bot.appendChild(key('↵', () => { if(target && target.tagName === 'TEXTAREA') insert('\n'); else setOpen(false); }, 'fn'));
+    bot.appendChild(key('✓ تم', () => setOpen(false), 'ok'));
+    panel.appendChild(bot);
+  };
+  const setOpen = v => {
+    ensure(); open = !!v;
+    panel.classList.toggle('show', open);
+    if(open && target) target.focus?.();
+  };
+  const toggle = () => setOpen(!open);
+  document.addEventListener('focusin', e => {
+    if(e.target.closest?.('#oskPanel,#oskFab')) return;
+    if(isEditable(e.target)){
+      ensure(); target = e.target;
+      if(document.documentElement.lang && !document.documentElement.lang.startsWith('ar') && !open) lang = 'en';
+      fab.classList.add('show');
+    }
+  });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      if(open) return;
+      const ae = document.activeElement;
+      if(!ae || (!isEditable(ae) && !ae.closest?.('#oskPanel,#oskFab'))){
+        if(fab) fab.classList.remove('show');
+      }
+    }, 180);
+  });
+  return { open: () => setOpen(true), close: () => setOpen(false), toggle, isOpen: () => open, setLang: l => { lang = l === 'en' ? 'en' : 'ar'; render(); } };
 })();
 function clearDockOverlap(){
   const bar=document.querySelector('.float-top'), pill=bar?.querySelector('.pill-bar');
