@@ -626,6 +626,22 @@ const SCR = (() => {
   .ag-t{display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.65;color:#e2e8f0;min-width:0} .ag-t b{font-size:15px} .ag-t .fx{color:#fde047} .ag-t .mv{color:#4ade80} .ag-t .rm{color:#fdba74} .ag-t .no{color:#94a3b8;font-size:12px} .ag-t :empty{display:none} .ag-t b.ds{font-size:13px;unicode-bidi:isolate;overflow-wrap:anywhere} .ag-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 8px;font-weight:800} .ag-r div{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px} .ag-r b,.ag-t .ag-r b{display:inline-grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;color:#060b16;font-size:13px} .ag-r i{font-style:normal;color:#fde047} .ag-r .fx{color:#fde047} .ag-r .mv{color:#4ade80} .ag-r .rm{color:#fdba74} .ag-rn{color:#fde047;font-weight:800} .ag-r b.c{background:#ef4444} .ag-r b.v{background:#38bdf8}
   .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:8px} .ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px} .ag-c{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.35)} .ag-c.on{border-color:#fbbf24} .ag-c canvas{width:100%;height:190px;display:block} .ag-c .ag-t{font-size:12px;gap:3px;line-height:1.55} .ag-c .ag-t b{font-size:13px}
   @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:206px}}
+  .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .ag-trace{display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
+  .ag-tr-hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-bottom:4px;border-bottom:1px solid rgba(148,163,184,.2);font-variant-numeric:tabular-nums}
+  .ag-tr-hd .ag-len{padding:1px 6px;border-radius:6px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;font-weight:800;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-hd .ag-len.hi{background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fde047}
+  .ag-tr-fix{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-weight:800}
+  .ag-tr-fix .fx-b{padding:1px 7px;border-radius:999px;background:rgba(253,224,71,.16);border:1px solid #fde047;color:#fde047;font-size:11px;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-fix .rm-b{padding:1px 7px;border-radius:999px;background:rgba(251,146,60,.16);border:1px solid #fb923c;color:#fdba74;font-size:11px;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-ttl{font-size:11px;color:#94a3b8;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .ag-tr-log{max-height:124px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-inline-end:3px;font-variant-numeric:tabular-nums}
+  .ag-tr-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;padding:3px 6px;border-radius:6px;background:rgba(15,23,42,.85);border:1px solid rgba(71,85,105,.45);font-size:11px;color:#cbd5e1}
+  .ag-tr-row.now{background:rgba(30,58,138,.45);border-color:#fbbf24;color:#fff}
+  .ag-tr-row .idx{color:#94a3b8;font-weight:900;min-width:24px;direction:ltr}
+  .ag-tr-row.now .idx{color:#fde047}
+  .ag-tr-row .mv-v{color:#86efac;font-weight:800;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-row .sp-v{color:#fde047;font-weight:800;margin-inline-start:auto;direction:ltr;unicode-bidi:isolate}
   .fv canvas{flex:1;min-height:0;width:100%;height:0}
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
@@ -1466,7 +1482,10 @@ const SCR = (() => {
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
         </div>
         <div id="arrGuideBody" class="dock-panel" style="display:none">
-          <canvas id="fvGuide"></canvas>
+          <div class="ag-left">
+            <canvas id="fvGuide"></canvas>
+            <div id="fvGTrace" class="ag-trace"></div>
+          </div>
           <div class="ag-t"><label style="font-size:12.5px;color:#cbd5e1">نوع المصفوفة: <select id="fvGSel" onchange="ARR_GUIDE.pick(this.value)" style="width:100%;margin-top:3px"></select></label><div id="fvGInfo" class="ag-t"></div>
             <button type="button" class="btn btn-sky" onclick="openSettings('arrays')">▦ كل المصفوفات</button></div>
         </div>
@@ -2162,7 +2181,7 @@ const ARR_GUIDE = (() => {
     const top = y + r + 40, kz = Math.min(px, (H - top - 8) / Math.max(...mv.map(q => q.z))), dot = (q, R, col) => { c.fillStyle = col; c.beginPath(); c.arc(X(q.x), top + q.z * kz, R, 0, 7); c.fill(); }, rd = Math.max(1.8, Math.min(3, px * .13));
     mv.forEach((q, j) => { if(j > i) dot(q, rd * .8, 'rgba(100,116,139,.5)'); }); mv.forEach((q, j) => { if(j < i || i === mv.length - 1) dot(q, rd, '#38bdf8'); }); dot(mv[i], 4.5, '#fff');
     const zt = `z = ${mv[i].z.toFixed(1)} a`, right = X(mv[i].x) + 9 + 58 < W; c.font = '800 11px system-ui'; c.textAlign = right ? 'left' : 'right'; c.lineWidth = 4; c.strokeStyle = '#000'; const zx = X(mv[i].x) + (right ? 9 : -9), zy = top + mv[i].z * kz + 4; c.strokeText(zt, zx, zy); c.fillStyle = '#e2e8f0'; c.fillText(zt, zx, zy); c.textAlign = 'center';
-    // distances between neighbouring electrodes, in units of the spacing a
+    // distances between neighbouring electrodes, in units of the spacing a (exact metres shown in the trace box below)
     const nam = [0, 1, 2, 3].filter(j => mv[i][j]).sort((p, q) => mv[i][p] - mv[i][q]), fixd = j => (FIXD[of] || []).includes([L[nam[j]], L[nam[j + 1]]].sort().join('')), on = nam.map(j => mv[i][j]), yd = y + r + 24; c.lineWidth = 1; c.font = '800 11.5px system-ui';
     on.slice(1).forEach((v, j) => { const a = X(on[j]), b = X(v), d = v - on[j], t = (d === 1 ? '' : d) + 'a', w = Math.min((b - a) / 2 - 2, c.measureText(t).width / 2 + 3), mx = (a + b) / 2; c.strokeStyle = '#94a3b8'; c.beginPath(); [a, b].forEach(x => { c.moveTo(x, yd - 4); c.lineTo(x, yd + 4); }); if(b - a > 26){ c.moveTo(a, yd); c.lineTo(mx - w, yd); c.moveTo(mx + w, yd); c.lineTo(b, yd); } c.stroke(); c.fillStyle = g.swap ? '#fde68a' : fixd(j) ? '#fde047' : '#4ade80'; c.fillText(t, mx, yd + 4); });
     const rev = k === 'pole_dipole' && mv[i][2] < mv[i][0];
@@ -2175,6 +2194,71 @@ const ARR_GUIDE = (() => {
       if(fix){ c.fillStyle = '#fde047'; c.beginPath(); c.moveTo(x, by); c.lineTo(x + 5, by + 9); c.lineTo(x - 5, by + 9); c.fill(); }
       else if(go){ const e = x + go * 8, s0 = x - go * 8, ay = by + 5; c.strokeStyle = '#4ade80'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s0, ay); c.lineTo(e, ay); c.moveTo(e - go * 4, ay - 4); c.lineTo(e, ay); c.lineTo(e - go * 4, ay + 4); c.stroke(); }
     });
+  }
+  const _tr = { key:'', maxI:-1, curI:-1 };
+  function updateTrace(k, ms){
+    const host = el('fvGTrace'); if(!host) return;
+    const mv = steps(k); if(!mv.length) return;
+    const [i] = clock(mv.length, Math.max(0, ms || 0));
+    const aM = spM(), totM = +((S.count - 1) * aM).toFixed(2), fmt = v => +(v).toFixed(2);
+    const l = document.documentElement.lang || 'ar', u = l.startsWith('ar') ? 'م' : 'm';
+    const key = [k, S.count, aM, l].join('|');
+    const of0 = mv[i].of, g0 = G[of0] || {}, farS = FAR[of0] || '';
+    const fixedLetters = [...(ORD[of0] || 'AMNB')].filter(c => (g0.fix || '').includes(c) || farS.includes(c));
+    const varLetters = [...(ORD[of0] || 'AMNB')].filter(c => !fixedLetters.includes(c));
+    const L = 'ABMN';
+    const buildRow = (idx) => {
+      const q = mv[idx], of = q.of, g = G[of] || {}, fS = FAR[of] || '';
+      const mvParts = [];
+      L.split('').forEach((ch, j) => {
+        const isFix = ((g.fix || '').includes(ch) || fS.includes(ch)) && !g.swap;
+        if(!isFix && q[j]){
+          mvParts.push(`${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})`);
+        }
+      });
+      if(!mvParts.length){
+        L.split('').forEach((ch, j) => { if(q[j]) mvParts.push(`${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})`); });
+      }
+      const nam = [0,1,2,3].filter(j => q[j]).sort((p,r) => q[p] - q[r]);
+      const spParts = [];
+      for(let s=1; s<nam.length; s++){
+        const d = q[nam[s]] - q[nam[s-1]];
+        const lbl = d === 1 ? 'a' : d + 'a';
+        spParts.push(`${lbl}=${fmt(d*aM)}${u}`);
+      }
+      return `<div class="ag-tr-row${idx===i?' now':''}" data-tri="${idx}"><span class="idx" data-raw>#${idx+1}</span><span class="mv-v" data-raw>${mvParts.join(' · ')}</span><span class="sp-v" data-raw>${[...new Set(spParts)].join(' | ')}</span></div>`;
+    };
+    if(_tr.key !== key){
+      _tr.key = key; _tr.maxI = i; _tr.curI = i;
+      const mults = [1,2,3,4].map(n => `<span class="ag-len${n===2?' hi':''}" data-raw>${n===1?'a':n+'a'} = ${fmt(n*aM)} ${u}</span>`).join('');
+      const fixHtml = fixedLetters.length
+        ? fixedLetters.map(ch => farS.includes(ch)
+            ? `<span class="rm-b">∞ ${ch} (بعيد ثابت)</span>`
+            : `<span class="fx-b">▲ ${ch} (ثابت)</span>`).join('')
+        : `<span style="color:#94a3b8">لا يوجد قطب ثابت — كل الأقطاب تتحرك بالتساوي</span>`;
+      const rowsHtml = [];
+      for(let idx=0; idx<=_tr.maxI; idx++) rowsHtml.push(buildRow(idx));
+      host.innerHTML =
+        `<div class="ag-tr-hd"><span style="color:#cbd5e1;font-weight:800">📏 الأطوال (${S.count} قطب • ${totM} ${u}):</span>${mults}</div>` +
+        `<div class="ag-tr-fix"><span style="color:#fde047">▲ الأقطاب الثابتة (فوق):</span>${fixHtml}${varLetters.length?`<span style="color:#86efac;margin-inline-start:auto">⇄ المتغيرة: ${varLetters.join('، ')}</span>`:''}</div>` +
+        `<div class="ag-tr-ttl"><span>سجل الأقطاب المتغيرة بالترتيب (دون مسح)</span><span class="mono" id="agTrCnt">${_tr.maxI+1}/${mv.length}</span></div>` +
+        `<div class="ag-tr-log" id="agTrLog">${rowsHtml.join('')}</div>`;
+      return;
+    }
+    const log = el('agTrLog'); if(!log) return;
+    if(i > _tr.maxI){
+      let add = '';
+      for(let idx=_tr.maxI+1; idx<=i; idx++) add += buildRow(idx);
+      log.insertAdjacentHTML('beforeend', add);
+      _tr.maxI = i;
+      const cnt = el('agTrCnt'); if(cnt) cnt.textContent = `${_tr.maxI+1}/${mv.length}`;
+      log.scrollTop = log.scrollHeight;
+    }
+    if(_tr.curI !== i){
+      const oldR = log.querySelector(`[data-tri="${_tr.curI}"]`); if(oldR) oldR.classList.remove('now');
+      const newR = log.querySelector(`[data-tri="${i}"]`); if(newR){ newR.classList.add('now'); if(newR.offsetTop < log.scrollTop || newR.offsetTop > log.scrollTop + log.clientHeight - 24) newR.scrollIntoView({block:'nearest'}); }
+      _tr.curI = i;
+    }
   }
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
@@ -2189,11 +2273,11 @@ const ARR_GUIDE = (() => {
   function frame(t){
     raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
     if(t - last < SCR.ms(33) - 4) return; last = t;
-    try{ if(p){ fill(); draw(el('fvGuide'), steady().show, t - t0); }
+    try{ if(p){ fill(); const sh = steady().show; draw(el('fvGuide'), sh, t - t0); updateTrace(sh, t - t0); }
       L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight) draw(c, c.dataset.ag, t - (c._t0 = c._t0 || t)); }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; _tr.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
