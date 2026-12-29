@@ -440,3 +440,43 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 محجوز: ChatGPT — chatgpt/fix-csv-scale Load actual palette dependencies for CSV scale checks across all palettes
 محجوز: ChatGPT — chatgpt/fix-files Require successful saved survey load before CSV, KML, report or print actions
 محجوز: ChatGPT — 47 chatgpt/fix-assistant. ASK regression in tests/assistant_dashes.py.
+
+محجوز: ChatGPT — 46 chatgpt/fix-bundle-selection. Missing saved index must stop both bundle paths. tests/bundle_selection.py uses synthetic data only.
+
+2026-12-28 • ChatGPT • chatgpt/fix-smoke-2 — شروح الأزرار وترجمة الإعدادات وعرض التحكم مع إصلاح اختيار الحزمة. يلزم التحقق من Chromium على نفس الالتزام.
+
+2026-12-29 ChatGPT — محجوز: ChatGPT — 41–44 chatgpt/extra-nav • 14 shared navigation, archive and library labels per locale. Chromium extra_nav.
+
+2026-12-29 ChatGPT — محجوز: ChatGPT — 41–44 chatgpt/extra-survey-terms • 20 survey labels per locale. Chromium extra_survey_terms.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-map-labels • Eight map labels per locale (hi/th/fa/ur). Chromium extra_map_labels.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-line-depth • 12 survey line and depth labels per locale (hi/th/fa/ur). Chromium extra_line_depth includes ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-results • 15 results, contact resistance and resistivity labels per locale (hi/th/fa/ur). Chromium extra_results includes ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-report-fields • 16 report labels per locale (hi/th/fa/ur). Chromium extra_report_fields checks six visible placeholders including ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-start • 12 help bubbles per locale (hi/th/fa/ur). Chromium extra_help_start with ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-map • 15 map help bubbles per locale (hi/th/fa/ur). Chromium extra_help_map with ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-survey • 12 survey help bubbles per locale (hi/th/fa/ur). Chromium extra_help_survey with ar/en controls.
+
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-files #8179779793 • Files, backups and saved places help (hi/th/fa/ur). Chromium extra_help_files with ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-depth #8181145447 • Depth, spacing, array and simulation help (hi/th/fa/ur). Chromium extra_help_depth with ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-bend #8181839297 • Survey line direction, bends and offsets (hi/th/fa/ur). Chromium extra_help_bend with ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-location #8182830250 • Coordinates, survey origin and offline map help (hi/th/fa/ur). Chromium extra_help_location with ar/en controls.
+
+
+2026-12-28 ChatGPT — محجوز: ChatGPT — 46 chatgpt/fix-file-row • حماية إجراءات صف الأرشيف عند تغير البيانات بين تبويبين. اختبار archive_row ببيانات وهمية.
+
+2026-12-29 محجوز: ChatGPT — 46 و41–44 chatgpt/combined-row-i18n #8184275894 • Verify archive_row, bundle_selection and translations together.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-presets #8185813946 • Opening presets, initial target depths only. Chromium extra_help_presets (hi/th/fa/ur and ar/en controls).
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/preset-help-depths #8187265335 • Align remaining 18 opening help locales with initial target depths, no fixed array. Test all 22 locales. No change to calculations or manuals.
