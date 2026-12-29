@@ -445,11 +445,11 @@ const SCR = (() => {
   .badge{padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px}
   .b-err{background:rgba(239,68,68,.28);border:1px solid rgba(248,113,113,.65);color:#fee2e2}
   .b-qual{background:rgba(34,197,94,.28);border:1px solid rgba(74,222,128,.65);color:#dcfce7}
-  .seg-bar{min-height:28px;width:100%;border-radius:7px;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;gap:1px;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:800;scrollbar-width:thin;scrollbar-color:#38bdf8 #071022;background:#030812}
+  .seg-bar{min-height:30px;width:100%;border-radius:7px;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;gap:0;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:800;scrollbar-width:thin;scrollbar-color:#38bdf8 #071022;background:#030812}
   .seg-bar::-webkit-scrollbar{height:5px}
   .seg-bar::-webkit-scrollbar-thumb{background:#38bdf8;border-radius:4px}
-  .seg-z{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 6px;border-left:1px solid rgba(0,0,0,.35);white-space:nowrap;flex-shrink:0;line-height:1.15;min-width:86px;text-align:center}
-  .seg-z small{font-size:9px;font-weight:700;opacity:.92;direction:ltr;unicode-bidi:isolate}
+  .seg-z{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 7px;border:0;white-space:nowrap;flex-shrink:0;line-height:1.15;min-width:86px;text-align:center;background:transparent;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .seg-z small{font-size:9px;font-weight:700;opacity:.94;direction:ltr;unicode-bidi:isolate}
   .seg-bar.few .seg-z{flex:1 1 0;min-width:0}
 
   /* MODALS (MOVABLE & RESIZABLE) */
@@ -3734,7 +3734,7 @@ const COLOR_PALS = {
   rainbow: { name:'Rainbow Pro', stops:[[0,[42,0,128]],[0.13,[0,26,214]],[0.26,[0,136,255]],[0.39,[0,228,220]],[0.52,[24,218,74]],[0.65,[188,238,20]],[0.77,[255,204,0]],[0.88,[255,86,0]],[0.95,[218,0,28]],[1,[136,0,48]]] },
   thermal: { name:'Thermal ERT', stops:[[0,[8,12,68]],[0.18,[48,18,142]],[0.36,[128,24,148]],[0.54,[206,54,88]],[0.72,[244,126,28]],[0.86,[252,208,42]],[1,[255,252,192]]] }
 };
-const _COL_DEF = { count:12, blend:55, gamma:1.0, minRho:10, maxRho:10000 };
+const _COL_DEF = { count:12, blend:90, gamma:1.0, minRho:10, maxRho:10000 };
 S.colorPal = (() => { try{ const v = localStorage.getItem('ert_color_pal_v1'); return COLOR_PALS[v] ? v : 'ert4k'; }catch(_){ return 'ert4k'; } })();
 S.colorCfg = (() => {
   try{
@@ -5282,16 +5282,20 @@ function updateQualityBar(){
   const segEl = document.getElementById('segBar');
   if(segEl){
     segEl.classList.toggle('few', nCol <= 6);
+    const dir = getComputedStyle(document.documentElement).direction === 'rtl' ? '270deg' : '90deg';
     segEl.innerHTML = dBins.map((c, i) => {
       const r0 = Math.pow(10, loLog + (i / nCol) * (hiLog - loLog));
       const r1 = Math.pow(10, loLog + ((i + 1) / nCol) * (hiLog - loLog));
       const rMid = Math.sqrt(r0 * r1);
-      const rgb = ertColorTRgb((i + 0.5) / nCol);
-      const bg = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
-      const fg = contrastFg(rgb);
+      const cL = ertColorTRgb(i / nCol);
+      const cM = ertColorTRgb((i + 0.5) / nCol);
+      const cR = ertColorTRgb((i + 1) / nCol);
+      const bg = `linear-gradient(${dir}, rgb(${cL[0]},${cL[1]},${cL[2]}) 0%, rgb(${cM[0]},${cM[1]},${cM[2]}) 50%, rgb(${cR[0]},${cR[1]},${cR[2]}) 100%)`;
+      const fg = contrastFg(cM);
+      const sh = fg === '#ffffff' ? '0 1px 2px rgba(0,0,0,.65)' : '0 1px 0 rgba(255,255,255,.3)';
       const p = Math.round((c / tot) * 100);
       const lbl = rhoZoneLabel(rMid);
-      return `<div class="seg-z" style="background:${bg};color:${fg}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)} Ω·m</small></div>`;
+      return `<div class="seg-z" style="background:${bg};color:${fg};text-shadow:${sh}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)} Ω·m</small></div>`;
     }).join('');
   }
   REAL.sync();
@@ -5788,7 +5792,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.clip();
   ctx.fillStyle = '#081122'; ctx.fillRect(pl, pt, gw, gh);
 
-  const cols = detailed ? 196 : 128, rows = detailed ? 84 : 52;
+  const cols = detailed ? 280 : 200, rows = detailed ? 120 : 88;
   const off2 = document.createElement('canvas'); off2.width = cols; off2.height = rows;
   const octx = off2.getContext('2d');
   const img2 = octx.createImageData(cols, rows), d2 = img2.data;
@@ -5802,14 +5806,17 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
       shown++;
       const rgb = ertColorRgb(rho, 1);
       const p = (iz * cols + ix) * 4;
-      d2[p] = rgb[0]; d2[p+1] = rgb[1]; d2[p+2] = rgb[2]; d2[p+3] = 248;
+      d2[p] = rgb[0]; d2[p+1] = rgb[1]; d2[p+2] = rgb[2]; d2[p+3] = 250;
     }
   }
   octx.putImageData(img2, 0, 0);
   const prevSm = ctx.imageSmoothingEnabled;
+  const prevSq = ctx.imageSmoothingQuality;
   ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(off2, pl, pt, gw, gh);
   ctx.imageSmoothingEnabled = prevSm;
+  ctx.imageSmoothingQuality = prevSq;
   // Acquired matrix data points
   ctx.fillStyle = 'rgba(255,255,255,0.72)';
   const stride = Math.max(1, Math.floor(S.scanIdx / (detailed ? 600 : 220)));
@@ -5974,7 +5981,12 @@ function draw3DVolumeOn(c, interactive){
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const sX = S.volSliceX != null ? Math.max(0.15, Math.min(1, S.volSliceX)) : 1;
   const sY = S.volSliceY != null ? Math.max(0.15, Math.min(1, S.volSliceY)) : 1;
-  const BX = 1.0 * sX, BY = 0.42 * sY, BZ = 0.62 * S.volSliceZ;
+  const sZ = Math.max(0.20, Math.min(1, S.volSliceZ));
+  // Fixed FULL world dimensions so auto-fit stays rock-steady and cutting SLICEs like tomography (never squishes!)
+  const BX = 1.0, BY = 0.42, BZ = 0.62;
+  const xMinW = -BX, xMaxW = -BX + 2 * BX * sX;
+  const yMinW = -BY, yMaxW = -BY + 2 * BY * sY;
+  const zTopW = 0,   zBotW = -BZ * sZ;
   const cyw = Math.cos(S.rotY), syw = Math.sin(S.rotY), cp = Math.cos(S.rotX), sp = Math.sin(S.rotX);
   const projRaw = (X, Y, Z) => {
     const x1 = X*cyw - Y*syw, y1 = X*syw + Y*cyw;
@@ -5982,7 +5994,7 @@ function draw3DVolumeOn(c, interactive){
     const f = 3.6 / (3.6 + dz);
     return { x: x1*f, y: sy*f, d: dz, f };
   };
-  // Auto-fit all 8 corners inside canvas with safe margins so NOTHING is ever clipped!
+  // Auto-fit full 8 world corners inside canvas so slicing reveals the inside without stretching or jumping!
   let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
   [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => {
     const q = projRaw(X, Y, Z);
@@ -6001,79 +6013,110 @@ function draw3DVolumeOn(c, interactive){
   const empty = S.scanIdx <= 0;
   let none = false;
   if(!S.isoOnly){
-    // Solid continuous 3-face ERT-4000 prism block (zero gaps, seamless edges, directional shading)
+    // True tomographic cross-section sampler (no squishing: xN, yN, zN stay in true 0..1 world coords!)
     const sampleBlockRho = (key, xN, yN, zN) => {
+      const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
       if(key === 'front' || key === 'back'){
-        // Vivid full cross-section strata on front/back faces, slightly modulated by lateral offset
         const r = shownRho(xN, zN);
-        const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
-        const w = key === 'front' ? 0.96 : 0.88;
+        const w = key === 'front' ? (0.55 + 0.45 * Math.exp(-Math.pow(yN / 0.55, 2))) : 0.90;
         return bg + (r - bg) * w;
       }
       if(key === 'left' || key === 'right'){
-        // Seamless corner continuity across the X-edge with subtle lateral falloff
-        const xS = key === 'left' ? Math.max(0.02, xN + 0.08*(0.5 - Math.abs(yN))) : Math.min(0.98, xN - 0.08*(0.5 - Math.abs(yN)));
-        const zAvg = Math.max(0.02, Math.min(0.98, zN));
-        const r = shownRho(xS, zAvg);
-        const bg = REAL.cur() ? REAL.beside(zAvg) : (S.scen === 'water') ? (280 + zAvg*240) : (65 + zAvg*145);
-        const w = 0.65 + 0.35 * Math.exp(-Math.pow(yN / 0.42, 2));
-        return bg + (r - bg) * w;
+        // At a cut X-plane, reveal the REAL internal cross-section along that exact X!
+        const r = shownRho(xN, zN);
+        const lat = Math.exp(-Math.pow(yN / 0.45, 2));
+        return bg + (r - bg) * (0.30 + 0.70 * lat);
       }
-      // Top / bottom plan view: integrate strongest anomaly contrast vertically so top face mirrors ERT-4000 surface map
+      // Top / bottom: smooth soft-weighted log projection (zero sharp jumps, organic rounded ERT-4000 contours!)
       const bg0 = REAL.cur() ? REAL.beside(0.35) : (S.scen === 'water') ? 360 : 120;
       const lat = Math.exp(-Math.pow(yN / 0.38, 2));
-      let best = bg0, bestDiff = 0;
-      for(let s = 0; s < 5; s++){
-        const zs = key === 'top' ? (0.14 + s * 0.14) * S.volSliceZ : (0.55 + s * 0.10) * S.volSliceZ;
-        if(!isCellMeasured(xN, zs)) continue;
+      const logBg = Math.log10(Math.max(10, bg0));
+      let sumW = 0, sumLog = 0;
+      const zStart = key === 'top' ? 0.08 * sZ : 0.45 * sZ;
+      const zSpan  = key === 'top' ? 0.68 * sZ : 0.52 * sZ;
+      for(let s = 0; s < 7; s++){
+        const zs = Math.max(0.02, Math.min(0.98, zStart + (s / 6) * zSpan));
         const rs = shownRho(xN, zs);
-        const diff = Math.abs(Math.log10(Math.max(10, rs)) - Math.log10(Math.max(10, bg0)));
-        if(diff > bestDiff){ bestDiff = diff; best = rs; }
+        const dl = Math.log10(Math.max(10, rs)) - logBg;
+        const wt = Math.exp(Math.abs(dl) * 1.4);
+        sumLog += dl * wt;
+        sumW += wt;
       }
-      return bg0 + (best - bg0) * (0.28 + 0.72 * lat);
+      const peakRho = Math.pow(10, logBg + (sumW > 0 ? sumLog / sumW : 0));
+      return bg0 + (peakRho - bg0) * (0.22 + 0.78 * lat);
     };
-    const drawSolidFace = (key, nu, nv, ptFn, shade) => {
-      // Full solid block visibility once scan has started: map entire face continuously when scan is done
+
+    // High-resolution smooth textured face warped via affine triangle mesh (zero pixel squares!)
+    const drawTexturedTri = (img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) => {
+      const denom = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
+      if(Math.abs(denom) < 1e-6) return;
+      ctx.save();
+      ctx.beginPath();
+      // Tiny outward expand (0.45px) hides hairline sub-pixel seams between triangles
+      const mx = (dx0 + dx1 + dx2) / 3, my = (dy0 + dy1 + dy2) / 3;
+      const ex = (x, y) => { const d = Math.hypot(x - mx, y - my) || 1; return [x + (x - mx) / d * 0.45, y + (y - my) / d * 0.45]; };
+      const e0 = ex(dx0, dy0), e1 = ex(dx1, dy1), e2 = ex(dx2, dy2);
+      ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]);
+      ctx.closePath();
+      ctx.clip();
+      const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / denom;
+      const b = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / denom;
+      const c2 = ((dx2 - dx0) * (sx1 - sx0) - (dx1 - dx0) * (sx2 - sx0)) / denom;
+      const d = ((dy2 - dy0) * (sx1 - sx0) - (dy1 - dy0) * (sx2 - sx0)) / denom;
+      const e = dx0 - a * sx0 - c2 * sy0;
+      const f = dy0 - b * sx0 - d * sy0;
+      ctx.transform(a, b, c2, d, e, f);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+    };
+
+    const drawSolidFace = (key, tw, th, ptFn, shade) => {
       const full = S.scanIdx >= S.readings.length * 0.9;
-      for(let iu=0; iu<nu; iu++) for(let iv=0; iv<nv; iv++){
-        const u0 = iu/nu, u1 = (iu+1)/nu, v0 = iv/nv, v1 = (iv+1)/nv;
-        const um = (u0+u1)*0.5, vm = (v0+v1)*0.5;
-        const m = ptFn(um, vm);
-        if(!full){
-          if(key !== 'top' && key !== 'bot' && !isCellMeasured(m.xN, m.zN)) continue;
-          if((key === 'top' || key === 'bot') && !isCellMeasured(m.xN, Math.min(0.45, S.volSliceZ * 0.5)) && !isCellMeasured(m.xN, 0.05)) continue;
+      const off = document.createElement('canvas'); off.width = tw; off.height = th;
+      const octx = off.getContext('2d');
+      const img = octx.createImageData(tw, th), px = img.data;
+      for(let iv = 0; iv < th; iv++){
+        const v = (iv + 0.5) / th;
+        for(let iu = 0; iu < tw; iu++){
+          const u = (iu + 0.5) / tw;
+          const m = ptFn(u, v);
+          if(!full){
+            if(key !== 'top' && key !== 'bot' && !isCellMeasured(m.xN, m.zN)) continue;
+            if((key === 'top' || key === 'bot') && !isCellMeasured(m.xN, Math.min(0.45, sZ * 0.5)) && !isCellMeasured(m.xN, 0.05)) continue;
+          }
+          const rgb = ertColorRgb(sampleBlockRho(key, m.xN, m.yN, m.zN), shade);
+          const idx = (iv * tw + iu) * 4;
+          px[idx] = rgb[0]; px[idx+1] = rgb[1]; px[idx+2] = rgb[2]; px[idx+3] = 255;
         }
-        const rho = sampleBlockRho(key, m.xN, m.yN, m.zN);
-        const rgb = ertColorRgb(rho, shade);
-        const col = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
-        const q0 = ptFn(u0,v0), q1 = ptFn(u1,v0), q2 = ptFn(u1,v1), q3 = ptFn(u0,v1);
-        const p0 = proj(q0.X, q0.Y, q0.Z);
-        const p1 = proj(q1.X, q1.Y, q1.Z);
-        const p2 = proj(q2.X, q2.Y, q2.Z);
-        const p3 = proj(q3.X, q3.Y, q3.Z);
-        ctx.fillStyle = col;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
       }
+      octx.putImageData(img, 0, 0);
+      const prevSm = ctx.imageSmoothingEnabled, prevSq = ctx.imageSmoothingQuality;
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const subU = interactive ? 10 : 6, subV = interactive ? 6 : 4;
+      for(let j = 0; j < subV; j++) for(let i = 0; i < subU; i++){
+        const u0 = i / subU, u1 = (i + 1) / subU, v0 = j / subV, v1 = (j + 1) / subV;
+        const q0 = ptFn(u0, v0), q1 = ptFn(u1, v0), q2 = ptFn(u1, v1), q3 = ptFn(u0, v1);
+        const p0 = proj(q0.X, q0.Y, q0.Z), p1 = proj(q1.X, q1.Y, q1.Z), p2 = proj(q2.X, q2.Y, q2.Z), p3 = proj(q3.X, q3.Y, q3.Z);
+        const su0 = u0 * tw, su1 = u1 * tw, sv0 = v0 * th, sv1 = v1 * th;
+        drawTexturedTri(off, su0, sv0, su1, sv0, su1, sv1, p0.x, p0.y, p1.x, p1.y, p2.x, p2.y);
+        drawTexturedTri(off, su0, sv0, su1, sv1, su0, sv1, p0.x, p0.y, p2.x, p2.y, p3.x, p3.y);
+      }
+      ctx.imageSmoothingEnabled = prevSm; ctx.imageSmoothingQuality = prevSq;
     };
-    const nuX = interactive ? 48 : 30, nvY = interactive ? 20 : 12, nvZ = interactive ? 24 : 14;
+
+    const twX = interactive ? 168 : 112, thY = interactive ? 84 : 56, thZ = interactive ? 96 : 64;
     const faces = [
-      { key:'top',   center:proj(0,0,0),       nu:nuX, nv:nvY, shade:1.05, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:-BY+2*BY*v, Z:0,     xN:S.flipLR?1-xRaw:xRaw, yN:v-0.5, zN:0}; } },
-      { key:'bot',   center:proj(0,0,-BZ),     nu:nuX, nv:nvY, shade:0.78, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:-BY+2*BY*v, Z:-BZ,   xN:S.flipLR?1-xRaw:xRaw, yN:v-0.5, zN:S.volSliceZ}; } },
-      { key:'front', center:proj(0,BY,-BZ/2),  nu:nuX, nv:nvZ, shade:0.96, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:BY,  Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:0.5,   zN:v*S.volSliceZ}; } },
-      { key:'back',  center:proj(0,-BY,-BZ/2), nu:nuX, nv:nvZ, shade:0.92, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:-BY, Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:-0.5,  zN:v*S.volSliceZ}; } },
-      { key:'left',  center:proj(-BX,0,-BZ/2), nu:nvY, nv:nvZ, shade:0.86, fn:(u,v)=>{ const xRaw=0; return {X:-BX, Y:-BY+2*BY*u, Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:u-0.5, zN:v*S.volSliceZ}; } },
-      { key:'right', center:proj(BX,0,-BZ/2),  nu:nvY, nv:nvZ, shade:0.88, fn:(u,v)=>{ const xRaw=1; return {X:BX,  Y:-BY+2*BY*u, Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:u-0.5, zN:v*S.volSliceZ}; } }
+      { key:'top',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zTopW), tw:twX, th:thY, shade:1.04, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zTopW, xN:S.flipLR?1-xRaw:xRaw, yN:v*sY-0.5, zN:0}; } },
+      { key:'bot',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zBotW), tw:twX, th:thY, shade:0.80, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zBotW, xN:S.flipLR?1-xRaw:xRaw, yN:v*sY-0.5, zN:sZ}; } },
+      { key:'front', center:proj((xMinW+xMaxW)/2,yMaxW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.96, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMaxW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:sY-0.5, zN:v*sZ}; } },
+      { key:'back',  center:proj((xMinW+xMaxW)/2,yMinW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.92, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:-0.5,   zN:v*sZ}; } },
+      { key:'left',  center:proj(xMinW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.88, fn:(u,v)=>{ const xRaw=0;    return {X:xMinW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:u*sY-0.5, zN:v*sZ}; } },
+      { key:'right', center:proj(xMaxW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.90, fn:(u,v)=>{ const xRaw=sX;   return {X:xMaxW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:u*sY-0.5, zN:v*sZ}; } }
     ];
     // Sort back-to-front and draw the 3 closest visible faces (painter's algorithm)
     faces.sort((a,b) => b.center.d - a.center.d);
     const vis = faces.slice(3);
-    vis.forEach(f => drawSolidFace(f.key, f.nu, f.nv, f.fn, f.shade));
+    vis.forEach(f => drawSolidFace(f.key, f.tw, f.th, f.fn, f.shade));
   } else {
     const nx = interactive ? 22 : 16, ny = interactive ? 9 : 6, nz = interactive ? 12 : 8;
     const vox = [];
@@ -6113,11 +6156,19 @@ function draw3DVolumeOn(c, interactive){
     }
   }
 
-  // Complete 3D Wireframe Box
-  const corners = [];
-  [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => corners.push(proj(X, Y, Z)))));
+  // Complete 3D Wireframe Box (subtle dashed ghost of full volume when sliced + crisp border of sliced block)
   const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-  ctx.strokeStyle = S.colorPal === 'ert4k' ? 'rgba(186,230,253,0.48)' : 'rgba(212,175,55,0.85)'; ctx.lineWidth = S.colorPal === 'ert4k' ? 1.0 : 1.25;
+  if(sX < 0.999 || sY < 0.999 || sZ < 0.999){
+    const fullC = [];
+    [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => fullC.push(proj(X, Y, Z)))));
+    ctx.setLineDash([4,4]);
+    ctx.strokeStyle = 'rgba(148,163,184,0.32)'; ctx.lineWidth = 0.9;
+    edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(fullC[a].x, fullC[a].y); ctx.lineTo(fullC[b].x, fullC[b].y); ctx.stroke(); });
+    ctx.setLineDash([]);
+  }
+  const corners = [];
+  [xMinW, xMaxW].forEach(X => [yMinW, yMaxW].forEach(Y => [zTopW, zBotW].forEach(Z => corners.push(proj(X, Y, Z)))));
+  ctx.strokeStyle = S.colorPal === 'ert4k' ? 'rgba(186,230,253,0.42)' : 'rgba(212,175,55,0.85)'; ctx.lineWidth = S.colorPal === 'ert4k' ? 1.0 : 1.25;
   edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(corners[a].x, corners[a].y); ctx.lineTo(corners[b].x, corners[b].y); ctx.stroke(); });
 
   // Survey line + electrodes on surface
