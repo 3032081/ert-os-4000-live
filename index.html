@@ -5701,20 +5701,29 @@ function setMiniHeightPct(pct){
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
 })();
 
-function setCalStart(){ S.calOn=true; S.calX1=S.calX; S.calZ1=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
-function setCalEnd(){ S.calOn=true; S.calX2=S.calX; S.calZ2=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
-function clearCalRange(){ S.calX1=S.calZ1=S.calX2=S.calZ2=null; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
+function setCalStart(){ S.calOn=true; S.calX1=S.calX; S.calZ1=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); if(typeof setStatus==='function') setStatus('⊢ تم تثبيت علامة البداية عند X='+(S.calX*(S.count-1)*spM()).toFixed(1)+'م'); }
+function setCalEnd(){ S.calOn=true; S.calX2=S.calX; S.calZ2=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); if(typeof setStatus==='function') setStatus('⊣ تم تثبيت علامة النهاية عند X='+(S.calX*(S.count-1)*spM()).toFixed(1)+'م'); }
+function clearCalRange(){
+  const hadRange = S.calX1 !== null || S.calX2 !== null;
+  S.calX1 = S.calZ1 = S.calX2 = S.calZ2 = null;
+  if(!hadRange) S.calOn = false;
+  updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+  if(typeof setStatus==='function') setStatus(hadRange ? '✕ تم مسح علامتي البداية والنهاية' : '✕ تم إخفاء خطي X/Z');
+}
 function updateCalReadout(){
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const xm = S.calX * Lm, zm = S.calZ * zE;
   const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
   const rho = shownRho(S.calX, S.calZ);
-  let txt = `X:${xm.toFixed(1)}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(L${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m ρ:${rhoTx(rho)}Ω`;
+  const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rho) : '';
+  let txt = `X:${xm.toFixed(1)}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(خ${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m • ρ:${rhoTx(rho)}Ω` + (zLbl ? ` • ${zLbl}` : '');
   if(S.calX1 !== null && S.calX2 !== null){
     const w = Math.abs(S.calX2 - S.calX1) * Lm, h = Math.abs(S.calZ2 - S.calZ1) * zE;
-    txt += ` | عرض:${w.toFixed(1)}m ارتفاع:${h.toFixed(1)}m`;
+    txt += ` | عرض:${w.toFixed(1)}م ارتفاع:${h.toFixed(1)}م`;
   } else if(S.calX1 !== null){
-    txt += ` | بداية:${(S.calX1*Lm).toFixed(1)}m`;
+    txt += ` | بداية:${(S.calX1*Lm).toFixed(1)}م`;
+  } else if(S.calX2 !== null){
+    txt += ` | نهاية:${(S.calX2*Lm).toFixed(1)}م`;
   }
   const el = document.getElementById('calReadout'); if(el) el.textContent = txt;
   const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
@@ -6223,21 +6232,56 @@ function draw3DVolumeOn(c, interactive){
   const ne = Math.min(S.count, interactive ? 128 : 32);
   for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x-1.5, p.y-1.5, 3, 3); }
 
-  // 3D Movable Horizontal (Z) & Vertical (X) Caliper Planes
+  // 3D Movable Horizontal (Z) & Vertical (X) Caliper Planes + Start/End Markers + Live Readout Pill
+  c._calPt = null; c._calProj = null;
   if(S.calOn){
     const cx3 = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX;
-    const cz3 = -S.calZ * 0.62;
+    const cz3 = -S.calZ * BZ;
     ctx.setLineDash([4,3]);
-    ctx.strokeStyle = 'rgba(56,189,248,0.85)'; ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(56,189,248,0.9)'; ctx.lineWidth = 1.4;
     const vq = [proj(cx3,-BY,0), proj(cx3,BY,0), proj(cx3,BY,-BZ), proj(cx3,-BY,-BZ)];
     ctx.beginPath(); vq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    if(S.calX1 !== null){
+      const sx3 = -BX + (S.flipLR ? 1 - S.calX1 : S.calX1) * 2 * BX;
+      ctx.strokeStyle = 'rgba(74,222,128,0.95)'; ctx.lineWidth = 1.8;
+      const sq = [proj(sx3,-BY,0), proj(sx3,BY,0), proj(sx3,BY,-BZ), proj(sx3,-BY,-BZ)];
+      ctx.beginPath(); sq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    }
+    if(S.calX2 !== null){
+      const ex3 = -BX + (S.flipLR ? 1 - S.calX2 : S.calX2) * 2 * BX;
+      ctx.strokeStyle = 'rgba(244,63,94,0.95)'; ctx.lineWidth = 1.8;
+      const eq = [proj(ex3,-BY,0), proj(ex3,BY,0), proj(ex3,BY,-BZ), proj(ex3,-BY,-BZ)];
+      ctx.beginPath(); eq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    }
     if(-cz3 <= BZ){
-      ctx.strokeStyle = 'rgba(253,224,71,0.85)';
+      ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 1.4;
       const hq = [proj(-BX,-BY,cz3), proj(BX,-BY,cz3), proj(BX,BY,cz3), proj(-BX,BY,cz3)];
       ctx.beginPath(); hq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
       const ip = proj(cx3, 0, cz3);
-      ctx.setLineDash([]); ctx.strokeStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(ip.x, ip.y, 4.5, 0, Math.PI*2); ctx.stroke();
+      c._calPt = { x: ip.x, y: ip.y };
+      c._calProj = { p00: proj(-BX, 0, 0), p10: proj(BX, 0, 0), p01: proj(-BX, 0, -BZ) };
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(253,224,71,0.28)'; ctx.beginPath(); ctx.arc(ip.x, ip.y, 11, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ip.x, ip.y, 6, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ip.x, ip.y, 2.8, 0, Math.PI*2); ctx.fill();
+      if(interactive || W >= 520){
+        const xm = (S.calX * Lm).toFixed(1), zm = (S.calZ * zE).toFixed(1);
+        const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
+        const rhoV = shownRho(S.calX, S.calZ);
+        const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rhoV) : '';
+        const l1 = `X:${xm}م (ق${eIdx}) • Z:${zm}م`;
+        const l2 = `${rhoTx(rhoV)} Ω·m` + (zLbl ? ` • ${zLbl}` : '');
+        ctx.font = 'bold 10.5px system-ui';
+        const bw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 14;
+        const bh = 32;
+        const bx = ip.x + 14 + bw > W - 6 ? Math.max(6, ip.x - 14 - bw) : ip.x + 14;
+        const by = Math.max(6, Math.min(H - bh - 6, ip.y - bh / 2));
+        ctx.fillStyle = 'rgba(6,13,28,0.92)'; ctx.strokeStyle = 'rgba(253,224,71,0.75)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#fef08a'; ctx.fillText(l1, bx + 7, by + 13);
+        ctx.fillStyle = '#7dd3fc'; ctx.fillText(l2, bx + 7, by + 26);
+        ctx.textAlign = 'center';
+      }
     }
     ctx.setLineDash([]);
   }
@@ -6277,13 +6321,39 @@ function attachSectionPointer(c, getMode, redraw){
     updateCalReadout();
     requestAnimationFrame(redraw);
   };
+  const moveCal3D = (e) => {
+    const pr = c._calProj; if(!pr) return;
+    const [lx, ly] = SCR.at(e, c);
+    const vx = pr.p10.x - pr.p00.x, vy = pr.p10.y - pr.p00.y;
+    const wx = pr.p01.x - pr.p00.x, wy = pr.p01.y - pr.p00.y;
+    const det = vx * wy - vy * wx;
+    if(Math.abs(det) < 1e-3) return;
+    const dx = lx - pr.p00.x, dy = ly - pr.p00.y;
+    let xN = (dx * wy - dy * wx) / det;
+    let zN = (vx * dy - vy * dx) / det;
+    xN = Math.max(0, Math.min(1, xN));
+    zN = Math.max(0, Math.min(1, zN));
+    if(S.flipLR) xN = 1 - xN;
+    S.calOn = true; S.calX = xN; S.calZ = zN;
+    updateCalReadout();
+    requestAnimationFrame(redraw);
+  };
   c.addEventListener('pointerdown', e => {
     c.setPointerCapture(e.pointerId);
-    if(getMode() === '2d'){ drag = { mode:'cal' }; moveCal(e); }
+    if(getMode() === '2d'){ drag = { mode:'cal' }; moveCal(e); return; }
+    const [lx, ly] = SCR.at(e, c);
+    const nearCal = S.calOn && c._calPt && Math.hypot(lx - c._calPt.x, ly - c._calPt.y) <= 24;
+    if(nearCal || e.shiftKey){ drag = { mode:'cal3d' }; c.style.cursor = 'move'; moveCal3D(e); }
     else { drag = { mode:'rot', x: e.clientX, y: e.clientY }; c.style.cursor = 'grabbing'; }
   });
   c.addEventListener('pointermove', e => {
     if(!drag){
+      if(getMode() === '3d'){
+        const [lx, ly] = SCR.at(e, c);
+        const nearCal = S.calOn && c._calPt && Math.hypot(lx - c._calPt.x, ly - c._calPt.y) <= 24;
+        c.style.cursor = nearCal ? 'move' : 'grab';
+        return;
+      }
       if(getMode() === '2d' && c._plot){
         const P = c._plot, [lx, ly] = SCR.at(e, c);
         if(lx >= P.pl && lx <= P.pl + P.gw && ly >= P.pt && ly <= P.pt + P.gh){
@@ -6293,15 +6363,18 @@ function attachSectionPointer(c, getMode, redraw){
           c._hover = { xN, zN, px: lx, py: ly };
           const xm = (xN * (S.count - 1) * spM()).toFixed(1), zm = (zN * effDepth()).toFixed(1);
           const eIdx = Math.min(S.count, Math.max(1, Math.round(xN * (S.count - 1)) + 1));
-          const rho = rhoTx(shownRho(xN, zN));
-          const el = document.getElementById('calReadout'); if(el) el.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
-          const te = document.getElementById('tmCalReadout'); if(te) te.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
+          const rhoVal = shownRho(xN, zN), rho = rhoTx(rhoVal);
+          const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rhoVal) : '';
+          const txt = `X:${xm}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m • ρ:${rho}Ω` + (zLbl ? ` • ${zLbl}` : '');
+          const el = document.getElementById('calReadout'); if(el) el.textContent = txt;
+          const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
           requestAnimationFrame(redraw);
         } else if(c._hover){ c._hover = null; requestAnimationFrame(redraw); }
       }
       return;
     }
     if(drag.mode === 'cal'){ moveCal(e); return; }
+    if(drag.mode === 'cal3d'){ moveCal3D(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
     S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
     drag = { mode:'rot', x: e.clientX, y: e.clientY };
