@@ -626,12 +626,12 @@ const SCR = (() => {
   .fv-h span{overflow:hidden;text-overflow:ellipsis;color:#cbd5e1;font-weight:700;font-size:11px}
   /* layout of the arrays: panel of its grip, and cards in the settings */
   body.dk-bot footer{padding-bottom:31px} /* room for a grip at the bottom: it covers nothing */
-  #arrGuideBody.dock-panel{width:min(860px,calc(100% - 24px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 16px} #arrGuideBody canvas{width:100%;height:258px;display:block;background:#040812;border-radius:10px;border:1px solid rgba(148,163,184,.22)}
+  #arrGuideBody.dock-panel{width:min(860px,calc(100% - 24px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 16px;align-items:stretch} #arrGuideBody canvas{width:100%;height:280px;flex:0 0 auto;display:block;background:#040812;border-radius:10px;border:1px solid rgba(148,163,184,.22)}
   .ag-t{display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.65;color:#e2e8f0;min-width:0} .ag-t b{font-size:15px} .ag-t .fx{color:#fde047} .ag-t .mv{color:#4ade80} .ag-t .rm{color:#fdba74} .ag-t .no{color:#94a3b8;font-size:12px} .ag-t :empty{display:none} .ag-t b.ds{font-size:13px;unicode-bidi:isolate;overflow-wrap:anywhere} .ag-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 8px;font-weight:800} .ag-r div{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px} .ag-r b,.ag-t .ag-r b{display:inline-grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;color:#060b16;font-size:13px} .ag-r i{font-style:normal;color:#fde047} .ag-r .fx{color:#fde047} .ag-r .mv{color:#4ade80} .ag-r .rm{color:#fdba74} .ag-rn{color:#fde047;font-weight:800} .ag-r b.c{background:#ef4444} .ag-r b.v{background:#38bdf8}
   .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:8px} .ag-grid{column-width:290px;column-gap:10px;display:block} .ag-c{break-inside:avoid;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.35)} .ag-c.on{border-color:#fbbf24} .ag-c canvas{width:100%;height:190px;display:block} .ag-c .ag-t{font-size:12px;gap:3px;line-height:1.55} .ag-c .ag-t b{font-size:13px}
   @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:206px}}
-  .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .ag-trace{display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
+  .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;height:100%}
+  .ag-trace{display:flex;flex-direction:column;flex:1 1 auto;min-height:160px;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
   .ag-tr-hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-bottom:4px;border-bottom:1px solid rgba(148,163,184,.2);font-variant-numeric:tabular-nums}
   .ag-tr-hd .ag-len{padding:1px 6px;border-radius:6px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;font-weight:800;direction:ltr;unicode-bidi:isolate}
   .ag-tr-hd .ag-len.hi{background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fde047}
@@ -639,7 +639,7 @@ const SCR = (() => {
   .ag-tr-fix .fx-b{padding:1px 7px;border-radius:999px;background:rgba(253,224,71,.16);border:1px solid #fde047;color:#fde047;font-size:11px;direction:ltr;unicode-bidi:isolate}
   .ag-tr-fix .rm-b{padding:1px 7px;border-radius:999px;background:rgba(251,146,60,.16);border:1px solid #fb923c;color:#fdba74;font-size:11px;direction:ltr;unicode-bidi:isolate}
   .ag-tr-ttl{font-size:11px;color:#94a3b8;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .ag-tr-log{max-height:124px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-inline-end:3px;font-variant-numeric:tabular-nums}
+  .ag-tr-log{flex:1 1 auto;min-height:120px;max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-inline-end:3px;font-variant-numeric:tabular-nums}
   .ag-tr-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;padding:3px 6px;border-radius:6px;background:rgba(15,23,42,.85);border:1px solid rgba(71,85,105,.45);font-size:11px;color:#cbd5e1}
   .ag-tr-row.now{background:rgba(30,58,138,.45);border-color:#fbbf24;color:#fff}
   .ag-tr-row .idx{color:#94a3b8;font-weight:900;min-width:24px;direction:ltr}
