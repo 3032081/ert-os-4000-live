@@ -74,18 +74,18 @@ expected = {
   "ar": [
     "📈 المنحنيات",
     "⚡ مقاومة الأقطاب",
-    "📊 مقطع 2D",
-    "🧊 مجسم 3D",
+    "📊 مقطع ثنائي الأبعاد",
+    "🧊 مجسم ثلاثي الأبعاد",
     "جدول القياسات",
     "المقاومة",
     "الخطأ%",
     "مقاومة التلامس",
     "مسح ميداني",
-    "المقطع الجيوفيزيائي ثنائي الأبعاد (2D Tomographic Section)",
-    "أعلى مقاومة (Max ρa)",
-    "أقل مقاومة (Min ρa)",
+    "المقطع الجيوفيزيائي ثنائي الأبعاد",
+    "أعلى مقاومة",
+    "أقل مقاومة",
     "متوسط المقاومة",
-    "جودة الأقطاب / RMS",
+    "جودة الأقطاب / متوسط الخطأ",
     "تحليل العمق والمجسم ثلاثي الأبعاد:"
   ],
   "en": [
@@ -119,7 +119,8 @@ with sync_playwright() as pw:
             page.evaluate("l=>{setLanguage(l);openSettings('tools')}", lang)
             page.wait_for_timeout(350)
             assert page.evaluate("document.documentElement.dir") == ("rtl" if lang in ("fa","ur","ar") else "ltr")
-            assert page.evaluate("ks=>ks.map(k=>L10N.tx(k))", keys) == labels, (w,lang)
+            actual = page.evaluate("ks=>ks.map(k=>L10N.tx(k))", keys)
+            assert actual == labels, (w,lang,actual)
             body = page.locator("#modalBody")
             assert body.is_visible()
             assert body.evaluate("b=>b.scrollWidth<=b.clientWidth+4"), (w,lang)
