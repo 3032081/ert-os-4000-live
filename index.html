@@ -3751,18 +3751,57 @@ S.colorCfg = (() => {
   }catch(_){}
   return { ..._COL_DEF };
 })();
+function activeWorkTag(){
+  const p = (S.preset && typeof SP_PRESETS !== 'undefined' && SP_PRESETS[S.preset]) ? SP_PRESETS[S.preset] : null;
+  if(p && p.lbl) return p.lbl;
+  if(S.scen === 'gold_void') return 'ذهب وكوارتز / معادن';
+  if(S.scen === 'void') return 'فراغات وكهوف';
+  if(S.scen === 'water') return 'مياه جوفية';
+  return 'عام';
+}
 function rhoZoneLabel(r){
-  if(r < 20)   return 'مياه مشبعة';
-  if(r < 40)   return 'مياه جوفية';
-  if(r < 75)   return 'طين رطب جداً';
-  if(r < 150)  return 'رطب / طين';
-  if(r < 300)  return 'طمي رطب';
-  if(r < 500)  return 'طمي / رمل';
-  if(r < 900)  return 'رمل / جاف';
-  if(r < 1500) return 'صخر ضعيف';
-  if(r < 2500) return 'صخر صلب';
-  if(r < 4000) return 'فراغ / كوارتز';
-  return 'فراغ كبير / عازل';
+  const pr = S.preset || '';
+  const sc = S.scen || 'gold_void';
+  // Gold, Quartz, Mining & Metallic Sulfides
+  if(pr === 'gold' || pr === 'mine' || (!pr && sc === 'gold_void')){
+    if(r < 20)   return 'كبريتيدات/معادن موصلة';
+    if(r < 45)   return 'تمعدن/عرق معدني';
+    if(r < 100)  return 'تحول صخري/رطوبة';
+    if(r < 250)  return 'رمال صحراوية/حطام';
+    if(r < 600)  return 'صخر متشقق';
+    if(r < 1200) return 'صخر مضيف/جاف';
+    if(r < 2200) return 'عرق كوارتز';
+    if(r < 3800) return 'كوارتز/عرق ذهب';
+    return 'عرق ذهب حر/فراغ';
+  }
+  // Voids, Caves, Archaeology, Tunnels, Utilities
+  if(['void','arch','utility','subsidence','tank','grout'].includes(pr) || sc === 'void'){
+    if(r < 40)   return 'ردم رطب/مياه';
+    if(r < 120)  return 'تربة متماسكة';
+    if(r < 300)  return 'تربة جافة/حجرية';
+    if(r < 700)  return 'جدار/أساس حجري';
+    if(r < 1400) return 'تشقق/فراغ جزئي';
+    if(r < 2800) return 'فراغ/غرفة مدفونة';
+    return 'كهف/تجويف كبير';
+  }
+  // Groundwater, Seawater, Seepage, Thermal
+  if(['water','seawater','seepage','thermal'].includes(pr) || sc === 'water'){
+    if(r < 15)   return 'مياه مالحة/شديدة';
+    if(r < 40)   return 'خزان مياه جوفية';
+    if(r < 90)   return 'طين مشبع بالماء';
+    if(r < 180)  return 'حجر رملي مشبع';
+    if(r < 400)  return 'رمل/تربة رطبة';
+    if(r < 900)  return 'رمل جاف/حصى';
+    if(r < 2000) return 'صخر قاعدي';
+    return 'صخر صلب غير منفذ';
+  }
+  // Bedrock, Quarry, Road, Fracture
+  if(r < 50)   return 'طين/رطوبة عالية';
+  if(r < 150)  return 'تربة سطحية/ردم';
+  if(r < 400)  return 'رمل/زلط متماسك';
+  if(r < 900)  return 'صخر متشقق/فالق';
+  if(r < 2000) return 'صخر متوسط الصلابة';
+  return 'صخر صلب/أساس';
 }
 function contrastFg(rgb){ return (0.299*rgb[0] + 0.587*rgb[1] + 0.114*rgb[2]) > 148 ? '#06101e' : '#ffffff'; }
 function fmtRhoShort(v){ return v >= 1000 ? (v/1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/,'') + 'k' : String(Math.round(v)); }
@@ -5268,7 +5307,9 @@ function updateQualityBar(){
   document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} ${rms.toFixed(1)}%`;
   document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} ${qual}% (${qual>=88?tr('qualExc','Excellent'):qual>=72?tr('qualGood','Very Good'):tr('qualCheck','Check Stakes')})`;
   if(!fitted){ document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} —`; document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} —`; }
-  document.getElementById('rhoRangeTxt').textContent = sample.length ? `${rMin.toFixed(0)} – ${rMax.toFixed(0)} Ω·m` : '—';
+  const arrTag = (typeof ARR !== 'undefined' && ARR[S.arr]) ? (ARR[S.arr].short || S.arr) : S.arr;
+  const wkTag = typeof activeWorkTag === 'function' ? activeWorkTag() : '';
+  document.getElementById('rhoRangeTxt').textContent = (sample.length ? `${rMin.toFixed(0)} – ${rMax.toFixed(0)} Ω·m` : '—') + (wkTag ? ` • ${wkTag}` : '') + (arrTag ? ` (${arrTag})` : '');
   const tot = Math.max(1, sample.length);
   const cfgC = S.colorCfg || _COL_DEF;
   const nCol = Math.max(5, Math.min(64, Math.round(cfgC.count || 12)));
