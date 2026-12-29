@@ -2209,24 +2209,25 @@ const ARR_GUIDE = (() => {
     const L = 'ABMN';
     const buildRow = (idx) => {
       const q = mv[idx], of = q.of, g = G[of] || {}, fS = FAR[of] || '';
-      const mvParts = [];
-      L.split('').forEach((ch, j) => {
-        const isFix = ((g.fix || '').includes(ch) || fS.includes(ch)) && !g.swap;
-        if(!isFix && q[j]){
-          mvParts.push(`${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})`);
-        }
-      });
-      if(!mvParts.length){
-        L.split('').forEach((ch, j) => { if(q[j]) mvParts.push(`${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})`); });
-      }
+      const ord = [...(ORD[of] || 'AMNB')];
+      const parts = ord.map(ch => {
+        const j = L.indexOf(ch);
+        if(j < 0) return '';
+        const isFar = fS.includes(ch);
+        const isFix = (g.fix || '').includes(ch) && !g.swap;
+        const pos = q[j] ? `${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})` : `${ch}=∞`;
+        const col = isFar ? '#fdba74' : isFix ? '#fde047' : '#86efac';
+        return `<span style="color:${col};font-weight:800" data-raw>${pos}</span>`;
+      }).filter(Boolean);
       const nam = [0,1,2,3].filter(j => q[j]).sort((p,r) => q[p] - q[r]);
       const spParts = [];
       for(let s=1; s<nam.length; s++){
         const d = q[nam[s]] - q[nam[s-1]];
         const lbl = d === 1 ? 'a' : d + 'a';
-        spParts.push(`${lbl}=${fmt(d*aM)}${u}`);
+        const pair = `${L[nam[s-1]]}–${L[nam[s]]}`;
+        spParts.push(`${pair}=${fmt(d*aM)}${u}(${lbl})`);
       }
-      return `<div class="ag-tr-row${idx===i?' now':''}" data-tri="${idx}"><span class="idx" data-raw>#${idx+1}</span><span class="mv-v" data-raw>${mvParts.join(' · ')}</span><span class="sp-v" data-raw>${[...new Set(spParts)].join(' | ')}</span></div>`;
+      return `<div class="ag-tr-row${idx===i?' now':''}" data-tri="${idx}"><span class="idx" data-raw>#${idx+1}</span><span class="mv-v" data-raw>${parts.join(' · ')}</span><span class="sp-v" data-raw>${spParts.join(' | ')}</span></div>`;
     };
     if(_tr.key !== key){
       _tr.key = key; _tr.maxI = i; _tr.curI = i;
@@ -2241,7 +2242,7 @@ const ARR_GUIDE = (() => {
       host.innerHTML =
         `<div class="ag-tr-hd"><span style="color:#cbd5e1;font-weight:800">📏 الأطوال (${S.count} قطب • ${totM} ${u}):</span>${mults}</div>` +
         `<div class="ag-tr-fix"><span style="color:#fde047">▲ الأقطاب الثابتة (فوق):</span>${fixHtml}${varLetters.length?`<span style="color:#86efac;margin-inline-start:auto">⇄ المتغيرة: ${varLetters.join('، ')}</span>`:''}</div>` +
-        `<div class="ag-tr-ttl"><span>سجل الأقطاب المتغيرة بالترتيب (دون مسح)</span><span class="mono" id="agTrCnt">${_tr.maxI+1}/${mv.length}</span></div>` +
+        `<div class="ag-tr-ttl"><span>سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)</span><span class="mono" id="agTrCnt">${_tr.maxI+1}/${mv.length}</span></div>` +
         `<div class="ag-tr-log" id="agTrLog">${rowsHtml.join('')}</div>`;
       return;
     }
