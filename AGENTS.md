@@ -454,3 +454,5 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-line-depth • 12 survey line and depth labels per locale (hi/th/fa/ur). Chromium extra_line_depth includes ar/en controls.
 
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-results • 15 results, contact resistance and resistivity labels per locale (hi/th/fa/ur). Chromium extra_results includes ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-report-fields • 16 report labels per locale (hi/th/fa/ur). Chromium extra_report_fields checks six visible placeholders including ar/en controls.
