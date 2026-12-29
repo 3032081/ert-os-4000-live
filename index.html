@@ -372,11 +372,11 @@ const SCR = (() => {
   .float-bot[data-edge="bottom"],.work-guide-card[data-edge="bottom"]{border-bottom:none!important;border-radius:12px 12px 0 0!important;flex-direction:row}
   .float-bot[data-edge="left"],.work-guide-card[data-edge="left"]{border-left:none!important;border-radius:0 12px 12px 0!important}
   .float-bot[data-edge="right"],.work-guide-card[data-edge="right"]{border-right:none!important;border-radius:12px 0 0 12px!important}
-  .float-bot.min:is([data-edge="left"],[data-edge="right"]),.work-guide-card.min:is([data-edge="left"],[data-edge="right"]){width:28px!important;min-width:28px!important;padding:10px 2px!important;max-height:calc(100% - 16px);overflow:hidden}
-  .float-bot.min:is([data-edge="left"],[data-edge="right"])>div,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) .wg-head{flex-direction:column!important;gap:6px!important;align-items:center!important}
-  .float-bot.min:is([data-edge="left"],[data-edge="right"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #wgHeadTitle{writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;max-height:170px;overflow:hidden;text-overflow:ellipsis;font-size:11px!important}
+  .float-bot.min:is([data-edge="left"],[data-edge="right"]),.work-guide-card.min:is([data-edge="left"],[data-edge="right"]){width:30px!important;min-width:30px!important;max-width:30px!important;padding:10px 3px!important;max-height:calc(100% - 16px);overflow:hidden;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+  .float-bot.min:is([data-edge="left"],[data-edge="right"])>div,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) .wg-head{flex-direction:column!important;gap:6px!important;align-items:center!important;justify-content:center!important;width:100%!important}
+  .float-bot.min:is([data-edge="left"],[data-edge="right"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #wgHeadTitle{writing-mode:vertical-rl!important;text-orientation:mixed!important;white-space:nowrap!important;max-height:175px;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;line-height:1.2!important;transform:rotate(180deg)}
   .float-bot.min:is([data-edge="left"],[data-edge="right"]) #btnHudMin,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #btnWgToggle{padding:2px 4px!important;min-height:22px!important;min-width:22px!important;font-size:11px!important}
-  .float-bot.min:is([data-edge="top"],[data-edge="bottom"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="top"],[data-edge="bottom"]) #wgHeadTitle{writing-mode:horizontal-tb!important}
+  .float-bot.min:is([data-edge="top"],[data-edge="bottom"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="top"],[data-edge="bottom"]) #wgHeadTitle{writing-mode:horizontal-tb!important;transform:none!important}
   .float-bot.min{width:auto;padding:4px 8px}
   .float-bot.min .fb-body{display:none}
   .work-guide-card{position:absolute;top:6px;inset-inline-start:8px;z-index:745;background:rgba(8,14,28,.93);border:1px solid rgba(56,189,248,.48);border-radius:10px;padding:5px 8px;width:270px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11px;line-height:1.5;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.55);transition:none;cursor:grab;touch-action:none}
@@ -10983,25 +10983,35 @@ function syncMapOverlaysLayout(){
     if(el && el.dataset.dragged === '1' && el.offsetParent !== null) clampFloatBox(el, wrap, z);
   }
 }
-function applyFloatEdgeSnap(el, wrap){
-  const SNAP = 22;
-  const maxL = Math.max(0, wrap.clientWidth - el.offsetWidth);
-  const maxT = Math.max(0, wrap.clientHeight - el.offsetHeight);
+function applyFloatEdgeSnap(el, wrap, clientX, clientY){
+  const SNAP = 42, TOP_GUARD = document.body.classList.contains('map-off') ? 28 : 0;
+  const wr = wrap.getBoundingClientRect(), z = SCR.zoomOf(wrap) || 1;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
   let l = parseFloat(el.style.left) || 0, t = parseFloat(el.style.top) || 0;
   let edge = '';
-  if(t <= SNAP){ t = 0; edge = 'top'; }
-  else if(t >= maxT - SNAP){ t = maxT; edge = 'bottom'; }
-  else if(l <= SNAP){ l = 0; edge = 'left'; }
-  else if(l >= maxL - SNAP){ l = maxL; edge = 'right'; }
+  if(typeof clientX === 'number' && typeof clientY === 'number'){
+    const px = (clientX - wr.left) / z, py = (clientY - wr.top) / z;
+    const dL = px, dR = W - px, dT = py, dB = H - py;
+    if(dL <= SNAP && dL <= dR && dL <= Math.min(dT, dB) + 18) edge = 'left';
+    else if(dR <= SNAP && dR <= Math.min(dT, dB) + 18) edge = 'right';
+    else if(dT <= SNAP) edge = 'top';
+    else if(dB <= SNAP) edge = 'bottom';
+  } else {
+    const maxL = Math.max(0, W - el.offsetWidth), maxT = Math.max(0, H - el.offsetHeight);
+    if(l <= SNAP) edge = 'left';
+    else if(l >= maxL - SNAP) edge = 'right';
+    else if(t <= SNAP) edge = 'top';
+    else if(t >= maxT - SNAP) edge = 'bottom';
+  }
   if(edge){
     el.dataset.edge = edge;
     const w2 = el.offsetWidth, h2 = el.offsetHeight;
-    if(edge === 'top') t = 0;
-    else if(edge === 'bottom') t = Math.max(0, wrap.clientHeight - h2);
+    if(edge === 'top') t = Math.min(Math.max(0, H - h2), TOP_GUARD);
+    else if(edge === 'bottom') t = Math.max(0, H - h2);
     else if(edge === 'left') l = 0;
-    else if(edge === 'right') l = Math.max(0, wrap.clientWidth - w2);
-    el.style.left = Math.max(0, Math.min(Math.max(0, wrap.clientWidth - w2), l)) + 'px';
-    el.style.top = Math.max(0, Math.min(Math.max(0, wrap.clientHeight - h2), t)) + 'px';
+    else if(edge === 'right') l = Math.max(0, W - w2);
+    el.style.left = Math.max(0, Math.min(Math.max(0, W - w2), l)) + 'px';
+    el.style.top = Math.max(0, Math.min(Math.max(0, H - h2), t)) + 'px';
     const arrows = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' };
     const min = el.classList.contains('min');
     const btn = el.id === 'floatBot' ? document.getElementById('btnHudMin') : el.id === 'workGuideCard' ? document.getElementById('btnWgToggle') : null;
@@ -11134,7 +11144,7 @@ function resolveFloatOverlap(el, wrap, z, allowSwap){
       el.releasePointerCapture?.(e.pointerId);
       if(moved){
         const wrap = el.closest('.map-wrap') || document.body, z = SCR.zoomOf(wrap) || 1;
-        applyFloatEdgeSnap(el, wrap);
+        applyFloatEdgeSnap(el, wrap, e.clientX, e.clientY);
         const swapped = resolveFloatOverlap(el, wrap, z, true);
         if(swapped){ applyFloatEdgeSnap(swapped, wrap); saveEl(swapped); }
         saveEl(el);
@@ -11160,7 +11170,7 @@ window.UI_EDIT = (() => {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
   if(!Array.isArray(state.hidden)) state.hidden = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(_){} };
-  const CONTAINERS = ['.hdr-acts', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar .row', '.modal-b .grid2', '.modal-b .grid3'];
+  const CONTAINERS = ['.hdr-acts', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3'];
   let active = false, selEl = null, dragEl = null, holdTimer = null, holdTick = null, holdStart = 0, barEl = null, tipEl = null, addEl = null;
 
   const itemKey = el => el.id || el.dataset.uiKey || '';
