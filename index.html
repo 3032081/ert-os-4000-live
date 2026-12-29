@@ -6019,7 +6019,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['battery','🔋','البطارية والطاقة'],['input_devices','🖱️','الماوس ولوحة المفاتيح'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['battery','🔋','البطارية والطاقة'],['keyboard_settings','⌨️','لوحة المفاتيح'],['mouse_settings','🖱️','إعدادات الماوس'],['input_devices','🎛️','الماوس ولوحة المفاتيح'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -8075,7 +8075,8 @@ function openModal(id){
         ${_hubCard('lock','🔐','القفل والمستخدمين','قفل الجهاز وإضافة المستخدمين والصلاحيات','rgba(248,113,113,.65)')}
         ${_hubCard('backup_reset','💾','النسخ الاحتياطي وضبط المصنع','حفظ نسخة بالتواريخ، استعادة نسخة، وضبط الإعدادات والمصنع','rgba(34,197,94,.75)')}
         ${_hubCard('battery','🔋','البطارية والطاقة','إظهار البطارية جنب الساعة، اختيار الشكل، حد التنبيه وتوفير الطاقة','rgba(34,197,94,.85)')}
-        ${_hubCard('input_devices','🖱️','الماوس ولوحة المفاتيح','تفعيل لوحة مفاتيح الويندوز، اللغة والحجم، ومؤشر الماوس','rgba(56,189,248,.85)')}
+        ${_hubCard('keyboard_settings','⌨️','لوحة المفاتيح','اللغة والتخطيط والحجم وطريقة الظهور','rgba(56,189,248,.85)')}
+        ${_hubCard('mouse_settings','🖱️','إعدادات الماوس','التمرير والتكبير وحساسية السحب والمؤشر','rgba(34,211,238,.8)')}
         ${_hubCard('surveyLesson','▤','شرح طرق المسح','توزيع الأقطاب ومسار المسح والقيود','#65e1d3')}
         ${_hubCard('arrays','📐','طريقة حقن المصفوفات','رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك','rgba(253,224,71,.75)')}
         ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
@@ -8509,33 +8510,14 @@ function openModal(id){
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${bc.powerSave ? 'checked' : ''} onchange="BAT_UI.setCfg({powerSave:this.checked})"> وضع توفير الطاقة (تقليل المؤثرات والحركة)</label>
       </div>`;
     } else if(spg === 'input_devices'){
-      const ic = INPUT_UI.getCfg();
-      b.innerHTML = `<div class="card sky">
-        <div class="card-h"><span>⌨️ لوحة مفاتيح الويندوز على الشاشة</span></div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.oskEnabled ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskEnabled:this.checked})"> إظهار أيقونة لوحة المفاتيح (⌨) عند فتح أي حقل للكتابة</label>
-        <label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>لغة لوحة المفاتيح الافتراضية:</span>
-          <select onchange="INPUT_UI.setCfg({oskLang:this.value})">
-            <option value="ar" ${ic.oskLang==='ar'?'selected':''}>العربية (AR)</option>
-            <option value="en" ${ic.oskLang==='en'?'selected':''}>English (EN)</option>
-          </select>
-        </label>
-        <label style="font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>حجم لوحة المفاتيح: <b class="mono" style="color:#fde047">${ic.oskScale}%</b></span>
-          <input type="range" min="80" max="130" step="5" value="${ic.oskScale}" onchange="INPUT_UI.setCfg({oskScale:+this.value});openSettings('input_devices')" style="max-width:160px">
-        </label>
-        <button type="button" class="btn btn-gold" onclick="OSK.open()">⌨️ فتح لوحة المفاتيح الآن</button>
-      </div>
-      <div class="card gold" style="margin-top:8px">
-        <div class="card-h"><span>🖱️ إعدادات الماوس والمؤشر</span></div>
-        <label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>شكل وحجم مؤشر الماوس:</span>
-          <select onchange="INPUT_UI.setCfg({cursor:this.value})">
-            <option value="default" ${ic.cursor==='default'?'selected':''}>عادي (افتراضي)</option>
-            <option value="large" ${ic.cursor==='large'?'selected':''}>كبير واضح باللون الذهبي (للعمل الميداني)</option>
-            <option value="cross" ${ic.cursor==='cross'?'selected':''}>صليب دقيق (+) لتحديد النقاط على الخريطة</option>
-          </select>
-        </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.soundClick ? 'checked' : ''} onchange="INPUT_UI.setCfg({soundClick:this.checked})"> صوت نقر خفيف عند استخدام أزرار لوحة المفاتيح</label>
-        <button type="button" class="btn btn-sky" onclick="UI_EDIT.set(true)">✥ فتح وضع ترتيب الأزرار والشاشة الآن</button>
-      </div>`;
+      t.textContent = '🖱️ الماوس ولوحة المفاتيح';
+      b.innerHTML = `<div class="card sky"><div class="card-h"><span>⌨️🖱️ أجهزة الإدخال</span></div><p style="margin:0;color:#cbd5e1">اختر صفحة مستقلة للإعدادات دون تغيير إعدادات النظام.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sky" onclick="openSettings('keyboard_settings')">⌨️ إعدادات لوحة المفاتيح</button><button type="button" class="btn btn-gold" onclick="openSettings('mouse_settings')">🖱️ إعدادات الماوس</button></div></div>`;
+    } else if(spg === 'keyboard_settings'){
+      t.textContent = '⌨️ إعدادات لوحة المفاتيح'; const ic = INPUT_UI.getCfg();
+      b.innerHTML = `<div class="card sky"><div class="card-h"><span>⌨️ لوحة المفاتيح الافتراضية داخل التطبيق</span></div><label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.oskEnabled ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskEnabled:this.checked})"> إظهار أيقونة لوحة المفاتيح عند فتح حقل قابل للتحرير</label><label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>لغة لوحة المفاتيح الافتراضية:</span><select onchange="INPUT_UI.setCfg({oskLang:this.value})"><option value="ar" ${ic.oskLang==='ar'?'selected':''}>العربية (AR)</option><option value="en" ${ic.oskLang==='en'?'selected':''}>English (EN)</option></select></label><label style="font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>حجم لوحة المفاتيح: <b class="mono" style="color:#fde047">${ic.oskScale}%</b></span><input type="range" min="80" max="130" step="5" value="${ic.oskScale}" onchange="INPUT_UI.setCfg({oskScale:+this.value});openSettings('keyboard_settings')" style="max-width:160px"></label><button type="button" class="btn btn-gold" onclick="OSK.open()">⌨️ فتح لوحة المفاتيح الآن</button><p style="margin:0;color:#94a3b8;font-size:11px">تدعم العربية والإنجليزية والأرقام والرموز والمسافة والحذف وEnter والأسهم، دون إرسال تلقائي أو تخزين مدخلات حساسة.</p></div>`;
+    } else if(spg === 'mouse_settings'){
+      t.textContent = '🖱️ إعدادات الماوس'; const ic = INPUT_UI.getCfg();
+      b.innerHTML = `<div class="card gold"><div class="card-h"><span>🖱️ تحكم الماوس داخل التطبيق</span></div><label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>شكل وحجم المؤشر:</span><select onchange="INPUT_UI.setCfg({cursor:this.value})"><option value="default" ${ic.cursor==='default'?'selected':''}>عادي (افتراضي)</option><option value="large" ${ic.cursor==='large'?'selected':''}>كبير واضح</option><option value="cross" ${ic.cursor==='cross'?'selected':''}>صليب دقيق</option></select></label><label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.soundClick ? 'checked' : ''} onchange="INPUT_UI.setCfg({soundClick:this.checked})"> صوت نقر خفيف</label><p style="margin:0;color:#cbd5e1">تؤثر هذه الخيارات على واجهة التطبيق فقط، ولا تغيّر إعدادات نظام التشغيل.</p><button type="button" class="btn btn-sky" onclick="INPUT_UI.setCfg({cursor:'default',soundClick:true});openSettings('mouse_settings')">↺ استعادة الافتراضى</button></div>`;
     } else if(spg === 'backup_reset'){
       t.textContent = '💾 النسخ الاحتياطي وضبط المصنع';
       const bks = getDatedBackupsList();
