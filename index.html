@@ -53837,6 +53837,48 @@ const L10N = (() => {
     "Electrode order:": "الیکٹروڈ کی ترتیب:"
   }
 })) Object.assign(OTHER[code],labels);
+  for(const [code, labels] of Object.entries({
+  "hi": {
+    "Default map type:": "डिफ़ॉल्ट मानचित्र प्रकार:",
+    "Map transparency (%):": "मानचित्र की पारदर्शिता (%):",
+    "GPS coordinates": "GPS निर्देशांक",
+    "🔄 Flip map": "🔄 मानचित्र पलटें",
+    "👆 Pick on the map": "👆 मानचित्र पर चुनें",
+    "⏷ Expand map": "⏷ मानचित्र बड़ा करें",
+    "📍 On the map": "📍 मानचित्र पर",
+    "🗑️ Clear map cache": "🗑️ मानचित्र कैश साफ़ करें"
+  },
+  "th": {
+    "Default map type:": "ชนิดแผนที่เริ่มต้น:",
+    "Map transparency (%):": "ความโปร่งใสของแผนที่ (%):",
+    "GPS coordinates": "พิกัด GPS",
+    "🔄 Flip map": "🔄 พลิกแผนที่",
+    "👆 Pick on the map": "👆 เลือกบนแผนที่",
+    "⏷ Expand map": "⏷ ขยายแผนที่",
+    "📍 On the map": "📍 บนแผนที่",
+    "🗑️ Clear map cache": "🗑️ ล้างแคชแผนที่"
+  },
+  "fa": {
+    "Default map type:": "نوع پیش‌فرض نقشه:",
+    "Map transparency (%):": "شفافیت نقشه (%):",
+    "GPS coordinates": "مختصات GPS",
+    "🔄 Flip map": "🔄 برگرداندن نقشه",
+    "👆 Pick on the map": "👆 انتخاب روی نقشه",
+    "⏷ Expand map": "⏷ بزرگ کردن نقشه",
+    "📍 On the map": "📍 روی نقشه",
+    "🗑️ Clear map cache": "🗑️ پاک کردن حافظهٔ پنهان نقشه‌ها"
+  },
+  "ur": {
+    "Default map type:": "نقشے کی طے شدہ قسم:",
+    "Map transparency (%):": "نقشے کی شفافیت (%):",
+    "GPS coordinates": "GPS کے نقاط",
+    "🔄 Flip map": "🔄 نقشہ پلٹیں",
+    "👆 Pick on the map": "👆 نقشے پر منتخب کریں",
+    "⏷ Expand map": "⏷ نقشہ بڑا کریں",
+    "📍 On the map": "📍 نقشے پر",
+    "🗑️ Clear map cache": "🗑️ نقشوں کی کیش صاف کریں"
+  }
+})) Object.assign(OTHER[code],labels);
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k] });
