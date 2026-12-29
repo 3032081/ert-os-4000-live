@@ -12918,6 +12918,9 @@ function captureContactRcImg(){
   });
 }
 
+function reportText(value){
+  return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function buildAiReportHtml(cm, ai){
   const cp = getCurrentClockParts(), N = S.electrodes.length, Lm = (S.count - 1) * spM();
   const s0 = S.electrodes[0], sN = S.electrodes[N - 1], sM = S.electrodes[N >> 1];
@@ -12966,13 +12969,13 @@ function buildAiReportHtml(cm, ai){
     ${page(1, `<div class="rep-hero">${logo ? `<img src="${logo}" alt="E4">` : ''}<div class="t">التقرير الجيوفيزيائي الهندسي المتكامل</div><div class="s">الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000</div>
         <div class="mono m">رقم تقرير المحاكاة: <b>${repId}</b> • التاريخ: <b>${cp.isoDate}</b> • الساعة: <b>${cp.isoTime}</b></div></div>
       <div class="rep-box gold rep-info">
-        <div><b>👤 اسم العميل:</b> ${cm.clientName || '— غير محدد —'}</div>
-        <div><b>📞 رقم الهاتف:</b> ${cm.clientPhone || '—'}</div>
-        <div><b>📍 الموقع / المشروع:</b> ${cm.siteName || 'مسح ميداني'}</div>
-        <div><b>👷 المهندس المشرف:</b> ${cm.engineer || '—'}</div>
+        <div><b>👤 اسم العميل:</b> ${reportText(cm.clientName || '— غير محدد —')}</div>
+        <div><b>📞 رقم الهاتف:</b> ${reportText(cm.clientPhone || '—')}</div>
+        <div><b>📍 الموقع / المشروع:</b> ${reportText(cm.siteName || 'مسح ميداني')}</div>
+        <div><b>👷 المهندس المشرف:</b> ${reportText(cm.engineer || '—')}</div>
         <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب • (${S.count} − 1) × ${fmtD(spM())} = ${fmtD(Lm)}</div>
         <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM} m • ${arrName}</div>
-        ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
+        ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${reportText(cm.extraInfo)}</div>` : ''}
       </div>
       <div class="rep-box"><b>خلاصة التقرير:</b> ${ai.summary}</div>
       <div><div class="rep-ttl">محتويات التقرير</div><div class="rep-toc">${titles.map((t, i) => `<div><span>${t}</span><b class="mono">${i + 1}</b></div>`).join('')}</div></div>`)}
@@ -13038,7 +13041,7 @@ function buildAiReportHtml(cm, ai){
         <ul>${ai.recommendations.map(r => `<li>${r}</li>`).join('')}
           <li>توقيع نقاط الأهداف (T1..Tn) على الأرض باستخدام جهاز الـ GPS وفق الإحداثيات المسجلة في الصفحة 8.</li>
           <li>الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.</li></ul></div>
-      <div class="rep-box gold" style="min-height:130px"><div class="rep-ttl">ملاحظات إضافية:</div>${cm.notes || ''}</div>
+      <div class="rep-box gold" style="min-height:130px"><div class="rep-ttl">ملاحظات إضافية:</div>${reportText(cm.notes || '')}</div>
       <div class="rep-sign"><div>توقيع المهندس المسؤول:</div><div>اعتماد العميل / المشرف:</div></div>
       <div class="qr-box">${qrHtml}<div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px">
         <div class="rep-ttl">📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة</div>
