@@ -246,7 +246,7 @@ const SCR = (() => {
 
   /* WORKSPACE */
   .work{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
-  .drawer{width:342px;min-width:250px;max-width:820px;background:rgba(9,16,32,.97);border-inline-end:1.5px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab;z-index:900;flex-shrink:0;transition:transform .2s ease}
+  .drawer{position:absolute;top:0;bottom:0;inset-inline-start:0;width:342px;min-width:250px;max-width:820px;background:rgba(9,16,32,.97);border-inline-end:1.5px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(251,191,36,.7) rgba(8,16,32,.85);cursor:grab;z-index:900;flex-shrink:0;box-shadow:0 0 28px rgba(0,0,0,.65);transition:transform .2s ease}
   .drawer.wide{display:block;column-count:2;column-gap:8px}
   .drawer.wide>.card{break-inside:avoid;margin-bottom:8px}
   .card-h .mono{white-space:nowrap;flex-shrink:0}
@@ -255,17 +255,16 @@ const SCR = (() => {
   .drawer::-webkit-scrollbar-thumb,.modal-b::-webkit-scrollbar-thumb{background:rgba(251,191,36,.65);border-radius:8px;border:1px solid rgba(0,0,0,.4)}
   .drawer::-webkit-scrollbar-thumb:hover,.modal-b::-webkit-scrollbar-thumb:hover{background:#fde047}
   .drawer.dragging{cursor:grabbing;user-select:none}
-  .drawer.closed{position:absolute;top:0;bottom:0;inset-inline-start:0;transform:translateX(105%)}
+  .drawer.closed{transform:translateX(105%)}
   html[dir="ltr"] .drawer.closed{transform:translateX(-105%)}
-  .drawer-resizer{width:7px;background:linear-gradient(180deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));cursor:ew-resize;flex-shrink:0;z-index:910;display:flex;align-items:center;justify-content:center;touch-action:none;transition:.15s}
+  .drawer-resizer{position:absolute;top:0;bottom:0;inset-inline-start:342px;width:7px;background:linear-gradient(180deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));cursor:ew-resize;flex-shrink:0;z-index:910;display:flex;align-items:center;justify-content:center;touch-action:none;transition:.15s}
   .drawer-resizer:hover,.drawer-resizer.active{background:var(--gold);width:9px}
   .drawer-resizer::after{content:"⋮";color:#fef08a;font-size:13px;font-weight:900}
   .drawer-edge-btn{position:absolute;top:50%;inset-inline-start:0;transform:translateY(-50%);z-index:960;width:26px;height:148px;min-height:148px;padding:0;border:1.5px solid #fbbf24;border-inline-start:none;border-start-start-radius:0;border-end-start-radius:0;border-start-end-radius:12px;border-end-end-radius:12px;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:13px;font-weight:900;font-family:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;box-shadow:0 4px 12px rgba(56,189,248,.32),inset 0 1px 0 rgba(253,224,71,.35);transition:inset-inline-start .2s ease,background .15s;user-select:none;white-space:nowrap}
   .drawer-edge-btn span:last-child{writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.5px}
   .drawer-edge-btn:hover{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
   @media(max-width:820px){
-    .drawer{position:absolute;top:0;bottom:0;inset-inline-start:0;box-shadow:0 0 28px rgba(0,0,0,.65)}
-    .drawer-resizer{display:none}
+    .drawer-resizer{display:none!important}
   }
   .card{background:linear-gradient(160deg,#13203a 0%,#0d172b 100%);border:1px solid rgba(148,163,184,.34);border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:6px;min-width:0}
   .card.gold{border-color:rgba(251,191,36,.58);box-shadow:0 2px 12px rgba(251,191,36,.08)}
@@ -2942,14 +2941,16 @@ function exportSavedPinsKML(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ERT_Saved_Pins.kml'; a.click();
 }
 function syncDrawerEdgeBtn(){
-  const drw = document.getElementById('drawer'), btn = document.getElementById('drawerEdgeBtn');
+  const drw = document.getElementById('drawer'), btn = document.getElementById('drawerEdgeBtn'), rsz = document.getElementById('drawerResizer');
   if(!drw || !btn) return;
   const closed = drw.classList.contains('closed'), rtl = document.documentElement.dir !== 'ltr';
   const arrow = rtl ? (closed ? '◀' : '▶') : (closed ? '▶' : '◀');
   const lbl = (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt('التحكم') : 'التحكم';
-  btn.innerHTML = `<span style="font-size:17px;line-height:1">${arrow}</span><span>${lbl}</span>`;
+  btn.innerHTML = `<span style="font-size:13px;line-height:1">${arrow}</span><span>${lbl}</span>`;
   btn.style.right = ''; btn.style.left = '';
-  btn.style.insetInlineStart = closed ? '0px' : (Math.round(drw.offsetWidth) + 'px');
+  const w = Math.round(drw.offsetWidth);
+  btn.style.insetInlineStart = closed ? '0px' : (w + 'px');
+  if(rsz){ rsz.style.display = closed ? 'none' : ''; rsz.style.insetInlineStart = w + 'px'; }
 }
 function toggleDrawer(forceClosed){
   const drw = document.getElementById('drawer');
@@ -10897,8 +10898,9 @@ function syncMapOverlaysLayout(){
   }
   if(mo){
     if(mapOff){
-      let bottomNeed = fbVis ? Math.ceil(fbH) + 14 : 0;
-      if(wgVis && (mapOff || narrow)) bottomNeed = Math.max(bottomNeed, wgBottomPx + wgH + 6);
+      const fbBase = fbVis ? Math.min(Math.ceil(fbH), 36) + 12 : 0;
+      const wgBase = wgVis && (mapOff || narrow) ? ((fbVis && fb.classList.contains('min') && wg.classList.contains('min') && (fbW + wg.getBoundingClientRect().width / z + 56 <= wr.width / z)) ? 46 : fbBase + 38) : 0;
+      const bottomNeed = Math.max(fbBase, wgBase);
       mo.style.paddingBottom = bottomNeed ? bottomNeed + 'px' : '';
       if(typeof drawFieldSide === 'function') drawFieldSide();
     } else {
