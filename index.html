@@ -3727,7 +3727,7 @@ let _setTap = -1e9; document.addEventListener('click', e => { if(e.target.closes
 function setStatus(t){ document.getElementById('statusBanner').textContent = t; if(S._inSet && performance.now() - _setTap < 700) guardNote(t, !/^[⚠🔒]/u.test(t)); } // the banner is hidden behind the settings
 
 const COLOR_PALS = {
-  ert4k:   { name:'ERT-4000', stops:[[0,[0,18,168]],[0.12,[0,48,218]],[0.24,[0,118,238]],[0.36,[0,188,214]],[0.48,[18,202,88]],[0.60,[124,218,38]],[0.70,[246,220,12]],[0.80,[244,142,10]],[0.90,[216,44,10]],[0.96,[182,12,8]],[1,[142,0,0]]] },
+  ert4k:   { name:'ERT-4000', stops:[[0,[0,12,185]],[0.12,[0,46,245]],[0.24,[0,128,255]],[0.36,[0,206,228]],[0.48,[0,218,74]],[0.60,[138,238,14]],[0.70,[255,228,0]],[0.80,[255,134,0]],[0.90,[234,26,8]],[0.96,[198,6,4]],[1,[148,0,0]]] },
   res2d:   { name:'RES2D', stops:[[0,[0,0,145]],[0.14,[0,85,255]],[0.28,[0,212,255]],[0.43,[0,200,83]],[0.58,[255,230,0]],[0.73,[255,123,0]],[0.87,[230,0,0]],[1,[130,0,115]]] },
   surfer:  { name:'Surfer', stops:[[0,[59,15,112]],[0.16,[0,102,255]],[0.33,[0,229,255]],[0.50,[0,230,118]],[0.67,[255,234,0]],[0.84,[255,109,0]],[1,[213,0,0]]] },
   zond:    { name:'Zond2D', stops:[[0,[12,44,132]],[0.20,[34,94,168]],[0.38,[65,182,196]],[0.55,[161,218,180]],[0.72,[254,204,92]],[0.87,[240,59,32]],[1,[128,0,38]]] },
@@ -6025,9 +6025,11 @@ function draw3DVolumeOn(c, interactive){
   const sZ = Math.max(0.20, Math.min(1, S.volSliceZ));
   // Fixed FULL world dimensions so auto-fit stays rock-steady and cutting SLICEs like tomography (never squishes!)
   const BX = 1.0, BY = 0.42, BZ = 0.62;
+  const zCut = 1 - sZ; // 0 = full uncut at top, 0.8 = top 80% sliced off downward
+  const yCut = 1 - sY; // 0 = full uncut at front, 0.85 = front sliced away toward back
   const xMinW = -BX, xMaxW = -BX + 2 * BX * sX;
-  const yMinW = -BY, yMaxW = -BY + 2 * BY * sY;
-  const zTopW = 0,   zBotW = -BZ * sZ;
+  const yMinW = -BY + 2 * BY * yCut, yMaxW = BY;
+  const zTopW = -BZ * zCut, zBotW = -BZ;
   const cyw = Math.cos(S.rotY), syw = Math.sin(S.rotY), cp = Math.cos(S.rotX), sp = Math.sin(S.rotX);
   const projRaw = (X, Y, Z) => {
     const x1 = X*cyw - Y*syw, y1 = X*syw + Y*cyw;
@@ -6054,37 +6056,40 @@ function draw3DVolumeOn(c, interactive){
   const empty = S.scanIdx <= 0;
   let none = false;
   if(!S.isoOnly){
-    // True tomographic cross-section sampler (no squishing: xN, yN, zN stay in true 0..1 world coords!)
+    // True tomographic cross-section sampler (vivid contrast, no squishing!)
     const sampleBlockRho = (key, xN, yN, zN) => {
       const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
       if(key === 'front' || key === 'back'){
         const r = shownRho(xN, zN);
-        const w = key === 'front' ? (0.55 + 0.45 * Math.exp(-Math.pow(yN / 0.55, 2))) : 0.90;
+        const w = key === 'back' ? 0.98 : (0.70 + 0.30 * Math.exp(-Math.pow(yN / 0.55, 2)));
         return bg + (r - bg) * w;
       }
       if(key === 'left' || key === 'right'){
-        // At a cut X-plane, reveal the REAL internal cross-section along that exact X!
         const r = shownRho(xN, zN);
-        const lat = Math.exp(-Math.pow(yN / 0.45, 2));
-        return bg + (r - bg) * (0.30 + 0.70 * lat);
+        const lat = Math.exp(-Math.pow(yN / 0.48, 2));
+        return bg + (r - bg) * (0.38 + 0.62 * lat);
       }
-      // Top / bottom: smooth soft-weighted log projection (zero sharp jumps, organic rounded ERT-4000 contours!)
-      const bg0 = REAL.cur() ? REAL.beside(0.35) : (S.scen === 'water') ? 360 : 120;
-      const lat = Math.exp(-Math.pow(yN / 0.38, 2));
+      // Top / bottom: when Z is sliced downward, reveal the actual depth slice cleanly; at 100% integrate vividly
+      const bg0 = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? 360 : 120;
+      const lat = Math.exp(-Math.pow(yN / 0.40, 2));
+      if(key === 'top' && zCut > 0.02){
+        const rs = shownRho(xN, Math.max(0.02, Math.min(0.98, zCut)));
+        return bg0 + (rs - bg0) * (0.30 + 0.70 * lat);
+      }
       const logBg = Math.log10(Math.max(10, bg0));
       let sumW = 0, sumLog = 0;
-      const zStart = key === 'top' ? 0.08 * sZ : 0.45 * sZ;
-      const zSpan  = key === 'top' ? 0.68 * sZ : 0.52 * sZ;
+      const zStart = key === 'top' ? Math.max(0.06, zCut) : 0.55;
+      const zSpan  = key === 'top' ? Math.max(0.15, 0.72 * sZ) : 0.42;
       for(let s = 0; s < 7; s++){
         const zs = Math.max(0.02, Math.min(0.98, zStart + (s / 6) * zSpan));
         const rs = shownRho(xN, zs);
         const dl = Math.log10(Math.max(10, rs)) - logBg;
-        const wt = Math.exp(Math.abs(dl) * 1.4);
+        const wt = Math.exp(Math.abs(dl) * 1.55);
         sumLog += dl * wt;
         sumW += wt;
       }
       const peakRho = Math.pow(10, logBg + (sumW > 0 ? sumLog / sumW : 0));
-      return bg0 + (peakRho - bg0) * (0.22 + 0.78 * lat);
+      return bg0 + (peakRho - bg0) * (0.28 + 0.72 * lat);
     };
 
     // High-resolution smooth textured face warped via affine triangle mesh (zero pixel squares!)
@@ -6147,12 +6152,12 @@ function draw3DVolumeOn(c, interactive){
 
     const twX = interactive ? 168 : 112, thY = interactive ? 84 : 56, thZ = interactive ? 96 : 64;
     const faces = [
-      { key:'top',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zTopW), tw:twX, th:thY, shade:1.04, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zTopW, xN:S.flipLR?1-xRaw:xRaw, yN:v*sY-0.5, zN:0}; } },
-      { key:'bot',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zBotW), tw:twX, th:thY, shade:0.80, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zBotW, xN:S.flipLR?1-xRaw:xRaw, yN:v*sY-0.5, zN:sZ}; } },
-      { key:'front', center:proj((xMinW+xMaxW)/2,yMaxW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.96, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMaxW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:sY-0.5, zN:v*sZ}; } },
-      { key:'back',  center:proj((xMinW+xMaxW)/2,yMinW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.92, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:-0.5,   zN:v*sZ}; } },
-      { key:'left',  center:proj(xMinW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.88, fn:(u,v)=>{ const xRaw=0;    return {X:xMinW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:u*sY-0.5, zN:v*sZ}; } },
-      { key:'right', center:proj(xMaxW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.90, fn:(u,v)=>{ const xRaw=sX;   return {X:xMaxW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:u*sY-0.5, zN:v*sZ}; } }
+      { key:'top',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zTopW), tw:twX, th:thY, shade:1.05, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zTopW, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+v*sY)-0.5, zN:zCut}; } },
+      { key:'bot',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zBotW), tw:twX, th:thY, shade:0.82, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zBotW, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+v*sY)-0.5, zN:1}; } },
+      { key:'front', center:proj((xMinW+xMaxW)/2,yMaxW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.96, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMaxW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:0.5,   zN:zCut+v*sZ}; } },
+      { key:'back',  center:proj((xMinW+xMaxW)/2,yMinW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.94, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:yCut-0.5, zN:zCut+v*sZ}; } },
+      { key:'left',  center:proj(xMinW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.90, fn:(u,v)=>{ const xRaw=0;    return {X:xMinW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+u*sY)-0.5, zN:zCut+v*sZ}; } },
+      { key:'right', center:proj(xMaxW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.92, fn:(u,v)=>{ const xRaw=sX;   return {X:xMaxW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+u*sY)-0.5, zN:zCut+v*sZ}; } }
     ];
     // Sort back-to-front and draw the 3 closest visible faces (painter's algorithm)
     faces.sort((a,b) => b.center.d - a.center.d);
@@ -6313,6 +6318,7 @@ window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews();
 function setTomoMode(m){
   S.tomoMode = m;
   ['2d','3d'].forEach(k => { const b = document.getElementById('tm-' + k); if(b) b.classList.toggle('on', k === m); });
+  const cp = document.getElementById('tmCutPanel'); if(cp) cp.style.display = m === '3d' ? 'flex' : 'none';
   drawTomoCanvas();
 }
 function drawTomoCanvas(){
@@ -8178,22 +8184,33 @@ function openModal(id){
         <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
         <button onclick="openSettings('colors')" class="btn btn-sky" style="margin-inline-start:auto">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
       </div>
-      <div class="row" style="flex-wrap:wrap;gap:6px 14px;padding:5px 9px;border-radius:8px;background:rgba(8,20,42,.92);border:1px solid rgba(56,189,248,.35);font-size:11px;align-items:center">
-        <label style="display:flex;align-items:center;gap:5px;color:#fda4af;font-weight:800">قطع X:
-          <input id="tmCutX" type="range" min="15" max="100" value="${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}" oninput="S.volSliceX=this.value/100;document.getElementById('tmCutXv').textContent=this.value+'%';drawTomoCanvas();" style="width:105px">
-          <span id="tmCutXv" class="mono" style="min-width:34px;color:#fff">${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}%</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:5px;color:#86efac;font-weight:800">قطع Y:
-          <input id="tmCutY" type="range" min="15" max="100" value="${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}" oninput="S.volSliceY=this.value/100;document.getElementById('tmCutYv').textContent=this.value+'%';drawTomoCanvas();" style="width:105px">
-          <span id="tmCutYv" class="mono" style="min-width:34px;color:#fff">${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}%</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:5px;color:#fde047;font-weight:800">قص Z:
-          <input id="tmCutZ" type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;document.getElementById('tmCutZv').textContent=this.value+'%';drawTomoCanvas();" style="width:105px">
-          <span id="tmCutZv" class="mono" style="min-width:34px;color:#fff">${Math.round(S.volSliceZ*100)}%</span>
-        </label>
-        <button type="button" class="btn" style="padding:2px 8px;min-height:26px;font-size:10.5px;margin-inline-start:auto" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});drawTomoCanvas();">↺ الكل 100%</button>
+      <div style="flex:1;min-height:0;display:flex;gap:8px;align-items:stretch">
+        <div id="tmCutPanel" style="display:${S.tomoMode==='3d'?'flex':'none'};flex-direction:column;gap:8px;width:168px;flex-shrink:0;padding:8px;border-radius:10px;background:rgba(8,20,42,.95);border:1px solid rgba(56,189,248,.42);font-size:11.5px;overflow-y:auto">
+          <b style="color:#fde047;font-size:12px;text-align:center">✂️ قص المجسم 3D</b>
+          <label style="display:flex;flex-direction:column;gap:3px;color:#fda4af;font-weight:800">
+            <span style="display:flex;justify-content:space-between"><span>قطع X</span><span id="tmCutXv" class="mono" style="color:#fff">${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}%</span></span>
+            <input id="tmCutX" type="range" min="15" max="100" value="${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}" oninput="S.volSliceX=this.value/100;document.getElementById('tmCutXv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
+            <small style="color:#94a3b8;font-weight:600">يمين ← يسار</small>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:3px;color:#86efac;font-weight:800">
+            <span style="display:flex;justify-content:space-between"><span>قطع Y</span><span id="tmCutYv" class="mono" style="color:#fff">${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}%</span></span>
+            <input id="tmCutY" type="range" min="15" max="100" value="${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}" oninput="S.volSliceY=this.value/100;document.getElementById('tmCutYv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
+            <small style="color:#94a3b8;font-weight:600">قدام ← ورا</small>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:3px;color:#fde047;font-weight:800">
+            <span style="display:flex;justify-content:space-between"><span>قص Z</span><span id="tmCutZv" class="mono" style="color:#fff">${Math.round(S.volSliceZ*100)}%</span></span>
+            <input id="tmCutZ" type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;document.getElementById('tmCutZv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
+            <small style="color:#94a3b8;font-weight:600">فوق ← تحت</small>
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px">
+            <button type="button" class="btn" style="padding:2px 0;min-height:26px;font-size:10px" onclick="S.volSliceX=.55;document.getElementById('tmCutX').value=55;document.getElementById('tmCutXv').textContent='55%';drawTomoCanvas();">½ X</button>
+            <button type="button" class="btn" style="padding:2px 0;min-height:26px;font-size:10px" onclick="S.volSliceY=.55;document.getElementById('tmCutY').value=55;document.getElementById('tmCutYv').textContent='55%';drawTomoCanvas();">½ Y</button>
+            <button type="button" class="btn" style="padding:2px 0;min-height:26px;font-size:10px" onclick="S.volSliceZ=.60;document.getElementById('tmCutZ').value=60;document.getElementById('tmCutZv').textContent='60%';drawTomoCanvas();">½ Z</button>
+          </div>
+          <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:auto" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});drawTomoCanvas();">↺ الكل 100%</button>
+        </div>
+        <div style="flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'grab'}"></canvas></div>
       </div>
-      <div style="flex:1;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'grab'}"></canvas></div>
       <div class="row" style="justify-content:space-between;flex-wrap:wrap;font-size:10.5px">
         <span style="color:#7dd3fc">👆 في 2D اسحب لتحريك الخطين الأفقي والرأسى (ثم ⊢ بداية / ⊣ نهاية لحساب العرض والارتفاع) • في 3D اسحب للتدوير 360°</span>
         <span id="tmCalReadout" class="mono" style="color:#fde047"></span>
