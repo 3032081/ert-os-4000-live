@@ -480,3 +480,8 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-presets #8185813946 • Opening presets, initial target depths only. Chromium extra_help_presets (hi/th/fa/ur and ar/en controls).
 
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/preset-help-depths #8187265335 • Align remaining 18 opening help locales with initial target depths, no fixed array. Test all 22 locales. No change to calculations or manuals.
+
+2026-12-29 محجوز: ChatGPT — 8188463137/1 chatgpt/new-dialogs-i18n • Localize imagery controls and clarify backup and feedback help. Check six locales on two screens.
+2026-12-29 محجوز: ChatGPT — 8188463137/2 chatgpt/palette-descriptions • Describe logarithmic resistivity scales in 22 languages and show the restored palette on startup
+2026-12-29 محجوز: ChatGPT — 8188463137/3 chatgpt/black-layout-regression • Check black screen plots, rotated handle dimensions and frame stability across drawer and HUD states
+2026-12-29 محجوز: ChatGPT — 8188463137/4 chatgpt/recheck-reports-7ec0ce6 • Recheck six historical contact, clock and offline cases on 7ec0ce6 (report only)
