@@ -469,3 +469,5 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-depth #8181145447 • Depth, spacing, array and simulation help (hi/th/fa/ur). Chromium extra_help_depth with ar/en controls.
 
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-bend #8181839297 • Survey line direction, bends and offsets (hi/th/fa/ur). Chromium extra_help_bend with ar/en controls.
+
+2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-location #8182830250 • Coordinates, survey origin and offline map help (hi/th/fa/ur). Chromium extra_help_location with ar/en controls.
