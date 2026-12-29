@@ -11714,7 +11714,7 @@ window.UI_EDIT = (() => {
         <button type="button" class="btn btn-sky" onclick="UI_EDIT.resize(10)">حجم +</button>
         <button type="button" class="btn btn-red" onclick="UI_EDIT.hideSelected()">✕ إخفاء</button>
         <button type="button" class="btn btn-gold" onclick="UI_EDIT.openAdd()">➕ إضافة عنصر</button>
-        <button type="button" class="btn" onclick="UI_EDIT.reset()">↺ استعادة</button>
+        <button type="button" class="btn" onclick="UI_EDIT.revert()" title="التراجع عن تعديلات هذه الجلسة فقط والرجوع لما كان قبل الحفظ">↺ استعادة</button>
         <button type="button" class="btn btn-green" onclick="UI_EDIT.set(false)">✓ تم</button>`;
       document.body.appendChild(barEl);
     }
@@ -11724,6 +11724,8 @@ window.UI_EDIT = (() => {
       document.body.appendChild(addEl);
     }
   };
+  let _snap = null;
+  const cloneState = s => JSON.parse(JSON.stringify({ orders: s.orders || {}, sizes: s.sizes || {}, hidden: s.hidden || [] }));
   const updateBar = () => {
     ensureChrome();
     const lbl = document.getElementById('uiEditSel');
@@ -11734,12 +11736,16 @@ window.UI_EDIT = (() => {
     } else lbl.textContent = '✥ اضغط عنصرًا أو اسحبه للتبديل';
   };
   const set = on => {
-    active = !!on;
+    const next = !!on;
+    if(next && !active) _snap = cloneState(state);
+    active = next;
     ensureChrome();
     applyLayout();
     document.body.classList.toggle('ui-edit-mode', active);
     barEl.classList.toggle('show', active);
     if(!active){
+      save();
+      _snap = cloneState(state);
       if(selEl) selEl.classList.remove('ui-sel');
       selEl = null; dragEl = null;
       addEl.classList.remove('show');
@@ -11834,6 +11840,18 @@ window.UI_EDIT = (() => {
     addEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fde047">➕ إضافة / استعادة العناصر المخفية</b><button type="button" class="btn btn-red" style="min-height:26px;padding:2px 8px" onclick="document.getElementById('uiAddDrawer').classList.remove('show')">✕</button></div>${list || '<div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:12px">جميع العناصر ظاهرة على الشاشة حاليًا ✓</div>'}`;
     addEl.classList.add('show');
   };
+  const revert = () => {
+    if(!_snap){ reset(); return; }
+    state = cloneState(_snap);
+    save();
+    document.querySelectorAll('[data-ui-item]').forEach(el => {
+      el.style.zoom = '';
+      el.classList.remove('ui-hidden-el','ui-sel');
+    });
+    applyLayout();
+    selEl = null; updateBar();
+    if(typeof setStatus === 'function') setStatus('↺ تم التراجع والرجوع إلى الترتيب المحفوظ قبل التعديل');
+  };
   const reset = () => {
     state = { orders:{}, sizes:{}, hidden:[] };
     try { localStorage.removeItem(KEY); } catch(_){}
@@ -11842,7 +11860,7 @@ window.UI_EDIT = (() => {
     selEl = null; updateBar();
   };
   setTimeout(applyLayout, 150);
-  return { set, toggle: () => set(!active), isOn: () => active, holdMs: HOLD_MS, applyLayout, resize, hideSelected, openAdd, restoreKey, reset };
+  return { set, toggle: () => set(!active), isOn: () => active, holdMs: HOLD_MS, applyLayout, resize, hideSelected, openAdd, restoreKey, revert, reset };
 })();
 // ================= WINDOWS-STYLE ON-SCREEN KEYBOARD (OSK) =================
 window.OSK = (() => {
