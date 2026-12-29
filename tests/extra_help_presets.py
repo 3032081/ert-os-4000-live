@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     page.evaluate("enterApp('new_gps')")
     for w,h in [(390,844),(1280,720)]:
         page.set_viewport_size({"width":w,"height":h})
-        for lang in ["hi","th","fa","ur","ar","en"]:
+        for lang in "ar en fr es de tr ru zh ja ko pt it nl pl id uk vi el hi th fa ur".split():
             page.evaluate("l=>{setLanguage(l);HELP.set({on:true,delay:.4,stay:0})}",lang)
             page.wait_for_timeout(400)
             assert page.evaluate("document.documentElement.dir") == ("rtl" if lang in ("fa","ur","ar") else "ltr")
@@ -20,8 +20,9 @@ with sync_playwright() as pw:
                 const e=document.querySelector('.sp-pill[data-sp-mode="'+mode+'"]');
                 if(!e) return true;
                 const v=ERT_HELP.keys[k], actual=HELP.textOf({e})?.[1];
+                if(!actual || /matrix|wenner|مصفوفة/i.test(actual) || !actual.includes(String(SP_PRESETS[mode].depth))) return true;
                 if(l==='ar'||l==='en') return actual!==v[l==='ar'?0:1];
-                return !actual || !actual.includes(String(SP_PRESETS[mode].depth)) || actual!==ERT_HELP.extra[l][k] || v.includes(actual);
+                return !actual || !actual.includes(String(SP_PRESETS[mode].depth)) || actual!==(ERT_HELP.extra[l]?.[k] || ERT_HELP[l]?.[k]) || v.includes(actual);
             })""",[lang,keys])
             assert not errors, (w,lang,errors)
             page.evaluate("""() => {
