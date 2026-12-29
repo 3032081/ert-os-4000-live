@@ -3542,14 +3542,18 @@ let _setTap = -1e9; document.addEventListener('click', e => { if(e.target.closes
 function setStatus(t){ document.getElementById('statusBanner').textContent = t; if(S._inSet && performance.now() - _setTap < 700) guardNote(t, !/^[⚠🔒]/u.test(t)); } // the banner is hidden behind the settings
 
 const COLOR_PALS = {
+  ert4k:  { name:'ERT-4000', stops:[[0,[0,22,165]],[0.16,[0,88,245]],[0.32,[0,205,235]],[0.48,[22,216,64]],[0.64,[255,230,0]],[0.80,[255,130,0]],[0.92,[220,16,12]],[1,[150,0,0]]] },
   res2d:  { name:'RES2D', stops:[[0,[0,0,145]],[0.14,[0,85,255]],[0.28,[0,212,255]],[0.43,[0,200,83]],[0.58,[255,230,0]],[0.73,[255,123,0]],[0.87,[230,0,0]],[1,[130,0,115]]] },
   surfer: { name:'Surfer', stops:[[0,[59,15,112]],[0.16,[0,102,255]],[0.33,[0,229,255]],[0.50,[0,230,118]],[0.67,[255,234,0]],[0.84,[255,109,0]],[1,[213,0,0]]] },
   zond:   { name:'Zond2D', stops:[[0,[12,44,132]],[0.20,[34,94,168]],[0.38,[65,182,196]],[0.55,[161,218,180]],[0.72,[254,204,92]],[0.87,[240,59,32]],[1,[128,0,38]]] }
 };
-S.colorPal = (() => { try{ const v = localStorage.getItem('ert_color_pal_v1'); return COLOR_PALS[v] ? v : 'res2d'; }catch(_){ return 'res2d'; } })();
+S.colorPal = (() => { try{ const v = localStorage.getItem('ert_color_pal_v1'); return COLOR_PALS[v] ? v : 'ert4k'; }catch(_){ return 'ert4k'; } })();
 function syncPaletteLabel(){
   const el=document.getElementById('btnColorPal');
-  if(el) el.textContent='🎨 '+COLOR_PALS[S.colorPal].name;
+  if(!el) return;
+  const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.ert4k;
+  const grad = 'linear-gradient(90deg,' + pal.stops.map(([p,c]) => `rgb(${c[0]},${c[1]},${c[2]}) ${Math.round(p*100)}%`).join(',') + ')';
+  el.innerHTML = `<span style="display:inline-block;width:22px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.55);background:${grad};vertical-align:middle;margin-inline-end:4px"></span>${pal.name}`;
 }
 syncPaletteLabel();
 function ertColorT(t, alpha=1){
