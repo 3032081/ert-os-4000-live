@@ -256,8 +256,8 @@ const SCR = (() => {
 .set-ctl .row{flex-wrap:wrap!important}
 .set-ctl .btn{white-space:normal!important}
 .set-ctl .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.set-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start} .set-ctl .card{gap:10px} .set-ctl .btn,.set-ctl select,.set-ctl input,.set-ctl span{font-size:13px!important} .set-ctl .btn,.set-ctl select{min-height:38px!important}
-  @media(max-width:820px){.modal.in-set.has-nav{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.modal.in-set.has-nav #setNav{flex-direction:row;overflow-x:auto;padding:6px;border-inline-end:0;border-bottom:1px solid rgba(56,189,248,.35)}#setNav button{width:auto;white-space:nowrap;min-height:38px;border-inline-start:0}.set-ctl{grid-template-columns:minmax(0,1fr)}}
+.set-ctl{column-count:2;column-gap:12px;display:block} .set-ctl>.card{break-inside:avoid;margin-bottom:12px;width:100%} @media(max-width:760px){.set-ctl{column-count:1}} .set-ctl .card{gap:10px} .set-ctl .btn,.set-ctl select,.set-ctl input,.set-ctl span{font-size:13px!important} .set-ctl .btn,.set-ctl select{min-height:38px!important}
+  @media(max-width:820px){.modal.in-set.has-nav{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.modal.in-set.has-nav #setNav{flex-direction:row;overflow-x:auto;padding:6px;border-inline-end:0;border-bottom:1px solid rgba(56,189,248,.35)}#setNav button{width:auto;white-space:nowrap;min-height:38px;border-inline-start:0}.set-ctl{column-count:1}}
   @media(min-width:1000px){.modal.has-nav .hub{grid-template-columns:repeat(4,minmax(0,1fr))}} .hub button{min-width:0} @media(max-width:700px){.hub button>b{overflow-wrap:anywhere}}
   .hub button:hover{background:#18294a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55)} .hub button:active{transform:translateY(1px)}
   @media(min-width:1000px) and (max-height:950px){.modal.wide .hub{gap:10px}.modal.wide .hub button{gap:4px;padding:8px 12px;min-height:calc((94dvh / var(--ui,1) - 88px) / 1.14 / var(--mk,1) / 4 - 11px)}.modal.wide .hub button>span{font-size:32px}.modal.wide .hub button>small{font-size:12px;line-height:1.3}}
@@ -445,8 +445,12 @@ const SCR = (() => {
   .badge{padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px}
   .b-err{background:rgba(239,68,68,.28);border:1px solid rgba(248,113,113,.65);color:#fee2e2}
   .b-qual{background:rgba(34,197,94,.28);border:1px solid rgba(74,222,128,.65);color:#dcfce7}
-  .seg-bar{height:24px;width:100%;border-radius:7px;overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.28);font-size:11.5px;font-weight:800}
-  .seg-z{display:flex;align-items:center;justify-content:center;padding:0 3px;border-left:1px solid rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seg-bar{min-height:28px;width:100%;border-radius:7px;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;gap:1px;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:800;scrollbar-width:thin;scrollbar-color:#38bdf8 #071022;background:#030812}
+  .seg-bar::-webkit-scrollbar{height:5px}
+  .seg-bar::-webkit-scrollbar-thumb{background:#38bdf8;border-radius:4px}
+  .seg-z{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 6px;border-left:1px solid rgba(0,0,0,.35);white-space:nowrap;flex-shrink:0;line-height:1.15;min-width:86px;text-align:center}
+  .seg-z small{font-size:9px;font-weight:700;opacity:.92;direction:ltr;unicode-bidi:isolate}
+  .seg-bar.few .seg-z{flex:1 1 0;min-width:0}
 
   /* MODALS (MOVABLE & RESIZABLE) */
   .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
@@ -624,8 +628,31 @@ const SCR = (() => {
   body.dk-bot footer{padding-bottom:31px} /* room for a grip at the bottom: it covers nothing */
   #arrGuideBody.dock-panel{width:min(860px,calc(100% - 24px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 16px} #arrGuideBody canvas{width:100%;height:258px;display:block;background:#040812;border-radius:10px;border:1px solid rgba(148,163,184,.22)}
   .ag-t{display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.65;color:#e2e8f0;min-width:0} .ag-t b{font-size:15px} .ag-t .fx{color:#fde047} .ag-t .mv{color:#4ade80} .ag-t .rm{color:#fdba74} .ag-t .no{color:#94a3b8;font-size:12px} .ag-t :empty{display:none} .ag-t b.ds{font-size:13px;unicode-bidi:isolate;overflow-wrap:anywhere} .ag-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 8px;font-weight:800} .ag-r div{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px} .ag-r b,.ag-t .ag-r b{display:inline-grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;color:#060b16;font-size:13px} .ag-r i{font-style:normal;color:#fde047} .ag-r .fx{color:#fde047} .ag-r .mv{color:#4ade80} .ag-r .rm{color:#fdba74} .ag-rn{color:#fde047;font-weight:800} .ag-r b.c{background:#ef4444} .ag-r b.v{background:#38bdf8}
-  .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:8px} .ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px} .ag-c{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.35)} .ag-c.on{border-color:#fbbf24} .ag-c canvas{width:100%;height:190px;display:block} .ag-c .ag-t{font-size:12px;gap:3px;line-height:1.55} .ag-c .ag-t b{font-size:13px}
+  .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:8px} .ag-grid{column-width:290px;column-gap:10px;display:block} .ag-c{break-inside:avoid;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.35)} .ag-c.on{border-color:#fbbf24} .ag-c canvas{width:100%;height:190px;display:block} .ag-c .ag-t{font-size:12px;gap:3px;line-height:1.55} .ag-c .ag-t b{font-size:13px}
   @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:206px}}
+  .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .ag-trace{display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
+  .ag-tr-hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-bottom:4px;border-bottom:1px solid rgba(148,163,184,.2);font-variant-numeric:tabular-nums}
+  .ag-tr-hd .ag-len{padding:1px 6px;border-radius:6px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;font-weight:800;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-hd .ag-len.hi{background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fde047}
+  .ag-tr-fix{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-weight:800}
+  .ag-tr-fix .fx-b{padding:1px 7px;border-radius:999px;background:rgba(253,224,71,.16);border:1px solid #fde047;color:#fde047;font-size:11px;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-fix .rm-b{padding:1px 7px;border-radius:999px;background:rgba(251,146,60,.16);border:1px solid #fb923c;color:#fdba74;font-size:11px;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-ttl{font-size:11px;color:#94a3b8;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .ag-tr-log{max-height:124px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-inline-end:3px;font-variant-numeric:tabular-nums}
+  .ag-tr-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;padding:3px 6px;border-radius:6px;background:rgba(15,23,42,.85);border:1px solid rgba(71,85,105,.45);font-size:11px;color:#cbd5e1}
+  .ag-tr-row.now{background:rgba(30,58,138,.45);border-color:#fbbf24;color:#fff}
+  .ag-tr-row .idx{color:#94a3b8;font-weight:900;min-width:24px;direction:ltr}
+  .ag-tr-row.now .idx{color:#fde047}
+  .ag-tr-row .mv-v{color:#86efac;font-weight:800;direction:ltr;unicode-bidi:isolate}
+  .ag-tr-row .sp-v{color:#fde047;font-weight:800;margin-inline-start:auto;direction:ltr;unicode-bidi:isolate}
+  .ag-law{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border-radius:10px;background:rgba(8,20,42,.92);border:1px solid rgba(251,191,36,.42);font-size:11.5px;line-height:1.5;color:#e2e8f0}
+  .ag-law-h{color:#fde047;font-weight:900;font-size:12px}
+  .ag-law-eq{direction:ltr;unicode-bidi:isolate;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:900;color:#7dd3fc;background:rgba(2,6,23,.8);border:1px solid rgba(56,189,248,.35);border-radius:7px;padding:4px 7px}
+  .ag-law-eq.gold{color:#fef08a;border-color:rgba(251,191,36,.5)}
+  .ag-law-sub{font-size:10.8px;color:#cbd5e1}
+  .ag-law-vars{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:10.6px;color:#94a3b8}
+  .ag-law-vars b{color:#e2e8f0;font-size:10.8px}
   .fv canvas{flex:1;min-height:0;width:100%;height:0}
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
@@ -1466,7 +1493,10 @@ const SCR = (() => {
           <button onclick="openModal('safe')" data-i18n="safe" class="btn btn-red">🛡️ الأمان REV228</button>
         </div>
         <div id="arrGuideBody" class="dock-panel" style="display:none">
-          <canvas id="fvGuide"></canvas>
+          <div class="ag-left">
+            <canvas id="fvGuide"></canvas>
+            <div id="fvGTrace" class="ag-trace"></div>
+          </div>
           <div class="ag-t"><label style="font-size:12.5px;color:#cbd5e1">نوع المصفوفة: <select id="fvGSel" onchange="ARR_GUIDE.pick(this.value)" style="width:100%;margin-top:3px"></select></label><div id="fvGInfo" class="ag-t"></div>
             <button type="button" class="btn btn-sky" onclick="openSettings('arrays')">▦ كل المصفوفات</button></div>
         </div>
@@ -1715,7 +1745,8 @@ const SCR = (() => {
             <button onclick="clearCalRange()" class="btn">✕</button>
             <button onclick="openModal('tomo')" data-i18n="fullScr" class="btn btn-gold">⤢ ملء الشاشة</button>
             <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI</button>
-            <button id="btnColorPal" onclick="cycleColorPalette()" class="btn btn-sky" title="تبديل تدرج ألوان ريس 2D / سيرفر / Zond2D">🎨 RES2D</button>
+            <button id="btnColorPal" onclick="cycleColorPalette()" class="btn btn-sky" title="تبديل تدرج الألوان">🎨 ERT-4000</button>
+            <button id="btnColorCfg" onclick="openSettings('colors')" class="btn" style="border-color:#fbbf24;color:#fef08a;padding:4px 8px" title="إعدادات الألوان وعدد الدرجات (5 إلى 64)">🎨 عدد الألوان</button>
           </div>
         </div>
         <canvas id="miniSecCanvas" style="touch-action:none;cursor:crosshair"></canvas>
@@ -2162,7 +2193,7 @@ const ARR_GUIDE = (() => {
     const top = y + r + 40, kz = Math.min(px, (H - top - 8) / Math.max(...mv.map(q => q.z))), dot = (q, R, col) => { c.fillStyle = col; c.beginPath(); c.arc(X(q.x), top + q.z * kz, R, 0, 7); c.fill(); }, rd = Math.max(1.8, Math.min(3, px * .13));
     mv.forEach((q, j) => { if(j > i) dot(q, rd * .8, 'rgba(100,116,139,.5)'); }); mv.forEach((q, j) => { if(j < i || i === mv.length - 1) dot(q, rd, '#38bdf8'); }); dot(mv[i], 4.5, '#fff');
     const zt = `z = ${mv[i].z.toFixed(1)} a`, right = X(mv[i].x) + 9 + 58 < W; c.font = '800 11px system-ui'; c.textAlign = right ? 'left' : 'right'; c.lineWidth = 4; c.strokeStyle = '#000'; const zx = X(mv[i].x) + (right ? 9 : -9), zy = top + mv[i].z * kz + 4; c.strokeText(zt, zx, zy); c.fillStyle = '#e2e8f0'; c.fillText(zt, zx, zy); c.textAlign = 'center';
-    // distances between neighbouring electrodes, in units of the spacing a
+    // distances between neighbouring electrodes, in units of the spacing a (exact metres shown in the trace box below)
     const nam = [0, 1, 2, 3].filter(j => mv[i][j]).sort((p, q) => mv[i][p] - mv[i][q]), fixd = j => (FIXD[of] || []).includes([L[nam[j]], L[nam[j + 1]]].sort().join('')), on = nam.map(j => mv[i][j]), yd = y + r + 24; c.lineWidth = 1; c.font = '800 11.5px system-ui';
     on.slice(1).forEach((v, j) => { const a = X(on[j]), b = X(v), d = v - on[j], t = (d === 1 ? '' : d) + 'a', w = Math.min((b - a) / 2 - 2, c.measureText(t).width / 2 + 3), mx = (a + b) / 2; c.strokeStyle = '#94a3b8'; c.beginPath(); [a, b].forEach(x => { c.moveTo(x, yd - 4); c.lineTo(x, yd + 4); }); if(b - a > 26){ c.moveTo(a, yd); c.lineTo(mx - w, yd); c.moveTo(mx + w, yd); c.lineTo(b, yd); } c.stroke(); c.fillStyle = g.swap ? '#fde68a' : fixd(j) ? '#fde047' : '#4ade80'; c.fillText(t, mx, yd + 4); });
     const rev = k === 'pole_dipole' && mv[i][2] < mv[i][0];
@@ -2176,9 +2207,107 @@ const ARR_GUIDE = (() => {
       else if(go){ const e = x + go * 8, s0 = x - go * 8, ay = by + 5; c.strokeStyle = '#4ade80'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s0, ay); c.lineTo(e, ay); c.moveTo(e - go * 4, ay - 4); c.lineTo(e, ay); c.lineTo(e - go * 4, ay + 4); c.stroke(); }
     });
   }
+  const _tr = { key:'', maxI:-1, curI:-1 };
+  function updateTrace(k, ms){
+    const host = el('fvGTrace'); if(!host) return;
+    const mv = steps(k); if(!mv.length) return;
+    const [i] = clock(mv.length, Math.max(0, ms || 0));
+    const aM = spM(), totM = +((S.count - 1) * aM).toFixed(2), fmt = v => +(v).toFixed(2);
+    const l = document.documentElement.lang || 'ar', u = l.startsWith('ar') ? 'م' : 'm';
+    const key = [k, S.count, aM, l].join('|');
+    const of0 = mv[i].of, g0 = G[of0] || {}, farS = FAR[of0] || '';
+    const fixedLetters = [...(ORD[of0] || 'AMNB')].filter(c => (g0.fix || '').includes(c) || farS.includes(c));
+    const varLetters = [...(ORD[of0] || 'AMNB')].filter(c => !fixedLetters.includes(c));
+    const L = 'ABMN';
+    const buildRow = (idx) => {
+      const q = mv[idx], of = q.of, g = G[of] || {}, fS = FAR[of] || '';
+      const ord = [...(ORD[of] || 'AMNB')];
+      const parts = ord.map(ch => {
+        const j = L.indexOf(ch);
+        if(j < 0) return '';
+        const isFar = fS.includes(ch);
+        const isFix = (g.fix || '').includes(ch) && !g.swap;
+        const pos = q[j] ? `${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})` : `${ch}=∞`;
+        const col = isFar ? '#fdba74' : isFix ? '#fde047' : '#86efac';
+        return `<span style="color:${col};font-weight:800" data-raw>${pos}</span>`;
+      }).filter(Boolean);
+      const nam = [0,1,2,3].filter(j => q[j]).sort((p,r) => q[p] - q[r]);
+      const spParts = [];
+      for(let s=1; s<nam.length; s++){
+        const d = q[nam[s]] - q[nam[s-1]];
+        const lbl = d === 1 ? 'a' : d + 'a';
+        const pair = `${L[nam[s-1]]}–${L[nam[s]]}`;
+        spParts.push(`${pair}=${fmt(d*aM)}${u}(${lbl})`);
+      }
+      return `<div class="ag-tr-row${idx===i?' now':''}" data-tri="${idx}"><span class="idx" data-raw>#${idx+1}</span><span class="mv-v" data-raw>${parts.join(' · ')}</span><span class="sp-v" data-raw>${spParts.join(' | ')}</span></div>`;
+    };
+    if(_tr.key !== key){
+      _tr.key = key; _tr.maxI = i; _tr.curI = i;
+      const mults = [1,2,3,4].map(n => `<span class="ag-len${n===2?' hi':''}" data-raw>${n===1?'a':n+'a'} = ${fmt(n*aM)} ${u}</span>`).join('');
+      const fixHtml = fixedLetters.length
+        ? fixedLetters.map(ch => farS.includes(ch)
+            ? `<span class="rm-b">∞ ${ch} (بعيد ثابت)</span>`
+            : `<span class="fx-b">▲ ${ch} (ثابت)</span>`).join('')
+        : `<span style="color:#94a3b8">لا يوجد قطب ثابت — كل الأقطاب تتحرك بالتساوي</span>`;
+      const rowsHtml = [];
+      for(let idx=0; idx<=_tr.maxI; idx++) rowsHtml.push(buildRow(idx));
+      host.innerHTML =
+        `<div class="ag-tr-hd"><span style="color:#cbd5e1;font-weight:800">📏 الأطوال (${S.count} قطب • ${totM} ${u}):</span>${mults}</div>` +
+        `<div class="ag-tr-fix"><span style="color:#fde047">▲ الأقطاب الثابتة (فوق):</span>${fixHtml}${varLetters.length?`<span style="color:#86efac;margin-inline-start:auto">⇄ المتغيرة: ${varLetters.join('، ')}</span>`:''}</div>` +
+        `<div class="ag-tr-ttl"><span>سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)</span><span class="mono" id="agTrCnt">${_tr.maxI+1}/${mv.length}</span></div>` +
+        `<div class="ag-tr-log" id="agTrLog">${rowsHtml.join('')}</div>`;
+      return;
+    }
+    const log = el('agTrLog'); if(!log) return;
+    if(i > _tr.maxI){
+      let add = '';
+      for(let idx=_tr.maxI+1; idx<=i; idx++) add += buildRow(idx);
+      log.insertAdjacentHTML('beforeend', add);
+      _tr.maxI = i;
+      const cnt = el('agTrCnt'); if(cnt) cnt.textContent = `${_tr.maxI+1}/${mv.length}`;
+      log.scrollTop = log.scrollHeight;
+    }
+    if(_tr.curI !== i){
+      const oldR = log.querySelector(`[data-tri="${_tr.curI}"]`); if(oldR) oldR.classList.remove('now');
+      const newR = log.querySelector(`[data-tri="${i}"]`); if(newR){ newR.classList.add('now'); if(newR.offsetTop < log.scrollTop || newR.offsetTop > log.scrollTop + log.clientHeight - 24) newR.scrollIntoView({block:'nearest'}); }
+      _tr.curI = i;
+    }
+  }
+  const LAW = {
+    wenner:       ['K = 2πa', 'a = المسافة المتساوية بين كل قطبين (AM = MN = NB = a)', a => `K = ${(2*Math.PI*a).toFixed(2)}`, 'z ≈ 0.519a'],
+    wenner_beta:  ['K = 6πa', 'a = المسافة المتساوية (BA = AM = MN = a) — قراءة ثنائية القطب متساوية', a => `K = ${(6*Math.PI*a).toFixed(2)}`, 'z ≈ 0.416a'],
+    wenner_gamma: ['K = 3πa', 'a = المسافة المتساوية (AM = MB = BN = a) — تداخل تيار وجهد', a => `K = ${(3*Math.PI*a).toFixed(2)}`, 'z ≈ 0.594a'],
+    schlum:       ['K = π · n · (n + 1) · a', 'a = MN (ثابت)، و na = AM = NB (متغير لزيادة العمق)', a => `n=1 ⇒ K=${(2*Math.PI*a).toFixed(1)} | n=2 ⇒ K=${(6*Math.PI*a).toFixed(1)}`, 'z ≈ 0.52a إلى 0.19·AB'],
+    dipole:       ['K = π · n · (n + 1) · (n + 2) · a', 'a = AB = MN، و na = المسافة بين الزوجين (تزيد لزيادة العمق)', a => `n=1 ⇒ K=${(6*Math.PI*a).toFixed(1)} | n=2 ⇒ K=${(24*Math.PI*a).toFixed(1)}`, 'z ≈ 0.416a إلى 0.19·(n+2)a'],
+    pole_dipole:  ['K = 2π · n · (n + 1) · a', 'B بعيد جداً وثابت (∞)، و a = MN، و na = AM', a => `n=1 ⇒ K=${(4*Math.PI*a).toFixed(1)} | n=2 ⇒ K=${(12*Math.PI*a).toFixed(1)}`, 'z ≈ 0.52a إلى 0.38·na'],
+    pole_pole:    ['K = 2π · AM', 'B و N بعيدان وثابتان (∞) في جهتين متعاكستين، و a = AM', a => `AM=a ⇒ K=${(2*Math.PI*a).toFixed(1)} | AM=2a ⇒ K=${(4*Math.PI*a).toFixed(1)}`, 'z ≈ 0.867 · AM'],
+    gradient:     ['K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)', 'A و B ثابتان على الطرفين، و M و N تتحركان بينهما', a => `يُحسب لكل خطوة تلقائياً (a = ${a})`, 'z ≈ 0.19 · AB'],
+    reciprocal:   ['K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)', 'تبادل AB مع MN للتحقق من صحة القياس: نسبة الخطأ = |R₁−R₂| / Ravg', a => `يُحسب لكل خطوة تلقائياً (a = ${a})`, 'مطابق للمصفوفة الأساسية'],
+    full_matrix:  ['K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)', 'قانون عام يغطي جميع المصفوفات (Wenner / Dipole / Schlumberger / Gradient)', a => `يُحسب لكل قراءة حسب نوعها (a = ${a})`, 'حسب المصفوفة الفعّالة']
+  };
+  function formulaHtml(k){
+    const L = LAW[k] || LAW.full_matrix, aM = spM(), u = (document.documentElement.lang || 'ar').startsWith('ar') ? 'م' : 'm';
+    return `<div class="ag-law">
+      <div class="ag-law-h">📘 قانون المقاومة الظاهرية والمقاومة الكهربائية</div>
+      <div class="ag-law-eq gold" data-raw>ρa = K · (ΔV / I) &nbsp;•&nbsp; ρa = K · R<br>R = ΔV / I (Ω)</div>
+      <div class="ag-law-vars">
+        <div><b data-raw>ρa</b>: المقاومة الظاهرية (Ω·m)</div>
+        <div><b data-raw>K</b>: المعامل الهندسي (m)</div>
+        <div><b data-raw>ΔV</b>: فرق الجهد M−N (V)</div>
+        <div><b data-raw>I</b>: شدة التيار A−B (A)</div>
+        <div><b data-raw>R</b>: المقاومة المقاسة (Ω)</div>
+        <div><b data-raw>a</b>: المسافة = ${+aM.toFixed(2)} ${u}</div>
+      </div>
+      <div class="ag-law-h" style="margin-top:2px">📐 المعامل الهندسي (K) للمصفوفة المختارة</div>
+      <div class="ag-law-eq" data-raw>${L[0]}</div>
+      <div class="ag-law-sub" data-raw>${L[1]}</div>
+      <div class="ag-law-sub" style="color:#86efac;font-weight:800" data-raw>▶ عند a=${+aM.toFixed(2)}${u}: ${L[2](+aM.toFixed(2))} ${u} &nbsp;•&nbsp; العمق: ${L[3]}</div>
+      <div class="ag-law-sub" style="color:#94a3b8" data-raw>القانون العام (4 أقطاب): K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)</div>
+    </div>`;
+  }
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
-  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
+  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
   const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><canvas data-ag="${k}"></canvas><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
@@ -2189,11 +2318,11 @@ const ARR_GUIDE = (() => {
   function frame(t){
     raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
     if(t - last < SCR.ms(33) - 4) return; last = t;
-    try{ if(p){ fill(); draw(el('fvGuide'), steady().show, t - t0); }
+    try{ if(p){ fill(); const sh = steady().show; draw(el('fvGuide'), sh, t - t0); updateTrace(sh, t - t0); }
       L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight) draw(c, c.dataset.ag, t - (c._t0 = c._t0 || t)); }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; _tr.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -3598,33 +3727,68 @@ let _setTap = -1e9; document.addEventListener('click', e => { if(e.target.closes
 function setStatus(t){ document.getElementById('statusBanner').textContent = t; if(S._inSet && performance.now() - _setTap < 700) guardNote(t, !/^[⚠🔒]/u.test(t)); } // the banner is hidden behind the settings
 
 const COLOR_PALS = {
-  ert4k:  { name:'ERT-4000', stops:[[0,[0,20,175]],[0.15,[0,58,222]],[0.30,[0,152,228]],[0.42,[10,205,198]],[0.54,[22,198,72]],[0.66,[142,218,40]],[0.76,[248,216,12]],[0.86,[234,122,8]],[0.94,[208,32,10]],[1,[162,4,4]]] },
-  res2d:  { name:'RES2D', stops:[[0,[0,0,145]],[0.14,[0,85,255]],[0.28,[0,212,255]],[0.43,[0,200,83]],[0.58,[255,230,0]],[0.73,[255,123,0]],[0.87,[230,0,0]],[1,[130,0,115]]] },
-  surfer: { name:'Surfer', stops:[[0,[59,15,112]],[0.16,[0,102,255]],[0.33,[0,229,255]],[0.50,[0,230,118]],[0.67,[255,234,0]],[0.84,[255,109,0]],[1,[213,0,0]]] },
-  zond:   { name:'Zond2D', stops:[[0,[12,44,132]],[0.20,[34,94,168]],[0.38,[65,182,196]],[0.55,[161,218,180]],[0.72,[254,204,92]],[0.87,[240,59,32]],[1,[128,0,38]]] }
+  ert4k:   { name:'ERT-4000', stops:[[0,[0,18,168]],[0.12,[0,48,218]],[0.24,[0,118,238]],[0.36,[0,188,214]],[0.48,[18,202,88]],[0.60,[124,218,38]],[0.70,[246,220,12]],[0.80,[244,142,10]],[0.90,[216,44,10]],[0.96,[182,12,8]],[1,[142,0,0]]] },
+  res2d:   { name:'RES2D', stops:[[0,[0,0,145]],[0.14,[0,85,255]],[0.28,[0,212,255]],[0.43,[0,200,83]],[0.58,[255,230,0]],[0.73,[255,123,0]],[0.87,[230,0,0]],[1,[130,0,115]]] },
+  surfer:  { name:'Surfer', stops:[[0,[59,15,112]],[0.16,[0,102,255]],[0.33,[0,229,255]],[0.50,[0,230,118]],[0.67,[255,234,0]],[0.84,[255,109,0]],[1,[213,0,0]]] },
+  zond:    { name:'Zond2D', stops:[[0,[12,44,132]],[0.20,[34,94,168]],[0.38,[65,182,196]],[0.55,[161,218,180]],[0.72,[254,204,92]],[0.87,[240,59,32]],[1,[128,0,38]]] },
+  rainbow: { name:'Rainbow Pro', stops:[[0,[42,0,128]],[0.13,[0,26,214]],[0.26,[0,136,255]],[0.39,[0,228,220]],[0.52,[24,218,74]],[0.65,[188,238,20]],[0.77,[255,204,0]],[0.88,[255,86,0]],[0.95,[218,0,28]],[1,[136,0,48]]] },
+  thermal: { name:'Thermal ERT', stops:[[0,[8,12,68]],[0.18,[48,18,142]],[0.36,[128,24,148]],[0.54,[206,54,88]],[0.72,[244,126,28]],[0.86,[252,208,42]],[1,[255,252,192]]] }
 };
+const _COL_DEF = { count:12, blend:55, gamma:1.0, minRho:10, maxRho:10000 };
 S.colorPal = (() => { try{ const v = localStorage.getItem('ert_color_pal_v1'); return COLOR_PALS[v] ? v : 'ert4k'; }catch(_){ return 'ert4k'; } })();
+S.colorCfg = (() => {
+  try{
+    const raw = JSON.parse(localStorage.getItem('ert_color_cfg_v1') || 'null');
+    if(raw && typeof raw === 'object'){
+      return {
+        count: Math.max(5, Math.min(64, Math.round(+raw.count || _COL_DEF.count))),
+        blend: Math.max(0, Math.min(100, Math.round(raw.blend != null ? +raw.blend : _COL_DEF.blend))),
+        gamma: Math.max(0.6, Math.min(1.6, +(raw.gamma || _COL_DEF.gamma))),
+        minRho: Math.max(1, Math.min(5000, +(raw.minRho || _COL_DEF.minRho))),
+        maxRho: Math.max(50, Math.min(100000, +(raw.maxRho || _COL_DEF.maxRho)))
+      };
+    }
+  }catch(_){}
+  return { ..._COL_DEF };
+})();
+function rhoZoneLabel(r){
+  if(r < 20)   return 'مياه مشبعة';
+  if(r < 40)   return 'مياه جوفية';
+  if(r < 75)   return 'طين رطب جداً';
+  if(r < 150)  return 'رطب / طين';
+  if(r < 300)  return 'طمي رطب';
+  if(r < 500)  return 'طمي / رمل';
+  if(r < 900)  return 'رمل / جاف';
+  if(r < 1500) return 'صخر ضعيف';
+  if(r < 2500) return 'صخر صلب';
+  if(r < 4000) return 'فراغ / كوارتز';
+  return 'فراغ كبير / عازل';
+}
+function contrastFg(rgb){ return (0.299*rgb[0] + 0.587*rgb[1] + 0.114*rgb[2]) > 148 ? '#06101e' : '#ffffff'; }
+function fmtRhoShort(v){ return v >= 1000 ? (v/1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/,'') + 'k' : String(Math.round(v)); }
 function syncPaletteLabel(){
   const el=document.getElementById('btnColorPal');
   if(!el) return;
   const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.ert4k;
   const grad = 'linear-gradient(90deg,' + pal.stops.map(([p,c]) => `rgb(${c[0]},${c[1]},${c[2]}) ${Math.round(p*100)}%`).join(',') + ')';
-  el.innerHTML = `<span style="display:inline-block;width:22px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.55);background:${grad};vertical-align:middle;margin-inline-end:4px"></span>${pal.name}`;
+  const n = (S.colorCfg && S.colorCfg.count) || 12;
+  el.innerHTML = `<span style="display:inline-block;width:22px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.55);background:${grad};vertical-align:middle;margin-inline-end:4px"></span>${pal.name} (${n})`;
 }
 syncPaletteLabel();
 function ertColorTRgb(t){
-  const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.res2d, st = pal.stops;
+  const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.ert4k, st = pal.stops;
+  const cfg = S.colorCfg || _COL_DEF;
   let x = Math.max(0, Math.min(1, t));
-  if(S.colorPal === 'ert4k'){
-    const bands = 10;
-    const q = Math.round(x * bands) / bands;
-    x = Math.max(0, Math.min(1, x * 0.78 + q * 0.22));
-  }
+  if(cfg.gamma && cfg.gamma !== 1) x = Math.pow(x, cfg.gamma);
+  const n = Math.max(5, Math.min(64, Math.round(cfg.count || 12)));
+  const q = Math.min(n - 1, Math.floor(x * n)) / Math.max(1, n - 1);
+  const b = Math.max(0, Math.min(1, (cfg.blend != null ? cfg.blend : 55) / 100));
+  x = Math.max(0, Math.min(1, x * b + q * (1 - b)));
   for(let i = 1; i < st.length; i++){
     if(x <= st[i][0]){
       const u = (x - st[i-1][0]) / Math.max(1e-6, st[i][0] - st[i-1][0]);
-      const a = st[i-1][1], b = st[i][1];
-      return [(a[0]+(b[0]-a[0])*u)|0, (a[1]+(b[1]-a[1])*u)|0, (a[2]+(b[2]-a[2])*u)|0];
+      const a = st[i-1][1], c2 = st[i][1];
+      return [(a[0]+(c2[0]-a[0])*u)|0, (a[1]+(c2[1]-a[1])*u)|0, (a[2]+(c2[2]-a[2])*u)|0];
     }
   }
   const z = st[st.length-1][1];
@@ -3634,26 +3798,52 @@ function ertColorT(t, alpha=1){
   const c = ertColorTRgb(t);
   return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
 }
+function _rhoToT(rho){
+  const cfg = S.colorCfg || _COL_DEF;
+  const lo = Math.log10(Math.max(1, cfg.minRho || 10));
+  const hi = Math.log10(Math.max((cfg.minRho || 10) + 1, cfg.maxRho || 10000));
+  return Math.max(0, Math.min(1, (Math.log10(Math.max(1, rho)) - lo) / Math.max(0.01, hi - lo)));
+}
 function ertColorRgb(rho, shade=1){
-  const t = (Math.log10(Math.max(10, Math.min(10000, rho))) - 1) / 3;
-  const c = ertColorTRgb(t);
+  const c = ertColorTRgb(_rhoToT(rho));
   if(shade === 1) return c;
   return [Math.max(0, Math.min(255, (c[0]*shade)|0)), Math.max(0, Math.min(255, (c[1]*shade)|0)), Math.max(0, Math.min(255, (c[2]*shade)|0))];
 }
 function ertColor(rho, alpha=1){
-  const t = (Math.log10(Math.max(10, Math.min(10000, rho))) - 1) / 3;
-  return ertColorT(t, alpha);
+  return ertColorT(_rhoToT(rho), alpha);
 }
-function cycleColorPalette(){
-  const ks = Object.keys(COLOR_PALS);
-  S.colorPal = ks[(ks.indexOf(S.colorPal) + 1) % ks.length];
-  try{ localStorage.setItem('ert_color_pal_v1', S.colorPal); }catch(_){}
+function _applyColorAll(){
+  try{ localStorage.setItem('ert_color_pal_v1', S.colorPal); localStorage.setItem('ert_color_cfg_v1', JSON.stringify(S.colorCfg)); }catch(_){}
   syncPaletteLabel();
   if(typeof drawAllMapLayers === 'function') drawAllMapLayers();
   if(typeof drawMiniSection === 'function') drawMiniSection();
   if(typeof refreshTomoViews === 'function') refreshTomoViews();
-  if(typeof updateStatsAndLegend === 'function') updateStatsAndLegend();
-  if(typeof setStatus === 'function') setStatus('🎨 ' + COLOR_PALS[S.colorPal].name + ' · log₁₀ 10–10000 Ω·m');
+  if(typeof updateQualityBar === 'function') updateQualityBar();
+  if(typeof setStatus === 'function') setStatus(`🎨 ${COLOR_PALS[S.colorPal].name} · ${S.colorCfg.count} لون · ${S.colorCfg.minRho}–${S.colorCfg.maxRho} Ω·m`);
+}
+const COLOR_UI = {
+  setPal(k){ if(COLOR_PALS[k]){ S.colorPal = k; _applyColorAll(); } },
+  setCfg(patch){
+    S.colorCfg = { ...S.colorCfg, ...patch };
+    S.colorCfg.count = Math.max(5, Math.min(64, Math.round(+S.colorCfg.count || 12)));
+    S.colorCfg.blend = Math.max(0, Math.min(100, Math.round(+S.colorCfg.blend || 0)));
+    S.colorCfg.gamma = Math.max(0.6, Math.min(1.6, +(+S.colorCfg.gamma || 1).toFixed(2)));
+    S.colorCfg.minRho = Math.max(1, Math.round(+S.colorCfg.minRho || 10));
+    S.colorCfg.maxRho = Math.max(S.colorCfg.minRho + 10, Math.round(+S.colorCfg.maxRho || 10000));
+    _applyColorAll();
+  },
+  autoScale(){
+    const sample = S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx).filter(d=>d.active) : S.readings.filter(d=>d.active);
+    if(!sample.length) return;
+    let mn = 1e9, mx = 0; sample.forEach(d => { mn = Math.min(mn, d.rho); mx = Math.max(mx, d.rho); });
+    this.setCfg({ minRho: Math.max(1, Math.floor(mn)), maxRho: Math.max(mn + 10, Math.ceil(mx)) });
+  },
+  reset(){ S.colorPal = 'ert4k'; S.colorCfg = { ..._COL_DEF }; _applyColorAll(); }
+};
+function cycleColorPalette(){
+  const ks = Object.keys(COLOR_PALS);
+  S.colorPal = ks[(ks.indexOf(S.colorPal) + 1) % ks.length];
+  _applyColorAll();
 }
 function evalSubsurface(xN, zN, state=S){
   // yN = position of the current line across the square (0…1); a single line passes through the centre of the bodies
@@ -5079,9 +5269,31 @@ function updateQualityBar(){
   document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} ${qual}% (${qual>=88?tr('qualExc','Excellent'):qual>=72?tr('qualGood','Very Good'):tr('qualCheck','Check Stakes')})`;
   if(!fitted){ document.getElementById('ftRms').textContent = `${tr('rmsLbl','RMS Error:')} —`; document.getElementById('ftQual').textContent = `${tr('qualLbl','Scan Quality:')} —`; }
   document.getElementById('rhoRangeTxt').textContent = sample.length ? `${rMin.toFixed(0)} – ${rMax.toFixed(0)} Ω·m` : '—';
-  const meta=[{t:tr('zWater','<40 Water'),bg:ertColor(20),fg:'#fff'},{t:tr('zMoist','40–150 Moist'),bg:ertColor(80),fg:'#04140d'},{t:tr('zClay','150–500 Clay'),bg:ertColor(280),fg:'#1a1200'},{t:tr('zRock','500–1.5k Rock'),bg:ertColor(900),fg:'#fff'},{t:tr('zVoid','>1.5k Void'),bg:ertColor(3500),fg:'#fff'}];
   const tot = Math.max(1, sample.length);
-  document.getElementById('segBar').innerHTML = bins.map((c,i)=>{ const p=Math.round(c/tot*100); return `<div class="seg-z" style="flex:${Math.max(10,p)};background:${meta[i].bg};color:${meta[i].fg}">${meta[i].t} (${p}%)</div>`; }).join('');
+  const cfgC = S.colorCfg || _COL_DEF;
+  const nCol = Math.max(5, Math.min(64, Math.round(cfgC.count || 12)));
+  const loLog = Math.log10(Math.max(1, cfgC.minRho || 10));
+  const hiLog = Math.log10(Math.max((cfgC.minRho || 10) + 1, cfgC.maxRho || 10000));
+  const dBins = new Array(nCol).fill(0);
+  sample.forEach(d => {
+    const t = Math.max(0, Math.min(0.999999, (Math.log10(Math.max(1, d.rho)) - loLog) / Math.max(0.01, hiLog - loLog)));
+    dBins[Math.floor(t * nCol)]++;
+  });
+  const segEl = document.getElementById('segBar');
+  if(segEl){
+    segEl.classList.toggle('few', nCol <= 6);
+    segEl.innerHTML = dBins.map((c, i) => {
+      const r0 = Math.pow(10, loLog + (i / nCol) * (hiLog - loLog));
+      const r1 = Math.pow(10, loLog + ((i + 1) / nCol) * (hiLog - loLog));
+      const rMid = Math.sqrt(r0 * r1);
+      const rgb = ertColorTRgb((i + 0.5) / nCol);
+      const bg = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      const fg = contrastFg(rgb);
+      const p = Math.round((c / tot) * 100);
+      const lbl = rhoZoneLabel(rMid);
+      return `<div class="seg-z" style="background:${bg};color:${fg}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)} Ω·m</small></div>`;
+    }).join('');
+  }
   REAL.sync();
 }
 
@@ -5760,7 +5972,9 @@ function draw3DVolumeOn(c, interactive){
   else { g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const zE = effDepth(), Lm = (S.count - 1) * spM();
-  const BX = 1.0, BY = 0.42, BZ = 0.62 * S.volSliceZ;
+  const sX = S.volSliceX != null ? Math.max(0.15, Math.min(1, S.volSliceX)) : 1;
+  const sY = S.volSliceY != null ? Math.max(0.15, Math.min(1, S.volSliceY)) : 1;
+  const BX = 1.0 * sX, BY = 0.42 * sY, BZ = 0.62 * S.volSliceZ;
   const cyw = Math.cos(S.rotY), syw = Math.sin(S.rotY), cp = Math.cos(S.rotX), sp = Math.sin(S.rotX);
   const projRaw = (X, Y, Z) => {
     const x1 = X*cyw - Y*syw, y1 = X*syw + Y*cyw;
@@ -6019,7 +6233,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['battery','🔋','البطارية والطاقة'],['input_devices','🖱️','الماوس ولوحة المفاتيح'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['colors','🎨','الألوان والتدرج (5–64)'],['battery','🔋','البطارية والطاقة'],['input_devices','🖱️','الماوس ولوحة المفاتيح'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -7870,8 +8084,22 @@ function openModal(id){
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
         <button onclick="clearCalRange()" class="btn">✕</button>
         <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
-        <span style="font-size:10.5px;color:var(--gold2);margin-inline-start:auto">قص Z:</span>
-        <input type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;drawTomoCanvas();" style="width:95px">
+        <button onclick="openSettings('colors')" class="btn btn-sky" style="margin-inline-start:auto">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
+      </div>
+      <div class="row" style="flex-wrap:wrap;gap:6px 14px;padding:5px 9px;border-radius:8px;background:rgba(8,20,42,.92);border:1px solid rgba(56,189,248,.35);font-size:11px;align-items:center">
+        <label style="display:flex;align-items:center;gap:5px;color:#fda4af;font-weight:800">قطع X:
+          <input id="tmCutX" type="range" min="15" max="100" value="${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}" oninput="S.volSliceX=this.value/100;document.getElementById('tmCutXv').textContent=this.value+'%';drawTomoCanvas();" style="width:105px">
+          <span id="tmCutXv" class="mono" style="min-width:34px;color:#fff">${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}%</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;color:#86efac;font-weight:800">قطع Y:
+          <input id="tmCutY" type="range" min="15" max="100" value="${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}" oninput="S.volSliceY=this.value/100;document.getElementById('tmCutYv').textContent=this.value+'%';drawTomoCanvas();" style="width:105px">
+          <span id="tmCutYv" class="mono" style="min-width:34px;color:#fff">${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}%</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;color:#fde047;font-weight:800">قص Z:
+          <input id="tmCutZ" type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;document.getElementById('tmCutZv').textContent=this.value+'%';drawTomoCanvas();" style="width:105px">
+          <span id="tmCutZv" class="mono" style="min-width:34px;color:#fff">${Math.round(S.volSliceZ*100)}%</span>
+        </label>
+        <button type="button" class="btn" style="padding:2px 8px;min-height:26px;font-size:10.5px;margin-inline-start:auto" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});drawTomoCanvas();">↺ الكل 100%</button>
       </div>
       <div style="flex:1;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'grab'}"></canvas></div>
       <div class="row" style="justify-content:space-between;flex-wrap:wrap;font-size:10.5px">
@@ -8068,6 +8296,7 @@ function openModal(id){
         ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
         ${_hubCard('maps','🗺️','إعدادات الخريطة والموقع','كل إعدادات الخرائط والطبقات و3D والشفافية والـ GPS والدبابيس','rgba(34,211,238,.75)')}
         ${_hubCard('screen','🖥️','الشاشة والجودة','الدقة والسطوع والتباين وحجم الواجهة','rgba(125,211,252,.6)')}
+        ${_hubCard('colors','🎨','الألوان والتدرج (5–64)','اختيار نظام الألوان (ERT-4000/RES2D/Surfer/Zond/Rainbow/Thermal) وعدد الألوان والتداخل والمدى','rgba(251,191,36,.85)')}
         ${_hubCard('sound','🔊','الصوت والنغمات','مستوى الصوت ونغمة الفتح ونقرات الأزرار','rgba(250,204,21,.6)')}
         ${_hubCard('help','💬','فقاعات المساعدة','تشغيلها ومدة الانتظار والحجم','rgba(56,189,248,.7)')}
         ${_hubCard('ai_voice_cfg','🎙️','صوت المتحدث AI','ذكر/أنثى، رفيع/تخين، السرعة، وإعدادات آيفون وأندرويد','rgba(192,132,252,.82)')}
@@ -8485,6 +8714,58 @@ function openModal(id){
         </div>
       </div>`;
       refreshTileStats();
+    } else if(spg === 'colors'){
+      const cfg = S.colorCfg || _COL_DEF;
+      const nC = Math.max(5, Math.min(64, Math.round(cfg.count || 12)));
+      const loL = Math.log10(Math.max(1, cfg.minRho || 10));
+      const hiL = Math.log10(Math.max((cfg.minRho || 10) + 1, cfg.maxRho || 10000));
+      const palCards = Object.entries(COLOR_PALS).map(([k, p]) => {
+        const stops = p.stops.map(([pos, c]) => `rgb(${c[0]},${c[1]},${c[2]}) ${Math.round(pos*100)}%`).join(',');
+        const on = S.colorPal === k;
+        return `<button type="button" onclick="COLOR_UI.setPal('${k}');openSettings('colors')" class="btn" style="flex-direction:column;align-items:stretch;gap:4px;padding:7px;border-color:${on?'#fbbf24':'rgba(148,163,184,.35)'};background:${on?'rgba(251,191,36,.12)':'rgba(15,23,42,.8)'}">
+          <span style="display:flex;justify-content:space-between;font-weight:900;font-size:12px;color:${on?'#fde047':'#e2e8f0'}"><span>${p.name}</span>${on?'<span>✓</span>':''}</span>
+          <span style="height:12px;border-radius:4px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(90deg,${stops})"></span>
+        </button>`;
+      }).join('');
+      const previewChips = Array.from({length: nC}, (_, i) => {
+        const r0 = Math.pow(10, loL + (i / nC) * (hiL - loL));
+        const r1 = Math.pow(10, loL + ((i + 1) / nC) * (hiL - loL));
+        const rgb = ertColorTRgb((i + 0.5) / nC);
+        const fg = contrastFg(rgb);
+        const lbl = rhoZoneLabel(Math.sqrt(r0 * r1));
+        return `<div style="padding:3px 5px;border-radius:6px;background:rgb(${rgb[0]},${rgb[1]},${rgb[2]});color:${fg};font-size:10px;font-weight:800;text-align:center;line-height:1.25"><div>#${i+1} ${lbl}</div><div style="font-size:9px;direction:ltr">${fmtRhoShort(r0)}–${fmtRhoShort(r1)} Ω·m</div></div>`;
+      }).join('');
+      const presets = [5, 8, 12, 16, 20, 24, 32, 48, 64].map(v => `<button type="button" class="btn${nC===v?' on':''}" style="padding:3px 8px;min-height:28px;font-size:11px" onclick="COLOR_UI.setCfg({count:${v}});openSettings('colors')">${v}</button>`).join('');
+      b.innerHTML = `<div class="card gold">
+        <div class="card-h"><span>🎨 أنظمة الألوان (ERT-4000 / RES2D / Surfer / Zond2D / Rainbow / Thermal)</span><span class="mono" style="color:#7dd3fc">${COLOR_PALS[S.colorPal].name} · ${nC} لون</span></div>
+        <div class="grid3" style="gap:7px">${palCards}</div>
+      </div>
+      <div class="card sky" style="margin-top:8px">
+        <div class="card-h"><span>🎚️ عدد الألوان وخواص التدرج والتداخل</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px"><b style="font-size:12px">اختيار سريع لعدد الألوان:</b>${presets}</div>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px">
+          <span>عدد الألوان والدرجات (5 إلى 64 لون): <b id="colCntVal" style="color:#fde047">${nC}</b></span>
+          <input type="range" min="5" max="64" step="1" value="${nC}" oninput="document.getElementById('colCntVal').textContent=this.value" onchange="COLOR_UI.setCfg({count:+this.value});openSettings('colors')" style="max-width:220px;flex:1">
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px">
+          <span>نعومة وتداخل الألوان (0% طبقات حادة ↔ 100% ناعم): <b id="colBldVal" style="color:#7dd3fc">${cfg.blend}%</b></span>
+          <input type="range" min="0" max="100" step="5" value="${cfg.blend}" oninput="document.getElementById('colBldVal').textContent=this.value+'%'" onchange="COLOR_UI.setCfg({blend:+this.value});openSettings('colors')" style="max-width:220px;flex:1">
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px">
+          <span>تباين التدرج (Gamma): <b id="colGamVal" style="color:#86efac">${cfg.gamma}</b></span>
+          <input type="range" min="0.6" max="1.6" step="0.05" value="${cfg.gamma}" oninput="document.getElementById('colGamVal').textContent=this.value" onchange="COLOR_UI.setCfg({gamma:+this.value});openSettings('colors')" style="max-width:220px;flex:1">
+        </label>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:7px;align-items:center">
+          <label style="font-size:12px">أقل مقاومة (Ω·m): <input type="number" min="1" max="5000" value="${cfg.minRho}" onchange="COLOR_UI.setCfg({minRho:+this.value});openSettings('colors')" style="width:76px"></label>
+          <label style="font-size:12px">أعلى مقاومة (Ω·m): <input type="number" min="50" max="100000" value="${cfg.maxRho}" onchange="COLOR_UI.setCfg({maxRho:+this.value});openSettings('colors')" style="width:86px"></label>
+          <button type="button" class="btn btn-sky" style="min-height:30px;padding:3px 9px;font-size:11.5px" onclick="COLOR_UI.autoScale();openSettings('colors')">⚡ ضبط تلقائي من القراءات</button>
+          <button type="button" class="btn btn-gold" style="min-height:30px;padding:3px 9px;font-size:11.5px" onclick="COLOR_UI.reset();openSettings('colors')">↺ افتراضي ERT-4000</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:8px">
+        <div class="card-h"><span>📊 معاينة جميع الألوان ووصف كل لون وقيمة المقاومة (${nC} لون)</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px;max-height:220px;overflow-y:auto">${previewChips}</div>
+      </div>`;
     } else if(spg === 'battery'){
       const bc = BAT_UI.getCfg();
       const st = BAT_UI.getState();
