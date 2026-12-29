@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         txt=page.evaluate("HELP.textOf({e:document.getElementById('btnColorPal')})[1]")
         assert all(x in txt for x in ['RES2D','Surfer','Zond2D','10–10000']), (lang,txt)
         assert lang=='en' or 'Resistivity from low' not in txt
-    for name in ['Surfer','Zond2D','RES2D','Surfer']:
+    for name in ['RES2D','Surfer','Zond2D','ERT-4000','RES2D','Surfer']:
         page.evaluate('cycleColorPalette()')
         assert name in page.locator('#btnColorPal').text_content()
     page.reload()
