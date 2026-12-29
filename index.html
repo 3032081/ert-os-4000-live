@@ -642,6 +642,13 @@ const SCR = (() => {
   .ag-tr-row.now .idx{color:#fde047}
   .ag-tr-row .mv-v{color:#86efac;font-weight:800;direction:ltr;unicode-bidi:isolate}
   .ag-tr-row .sp-v{color:#fde047;font-weight:800;margin-inline-start:auto;direction:ltr;unicode-bidi:isolate}
+  .ag-law{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border-radius:10px;background:rgba(8,20,42,.92);border:1px solid rgba(251,191,36,.42);font-size:11.5px;line-height:1.5;color:#e2e8f0}
+  .ag-law-h{color:#fde047;font-weight:900;font-size:12px}
+  .ag-law-eq{direction:ltr;unicode-bidi:isolate;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:900;color:#7dd3fc;background:rgba(2,6,23,.8);border:1px solid rgba(56,189,248,.35);border-radius:7px;padding:4px 7px}
+  .ag-law-eq.gold{color:#fef08a;border-color:rgba(251,191,36,.5)}
+  .ag-law-sub{font-size:10.8px;color:#cbd5e1}
+  .ag-law-vars{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:10.6px;color:#94a3b8}
+  .ag-law-vars b{color:#e2e8f0;font-size:10.8px}
   .fv canvas{flex:1;min-height:0;width:100%;height:0}
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
@@ -2261,9 +2268,41 @@ const ARR_GUIDE = (() => {
       _tr.curI = i;
     }
   }
+  const LAW = {
+    wenner:       ['K = 2πa', 'a = المسافة المتساوية بين كل قطبين (AM = MN = NB = a)', a => `K = ${(2*Math.PI*a).toFixed(2)}`, 'z ≈ 0.519a'],
+    wenner_beta:  ['K = 6πa', 'a = المسافة المتساوية (BA = AM = MN = a) — قراءة ثنائية القطب متساوية', a => `K = ${(6*Math.PI*a).toFixed(2)}`, 'z ≈ 0.416a'],
+    wenner_gamma: ['K = 3πa', 'a = المسافة المتساوية (AM = MB = BN = a) — تداخل تيار وجهد', a => `K = ${(3*Math.PI*a).toFixed(2)}`, 'z ≈ 0.594a'],
+    schlum:       ['K = π · n · (n + 1) · a', 'a = MN (ثابت)، و na = AM = NB (متغير لزيادة العمق)', a => `n=1 ⇒ K=${(2*Math.PI*a).toFixed(1)} | n=2 ⇒ K=${(6*Math.PI*a).toFixed(1)}`, 'z ≈ 0.52a إلى 0.19·AB'],
+    dipole:       ['K = π · n · (n + 1) · (n + 2) · a', 'a = AB = MN، و na = المسافة بين الزوجين (تزيد لزيادة العمق)', a => `n=1 ⇒ K=${(6*Math.PI*a).toFixed(1)} | n=2 ⇒ K=${(24*Math.PI*a).toFixed(1)}`, 'z ≈ 0.416a إلى 0.19·(n+2)a'],
+    pole_dipole:  ['K = 2π · n · (n + 1) · a', 'B بعيد جداً وثابت (∞)، و a = MN، و na = AM', a => `n=1 ⇒ K=${(4*Math.PI*a).toFixed(1)} | n=2 ⇒ K=${(12*Math.PI*a).toFixed(1)}`, 'z ≈ 0.52a إلى 0.38·na'],
+    pole_pole:    ['K = 2π · AM', 'B و N بعيدان وثابتان (∞) في جهتين متعاكستين، و a = AM', a => `AM=a ⇒ K=${(2*Math.PI*a).toFixed(1)} | AM=2a ⇒ K=${(4*Math.PI*a).toFixed(1)}`, 'z ≈ 0.867 · AM'],
+    gradient:     ['K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)', 'A و B ثابتان على الطرفين، و M و N تتحركان بينهما', a => `يُحسب لكل خطوة تلقائياً (a = ${a})`, 'z ≈ 0.19 · AB'],
+    reciprocal:   ['K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)', 'تبادل AB مع MN للتحقق من صحة القياس: نسبة الخطأ = |R₁−R₂| / Ravg', a => `يُحسب لكل خطوة تلقائياً (a = ${a})`, 'مطابق للمصفوفة الأساسية'],
+    full_matrix:  ['K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)', 'قانون عام يغطي جميع المصفوفات (Wenner / Dipole / Schlumberger / Gradient)', a => `يُحسب لكل قراءة حسب نوعها (a = ${a})`, 'حسب المصفوفة الفعّالة']
+  };
+  function formulaHtml(k){
+    const L = LAW[k] || LAW.full_matrix, aM = spM(), u = (document.documentElement.lang || 'ar').startsWith('ar') ? 'م' : 'm';
+    return `<div class="ag-law">
+      <div class="ag-law-h">📘 قانون المقاومة الظاهرية والمقاومة الكهربائية</div>
+      <div class="ag-law-eq gold" data-raw>ρa = K · (ΔV / I) &nbsp;•&nbsp; ρa = K · R<br>R = ΔV / I (Ω)</div>
+      <div class="ag-law-vars">
+        <div><b data-raw>ρa</b>: المقاومة الظاهرية (Ω·m)</div>
+        <div><b data-raw>K</b>: المعامل الهندسي (m)</div>
+        <div><b data-raw>ΔV</b>: فرق الجهد M−N (V)</div>
+        <div><b data-raw>I</b>: شدة التيار A−B (A)</div>
+        <div><b data-raw>R</b>: المقاومة المقاسة (Ω)</div>
+        <div><b data-raw>a</b>: المسافة = ${+aM.toFixed(2)} ${u}</div>
+      </div>
+      <div class="ag-law-h" style="margin-top:2px">📐 المعامل الهندسي (K) للمصفوفة المختارة</div>
+      <div class="ag-law-eq" data-raw>${L[0]}</div>
+      <div class="ag-law-sub" data-raw>${L[1]}</div>
+      <div class="ag-law-sub" style="color:#86efac;font-weight:800" data-raw>▶ عند a=${+aM.toFixed(2)}${u}: ${L[2](+aM.toFixed(2))} ${u} &nbsp;•&nbsp; العمق: ${L[3]}</div>
+      <div class="ag-law-sub" style="color:#94a3b8" data-raw>القانون العام (4 أقطاب): K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)</div>
+    </div>`;
+  }
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
-  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
+  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
   const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><canvas data-ag="${k}"></canvas><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
