@@ -135,9 +135,10 @@ const SCR = (() => {
   .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand-txt b{color:#fef08a;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:1.1;display:block}
   .brand-oem{display:block;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.5px;color:#fef08a;text-shadow:0 1px 0 #c98a12,0 2px 0 #9a6208,0 3px 0 #6b3f04,0 4px 6px rgba(0,0,0,.65);line-height:1.1;margin-bottom:-3px;white-space:nowrap;text-align:center}
-  .hdr-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .hdr-acts .btn{min-height:40px;padding:6px 12px;font-size:13px;font-weight:800}
-  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap}.hdr-acts{flex-wrap:nowrap;gap:5px}.hdr-acts .btn{min-height:40px;padding:6px 11px;font-size:13px;font-weight:800}}
+  .hdr-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .hdr-acts .btn{min-height:36px;padding:5px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+  @media(min-width:1180px){.hdr-row1{flex-wrap:nowrap;gap:5px}.hdr-right{gap:6px}.brand-txt{flex-shrink:0}.brand-txt b{font-size:15px}.hdr-acts{flex-wrap:nowrap;gap:3px;min-width:0}.hdr-acts .btn{min-height:36px;padding:5px 6px;font-size:11px;font-weight:800}}
+  @media(min-width:1460px){.hdr-right{gap:11px}.brand-txt b{font-size:19px}.hdr-acts{gap:5px}.hdr-acts .btn{min-height:38px;padding:6px 10px;font-size:12.5px}}
   .hdr-extra{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(251,191,36,.28)}
   header.expanded .hdr-extra{display:flex}
   /* Two grips the user can move to any side; each opens a full screen from its own side */
@@ -175,7 +176,13 @@ const SCR = (() => {
   #uiHoldTip.show{display:flex}
   #uiAddDrawer{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:4850;display:none;flex-direction:column;gap:8px;width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:14px;border-radius:16px;background:#0a1426;border:1.5px solid #fbbf24;box-shadow:0 18px 48px rgba(0,0,0,.85);color:#f1f5f9}
   #uiAddDrawer.show{display:flex}
-  .ui-hidden-el{display:none!important}
+  body .ui-hidden-el,body .btn.ui-hidden-el,body [data-ui-item].ui-hidden-el{display:none!important}
+  #hdrStatusStack{display:inline-flex;flex-direction:column;align-items:stretch;gap:2px;flex-shrink:0}
+  #hdrStatusStack #mcuLedBar{min-height:17px;padding:1px 6px;justify-content:center;font-size:9px;border-radius:6px}
+  #hdrStatusStack #osBatteryWidget{min-height:20px;padding:1px 6px;justify-content:center;border-radius:6px}
+  #hdrSearchBox{display:inline-flex;align-items:center;gap:3px;flex-shrink:0}
+  #hdrSearchInp{width:88px;min-height:30px;height:30px;padding:0 6px;font-size:11px;border-radius:8px;background:#081020;color:#fef08a;border:1px solid rgba(56,189,248,.55)}
+  @media(max-width:600px){#hdrSearchInp{width:92px;font-size:11px}}
   /* Windows-style On-Screen Keyboard (OSK) */
   #oskFab{position:fixed;bottom:14px;inset-inline-end:14px;z-index:5100;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 100%);color:#fef08a;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.72);cursor:pointer;touch-action:manipulation;user-select:none}
   #oskFab.show{display:inline-flex}
@@ -889,8 +896,15 @@ const SCR = (() => {
             <div class="os-clock-d"><span id="osClockDate">----/--/--</span> <span id="osClockTz" class="os-clock-tz mono">Cairo (UTC+02:00)</span></div>
           </div>
         </div>
-        <div id="osBatteryWidget" class="os-clock" onclick="S.settingsPage='battery';openModal('settings')" title="إعدادات البطارية والطاقة" style="min-width:auto;padding:3px 7px;gap:4px">
-          <span id="osBatHtml" class="mono" style="font-size:11.5px;font-weight:800;color:#86efac">🔋 --%</span>
+        <div id="hdrStatusStack">
+          <div id="mcuLedBar" onclick="openModal('mcu')" title="حالة اتصال الميكروكنترولر ولمبتي الإرسال والاستقبال TX / RX">
+            <span class="led-dot disc" id="ledMcuConn"></span>
+            <span class="led-g">TX<span class="led-dot tx" id="ledMcuTx"></span></span>
+            <span class="led-g">RX<span class="led-dot rx" id="ledMcuRx"></span></span>
+          </div>
+          <div id="osBatteryWidget" class="os-clock" onclick="S.settingsPage='battery';openModal('settings')" title="إعدادات البطارية والطاقة" style="min-width:auto;padding:2px 6px;gap:4px">
+            <span id="osBatHtml" class="mono" style="font-size:11px;font-weight:800;color:#86efac">🔋 --%</span>
+          </div>
         </div>
         <div class="brand">
           <div class="hdr-earth-wrap">
@@ -905,13 +919,11 @@ const SCR = (() => {
       <div class="hdr-acts">
         <button onclick="activateRealGps()" id="btnGpsTop" data-i18n="gps" class="btn btn-gps">🔴 تفعيل الموقع</button>
         <button onclick="openModal('mcu')" id="btnMcuTop" class="btn" style="border-color:#38bdf8;color:#e0f2fe" title="توصيل الجهاز بالكابل أو لاسلكيًا">🔌 الاتصالات</button>
-        <div id="mcuLedBar" onclick="openModal('mcu')" title="حالة اتصال الميكروكنترولر ولمبتي الإرسال والاستقبال TX / RX">
-          <span class="led-dot disc" id="ledMcuConn"></span>
-          <span class="led-g">TX<span class="led-dot tx" id="ledMcuTx"></span></span>
-          <span class="led-g">RX<span class="led-dot rx" id="ledMcuRx"></span></span>
+        <div id="hdrSearchBox">
+          <input id="hdrSearchInp" type="text" placeholder="ابحث أو اسأل..." oninput="if(this.value.trim())AI_SEARCH.search(this.value)" onkeydown="if(event.key==='Enter')AI_SEARCH.search(this.value)">
+          <button type="button" id="btnGlobalSearch" onclick="AI_SEARCH.search(document.getElementById('hdrSearchInp')?.value||'')" class="btn btn-sky" title="بحث ذكي في جميع الصفحات والأدوات">🔍 بحث</button>
         </div>
-        <button type="button" id="btnGlobalSearch" onclick="AI_SEARCH.open()" class="btn btn-sky" title="بحث ذكي في جميع الصفحات والأدوات">🔍 بحث</button>
-        <button type="button" id="btnGlobalAi" onclick="AI_SEARCH.openAi()" class="btn btn-purp" title="المساعد الذكي AI">🤖 AI</button>
+        <button type="button" id="btnGlobalAi" onclick="AI_SEARCH.openAi(document.getElementById('hdrSearchInp')?.value||'')" class="btn btn-purp" title="المساعد الذكي AI">🤖 المساعد</button>
         <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
         <button onclick="openModal('about')" data-i18n="about" class="btn btn-sky" title="عنا">ℹ️ عنا</button>
         <button onclick="openModal('power')" id="btnWinPower" class="btn" style="border-color:#60a5fa;color:#bae6fd" title="إيقاف الويندوز / إعادة تشغيل / تحديث">⏻ Windows</button>
@@ -3586,7 +3598,7 @@ let _setTap = -1e9; document.addEventListener('click', e => { if(e.target.closes
 function setStatus(t){ document.getElementById('statusBanner').textContent = t; if(S._inSet && performance.now() - _setTap < 700) guardNote(t, !/^[⚠🔒]/u.test(t)); } // the banner is hidden behind the settings
 
 const COLOR_PALS = {
-  ert4k:  { name:'ERT-4000', stops:[[0,[0,22,165]],[0.16,[0,88,245]],[0.32,[0,205,235]],[0.48,[22,216,64]],[0.64,[255,230,0]],[0.80,[255,130,0]],[0.92,[220,16,12]],[1,[150,0,0]]] },
+  ert4k:  { name:'ERT-4000', stops:[[0,[0,20,175]],[0.15,[0,58,222]],[0.30,[0,152,228]],[0.42,[10,205,198]],[0.54,[22,198,72]],[0.66,[142,218,40]],[0.76,[248,216,12]],[0.86,[234,122,8]],[0.94,[208,32,10]],[1,[162,4,4]]] },
   res2d:  { name:'RES2D', stops:[[0,[0,0,145]],[0.14,[0,85,255]],[0.28,[0,212,255]],[0.43,[0,200,83]],[0.58,[255,230,0]],[0.73,[255,123,0]],[0.87,[230,0,0]],[1,[130,0,115]]] },
   surfer: { name:'Surfer', stops:[[0,[59,15,112]],[0.16,[0,102,255]],[0.33,[0,229,255]],[0.50,[0,230,118]],[0.67,[255,234,0]],[0.84,[255,109,0]],[1,[213,0,0]]] },
   zond:   { name:'Zond2D', stops:[[0,[12,44,132]],[0.20,[34,94,168]],[0.38,[65,182,196]],[0.55,[161,218,180]],[0.72,[254,204,92]],[0.87,[240,59,32]],[1,[128,0,38]]] }
@@ -3600,18 +3612,33 @@ function syncPaletteLabel(){
   el.innerHTML = `<span style="display:inline-block;width:22px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.55);background:${grad};vertical-align:middle;margin-inline-end:4px"></span>${pal.name}`;
 }
 syncPaletteLabel();
-function ertColorT(t, alpha=1){
+function ertColorTRgb(t){
   const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.res2d, st = pal.stops;
-  const x = Math.max(0, Math.min(1, t));
+  let x = Math.max(0, Math.min(1, t));
+  if(S.colorPal === 'ert4k'){
+    const bands = 10;
+    const q = Math.round(x * bands) / bands;
+    x = Math.max(0, Math.min(1, x * 0.78 + q * 0.22));
+  }
   for(let i = 1; i < st.length; i++){
     if(x <= st[i][0]){
       const u = (x - st[i-1][0]) / Math.max(1e-6, st[i][0] - st[i-1][0]);
       const a = st[i-1][1], b = st[i][1];
-      return `rgba(${(a[0]+(b[0]-a[0])*u)|0},${(a[1]+(b[1]-a[1])*u)|0},${(a[2]+(b[2]-a[2])*u)|0},${alpha})`;
+      return [(a[0]+(b[0]-a[0])*u)|0, (a[1]+(b[1]-a[1])*u)|0, (a[2]+(b[2]-a[2])*u)|0];
     }
   }
   const z = st[st.length-1][1];
-  return `rgba(${z[0]},${z[1]},${z[2]},${alpha})`;
+  return [z[0], z[1], z[2]];
+}
+function ertColorT(t, alpha=1){
+  const c = ertColorTRgb(t);
+  return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
+}
+function ertColorRgb(rho, shade=1){
+  const t = (Math.log10(Math.max(10, Math.min(10000, rho))) - 1) / 3;
+  const c = ertColorTRgb(t);
+  if(shade === 1) return c;
+  return [Math.max(0, Math.min(255, (c[0]*shade)|0)), Math.max(0, Math.min(255, (c[1]*shade)|0)), Math.max(0, Math.min(255, (c[2]*shade)|0))];
 }
 function ertColor(rho, alpha=1){
   const t = (Math.log10(Math.max(10, Math.min(10000, rho))) - 1) / 3;
@@ -5549,7 +5576,10 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.clip();
   ctx.fillStyle = '#081122'; ctx.fillRect(pl, pt, gw, gh);
 
-  const cols = detailed ? 110 : 68, rows = detailed ? 44 : 22;
+  const cols = detailed ? 196 : 128, rows = detailed ? 84 : 52;
+  const off2 = document.createElement('canvas'); off2.width = cols; off2.height = rows;
+  const octx = off2.getContext('2d');
+  const img2 = octx.createImageData(cols, rows), d2 = img2.data;
   for(let iz=0; iz<rows; iz++){
     const zN = (iz + 0.5) / rows;
     for(let ix=0; ix<cols; ix++){
@@ -5557,10 +5587,17 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
       if(!isCellMeasured(xN, zN)) continue;
       const rho = shownRho(xN, zN);
       if(S.isoOnly && !isOddRho(rho, zN)) continue;
-      shown++; ctx.fillStyle = ertColor(rho, 0.96);
-      ctx.fillRect(pl + ix*gw/cols, pt + iz*gh/rows, gw/cols + 1, gh/rows + 1);
+      shown++;
+      const rgb = ertColorRgb(rho, 1);
+      const p = (iz * cols + ix) * 4;
+      d2[p] = rgb[0]; d2[p+1] = rgb[1]; d2[p+2] = rgb[2]; d2[p+3] = 248;
     }
   }
+  octx.putImageData(img2, 0, 0);
+  const prevSm = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(off2, pl, pt, gw, gh);
+  ctx.imageSmoothingEnabled = prevSm;
   // Acquired matrix data points
   ctx.fillStyle = 'rgba(255,255,255,0.72)';
   const stride = Math.max(1, Math.floor(S.scanIdx / (detailed ? 600 : 220)));
@@ -5717,14 +5754,17 @@ function isoNote(ctx, W, H){
 function draw3DVolumeOn(c, interactive){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c._paper ? '#ffffff' : '#0a1326'); g.addColorStop(1, c._paper ? '#eef3fb' : '#03060d'); // _paper = figure for the printed report
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  if(c._paper){ g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eef3fb'); }
+  else if(S.colorPal === 'ert4k'){ g.addColorStop(0, '#001e4a'); g.addColorStop(1, '#02122b'); }
+  else { g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const BX = 1.0, BY = 0.42, BZ = 0.62 * S.volSliceZ;
   const cyw = Math.cos(S.rotY), syw = Math.sin(S.rotY), cp = Math.cos(S.rotX), sp = Math.sin(S.rotX);
   const projRaw = (X, Y, Z) => {
     const x1 = X*cyw - Y*syw, y1 = X*syw + Y*cyw;
-    const sy = -Z*cp + y1*sp, dz = y1*cp + Z*sp;
+    const sy = -Z*cp - y1*sp, dz = y1*cp - Z*sp;
     const f = 3.6 / (3.6 + dz);
     return { x: x1*f, y: sy*f, d: dz, f };
   };
@@ -5745,35 +5785,106 @@ function draw3DVolumeOn(c, interactive){
   };
 
   const empty = S.scanIdx <= 0;
-  const nx = interactive ? 22 : 16, ny = interactive ? 9 : 6, nz = interactive ? 12 : 8;
-  const vox = [];
-  for(let ix=0; ix<nx; ix++) for(let iy=0; iy<ny; iy++) for(let iz=0; iz<nz; iz++){
-    const zN = ((iz + 0.5) / nz) * S.volSliceZ;
-    let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5;
-    if(!isCellMeasured(S.flipLR ? 1 - xN : xN, zN)) continue;
-    const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
-    const anomaly = isOddRho(rho, zN);
-    if(S.isoOnly && !anomaly) continue;
-    const shell = (ix===0||ix===nx-1||iy===0||iy===ny-1||iz===0||iz===nz-1);
-    if(!S.isoOnly && !shell && !anomaly) continue;
-    const X = -BX + (ix + 0.5) * 2*BX / nx, Y = -BY + (iy + 0.5) * 2*BY / ny, Z = -(iz + 0.5) * BZ / nz;
-    const p = proj(X, Y, Z);
-    vox.push({ p, rho, vis: (S.isoOnly || anomaly ? 1 : (iz === 0 ? 0.35 : 0.62)), anomaly });
-  }
-  vox.sort((a, b) => ((a.anomaly && !S.isoOnly) - (b.anomaly && !S.isoOnly)) || (b.p.d - a.p.d));
-  const cell = (2*BX / nx) * scale * 1.15, none = S.isoOnly && !empty && !vox.length;
-  vox.forEach(v => {
-    const s = cell * v.p.f;
-    if(S.isoOnly || v.anomaly){
+  let none = false;
+  if(!S.isoOnly){
+    // Solid continuous 3-face ERT-4000 prism block (zero gaps, seamless edges, directional shading)
+    const sampleBlockRho = (key, xN, yN, zN) => {
+      if(key === 'front' || key === 'back'){
+        // Vivid full cross-section strata on front/back faces, slightly modulated by lateral offset
+        const r = shownRho(xN, zN);
+        const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
+        const w = key === 'front' ? 0.96 : 0.88;
+        return bg + (r - bg) * w;
+      }
+      if(key === 'left' || key === 'right'){
+        // Seamless corner continuity across the X-edge with subtle lateral falloff
+        const xS = key === 'left' ? Math.max(0.02, xN + 0.08*(0.5 - Math.abs(yN))) : Math.min(0.98, xN - 0.08*(0.5 - Math.abs(yN)));
+        const zAvg = Math.max(0.02, Math.min(0.98, zN));
+        const r = shownRho(xS, zAvg);
+        const bg = REAL.cur() ? REAL.beside(zAvg) : (S.scen === 'water') ? (280 + zAvg*240) : (65 + zAvg*145);
+        const w = 0.65 + 0.35 * Math.exp(-Math.pow(yN / 0.42, 2));
+        return bg + (r - bg) * w;
+      }
+      // Top / bottom plan view: integrate strongest anomaly contrast vertically so top face mirrors ERT-4000 surface map
+      const bg0 = REAL.cur() ? REAL.beside(0.35) : (S.scen === 'water') ? 360 : 120;
+      const lat = Math.exp(-Math.pow(yN / 0.38, 2));
+      let best = bg0, bestDiff = 0;
+      for(let s = 0; s < 5; s++){
+        const zs = key === 'top' ? (0.14 + s * 0.14) * S.volSliceZ : (0.55 + s * 0.10) * S.volSliceZ;
+        if(!isCellMeasured(xN, zs)) continue;
+        const rs = shownRho(xN, zs);
+        const diff = Math.abs(Math.log10(Math.max(10, rs)) - Math.log10(Math.max(10, bg0)));
+        if(diff > bestDiff){ bestDiff = diff; best = rs; }
+      }
+      return bg0 + (best - bg0) * (0.28 + 0.72 * lat);
+    };
+    const drawSolidFace = (key, nu, nv, ptFn, shade) => {
+      // Full solid block visibility once scan has started: map entire face continuously when scan is done
+      const full = S.scanIdx >= S.readings.length * 0.9;
+      for(let iu=0; iu<nu; iu++) for(let iv=0; iv<nv; iv++){
+        const u0 = iu/nu, u1 = (iu+1)/nu, v0 = iv/nv, v1 = (iv+1)/nv;
+        const um = (u0+u1)*0.5, vm = (v0+v1)*0.5;
+        const m = ptFn(um, vm);
+        if(!full){
+          if(key !== 'top' && key !== 'bot' && !isCellMeasured(m.xN, m.zN)) continue;
+          if((key === 'top' || key === 'bot') && !isCellMeasured(m.xN, Math.min(0.45, S.volSliceZ * 0.5)) && !isCellMeasured(m.xN, 0.05)) continue;
+        }
+        const rho = sampleBlockRho(key, m.xN, m.yN, m.zN);
+        const rgb = ertColorRgb(rho, shade);
+        const col = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+        const q0 = ptFn(u0,v0), q1 = ptFn(u1,v0), q2 = ptFn(u1,v1), q3 = ptFn(u0,v1);
+        const p0 = proj(q0.X, q0.Y, q0.Z);
+        const p1 = proj(q1.X, q1.Y, q1.Z);
+        const p2 = proj(q2.X, q2.Y, q2.Z);
+        const p3 = proj(q3.X, q3.Y, q3.Z);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    };
+    const nuX = interactive ? 48 : 30, nvY = interactive ? 20 : 12, nvZ = interactive ? 24 : 14;
+    const faces = [
+      { key:'top',   center:proj(0,0,0),       nu:nuX, nv:nvY, shade:1.05, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:-BY+2*BY*v, Z:0,     xN:S.flipLR?1-xRaw:xRaw, yN:v-0.5, zN:0}; } },
+      { key:'bot',   center:proj(0,0,-BZ),     nu:nuX, nv:nvY, shade:0.78, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:-BY+2*BY*v, Z:-BZ,   xN:S.flipLR?1-xRaw:xRaw, yN:v-0.5, zN:S.volSliceZ}; } },
+      { key:'front', center:proj(0,BY,-BZ/2),  nu:nuX, nv:nvZ, shade:0.96, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:BY,  Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:0.5,   zN:v*S.volSliceZ}; } },
+      { key:'back',  center:proj(0,-BY,-BZ/2), nu:nuX, nv:nvZ, shade:0.92, fn:(u,v)=>{ const xRaw=u; return {X:-BX+2*BX*u, Y:-BY, Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:-0.5,  zN:v*S.volSliceZ}; } },
+      { key:'left',  center:proj(-BX,0,-BZ/2), nu:nvY, nv:nvZ, shade:0.86, fn:(u,v)=>{ const xRaw=0; return {X:-BX, Y:-BY+2*BY*u, Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:u-0.5, zN:v*S.volSliceZ}; } },
+      { key:'right', center:proj(BX,0,-BZ/2),  nu:nvY, nv:nvZ, shade:0.88, fn:(u,v)=>{ const xRaw=1; return {X:BX,  Y:-BY+2*BY*u, Z:-v*BZ, xN:S.flipLR?1-xRaw:xRaw, yN:u-0.5, zN:v*S.volSliceZ}; } }
+    ];
+    // Sort back-to-front and draw the 3 closest visible faces (painter's algorithm)
+    faces.sort((a,b) => b.center.d - a.center.d);
+    const vis = faces.slice(3);
+    vis.forEach(f => drawSolidFace(f.key, f.nu, f.nv, f.fn, f.shade));
+  } else {
+    const nx = interactive ? 22 : 16, ny = interactive ? 9 : 6, nz = interactive ? 12 : 8;
+    const vox = [];
+    for(let ix=0; ix<nx; ix++) for(let iy=0; iy<ny; iy++) for(let iz=0; iz<nz; iz++){
+      const zN = ((iz + 0.5) / nz) * S.volSliceZ;
+      let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5;
+      if(!isCellMeasured(S.flipLR ? 1 - xN : xN, zN)) continue;
+      const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
+      const anomaly = isOddRho(rho, zN);
+      if(!anomaly) continue;
+      const X = -BX + (ix + 0.5) * 2*BX / nx, Y = -BY + (iy + 0.5) * 2*BY / ny, Z = -(iz + 0.5) * BZ / nz;
+      const p = proj(X, Y, Z);
+      vox.push({ p, rho, vis: 1, anomaly });
+    }
+    vox.sort((a, b) => b.p.d - a.p.d);
+    const cell = (2*BX / nx) * scale * 1.15;
+    none = !empty && !vox.length;
+    vox.forEach(v => {
+      const s = cell * v.p.f;
       ctx.shadowColor = ertColor(v.rho, 1); ctx.shadowBlur = 9;
       ctx.fillStyle = ertColor(v.rho, 0.88 * v.vis);
       ctx.beginPath(); ctx.arc(v.p.x, v.p.y, s * 0.52, 0, Math.PI*2); ctx.fill();
-    } else {
-      ctx.fillStyle = ertColor(v.rho, 0.94 * v.vis);
-      ctx.fillRect(v.p.x - s/2, v.p.y - s/2, s, s);
-    }
-  });
-  ctx.shadowBlur = 0;
+    });
+    ctx.shadowBlur = 0;
+  }
 
   // Live active measuring probe inside 3D volume!
   if(S.scanning && S.scanIdx > 0){
@@ -5792,7 +5903,7 @@ function draw3DVolumeOn(c, interactive){
   const corners = [];
   [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => corners.push(proj(X, Y, Z)))));
   const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-  ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.25;
+  ctx.strokeStyle = S.colorPal === 'ert4k' ? 'rgba(186,230,253,0.48)' : 'rgba(212,175,55,0.85)'; ctx.lineWidth = S.colorPal === 'ert4k' ? 1.0 : 1.25;
   edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(corners[a].x, corners[a].y); ctx.lineTo(corners[b].x, corners[b].y); ctx.stroke(); });
 
   // Survey line + electrodes on surface
@@ -11271,7 +11382,7 @@ window.UI_EDIT = (() => {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
   if(!Array.isArray(state.hidden)) state.hidden = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(_){} };
-  const CONTAINERS = ['.hdr-row1', '.hdr-right', '.hdr-acts', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3'];
+  const CONTAINERS = ['.hdr-row1', '.hdr-right', '#hdrStatusStack', '.hdr-acts', '#hdrSearchBox', '.g-ctrls .g-col', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3'];
   let active = false, selEl = null, dragEl = null, holdTimer = null, holdTick = null, holdStart = 0, barEl = null, tipEl = null, addEl = null;
 
   const itemKey = el => el.id || el.dataset.uiKey || '';
@@ -11768,8 +11879,8 @@ window.AI_SEARCH = (() => {
   };
   const open = () => { ensure(); modal.classList.add('show'); renderList(); setTimeout(() => inp?.focus(), 40); };
   const close = () => { if(modal) modal.classList.remove('show'); };
-  const askAi = () => {
-    const q = (inp?.value || '').trim();
+  const askAi = preset => {
+    const q = (typeof preset === 'string' && preset.trim() ? preset : (inp?.value || '')).trim();
     close();
     openModal('ai_voice');
     if(q){
@@ -11779,7 +11890,7 @@ window.AI_SEARCH = (() => {
       }, 180);
     }
   };
-  return { open, close, openAi: askAi, search: q => { open(); inp.value = q; renderList(); } };
+  return { open, close, openAi: askAi, askAi, search: q => { open(); inp.value = q; renderList(); } };
 })();
 function clearDockOverlap(){
   const bar=document.querySelector('.float-top'), pill=bar?.querySelector('.pill-bar');
