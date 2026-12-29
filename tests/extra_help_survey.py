@@ -23,6 +23,9 @@ with sync_playwright() as pw:
                 return !actual || actual!==ERT_HELP.extra[l][k] || v.includes(actual);
             })""",[lang,keys])
             assert not errors, (w,lang,errors)
+            page.evaluate("if(!document.getElementById('topHdr').classList.contains('expanded')) toggleTaskbarExpand()")
+            page.locator("#btnCrvTop").scroll_into_view_if_needed(timeout=5000)
+            page.wait_for_timeout(400)
             page.evaluate("""document.getElementById('btnCrvTop').dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse',clientX:150,clientY:300}))""")
             bubble = page.locator("#helpBubble.show")
             bubble.wait_for(state="visible", timeout=5000)
