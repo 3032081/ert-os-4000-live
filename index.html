@@ -10392,13 +10392,13 @@ function loginAs(found, p, factory){ // the factory PIN is never remembered on t
 function resetAppSettings(){ localStorage.removeItem(userKey('ert_os_settings_v1')); applyFontSettings(FONT_DEF); setLanguage('ar'); openModal('settings'); }
 const DATED_BACKUPS_KEY = 'ert_dated_backups_v1';
 function getDatedBackupsList(){
-  try{ const a = JSON.parse(localStorage.getItem(DATED_BACKUPS_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
+  try{ const a = JSON.parse(localStorage.getItem(DATED_BACKUPS_KEY) || '[]'); return Array.isArray(a) ? a.filter(validDatedBackup) : []; }catch(_){ return []; }
 }
 function _collectAllAppState(){
   const kv = {};
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
-    if(!k || k === DATED_BACKUPS_KEY) continue;
+    if(!k || k === DATED_BACKUPS_KEY || k === 'ert_os_lock_v1') continue;
     if(k.startsWith('ert_')) kv[k] = localStorage.getItem(k);
   }
   return kv;
@@ -10417,13 +10417,31 @@ function createDatedBackup(alsoDownload){
   setStatus(`💾 تم حفظ النسخة الاحتياطية بتاريخ ${stamp}`);
   if(S.openModalId === 'settings' && S.settingsPage === 'backup_reset') openSettings('backup_reset');
 }
+function validDatedBackup(p){
+  return !!p && p.app==='ERT_OS_4000' && p.type==='dated_backup' && p.v===1 &&
+    typeof p.stamp==='string' && typeof p.label==='string' &&
+    !!p.kv && typeof p.kv==='object' && !Array.isArray(p.kv) &&
+    Object.keys(p.kv).length>0 && Object.entries(p.kv).every(([k,v])=>
+      k.startsWith('ert_') && k!==DATED_BACKUPS_KEY && typeof v==='string');
+}
 function _applyBackupPayload(payload){
-  if(!payload || typeof payload.kv !== 'object') return false;
-  Object.keys(payload.kv).forEach(k => {
-    if(k.startsWith('ert_') && k !== DATED_BACKUPS_KEY && payload.kv[k] !== null){
-      try{ localStorage.setItem(k, payload.kv[k]); }catch(_){}
+  if(!validDatedBackup(payload)) return false;
+  // A portable backup must never replace the local reset credentials.
+  const undo=[];
+  try{
+    for(const [k,v] of Object.entries(payload.kv)){
+      if(k==='ert_os_lock_v1') continue;
+      const old=localStorage.getItem(k);
+      localStorage.setItem(k,v);
+      undo.push([k,old]);
     }
-  });
+    if(!undo.length) return false;
+  }catch(_){
+    for(const [k,v] of undo.reverse()){
+      try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(_){}
+    }
+    return false;
+  }
   const cfg = getAppSettings();
   if(typeof applyFontSettings === 'function') applyFontSettings(cfg);
   if(typeof setLanguage === 'function') setLanguage(cfg.lang || 'ar');
@@ -12918,6 +12936,9 @@ function captureContactRcImg(){
   });
 }
 
+function reportText(value){
+  return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function buildAiReportHtml(cm, ai){
   const cp = getCurrentClockParts(), N = S.electrodes.length, Lm = (S.count - 1) * spM();
   const s0 = S.electrodes[0], sN = S.electrodes[N - 1], sM = S.electrodes[N >> 1];
@@ -12966,13 +12987,13 @@ function buildAiReportHtml(cm, ai){
     ${page(1, `<div class="rep-hero">${logo ? `<img src="${logo}" alt="E4">` : ''}<div class="t">التقرير الجيوفيزيائي الهندسي المتكامل</div><div class="s">الاستكشاف الكهربائي تحت السطحي ثنائي وثلاثي الأبعاد — ERT PRO AI 4000</div>
         <div class="mono m">رقم تقرير المحاكاة: <b>${repId}</b> • التاريخ: <b>${cp.isoDate}</b> • الساعة: <b>${cp.isoTime}</b></div></div>
       <div class="rep-box gold rep-info">
-        <div><b>👤 اسم العميل:</b> ${cm.clientName || '— غير محدد —'}</div>
-        <div><b>📞 رقم الهاتف:</b> ${cm.clientPhone || '—'}</div>
-        <div><b>📍 الموقع / المشروع:</b> ${cm.siteName || 'مسح ميداني'}</div>
-        <div><b>👷 المهندس المشرف:</b> ${cm.engineer || '—'}</div>
+        <div><b>👤 اسم العميل:</b> ${reportText(cm.clientName || '— غير محدد —')}</div>
+        <div><b>📞 رقم الهاتف:</b> ${reportText(cm.clientPhone || '—')}</div>
+        <div><b>📍 الموقع / المشروع:</b> ${reportText(cm.siteName || 'مسح ميداني')}</div>
+        <div><b>👷 المهندس المشرف:</b> ${reportText(cm.engineer || '—')}</div>
         <div><b>📏 طول الخط والأقطاب:</b> ${S.count} قطب • (${S.count} − 1) × ${fmtD(spM())} = ${fmtD(Lm)}</div>
         <div><b>🎯 العمق والمصفوفة:</b> ${S.targetDepthM} m • ${arrName}</div>
-        ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${cm.extraInfo}</div>` : ''}
+        ${cm.extraInfo ? `<div style="grid-column:1 / -1"><b>📝 بيانات إضافية:</b> ${reportText(cm.extraInfo)}</div>` : ''}
       </div>
       <div class="rep-box"><b>خلاصة التقرير:</b> ${ai.summary}</div>
       <div><div class="rep-ttl">محتويات التقرير</div><div class="rep-toc">${titles.map((t, i) => `<div><span>${t}</span><b class="mono">${i + 1}</b></div>`).join('')}</div></div>`)}
@@ -13038,7 +13059,7 @@ function buildAiReportHtml(cm, ai){
         <ul>${ai.recommendations.map(r => `<li>${r}</li>`).join('')}
           <li>توقيع نقاط الأهداف (T1..Tn) على الأرض باستخدام جهاز الـ GPS وفق الإحداثيات المسجلة في الصفحة 8.</li>
           <li>الاحتفاظ بنسخة رقمية من ملف المحاكاة وملف الإحداثيات للمراجعة الهندسية المستقبلية.</li></ul></div>
-      <div class="rep-box gold" style="min-height:130px"><div class="rep-ttl">ملاحظات إضافية:</div>${cm.notes || ''}</div>
+      <div class="rep-box gold" style="min-height:130px"><div class="rep-ttl">ملاحظات إضافية:</div>${reportText(cm.notes || '')}</div>
       <div class="rep-sign"><div>توقيع المهندس المسؤول:</div><div>اعتماد العميل / المشرف:</div></div>
       <div class="qr-box">${qrHtml}<div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px">
         <div class="rep-ttl">📱 امسح الباركود أو افتح اللينك لعرض المحاكاة التفاعلية للنتيجة</div>
