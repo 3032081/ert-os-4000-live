@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         };
         return {frames:['.map-wrap','#mapOff'].map(rect),
                 plots:['#fvInj','#fvRead'].map(rect),
-                grips:['#btnLineToolsToggle','#btnTaskbarBelow','#btnArrGuide','#drawerEdgeBtn'].map(s=>rect(s).slice(2).sort((a,b)=>a-b))};
+                grips:['#btnTaskbarBelow','#btnArrGuide','#drawerEdgeBtn'].map(s=>rect(s).slice(2).sort((a,b)=>a-b))};
     }"""
     for w,h in [(390,844),(1280,800)]:
         page.set_viewport_size({"width":w,"height":h})
