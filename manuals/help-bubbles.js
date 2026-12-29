@@ -8190,3 +8190,11 @@ Object.assign(ERT_HELP.extra.ur, {
   "applySplashPreset('water'": "زیر زمین پانی کا سروے منتخب کریں۔ ابتدائی ہدف کی گہرائی 30 میٹر ہے۔",
   "applySplashPreset('mine'": "معدنیات کی تلاش منتخب کریں۔ ابتدائی ہدف کی گہرائی 30 میٹر ہے۔"
 });
+
+Object.assign(ERT_HELP.extra.hi, {"#inpBackupLabel":"नाम वैकल्पिक है। तारीख अपने आप जुड़ती है।","#fbMessage":"समस्या और उसे दोहराने के चरण लिखें।","setHistoricalMapSource(":"मानचित्र स्रोत और पुरानी छवियाँ · Wayback / CORONA / पुरातत्व"});
+
+Object.assign(ERT_HELP.extra.th, {"#inpBackupLabel":"ตั้งชื่อได้ตามต้องการ ระบบเพิ่มวันที่ให้เอง","#fbMessage":"อธิบายปัญหาและขั้นตอนที่ทำให้เกิดปัญหา","setHistoricalMapSource(":"แหล่งแผนที่และภาพย้อนหลัง · Wayback / CORONA / โบราณคดี"});
+
+Object.assign(ERT_HELP.extra.fa, {"#inpBackupLabel":"نام اختیاری است. تاریخ خودکار اضافه می‌شود.","#fbMessage":"مشکل و مراحل تکرار آن را بنویسید.","setHistoricalMapSource(":"منبع نقشه و تصاویر تاریخی · Wayback / CORONA / باستان‌شناسی"});
+
+Object.assign(ERT_HELP.extra.ur, {"#inpBackupLabel":"نام اختیاری ہے۔ تاریخ خود بخود درج ہوتی ہے۔","#fbMessage":"مسئلہ اور اسے دہرانے کے مراحل لکھیں۔","setHistoricalMapSource(":"نقشے کا ماخذ اور تاریخی تصاویر · Wayback / CORONA / آثار قدیمہ"});
