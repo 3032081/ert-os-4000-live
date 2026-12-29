@@ -7819,6 +7819,18 @@ function openModal(id){
       </div>
       <table><thead><tr><th>اسم الملف</th><th>التاريخ</th><th>الخط</th><th>العمق</th><th>القراءات</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table>
     </div>`;
+    // A second tab can prepend or delete a survey while the archive remains open.
+    const archiveKey = userKey('ert_os_saved_files_v1');
+    b.querySelector('table tbody').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if(!button) return;
+      const index = button.closest('tr').sectionRowIndex;
+      if(archiveKey === userKey('ert_os_saved_files_v1') && list[index] &&
+         JSON.stringify(list[index]) === JSON.stringify(getSavedFiles()[index])) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openModal('files');
+    }, true);
   } else if(id === 'settings'){
     const spg = S.settingsPage || 'home';
     const cfg = mapNow(getAppSettings());
@@ -16026,6 +16038,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   const LOG = [
     ['2026-12-29','ترجمة مصطلحات المصفوفات والقراءات والأقطاب','Translate survey terms for hi, th, fa and ur'],
     ['2026-12-29','ترجمة التنقل والحفظ وفهرس الكتب لأربع لغات','Translate navigation, saving and book contents for hi, th, fa and ur'],
+    ['2026-12-28','تحديث قائمة الملفات عند تغير الصف قبل تنفيذ الإجراء','Refresh stale archive rows before acting'],
     ['2026-12-28','شروح الأزرار وترجمات الإعدادات وضبط عرض التحكم','Add control help, translate settings and constrain control layout'],
     ['2026-12-28','إيقاف حزمة التصدير عند غياب الملف المختار','Stop bundle creation when the selected survey is missing'],
     ['2026-12-28','تصحيح عدد الفواصل ووحدة طول الخط في التقرير','Use electrode intervals and selected units in report lengths'],

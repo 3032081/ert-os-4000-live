@@ -471,3 +471,8 @@ ChatGPT chatgpt/lang-ur 2026-12-28 #44: Urdu survey descriptions only. Check RTL
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-bend #8181839297 • Survey line direction, bends and offsets (hi/th/fa/ur). Chromium extra_help_bend with ar/en controls.
 
 2026-12-29 محجوز: ChatGPT — 41–44 chatgpt/extra-help-location #8182830250 • Coordinates, survey origin and offline map help (hi/th/fa/ur). Chromium extra_help_location with ar/en controls.
+
+
+2026-12-28 ChatGPT — محجوز: ChatGPT — 46 chatgpt/fix-file-row • حماية إجراءات صف الأرشيف عند تغير البيانات بين تبويبين. اختبار archive_row ببيانات وهمية.
+
+2026-12-29 محجوز: ChatGPT — 46 و41–44 chatgpt/combined-row-i18n #8184275894 • Verify archive_row, bundle_selection and translations together.
