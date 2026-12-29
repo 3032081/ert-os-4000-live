@@ -11170,7 +11170,7 @@ window.UI_EDIT = (() => {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
   if(!Array.isArray(state.hidden)) state.hidden = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(_){} };
-  const CONTAINERS = ['.hdr-acts', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3'];
+  const CONTAINERS = ['.hdr-row1', '.hdr-right', '.hdr-acts', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3'];
   let active = false, selEl = null, dragEl = null, holdTimer = null, holdTick = null, holdStart = 0, barEl = null, tipEl = null, addEl = null;
 
   const itemKey = el => el.id || el.dataset.uiKey || '';
@@ -11260,7 +11260,7 @@ window.UI_EDIT = (() => {
   document.addEventListener('pointerdown', e => {
     if(active || e.button > 0) return;
     if(e.target.closest('input,select,textarea,#uiEditBar,#uiAddDrawer')) return;
-    const target = e.target.closest('button,.card,.float-bot,.work-guide-card');
+    const target = e.target.closest('button,.card,.float-bot,.work-guide-card,.brand,#osClockWidget,.fv,#segBar>*');
     if(!target) return;
     ensureChrome();
     holdStart = Date.now();
