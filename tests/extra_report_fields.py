@@ -102,13 +102,13 @@ expected = {
     "Extra field notes or special recommendations...",
     "👤 Client and project details (you can edit them later)",
     "🔄 Refresh preview",
-    "Extra notes:",
+    "Additional notes:",
     "Simulation report number:",
     "👤 Client name:",
     "📍 Site / project:",
     "👷 Supervising engineer:",
     "🧠 Report summary:",
-    "Responsible engineer signature:",
+    "Responsible engineer's signature:",
     "Client / supervisor approval:"
   ]
 }
