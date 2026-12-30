@@ -2074,24 +2074,27 @@ const ErtLogo = (() => {
     v.Co.forEach((c, i) => { x.save(); x.rotate(t*(i ? -.013 : .018)); x.globalAlpha = .62 + .2*Math.sin(t*.5+i*2); x.drawImage(c, -c.width/2, -c.height/2); x.restore(); }); x.globalAlpha = 1;
     // Prominences: loops of red gas standing on the edge
     [[.7, .1, .085], [2.65, .07, .06], [4.3, .12, .075], [5.5, .06, .05]].forEach(([a, w, h], i) => { const q = a + t*.018, H = R*(1 + h*(.8 + .2*Math.sin(t*.35+i))*2); for(let k = 0; k < 3; k++){ const e = w*(1-k*.2), top = H - k*R*.035; x.strokeStyle = `rgba(255,${92+k*34},${46+k*16},${.3-k*.07})`; x.lineWidth = Math.max(.8, R*(.034-k*.008)); x.beginPath(); x.moveTo(Math.cos(q-e)*R*.985, Math.sin(q-e)*R*.985); x.bezierCurveTo(Math.cos(q-e*.95)*top, Math.sin(q-e*.95)*top, Math.cos(q+e*.7)*top, Math.sin(q+e*.7)*top, Math.cos(q+e)*R*.985, Math.sin(q+e)*R*.985); x.stroke(); } });
-    x.globalCompositeOperation = 'source-over'; if(!v.sunAt || t - v.sunAt > .1 || t < v.sunAt){ v.sunAt = t || .001; paintSun(v.S, -t*.006); } x.drawImage(v.S.c, -v.S.n/2, -v.S.n/2);
+    x.globalCompositeOperation = 'source-over'; if(!v.sunAt || t - v.sunAt > .18 || t < v.sunAt){ v.sunAt = t || .001; paintSun(v.S, -t*.006); } x.drawImage(v.S.c, -R, -R, R*2, R*2);
     x.globalCompositeOperation = 'lighter'; const g1 = x.createRadialGradient(0, 0, 0, 0, 0, R); g1.addColorStop(0, 'rgba(255,236,170,.3)'); g1.addColorStop(.7, 'rgba(255,190,90,.07)'); g1.addColorStop(1, 'rgba(255,150,50,0)'); x.fillStyle = g1; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.fill(); x.globalCompositeOperation = 'source-over';
     letters(x, R, t); x.restore();
   }
   function letters(x, R, t){
     x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = 'ltr'; x.lineJoin = 'round'; x.font = `900 ${R * 1.04}px "Segoe UI",Arial,sans-serif`;
-    const yaw = Math.sin(t * .9) * .62, w = Math.cos(yaw), D = R * .3, N = Math.max(6, Math.round(D * 1.4)), by = R * .36;
+    const yaw = Math.sin(t * .9) * .62, w = Math.cos(yaw), D = R * .3, N = Math.min(8, Math.max(5, Math.round(D * .45))), by = R * .36;
     const slice = (k, f) => { x.save(); x.translate(-Math.sin(yaw) * D * (k - .5), D * .42 * (.5 - k)); x.scale(w, 1); f(); x.restore(); };
-    x.shadowColor = 'rgba(70,22,0,.8)'; x.shadowBlur = R * .2; x.shadowOffsetY = R * .1; slice(0, () => { x.fillStyle = '#2a1002'; x.fillText('E4', 0, by); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
+    slice(0, () => { x.fillStyle = '#2a1002'; x.fillText('E4', 0, by); });
     for(let n = 0; n < N; n++){ const k = n / N; slice(k, () => { x.fillStyle = x.strokeStyle = `rgb(${26 + 60 * k | 0},${34 + 74 * k | 0},${62 + 96 * k | 0})`; x.lineWidth = R * .05; x.strokeText('E4', 0, by); x.fillText('E4', 0, by); }); }
     slice(1, () => { const g = x.createLinearGradient(0, -R * .4, 0, R * .4); g.addColorStop(0, '#6aa8ff'); g.addColorStop(.46, '#1f55d8'); g.addColorStop(.52, '#1438a6'); g.addColorStop(1, '#0a1f63');
       x.lineWidth = R * .075; x.strokeStyle = '#f3f8ff'; x.strokeText('E4', 0, by); x.fillStyle = g; x.fillText('E4', 0, by);
-      const p = (t % 5) / 1.5; if(p < 1){ const c0 = (p * 2 - 1) * R * 1.3, s = x.createLinearGradient(c0 - R * .28, -R * .2, c0 + R * .28, R * .2); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.95)'); s.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillText('E4', 0, by); } });
+      const p = (t % 5) / 1.5; if(p < 1){ const c0 = (p * 2 - 1) * R * 1.3, s = x.createLinearGradient(c0 - R * .28, -R * .2, c0 + R * .28, R * .2); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.9)'); s.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillText('E4', 0, by); } });
   }
   function add(id){
-    const c = document.getElementById(id); if(!c) return; const dpr = SCR.k(2) * (id === 'splashLogoCv' ? SCR.uiSplash() : SCR.ui()), W = +c.dataset.w * dpr, H = +c.dataset.h * dpr, R = +c.dataset.r * dpr;
+    const c = document.getElementById(id); if(!c) return;
+    const isSplash = id === 'splashLogoCv', dpr = Math.min(1.5, SCR.k(2) * (isSplash ? SCR.uiSplash() : SCR.ui()));
+    const W = Math.round(+c.dataset.w * dpr), H = Math.round(+c.dataset.h * dpr), R = +c.dataset.r * dpr;
+    const sScale = Math.min(1, (isSplash ? 52 : 28) / Math.max(1, R * .36));
     c.width = W; c.height = H; c.style.width = c.dataset.w + 'px'; c.style.height = c.dataset.h + 'px';
-    views.push({ c, x:c.getContext('2d'), W, H, R, S:sphere(R*.68, .12), E:sphere(R*.36, .41), M:sphere(R*.108, .03), Co:[corona(R*.68, 0), corona(R*.68, 9)], last:0 });
+    views.push({ c, x:c.getContext('2d'), W, H, R, S:sphere(R*.68*sScale, .12), E:sphere(R*.36*sScale, .41), M:sphere(R*.108*sScale, .03), Co:[corona(R*.68, 0), corona(R*.68, 9)], last:0, sunAt:0, earthAt:0, moonAt:0, isSplash });
   }
   // Real arrangement: Sun in the centre, Earth orbiting it, Moon orbiting Earth. Directions, 23.4° axis tilt, 5° lunar inclination and
   // 13.37 lunar months per year are real; sizes, distances and day length are compressed to fit.
@@ -2103,10 +2106,10 @@ const ErtLogo = (() => {
     const light = p => { const n = Math.hypot(p.x, p.up, p.z) || 1, a = -p.x/n, b = -p.up/n, c = -p.z/n + .92, k = Math.hypot(a, b, c); return [a/k, b/k, c/k]; };
     const ring = (X, Y, r, a, b, c) => { x.strokeStyle = c; x.lineWidth = Math.max(.8, R*.01); x.beginPath(); x.ellipse(X, Y, r, r*SE, 0, a, b); x.stroke(); };
     const put = (c, n, p) => { const k = 1 + .15*p.z/A, z = n*k; x.drawImage(c, cx+p.x-z/2, cy-p.up-z/2, z, z); };
-    x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; ring(cx, cy, A, Math.PI, TAU, 'rgba(148,197,253,.2)');
+    x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'medium'; ring(cx, cy, A, Math.PI, TAU, 'rgba(148,197,253,.2)');
     [{ z:0, f:() => { sunBody(v, cx, cy, R*.68, t); ring(cx, cy, A, 0, Math.PI, 'rgba(148,197,253,.26)'); } },
-     { z:e.z, f:() => { const L = light(e), k = 1 + .15*e.z/A, X = cx+e.x, Y = cy-e.up, r = R*.36*k, g = x.createRadialGradient(X, Y, r*.96, X, Y, r*1.2); g.addColorStop(0, 'rgba(96,170,255,.62)'); g.addColorStop(.35, 'rgba(70,146,255,.2)'); g.addColorStop(1, 'rgba(50,120,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r*1.2, 0, TAU); x.fill(); put(paintEarth(v.E, .1 - t*.05, -t*.004, L), v.E.n, e); } },
-     { z:m.z, f:() => put(paintMoon(v.M, light(m)), v.M.n, m) }].sort((a, b) => a.z-b.z).forEach(b => b.f());
+     { z:e.z, f:() => { const L = light(e), k = 1 + .15*e.z/A, X = cx+e.x, Y = cy-e.up, r = R*.36*k, g = x.createRadialGradient(X, Y, r*.96, X, Y, r*1.2); g.addColorStop(0, 'rgba(96,170,255,.62)'); g.addColorStop(.35, 'rgba(70,146,255,.2)'); g.addColorStop(1, 'rgba(50,120,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r*1.2, 0, TAU); x.fill(); if(!v.earthAt || t - v.earthAt > .08 || t < v.earthAt){ v.earthAt = t || .001; paintEarth(v.E, .1 - t*.05, -t*.004, L); } put(v.E.c, R*.72 + 2, e); } },
+     { z:m.z, f:() => { if(!v.moonAt || t - v.moonAt > .12 || t < v.moonAt){ v.moonAt = t || .001; paintMoon(v.M, light(m)); } put(v.M.c, R*.216 + 2, m); } }].sort((a, b) => a.z-b.z).forEach(b => b.f());
   }
   // Product & OEM names in solid gold: stacked slices, bevelled face with a horizon reflection, slow turn and a passing light
   const NAME = 'ERT PRO AI 4000', OEM_NAME = 'NORTH NAVIGER P'; let tv = null, ov = null;
@@ -2122,10 +2125,10 @@ const ErtLogo = (() => {
   }
   function sizeTitle(){ tv = sizeGold('titleCv', NAME, tv, 610, .152, true); ov = sizeGold('oemCv', OEM_NAME, ov, 392, .145, true); }
   function drawGold3D(v, t){
-    const { x, W, H, F, text } = v, yaw = Math.sin(t*.7)*.5, D = F*.3, N = Math.max(8, Math.round(D*.9)), by = F*.36; x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, W, H); x.translate(W/2, H*.47);
+    const { x, W, H, F, text } = v, yaw = Math.sin(t*.7)*.5, D = F*.3, N = Math.min(7, Math.max(4, Math.round(D*.35))), by = F*.36; x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, W, H); x.translate(W/2, H*.47);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = 'ltr'; x.lineJoin = 'round'; x.font = `900 ${F}px "Segoe UI",Arial,sans-serif`;
     const at = (k, f) => { x.save(); x.translate(-Math.sin(yaw)*D*(k-.5), D*.5*(.5-k)); x.scale(1 - .025*yaw*yaw + .012*k, 1); f(); x.restore(); };
-    x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = F*.2; x.shadowOffsetY = F*.12; at(0, () => { x.fillStyle = '#2b1500'; x.fillText(text, 0, by); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
+    at(0, () => { x.fillStyle = '#2b1500'; x.fillText(text, 0, by); });
     for(let n = 0; n < N; n++){ const k = n/N; at(k, () => { x.fillStyle = x.strokeStyle = `rgb(${74+92*k|0},${38+66*k|0},${4+14*k|0})`; x.lineWidth = F*.03; x.strokeText(text, 0, by); x.fillText(text, 0, by); }); }
     at(1, () => {
       x.lineWidth = F*.088; x.strokeStyle = '#421802'; x.strokeText(text, 0, by);
@@ -2155,11 +2158,22 @@ const ErtLogo = (() => {
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sv = null; });
   sizeTitle(); addEventListener('resize', sizeTitle); if(tv || ov) title(reduce ? 0 : .8); sizeSub(); if(sv) sub(.8);
   let first = true;
+  const _spEl = document.getElementById('splashScreen');
   function frame(now){
-    if(!tv || !ov) sizeTitle(); if(tv && !reduce && now - tv.last > SCR.ms(38) && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
-    views.forEach(v => { if(!first && (now - v.last < SCR.ms(32) || v.c.offsetParent === null || document.hidden)) return;
-      if(!first && v.c.id === 'hdrLogoCv' && !document.getElementById('splashScreen').classList.contains('hidden')) return; // header logo rests while the opening page covers it
-      v.last = now; draw(v, reduce ? 0 : now / 1000); });
+    if(document.hidden){ if(!reduce) requestAnimationFrame(frame); return; }
+    const spHidden = !_spEl || _spEl.classList.contains('hidden');
+    if(!spHidden){
+      if(!tv || !ov) sizeTitle();
+      if(tv && !reduce && now - tv.last > SCR.ms(45)){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
+    }
+    for(let i = 0; i < views.length; i++){
+      const v = views[i];
+      if(!first && v.isSplash && spHidden) continue;
+      if(!first && !v.isSplash && !spHidden) continue;
+      const gap = v.isSplash ? SCR.ms(28) : SCR.ms(65);
+      if(!first && now - v.last < gap) continue;
+      v.last = now; draw(v, reduce ? 0 : now / 1000);
+    }
     first = false; if(!reduce) requestAnimationFrame(frame);
   }
   Promise.all(Object.keys(SRC).map(load)).then(() => { if(!tex.earth || !tex.moon || !tex.cloud || !tex.night) return; makeSun(); add('splashLogoCv'); add('hdrLogoCv'); requestAnimationFrame(frame); });
@@ -14656,7 +14670,7 @@ function syncAllMirrors(){
     if(src) el.style.display = src.style.display;
   });
 }
-setInterval(syncAllMirrors, 250);
+setInterval(() => { if(!document.hidden) syncAllMirrors(); }, 650);
 
 // Default Transparency/Depth HUD, Line Tools HUD, and Drawer to hidden/collapsed on startup
 toggleFloatHud(true);
@@ -57906,8 +57920,9 @@ const L10N = (() => {
   new MutationObserver(() => { all(); try{ drawMiniSection(); drawAllMapLayers(); refreshTomoViews(); }catch(_){} if(S.openModalId && document.getElementById('modalBg').classList.contains('open')) openModal(S.openModalId); }).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   // ---- drawings, dialogs, exported report ----
   const C = CanvasRenderingContext2D.prototype, ft = C.fillText, mt = C.measureText;
-  C.fillText = function(s, ...a){ if(s === 'E4' && this.canvas.id.endsWith('LogoCv')) return ft.call(this, s, ...a); const t = tx(String(s)); if(isAr.test(t)){ const d = this.direction; this.direction = 'rtl'; const al = this.textAlign; ft.call(this, t, ...a); this.direction = d; this.textAlign = al; } else ft.call(this, t, ...a); };
-  C.measureText = function(s){ return mt.call(this, tx(String(s))); };
+  const _skipC = c => { const id = c && c.id; return id === 'titleCv' || id === 'oemCv' || (id && id.endsWith('LogoCv')); };
+  C.fillText = function(s, ...a){ if(_skipC(this.canvas)) return ft.call(this, s, ...a); const t = tx(String(s)); if(isAr.test(t)){ const d = this.direction; this.direction = 'rtl'; const al = this.textAlign; ft.call(this, t, ...a); this.direction = d; this.textAlign = al; } else ft.call(this, t, ...a); };
+  C.measureText = function(s){ if(_skipC(this.canvas)) return mt.call(this, s); return mt.call(this, tx(String(s))); };
   ['alert', 'confirm', 'prompt'].forEach(f => { const o = window[f].bind(window); window[f] = (m, ...a) => o(tx(String(m ?? '')), ...a); });
   function html(h){ const t = document.createElement('template'); t.innerHTML = h; walk(t.content); return t.innerHTML; }
   all(); try{ drawMiniSection(); drawAllMapLayers(); }catch(_){}
