@@ -671,6 +671,10 @@ const SCR = (() => {
   .fv-full-btn{height:18px;padding:0 6px;border-radius:5px;border:1px solid rgba(56,189,248,.5);background:rgba(15,23,42,.92);color:#7dd3fc;font-size:9.5px;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap;flex-shrink:0}
   .fv-full-btn:hover{background:#1e3a8a;color:#fef08a;border-color:#fde047}
   .fv-full-btn.on{background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;border-color:#fde047;box-shadow:0 0 8px rgba(56,189,248,.45)}
+  .fv-win-ctl{display:inline-flex;align-items:center;gap:2px;background:rgba(15,23,42,.82);border:1px solid rgba(56,189,248,.35);border-radius:6px;padding:0 2px;height:18px}
+  .fv-win-ctl .fv-full-btn{height:15px;min-width:16px;padding:0 3px;border:none;background:transparent;font-size:11px;line-height:1}
+  .fv-win-ctl .fv-full-btn:hover{background:rgba(56,189,248,.22);color:#fef08a}
+  #fvWinLbl{min-width:20px;text-align:center;font-size:9.5px;font-weight:800;color:#fef08a}
   body.map-off.sq-on #mapOff{grid-template-columns:repeat(3,minmax(0,1fr))} body:not(.sq-on) .fv-p{display:none}
   #mapOff::before{display:none}
   .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);border:1px solid rgba(51,65,85,.45);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
@@ -1325,7 +1329,7 @@ const SCR = (() => {
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
           <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
-          <section class="fv fv-i"><div class="fv-h">🔌 الحقن + 📈 منحنى المقاومات<span style="display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto"><span id="fvPhase"></span><button type="button" id="btnFvFullToggle" class="fv-full-btn" title="إظهار منحنى المصفوفة بالكامل أو العرض الحالي" onclick="window._toggleFvFull()">⊞ كامل المصفوفة</button></span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:3px"><canvas id="fvInj" style="flex:1;min-height:0;width:100%"></canvas><div style="border-top:1px dashed rgba(56,189,248,.32);flex:1.15;min-height:0;display:flex;flex-direction:column;position:relative"><span style="position:absolute;top:1px;right:6px;font-size:9.5px;color:#fde047;font-weight:800;pointer-events:none">منحنى المقاومات (Ω·m)</span><canvas id="fvRhoCurve" style="flex:1;min-height:0;width:100%"></canvas><input type="range" id="fvRhoScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك منحنى المقاومات ومنحنى الحقن معاً" oninput="window._onFvRhoScroll(this.value)"></div></div>
+          <section class="fv fv-i"><div class="fv-h">🔌 الحقن + 📈 منحنى المقاومات<span style="display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto"><span id="fvPhase"></span><span class="fv-win-ctl" title="تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة"><button type="button" id="btnFvWinDec" class="fv-full-btn" title="تقليل العدد (توسيع النبضات)" onclick="window._stepFvWin(-1)">−</button><span id="fvWinLbl" class="mono">16</span><button type="button" id="btnFvWinInc" class="fv-full-btn" title="زيادة العدد" onclick="window._stepFvWin(1)">+</button></span><button type="button" id="btnFvFullToggle" class="fv-full-btn" title="إظهار منحنى المصفوفة بالكامل أو العرض الحالي" onclick="window._toggleFvFull()">⊞ كامل المصفوفة</button></span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:3px"><canvas id="fvInj" style="flex:1;min-height:0;width:100%"></canvas><div style="border-top:1px dashed rgba(56,189,248,.32);flex:1.15;min-height:0;display:flex;flex-direction:column;position:relative"><span style="position:absolute;top:1px;right:6px;font-size:9.5px;color:#fde047;font-weight:800;pointer-events:none">منحنى المقاومات (Ω·m)</span><canvas id="fvRhoCurve" style="flex:1;min-height:0;width:100%"></canvas><input type="range" id="fvRhoScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك منحنى المقاومات ومنحنى الحقن معاً" oninput="window._onFvRhoScroll(this.value)"></div></div>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
           <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas><input type="range" id="fvReadScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك أعمدة القراءة" oninput="window._onFvReadScroll(this.value)">
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
@@ -1808,21 +1812,21 @@ const SCR = (() => {
           </div>
         </div>
         <div id="miniSecRow" style="flex:1;min-height:0;display:flex;gap:5px;align-items:stretch;width:100%">
-          <div id="msCutPanel" style="display:none;flex-direction:column;gap:3px;width:128px;flex-shrink:0;padding:4px 6px;border-radius:8px;background:rgba(8,20,42,.95);border:1px solid rgba(56,189,248,.42);font-size:10px;overflow-y:auto">
+          <div id="msCutPanel" style="display:none;flex-direction:column;gap:3px;width:128px;flex-shrink:0;padding:4px 6px;border-radius:0;background:transparent;border:none;font-size:10px;overflow-y:auto">
             <b style="color:#fde047;font-size:10.5px;text-align:center">✂️ قص 3D</b>
             <label style="display:flex;flex-direction:column;gap:1px;color:#fda4af;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع X</span><span data-sv="xv" class="mono" style="color:#fff">100%</span></span><input data-sr="x" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('x',this.value/100)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع Y</span><span data-sv="yv" class="mono" style="color:#fff">100%</span></span><input data-sr="y" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('y',this.value/100)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قص Z</span><span data-sv="zv" class="mono" style="color:#fff">100%</span></span><input data-sr="z" type="range" min="20" max="100" value="100" oninput="window._setVolSlice('z',this.value/100)" style="width:100%"></label>
-            <button type="button" class="btn btn-gold" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:auto" onclick="window._setVolSlice('all',1)">↺ الكل 100%</button>
+            <button type="button" class="btn btn-gold" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:4px" onclick="window._setVolSlice('all',1)">↺ الكل 100%</button>
           </div>
           <canvas id="miniSecCanvas" style="flex:1;min-width:0;touch-action:none;cursor:crosshair"></canvas>
-          <div id="msColorPanel" style="display:none;flex-direction:column;gap:3px;width:138px;flex-shrink:0;padding:4px 6px;border-radius:8px;background:rgba(8,20,42,.95);border:1px solid rgba(251,191,36,.42);font-size:10px;overflow-y:auto">
+          <div id="msColorPanel" style="display:none;flex-direction:column;gap:3px;width:138px;flex-shrink:0;padding:4px 6px;border-radius:0;background:transparent;border:none;font-size:10px;overflow-y:auto">
             <b style="color:#7dd3fc;font-size:10.5px;text-align:center">🎨 الألوان</b>
             <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">12</span></span><input data-cr="count" type="range" min="5" max="64" step="1" value="12" oninput="window._setColOpt('count',+this.value)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#7dd3fc;font-weight:800"><span style="display:flex;justify-content:space-between"><span>نعومة/تداخل</span><span data-cv="blend" class="mono" style="color:#fff">90%</span></span><input data-cr="blend" type="range" min="0" max="100" step="5" value="90" oninput="window._setColOpt('blend',+this.value)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>تباين Gamma</span><span data-cv="gamma" class="mono" style="color:#fff">1</span></span><input data-cr="gamma" type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="window._setColOpt('gamma',+this.value)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#fbbf24;font-weight:800"><span style="display:flex;justify-content:space-between"><span>شفافية الغلاف</span><span data-av="alpha" class="mono" style="color:#fff">56%</span></span><input data-ar="alpha" type="range" min="15" max="100" step="1" value="56" oninput="window._setVolAlpha(this.value/100)" style="width:100%"></label>
-            <button type="button" class="btn btn-sky" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:auto" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي</button>
+            <button type="button" class="btn btn-sky" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:4px" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي</button>
           </div>
         </div>
       </div>
@@ -2438,8 +2442,10 @@ function drawFieldSide(){
     });
   }
   put('fvLine', (S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : '') + `${N} قطب • المسافة ${fmtD(spM())}`);
-  // Window/Full toggle & independent scroll state (curves #fvRhoCurve & #fvInj share window)
-  const WIN_M = 48;
+  // Window/Full toggle, adjustable curve/pulse count & synchronized cross-chart jumping
+  const WIN_STEPS = [4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128];
+  if(!window._fvWinM || !WIN_STEPS.includes(window._fvWinM)) window._fvWinM = 16;
+  const WIN_M = window._fvWinM;
   const fullMode = !!window._fvFullMode;
   const maxOff = Math.max(0, i - WIN_M);
   const fullBtn = document.getElementById('btnFvFullToggle');
@@ -2447,20 +2453,53 @@ function drawFieldSide(){
     fullBtn.classList.toggle('on', fullMode);
     fullBtn.textContent = fullMode ? '⊟ العرض الحالي' : '⊞ كامل المصفوفة';
   }
+  const winLbl = document.getElementById('fvWinLbl');
+  if(winLbl) winLbl.textContent = fullMode ? String(i || 0) : String(WIN_M);
   const rStart = fullMode ? 0 : Math.max(0, Math.min(maxOff, window._fvReadOff == null ? maxOff : window._fvReadOff));
-  const rM = fullMode ? Math.max(1, i) : Math.min(i || 1, WIN_M);
+  const rM = fullMode ? i : Math.min(i, WIN_M);
   const cStart = fullMode ? 0 : Math.max(0, Math.min(maxOff, window._fvRhoOff == null ? maxOff : window._fvRhoOff));
-  const cM = fullMode ? Math.max(1, i) : Math.min(i || 1, WIN_M);
-  const Rc = S.readings.slice(cStart, cStart + cM);
+  const cM = fullMode ? i : Math.min(i, WIN_M);
+  const Rc = cM > 0 ? S.readings.slice(cStart, cStart + cM) : [];
   const rSc = document.getElementById('fvReadScroll');
   if(rSc){ rSc.max = String(fullMode ? 0 : maxOff); rSc.value = String(fullMode ? 0 : rStart); rSc.disabled = fullMode || maxOff === 0; }
   const cSc = document.getElementById('fvRhoScroll');
   if(cSc){ cSc.max = String(fullMode ? 0 : maxOff); cSc.value = String(fullMode ? 0 : cStart); cSc.disabled = fullMode || maxOff === 0; }
   if(!window._fvCtrlInit){
     window._fvCtrlInit = true;
+    window._fvJumpTo = (idx, toggle = true) => {
+      const tot = S.scanIdx || 0;
+      if(idx < 0 || idx >= tot) return;
+      const nv = (toggle && window._fvSelIdx === idx) ? -1 : idx;
+      window._fvSelIdx = nv;
+      if(nv >= 0 && !window._fvFullMode){
+        const wm = window._fvWinM || 16;
+        const mx = Math.max(0, tot - wm);
+        const centered = Math.max(0, Math.min(mx, nv - Math.floor(wm / 2)));
+        const off = centered >= mx ? null : centered;
+        window._fvReadOff = off;
+        window._fvRhoOff = off;
+      }
+      requestAnimationFrame(drawFieldSide);
+    };
+    window._stepFvWin = dir => {
+      const curIdx = Math.max(0, WIN_STEPS.indexOf(window._fvWinM || 16));
+      const nextIdx = Math.max(0, Math.min(WIN_STEPS.length - 1, curIdx + (dir > 0 ? 1 : -1)));
+      window._fvFullMode = false;
+      window._fvWinM = WIN_STEPS[nextIdx];
+      const tot = S.scanIdx || 0, mx = Math.max(0, tot - window._fvWinM);
+      if(typeof window._fvSelIdx === 'number' && window._fvSelIdx >= 0 && window._fvSelIdx < tot){
+        const off = Math.max(0, Math.min(mx, window._fvSelIdx - Math.floor(window._fvWinM / 2)));
+        window._fvReadOff = off >= mx ? null : off;
+        window._fvRhoOff = off >= mx ? null : off;
+      } else {
+        if(window._fvReadOff != null) window._fvReadOff = window._fvReadOff >= mx ? null : Math.min(mx, window._fvReadOff);
+        if(window._fvRhoOff != null) window._fvRhoOff = window._fvRhoOff >= mx ? null : Math.min(mx, window._fvRhoOff);
+      }
+      requestAnimationFrame(drawFieldSide);
+    };
     window._toggleFvFull = () => { window._fvFullMode = !window._fvFullMode; requestAnimationFrame(drawFieldSide); };
-    window._onFvReadScroll = v => { const mx = Math.max(0, (S.scanIdx || 0) - WIN_M); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
-    window._onFvRhoScroll = v => { const mx = Math.max(0, (S.scanIdx || 0) - WIN_M); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvReadScroll = v => { const wm = window._fvWinM || 16; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvRhoScroll = v => { const wm = window._fvWinM || 16; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
     window.addEventListener('keydown', e => {
       if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Escape') return;
       if(typeof window._fvSelIdx !== 'number' || window._fvSelIdx < 0) return;
@@ -2475,11 +2514,12 @@ function drawFieldSide(){
       if(next === window._fvSelIdx) return;
       window._fvSelIdx = next;
       if(!window._fvFullMode){
-        const mx = Math.max(0, tot - WIN_M);
+        const wm = window._fvWinM || 16;
+        const mx = Math.max(0, tot - wm);
         const keepIn = off => {
           let cur = off == null ? mx : Math.max(0, Math.min(mx, off));
           if(next < cur) cur = next;
-          else if(next >= cur + WIN_M) cur = Math.min(mx, next - WIN_M + 1);
+          else if(next >= cur + wm) cur = Math.min(mx, next - wm + 1);
           return cur >= mx ? null : cur;
         };
         window._fvReadOff = keepIn(window._fvReadOff);
@@ -2489,8 +2529,9 @@ function drawFieldSide(){
     });
   }
   const selIdx = (typeof window._fvSelIdx === 'number' && window._fvSelIdx >= 0 && window._fvSelIdx < i && S.readings[window._fvSelIdx]) ? window._fvSelIdx : -1;
-  // 2. injected current synchronized with #fvRhoCurve window (falls back to single pulse if < 2 readings)
-  P = prepCanvas(document.getElementById('fvInj'));
+  // 2. injected current synchronized with #fvRhoCurve window (wider clear bipolar pulses; single pulse if < 2 readings)
+  const injCv = document.getElementById('fvInj');
+  P = prepCanvas(injCv);
   if(P){
     const { ctx:c, W, H } = P;
     const padT = 8, padB = 8, padR = 8, x0 = Math.min(34, Math.max(24, Math.round(W * 0.14)));
@@ -2504,51 +2545,78 @@ function drawFieldSide(){
     if(Rc.length >= 2){
       const maxI = Math.max(1, ...Rc.map(q => Math.abs((q && q.i) || 0)));
       const slotW = L / Rc.length;
-      c.lineWidth = Rc.length > 80 ? 1.1 : 1.7;
+      injCv._slots = { x0, L, slotW, startIdx: cStart, count: Rc.length };
+      Rc.forEach((q, k) => {
+        const sx = x0 + k * slotW;
+        const amp = Math.min(1, Math.abs((q && q.i) || 0) / maxI) * a;
+        const isSel = (cStart + k) === selIdx;
+        const pw = slotW * 0.34;
+        const p1 = sx + slotW * 0.04, p2 = sx + slotW * 0.52;
+        if(slotW >= 6){
+          c.fillStyle = isSel ? 'rgba(253,224,71,0.34)' : 'rgba(248,113,113,0.18)';
+          c.fillRect(p1, m - amp, pw, amp);
+          c.fillRect(p2, m, pw, amp);
+        }
+      });
+      c.lineWidth = Rc.length > 64 ? 1.2 : (Rc.length > 32 ? 1.7 : 2.3);
       c.strokeStyle = '#f87171';
       c.beginPath();
       Rc.forEach((q, k) => {
         const sx = x0 + k * slotW;
         const amp = Math.min(1, Math.abs((q && q.i) || 0) / maxI) * a;
         const isLastLive = live && (cStart + k) === i - 1;
+        const p1 = sx + slotW * 0.04, p1e = sx + slotW * 0.38;
+        const p2 = sx + slotW * 0.52, p2e = sx + slotW * 0.86;
         if(k === 0) c.moveTo(sx, m);
-        c.lineTo(sx, m - amp);
-        c.lineTo(sx + slotW * 0.34, m - amp);
-        c.lineTo(sx + slotW * 0.34, m);
-        c.lineTo(sx + slotW * 0.50, m);
-        c.lineTo(sx + slotW * 0.50, m + amp);
-        c.lineTo(sx + slotW * 0.84, m + amp);
-        c.lineTo(sx + slotW * 0.84, m);
+        c.lineTo(p1, m);
+        c.lineTo(p1, m - amp);
+        c.lineTo(p1e, m - amp);
+        c.lineTo(p1e, m);
+        c.lineTo(p2, m);
+        c.lineTo(p2, m + amp);
+        c.lineTo(p2e, m + amp);
+        c.lineTo(p2e, m);
         c.lineTo(sx + slotW, m);
         if(isLastLive){
           c.stroke();
           c.beginPath();
-          c.strokeStyle = '#fde047'; c.lineWidth = 1.6;
+          c.strokeStyle = '#fde047'; c.lineWidth = 1.7;
           const px = sx + f * slotW;
           c.moveTo(px, padT - 2); c.lineTo(px, H - padB + 2);
           c.stroke();
-          c.strokeStyle = '#f87171'; c.lineWidth = Rc.length > 80 ? 1.1 : 1.7; c.beginPath();
+          c.strokeStyle = '#f87171'; c.lineWidth = Rc.length > 64 ? 1.2 : (Rc.length > 32 ? 1.7 : 2.3); c.beginPath();
         }
       });
       c.stroke();
       if(selIdx >= cStart && selIdx < cStart + Rc.length){
         const sx = x0 + (selIdx - cStart + 0.5) * slotW;
-        c.strokeStyle = 'rgba(253,224,71,0.75)'; c.lineWidth = 1.2; c.setLineDash([3, 2]);
+        c.strokeStyle = 'rgba(253,224,71,0.9)'; c.lineWidth = 1.5; c.setLineDash([3, 2]);
         c.beginPath(); c.moveTo(sx, padT - 2); c.lineTo(sx, H - padB + 2); c.stroke(); c.setLineDash([]);
       }
+      if(!injCv._pickBound){
+        injCv._pickBound = true; injCv.style.cursor = 'pointer';
+        injCv.addEventListener('pointerdown', e => {
+          const sl = injCv._slots; if(!sl || !sl.count) return;
+          const [lx] = SCR.at(e, injCv);
+          if(lx < sl.x0 || lx > sl.x0 + sl.L) return;
+          const k = Math.max(0, Math.min(sl.count - 1, Math.floor((lx - sl.x0) / sl.slotW)));
+          if(window._fvJumpTo) window._fvJumpTo(sl.startIdx + k, true);
+        });
+      }
     } else {
+      injCv._slots = null;
       const wave = lim => { c.beginPath(); c.moveTo(x0, m); for(let k = 0; k < 4; k++){ const [t, v] = pts[k], e = Math.min(lim, pts[k + 1][0]); if(t > lim) break; c.lineTo(x0 + t * L, m - v * a); c.lineTo(x0 + e * L, m - v * a); } c.stroke(); };
-      c.lineWidth = 2; c.strokeStyle = '#7f1d1d'; wave(1);
-      if(live){ c.lineWidth = 2.6; c.strokeStyle = '#f87171'; wave(f); c.strokeStyle = '#fde047'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 + f * L, padT - 2); c.lineTo(x0 + f * L, H - padB + 2); c.stroke(); }
+      c.lineWidth = 2.4; c.strokeStyle = '#991b1b'; wave(1);
+      if(live){ c.lineWidth = 3.0; c.strokeStyle = '#f87171'; wave(f); c.strokeStyle = '#fde047'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0 + f * L, padT - 2); c.lineTo(x0 + f * L, H - padB + 2); c.stroke(); }
     }
     c.restore();
   }
-  // 3. the last readings, log scale, coloured like the section (click any bar to inspect its value underneath)
+  // 3. the last readings, log scale, coloured like the section (click any bar to inspect & jump other curves)
   const fvCv = document.getElementById('fvRead');
   P = prepCanvas(fvCv);
   if(P){
     const { ctx:c, W, H } = P;
-    const startIdx = rStart, R = S.readings.slice(rStart, rStart + rM);
+    const startIdx = rStart, R = rM > 0 ? S.readings.slice(rStart, rStart + rM) : [];
     let loR = 10, hiR = 1000;
     if(R.length){
       let mn = Infinity, mx = -Infinity;
@@ -2571,9 +2639,13 @@ function drawFieldSide(){
       c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, yy); c.lineTo(W - padR, yy); c.stroke();
       c.fillStyle = '#94a3b8'; c.fillText(fmtTick(v), x0 - 5, Math.max(padT + 2, Math.min(H - padB, yy + 3)));
     });
-    const slots = Math.max(1, R.length || 12);
+    const slots = R.length ? Math.max(12, R.length) : 12;
     const bw = L / slots;
     fvCv._bars = { x0, L, M: slots, bw, startIdx, count: R.length };
+    if(!R.length){
+      c.fillStyle = '#64748b'; c.font = '700 11.5px system-ui'; c.textAlign = 'center'; c.direction = 'rtl';
+      c.fillText('في انتظار بدء المسح...', x0 + L / 2, padT + plotH / 2 + 4);
+    }
     R.forEach((q, k) => {
       const gap = bw >= 10 ? 2 : (bw >= 5 ? 1 : 0.4);
       const bx = x0 + k * bw + gap / 2, by = Y(q.rho), bh = Math.max(2, H - padB - by), wBar = Math.max(1.2, bw - gap);
@@ -2601,8 +2673,7 @@ function drawFieldSide(){
       fvCv.addEventListener('pointerdown', e => {
         const idx = pickAt(e);
         if(idx < 0) return;
-        window._fvSelIdx = (window._fvSelIdx === idx) ? -1 : idx;
-        requestAnimationFrame(drawFieldSide);
+        if(window._fvJumpTo) window._fvJumpTo(idx, true);
       });
       fvCv.addEventListener('pointermove', e => {
         fvCv.style.cursor = pickAt(e) >= 0 ? 'pointer' : 'default';
@@ -2690,8 +2761,7 @@ function drawFieldSide(){
           const [lx] = SCR.at(e, rcCv);
           let best = ps[0], bd = 1e9;
           ps.forEach(p => { const d = Math.abs(p.x - lx); if(d < bd){ bd = d; best = p; } });
-          window._fvSelIdx = (window._fvSelIdx === best.idx) ? -1 : best.idx;
-          requestAnimationFrame(drawFieldSide);
+          if(window._fvJumpTo) window._fvJumpTo(best.idx, true);
         });
       }
     }
@@ -8809,7 +8879,7 @@ function openModal(id){
         <button onclick="openSettings('colors')" class="btn btn-sky" style="margin-inline-start:auto">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
       </div>
       <div style="flex:1;min-height:0;display:flex;gap:8px;align-items:stretch">
-        <div id="tmCutPanel" style="display:${S.tomoMode==='3d'?'flex':'none'};flex-direction:column;gap:5px;width:168px;flex-shrink:0;padding:6px 8px;border-radius:10px;background:rgba(8,20,42,.95);border:1px solid rgba(56,189,248,.42);font-size:11px;overflow-y:auto">
+        <div id="tmCutPanel" style="display:${S.tomoMode==='3d'?'flex':'none'};flex-direction:column;gap:5px;width:168px;flex-shrink:0;padding:6px 8px;border-radius:0;background:transparent;border:none;font-size:11px;overflow-y:auto">
           <b style="color:#fde047;font-size:12px;text-align:center">✂️ قص المجسم 3D</b>
           <label style="display:flex;flex-direction:column;gap:3px;color:#fda4af;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>قطع X</span><span id="tmCutXv" class="mono" style="color:#fff">${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}%</span></span>
@@ -8837,10 +8907,10 @@ function openModal(id){
             <small style="color:#94a3b8;font-weight:600">لرؤية الهدف بالداخل</small>
           </label>
           <button id="tmAlphaTog" type="button" class="btn" style="padding:3px 6px;min-height:28px;font-size:10.5px;width:100%" onclick="const solid=(S.volAlpha??0.56)<0.95;S.volAlpha=solid?1:0.56;const p=Math.round(S.volAlpha*100);const e=document.getElementById('tmAlpha'),v=document.getElementById('tmAlphav');if(e)e.value=p;if(v)v.textContent=p+'%';this.textContent=solid?'⬛ مصمت ⇄ شفاف':'👁️ شفاف ⇄ مصمت';drawTomoCanvas();">${(S.volAlpha!=null?S.volAlpha:0.56)<0.95?'👁️ شفاف ⇄ مصمت':'⬛ مصمت ⇄ شفاف'}</button>
-          <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:auto" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;S.volAlpha=.56;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});const ae=document.getElementById('tmAlpha'),av=document.getElementById('tmAlphav');if(ae)ae.value=56;if(av)av.textContent='56%';drawTomoCanvas();">↺ الكل 100%</button>
+          <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:4px" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;S.volAlpha=.56;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});const ae=document.getElementById('tmAlpha'),av=document.getElementById('tmAlphav');if(ae)ae.value=56;if(av)av.textContent='56%';drawTomoCanvas();">↺ الكل 100%</button>
         </div>
         <div style="flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'default'}"></canvas></div>
-        <div id="tmColorPanel" style="display:flex;flex-direction:column;gap:6px;width:168px;flex-shrink:0;padding:6px 8px;border-radius:10px;background:rgba(8,20,42,.95);border:1px solid rgba(251,191,36,.42);font-size:11px;overflow-y:auto">
+        <div id="tmColorPanel" style="display:flex;flex-direction:column;gap:6px;width:168px;flex-shrink:0;padding:6px 8px;border-radius:0;background:transparent;border:none;font-size:11px;overflow-y:auto">
           <b style="color:#7dd3fc;font-size:12px;text-align:center">🎨 الألوان والتدرج</b>
           <label style="display:flex;flex-direction:column;gap:3px;color:#fde047;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">${(S.colorCfg&&S.colorCfg.count)||12}</span></span>
@@ -8865,7 +8935,7 @@ function openModal(id){
             <input data-ar="alpha" type="range" min="15" max="100" step="1" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="window._setVolAlpha(this.value/100)" style="width:100%">
             <small style="color:#94a3b8;font-weight:600">لرؤية الهدف بالداخل</small>
           </label>
-          <button type="button" class="btn btn-sky" style="padding:4px 6px;min-height:28px;font-size:10.5px;margin-top:auto" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي ERT-4000</button>
+          <button type="button" class="btn btn-sky" style="padding:4px 6px;min-height:28px;font-size:10.5px;margin-top:4px" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي ERT-4000</button>
         </div>
       </div>
       <div class="row" style="justify-content:space-between;flex-wrap:wrap;font-size:10.5px">
