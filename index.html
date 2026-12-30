@@ -3791,7 +3791,7 @@ function flyToSavedPin(id){
   showPinCard(id);
 }
 function deleteSavedPin(id){
-  if(!confirm('حذف هذا الدبوس من المحفوظات؟')) return;
+  if(!confirm(typeof L10N!=='undefined'&&L10N.txt?L10N.txt('حذف هذا الدبوس من المحفوظات؟'):'حذف هذا الدبوس من المحفوظات؟')) return;
   setSavedPins(getSavedPins().filter(p => p.id !== id));
   if(gmSelectedPinId === id) closePinCard();
   if(S.openModalId === 'saved_pins') openModal('saved_pins');
@@ -11136,7 +11136,7 @@ function renderLangPicker(wrapId, currentLang, onPick){
   m.setAttribute('data-wrap', wrapId);
   const codes = getSortedLangCodes();
   m.innerHTML = `
-    <input type="search" class="lang-search" placeholder="🔍 Search language / بحث..." autocomplete="off">
+    <input type="search" class="lang-search" placeholder="🔍 Search language..." autocomplete="off">
     <div class="lang-list">
       ${codes.map(code => {
         const nat = langDisplayName(code);
@@ -13722,7 +13722,7 @@ window.OSK = (() => {
   };
   const toggleVoice = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if(!SR){ if(typeof toast === 'function') toast('الإملاء الصوتي غير مدعوم في هذا المتصفح'); return; }
+    if(!SR){ if(typeof toast === 'function') toast(typeof L10N!=='undefined'&&L10N.txt?L10N.txt('الإملاء الصوتي غير مدعوم في هذا المتصفح'):'الإملاء الصوتي غير مدعوم في هذا المتصفح'); return; }
     if(listening){ try{ recog?.stop(); }catch(_){} listening = false; render(); return; }
     try {
       recog = new SR();
@@ -15489,7 +15489,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
       h.className = `dock-rz dock-rz-${edge}`;
       h.id = `drwRz_${edge}`;
       h.style.zIndex = '1506';
-      h.title = 'اسحب لتغيير حجم مربع التحكم من 3 جهات';
+      h.title = (typeof L10N!=='undefined'&&L10N.txt)?L10N.txt('اسحب لتغيير حجم مربع التحكم من 3 جهات'):'اسحب لتغيير حجم مربع التحكم من 3 جهات';
       let st = null;
       h.addEventListener('pointerdown', e => {
         if(e.button) return;
@@ -15860,7 +15860,7 @@ async function winDesktopToggle(key, val){
       if(msg) msg.textContent = '⚠️ خطأ: ' + (e.message || e);
     }
   } else if(msg){
-    msg.textContent = '✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE';
+    msg.textContent = typeof L10N!=='undefined'&&L10N.txt?L10N.txt('✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE'):'✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE';
   }
 }
 async function winPowerAction(mode){
@@ -16655,7 +16655,7 @@ async function shareSavedSurveyFile(idx){
   const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `${safeName}.ert.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
   try{ await navigator.clipboard.writeText(summary); }catch(_){}
-  if(confirm('تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟')){
+  if(confirm(typeof L10N!=='undefined'&&L10N.txt?L10N.txt('تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟'):'تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟')){
     window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
   }
 }
@@ -18483,6 +18483,13 @@ const SND = (() => {
     if(p && !p.hidden && !p.contains(e.target) && !e.target.closest('[data-snd-btn]')) p.hidden = true; });
   document.addEventListener('keydown', e => { const p = document.getElementById('sndPanel'); if(e.key === 'Escape' && p) p.hidden = true; });
   new MutationObserver(paintUi).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+  const _locMapAria = () => {
+    const isA = (document.documentElement.lang || 'ar').startsWith('ar');
+    document.querySelectorAll('canvas.maplibregl-canvas[aria-label]').forEach(el => el.setAttribute('aria-label', isA ? 'الخريطة' : 'Map'));
+    document.querySelectorAll('.maplibregl-marker[aria-label]').forEach(el => el.setAttribute('aria-label', isA ? 'علامة على الخريطة' : 'Map marker'));
+  };
+  new MutationObserver(_locMapAria).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+  setTimeout(_locMapAria, 1200);
   paintUi();
   return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, duck: k => { if(master) master.gain.setTargetAtTime(level() * k, ctx.currentTime, .05); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
@@ -57808,6 +57815,7 @@ const L10N = (() => {
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   Object.assign(EN, {"🔍 بحث": "🔍 Search", "🤖 المساعد": "🤖 Assistant", "ابحث أو اسأل...": "Search or ask...", "إغلاق الويندوز / إعادة تشغيل / تحديث": "Windows Shut down / Restart / Update", "حالة اتصال الميكروكنترولر ولمبتي الإرسال والاستقبال TX / RX": "Microcontroller connection & TX / RX LED status", "إعدادات البطارية والطاقة": "Battery & Power Settings", "بحث ذكي في جميع الصفحات والأدوات": "Smart search across all pages & tools", "المساعد الذكي AI": "Smart AI Assistant", "شاشة كاملة / تصغير": "Fullscreen / Restore", "شاشة كاملة / تصغير (Windows)": "Fullscreen / Restore (Windows)", "(ق{})": "(E{})", "🛠️ أدوات الخريطة والمربع والعرض السريعة": "🛠️ Quick Map, Grid & Display Tools", "🗺️ تفعيل / إيقاف الخريطة": "🗺️ Toggle Map On / Off", "🔄 قلب الخريطة (العمق)": "🔄 Flip Map (Depth)", "▦ إعدادات المربع 3D": "▦ 3D Grid Settings", "🎨 تبديل نظام الألوان": "🎨 Switch Color Palette", "🔌 الاتصالات والجهاز": "🔌 Communications & Device", "💾 الملفات المحفوظة والتصدير": "💾 Saved Files & Export", "⊞ كامل المصفوفة": "⊞ Full Array", "منحنى المقاومات (Ω·m)": "Resistivity Curve (Ω·m)", "⏮ رجوع": "⏮ Prev", "تقدم ⏭": "Next ⏭", "تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة": "Decrease or increase visible curves & pulses", "تقليل العدد (توسيع النبضات)": "Decrease count (wider pulses)", "اكتب عدد القراءات والنبضات الظاهرة": "Enter visible readings & pulses count", "زيادة العدد": "Increase count", "إظهار منحنى المصفوفة بالكامل أو العرض الحالي": "Show full array curve or current window", "تحريك منحنى المقاومات ومنحنى الحقن معاً": "Scroll resistivity & injection curves together", "تحريك أعمدة القراءة": "Scroll reading bars", "الرجوع خطوة للخلف": "Step backward", "إيقاف مؤقت أو تشغيل العرض": "Pause or play animation", "التقدم خطوة للأمام": "Step forward", "طريقة المسح": "Survey Method", "📐 المصفوفة الآن:": "📐 Active array:", "🔊 صوت": "🔊 Sound", "🔇 كتم": "🔇 Mute", "صوت حركة الأقطاب": "Electrode movement sound", "مصدر الخريطة والصور القديمة": "Map Source & Historical Imagery", "تثبيت الموقع / متابعة بالبوصلة": "Lock Location / Follow Compass", "موازاة الخريطة مع الخط": "Align Map to Survey Line", "تدوير يسار (2D / 3D)": "Rotate Left (2D / 3D)", "تدوير يمين (2D / 3D)": "Rotate Right (2D / 3D)", "تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة": "Toggle Section Size: Expand / 50/50 / Expand Map", "تبديل تدرج الألوان": "Switch Color Gradient", "إعدادات الألوان وعدد الدرجات (5 إلى 64)": "Color settings & levels (5 to 64)", "اضغط للتصغير أو التكبير": "Click to collapse or expand", "تصغير / تكبير": "Collapse / Expand", "إخفاء": "Hide", "كبريتيدات/معادن موصلة": "Sulfides / Conductive Minerals", "تمعدن/عرق معدني": "Mineralization / Ore Vein", "تحول صخري/رطوبة": "Alteration / Moisture", "رمال صحراوية/حطام": "Desert Sand / Debris", "صخر متشقق": "Fractured Rock", "صخر مضيف/جاف": "Dry Host Rock", "عرق كوارتز": "Quartz Vein", "كوارتز/عرق ذهب": "Quartz / Gold Vein", "عرق ذهب حر/فراغ": "Free Gold Vein / Void", "ذهب وكوارتز / معادن": "Gold & Quartz / Minerals", "{} ({}%)": "{} ({}%)", "{}: {} ({}%)": "{}: {} ({}%)", "{} • {} ({})": "{} • {} ({})", "{} • {} • {}": "{} • {} • {}"});
   Object.assign(EN, {"شاشة كاملة": "Fullscreen", "📏 الأطوال ({} قطب • {} m):": "📏 Lengths ({} electrodes • {} m):", "▲ الأقطاب الثابتة (فوق):": "▲ Fixed electrodes (top):", "لا يوجد قطب ثابت — كل الأقطاب تتحرك بالتساوي": "No fixed electrode — all electrodes move equally", "⇄ المتغيرة: A، M، N، B": "⇄ Moving: A, M, N, B", "سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)": "Log all electrodes A, B, M, and N in order (without clearing)", "📘 قانون المقاومة الظاهرية والمقاومة الكهربائية": "📘 Apparent Resistivity & Electrical Resistance Law", ": المقاومة الظاهرية (Ω·m)": ": Apparent resistivity (Ω·m)", ": المعامل الهندسي (m)": ": Geometric factor (m)", ": فرق الجهد M−N (V)": ": Voltage difference M−N (V)", ": شدة التيار A−B (A)": ": Current intensity A−B (A)", ": المقاومة المقاسة (Ω)": ": Measured resistance (Ω)", ": المسافة = {} m": ": Spacing = {} m", "📐 المعامل الهندسي (K) للمصفوفة المختارة": "📐 Geometric Factor (K) for Selected Array", "قانون عام يغطي جميع المصفوفات (Wenner / Dipole / Schlumberger / Gradient)": "General law covering all arrays (Wenner / Dipole / Schlumberger / Gradient)", "▶ عند a={}m: يُحسب لكل قراءة حسب نوعها (a = {}) m • العمق: حسب المصفوفة الفعّالة": "▶ At a={}m: computed per reading by array type (a = {}) m • Depth: per active array", "▶ عند a=#m: يُحسب لكل قراءة حسب نوعها (a = #) m • العمق: حسب المصفوفة الفعّالة": "▶ At a=#m: computed per reading by array type (a = #) m • Depth: per active array", "القانون العام (4 أقطاب): K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)": "General 4-electrode law: K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)", "⚙️ وضع تشغيل النظام: 🧪 نظام المحاكاة": "⚙️ Operating Mode: 🧪 Simulation Mode", "⚙️ وضع تشغيل النظام: 🏭 نظام التشغيل الكامل": "⚙️ Operating Mode: 🏭 Full Operational Mode", "محاكاة وتدريب": "Simulation & Training", "تشغيل فعلي": "Live Operation", "🧪 نظام المحاكاة (Simulation)": "🧪 Simulation Mode", "🏭 نظام التشغيل الكامل (Operational)": "🏭 Full Operational Mode", "يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.": "Uses an approximate subsurface model for simulation, training, and field planning without connected hardware.", "الألوان والتدرج (5–64)": "Colors & Gradient (5–64)", "اختيار نظام الألوان (ERT-4000/RES2D/Surfer/Zond/Rainbow/Thermal) وعدد الألوان والتداخل والمدى": "Select color palette (ERT-4000/RES2D/Surfer/Zond/Rainbow/Thermal), levels, overlap, and range", "البطارية والطاقة": "Battery & Power", "إظهار البطارية جنب الساعة، اختيار الشكل، حد التنبيه وتوفير الطاقة": "Show battery next to clock, pick style, alert threshold, and power saving", "لوحة المفاتيح": "Keyboard", "اللغة والتخطيط والحجم وطريقة الظهور": "Language, layout, size, and display style", "إعدادات الماوس": "Mouse Settings", "التمرير والتكبير وحساسية السحب والمؤشر": "Scrolling, zooming, drag sensitivity, and pointer", "اختر طريقة الحقن لعرض الرسم المتحرك الكامل وسجل القيم والقوانين الهندسية بشكل واضح ومكبّر.": "Choose an injection method to view the full animation, readings log, and geometric laws enlarged clearly.", "توزيع الأقطاب ومسار المسح والقيود العملية لكل طريقة": "Electrode layout, scan path, and practical limits for each method", "💾 تحديث أوفلاين من فلاشة USB أو ملف محلي": "💾 Offline Update from USB Flash Drive or Local File", "اختر ملف التحديث الموجود على الفلاشة أو على الجهاز لتطبيقه مباشرة بدون إنترنت.": "Select the update file on your USB flash drive or device to apply offline without internet.", "📂 اختيار ملف التحديث من الفلاشة / الجهاز": "📂 Choose Update File from USB / Device", "تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد": "Switch between 3D volume and 2D section", "إظهار أو إخفاء خطي القياس X/Z": "Show or hide X/Z caliper lines", "⇄ عكس": "⇄ Reverse", "تغيير نظام عرض الألوان (ERT-4000 / RES2D / Surfer / Zond / Rainbow / Thermal)": "Switch color palette (ERT-4000 / RES2D / Surfer / Zond / Rainbow / Thermal)", "🎨 الألوان ({})": "🎨 Colors ({})", "⛶ شاشة كاملة": "⛶ Fullscreen", "تكبير الاستوديو لشاشة كاملة أو تصغيره": "Maximize or restore Imaging Studio", "✂️ قص المجسم": "✂️ Cut Volume", "يمين ← يسار": "Right → Left", "قدام ← ورا": "Front → Back", "فوق ← تحت": "Top → Bottom"});
+  Object.assign(EN, {"🔵 جاري تحديد الموقع GPS (أونلاين 🌐)...": "🔵 Acquiring GPS location (Online 🌐)...", "🔌 الحقن + 📈 منحنى المقاومات": "🔌 Injection + 📈 Resistivity Curve", "✂️ قص": "✂️ Cut", "إظهار لوحة قص 3D": "Show 3D cut panel", "🎨 ألوان": "🎨 Colors", "إظهار لوحة الألوان": "Show color panel", "اسحب الفاصل الأوسط لأعلى أو لأسفل لتغيير ارتفاع المنحنيات (نقر مزدوج = افتراضي)": "Drag the middle divider up/down to resize curves (double-click = default)", "اسحب الفاصل الرأسي يميناً أو يساراً لتغيير عرض الحقن والقراءة (نقر مزدوج = افتراضي)": "Drag the vertical divider left/right to resize injection/reading width (double-click = default)", "اسحب لتغيير حجم مربع التحكم من 3 جهات": "Drag to resize Control drawer from 3 sides", "حذف هذا الدبوس من المحفوظات؟": "Delete this pin from saved items?", "الإملاء الصوتي غير مدعوم في هذا المتصفح": "Voice dictation is not supported in this browser", "✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE": "✅ Preference saved — applied automatically inside the Windows .EXE app", "تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟": "Survey file (.ert.json) downloaded and summary copied.\nOpen WhatsApp to send the summary now?", "هل تريد حقاً إيقاف تشغيل جهاز الويندوز الآن؟ (سيتم إغلاق البرنامج والجهاز)": "Shut down the Windows device now? (The app and device will close)", "هل تريد حقاً إعادة تشغيل جهاز الويندوز الآن؟": "Restart the Windows device now?"});
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k] });
     else { plain.set(k, EN[k]); const n = k.replace(num, '#'); if(n !== k && !numbered.has(n)) numbered.set(n, EN[k]); }
