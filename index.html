@@ -1782,11 +1782,8 @@ const SCR = (() => {
       <div id="miniSec" class="mini-sec">
         <div class="mini-sec-h">
           <div class="row" style="gap:5px;flex-wrap:wrap">
-            <button onclick="setMiniHeightPct(60)" data-i18n="expSec" class="btn">⏶ توسيع الشكل</button>
-            <button onclick="setMiniHeightPct(42)" class="btn">⚖️ 50/50</button>
-            <button onclick="setMiniHeightPct(18)" data-i18n="expMap" class="btn">⏷ توسيع الخريطة</button>
-            <button id="ms-2d" data-i18n="sec2d" onclick="setMiniMode('2d')" class="btn on">📊 مقطع 2D</button>
-            <button id="ms-3d" data-i18n="mod3d" onclick="setMiniMode('3d')" class="btn btn-purp">🧊 مجسم 3D</button>
+            <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
+            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل بين المقطع الثنائي 2D والمجسم الثلاثي 3D">📊 مقطع 2D ⇄ 3D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
             <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
@@ -5826,10 +5823,22 @@ function updateCalReadout(){
   const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
 }
 
+window._miniHtIdx = 1;
+function cycleMiniHeight(){
+  const steps = [[60, '⏶ توسيع الشكل'], [42, '⚖️ 50/50'], [18, '⏷ توسيع الخريطة']];
+  window._miniHtIdx = ((window._miniHtIdx ?? 1) + 1) % steps.length;
+  const [pct, lbl] = steps[window._miniHtIdx];
+  setMiniHeightPct(pct);
+  const b = document.getElementById('ms-size-tog'); if(b) b.textContent = lbl;
+}
 function setMiniMode(m){
   S.miniMode = m;
-  document.getElementById('ms-2d').classList.toggle('on', m === '2d');
-  document.getElementById('ms-3d').classList.toggle('on', m === '3d');
+  const b = document.getElementById('ms-mode-tog');
+  if(b){
+    b.classList.toggle('on', true);
+    b.classList.toggle('btn-purp', m === '3d');
+    b.textContent = m === '3d' ? '🧊 مجسم 3D ⇄ 2D' : '📊 مقطع 2D ⇄ 3D';
+  }
   const mc = document.getElementById('miniSecCanvas');
   if(mc) mc.style.cursor = m === '2d' ? 'crosshair' : 'default';
   drawMiniSection();
@@ -6652,7 +6661,12 @@ window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews();
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
 function setTomoMode(m){
   S.tomoMode = m;
-  ['2d','3d'].forEach(k => { const b = document.getElementById('tm-' + k); if(b) b.classList.toggle('on', k === m); });
+  const b = document.getElementById('tm-mode-tog');
+  if(b){
+    b.classList.toggle('on', true);
+    b.classList.toggle('btn-purp', m === '3d');
+    b.textContent = m === '3d' ? '🧊 مجسم 3D ⇄ 2D' : '📊 مقطع 2D ⇄ 3D';
+  }
   const cp = document.getElementById('tmCutPanel'); if(cp) cp.style.display = m === '3d' ? 'flex' : 'none';
   drawTomoCanvas();
 }
@@ -8510,8 +8524,7 @@ function openModal(id){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
     b.innerHTML = `<div class="tomo-fill" style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
       <div class="row" style="flex-wrap:wrap;gap:5px">
-        <button id="tm-3d" onclick="setTomoMode('3d')" class="btn btn-purp ${S.tomoMode==='3d'?'on':''}">🧊 مجسم 3D</button>
-        <button id="tm-2d" onclick="setTomoMode('2d')" class="btn ${S.tomoMode==='2d'?'on':''}">📊 مقطع 2D</button>
+        <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D ⇄ 2D':'📊 مقطع 2D ⇄ 3D'}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
         <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
@@ -8547,10 +8560,7 @@ function openModal(id){
             <input id="tmAlpha" type="range" min="15" max="100" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('tmAlphav').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
             <small style="color:#94a3b8;font-weight:600">لرؤية الهدف بالداخل</small>
           </label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
-            <button type="button" class="btn" style="padding:2px 0;min-height:26px;font-size:10px" onclick="S.volAlpha=.56;document.getElementById('tmAlpha').value=56;document.getElementById('tmAlphav').textContent='56%';drawTomoCanvas();">👁️ شفاف</button>
-            <button type="button" class="btn" style="padding:2px 0;min-height:26px;font-size:10px" onclick="S.volAlpha=1;document.getElementById('tmAlpha').value=100;document.getElementById('tmAlphav').textContent='100%';drawTomoCanvas();">⬛ مصمت</button>
-          </div>
+          <button id="tmAlphaTog" type="button" class="btn" style="padding:3px 6px;min-height:28px;font-size:10.5px;width:100%" onclick="const solid=(S.volAlpha??0.56)<0.95;S.volAlpha=solid?1:0.56;const p=Math.round(S.volAlpha*100);const e=document.getElementById('tmAlpha'),v=document.getElementById('tmAlphav');if(e)e.value=p;if(v)v.textContent=p+'%';this.textContent=solid?'⬛ مصمت ⇄ شفاف':'👁️ شفاف ⇄ مصمت';drawTomoCanvas();">${(S.volAlpha!=null?S.volAlpha:0.56)<0.95?'👁️ شفاف ⇄ مصمت':'⬛ مصمت ⇄ شفاف'}</button>
           <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:auto" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;S.volAlpha=.56;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});const ae=document.getElementById('tmAlpha'),av=document.getElementById('tmAlphav');if(ae)ae.value=56;if(av)av.textContent='56%';drawTomoCanvas();">↺ الكل 100%</button>
         </div>
         <div style="flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'default'}"></canvas></div>
