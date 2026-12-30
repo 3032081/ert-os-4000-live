@@ -1784,7 +1784,7 @@ const SCR = (() => {
         <div class="mini-sec-h">
           <div class="row" style="gap:5px;flex-wrap:wrap">
             <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
-            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل بين المقطع الثنائي 2D والمجسم الثلاثي 3D">📊 مقطع 2D ⇄ 3D</button>
+            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل بين المقطع الثنائي 2D والمجسم الثلاثي 3D">📊 مقطع 2D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
             <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const tc=document.getElementById('tm-cal');if(tc)tc.classList.toggle('on',S.calOn);drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
@@ -1798,7 +1798,24 @@ const SCR = (() => {
             <button id="btnColorCfg" onclick="openSettings('colors')" class="btn" style="border-color:#fbbf24;color:#fef08a;padding:4px 8px" title="إعدادات الألوان وعدد الدرجات (5 إلى 64)">🎨 عدد الألوان</button>
           </div>
         </div>
-        <canvas id="miniSecCanvas" style="touch-action:none;cursor:crosshair"></canvas>
+        <div id="miniSecRow" style="flex:1;min-height:0;display:flex;gap:5px;align-items:stretch;width:100%">
+          <div id="msCutPanel" style="display:none;flex-direction:column;gap:3px;width:128px;flex-shrink:0;padding:4px 6px;border-radius:8px;background:rgba(8,20,42,.95);border:1px solid rgba(56,189,248,.42);font-size:10px;overflow-y:auto">
+            <b style="color:#fde047;font-size:10.5px;text-align:center">✂️ قص 3D</b>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fda4af;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع X</span><span data-sv="xv" class="mono" style="color:#fff">100%</span></span><input data-sr="x" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('x',this.value/100)" style="width:100%"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع Y</span><span data-sv="yv" class="mono" style="color:#fff">100%</span></span><input data-sr="y" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('y',this.value/100)" style="width:100%"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قص Z</span><span data-sv="zv" class="mono" style="color:#fff">100%</span></span><input data-sr="z" type="range" min="20" max="100" value="100" oninput="window._setVolSlice('z',this.value/100)" style="width:100%"></label>
+            <button type="button" class="btn btn-gold" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:auto" onclick="window._setVolSlice('all',1)">↺ الكل 100%</button>
+          </div>
+          <canvas id="miniSecCanvas" style="flex:1;min-width:0;touch-action:none;cursor:crosshair"></canvas>
+          <div id="msColorPanel" style="display:none;flex-direction:column;gap:3px;width:138px;flex-shrink:0;padding:4px 6px;border-radius:8px;background:rgba(8,20,42,.95);border:1px solid rgba(251,191,36,.42);font-size:10px;overflow-y:auto">
+            <b style="color:#7dd3fc;font-size:10.5px;text-align:center">🎨 الألوان</b>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">12</span></span><input data-cr="count" type="range" min="5" max="64" step="1" value="12" oninput="window._setColOpt('count',+this.value)" style="width:100%"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#7dd3fc;font-weight:800"><span style="display:flex;justify-content:space-between"><span>نعومة/تداخل</span><span data-cv="blend" class="mono" style="color:#fff">90%</span></span><input data-cr="blend" type="range" min="0" max="100" step="5" value="90" oninput="window._setColOpt('blend',+this.value)" style="width:100%"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>تباين Gamma</span><span data-cv="gamma" class="mono" style="color:#fff">1</span></span><input data-cr="gamma" type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="window._setColOpt('gamma',+this.value)" style="width:100%"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fbbf24;font-weight:800"><span style="display:flex;justify-content:space-between"><span>شفافية الغلاف</span><span data-av="alpha" class="mono" style="color:#fff">56%</span></span><input data-ar="alpha" type="range" min="15" max="100" step="1" value="56" oninput="window._setVolAlpha(this.value/100)" style="width:100%"></label>
+            <button type="button" class="btn btn-sky" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:auto" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -5918,14 +5935,69 @@ function cycleMiniHeight(){
   setMiniHeightPct(pct);
   const b = document.getElementById('ms-size-tog'); if(b) b.textContent = lbl;
 }
+window._syncSidePanels = () => {
+  const cfg = S.colorCfg || { count:12, blend:90, gamma:1 };
+  const sX = Math.round((S.volSliceX != null ? S.volSliceX : 1) * 100);
+  const sY = Math.round((S.volSliceY != null ? S.volSliceY : 1) * 100);
+  const sZ = Math.round((S.volSliceZ != null ? S.volSliceZ : 1) * 100);
+  const al = Math.round((S.volAlpha != null ? S.volAlpha : 0.56) * 100);
+  document.querySelectorAll('[data-sr="x"]').forEach(e => e.value = sX);
+  document.querySelectorAll('[data-sr="y"]').forEach(e => e.value = sY);
+  document.querySelectorAll('[data-sr="z"]').forEach(e => e.value = sZ);
+  document.querySelectorAll('[data-sv="xv"]').forEach(e => e.textContent = sX + '%');
+  document.querySelectorAll('[data-sv="yv"]').forEach(e => e.textContent = sY + '%');
+  document.querySelectorAll('[data-sv="zv"]').forEach(e => e.textContent = sZ + '%');
+  document.querySelectorAll('[data-cr="count"]').forEach(e => e.value = cfg.count);
+  document.querySelectorAll('[data-cv="count"]').forEach(e => e.textContent = cfg.count);
+  document.querySelectorAll('[data-cr="blend"]').forEach(e => e.value = cfg.blend);
+  document.querySelectorAll('[data-cv="blend"]').forEach(e => e.textContent = cfg.blend + '%');
+  document.querySelectorAll('[data-cr="gamma"]').forEach(e => e.value = cfg.gamma);
+  document.querySelectorAll('[data-cv="gamma"]').forEach(e => e.textContent = cfg.gamma);
+  document.querySelectorAll('[data-ar="alpha"]').forEach(e => e.value = al);
+  document.querySelectorAll('[data-av="alpha"]').forEach(e => e.textContent = al + '%');
+  const te = document.getElementById('tmAlpha'), tv = document.getElementById('tmAlphav');
+  if(te) te.value = al; if(tv) tv.textContent = al + '%';
+  const tog = document.getElementById('tmAlphaTog');
+  if(tog) tog.textContent = al < 95 ? '👁️ شفاف ⇄ مصمت' : '⬛ مصمت ⇄ شفاف';
+  ['X','Y','Z'].forEach((A, idx) => {
+    const val = [sX, sY, sZ][idx];
+    const ie = document.getElementById('tmCut' + A), iv = document.getElementById('tmCut' + A + 'v');
+    if(ie) ie.value = val; if(iv) iv.textContent = val + '%';
+  });
+};
+window._setVolSlice = (axis, val) => {
+  if(axis === 'all'){ S.volSliceX = 1; S.volSliceY = 1; S.volSliceZ = 1; }
+  else if(axis === 'x') S.volSliceX = val;
+  else if(axis === 'y') S.volSliceY = val;
+  else if(axis === 'z') S.volSliceZ = val;
+  window._syncSidePanels();
+  if(typeof drawMiniSection === 'function') drawMiniSection();
+  if(typeof drawTomoCanvas === 'function') drawTomoCanvas();
+};
+window._setVolAlpha = (val) => {
+  S.volAlpha = Math.max(0.15, Math.min(1, +val || 0.56));
+  try{ localStorage.setItem('ert_vol_alpha_v1', S.volAlpha.toFixed(2)); }catch(_){}
+  window._syncSidePanels();
+  if(typeof drawMiniSection === 'function') drawMiniSection();
+  if(typeof drawTomoCanvas === 'function') drawTomoCanvas();
+};
+window._setColOpt = (k, v) => {
+  if(typeof COLOR_UI !== 'undefined' && COLOR_UI.setCfg){ const o = {}; o[k] = v; COLOR_UI.setCfg(o); }
+  window._syncSidePanels();
+  if(typeof drawMiniSection === 'function') drawMiniSection();
+  if(typeof drawTomoCanvas === 'function') drawTomoCanvas();
+};
 function setMiniMode(m){
   S.miniMode = m;
   const b = document.getElementById('ms-mode-tog');
   if(b){
     b.classList.toggle('on', true);
     b.classList.toggle('btn-purp', m === '3d');
-    b.textContent = m === '3d' ? '🧊 مجسم 3D ⇄ 2D' : '📊 مقطع 2D ⇄ 3D';
+    b.textContent = m === '3d' ? '🧊 مجسم 3D' : '📊 مقطع 2D';
   }
+  const cp = document.getElementById('msCutPanel'); if(cp) cp.style.display = m === '3d' ? 'flex' : 'none';
+  const cl = document.getElementById('msColorPanel'); if(cl) cl.style.display = m === '3d' ? 'flex' : 'none';
+  if(m === '3d') window._syncSidePanels();
   const mc = document.getElementById('miniSecCanvas');
   if(mc) mc.style.cursor = m === '2d' ? 'crosshair' : 'default';
   drawMiniSection();
@@ -6751,7 +6823,7 @@ function setTomoMode(m){
   if(b){
     b.classList.toggle('on', true);
     b.classList.toggle('btn-purp', m === '3d');
-    b.textContent = m === '3d' ? '🧊 مجسم 3D ⇄ 2D' : '📊 مقطع 2D ⇄ 3D';
+    b.textContent = m === '3d' ? '🧊 مجسم 3D' : '📊 مقطع 2D';
   }
   const cp = document.getElementById('tmCutPanel'); if(cp) cp.style.display = m === '3d' ? 'flex' : 'none';
   drawTomoCanvas();
@@ -8610,7 +8682,7 @@ function openModal(id){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
     b.innerHTML = `<div class="tomo-fill" style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
       <div class="row" style="flex-wrap:wrap;gap:5px">
-        <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D ⇄ 2D':'📊 مقطع 2D ⇄ 3D'}</button>
+        <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D':'📊 مقطع 2D'}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
         <button id="tm-cal" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const mc=document.getElementById('ms-cal');if(mc)mc.classList.toggle('on',S.calOn);drawTomoCanvas();drawMiniSection();" class="btn ${S.calOn?'on':''}" title="إظهار أو إخفاء خطي القياس X/Z">✛ خطين X/Z</button>
         <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
@@ -8651,6 +8723,33 @@ function openModal(id){
           <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:auto" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;S.volAlpha=.56;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});const ae=document.getElementById('tmAlpha'),av=document.getElementById('tmAlphav');if(ae)ae.value=56;if(av)av.textContent='56%';drawTomoCanvas();">↺ الكل 100%</button>
         </div>
         <div style="flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'default'}"></canvas></div>
+        <div id="tmColorPanel" style="display:flex;flex-direction:column;gap:6px;width:168px;flex-shrink:0;padding:6px 8px;border-radius:10px;background:rgba(8,20,42,.95);border:1px solid rgba(251,191,36,.42);font-size:11px;overflow-y:auto">
+          <b style="color:#7dd3fc;font-size:12px;text-align:center">🎨 الألوان والتدرج</b>
+          <label style="display:flex;flex-direction:column;gap:3px;color:#fde047;font-weight:800">
+            <span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">${(S.colorCfg&&S.colorCfg.count)||12}</span></span>
+            <input data-cr="count" type="range" min="5" max="64" step="1" value="${(S.colorCfg&&S.colorCfg.count)||12}" oninput="window._setColOpt('count',+this.value)" style="width:100%">
+            <small style="color:#94a3b8;font-weight:600">5 إلى 64 درجة</small>
+          </label>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px">
+            ${[12,24,32,64].map(n => `<button type="button" class="btn" style="padding:2px 0;min-height:24px;font-size:10px" onclick="window._setColOpt('count',${n})">${n}</button>`).join('')}
+          </div>
+          <label style="display:flex;flex-direction:column;gap:3px;color:#7dd3fc;font-weight:800">
+            <span style="display:flex;justify-content:space-between"><span>نعومة وتداخل</span><span data-cv="blend" class="mono" style="color:#fff">${(S.colorCfg&&S.colorCfg.blend!=null?S.colorCfg.blend:90)}%</span></span>
+            <input data-cr="blend" type="range" min="0" max="100" step="5" value="${(S.colorCfg&&S.colorCfg.blend!=null?S.colorCfg.blend:90)}" oninput="window._setColOpt('blend',+this.value)" style="width:100%">
+            <small style="color:#94a3b8;font-weight:600">حادة ← ناعمة</small>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:3px;color:#86efac;font-weight:800">
+            <span style="display:flex;justify-content:space-between"><span>تباين التدرج</span><span data-cv="gamma" class="mono" style="color:#fff">${(S.colorCfg&&S.colorCfg.gamma)||1}</span></span>
+            <input data-cr="gamma" type="range" min="0.6" max="1.6" step="0.05" value="${(S.colorCfg&&S.colorCfg.gamma)||1}" oninput="window._setColOpt('gamma',+this.value)" style="width:100%">
+            <small style="color:#94a3b8;font-weight:600">Gamma</small>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:3px;color:#fbbf24;font-weight:800;border-top:1px solid rgba(251,191,36,.22);padding-top:5px">
+            <span style="display:flex;justify-content:space-between"><span>👁️ شفافية الغلاف</span><span data-av="alpha" class="mono" style="color:#fff">${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}%</span></span>
+            <input data-ar="alpha" type="range" min="15" max="100" step="1" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="window._setVolAlpha(this.value/100)" style="width:100%">
+            <small style="color:#94a3b8;font-weight:600">لرؤية الهدف بالداخل</small>
+          </label>
+          <button type="button" class="btn btn-sky" style="padding:4px 6px;min-height:28px;font-size:10.5px;margin-top:auto" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي ERT-4000</button>
+        </div>
       </div>
       <div class="row" style="justify-content:space-between;flex-wrap:wrap;font-size:10.5px">
         <span style="color:#7dd3fc">👆 في 2D اسحب لتحريك الخطين الأفقي والرأسى (ثم ⊢ بداية / ⊣ نهاية لحساب العرض والارتفاع) • في 3D اسحب للتدوير 360°</span>
