@@ -2482,15 +2482,22 @@ function drawFieldSide(){
     window._fvJumpTo = (idx, toggle = true) => {
       const tot = S.scanIdx || 0;
       if(idx < 0 || idx >= tot) return;
-      const nv = (toggle && window._fvSelIdx === idx) ? -1 : idx;
-      window._fvSelIdx = nv;
-      if(nv >= 0 && !window._fvFullMode){
-        const wm = window._fvWinM || 16;
-        const mx = Math.max(0, tot - wm);
-        const centered = Math.max(0, Math.min(mx, nv - Math.floor(wm / 2)));
-        const off = centered >= mx ? null : centered;
-        window._fvReadOff = off;
-        window._fvRhoOff = off;
+      const wm = window._fvWinM || 16;
+      const mx = Math.max(0, tot - wm);
+      const centered = Math.max(0, Math.min(mx, idx - Math.floor(wm / 2)));
+      const off = centered >= mx ? null : centered;
+      const curR = window._fvReadOff == null ? mx : Math.max(0, Math.min(mx, window._fvReadOff));
+      const curC = window._fvRhoOff == null ? mx : Math.max(0, Math.min(mx, window._fvRhoOff));
+      const desynced = !window._fvFullMode && (curR !== curC || idx < curR || idx >= curR + wm || idx < curC || idx >= curC + wm);
+      // Always jump/sync the other chart to idx even if it was scrolled away; only toggle off when both charts already match
+      if(toggle && window._fvSelIdx === idx && !desynced){
+        window._fvSelIdx = -1;
+      } else {
+        window._fvSelIdx = idx;
+        if(!window._fvFullMode){
+          window._fvReadOff = off;
+          window._fvRhoOff = off;
+        }
       }
       requestAnimationFrame(drawFieldSide);
     };
