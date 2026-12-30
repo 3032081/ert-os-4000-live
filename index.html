@@ -648,18 +648,17 @@ const SCR = (() => {
   .scan-lock [data-lockset]{opacity:.5;cursor:not-allowed}
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
-  body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/minmax(0,var(--fv-col,50%)) minmax(0,1fr);gap:0;background:#000;padding-top:var(--fv-pad-top,42px);padding-bottom:0!important}
-  #fvTopEdge{position:absolute;left:0;right:0;top:calc(var(--fv-pad-top,42px) - 5px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
-  #fvRowSplit{position:absolute;left:0;right:0;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
-  #fvColSplit{position:absolute;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4));bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
-  body.map-off #fvTopEdge,body.map-off #fvRowSplit,body.map-off #fvColSplit{display:flex}
+  body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/minmax(0,var(--fv-col,50%)) minmax(0,1fr);gap:0;background:#000;padding-top:42px;padding-bottom:0!important}
+  #fvRowSplit{position:absolute;left:0;right:0;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  #fvColSplit{position:absolute;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4));bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  body.map-off #fvRowSplit,body.map-off #fvColSplit{display:flex}
   body.map-off.sq-on #fvColSplit{display:none}
-  #fvTopEdge::before,#fvRowSplit::before{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
-  #fvTopEdge::after,#fvRowSplit::after{content:'';position:relative;width:36px;height:2px;border-radius:999px;background:rgba(148,163,184,.28);transition:all .15s}
+  #fvRowSplit::before{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
+  #fvRowSplit::after{content:'';position:relative;width:36px;height:2px;border-radius:999px;background:rgba(148,163,184,.28);transition:all .15s}
   #fvColSplit::before{content:'';position:absolute;top:0;bottom:0;width:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
   #fvColSplit::after{content:'';position:relative;width:2px;height:36px;border-radius:999px;background:rgba(148,163,184,.28);transition:all .15s}
-  #fvTopEdge:hover::before,#fvTopEdge.drag::before,#fvRowSplit:hover::before,#fvRowSplit.drag::before,#fvColSplit:hover::before,#fvColSplit.drag::before{background:rgba(253,224,71,.45)}
-  #fvTopEdge:hover::after,#fvTopEdge.drag::after,#fvRowSplit:hover::after,#fvRowSplit.drag::after{width:56px;height:3px;background:#fde047;box-shadow:0 0 8px rgba(253,224,71,.65)}
+  #fvRowSplit:hover::before,#fvRowSplit.drag::before,#fvColSplit:hover::before,#fvColSplit.drag::before{background:rgba(253,224,71,.45)}
+  #fvRowSplit:hover::after,#fvRowSplit.drag::after{width:56px;height:3px;background:#fde047;box-shadow:0 0 8px rgba(253,224,71,.65)}
   #fvColSplit:hover::after,#fvColSplit.drag::after{width:3px;height:56px;background:#fde047;box-shadow:0 0 8px rgba(253,224,71,.65)}
   .fv-sz{display:inline-flex;align-items:center;gap:3px;margin-inline-start:auto}
   .fv-sz-btn{min-width:20px;height:18px;padding:0 5px;border-radius:5px;border:1px solid rgba(56,189,248,.5);background:rgba(15,23,42,.9);color:#7dd3fc;font-size:11px;font-weight:900;line-height:1;cursor:pointer}
@@ -1320,7 +1319,6 @@ const SCR = (() => {
           <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span><span class="fv-sz"><button type="button" class="fv-sz-btn" title="تصغير مربع الحقن والقراءة" onclick="window._setFvTop(0.55)">−</button><button type="button" class="fv-sz-btn" title="تكبير مربع الحقن والقراءة" onclick="window._setFvTop(0.24)">+</button><button type="button" class="fv-sz-btn" title="الحجم الافتراضي" onclick="window._setFvTop(0.40)">↺</button></span></div><canvas id="fvRead"></canvas>
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
           <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span></div><canvas id="fvPlan"></canvas></section>
-          <div id="fvTopEdge" title="اسحب الحافة العلوية لأعلى أو لأسفل (نقر مزدوج = افتراضي)"></div>
           <div id="fvRowSplit" title="اسحب الفاصل الأوسط لأعلى أو لأسفل لتغيير ارتفاع المنحنيات (نقر مزدوج = افتراضي)"></div>
           <div id="fvColSplit" title="اسحب الفاصل الرأسي يميناً أو يساراً لتغيير عرض الحقن والقراءة (نقر مزدوج = افتراضي)"></div>
         </div>
@@ -6656,12 +6654,10 @@ function attachSectionPointer(c, getMode, redraw){
 attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode, drawMiniSection);
 // Resizable electrodes vs Injection/Reading curves row inside #mapOff
 (() => {
-  const KEY_TOP = 'ert_fv_top_v1', KEY_COL = 'ert_fv_col_v1', KEY_PT = 'ert_fv_pt_v1';
+  const KEY_TOP = 'ert_fv_top_v1', KEY_COL = 'ert_fv_col_v1';
   const box = document.getElementById('mapOff');
-  const spTop = document.getElementById('fvTopEdge');
   const sp = document.getElementById('fvRowSplit');
   const spCol = document.getElementById('fvColSplit');
-  let padTop = 42;
   const redraw = () => {
     if(typeof drawFieldSide === 'function') requestAnimationFrame(drawFieldSide);
     if(typeof drawMiniSection === 'function') requestAnimationFrame(drawMiniSection);
@@ -6684,42 +6680,28 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
     try{ localStorage.setItem(KEY_COL, c.toFixed(3)); }catch(_){}
     redraw();
   };
-  const applyPadTop = px => {
-    padTop = Math.max(6, Math.min(260, Math.round(+px || 42)));
-    if(box) box.style.setProperty('--fv-pad-top', padTop + 'px');
-    try{ localStorage.setItem(KEY_PT, String(padTop)); }catch(_){}
-    redraw();
-  };
   window._setFvTop = apply;
   window._setFvCol = applyCol;
-  window._setFvPadTop = applyPadTop;
   try{
     const st = parseFloat(localStorage.getItem(KEY_TOP)); if(st >= 0.18 && st <= 0.75) apply(st);
     const sc = parseFloat(localStorage.getItem(KEY_COL)); if(sc >= 0.15 && sc <= 0.85) applyCol(sc);
-    const spv = parseInt(localStorage.getItem(KEY_PT), 10); if(spv >= 6 && spv <= 260) applyPadTop(spv);
   }catch(_){}
-  const bindDrag = (el, onMove, onReset, onStart) => {
+  const bindDrag = (el, onMove, onReset) => {
     if(!el || !box) return;
-    let dragging = false, st = null;
+    let dragging = false;
     el.addEventListener('pointerdown', e => {
       dragging = true;
-      st = onStart ? onStart(e, box.getBoundingClientRect()) : null;
       el.classList.add('drag');
       el.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
-    el.addEventListener('pointermove', e => { if(dragging) onMove(e, box.getBoundingClientRect(), st); });
-    const stop = () => { dragging = false; st = null; el.classList.remove('drag'); };
+    el.addEventListener('pointermove', e => { if(dragging) onMove(e, box.getBoundingClientRect()); });
+    const stop = () => { dragging = false; el.classList.remove('drag'); };
     el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
     el.addEventListener('dblclick', onReset);
   };
-  bindDrag(spTop, (e, r) => applyPadTop(e.clientY - r.top), () => applyPadTop(42));
-  // Drag UP -> enlarge electrodes (fv-e) & shrink curves; Drag DOWN -> shrink electrodes & enlarge curves
-  bindDrag(sp,
-    (e, r, st) => apply(st.f + (st.y - e.clientY) / Math.max(120, r.height - padTop)),
-    () => apply(0.40),
-    (e) => ({ y: e.clientY, f: parseFloat(box.style.getPropertyValue('--fv-top-f')) || 0.40 })
-  );
+  // Natural 1:1 edge drag: UP -> shrink electrodes & enlarge curves; DOWN -> enlarge electrodes & shrink curves
+  bindDrag(sp, (e, r) => apply((e.clientY - r.top - 42) / Math.max(120, r.height - 42)), () => apply(0.40));
   // Drag RIGHT -> shrink injection & enlarge reading; Drag LEFT -> enlarge injection & shrink reading (RTL 1:1)
   bindDrag(spCol,
     (e, r) => { const rtl = getComputedStyle(box).direction === 'rtl'; applyCol((rtl ? (r.right - e.clientX) : (e.clientX - r.left)) / Math.max(120, r.width)); },
