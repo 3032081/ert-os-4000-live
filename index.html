@@ -9814,9 +9814,6 @@ function openModal(id){
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${bc.lowAlert ? 'checked' : ''} onchange="BAT_UI.setCfg({lowAlert:this.checked})"> تنبيه مرئي عند انخفاض البطارية عن الحد</label>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${bc.powerSave ? 'checked' : ''} onchange="BAT_UI.setCfg({powerSave:this.checked})"> وضع توفير الطاقة (تقليل المؤثرات والحركة)</label>
       </div>`;
-    } else if(spg === 'input_devices'){
-      t.textContent = '🖱️ الماوس ولوحة المفاتيح';
-      b.innerHTML = `<div class="card sky"><div class="card-h"><span>⌨️🖱️ أجهزة الإدخال</span></div><p style="margin:0;color:#cbd5e1">اختر صفحة مستقلة للإعدادات دون تغيير إعدادات النظام.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sky" onclick="openSettings('keyboard_settings')">⌨️ إعدادات لوحة المفاتيح</button><button type="button" class="btn btn-gold" onclick="openSettings('mouse_settings')">🖱️ إعدادات الماوس</button></div></div>`;
     } else if(spg === 'keyboard_settings'){
       t.textContent = '⌨️ إعدادات لوحة المفاتيح (Windows 11)'; const ic = INPUT_UI.getCfg(); const kc = (window.OSK && OSK.getCfg) ? OSK.getCfg() : { mode:'full', theme:'dark', sound:true, suggest:true, autoCap:true, doubleSpace:true, hints:true, scale:100 };
       b.innerHTML = `<div class="card sky" style="gap:9px"><div class="card-h"><span>⌨️ لوحة مفاتيح Windows 11 داخل التطبيق</span><button type="button" class="btn btn-gold" style="padding:3px 10px;min-height:28px;font-size:11.5px" onclick="OSK.open()">⌨️ فتح اللوحة الآن</button></div>
