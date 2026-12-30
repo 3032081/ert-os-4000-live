@@ -11773,6 +11773,46 @@ function dockSpread(place, fixed, W, H, T){
     p.forEach((v, i) => Object.assign(list[i], v));
   }
 }
+// Close any arrow-opened panel, drawer, or floating card when clicking/tapping anywhere outside it
+document.addEventListener('pointerdown', e => {
+  if(document.body.classList.contains('ui-edit-mode')) return;
+  const t = e.target;
+  if(!t || !t.closest) return;
+  if(t.closest('#oskPanel,#oskFab,.modal-bg.open,#aiSearchModal,#guardNote')) return;
+  // 1. DOCK panels (التحكم / المهام / طريقة الحقن)
+  if(typeof DOCK === 'object' && typeof dockOpen === 'function'){
+    Object.keys(DOCK).forEach(id => {
+      const p = document.getElementById(id);
+      if(!p || p.style.display === 'none') return;
+      const btnId = DOCK[id].btn;
+      if(t.closest('#' + id) || (btnId && t.closest('#' + btnId))) return;
+      dockOpen(id, false);
+    });
+  }
+  // 2. Side Control Drawer (#drawer)
+  const drw = document.getElementById('drawer');
+  if(drw && !drw.classList.contains('closed')){
+    if(!t.closest('#drawer,#drawerEdgeBtn,#drawerResizer,#btnLineToolsToggle')){
+      if(typeof toggleDrawer === 'function') toggleDrawer(true);
+    }
+  }
+  // 3. Floating Distance / Line Info Card (#floatBot)
+  const fb = document.getElementById('floatBot');
+  if(fb && !fb.classList.contains('min') && !t.closest('#floatBot')){
+    fb.classList.add('min');
+    if(typeof dockSync === 'function') setTimeout(dockSync, 40);
+  }
+  // 4. Floating Work Guide Card (#workGuideCard)
+  const wg = document.getElementById('workGuideCard');
+  if(wg && !wg.classList.contains('min') && !t.closest('#workGuideCard')){
+    wg.classList.add('min');
+  }
+  // 5. Expanded Header Extra Bar (#topHdr.expanded)
+  const th = document.getElementById('topHdr');
+  if(th && th.classList.contains('expanded') && !t.closest('#hdrExtra,#btnExpandHdr')){
+    th.classList.remove('expanded');
+  }
+}, true);
 function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
