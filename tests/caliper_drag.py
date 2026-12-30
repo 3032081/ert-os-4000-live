@@ -68,7 +68,7 @@ POSITION = """(c, goal) => {
 
 def check(page, lang, mode):
     canvas = page.locator('#miniSecCanvas')
-    page.click('#ms-' + mode)
+    page.evaluate('m => setMiniMode(m)', mode)
     if not page.evaluate('S.calOn'):
         page.click('#ms-cal')
     page.evaluate('drawMiniSection()')
