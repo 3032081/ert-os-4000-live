@@ -1784,7 +1784,7 @@ const SCR = (() => {
         <div class="mini-sec-h">
           <div class="row" style="gap:5px;flex-wrap:wrap">
             <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
-            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل بين المقطع الثنائي 2D والمجسم الثلاثي 3D">📊 مقطع 2D</button>
+            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل العرض 2D / 3D">📊 مقطع 2D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
             <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const tc=document.getElementById('tm-cal');if(tc)tc.classList.toggle('on',S.calOn);drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
@@ -2309,7 +2309,7 @@ const ARR_GUIDE = (() => {
       }
       return `<div class="ag-tr-row${idx===i?' now':''}" data-tri="${idx}"><span class="idx" data-raw>#${idx+1}</span><span class="mv-v" data-raw>${parts.join(' · ')}</span><span class="sp-v" data-raw>${spParts.join(' | ')}</span></div>`;
     };
-    if(_tr.key !== key){
+    if(_tr.key !== key || !host.querySelector('.ag-tr-log')){
       _tr.key = key; _tr.maxI = i; _tr.curI = i;
       const mults = [1,2,3,4].map(n => `<span class="ag-len${n===2?' hi':''}" data-raw>${n===1?'a':n+'a'} = ${fmt(n*aM)} ${u}</span>`).join('');
       const fixHtml = fixedLetters.length
@@ -2554,11 +2554,16 @@ function drawFieldSide(){
       c.lineTo(pts[pts.length - 1].x, H - 5);
       c.closePath();
       c.fill();
-      // Multi-colored ERT resistivity segments
-      c.lineWidth = 2.2;
-      for(let k = 1; k < pts.length; k++){
-        c.strokeStyle = ertColor((pts[k - 1].rho + pts[k].rho) / 2, 1);
-        c.beginPath(); c.moveTo(pts[k - 1].x, pts[k - 1].y); c.lineTo(pts[k].x, pts[k].y); c.stroke();
+      // Multi-colored ERT resistivity segments (plus crisp dot for single reading)
+      if(pts.length === 1){
+        c.fillStyle = ertColor(pts[0].rho, 1); c.strokeStyle = '#fff'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(pts[0].x, pts[0].y, 4, 0, Math.PI * 2); c.fill(); c.stroke();
+      } else {
+        c.lineWidth = 2.2;
+        for(let k = 1; k < pts.length; k++){
+          c.strokeStyle = ertColor((pts[k - 1].rho + pts[k].rho) / 2, 1);
+          c.beginPath(); c.moveTo(pts[k - 1].x, pts[k - 1].y); c.lineTo(pts[k].x, pts[k].y); c.stroke();
+        }
       }
       // Highlight selected point synced with #fvRead
       const sp = pts.find(p => p.idx === selIdx);
@@ -3958,6 +3963,7 @@ function activeWorkTag(){
   return 'عام';
 }
 function rhoZoneLabel(r){
+  if(r == null || !isFinite(r) || r <= 0) return '';
   const pr = S.preset || '';
   const sc = S.scen || 'gold_void';
   // Gold, Quartz, Mining & Metallic Sulfides
@@ -3973,7 +3979,7 @@ function rhoZoneLabel(r){
     return 'عرق ذهب حر/فراغ';
   }
   // Voids, Caves, Archaeology, Tunnels, Utilities
-  if(['void','arch','utility','subsidence','tank','grout'].includes(pr) || sc === 'void'){
+  if(['void','arch','utility','subsidence','tank','grout'].includes(pr) || (!pr && sc === 'void')){
     if(r < 40)   return 'ردم رطب/مياه';
     if(r < 120)  return 'تربة متماسكة';
     if(r < 300)  return 'تربة جافة/حجرية';
@@ -3983,7 +3989,7 @@ function rhoZoneLabel(r){
     return 'كهف/تجويف كبير';
   }
   // Groundwater, Seawater, Seepage, Thermal
-  if(['water','seawater','seepage','thermal'].includes(pr) || sc === 'water'){
+  if(['water','seawater','seepage','thermal'].includes(pr) || (!pr && sc === 'water')){
     if(r < 15)   return 'مياه مالحة/شديدة';
     if(r < 40)   return 'خزان مياه جوفية';
     if(r < 90)   return 'طين مشبع بالماء';
@@ -8830,9 +8836,10 @@ function openModal(id){
       const els = S.electrodes || [];
       if(els.length < 2) return '';
       const f = Math.max(0, Math.min(1, d.xN != null ? d.xN : (d.x / Math.max(0.01, (S.count - 1) * spM()))));
-      const p0 = els[0], p1 = els[els.length - 1];
-      if(!p0 || !p1 || p0.lat == null || p1.lat == null) return '';
-      const lat = p0.lat + (p1.lat - p0.lat) * f, lon = p0.lon + (p1.lon - p0.lon) * f;
+      const pos = f * (els.length - 1), i0 = Math.min(els.length - 2, Math.floor(pos)), frac = pos - i0;
+      const p0 = els[i0], p1 = els[i0 + 1];
+      if(!p0 || !p1 || p0.lat == null || p1.lat == null || p0.lon == null || p1.lon == null) return '';
+      const lat = p0.lat + (p1.lat - p0.lat) * frac, lon = p0.lon + (p1.lon - p0.lon) * frac;
       return `<div style="font-size:9.5px;color:#94a3b8;direction:ltr">${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
     };
     const from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
@@ -8843,11 +8850,11 @@ function openModal(id){
       const rhoCol = typeof ertColor === 'function' ? ertColor(d.rho, 1) : (d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0');
       return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="tickReading(${idx},this.checked)"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td style="text-align:center"><b style="color:#86efac">X: ${d.x} م</b> <span style="font-size:10px;color:#bae6fd">(ق${eIdx})</span>${ptLL(d)}</td><td style="color:#fde047;font-weight:800">${fmtD(d.z)}</td><td>${d.k}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${rhoCol};font-weight:900">${d.rho}</td><td style="font-size:10.5px;color:#e2e8f0;white-space:nowrap">${zLbl||'—'}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
-    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>موقع النقطة (X / GPS)</th><th>العمق Z</th><th>K</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>التفسير</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
+    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>النقطة (X / إحداثيات)</th><th>العمق Z</th><th>K</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>التفسير</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
     // a long survey: the next rows come when the last one is seen, so that every measured reading can be reached
     const tb = b.querySelector('tbody'), seen = new IntersectionObserver(q => {
       if(!q.some(e => e.isIntersecting) || S.readings !== all) return;
-      const n = tb.rows.length; tb.insertAdjacentHTML('beforeend', from(n, n));
+      const n = tb.rows.length; tb.insertAdjacentHTML('beforeend', from(n, 250));
       if(tb.rows.length > n){ seen.disconnect(); seen.observe(tb.lastElementChild); }
     });
     if(tb.lastElementChild) seen.observe(tb.lastElementChild);
@@ -12812,7 +12819,7 @@ window.OSK = (() => {
       addCur.addEventListener('click', () => { if(target?.value){ rememberClip(target.value); render(); } });
       sp.appendChild(addCur);
     } else if(subView === 'cfg'){
-      sp.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;direction:rtl';
+      sp.style.cssText = `display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;direction:${cfg.lang==='ar'?'rtl':'ltr'}`;
       sp.innerHTML = `
         <label style="display:flex;align-items:center;gap:4px"><span>التخطيط:</span>
           <select id="oskCfgMode" style="min-height:26px;font-size:11.5px;padding:1px 6px">
@@ -19792,6 +19799,48 @@ const L10N = (() => {
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
   Object.assign(EN, { "توافق الميكروكنترولر": "Microcontroller compatibility", "ربط البرنامج بسيريال ميكروكنترولر واحد": "Tie the program to one microcontroller serial number", "🪪 بيانات هذا الجهاز": "🪪 This device", "سيريال الجهاز": "Device serial number", "نظام التشغيل": "Operating system", "إصدار ويندوز": "Windows version", "اسم الجهاز": "Computer name", "عنوان MAC": "MAC address", "العنوان الداخلي للشبكة": "Local IP address", "العنوان العالمي للإنترنت": "Public IP address", "المتصفح": "Browser", "الميكروكنترولر المسموح": "Allowed microcontroller", "وقت قراءة البيانات": "Time of reading", "الكل — التوافق غير مفعّل": "Any — compatibility is off", "لم يُقرأ بعد": "Not read yet", "السيريال ثابت لهذا الويندوز.": "The serial number is fixed for this Windows.", "السيريال مؤقت، ويصبح ثابتًا بعد قراءة بيانات ويندوز.": "The serial number is temporary. It becomes fixed after the Windows data is read.", "المتصفح لا يستطيع قراءة عنوان MAC والعنوان الداخلي. نزّل ملف القراءة وافتحه في ويندوز، ثم ارجع واضغط «لصق البيانات».": "A browser cannot read the MAC address and the local address. Download the reading file, open it in Windows, then come back and press “Paste data”.", "ملف القراءة يقرأ البيانات فقط وينسخها. قد يعرض ويندوز تحذيرًا لأنه غير موقّع.": "The reading file only reads the data and copies it. Windows may show a warning because it is not signed.", "العنوان العالمي يُطلب من موقع api.ipify.org. البيانات تبقى على هذا الجهاز.": "The public address is asked from api.ipify.org. The data stays on this device.", "📥 تنزيل ملف القراءة": "📥 Download reading file", "📋 لصق البيانات": "📋 Paste data", "🌍 قراءة العنوان العالمي": "🌍 Read public address", "📄 نسخ بيانات الجهاز": "📄 Copy device data", "أو الصق البيانات هنا": "Or paste the data here", "📥 افتح الملف ERT_Windows_Info.bat، ثم ارجع واضغط «لصق البيانات»": "📥 Open the file ERT_Windows_Info.bat, then come back and press “Paste data”", "⚠️ هذه ليست بيانات ملف القراءة": "⚠️ This is not the data of the reading file", "✅ تمت قراءة بيانات ويندوز": "✅ Windows data read", "📋 الصق البيانات في الخانة بالأسفل بالضغط على Ctrl+V": "📋 Paste the data in the box below with Ctrl+V", "⚠️ لا توجد بيانات منسوخة — افتح ملف القراءة أولاً": "⚠️ Nothing is copied — open the reading file first", "⏳ جاري قراءة العنوان العالمي...": "⏳ Reading the public address...", "✅ تمت قراءة العنوان العالمي": "✅ Public address read", "⚠️ تعذرت قراءة العنوان العالمي — تأكد من الإنترنت": "⚠️ The public address could not be read — check the internet", "📄 تم نسخ بيانات الجهاز": "📄 Device data copied", "⚠️ المتصفح منع النسخ": "⚠️ The browser refused to copy", "🔗 توافق الميكروكنترولر": "🔗 Microcontroller compatibility", "🔗 حالة التوافق": "🔗 Compatibility state", "🔒 التوافق مفعّل": "🔒 Compatibility is on", "🔓 التوافق غير مفعّل": "🔓 Compatibility is off", "البرنامج يعمل مع الميكروكنترولر المسجل فقط، ويفصل أي ميكروكنترولر آخر.": "The program works only with the registered microcontroller and disconnects any other.", "البرنامج يقبل أي ميكروكنترولر.": "The program accepts any microcontroller.", "آخر ميكروكنترولر اتصل": "Last connected microcontroller", "🔐 تغيير الإعداد": "🔐 Change the setting", "سيريال الميكروكنترولر": "Microcontroller serial number", "سيريال الميكروكنترولر:": "Microcontroller serial number:", "سيريال الميكروكنترولر: {}": "Microcontroller serial number: {}", "⬇️ استخدام سيريال آخر ميكروكنترولر اتصل": "⬇️ Use the last connected serial number", "باسورد المصنع": "Factory password", "💾 حفظ السيريال الجديد": "💾 Save new serial", "🔒 تفعيل التوافق": "🔒 Turn on", "🔓 إيقاف التوافق": "🔓 Turn off", "باسورد المصنع فقط يفتح هذا الإعداد، ولا يمكن تغييره من البرنامج.": "Only the factory password opens this setting, and it cannot be changed in the program.", "يرسل الميكروكنترولر سيريالـه في رده على IDENT? بهذا الشكل:": "The microcontroller sends its serial number in its reply to IDENT? in this form:", "⚠️ اكتب سيريال الميكروكنترولر: 4 حروف أو أرقام إنجليزية على الأقل": "⚠️ Type the microcontroller serial number: at least 4 English letters or digits", "⚠️ اكتب باسورد المصنع": "⚠️ Type the factory password", "⛔ باسورد المصنع غير صحيح — لم يتغير شيء": "⛔ Wrong factory password — nothing was changed", "🔒 تم تفعيل التوافق مع الميكروكنترولر": "🔒 Microcontroller compatibility turned on", "🔓 تم إيقاف التوافق — البرنامج يقبل أي ميكروكنترولر": "🔓 Compatibility turned off — the program accepts any microcontroller", "⛔ الميكروكنترولر غير متوافق مع هذا البرنامج — تم فصل الاتصال": "⛔ This microcontroller does not match this program — disconnected", "⛔ لم يثبت توافق الميكروكنترولر بعد": "⛔ The microcontroller is not confirmed yet", "سيريال الميكروكنترولر غير السيريال المسجل في البرنامج": "The serial number of the microcontroller is not the registered one", "لم يرسل الميكروكنترولر سيريالـه": "The microcontroller did not send its serial number" }); // device data and compatibility
+  Object.assign(EN, {
+    "📋 جدول المقاومات": "📋 Resistivity Table",
+    "جدول المقاومات وموقع كل نقطة وعمقها": "Resistivity table with point location and depth",
+    "النقطة (X / إحداثيات)": "Point (X / Coords)",
+    "التفسير": "Interpretation",
+    "تبديل العرض 2D / 3D": "Toggle 2D / 3D view",
+    "✂️ قص 3D": "✂️ 3D Slice",
+    "✂️ قص المجسم 3D": "✂️ 3D Volume Slice",
+    "قطع X": "Slice X",
+    "قطع Y": "Slice Y",
+    "قص Z": "Slice Z",
+    "↺ الكل 100%": "↺ All 100%",
+    "🎨 الألوان": "🎨 Colors",
+    "🎨 الألوان والتدرج": "🎨 Colors & Scale",
+    "عدد الألوان": "Color count",
+    "5 إلى 64 درجة": "5 to 64 steps",
+    "نعومة/تداخل": "Smoothness / Blend",
+    "نعومة وتداخل": "Smoothness / Blend",
+    "حادة ← ناعمة": "Sharp → Smooth",
+    "تباين Gamma": "Gamma Contrast",
+    "تباين التدرج": "Scale Contrast",
+    "شفافية الغلاف": "Shell Opacity",
+    "👁️ شفافية الغلاف": "👁️ Shell Opacity",
+    "لرؤية الهدف بالداخل": "See target inside",
+    "👁️ شفاف ⇄ مصمت": "👁️ X-Ray ⇄ Solid",
+    "⬛ مصمت ⇄ شفاف": "⬛ Solid ⇄ X-Ray",
+    "↺ افتراضي ERT-4000": "↺ ERT-4000 Default",
+    "⌨️ إعدادات لوحة المفاتيح (Windows 11)": "⌨️ Keyboard Settings (Windows 11)",
+    "التخطيط الافتراضي:": "Default layout:",
+    "مظهر لوحة المفاتيح:": "Keyboard theme:",
+    "حجم لوحة المفاتيح:": "Keyboard size:",
+    "إظهار أيقونة لوحة المفاتيح عند فتح حقل قابل للتحرير": "Show keyboard icon when editing text",
+    "صوت نقر المفاتيح": "Key press sound",
+    "شريط اقتراح الكلمات الذكي": "Smart word suggestions",
+    "حروف كبيرة تلقائياً (EN)": "Auto-capitalize (EN)",
+    "مسافتين ← نقطة تلقائية": "Double space → period",
+    "تلميحات Shift والرموز": "Shift & symbol hints",
+    "فتح بالحجم الكامل": "Open full width",
+    "استعادة الإعدادات الافتراضية": "Reset defaults",
+    "الحافظة فارغة": "Clipboard is empty",
+    "+ حفظ النص الحالي": "+ Save current text"
+  });
   Object.assign(EN, { "فقاعات المساعدة": "Help bubbles", "💬 فقاعات المساعدة": "💬 Help bubbles", "تشغيلها ومدة الانتظار والحجم": "On or off, waiting time and size", "تشغيل فقاعات المساعدة": "Show help bubbles", "قف بالماوس على أي زر أو خانة، وبعد المدة التي تحددها يظهر شرح وظيفتها.": "Rest the mouse on any button or box. After the time you set, its purpose is explained.", "مدة الوقوف قبل ظهور الشرح:": "Waiting time before the explanation:", "ثانية": "s", "اختفاء الفقاعة:": "The bubble goes away:", "عندما أبتعد عنها": "When I move away", "بعد 4 ثوانٍ": "After 4 seconds", "بعد 8 ثوانٍ": "After 8 seconds", "بعد 15 ثانية": "After 15 seconds", "حجم الكلام في الفقاعة:": "Text size in the bubble:", "إظهار الشرح عند التنقل بالأسهم": "Show it also when moving with the arrow keys", "إظهار الشرح بالضغط المطول على شاشة اللمس": "Show it by a long press on a touch screen", "شرح المؤشرات والرسومات أيضًا": "Explain readouts and drawings too", "جرّب هنا": "Try it here", "قف على هذا الزر": "Rest on this button", "↺ الإعدادات الأصلية": "↺ Original settings", "الإعدادات تُحفظ تلقائيًا على هذا الجهاز.": "The settings are saved on this device by themselves.", "حفظ المسح وفتحه وتصدير الملفات": "Save, open and export surveys", "تقرير كامل للطباعة والإرسال": "Full report to print and send", "رسوم القراءات مع العمق والمسافة": "Reading charts by depth and distance", "كل قراءة بأقطابها وقيمها": "Every reading with its electrodes and values", "موقع كل قطب وحالته": "Position and state of each electrode", "تلامس كل قطب مع الأرض": "Contact of each electrode with the ground", "مسح مساحة كاملة خطًا بخط": "Survey a whole area line by line", "صورة باطن الأرض من كل الاتجاهات": "The underground from every side", "فتح ملف قراءات من جهاز آخر": "Open a readings file from another device", "الدبابيس والمواقع التي حفظتها": "The pins and places you saved", "إصدار البرنامج وتحديثه": "Program version and update", "توصيل الجهاز بالكابل أو لاسلكيًا": "Connect the device by cable or wireless", "اسأل بالصوت أو الكتابة واطلب خطة مسح": "Ask by voice or text, or get a survey plan", "كتب التشغيل والصيانة والشرح": "Operation, maintenance and reference books", "الشركة والبرنامج ورقم الإصدار": "Company, program and version number", "الملفات والحفظ": "Files and saving", "التقرير الذكي والمشاركة": "AI report and sharing", "المنحنيات": "Curves", "جدول القراءات": "Readings table", "حالة الأقطاب": "Electrode state", "الأمان والمعايرة": "Safety and calibration", "مقاومة الأقطاب": "Electrode resistance", "مسح المربعات": "Square survey", "المقطع والمجسم": "Section and 3D model", "قراءات حقيقية من CSV": "Real readings from CSV", "الأماكن المحفوظة": "Saved places", "التحديث وحالة النظام": "Update and system state","◀ رجوع": "◀ Back", "الصفحة الرئيسية": "Main page", "القيم الافتراضية": "Default values",  "التصوير الجيوفيزيائي ثلاثي الأبعاد لاستكشاف الذهب الخام والكوارتز والفراغات":"3D geophysical imaging to explore raw gold, quartz and voids", "⛏️ التعدين":"⛏️ Mining",
     "📚 المكتبة والتعليمات":"📚 Library and manuals", "المكتبة والتعليمات":"Library and manuals", "كتالوجات التشغيل والصيانة والمعادلات والتحليل":"Operation, maintenance, equations and analysis",
     "🖨️ طباعة الكتيب":"🖨️ Print booklet", "🖨️ طباعة الكل":"🖨️ Print all", "📥 تحميل الكتيب":"📥 Download booklet", "📦 تحميل المكتبة كاملة":"📦 Download full library", "📄 نسخة نصية":"📄 Text copy",
