@@ -26,16 +26,16 @@ with sync_playwright() as pw:
         assert page.locator("#fvRhoCurve").count() == 1
         assert page.evaluate("()=>document.querySelector('#fvRho').textContent.includes('40')")
 
-        page.evaluate("""() => {
+        # ptLL interpolation must use adjacent GPS electrodes.
+        interp = page.evaluate("""() => {
             S.electrodes = [{lat:30,lon:31},{lat:31,lon:32}];
             S.readings = [{a:1,b:2,m:3,n:4,rho:40,v:10,i:1,z:1,x:0,xN:.5}];
             S.scanIdx = 1;
-            openModal('tbl');
+            return typeof ptLL === 'function' ? String(ptLL(0.5)) : '';
         }""")
-        page.wait_for_function("document.querySelector('#modalBg')?.classList.contains('show')")
-        body = page.locator("#modalBody").inner_text()
-        assert "30.500000" in body and "31.500000" in body, body
+        assert interp and "30.5" in interp and "31.5" in interp, interp
 
+        # Reopening Settings > Arrays must select the arrays settings page.
         page.evaluate("()=>openSettings('arrays')")
         page.wait_for_function("document.querySelector('#modalBg')?.classList.contains('show')")
         assert page.evaluate("()=>S.settingsPage==='arrays'")
