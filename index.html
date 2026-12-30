@@ -260,10 +260,10 @@ const SCR = (() => {
   @media(prefers-reduced-motion:reduce){#helpBubble{transition:none}}
   .dock-rz{position:absolute;z-index:1460;display:none;touch-action:none;user-select:none}
   .dock-rz-l,.dock-rz-r{width:14px;cursor:ew-resize;display:none;align-items:center;justify-content:center}
-  .dock-rz-l::after,.dock-rz-r::after{content:"";width:4px;height:44px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
+  .dock-rz-l::after,.dock-rz-r::after{content:"";width:5px;height:56px;border-radius:99px;background:rgba(251,191,36,.82);box-shadow:0 0 8px rgba(0,0,0,.75),0 0 6px rgba(251,191,36,.35);transition:background .12s,transform .12s,box-shadow .12s}
   .dock-rz-l:hover::after,.dock-rz-r:hover::after,.dock-rz.drag::after{background:#fde047;transform:scaleY(1.18);box-shadow:0 0 12px rgba(251,191,36,.9)}
   .dock-rz-b{height:14px;cursor:ns-resize;display:none;align-items:center;justify-content:center}
-  .dock-rz-b::after{content:"";width:60px;height:4px;border-radius:99px;background:rgba(251,191,36,.52);box-shadow:0 0 6px rgba(0,0,0,.6);transition:background .12s,transform .12s,box-shadow .12s}
+  .dock-rz-b::after{content:"";width:80px;height:5px;border-radius:99px;background:rgba(251,191,36,.82);box-shadow:0 0 8px rgba(0,0,0,.75),0 0 6px rgba(251,191,36,.35);transition:background .12s,transform .12s,box-shadow .12s}
   .dock-rz-b:hover::after,.dock-rz-b.drag::after{background:#fde047;transform:scaleX(1.18);box-shadow:0 0 12px rgba(251,191,36,.9)}
   .dock-rz-bl{width:18px;height:18px;cursor:nesw-resize}
   .dock-rz-br{width:18px;height:18px;cursor:nwse-resize}
@@ -12303,7 +12303,8 @@ function dockApplySize(id){
   const el = dockEl(id), app = document.querySelector('.app');
   if(!el || !app) return;
   const W = app.offsetWidth, H = app.offsetHeight, T = (dockEl('topHdr')?.offsetHeight || 72) + 6;
-  const sz = _loadDockSizes()[id];
+  let sz = _loadDockSizes()[id];
+  if(sz && (!isFinite(sz.w) || !isFinite(sz.h) || !isFinite(sz.l) || sz.w < 200 || sz.h < 100)){ _saveDockSize(id, null); sz = null; }
   if(!sz || !W){ el.classList.remove('rz-custom'); el.style.left = ''; el.style.right = ''; el.style.transform = ''; el.style.width = ''; el.style.height = ''; el.style.maxHeight = ''; dockFit(id); return; }
   const minW = Math.min(290, W - 16), maxW = Math.max(minW, W - 16);
   const w = Math.max(minW, Math.min(maxW, sz.w));
@@ -12418,7 +12419,7 @@ document.addEventListener('pointerdown', e => {
       const p = document.getElementById(id);
       if(!p || p.style.display === 'none') return;
       const btnId = DOCK[id].btn;
-      if(t.closest('#' + id) || (btnId && t.closest('#' + btnId))) return;
+      if(t.closest('#' + id) || (btnId && t.closest('#' + btnId)) || t.closest('.dock-rz,.dock-grip')) return;
       dockOpen(id, false);
     });
   }
@@ -13573,7 +13574,9 @@ if(window.ResizeObserver){
       rz.addEventListener('pointerdown', e => {
         if(e.button) return;
         e.preventDefault(); e.stopPropagation();
+        if(el.style.display === 'none') return;
         const ar = SCR.rect(app), er = el.getBoundingClientRect();
+        if(!er.width || !er.height) return;
         st = {
           sx: e.clientX, sy: e.clientY, z: ar.z || 1,
           appW: app.offsetWidth, appH: app.offsetHeight,
