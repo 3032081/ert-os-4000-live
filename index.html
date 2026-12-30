@@ -2099,7 +2099,7 @@ const S = {
   // Target depth + depth slice + 3D map + underground flip + transparency
   targetDepthM: 30, mapSliceFrac: 0.45, map3D: false, mapYaw: 0,
   flipped: false, ugStyle: '3d', miniMode: '2d', tomoMode: '3d',
-  flipLR: false, isoOnly: false, rotY: -0.62, rotX: 0.48, volSliceZ: 1.0, volAlpha: 0.56, volShowTarget: true,
+  flipLR: false, isoOnly: false, rotY: -0.62, rotX: 0.48, volSliceZ: 1.0, volAlpha: (() => { try { const v = parseFloat(localStorage.getItem('ert_vol_alpha_v1')); return (v >= 0.15 && v <= 1) ? v : 0.56; } catch(_) { return 0.56; } })(), volShowTarget: true,
   mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 0.72,
   calOn: true, calX: 0.64, calZ: 0.44, calX1: null, calZ1: null, calX2: null, calZ2: null
 };
@@ -9235,6 +9235,10 @@ function openModal(id){
         <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px">
           <span>تباين التدرج (Gamma): <b id="colGamVal" style="color:#86efac">${cfg.gamma}</b></span>
           <input type="range" min="0.6" max="1.6" step="0.05" value="${cfg.gamma}" oninput="document.getElementById('colGamVal').textContent=this.value" onchange="COLOR_UI.setCfg({gamma:+this.value});openSettings('colors')" style="max-width:220px;flex:1">
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px">
+          <span>👁️ شفافية غلاف المجسم 3D (رؤية الهدف بالداخل): <b id="colVolAlphaVal" style="color:#fbbf24">${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}%</b></span>
+          <input type="range" min="15" max="100" step="1" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('colVolAlphaVal').textContent=this.value+'%';try{localStorage.setItem('ert_vol_alpha_v1',S.volAlpha.toFixed(2));}catch(_){}const te=document.getElementById('tmAlpha'),tv=document.getElementById('tmAlphav');if(te)te.value=this.value;if(tv)tv.textContent=this.value+'%';if(typeof drawMiniSection==='function')drawMiniSection();if(typeof drawTomoCanvas==='function')drawTomoCanvas();" style="max-width:220px;flex:1">
         </label>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:7px;align-items:center">
           <label style="font-size:12px">أقل مقاومة (Ω·m): <input type="number" min="1" max="5000" value="${cfg.minRho}" onchange="COLOR_UI.setCfg({minRho:+this.value});openSettings('colors')" style="width:76px"></label>
