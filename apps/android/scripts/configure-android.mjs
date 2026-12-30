@@ -137,3 +137,33 @@ if (fs.existsSync(srcIconsDir)) {
   }
   console.log('Installed Sun/Earth/Moon E4 launcher icons into Android mipmap resources');
 }
+
+// Pin explicit Android version (V1.1.2.0) and secure environment-based release signing (never store secrets in Git)
+const appGradlePath = path.join(androidDir, 'app', 'build.gradle');
+if (fs.existsSync(appGradlePath)) {
+  let gradle = fs.readFileSync(appGradlePath, 'utf8');
+  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 1010200');
+  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.1.2.0"');
+  if (!gradle.includes('signingConfigs')) {
+    const signingBlock = `
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.isEmpty() && file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {`;
+    gradle = gradle.replace(/\n\s*buildTypes\s*\{/, signingBlock);
+    gradle = gradle.replace(
+      /(buildTypes\s*\{[\s\S]*?release\s*\{)/,
+      `$1\n            if (signingConfigs.release.storeFile != null) { signingConfig signingConfigs.release }`
+    );
+  }
+  fs.writeFileSync(appGradlePath, gradle, 'utf8');
+  console.log('Pinned Android versionName=1.1.2.0, versionCode=1010200, and secure env-based release signingConfig');
+}
