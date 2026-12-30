@@ -1,4 +1,5 @@
 """Chromium checks for the 3-D cube auxiliary panels."""
+import re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -14,11 +15,20 @@ def run(page):
     for selector in ("#msCutPanel", "#msColorPanel", "#miniSecCanvas"):
         expect(page.locator(selector)).to_be_visible()
     for panel in ("#msCutPanel", "#msColorPanel"):
-        page.locator(panel).evaluate("(el)=>{el.classList.add('cp-collapsed');}")
-        expect(page.locator(panel)).to_have_class(lambda value: "cp-collapsed" in value)
+        expect(page.locator(panel)).to_have_class(re.compile(r"\bcp-collapsed\b"))
+        expect(page.locator(panel)).not_to_have_class(re.compile(r"\bcp-hidden\b"))
+    # Open each panel through its real restore control, then verify actual collapse.
+    page.locator("#msCutRestore").click()
+    page.locator("#msColRestore").click()
+    for panel in ("#msCutPanel", "#msColorPanel"):
+        expect(page.locator(panel)).to_be_visible()
+        expect(page.locator(panel)).not_to_have_class(re.compile(r"\bcp-collapsed\b"))
+        expect(page.locator(panel)).not_to_have_class(re.compile(r"\bcp-hidden\b"))
+    # Pointer-down outside an open panel must collapse it without hiding it.
     page.locator("#miniSecCanvas").click(position={"x": 2, "y": 2})
     for panel in ("#msCutPanel", "#msColorPanel"):
-        expect(page.locator(panel)).to_have_class(lambda value: "cp-collapsed" in value)
+        expect(page.locator(panel)).to_have_class(re.compile(r"\bcp-collapsed\b"))
+        expect(page.locator(panel)).not_to_have_class(re.compile(r"\bcp-hidden\b"))
     page.evaluate("window._cubeNeedH = Math.max(window.innerHeight + 1, 99999); setMiniHeightPct(1)")
     for panel in ("#msCutPanel", "#msColorPanel"):
         expect(page.locator(panel)).to_be_hidden()
