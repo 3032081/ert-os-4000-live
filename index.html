@@ -1385,6 +1385,24 @@ const SCR = (() => {
         </div>
       </div>
 
+      <!-- 6. QUICK MAP, GRID, PALETTE & HARDWARE CONTROLS -->
+      <div class="card sky" id="drawerQuickCtlCard">
+        <div class="card-h" style="color:#7dd3fc">
+          <span>🛠️ أدوات الخريطة والمربع والعرض السريعة</span>
+        </div>
+        <div class="grid2">
+          <button type="button" onclick="toggleMapEnabled()" class="btn btn-sky">🗺️ تفعيل / إيقاف الخريطة</button>
+          <button type="button" onclick="toggleMap3D()" class="btn btn-purp">🌐 تفعيل / إيقاف 3D</button>
+          <button type="button" onclick="toggleFlipUnderground()" class="btn btn-gold">🔄 قلب الخريطة (العمق)</button>
+          <button type="button" onclick="resetNorth()" class="btn">🧭 تثبيت الشمال</button>
+          <button type="button" onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع 3D</button>
+          <button type="button" onclick="cycleColorPalette()" class="btn btn-sky">🎨 تبديل نظام الألوان</button>
+          <button type="button" onclick="openModal('elecs')" class="btn btn-purp">📍 مواقع الأقطاب</button>
+          <button type="button" onclick="openModal('mcu')" class="btn btn-green">🔌 الاتصالات والجهاز</button>
+          <button type="button" onclick="openModal('files')" class="btn" style="grid-column:1 / -1">💾 الملفات المحفوظة والتصدير</button>
+        </div>
+      </div>
+
     </aside>
     <div id="drawerResizer" class="drawer-resizer" title="اسحب لتوسيع أو تضييق القائمة"></div>
     <button id="drawerEdgeBtn" class="drawer-edge-btn" title="اضغط للفتح/الإغلاق أو اسحب لأعلى وأسفل"><span style="font-size:13px;line-height:1">◀</span><span>التحكم</span></button>
@@ -9575,10 +9593,16 @@ function openModal(id){
         setLanguage(code);
       });
       previewFontLive(true);
-    } else if(spg === 'ctl'){ // the same values as the control panel of the main screen, laid out as a page
-      t.textContent = '🎛️ التحكم';
-      const from = document.getElementById('lineToolsBody'), cards = [...from.children].filter(c => c.classList.contains('card') && !c.querySelector('[id]')).concat(['rngAz', 'rngBend'].map(k => document.querySelector(`.drawer [data-sync="${k}"]`)?.closest('.card')).filter(Boolean));
-      b.innerHTML = `<div class="set-ctl">${cards.map(c => c.outerHTML).join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
+    } else if(spg === 'ctl'){ // ALL control cards from the main Control drawer, mirrored safely without duplicate IDs
+      t.textContent = '🎛️ جميع أدوات التحكم';
+      const drw = document.getElementById('drawer');
+      const allCards = drw ? [...drw.querySelectorAll(':scope > .card')].map(c => {
+        const cl = c.cloneNode(true);
+        cl.removeAttribute('id');
+        cl.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        return cl.outerHTML;
+      }) : [];
+      b.innerHTML = `<div class="set-ctl">${allCards.join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
         <label style="font-size:13px;color:#cbd5e1">العمق المطلوب الافتراضي (m):<input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px"></label>
         <label style="font-size:13px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):<input id="cfgTon" type="number" min="100" max="10000" step="50" value="${cfg.ton}" style="width:100%;margin-top:4px"></label>
         <button type="button" onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button></div>${REAL.card()}</div>`;
