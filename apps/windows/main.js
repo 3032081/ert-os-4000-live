@@ -22,6 +22,12 @@ if (process.env.ERT_USER_DATA) {
   app.setPath('userData', process.env.ERT_USER_DATA);
 }
 
+// Maximum UI responsiveness & hardware GPU acceleration on Windows
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('enable-zero-copy');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+
 const isTestRun = process.env.ERT_SESSION_TEST === '1' || process.env.ERT_SESSION_TEST === '2' || process.env.ERT_SMOKE_TEST === '1';
 
 function configPath() {
@@ -153,6 +159,7 @@ async function createWindow() {
   });
 
   const useKiosk = !isTestRun && !!desktopCfg.kioskMode;
+  const startFull = !isTestRun;
   mainWin = new BrowserWindow({
     width: 1366,
     height: 768,
@@ -161,8 +168,8 @@ async function createWindow() {
     title: 'ERT OS 4000',
     icon: path.join(__dirname, 'icon.png'),
     kiosk: useKiosk,
-    fullscreen: useKiosk,
-    frame: !useKiosk,
+    fullscreen: startFull,
+    frame: isTestRun,
     autoHideMenuBar: true,
     alwaysOnTop: useKiosk || !!desktopCfg.alwaysOnTop,
     backgroundColor: '#050a14',
@@ -175,6 +182,30 @@ async function createWindow() {
   });
   if (!isTestRun) {
     mainWin.setMenuBarVisibility(false);
+    mainWin.webContents.on('before-input-event', (event, input) => {
+      if (input.type !== 'keyDown') return;
+      if (input.key === 'F11') {
+        event.preventDefault();
+        mainWin.setFullScreen(!mainWin.isFullScreen());
+        return;
+      }
+      if (input.key === 'Escape' && (mainWin.isFullScreen() || mainWin.isKiosk())) {
+        mainWin.webContents.executeJavaScript(
+          "!!document.querySelector('#modalBg.open,#oskPanel.show,#aiSearchModal.show,#sndPanel:not([hidden])')"
+        ).then((hasModal) => {
+          if (!hasModal && mainWin && !mainWin.isDestroyed()) {
+            if (mainWin.isKiosk()) mainWin.setKiosk(false);
+            if (mainWin.isFullScreen()) mainWin.setFullScreen(false);
+            if (desktopCfg.kioskMode) {
+              desktopCfg.kioskMode = false;
+              desktopCfg.alwaysOnTop = false;
+              mainWin.setAlwaysOnTop(false);
+              saveDesktopConfig(desktopCfg);
+            }
+          }
+        }).catch(() => {});
+      }
+    });
   }
 
   // Safe engineer escape shortcut: Ctrl+Shift+Alt+X exits kiosk mode to Windows Desktop
