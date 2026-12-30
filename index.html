@@ -615,7 +615,14 @@ const SCR = (() => {
   .scan-lock [data-lockset]{opacity:.5;cursor:not-allowed}
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
-  body.map-off #mapOff{display:grid;grid-template:minmax(0,.8fr) minmax(0,1.2fr)/repeat(2,minmax(0,1fr));gap:0;background:#000;padding-top:42px;padding-bottom:0!important}
+  body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:0;background:#000;padding-top:42px;padding-bottom:0!important}
+  #fvRowSplit{position:absolute;left:0;right:0;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) - 4px);height:8px;z-index:22;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  body.map-off #fvRowSplit{display:flex}
+  #fvRowSplit::after{content:'';width:64px;height:3px;border-radius:3px;background:rgba(56,189,248,.65);transition:background .15s}
+  #fvRowSplit:hover::after,#fvRowSplit.drag::after{background:#fde047}
+  .fv-sz{display:inline-flex;align-items:center;gap:3px;margin-inline-start:auto}
+  .fv-sz-btn{min-width:20px;height:18px;padding:0 5px;border-radius:5px;border:1px solid rgba(56,189,248,.5);background:rgba(15,23,42,.9);color:#7dd3fc;font-size:11px;font-weight:900;line-height:1;cursor:pointer}
+  .fv-sz-btn:hover{background:#1e3a8a;color:#fef08a;border-color:#fde047}
   body.map-off.sq-on #mapOff{grid-template-columns:repeat(3,minmax(0,1fr))} body:not(.sq-on) .fv-p{display:none}
   #mapOff::before{display:none}
   .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);border:1px solid rgba(51,65,85,.45);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
@@ -1269,9 +1276,10 @@ const SCR = (() => {
           <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
           <section class="fv fv-i"><div class="fv-h">🔌 الحقن<span id="fvPhase"></span></div><canvas id="fvInj"></canvas>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
-            <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas>
+          <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span><span class="fv-sz"><button type="button" class="fv-sz-btn" title="تصغير مربع الحقن والقراءة" onclick="window._setFvTop(0.55)">−</button><button type="button" class="fv-sz-btn" title="تكبير مربع الحقن والقراءة" onclick="window._setFvTop(0.24)">+</button><button type="button" class="fv-sz-btn" title="الحجم الافتراضي" onclick="window._setFvTop(0.40)">↺</button></span></div><canvas id="fvRead"></canvas>
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
           <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span></div><canvas id="fvPlan"></canvas></section>
+          <div id="fvRowSplit" title="اسحب لأعلى أو لأسفل لتغيير حجم مربع الحقن والقراءة (نقر مزدوج = افتراضي)"></div>
         </div>
         <!-- REAL GOOGLE MAPS-STYLE FLOATING SIDE CONTROLS (2 NON-OVERLAPPING COLUMNS) -->
         <div class="g-ctrls">
@@ -4138,16 +4146,16 @@ function gridTargets(){
 
 // ---- 3D drawing on a plain 2D canvas, so it works without WebGL ----
 function drawGrid3D(ctx, W, H, o){
-  const V = gridVolume(); ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H); if(!V) return;
+  const V = gridVolume(); ctx.fillStyle = S.colorPal === 'ert4k' ? '#00193f' : '#060c18'; ctx.fillRect(0, 0, W, H); if(!V) return;
   const { nx, ny, nz } = V, m = Math.max(V.L, V.W), bx = V.L/m, by = V.W/m, ex = Math.max(1, .42*m/V.D), bz = V.D/m*ex;
   const sr = Math.sin(o.ry), cr = Math.cos(o.ry), sp = Math.sin(o.rx), cp = Math.cos(o.rx);
   const R = Math.hypot(bx, by), sc = Math.min(W * .86 / R, H * (o.small ? .94 : .8) / (R * sp + bz * cp));
   const P = (x, y, z) => { const a = (x-.5)*bx, b = (y-.5)*by, c = (.5-z)*bz, u = a*cr - b*sr, v = a*sr + b*cr; return [W/2 + u*sc, H/2 + 4 - (c*cp + v*sp)*sc, v*cp - c*sp]; };
   const col = v => isNaN(v) ? 'rgb(22,32,54)' : ertColor(10**v, 1);
   const Q = [], quad = (a, b, c, d, f, al) => { const p = [P(...a),P(...b),P(...c),P(...d)]; Q.push([(p[0][2]+p[2][2])/2, p, f, al || 1, [(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2]]); };
-  const iz = Math.min(nz-1, Math.round(o.cz*nz));
+  const iz = Math.max(0, Math.min(nz-1, Math.round((o.cz || 0)*nz)));
   // In the cropped cube the sliders always take material from the side facing the viewer, so the cut stays visible
-  const rx = Math.min(nx-1, Math.round(o.cx*nx)), ry = Math.min(ny-1, Math.round(o.cy*ny)), lx = sr < 0 ? 0 : rx, hx = sr < 0 ? nx-rx : nx, ly = cr < 0 ? 0 : ry, hy = cr < 0 ? ny-ry : ny;
+  const rx = Math.max(0, Math.min(nx-1, Math.round((o.cx || 0)*nx))), ry = Math.max(0, Math.min(ny-1, Math.round((o.cy || 0)*ny))), lx = sr < 0 ? 0 : rx, hx = sr < 0 ? Math.max(1, nx-rx) : nx, ly = cr < 0 ? 0 : ry, hy = cr < 0 ? Math.max(1, ny-ry) : ny;
   const faceX = (x, i, y0, y1, z0, al) => { for(let j = y0; j < y1; j++) for(let k = z0; k < nz; k++) if(!(al && isNaN(V.at(i,j,k)))) quad([x,j/ny,k/nz],[x,(j+1)/ny,k/nz],[x,(j+1)/ny,(k+1)/nz],[x,j/ny,(k+1)/nz], col(V.at(i,j,k)), al); };
   const faceY = (y, j, x0, x1, z0, al) => { for(let i = x0; i < x1; i++) for(let k = z0; k < nz; k++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,y,k/nz],[(i+1)/nx,y,k/nz],[(i+1)/nx,y,(k+1)/nz],[i/nx,y,(k+1)/nz], col(V.at(i,j,k)), al); };
   const faceZ = (z, k, x0, x1, y0, y1, al) => { for(let i = x0; i < x1; i++) for(let j = y0; j < y1; j++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,j/ny,z],[(i+1)/nx,j/ny,z],[(i+1)/nx,(j+1)/ny,z],[i/nx,(j+1)/ny,z], col(V.at(i,j,k)), al); };
@@ -5701,20 +5709,29 @@ function setMiniHeightPct(pct){
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
 })();
 
-function setCalStart(){ S.calOn=true; S.calX1=S.calX; S.calZ1=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
-function setCalEnd(){ S.calOn=true; S.calX2=S.calX; S.calZ2=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
-function clearCalRange(){ S.calX1=S.calZ1=S.calX2=S.calZ2=null; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); }
+function setCalStart(){ S.calOn=true; S.calX1=S.calX; S.calZ1=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); if(typeof setStatus==='function') setStatus('⊢ تم تثبيت علامة البداية عند X='+(S.calX*(S.count-1)*spM()).toFixed(1)+'م'); }
+function setCalEnd(){ S.calOn=true; S.calX2=S.calX; S.calZ2=S.calZ; updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); if(typeof setStatus==='function') setStatus('⊣ تم تثبيت علامة النهاية عند X='+(S.calX*(S.count-1)*spM()).toFixed(1)+'م'); }
+function clearCalRange(){
+  const hadRange = S.calX1 !== null || S.calX2 !== null;
+  S.calX1 = S.calZ1 = S.calX2 = S.calZ2 = null;
+  if(!hadRange) S.calOn = false;
+  updateCalReadout(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+  if(typeof setStatus==='function') setStatus(hadRange ? '✕ تم مسح علامتي البداية والنهاية' : '✕ تم إخفاء خطي X/Z');
+}
 function updateCalReadout(){
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const xm = S.calX * Lm, zm = S.calZ * zE;
   const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
   const rho = shownRho(S.calX, S.calZ);
-  let txt = `X:${xm.toFixed(1)}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(L${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m ρ:${rhoTx(rho)}Ω`;
+  const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rho) : '';
+  let txt = `X:${xm.toFixed(1)}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(خ${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m • ρ:${rhoTx(rho)}Ω` + (zLbl ? ` • ${zLbl}` : '');
   if(S.calX1 !== null && S.calX2 !== null){
     const w = Math.abs(S.calX2 - S.calX1) * Lm, h = Math.abs(S.calZ2 - S.calZ1) * zE;
-    txt += ` | عرض:${w.toFixed(1)}m ارتفاع:${h.toFixed(1)}m`;
+    txt += ` | عرض:${w.toFixed(1)}م ارتفاع:${h.toFixed(1)}م`;
   } else if(S.calX1 !== null){
-    txt += ` | بداية:${(S.calX1*Lm).toFixed(1)}m`;
+    txt += ` | بداية:${(S.calX1*Lm).toFixed(1)}م`;
+  } else if(S.calX2 !== null){
+    txt += ` | نهاية:${(S.calX2*Lm).toFixed(1)}م`;
   }
   const el = document.getElementById('calReadout'); if(el) el.textContent = txt;
   const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
@@ -5969,20 +5986,27 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
     const rho = shownRho(hv.xN, hv.zN);
     const xm = (hv.xN * Lm).toFixed(1), zm = (hv.zN * zE).toFixed(1);
     const eIdx = Math.min(S.count, Math.max(1, Math.round(hv.xN * (S.count - 1)) + 1));
-    const tag = rho < 40 ? 'مياه' : (rho < 150 ? 'رطب' : (rho < 500 ? 'طمي' : (rho < 1500 ? 'صخر' : 'فراغ/عرق')));
+    const tag = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rho) : (rho < 40 ? 'مياه' : rho < 150 ? 'رطب' : rho < 500 ? 'طمي' : rho < 1500 ? 'صخر' : 'فراغ/عرق');
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(hv.px, hv.py, 5, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = ertColor(rho, 1);
     ctx.beginPath(); ctx.arc(hv.px, hv.py, 3, 0, Math.PI * 2); ctx.fill();
-    const bw = 166, bh = 34;
+    const l1 = `المقاومة = ${rhoTx(rho, 1)} Ω·m` + (REAL.cur() ? '' : ` (${tag})`);
+    const l2 = `X:${xm}م (ق${eIdx}) | Z:${zm}م`;
+    ctx.font = 'bold 11px system-ui';
+    const w1 = ctx.measureText(l1).width;
+    ctx.font = 'bold 10px ui-monospace,monospace';
+    const w2 = ctx.measureText(l2).width;
+    const bw = Math.max(w1, w2) + 18, bh = 38;
     const bx = (hv.px + 12 + bw <= W - 4) ? hv.px + 12 : Math.max(4, hv.px - bw - 12);
     const by = (hv.py - bh - 8 >= 4) ? hv.py - bh - 8 : Math.min(H - bh - 4, hv.py + 10);
-    ctx.fillStyle = 'rgba(6,10,18,0.94)'; ctx.strokeStyle = ertColor(rho, 0.95); ctx.lineWidth = 1.4;
+    ctx.fillStyle = 'rgba(6,10,18,0.95)'; ctx.strokeStyle = ertColor(rho, 0.98); ctx.lineWidth = 1.8;
     ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
-    ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px ui-monospace,monospace'; ctx.textAlign = 'left';
-    ctx.fillText(`ρa = ${rhoTx(rho, 1)} Ω·m${REAL.cur() ? '' : ` (${tag})`}`, bx + 6, by + 13);
-    ctx.fillStyle = '#7dd3fc'; ctx.font = '9.5px ui-monospace,monospace';
-    ctx.fillText(`X:${xm}m (E${eIdx}) | Z:${zm}m`, bx + 6, by + 27);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px system-ui';
+    ctx.fillText(l1, bx + bw / 2, by + 15);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 10px ui-monospace,monospace';
+    ctx.fillText(l2, bx + bw / 2, by + 30);
   }
 
   if(empty){
@@ -6002,7 +6026,11 @@ const gridWhole = () => S.grid.on && !S.scanning && gridNext(0) < 0 && !!gridVol
 function draw3DOn(c, interactive){
   if(!gridWhole()){ draw3DVolumeOn(c, interactive); return; }
   const P = prepCanvas(c); if(!P) return; const { ctx, W, H } = P, view = S.isoOnly ? 'targets' : 'cut', V = gridVolume(); c._plot = null;
-  drawGrid3D(ctx, W, H, { ...S.grid, ...gridCutAt(view), view, ry:S.rotY, rx:Math.max(.12, Math.min(1.4, S.rotX)), pt:null, small:H < 190 });
+  const sX = S.volSliceX != null ? Math.max(0.15, Math.min(1, S.volSliceX)) : 1;
+  const sY = S.volSliceY != null ? Math.max(0.15, Math.min(1, S.volSliceY)) : 1;
+  const sZ = Math.max(0.20, Math.min(1, S.volSliceZ));
+  const cuts = { cx: Math.max(0, Math.min(0.85, 1 - sX)), cy: Math.max(0, Math.min(0.85, 1 - sY)), cz: Math.max(0, Math.min(0.80, 1 - sZ)) };
+  drawGrid3D(ctx, W, H, { ...S.grid, ...cuts, view, ry:S.rotY, rx:Math.max(.12, Math.min(1.4, S.rotX)), pt:null, small:H < 190 });
   if(S.isoOnly && !V.d.some(v => gridCls(v))) isoNote(ctx, W, H);
 }
 // «عزل» shows only the bodies that stand out: when there is none, the empty drawing says why
@@ -6223,21 +6251,58 @@ function draw3DVolumeOn(c, interactive){
   const ne = Math.min(S.count, interactive ? 128 : 32);
   for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x-1.5, p.y-1.5, 3, 3); }
 
-  // 3D Movable Horizontal (Z) & Vertical (X) Caliper Planes
+  // 3D Movable Horizontal (Z) & Vertical (X) Caliper Planes + Start/End Markers + Live Readout Pill
+  c._calPt = null; c._calProj = null;
   if(S.calOn){
     const cx3 = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX;
-    const cz3 = -S.calZ * 0.62;
+    const cz3 = -S.calZ * BZ;
     ctx.setLineDash([4,3]);
-    ctx.strokeStyle = 'rgba(56,189,248,0.85)'; ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(56,189,248,0.9)'; ctx.lineWidth = 1.4;
     const vq = [proj(cx3,-BY,0), proj(cx3,BY,0), proj(cx3,BY,-BZ), proj(cx3,-BY,-BZ)];
     ctx.beginPath(); vq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    if(S.calX1 !== null){
+      const sx3 = -BX + (S.flipLR ? 1 - S.calX1 : S.calX1) * 2 * BX;
+      ctx.strokeStyle = 'rgba(74,222,128,0.95)'; ctx.lineWidth = 1.8;
+      const sq = [proj(sx3,-BY,0), proj(sx3,BY,0), proj(sx3,BY,-BZ), proj(sx3,-BY,-BZ)];
+      ctx.beginPath(); sq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    }
+    if(S.calX2 !== null){
+      const ex3 = -BX + (S.flipLR ? 1 - S.calX2 : S.calX2) * 2 * BX;
+      ctx.strokeStyle = 'rgba(244,63,94,0.95)'; ctx.lineWidth = 1.8;
+      const eq = [proj(ex3,-BY,0), proj(ex3,BY,0), proj(ex3,BY,-BZ), proj(ex3,-BY,-BZ)];
+      ctx.beginPath(); eq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    }
     if(-cz3 <= BZ){
-      ctx.strokeStyle = 'rgba(253,224,71,0.85)';
+      ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 1.4;
       const hq = [proj(-BX,-BY,cz3), proj(BX,-BY,cz3), proj(BX,BY,cz3), proj(-BX,BY,cz3)];
       ctx.beginPath(); hq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
       const ip = proj(cx3, 0, cz3);
-      ctx.setLineDash([]); ctx.strokeStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(ip.x, ip.y, 4.5, 0, Math.PI*2); ctx.stroke();
+      c._calPt = { x: ip.x, y: ip.y };
+      c._calProj = { p00: proj(-BX, 0, 0), p10: proj(BX, 0, 0), p01: proj(-BX, 0, -BZ) };
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(253,224,71,0.28)'; ctx.beginPath(); ctx.arc(ip.x, ip.y, 11, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ip.x, ip.y, 6, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ip.x, ip.y, 2.8, 0, Math.PI*2); ctx.fill();
+      if(interactive || W >= 520){
+        const xm = (S.calX * Lm).toFixed(1), zm = (S.calZ * zE).toFixed(1);
+        const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
+        const rhoV = shownRho(S.calX, S.calZ);
+        const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rhoV) : '';
+        const l1 = `المقاومة = ${rhoTx(rhoV, 1)} Ω·m` + (!REAL.cur() && zLbl ? ` (${zLbl})` : '');
+        const l2 = `X:${xm}م (ق${eIdx}) | Z:${zm}م`;
+        ctx.font = 'bold 11px system-ui';
+        const w1 = ctx.measureText(l1).width;
+        ctx.font = 'bold 10px ui-monospace,monospace';
+        const w2 = ctx.measureText(l2).width;
+        const bw = Math.max(w1, w2) + 18, bh = 38;
+        const bx = ip.x + 14 + bw > W - 6 ? Math.max(6, ip.x - 14 - bw) : ip.x + 14;
+        const by = Math.max(6, Math.min(H - bh - 6, ip.y - bh / 2));
+        ctx.fillStyle = 'rgba(6,10,18,0.95)'; ctx.strokeStyle = ertColor(rhoV, 0.98); ctx.lineWidth = 1.8;
+        ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px system-ui'; ctx.fillText(l1, bx + bw / 2, by + 15);
+        ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.fillText(l2, bx + bw / 2, by + 30);
+      }
     }
     ctx.setLineDash([]);
   }
@@ -6277,13 +6342,39 @@ function attachSectionPointer(c, getMode, redraw){
     updateCalReadout();
     requestAnimationFrame(redraw);
   };
+  const moveCal3D = (e) => {
+    const pr = c._calProj; if(!pr) return;
+    const [lx, ly] = SCR.at(e, c);
+    const vx = pr.p10.x - pr.p00.x, vy = pr.p10.y - pr.p00.y;
+    const wx = pr.p01.x - pr.p00.x, wy = pr.p01.y - pr.p00.y;
+    const det = vx * wy - vy * wx;
+    if(Math.abs(det) < 1e-3) return;
+    const dx = lx - pr.p00.x, dy = ly - pr.p00.y;
+    let xN = (dx * wy - dy * wx) / det;
+    let zN = (vx * dy - vy * dx) / det;
+    xN = Math.max(0, Math.min(1, xN));
+    zN = Math.max(0, Math.min(1, zN));
+    if(S.flipLR) xN = 1 - xN;
+    S.calOn = true; S.calX = xN; S.calZ = zN;
+    updateCalReadout();
+    requestAnimationFrame(redraw);
+  };
   c.addEventListener('pointerdown', e => {
     c.setPointerCapture(e.pointerId);
-    if(getMode() === '2d'){ drag = { mode:'cal' }; moveCal(e); }
+    if(getMode() === '2d'){ drag = { mode:'cal' }; moveCal(e); return; }
+    const [lx, ly] = SCR.at(e, c);
+    const nearCal = S.calOn && c._calPt && Math.hypot(lx - c._calPt.x, ly - c._calPt.y) <= 24;
+    if(nearCal || e.shiftKey){ drag = { mode:'cal3d' }; c.style.cursor = 'move'; moveCal3D(e); }
     else { drag = { mode:'rot', x: e.clientX, y: e.clientY }; c.style.cursor = 'grabbing'; }
   });
   c.addEventListener('pointermove', e => {
     if(!drag){
+      if(getMode() === '3d'){
+        const [lx, ly] = SCR.at(e, c);
+        const nearCal = S.calOn && c._calPt && Math.hypot(lx - c._calPt.x, ly - c._calPt.y) <= 24;
+        c.style.cursor = nearCal ? 'move' : 'grab';
+        return;
+      }
       if(getMode() === '2d' && c._plot){
         const P = c._plot, [lx, ly] = SCR.at(e, c);
         if(lx >= P.pl && lx <= P.pl + P.gw && ly >= P.pt && ly <= P.pt + P.gh){
@@ -6293,15 +6384,18 @@ function attachSectionPointer(c, getMode, redraw){
           c._hover = { xN, zN, px: lx, py: ly };
           const xm = (xN * (S.count - 1) * spM()).toFixed(1), zm = (zN * effDepth()).toFixed(1);
           const eIdx = Math.min(S.count, Math.max(1, Math.round(xN * (S.count - 1)) + 1));
-          const rho = rhoTx(shownRho(xN, zN));
-          const el = document.getElementById('calReadout'); if(el) el.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
-          const te = document.getElementById('tmCalReadout'); if(te) te.textContent = `X:${xm}m(E${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m ρ:${rho}Ω`;
+          const rhoVal = shownRho(xN, zN), rho = rhoTx(rhoVal);
+          const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rhoVal) : '';
+          const txt = `X:${xm}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m • ρ:${rho}Ω` + (zLbl ? ` • ${zLbl}` : '');
+          const el = document.getElementById('calReadout'); if(el) el.textContent = txt;
+          const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
           requestAnimationFrame(redraw);
         } else if(c._hover){ c._hover = null; requestAnimationFrame(redraw); }
       }
       return;
     }
     if(drag.mode === 'cal'){ moveCal(e); return; }
+    if(drag.mode === 'cal3d'){ moveCal3D(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
     S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
     drag = { mode:'rot', x: e.clientX, y: e.clientY };
@@ -6312,6 +6406,37 @@ function attachSectionPointer(c, getMode, redraw){
   c.addEventListener('pointerleave', () => { if(c._hover){ c._hover = null; updateCalReadout(); requestAnimationFrame(redraw); } });
 }
 attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode, drawMiniSection);
+// Resizable electrodes vs Injection/Reading curves row inside #mapOff
+(() => {
+  const KEY = 'ert_fv_top_v1';
+  const box = document.getElementById('mapOff');
+  const sp = document.getElementById('fvRowSplit');
+  const apply = f => {
+    const c = Math.max(0.18, Math.min(0.75, +f || 0.40));
+    if(box){
+      box.style.setProperty('--fv-top', (c * 100).toFixed(1) + '%');
+      box.style.setProperty('--fv-top-f', c.toFixed(3));
+    }
+    try{ localStorage.setItem(KEY, c.toFixed(3)); }catch(_){}
+    if(typeof drawFieldSide === 'function') requestAnimationFrame(drawFieldSide);
+    if(typeof drawMiniSection === 'function') requestAnimationFrame(drawMiniSection);
+  };
+  window._setFvTop = apply;
+  try{ const saved = parseFloat(localStorage.getItem(KEY)); if(saved >= 0.18 && saved <= 0.75) apply(saved); }catch(_){}
+  if(sp && box){
+    let dragging = false;
+    sp.addEventListener('pointerdown', e => { dragging = true; sp.classList.add('drag'); sp.setPointerCapture(e.pointerId); e.preventDefault(); });
+    sp.addEventListener('pointermove', e => {
+      if(!dragging) return;
+      const r = box.getBoundingClientRect();
+      const usable = Math.max(120, r.height - 42);
+      apply((e.clientY - r.top - 42) / usable);
+    });
+    const stop = () => { dragging = false; sp.classList.remove('drag'); };
+    sp.addEventListener('pointerup', stop); sp.addEventListener('pointercancel', stop);
+    sp.addEventListener('dblclick', () => apply(0.40));
+  }
+})();
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
