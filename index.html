@@ -654,11 +654,13 @@ const SCR = (() => {
   #fvColSplit{position:absolute;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4));bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
   body.map-off #fvTopEdge,body.map-off #fvRowSplit,body.map-off #fvColSplit{display:flex}
   body.map-off.sq-on #fvColSplit{display:none}
-  #fvTopEdge::before,#fvRowSplit::before{content:'';position:absolute;left:8px;right:8px;height:1px;background:rgba(56,189,248,.38);pointer-events:none}
-  #fvTopEdge::after,#fvRowSplit::after{content:'══ ↕ ══';position:relative;padding:0 10px;height:12px;line-height:10px;border-radius:999px;background:rgba(8,20,42,.96);border:1.5px solid rgba(56,189,248,.85);color:#7dd3fc;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px rgba(0,0,0,.75);transition:all .15s}
-  #fvColSplit::before{content:'';position:absolute;top:8px;bottom:8px;width:1px;background:rgba(56,189,248,.38);pointer-events:none}
-  #fvColSplit::after{content:'↔';position:relative;width:14px;height:46px;line-height:44px;text-align:center;border-radius:999px;background:rgba(8,20,42,.96);border:1.5px solid rgba(56,189,248,.85);color:#7dd3fc;font-size:11px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.75);transition:all .15s}
-  #fvTopEdge:hover::after,#fvTopEdge.drag::after,#fvRowSplit:hover::after,#fvRowSplit.drag::after,#fvColSplit:hover::after,#fvColSplit.drag::after{background:#1e3a8a;border-color:#fde047;color:#fde047;box-shadow:0 0 12px rgba(253,224,71,.55)}
+  #fvTopEdge::before,#fvRowSplit::before{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
+  #fvTopEdge::after,#fvRowSplit::after{content:'';position:relative;width:36px;height:2px;border-radius:999px;background:rgba(148,163,184,.28);transition:all .15s}
+  #fvColSplit::before{content:'';position:absolute;top:0;bottom:0;width:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
+  #fvColSplit::after{content:'';position:relative;width:2px;height:36px;border-radius:999px;background:rgba(148,163,184,.28);transition:all .15s}
+  #fvTopEdge:hover::before,#fvTopEdge.drag::before,#fvRowSplit:hover::before,#fvRowSplit.drag::before,#fvColSplit:hover::before,#fvColSplit.drag::before{background:rgba(253,224,71,.45)}
+  #fvTopEdge:hover::after,#fvTopEdge.drag::after,#fvRowSplit:hover::after,#fvRowSplit.drag::after{width:56px;height:3px;background:#fde047;box-shadow:0 0 8px rgba(253,224,71,.65)}
+  #fvColSplit:hover::after,#fvColSplit.drag::after{width:3px;height:56px;background:#fde047;box-shadow:0 0 8px rgba(253,224,71,.65)}
   .fv-sz{display:inline-flex;align-items:center;gap:3px;margin-inline-start:auto}
   .fv-sz-btn{min-width:20px;height:18px;padding:0 5px;border-radius:5px;border:1px solid rgba(56,189,248,.5);background:rgba(15,23,42,.9);color:#7dd3fc;font-size:11px;font-weight:900;line-height:1;cursor:pointer}
   .fv-sz-btn:hover{background:#1e3a8a;color:#fef08a;border-color:#fde047}
@@ -6643,18 +6645,33 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
     const sc = parseFloat(localStorage.getItem(KEY_COL)); if(sc >= 0.15 && sc <= 0.85) applyCol(sc);
     const spv = parseInt(localStorage.getItem(KEY_PT), 10); if(spv >= 6 && spv <= 260) applyPadTop(spv);
   }catch(_){}
-  const bindDrag = (el, onMove, onReset) => {
+  const bindDrag = (el, onMove, onReset, onStart) => {
     if(!el || !box) return;
-    let dragging = false;
-    el.addEventListener('pointerdown', e => { dragging = true; el.classList.add('drag'); el.setPointerCapture(e.pointerId); e.preventDefault(); });
-    el.addEventListener('pointermove', e => { if(dragging) onMove(e, box.getBoundingClientRect()); });
-    const stop = () => { dragging = false; el.classList.remove('drag'); };
+    let dragging = false, st = null;
+    el.addEventListener('pointerdown', e => {
+      dragging = true;
+      st = onStart ? onStart(e, box.getBoundingClientRect()) : null;
+      el.classList.add('drag');
+      el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', e => { if(dragging) onMove(e, box.getBoundingClientRect(), st); });
+    const stop = () => { dragging = false; st = null; el.classList.remove('drag'); };
     el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
     el.addEventListener('dblclick', onReset);
   };
   bindDrag(spTop, (e, r) => applyPadTop(e.clientY - r.top), () => applyPadTop(42));
-  bindDrag(sp, (e, r) => apply((e.clientY - r.top - padTop) / Math.max(120, r.height - padTop)), () => apply(0.40));
-  bindDrag(spCol, (e, r) => { const rtl = getComputedStyle(box).direction === 'rtl'; applyCol((rtl ? (r.right - e.clientX) : (e.clientX - r.left)) / Math.max(120, r.width)); }, () => applyCol(0.50));
+  // Drag UP -> enlarge electrodes (fv-e) & shrink curves; Drag DOWN -> shrink electrodes & enlarge curves
+  bindDrag(sp,
+    (e, r, st) => apply(st.f + (st.y - e.clientY) / Math.max(120, r.height - padTop)),
+    () => apply(0.40),
+    (e) => ({ y: e.clientY, f: parseFloat(box.style.getPropertyValue('--fv-top-f')) || 0.40 })
+  );
+  // Drag RIGHT -> shrink injection & enlarge reading; Drag LEFT -> enlarge injection & shrink reading (RTL 1:1)
+  bindDrag(spCol,
+    (e, r) => { const rtl = getComputedStyle(box).direction === 'rtl'; applyCol((rtl ? (r.right - e.clientX) : (e.clientX - r.left)) / Math.max(120, r.width)); },
+    () => applyCol(0.50)
+  );
 })();
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
