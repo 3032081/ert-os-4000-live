@@ -226,24 +226,97 @@ ERT PRO AI 4000 automatically emits **\`03_RES3DINV_*.dat\`** inside the export 
 
 window.ERT_BOOKS.gisEarthManual = function(ctx){
   const { T } = ctx;
-  return T(`## الفصل 1: فتح ملف \`05_GoogleMaps_Earth_*.kml\` في Google Earth Pro وQGIS
-1. **Google Earth Pro (مجاني على الكمبيوتر):** انقر نقراً مزدوجاً على ملف \`05_GoogleMaps_Earth_*.kml\` أو اسحبه داخل النافذة. يظهر فوراً:
-   - مسار خط المسح (أو جميع خطوط المربع 3D) مرسوماً فوق صور الأقمار الصناعية التاريخية والحديثة.
-   - دبابيس جميع الأقطاب من \`E1\` حتى \`En\` بإحداثياتها الحقيقية (بما فيها أي انحناء ميداني).
-   - دبابيس الأهداف الشاذة المكتشفة مع عمقها ومقاومتها.
-   - يمكنك استخدام أداة **Historical Imagery** (الصور التاريخية في Google Earth) لمراجعة شكل الأرض قبل 10 أو 20 سنة واكتشاف الردم أو الحفر القديم أو مجاري السيول المدفونة!
-2. **QGIS / ArcGIS:** اسحب ملف KML مباشرة إلى لوحة Layers لدمجه مع الخرائط الجيولوجية والطبوغرافية (DEM) وخرائط الآبار.
+  return T(`## الفصل 1: الدليل الشامل لجميع ملفات التصدير الثمانية داخل حزمة المشروع (ZIP)
+عند حفظ أو تصدير أي مسح من **ERT PRO AI 4000** تحصل على حزمة ملفات موحّدة ومنظّمة جاهزة لكل برامج التحليل والخرائط والجامعات:
 
-## الفصل 2: تحليل ملفات \`07_Excel_Data_*.csv\` و\`06_Universal_Analysis_*.txt\` في Excel وMATLAB وPython
-- **Microsoft Excel:** افتح ملف CSV مباشرة لفرز القراءات حسب المستوى أو نسبة الخطأ، وحساب المتوسط والانحراف المعياري، ورسم منحنيات VES وProfile مخصّصة.
-- **Python (pyGIMLi / ResIPy) وMATLAB:** ملف \`07_Excel_Data_*.csv\` يُقرأ بسطر واحد عبر \`pandas.read_csv()\`. وملف \`06_Universal_Analysis_*.txt\` يبدأ بمعلومات المسح، ثم جدول أعمدته مفصولة بـ Tab، ثم الأهداف. هذا يتيح إجراء عكس مفتوح المصدر في **pyGIMLi** أو **ResIPy** وتصدير نتائج بحثية أكاديمية.
-- **ملف النسخة الاحتياطية \`08_Project_Backup_*.ert.json\`:** يحفظ كامل المشروع وإحداثياته وبيانات العميل لإعادة فتحه لاحقاً داخل ERT PRO AI 4000 على أي جهاز آخر عبر (الملفات المحفوظة ← استعادة نسخة احتياطية).`,
-`## Chapter 1: Using \`05_GoogleMaps_Earth_*.kml\` in Google Earth Pro & QGIS
-1. **Google Earth Pro:** Double-click \`05_GoogleMaps_Earth_*.kml\` to inspect exact survey lines, bent-line electrode pins \`E1..En\`, and flagged anomalies over high-resolution satellite imagery. Use **Historical Imagery** to inspect past earthworks, buried channels, or terrain changes over previous decades.
-2. **QGIS / ArcGIS:** Drag-and-drop the KML directly into Layers to combine ERT surveys with geological maps, Digital Elevation Models (DEM), and borehole databases.
+| رقم الملف | الاسم / الصيغة | البرامج المتوافقة | الوظيفة العلمية والتشغيلية الكاملة |
+| **01** | \`01_Report_*.pdf / .html\` | PDF / المتصفح / Word | التقرير الفني والهندسي النهائي (بيانات الموقع، المصفوفة، المقطع، الأهداف، إشعار المحاكاة) |
+| **02** | \`02_RES2DINV_*.dat\` | RES2DINV (2D), ResIPy | صيغة Geotomo General Array Type 11 (تدعم 2، 3، أو 4 أقطاب والمصفوفة الكاملة وReciprocal QC) |
+| **03** | \`03_RES3DINV_*.dat\` | RES3DINV (3D) | يُولَّد تلقائياً للمربع ثلاثي الأبعاد (خطان متوازيان فأكثر) بإحداثيات \`(x, y)\` كاملة |
+| **04** | \`04_Surfer_*.dat\` | Golden Software Surfer, Voxler | جدول ASCII جاهز (X, Y, Depth_Z, Rho, Lat, Lon, Data_type, Elev_rel_surface) |
+| **05** | \`05_GoogleMaps_Earth_*.kml\` | Google Earth Pro, QGIS, ArcGIS | خط المسح، الأقطاب \`E1..En\` المنحنية/المستقيمة، ودبابيس الشذوذ فوق صور الأقمار الصناعية |
+| **06** | \`06_Universal_Analysis_*.txt\` | MATLAB, R, Python, برامج جامعية | ملف نصي شامل يبدأ ببيانات التعريف ثم جدول مفصول بـ Tab ثم ملخص الأهداف |
+| **07** | \`07_Excel_Data_*.csv\` | Microsoft Excel, LibreOffice, Python | جدول قياسي لفرز القراءات، الفلترة الإحصائية، وحساب الانحراف والخطأ النسبي |
+| **08** | \`08_Project_Backup_*.ert.json\` | ERT PRO AI 4000 | نسخة احتياطية كاملة للمشروع لإعادة فتحه أو نقله بين الأجهزة والهواتف دون فقدان أي بيانات |
 
-## Chapter 2: Analyzing \`07_Excel_Data_*.csv\`, \`06_Universal_Analysis_*.txt\` & \`.ert.json\`
-- **Excel:** Open CSV directly for sorting, statistical filtering, and custom VES/Profile charts.
-- **Python (pyGIMLi / ResIPy) & MATLAB:** Read \`07_Excel_Data_*.csv\` with \`pandas.read_csv()\` (the \`06\` text file starts with survey information, then a Tab-separated table, then the targets) for open-source geophysical inversion and academic publication plots.
-- **\`08_Project_Backup_*.ert.json\`:** Full portable archive for restoring the project on any ERT PRO AI 4000 console.`);
++ تنبيه أكاديمي مهم: كل ملفات البيانات الصادرة دون اتصال عتاد حقيقي تحمل الوسم الصريح **\`SIMULATION\`** التزاماً بالأمانة العلمية وعدم الخلط بين المحاكاة والقياسات الحقلية.
+
+@@PAGEBREAK@@
+## الفصل 2: مقارنة شاملة لبرامج التحليل والعكس الرياضي (التجارية ومفتوحة المصدر)
+يوضح الجدول التالي أهم البرامج المعتمدة عالمياً في الجامعات والشركات الجيوفيزيائية وكيفية توظيف ملفاتنا مع كل منها:
+
+| البرنامج | الترخيص | الأبعاد | أبرز المميزات العلمية | أنسب ملف من حزمتنا |
+| **RES2DINV** | تجاري | 2D (+ IP) | المعيار الصناعي الأشهر؛ يدعم L1/L2 وDOI والطبوغرافيا | \`02_RES2DINV_*.dat\` |
+| **RES3DINV** | تجاري | 3D (+ IP) | عكس حجمي ثلاثي الأبعاد للشرائح الأفقية والعمودية | \`03_RES3DINV_*.dat\` |
+| **Golden Software Surfer** | تجاري | 2D / 3D | خرائط كونتور احترافية (Kriging)، Blanking، وVoxel 3D | \`04_Surfer_*.dat\` |
+| **PyGIMLi / BERT** | **مفتوح المصدر (مجاني)** | 2D / 3D | مكتبة Python جامعية متقدمة للعناصر المحدودة (FEM) والعكس المشترك | \`02_RES2DINV_*.dat\` / \`07_*.csv\` |
+| **ResIPy** | **مفتوح المصدر (مجاني)** | 2D / 3D (+ IP) | واجهة رسومية سهلة مبنية على R2/cR2 مثالية للطلاب والأبحاث | \`02_RES2DINV_*.dat\` / \`07_*.csv\` |
+| **SimPEG** | **مفتوح المصدر (مجاني)** | 2D / 3D | إطار عمل بحثي متعدد الفيزياء (ERT/IP/EM/Gravity) بلغة Python | \`07_Excel_Data_*.csv\` |
+| **EarthImager 2D/3D** | تجاري (AGI) | 2D / 3D | عكس سريع للقياسات الميدانية وتحليل الإحصاءات | \`07_Excel_Data_*.csv\` |
+| **AarhusInv / Workbench** | أكاديمي / تجاري | 1D / 2D / 3D | رائد في نماذج الطبقات المقيدة مكانياً (SCI/LCI) | \`06_*.txt\` / \`07_*.csv\` |
+| **E4D** | مفتوح المصدر (PNNL) | 3D / 4D | مصمم للحوسبة المتوازية والمراقبة الزمنية (Time-lapse) | \`07_Excel_Data_*.csv\` |
+| **ParaView** | مفتوح المصدر (مجاني) | 3D | استعراض الأسطح المتساوية (Isosurfaces) والشرائح من ملفات VTK | نموذج \`.vtk\` من RES3DINV |
+| **QGIS / Google Earth Pro** | مجاني | خرائط GIS | دمج خطوط المسح مع DEM والآبار والصور التاريخية | \`05_GoogleMaps_Earth_*.kml\` |
+
+@@PAGEBREAK@@
+## الفصل 3: فتح \`05_GoogleMaps_Earth_*.kml\` في Google Earth Pro وQGIS
+1. **Google Earth Pro:** انقر نقراً مزدوجاً على الملف أو اسحبه داخل النافذة لعرض مسار الخط (أو خطوط المربع 3D) ودبابيس الأقطاب \`E1..En\` والأهداف المكتشفة فوق صور الأقمار الصناعية. استخدم **Historical Imagery** لمراجعة تغير الأرض عبر السنوات (ردم قديم، مجرى سيل، حفر سابق).
+2. **QGIS / ArcGIS:** اسحب ملف KML إلى لوحة **Layers** وادمجْه مع نماذج الارتفاع الرقمية (DEM) والخرائط الجيولوجية ومواقع الآبار لعمل خريطة موقع أكاديمية متكاملة.
+
+## الفصل 4: تحليل ملفات \`07_Excel_Data_*.csv\` و\`06_Universal_Analysis_*.txt\` عملياً
+### 4.1 Microsoft Excel / LibreOffice Calc
+- افتح \`07_Excel_Data_*.csv\` مباشرة بترميز \`UTF-8\`.
+- نفّذ **Filter** على عمود نوع المصفوفة أو نسبة الخطأ، واحسب **المتوسط (AVERAGE)** و**الانحراف المعياري (STDEV.S)**، وارسم مخطط **Scatter** لعرض منحنى السبر (VES) أو القطاع الأفقي (Profile) بمحور لوغاريتمي.
+
+### 4.2 سير عمل Python البحثي (\`pandas\` / \`PyGIMLi\` / \`ResIPy\`)
+- اقرأ البيانات بسطر واحد:
+  \`import pandas as pd; df = pd.read_csv("07_Excel_Data_....csv")\`
+- افحص الإحصاءات السريعة والقيم الشاذة قبل العكس:
+  \`df.describe()\` و\`df[df["Rho_Ohm_m"] > 0]\`.
+- يمكن تمرير ملف \`02_RES2DINV_*.dat\` مباشرة إلى **ResIPy** أو تحويله لمحرك **PyGIMLi** لتنفيذ عكس بحثي مفتوح المصدر وتوليد أشكال نشر علمي بدقة **600 DPI**.
+
+### 4.3 النسخة الاحتياطية \`08_Project_Backup_*.ert.json\` وإدارة الأرشيف
+- تحفظ كامل المشروع وإحداثياته وبيانات العميل وإعدادات العرض.
+- للاستعادة على أي جهاز (متصفح، ويندوز، أندرويد): افتح **الملفات المحفوظة ← استعادة نسخة احتياطية** واختر ملف \`.ert.json\`.
+- **قاعدة النسخ الاحتياطي (3-2-1):** احتفظ بنسخة على الجهاز، ونسخة على فلاشة USB، ونسخة سحابية مشفّرة.`,
+
+`## Chapter 1: Complete Guide to All 8 Exported Project Files (ZIP Bundle)
+Every export from **ERT PRO AI 4000** produces a standardized, analysis-ready bundle for universities, consultants, and GIS teams:
+
+| # | Filename / Format | Compatible Software | Complete Scientific & Operational Purpose |
+| **01** | \`01_Report_*.pdf / .html\` | PDF Viewer / Browser / Word | Final engineering report (site metadata, array, section, anomalies, simulation notice) |
+| **02** | \`02_RES2DINV_*.dat\` | RES2DINV (2D), ResIPy | Geotomo General Array Type 11 (2, 3, or 4 electrodes, Full Matrix, Reciprocal QC) |
+| **03** | \`03_RES3DINV_*.dat\` | RES3DINV (3D) | Auto-generated for 3D Square surveys (≥2 parallel lines) with full \`(x, y)\` coordinates |
+| **04** | \`04_Surfer_*.dat\` | Golden Software Surfer, Voxler | Clean ASCII table (X, Y, Depth_Z, Rho, Lat, Lon, Data_type, Elev_rel_surface) |
+| **05** | \`05_GoogleMaps_Earth_*.kml\` | Google Earth Pro, QGIS, ArcGIS | Survey line(s), curved/straight \`E1..En\` electrode pins, and flagged anomalies |
+| **06** | \`06_Universal_Analysis_*.txt\` | MATLAB, R, Python, Custom Tools | Header metadata + Tab-separated data table + anomaly summary |
+| **07** | \`07_Excel_Data_*.csv\` | Excel, LibreOffice, Python | Standard tabular dataset for sorting, QC filtering, and statistical plots |
+| **08** | \`08_Project_Backup_*.ert.json\` | ERT PRO AI 4000 | Complete lossless project archive for cross-device backup and restore |
+
++ Academic Integrity Notice: Every file exported without live hardware attached carries the explicit **\`SIMULATION\`** tag so simulated models are never confused with physical field data.
+
+@@PAGEBREAK@@
+## Chapter 2: Comprehensive Analysis & Inversion Software Matrix
+| Software | License | Dimensions | Key Scientific Strengths | Best File from Bundle |
+| **RES2DINV** | Commercial | 2D (+ IP) | Industry benchmark; L1/L2 inversion, DOI, topography | \`02_RES2DINV_*.dat\` |
+| **RES3DINV** | Commercial | 3D (+ IP) | Volumetric 3D inversion with horizontal & vertical slices | \`03_RES3DINV_*.dat\` |
+| **Golden Software Surfer** | Commercial | 2D / 3D | Publication contouring (Kriging), blanking, 3D voxels | \`04_Surfer_*.dat\` |
+| **PyGIMLi / BERT** | **Open-Source (Free)** | 2D / 3D | University-grade Python FEM & coupled inversion framework | \`02_RES2DINV_*.dat\` / \`07_*.csv\` |
+| **ResIPy** | **Open-Source (Free)** | 2D / 3D (+ IP) | Intuitive GUI wrapping R2/cR2; ideal for teaching & research | \`02_RES2DINV_*.dat\` / \`07_*.csv\` |
+| **SimPEG** | **Open-Source (Free)** | 2D / 3D | Multi-physics Python inversion (ERT/IP/EM/Gravity) | \`07_Excel_Data_*.csv\` |
+| **EarthImager 2D/3D** | Commercial (AGI) | 2D / 3D | Fast field inversion and statistical data audit | \`07_Excel_Data_*.csv\` |
+| **AarhusInv / Workbench** | Academic / Comm. | 1D / 2D / 3D | Spatially & laterally constrained inversion (SCI/LCI) | \`06_*.txt\` / \`07_*.csv\` |
+| **E4D** | Open-Source (PNNL) | 3D / 4D | Parallel HPC inversion & 4D time-lapse monitoring | \`07_Excel_Data_*.csv\` |
+| **ParaView** | Open-Source (Free) | 3D | Solid isosurfaces and volumetric slicing via VTK | \`.vtk\` export from RES3DINV |
+| **QGIS / Google Earth Pro** | Free | GIS Mapping | Overlay survey lines with DEMs, boreholes & historical imagery | \`05_GoogleMaps_Earth_*.kml\` |
+
+@@PAGEBREAK@@
+## Chapter 3: Using \`05_GoogleMaps_Earth_*.kml\` in Google Earth Pro & QGIS
+1. **Google Earth Pro:** Double-click to inspect exact lines, bent-line \`E1..En\` pins, and anomalies over satellite imagery. Use **Historical Imagery** to detect old earthworks, buried channels, or terrain changes.
+2. **QGIS / ArcGIS:** Drag-and-drop into **Layers** to combine ERT surveys with DEMs, geological maps, and borehole logs.
+
+## Chapter 4: Analyzing CSV, TXT & Project Backups in Excel, Python & MATLAB
+- **Excel / LibreOffice:** Open \`07_Excel_Data_*.csv\` (UTF-8) to filter by array or error, compute mean/std dev, and plot logarithmic VES/Profile scatter charts.
+- **Python (\`pandas\` / \`PyGIMLi\` / \`ResIPy\`):** Load with \`import pandas as pd; df = pd.read_csv("07_Excel_Data_....csv")\`, inspect \`df.describe()\`, filter positive resistivity values, and export 600 DPI publication figures.
+- **\`08_Project_Backup_*.ert.json\`:** Restore any project across browser, Windows, and Android via **Saved Files → Restore Backup**. Follow the **3-2-1 backup rule** (device + USB flash + encrypted cloud copy).`);
 };
