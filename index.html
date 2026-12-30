@@ -671,6 +671,7 @@ const SCR = (() => {
   .fv-e .fv-h span{margin-inline-end:auto}
   .fv-h{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px;font-size:12.5px;font-weight:800;color:#fde047;white-space:nowrap}
   .fv-h span{overflow:hidden;text-overflow:ellipsis;color:#cbd5e1;font-weight:700;font-size:11px}
+  .fv canvas{width:100%;min-width:0;min-height:0;display:block}
   /* layout of the arrays: panel of its grip, and cards in the settings */
   body.dk-bot footer{padding-bottom:31px} /* room for a grip at the bottom: it covers nothing */
   #arrGuideBody.dock-panel{width:min(860px,calc(100% - 24px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 16px;align-items:stretch} #arrGuideBody canvas{width:100%;height:280px;flex:0 0 auto;display:block;background:#040812;border-radius:10px;border:1px solid rgba(148,163,184,.22)}
@@ -2429,58 +2430,69 @@ function drawFieldSide(){
     });
   }
   put('fvLine', (S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : '') + `${N} قطب • المسافة ${fmtD(spM())}`);
-  // 2. injected current over one full pulse
+  // 2. injected current over one full pulse (strictly fitted inside canvas box)
   P = prepCanvas(document.getElementById('fvInj'));
   if(P){
-    const { ctx:c, W, H } = P, m = H / 2, a = H * .36, x0 = 34, L = W - x0 - 6, pts = [[0, 1], [.33, 0], [.5, -1], [.83, 0], [1, 0]];
-    c.strokeStyle = '#1e293b'; c.lineWidth = 1; [m - a, m, m + a].forEach(y => { c.beginPath(); c.moveTo(x0, y); c.lineTo(W, y); c.stroke(); });
-    c.fillStyle = '#94a3b8'; c.font = '700 11px system-ui'; c.textAlign = 'left'; c.direction = 'ltr'; c.fillText('+I', 6, m - a + 4); c.fillText('0', 6, m + 4); c.fillText('−I', 6, m + a + 4);
+    const { ctx:c, W, H } = P;
+    const padT = 8, padB = 8, padR = 8, x0 = Math.min(34, Math.max(24, Math.round(W * 0.14)));
+    const m = (padT + H - padB) / 2, a = Math.max(6, (H - padT - padB) / 2 - 2);
+    const L = Math.max(16, W - x0 - padR), pts = [[0, 1], [.33, 0], [.5, -1], [.83, 0], [1, 0]];
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    c.strokeStyle = '#1e293b'; c.lineWidth = 1;
+    [m - a, m, m + a].forEach(y => { c.beginPath(); c.moveTo(x0, y); c.lineTo(W - padR, y); c.stroke(); });
+    c.fillStyle = '#94a3b8'; c.font = '700 10.5px system-ui'; c.direction = 'ltr'; c.textAlign = 'right';
+    c.fillText('+I', x0 - 5, m - a + 4); c.fillText('0', x0 - 5, m + 4); c.fillText('−I', x0 - 5, m + a + 4);
     const wave = lim => { c.beginPath(); c.moveTo(x0, m); for(let k = 0; k < 4; k++){ const [t, v] = pts[k], e = Math.min(lim, pts[k + 1][0]); if(t > lim) break; c.lineTo(x0 + t * L, m - v * a); c.lineTo(x0 + e * L, m - v * a); } c.stroke(); };
     c.lineWidth = 2; c.strokeStyle = '#7f1d1d'; wave(1);
-    if(live){ c.lineWidth = 3; c.strokeStyle = '#f87171'; wave(f); c.strokeStyle = '#fde047'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 + f * L, 2); c.lineTo(x0 + f * L, H - 2); c.stroke(); }
+    if(live){ c.lineWidth = 2.6; c.strokeStyle = '#f87171'; wave(f); c.strokeStyle = '#fde047'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 + f * L, padT - 2); c.lineTo(x0 + f * L, H - padB + 2); c.stroke(); }
+    c.restore();
   }
   // 3. the last readings, log scale, coloured like the section (click any bar to inspect its value underneath)
   const fvCv = document.getElementById('fvRead');
   const selIdx = (typeof window._fvSelIdx === 'number' && window._fvSelIdx >= 0 && window._fvSelIdx < i && S.readings[window._fvSelIdx]) ? window._fvSelIdx : -1;
   P = prepCanvas(fvCv);
   if(P){
-    const { ctx:c, W, H } = P, x0 = 36, L = Math.max(20, W - x0 - 6);
+    const { ctx:c, W, H } = P;
     const M = Math.min(i || 1, 48), startIdx = Math.max(0, i - M), R = S.readings.slice(startIdx, i);
-    // Auto-scale Y axis to visible readings so bars always fill the full height of the box as you resize
     let loR = 10, hiR = 1000;
     if(R.length){
       let mn = Infinity, mx = -Infinity;
-      R.forEach(q => { const v = Math.max(1, q.rho || 1); if(v < mn) mn = v; if(v > mx) mx = v; });
+      R.forEach(q => { const v = (q && isFinite(q.rho) && q.rho > 0) ? q.rho : 1; if(v < mn) mn = v; if(v > mx) mx = v; });
       loR = Math.max(1, mn * 0.72);
       hiR = Math.max(loR * 2.5, mx * 1.12);
     }
     const lMin = Math.log10(loR), lSpan = Math.max(0.35, Math.log10(hiR) - lMin);
-    const padT = 8, padB = 4, plotH = Math.max(16, H - padT - padB);
-    const Y = v => H - padB - Math.max(0, Math.min(1, (Math.log10(Math.max(1, v)) - lMin) / lSpan)) * plotH;
-    c.font = '700 10px system-ui'; c.textAlign = 'left'; c.lineWidth = 1;
+    const fmtTick = v => v >= 1000 ? (v / 1000 >= 10 ? Math.round(v / 1000) : (v / 1000).toFixed(1)) + 'k' : String(Math.round(v));
     const ticks = [0, 0.33, 0.67, 1].map(f => Math.pow(10, lMin + f * lSpan));
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    c.font = '700 10px system-ui'; c.direction = 'ltr'; c.textAlign = 'right'; c.lineWidth = 1;
+    const maxW = Math.max(...ticks.map(v => c.measureText(fmtTick(v)).width));
+    const x0 = Math.min(Math.round(W * 0.25), Math.max(32, Math.ceil(maxW) + 10));
+    const padR = 8, padT = 10, padB = 6;
+    const L = Math.max(16, W - x0 - padR), plotH = Math.max(14, H - padT - padB);
+    const Y = v => H - padB - Math.max(0, Math.min(1, (Math.log10(Math.max(1, isFinite(v) ? v : 1)) - lMin) / lSpan)) * plotH;
     ticks.forEach(v => {
       const yy = Y(v);
-      const lbl = v >= 1000 ? (v / 1000 >= 10 ? Math.round(v / 1000) : (v / 1000).toFixed(1)) + 'k' : Math.round(v);
-      c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, yy); c.lineTo(W, yy); c.stroke();
-      c.fillStyle = '#94a3b8'; c.fillText(lbl, 4, yy + 3);
+      c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, yy); c.lineTo(W - padR, yy); c.stroke();
+      c.fillStyle = '#94a3b8'; c.fillText(fmtTick(v), x0 - 5, Math.max(padT + 2, Math.min(H - padB, yy + 3)));
     });
     const slots = Math.max(1, R.length || 12);
     const bw = L / slots;
     fvCv._bars = { x0, L, M: slots, bw, startIdx, count: R.length };
     R.forEach((q, k) => {
       const gap = bw >= 10 ? 2 : (bw >= 5 ? 1 : 0.4);
-      const bx = x0 + k * bw + gap / 2, by = Y(q.rho), bh = Math.max(2, H - padB - by), wBar = Math.max(1.5, bw - gap);
+      const bx = x0 + k * bw + gap / 2, by = Y(q.rho), bh = Math.max(2, H - padB - by), wBar = Math.max(1.2, bw - gap);
       const isSel = (startIdx + k) === selIdx;
       c.fillStyle = ertColor(q.rho, isSel ? 1 : (selIdx >= 0 ? 0.62 : 1));
       c.fillRect(bx, by, wBar, bh);
       if(isSel){
-        c.strokeStyle = '#ffffff'; c.lineWidth = 2;
-        c.strokeRect(bx - 0.5, by - 0.5, wBar + 1, bh + 1);
+        c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
+        c.strokeRect(Math.max(x0, bx - 0.5), Math.max(padT - 1, by - 0.5), Math.min(W - padR - bx + 0.5, wBar + 1), bh + 1);
         c.fillStyle = '#fde047';
-        c.beginPath(); c.arc(bx + wBar / 2, Math.max(5, by - 5), 3.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(bx + wBar / 2, Math.max(5, by - 5), 3, 0, Math.PI * 2); c.fill();
       }
     });
+    c.restore();
     if(!fvCv._pickBound){
       fvCv._pickBound = true;
       fvCv.style.cursor = 'pointer';
@@ -2520,41 +2532,45 @@ function drawFieldSide(){
   const rcCv = document.getElementById('fvRhoCurve');
   const PR = rcCv && prepCanvas(rcCv);
   if(PR){
-    const { ctx:c, W, H } = PR, x0 = 36, L = Math.max(20, W - x0 - 6);
+    const { ctx:c, W, H } = PR;
     const M = Math.min(i || 1, 48), startIdx = Math.max(0, i - M), R = S.readings.slice(startIdx, i);
     let loR = 10, hiR = 1000;
     if(R.length){
       let mn = Infinity, mx = -Infinity;
-      R.forEach(q => { const v = Math.max(1, q.rho || 1); if(v < mn) mn = v; if(v > mx) mx = v; });
+      R.forEach(q => { const v = (q && isFinite(q.rho) && q.rho > 0) ? q.rho : 1; if(v < mn) mn = v; if(v > mx) mx = v; });
       loR = Math.max(1, mn * 0.72);
       hiR = Math.max(loR * 2.5, mx * 1.12);
     }
     const lMin = Math.log10(loR), lSpan = Math.max(0.35, Math.log10(hiR) - lMin);
-    const padT = 8, padB = 4, plotH = Math.max(12, H - padT - padB);
-    const Y = v => H - padB - Math.max(0, Math.min(1, (Math.log10(Math.max(1, v)) - lMin) / lSpan)) * plotH;
-    c.font = '700 9.5px system-ui'; c.textAlign = 'left'; c.lineWidth = 1;
-    [0, 0.5, 1].map(f => Math.pow(10, lMin + f * lSpan)).forEach(v => {
-      const yy = Y(v), lbl = v >= 1000 ? (v / 1000 >= 10 ? Math.round(v / 1000) : (v / 1000).toFixed(1)) + 'k' : Math.round(v);
-      c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, yy); c.lineTo(W, yy); c.stroke();
-      c.fillStyle = '#94a3b8'; c.fillText(lbl, 4, yy + 3);
+    const fmtTick = v => v >= 1000 ? (v / 1000 >= 10 ? Math.round(v / 1000) : (v / 1000).toFixed(1)) + 'k' : String(Math.round(v));
+    const ticks = [0, 0.5, 1].map(f => Math.pow(10, lMin + f * lSpan));
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    c.font = '700 9.5px system-ui'; c.direction = 'ltr'; c.textAlign = 'right'; c.lineWidth = 1;
+    const maxW = Math.max(...ticks.map(v => c.measureText(fmtTick(v)).width));
+    const x0 = Math.min(Math.round(W * 0.25), Math.max(32, Math.ceil(maxW) + 10));
+    const padR = 8, padT = 10, padB = 6;
+    const L = Math.max(16, W - x0 - padR), plotH = Math.max(12, H - padT - padB);
+    const Y = v => H - padB - Math.max(0, Math.min(1, (Math.log10(Math.max(1, isFinite(v) ? v : 1)) - lMin) / lSpan)) * plotH;
+    ticks.forEach(v => {
+      const yy = Y(v);
+      c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, yy); c.lineTo(W - padR, yy); c.stroke();
+      c.fillStyle = '#94a3b8'; c.fillText(fmtTick(v), x0 - 5, Math.max(padT + 2, Math.min(H - padB, yy + 3)));
     });
     if(R.length){
       const dx = R.length > 1 ? L / (R.length - 1) : 0;
       const pts = R.map((q, k) => ({ x: R.length > 1 ? x0 + k * dx : x0 + L / 2, y: Y(q.rho), rho: q.rho, idx: startIdx + k }));
       rcCv._pts = pts;
-      // Soft vertical area fill
-      const ag = c.createLinearGradient(0, 4, 0, H - 4);
+      const ag = c.createLinearGradient(0, padT, 0, H - padB);
       ag.addColorStop(0, 'rgba(248,113,113,0.28)');
       ag.addColorStop(0.5, 'rgba(253,224,71,0.16)');
       ag.addColorStop(1, 'rgba(56,189,248,0.06)');
       c.fillStyle = ag;
       c.beginPath();
-      c.moveTo(pts[0].x, H - 5);
+      c.moveTo(pts[0].x, H - padB);
       pts.forEach(p => c.lineTo(p.x, p.y));
-      c.lineTo(pts[pts.length - 1].x, H - 5);
+      c.lineTo(pts[pts.length - 1].x, H - padB);
       c.closePath();
       c.fill();
-      // Multi-colored ERT resistivity segments (plus crisp dot for single reading)
       if(pts.length === 1){
         c.fillStyle = ertColor(pts[0].rho, 1); c.strokeStyle = '#fff'; c.lineWidth = 1.5;
         c.beginPath(); c.arc(pts[0].x, pts[0].y, 4, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -2565,13 +2581,12 @@ function drawFieldSide(){
           c.beginPath(); c.moveTo(pts[k - 1].x, pts[k - 1].y); c.lineTo(pts[k].x, pts[k].y); c.stroke();
         }
       }
-      // Highlight selected point synced with #fvRead
       const sp = pts.find(p => p.idx === selIdx);
       if(sp){
         c.strokeStyle = 'rgba(253,224,71,0.55)'; c.lineWidth = 1; c.setLineDash([3, 3]);
-        c.beginPath(); c.moveTo(sp.x, 2); c.lineTo(sp.x, H - 4); c.stroke(); c.setLineDash([]);
-        c.fillStyle = ertColor(sp.rho, 1); c.strokeStyle = '#fff'; c.lineWidth = 2;
-        c.beginPath(); c.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(sp.x, padT - 2); c.lineTo(sp.x, H - padB); c.stroke(); c.setLineDash([]);
+        c.fillStyle = ertColor(sp.rho, 1); c.strokeStyle = '#fff'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(sp.x, sp.y, 4.2, 0, Math.PI * 2); c.fill(); c.stroke();
       }
       if(!rcCv._pickBound){
         rcCv._pickBound = true; rcCv.style.cursor = 'pointer';
@@ -2585,6 +2600,7 @@ function drawFieldSide(){
         });
       }
     }
+    c.restore();
   }
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
