@@ -21,9 +21,30 @@ jobs:
       - name: Install Electron & electron-builder
         working-directory: apps/windows
         run: npm install --no-audit --no-fund
-      - name: Build NSIS Installer & Portable EXE
+      - name: Build NSIS Installer & Portable EXE (V3.2.0.1)
         working-directory: apps/windows
-        run: npm run pack
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.WIN_CSC_LINK != '' && 'true' || 'false' }}
+        run: |
+          if [ -n "$CSC_LINK" ]; then
+            echo "Code signing enabled via GitHub Secrets (WIN_CSC_LINK)."
+          else
+            echo "NOTE: WIN_CSC_LINK secret not set — building unsigned test EXE with SHA256SUMS.txt."
+          fi
+          npm run pack
+      - name: Generate VERSION.txt & SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $out = "apps/windows/dist"
+          "ERT OS 4000 Windows V3.2.0.1`nCommit: ${{ github.sha }}`nDate: $(Get-Date -Format 'u')" | Set-Content -Path "$out/VERSION.txt" -Encoding UTF8
+          $sums = Get-ChildItem "$out/*.exe" | ForEach-Object {
+            $h = (Get-FileHash -Algorithm SHA256 -Path $_.FullName).Hash.ToLower()
+            "$h  $($_.Name)"
+          }
+          $sums | Set-Content -Path "$out/SHA256SUMS.txt" -Encoding UTF8
+          Get-Content "$out/SHA256SUMS.txt" 
       - name: Automated two-launch session test on built Portable EXE
         shell: pwsh
         run: |
@@ -54,6 +75,8 @@ jobs:
           name: ert-os-4000-windows-exe
           path: |
             apps/windows/dist/*.exe
+            apps/windows/dist/VERSION.txt
+            apps/windows/dist/SHA256SUMS.txt
             apps/windows/dist/session-launch1.png
             apps/windows/dist/session-launch2.png
             apps/windows/README_AR.md
