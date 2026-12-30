@@ -1809,19 +1809,23 @@ const SCR = (() => {
             </div>
           </div>
         </div>
-        <div class="row fab-row" style="gap:6px;flex-wrap:nowrap;width:100%;align-items:center">
-          <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
-          <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
-          <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
-          <button id="btnGridMode" onclick="openModal('grid')" class="btn btn-purp">▦ مربع 3D</button>
-          <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-          <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
-          <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
-          <div class="fab-stats" style="margin-inline-start:8px;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;flex-shrink:0">
+        <div class="row fab-row" style="gap:6px;flex-wrap:nowrap;width:100%;align-items:center;justify-content:space-between;direction:rtl">
+          <div class="fab-slot-r" style="flex:1 1 0;min-width:fit-content;display:flex;align-items:center;justify-content:flex-start">
+            <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
+          </div>
+          <div class="fab-btns" style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap">
+            <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
+            <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
+            <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
+            <button id="btnGridMode" onclick="openModal('grid')" class="btn btn-purp">▦ مربع 3D</button>
+            <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
+            <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
+            <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
+          </div>
+          <div class="fab-stats fab-slot-l" style="flex:1 1 0;min-width:fit-content;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:nowrap">
             <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11.5px;font-weight:800">0 / 0</span>
             <span id="autosaveTxt" style="font-size:11.5px"></span>
           </div>
-          <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none;margin-inline-start:auto">💾 حفظ التصوير</button>
         </div>
       </div>
 
