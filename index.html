@@ -6614,6 +6614,18 @@ window._cubePanelAct = (id, act) => {
     try{ if(S.openModalId === 'tomo' && typeof drawTomoCanvas === 'function') drawTomoCanvas(); }catch(_){}
   });
 };
+if(!window._cubeOutsideInit){
+  window._cubeOutsideInit = true;
+  document.addEventListener('pointerdown', e => {
+    const t = e.target;
+    ['msCutPanel', 'msColorPanel', 'tmCutPanel', 'tmColorPanel'].forEach(id => {
+      const el = document.getElementById(id);
+      if(!el || el.classList.contains('cp-collapsed') || el.classList.contains('cp-hidden') || el.offsetParent === null) return;
+      if(el.contains(t)) return;
+      window._cubePanelAct(id, 'collapse');
+    });
+  }, true);
+}
 function draw3DVolumeOn(c, interactive){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
