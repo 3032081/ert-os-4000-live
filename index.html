@@ -885,6 +885,30 @@ const SCR = (() => {
   .mcu-dev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#081020;border:1px solid rgba(56,189,248,.3)}
   #btnMcuTop.mcu-on{border-color:#4ade80!important;color:#bbf7d0!important;background:linear-gradient(135deg,rgba(21,128,61,.35),rgba(6,78,59,.45))}
   #btnMcuTop.mcu-scan{border-color:#fbbf24!important;color:#fef08a!important;background:linear-gradient(135deg,rgba(180,83,9,.35),rgba(120,53,15,.45))}
+
+  /* === UNIFIED RESPONSIVE BUTTON SIZING & ZERO HIDDEN/CLIPPED BUTTONS (Tablet & Phone) === */
+  .hdr-acts .btn{height:34px;min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+  @media(max-width:1099px){
+    .hdr-row1{flex-wrap:wrap!important;overflow-x:visible!important;gap:4px!important;align-items:center!important}
+    .hdr-right{flex-wrap:wrap!important;gap:4px!important;max-width:100%!important;flex:1 1 100%!important;justify-content:space-between!important}
+    .hdr-acts{flex-wrap:wrap!important;overflow-x:visible!important;justify-content:center!important;width:100%!important;margin-inline-start:0!important;gap:4px!important;padding-top:2px}
+    .hdr-acts .btn{flex:0 1 auto!important;min-height:32px!important;height:32px!important;padding:3px 8px!important;font-size:11px!important;line-height:1.1!important}
+    .hdr-acts #hdrSearchBox{flex:1 1 120px!important;max-width:190px!important}
+    .hdr-acts #hdrSearchBox input{height:32px!important;min-height:32px!important;font-size:11px!important}
+    #fieldActionBar{overflow-x:visible!important;padding:4px 6px!important}
+    #fieldActionBar .fab-row{flex-wrap:wrap!important;overflow-x:visible!important;justify-content:center!important;gap:4px!important}
+    html body #fieldActionBar .fab-row .fab-btns{flex:1 1 100%!important;max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;justify-content:center!important;gap:4px!important;width:100%!important;overflow:visible!important}
+    #fieldActionBar .fab-btns .btn{flex:0 1 auto!important;min-height:32px!important;height:32px!important;padding:3px 8px!important;font-size:11px!important;line-height:1.1!important}
+    #fieldActionBar .fab-slot-r,#fieldActionBar .fab-slot-l{flex:0 1 auto!important;justify-content:center!important}
+    #miniSec .mini-sec-h{flex-wrap:wrap!important;overflow-x:visible!important;padding:4px 6px!important;gap:4px!important;height:auto!important}
+    #miniSec .mini-sec-h .ms-row{flex-wrap:wrap!important;overflow-x:visible!important;justify-content:center!important;gap:4px!important;width:100%!important}
+    #miniSec .mini-sec-h .ms-row .btn{flex:0 1 auto!important;min-height:29px!important;height:29px!important;padding:2px 7px!important;font-size:10.5px!important;line-height:1.1!important}
+  }
+  @media(max-width:520px){
+    .hdr-acts .btn{flex:0 0 auto!important;min-height:30px!important;height:30px!important;padding:2px 7px!important;font-size:10.5px!important;white-space:nowrap!important}
+    #fieldActionBar .fab-btns .btn{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;max-width:100%!important;min-height:31px!important;height:31px!important;padding:2px 9px!important;font-size:11px!important;white-space:nowrap!important}
+    #miniSec .mini-sec-h .ms-row .btn{flex:0 0 auto!important;min-height:28px!important;height:28px!important;padding:2px 6px!important;font-size:10px!important;white-space:nowrap!important}
+  }
 </style>
 <style id="repCss">
   /* CLIENT REPORT: the preview, the printed PDF and the HTML file share this one paper design */
@@ -1894,7 +1918,7 @@ const SCR = (() => {
           <div class="fab-slot-r" style="flex:1 1 0;min-width:fit-content;display:flex;align-items:center;justify-content:flex-start">
             <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
           </div>
-          <div class="fab-btns" style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap">
+          <div class="fab-btns" style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap">
             <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
             <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
             <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
