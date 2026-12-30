@@ -751,6 +751,19 @@ const SCR = (() => {
   .ag-tr-row.now .idx{color:#fde047}
   .ag-tr-row .mv-v{color:#86efac;font-weight:800;direction:ltr;unicode-bidi:isolate}
   .ag-tr-row .sp-v{color:#fde047;font-weight:800;margin-inline-start:auto;direction:ltr;unicode-bidi:isolate}
+  .ag-menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:8px}
+  .ag-menu-card{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(56,189,248,.38);background:linear-gradient(160deg,#122242 0%,#0b1529 100%);color:#f8fafc;cursor:pointer;text-align:start;transition:transform .14s,border-color .14s,box-shadow .14s;min-height:82px;justify-content:center}
+  .ag-menu-card:hover{transform:translateY(-2px);border-color:#fde047;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .ag-menu-card.on{border-color:#fbbf24;box-shadow:0 0 16px rgba(251,191,36,.24)}
+  .ag-menu-card b{font-size:15.5px;font-weight:900;color:#fde047;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ag-menu-card small{font-size:12px;color:#cbd5e1;line-height:1.45}
+  .ag-lesson-card{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 18px;border-radius:13px;border:1.5px solid rgba(101,225,211,.65);background:linear-gradient(135deg,#0d2a33 0%,#091a28 100%);color:#f8fafc;cursor:pointer;text-align:start;transition:transform .14s,border-color .14s}
+  .ag-lesson-card:hover{transform:translateY(-2px);border-color:#65e1d3;box-shadow:0 8px 22px rgba(101,225,211,.22)}
+  .ag-grid .ag-trace{flex:none!important;height:auto!important;max-height:none!important;gap:8px;padding:12px 14px;font-size:13px;line-height:1.55;border-width:1.5px}
+  .ag-grid .ag-tr-hd,.ag-grid .ag-tr-fix{font-size:12.5px;gap:6px 10px}
+  .ag-grid .ag-tr-ttl{font-size:12.5px}
+  .ag-grid .ag-tr-log{flex:none!important;height:320px!important;max-height:46vh!important;min-height:220px!important;gap:5px;padding-inline-end:6px}
+  .ag-grid .ag-tr-row{font-size:12.5px;padding:6px 10px;gap:4px 10px;line-height:1.45;border-radius:8px}
   .ag-law{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border-radius:10px;background:rgba(8,20,42,.92);border:1px solid rgba(251,191,36,.42);font-size:11.5px;line-height:1.5;color:#e2e8f0}
   .ag-law-h{color:#fde047;font-weight:900;font-size:12px}
   .ag-law-eq{direction:ltr;unicode-bidi:isolate;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:900;color:#7dd3fc;background:rgba(2,6,23,.8);border:1px solid rgba(56,189,248,.35);border-radius:7px;padding:4px 7px}
@@ -2445,7 +2458,31 @@ const ARR_GUIDE = (() => {
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
   function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
-  const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;color:#fde047;border-bottom:1px solid rgba(56,189,248,.28);padding-bottom:4px"><span>📐 ${nm(k)}</span>${k === S.arr ? '<span style="font-size:11px;padding:1px 8px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde047">المصفوفة الحالية</span>' : ''}</div><canvas data-ag="${k}"></canvas><div class="ag-trace" data-ag-trace="${k}"></div><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
+  let pageKey = '';
+  const openPage = k => {
+    pageKey = (k && G[k]) ? k : '';
+    if(_trMap){ Object.keys(_trMap).forEach(tk => { if(tk !== 'fvGTrace') delete _trMap[tk]; }); }
+    const b = document.getElementById('modalBody');
+    if(S.openModalId === 'settings' && S.settingsPage === 'arrays' && b){
+      b.innerHTML = page();
+      b.scrollTop = 0;
+      run();
+    }
+  };
+  const page = () => {
+    if(!pageKey){
+      return `<div style="font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:6px">اختر طريقة الحقن لعرض الرسم المتحرك الكامل وسجل القيم والقوانين الهندسية بشكل واضح ومكبّر.</div>` +
+        `<div class="ag-menu-grid">${Object.keys(G).map(k => `<button type="button" class="ag-menu-card${k === S.arr ? ' on' : ''}" onclick="ARR_GUIDE.openPage('${k}')"><b><span>📐 ${nm(k)}</span>${k === S.arr ? '<span style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde047">المصفوفة الحالية</span>' : '<span style="font-size:12px;color:#7dd3fc">◀</span>'}</b><small>${G[k].lay[0]}</small></button>`).join('')}</div>` +
+        `<button type="button" class="ag-lesson-card" data-help-key="surveyMethods" onclick="openSettings('surveyLesson')"><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:16px;font-weight:900;color:#65e1d3">▤ شرح طرق المسح</b><small style="font-size:12.5px;color:#cbd5e1">توزيع الأقطاب ومسار المسح والقيود العملية لكل طريقة</small></div><span style="font-size:18px;color:#65e1d3;font-weight:900">◀</span></button>`;
+    }
+    const k = pageKey;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">` +
+      `<button type="button" class="btn btn-sky" onclick="ARR_GUIDE.openPage('')">◀ رجوع لقائمة المصفوفات</button>` +
+      `${speedSel('agSpeed')}` +
+      `</div>` +
+      `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>` +
+      `<div class="ag-grid"><div class="ag-c${k === S.arr ? ' on' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:15.5px;font-weight:900;color:#fde047;border-bottom:1px solid rgba(56,189,248,.28);padding-bottom:6px"><span>📐 ${nm(k)}</span>${k === S.arr ? '<span style="font-size:11px;padding:2px 10px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde047">المصفوفة الحالية</span>' : ''}</div><canvas data-ag="${k}"></canvas><div class="ag-trace" data-ag-trace="${k}"></div><div class="ag-t">${words(k)}</div></div></div>`;
+  };
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
     const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit, S.grid.on, document.documentElement.lang].join(), box = el('fvGInfo');
@@ -2483,7 +2520,7 @@ const ARR_GUIDE = (() => {
       L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = t - (c._t0 = c._t0 || t); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, run, togglePause, step, jumpStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, page, openPage, run, togglePause, step, jumpStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -7192,7 +7229,7 @@ function drawTomoCanvas(){
 // ---- Settings: a window with its own list of pages. S._inSet = we are inside it, S._setTrail = the way back.
 // Whatever is opened from a settings page opens inside it, and closeModal() called by a saved form goes one step back, not out.
 // Only ✕, or an action whose result is on the main screen, leaves: closeModal(true).
-const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['colors','🎨','الألوان والتدرج (5–64)'],['battery','🔋','البطارية والطاقة'],['keyboard_settings','⌨️','لوحة المفاتيح'],['mouse_settings','🖱️','إعدادات الماوس'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['surveyLesson','▤','شرح طرق المسح'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
+const SET_NAV = [['home','⚙️','الصفحة الرئيسية'],['ctl','🎛️','التحكم'],['tools','🧰','مهام التصوير والعمل'],['lang','🌐','اللغة والخطوط والوحدات'],['maps','🗺️','إعدادات الخريطة والموقع'],['screen','🖥️','الشاشة والجودة'],['colors','🎨','الألوان والتدرج (5–64)'],['battery','🔋','البطارية والطاقة'],['keyboard_settings','⌨️','لوحة المفاتيح'],['mouse_settings','🖱️','إعدادات الماوس'],['sound','🔊','الصوت والنغمات'],['help','💬','فقاعات المساعدة'],['ai_voice_cfg','🎙️','صوت المتحدث AI'],['time','🕒','الوقت والتاريخ'],['lock','🔐','القفل والمستخدمين'],['backup_reset','💾','النسخ الاحتياطي وضبط المصنع'],['arrays','📐','طريقة حقن المصفوفات'],['compat','🔗','توافق الميكروكنترولر'],['W:mcu','🔌','الاتصالات'],['google','📧','حساب Google'],['offline','📡','العمل بدون إنترنت'],['W:power','⏻','الإيقاف والتشغيل']];
 function openSettings(k){
   S._setRoot = k; if(k.slice(0, 2) !== 'W:'){ S.settingsPage = k; openModal('settings'); return; }
   S.settingsPage = 'home'; S._inSet = true; S._setTrail = []; S.openModalId = 'settings'; openModal(k.slice(2));
@@ -9345,7 +9382,6 @@ function openModal(id){
         ${_hubCard('battery','🔋','البطارية والطاقة','إظهار البطارية جنب الساعة، اختيار الشكل، حد التنبيه وتوفير الطاقة','rgba(34,197,94,.85)')}
         ${_hubCard('keyboard_settings','⌨️','لوحة المفاتيح','اللغة والتخطيط والحجم وطريقة الظهور','rgba(56,189,248,.85)')}
         ${_hubCard('mouse_settings','🖱️','إعدادات الماوس','التمرير والتكبير وحساسية السحب والمؤشر','rgba(34,211,238,.8)')}
-        ${_hubCard('surveyLesson','▤','شرح طرق المسح','توزيع الأقطاب ومسار المسح والقيود','#65e1d3')}
         ${_hubCard('arrays','📐','طريقة حقن المصفوفات','رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك','rgba(253,224,71,.75)')}
         ${_hubCard('compat','🔗','توافق الميكروكنترولر','ربط البرنامج بسيريال ميكروكنترولر واحد','rgba(45,212,191,.7)')}
         ${_hubCard('W:mcu','🔌','الاتصالات','توصيل الجهاز بالكابل أو لاسلكيًا','rgba(56,189,248,.85)')}
@@ -9497,9 +9533,9 @@ function openModal(id){
       b.innerHTML = `${_backBar('🖥️ إعدادات الشاشة والجودة')}${touchFit.card()}${typeof screenCard==='function' ? screenCard() : ''}`;
     } else if(spg === 'surveyLesson'){
       t.textContent=L10N.txt('شرح طرق المسح');
-      b.innerHTML=surveyLesson();
+      b.innerHTML=`<div style="margin-bottom:8px"><button type="button" class="btn btn-sky" onclick="openSettings('arrays')">◀ رجوع لقائمة طرق الحقن</button></div>`+surveyLesson();
     } else if(spg === 'arrays'){
-      t.textContent = '📐 طريقة حقن المصفوفات'; b.innerHTML = ARR_GUIDE.page(); ARR_GUIDE.run();
+      t.textContent = '📐 طريقة حقن المصفوفات'; ARR_GUIDE.openPage(''); b.innerHTML = ARR_GUIDE.page(); ARR_GUIDE.run();
     } else if(spg === 'compat'){
       t.textContent = '🔗 توافق الميكروكنترولر'; b.innerHTML = COMPAT.page();
     } else if(spg === 'help'){
