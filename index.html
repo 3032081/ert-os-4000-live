@@ -674,7 +674,7 @@ const SCR = (() => {
   body.dk-bot footer{padding-bottom:31px} /* room for a grip at the bottom: it covers nothing */
   #arrGuideBody.dock-panel{width:min(860px,calc(100% - 24px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 16px;align-items:stretch} #arrGuideBody canvas{width:100%;height:280px;flex:0 0 auto;display:block;background:#040812;border-radius:10px;border:1px solid rgba(148,163,184,.22)}
   .ag-t{display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.65;color:#e2e8f0;min-width:0} .ag-t b{font-size:15px} .ag-t .fx{color:#fde047} .ag-t .mv{color:#4ade80} .ag-t .rm{color:#fdba74} .ag-t .no{color:#94a3b8;font-size:12px} .ag-t :empty{display:none} .ag-t b.ds{font-size:13px;unicode-bidi:isolate;overflow-wrap:anywhere} .ag-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 8px;font-weight:800} .ag-r div{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px} .ag-r b,.ag-t .ag-r b{display:inline-grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;color:#060b16;font-size:13px} .ag-r i{font-style:normal;color:#fde047} .ag-r .fx{color:#fde047} .ag-r .mv{color:#4ade80} .ag-r .rm{color:#fdba74} .ag-rn{color:#fde047;font-weight:800} .ag-r b.c{background:#ef4444} .ag-r b.v{background:#38bdf8}
-  .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:8px} .ag-grid{column-width:290px;column-gap:10px;display:block} .ag-c{break-inside:avoid;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.35)} .ag-c.on{border-color:#fbbf24} .ag-c canvas{width:100%;height:190px;display:block} .ag-c .ag-t{font-size:12px;gap:3px;line-height:1.55} .ag-c .ag-t b{font-size:13px}
+  .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:10px} .ag-grid{display:flex;flex-direction:column;gap:14px;width:100%} .ag-c{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.38)} .ag-c.on{border-color:#fbbf24;box-shadow:0 0 18px rgba(251,191,36,.18)} .ag-c canvas{width:100%;height:225px;display:block;border-radius:8px} .ag-c .ag-t{font-size:12.5px;gap:5px;line-height:1.6} .ag-c .ag-t b{font-size:13.5px} .ag-c .ag-tr-log{max-height:126px;overflow-y:auto}
   @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:206px}}
   .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;height:100%}
   .ag-trace{display:flex;flex-direction:column;flex:1 1 auto;min-height:160px;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
@@ -2256,9 +2256,11 @@ const ARR_GUIDE = (() => {
       else if(go){ const e = x + go * 8, s0 = x - go * 8, ay = by + 5; c.strokeStyle = '#4ade80'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s0, ay); c.lineTo(e, ay); c.moveTo(e - go * 4, ay - 4); c.lineTo(e, ay); c.lineTo(e - go * 4, ay + 4); c.stroke(); }
     });
   }
-  const _tr = { key:'', maxI:-1, curI:-1 };
-  function updateTrace(k, ms){
-    const host = el('fvGTrace'); if(!host) return;
+  const _trMap = {};
+  function updateTrace(k, ms, hostOverride){
+    const host = hostOverride || el('fvGTrace'); if(!host) return;
+    const hKey = host.id || ('ag_' + (host.dataset.agTrace || k));
+    const _tr = _trMap[hKey] || (_trMap[hKey] = { key:'', maxI:-1, curI:-1 });
     const mv = steps(k); if(!mv.length) return;
     const [i] = clock(mv.length, Math.max(0, ms || 0));
     const aM = spM(), totM = +((S.count - 1) * aM).toFixed(2), fmt = v => +(v).toFixed(2);
@@ -2303,17 +2305,17 @@ const ARR_GUIDE = (() => {
       host.innerHTML =
         `<div class="ag-tr-hd"><span style="color:#cbd5e1;font-weight:800">📏 الأطوال (${S.count} قطب • ${totM} ${u}):</span>${mults}</div>` +
         `<div class="ag-tr-fix"><span style="color:#fde047">▲ الأقطاب الثابتة (فوق):</span>${fixHtml}${varLetters.length?`<span style="color:#86efac;margin-inline-start:auto">⇄ المتغيرة: ${varLetters.join('، ')}</span>`:''}</div>` +
-        `<div class="ag-tr-ttl"><span>سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)</span><span class="mono" id="agTrCnt">${_tr.maxI+1}/${mv.length}</span></div>` +
-        `<div class="ag-tr-log" id="agTrLog">${rowsHtml.join('')}</div>`;
+        `<div class="ag-tr-ttl"><span>سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)</span><span class="mono ag-tr-cnt">${_tr.maxI+1}/${mv.length}</span></div>` +
+        `<div class="ag-tr-log">${rowsHtml.join('')}</div>`;
       return;
     }
-    const log = el('agTrLog'); if(!log) return;
+    const log = host.querySelector('.ag-tr-log'); if(!log) return;
     if(i > _tr.maxI){
       let add = '';
       for(let idx=_tr.maxI+1; idx<=i; idx++) add += buildRow(idx);
       log.insertAdjacentHTML('beforeend', add);
       _tr.maxI = i;
-      const cnt = el('agTrCnt'); if(cnt) cnt.textContent = `${_tr.maxI+1}/${mv.length}`;
+      const cnt = host.querySelector('.ag-tr-cnt'); if(cnt) cnt.textContent = `${_tr.maxI+1}/${mv.length}`;
       log.scrollTop = log.scrollHeight;
     }
     if(_tr.curI !== i){
@@ -2357,7 +2359,7 @@ const ARR_GUIDE = (() => {
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
   function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
-  const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><canvas data-ag="${k}"></canvas><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
+  const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;color:#fde047;border-bottom:1px solid rgba(56,189,248,.28);padding-bottom:4px"><span>📐 ${nm(k)}</span>${k === S.arr ? '<span style="font-size:11px;padding:1px 8px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde047">المصفوفة الحالية</span>' : ''}</div><canvas data-ag="${k}"></canvas><div class="ag-trace" data-ag-trace="${k}"></div><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
     const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit, S.grid.on, document.documentElement.lang].join(), box = el('fvGInfo');
@@ -2368,10 +2370,10 @@ const ARR_GUIDE = (() => {
     raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
     if(t - last < SCR.ms(33) - 4) return; last = t;
     try{ if(p){ fill(); const sh = steady().show; draw(el('fvGuide'), sh, t - t0); updateTrace(sh, t - t0); }
-      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight) draw(c, c.dataset.ag, t - (c._t0 = c._t0 || t)); }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
+      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = t - (c._t0 = c._t0 || t); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; _tr.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
