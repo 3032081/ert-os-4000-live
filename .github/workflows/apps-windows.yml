@@ -27,12 +27,13 @@ jobs:
           CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.WIN_CSC_LINK != '' && 'true' || 'false' }}
+        shell: pwsh
         run: |
-          if [ -n "$CSC_LINK" ]; then
-            echo "Code signing enabled via GitHub Secrets (WIN_CSC_LINK)."
-          else
-            echo "NOTE: WIN_CSC_LINK secret not set — building unsigned test EXE with SHA256SUMS.txt."
-          fi
+          if ($env:CSC_LINK) {
+            Write-Host "Code signing enabled via GitHub Secrets (WIN_CSC_LINK)."
+          } else {
+            Write-Host "NOTE: WIN_CSC_LINK secret not set - building unsigned test EXE with SHA256SUMS.txt."
+          }
           npm run pack
       - name: Generate VERSION.txt & SHA256SUMS.txt
         shell: pwsh
