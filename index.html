@@ -1315,7 +1315,7 @@ const SCR = (() => {
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
           <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
-          <section class="fv fv-i"><div class="fv-h">🔌 الحقن<span id="fvPhase"></span></div><canvas id="fvInj"></canvas>
+          <section class="fv fv-i"><div class="fv-h">🔌 الحقن + 📈 منحنى المقاومات<span id="fvPhase"></span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:3px"><canvas id="fvInj" style="flex:1;min-height:0;width:100%"></canvas><div style="border-top:1px dashed rgba(56,189,248,.32);flex:1.15;min-height:0;display:flex;flex-direction:column;position:relative"><span style="position:absolute;top:1px;right:6px;font-size:9.5px;color:#fde047;font-weight:800;pointer-events:none">منحنى المقاومات (Ω·m)</span><canvas id="fvRhoCurve" style="flex:1;min-height:0;width:100%"></canvas></div></div>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
           <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span><span class="fv-sz"><button type="button" class="fv-sz-btn" title="تصغير مربع الحقن والقراءة" onclick="window._setFvTop(0.55)">−</button><button type="button" class="fv-sz-btn" title="تكبير مربع الحقن والقراءة" onclick="window._setFvTop(0.24)">+</button><button type="button" class="fv-sz-btn" title="الحجم الافتراضي" onclick="window._setFvTop(0.40)">↺</button></span></div><canvas id="fvRead"></canvas>
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
@@ -1792,6 +1792,7 @@ const SCR = (() => {
             <button onclick="setCalEnd()" data-i18n="calEnd" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
             <button onclick="clearCalRange()" class="btn">✕</button>
             <button onclick="openModal('tomo')" data-i18n="fullScr" class="btn btn-gold">⤢ ملء الشاشة</button>
+            <button id="btnRhoTable" onclick="openModal('tbl')" class="btn btn-sky" title="جدول المقاومات وموقع كل نقطة وعمقها">📋 جدول المقاومات</button>
             <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI</button>
             <button id="btnColorPal" onclick="cycleColorPalette()" class="btn btn-sky" title="تبديل تدرج الألوان">🎨 ERT-4000</button>
             <button id="btnColorCfg" onclick="openSettings('colors')" class="btn" style="border-color:#fbbf24;color:#fef08a;padding:4px 8px" title="إعدادات الألوان وعدد الدرجات (5 إلى 64)">🎨 عدد الألوان</button>
@@ -2479,6 +2480,58 @@ function drawFieldSide(){
   put('fvCnt', selIdx >= 0 ? `#${selIdx + 1}/${n} ★` : `${i}/${n}`);
   const rhoEl = document.getElementById('fvRho');
   if(rhoEl) rhoEl.style.color = showR && selIdx >= 0 ? ertColor(showR.rho, 1) : '';
+  // 4. Resistivity curve (#fvRhoCurve) stacked beside/under Injection inside the same half
+  const rcCv = document.getElementById('fvRhoCurve');
+  const PR = rcCv && prepCanvas(rcCv);
+  if(PR){
+    const { ctx:c, W, H } = PR, x0 = 34, L = Math.max(20, W - x0 - 6);
+    const Y = v => H - 5 - (Math.log10(Math.max(10, Math.min(10000, v))) - 1) / 3 * Math.max(10, H - 14);
+    c.font = '700 9.5px system-ui'; c.textAlign = 'left'; c.lineWidth = 1;
+    [10, 100, 1000, 10000].forEach(v => { c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, Y(v)); c.lineTo(W, Y(v)); c.stroke(); c.fillStyle = '#94a3b8'; c.fillText(v >= 1000 ? v / 1000 + 'k' : v, 4, Y(v) + 3); });
+    const M = Math.max(12, Math.floor(L / 9)), startIdx = Math.max(0, i - M), R = S.readings.slice(startIdx, i);
+    if(R.length){
+      const dx = R.length > 1 ? L / (R.length - 1) : 0;
+      const pts = R.map((q, k) => ({ x: R.length > 1 ? x0 + k * dx : x0 + L / 2, y: Y(q.rho), rho: q.rho, idx: startIdx + k }));
+      rcCv._pts = pts;
+      // Soft vertical area fill
+      const ag = c.createLinearGradient(0, 4, 0, H - 4);
+      ag.addColorStop(0, 'rgba(248,113,113,0.28)');
+      ag.addColorStop(0.5, 'rgba(253,224,71,0.16)');
+      ag.addColorStop(1, 'rgba(56,189,248,0.06)');
+      c.fillStyle = ag;
+      c.beginPath();
+      c.moveTo(pts[0].x, H - 5);
+      pts.forEach(p => c.lineTo(p.x, p.y));
+      c.lineTo(pts[pts.length - 1].x, H - 5);
+      c.closePath();
+      c.fill();
+      // Multi-colored ERT resistivity segments
+      c.lineWidth = 2.2;
+      for(let k = 1; k < pts.length; k++){
+        c.strokeStyle = ertColor((pts[k - 1].rho + pts[k].rho) / 2, 1);
+        c.beginPath(); c.moveTo(pts[k - 1].x, pts[k - 1].y); c.lineTo(pts[k].x, pts[k].y); c.stroke();
+      }
+      // Highlight selected point synced with #fvRead
+      const sp = pts.find(p => p.idx === selIdx);
+      if(sp){
+        c.strokeStyle = 'rgba(253,224,71,0.55)'; c.lineWidth = 1; c.setLineDash([3, 3]);
+        c.beginPath(); c.moveTo(sp.x, 2); c.lineTo(sp.x, H - 4); c.stroke(); c.setLineDash([]);
+        c.fillStyle = ertColor(sp.rho, 1); c.strokeStyle = '#fff'; c.lineWidth = 2;
+        c.beginPath(); c.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+      if(!rcCv._pickBound){
+        rcCv._pickBound = true; rcCv.style.cursor = 'pointer';
+        rcCv.addEventListener('pointerdown', e => {
+          const ps = rcCv._pts; if(!ps || !ps.length) return;
+          const [lx] = SCR.at(e, rcCv);
+          let best = ps[0], bd = 1e9;
+          ps.forEach(p => { const d = Math.abs(p.x - lx); if(d < bd){ bd = d; best = p; } });
+          window._fvSelIdx = (window._fvSelIdx === best.idx) ? -1 : best.idx;
+          requestAnimationFrame(drawFieldSide);
+        });
+      }
+    }
+  }
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
 function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
@@ -8655,14 +8708,26 @@ function openModal(id){
     return;
   }
   if(id === 'tbl'){
-    t.textContent = `📋 جدول قياسات المصفوفة الكاملة (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
+    t.textContent = `📋 جدول المقاومات ومواقع النقاط والأعماق (${S.readings.length} قراءة • حقن ${S.tonMs}ms × ${S.stacks})`;
     act.style.display = 'inline-block'; act.textContent = '📊 تصدير Excel (.CSV)'; act.onclick = exportCsv;
-    const all = S.readings, from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
+    const all = S.readings, ptLL = d => {
+      const els = S.electrodes || [];
+      if(els.length < 2) return '';
+      const f = Math.max(0, Math.min(1, d.xN != null ? d.xN : (d.x / Math.max(0.01, (S.count - 1) * spM()))));
+      const p0 = els[0], p1 = els[els.length - 1];
+      if(!p0 || !p1 || p0.lat == null || p1.lat == null) return '';
+      const lat = p0.lat + (p1.lat - p0.lat) * f, lon = p0.lon + (p1.lon - p0.lon) * f;
+      return `<div style="font-size:9.5px;color:#94a3b8;direction:ltr">${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
+    };
+    const from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
       const idx = i + k;
       const err = d.pred == null ? '—' : (Math.abs(d.rho-d.pred)/d.rho*100).toFixed(1) + '%';
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="tickReading(${idx},this.checked)"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td>${d.k}</td><td>${d.x}</td><td>${d.z}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0'};font-weight:800">${d.rho}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
+      const eIdx = Math.min(S.count, Math.max(1, Math.round((d.xN != null ? d.xN : 0) * (S.count - 1)) + 1));
+      const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(d.rho) : '';
+      const rhoCol = typeof ertColor === 'function' ? ertColor(d.rho, 1) : (d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0');
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="tickReading(${idx},this.checked)"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td style="text-align:center"><b style="color:#86efac">X: ${d.x} م</b> <span style="font-size:10px;color:#bae6fd">(ق${eIdx})</span>${ptLL(d)}</td><td style="color:#fde047;font-weight:800">${fmtD(d.z)}</td><td>${d.k}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${rhoCol};font-weight:900">${d.rho}</td><td style="font-size:10.5px;color:#e2e8f0;white-space:nowrap">${zLbl||'—'}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
-    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>K</th><th>X</th><th>Z</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
+    b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>موقع النقطة (X / GPS)</th><th>العمق Z</th><th>K</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>التفسير</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
     // a long survey: the next rows come when the last one is seen, so that every measured reading can be reached
     const tb = b.querySelector('tbody'), seen = new IntersectionObserver(q => {
       if(!q.some(e => e.isIntersecting) || S.readings !== all) return;
