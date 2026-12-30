@@ -18969,17 +18969,77 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 - **Save as** puts it in the saved files; the name can be changed later.
 - Files live in the browser of this device. Make a **backup of all surveys** often and keep it elsewhere, as clearing the browser data deletes them.`) },
 
-  { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
-  { id:'profile-method', icon:'📉', t:['القطاع الأفقي','Horizontal profiling'], s:['عمق ثابت','Fixed depth'], body:()=>T('## طريقة القطاع الأفقي\nتتحرك مجموعة وينر على الخط بتباعد ثابت. يُختار التباعد من العمق المتوسط المطلوب ويعرض المنحنى تغير المقاومية على طول الخط.', '## Method\nA Wenner array moves along the line with fixed separation. Spacing is chosen from the median depth and the curve plots apparent resistivity along the line.') },
-  { id:'survey-roll', icon:'📉', t:["الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"], body:()=>T("## طريقة المسح\nاحفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.","## Method\nSave each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.") },
-  { id:'survey-timelapse', icon:'📉', t:["المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"], body:()=>T("## طريقة المسح\nيُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.","## Method\nThe saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.") },
-  { id:'survey-earthing', icon:'📉', t:["مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"], body:()=>T("## طريقة المسح\nأربعة أوتاد على خط مستقيم بتباعد متساوٍ لكل قراءة. تعرض المحاكاة المقاومية مقابل تباعد الأوتاد، ولا تقرر مطابقة نظام التأريض.","## Method\nFour pins in a line have equal spacing for each reading. The simulation plots resistivity against pin spacing without a grounding compliance determination.") },
-  { id:'survey-ip', icon:'📉', t:["الاستقطاب المستحث IP","Simulate induced polarization and plot apparent chargeability"], body:()=>T("## طريقة المسح\nتحسب الشحنية الظاهرية من نموذجين أماميين باستخدام FWD.charge، وتعرض لكل قراءة بوحدة mV/V. لا تكفي الشحنية وحدها لتحديد معدن.","## Method\nFWD.charge derives apparent chargeability from two forward models. Values are shown per reading in mV/V. Chargeability alone cannot identify a mineral.") },
-  { id:'survey-sp', icon:'📉', t:["الجهد الذاتي SP","Simulate passive self-potential relative to a reference electrode"], body:()=>T("## طريقة المسح\nالمحاكاة تعرض فرق الجهد إلى قطب مرجعي دون حقن، لنموذج كرة ثنائية القطب من المعادلة 1 في Mehanee وآخرين (2023).","## Method\nThe simulation plots the voltage relative to a reference electrode without injection, using the spherical dipole model of Mehanee et al. (2023), eq. 1.") },
-  { id:'survey-crosshole', icon:'📉', t:["دراسة بين بئرين Cross-hole","Document surface solver limits for cross-hole acquisition"], body:()=>T("## طريقة المسح\nيختبر المرجع التحليلي أثر عمق الأقطاب في أرض متجانسة. محرك FWD الحالي يقتصر على أقطاب السطح؛ لذلك لا توجد محاكاة مسح بين بئرين من هذا المحرك.","## Method\nThe homogeneous reference shows the influence of electrode depth. The existing FWD solver only accepts surface electrodes and does not run cross-hole surveys.") },
-  { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
-    '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
-    '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
+  { id:'arrays', icon:'📐', t:['طرق القياس والمصفوفات والمعادلات', 'Measurement Methods, Arrays & Equations'], s:['كل طرق المسح والمصفوفات العشر في كتاب واحد مرجعي', 'All survey methods and 10 arrays in one unified book'], body:() => arrayBooklet() + '\n\n' + T(`## ملحق موسوعي موحّد: طرق القياس والمسح الميدانية المتخصصة
+يضم هذا الكتاب المرجعي الواحد **جميع مصفوفات الحقن العشر** و**جميع طرق القياس الميدانية الثماني** مع مقارنتها وحدود المحاكاة الحالية.
+
+| طريقة القياس | الهدف الأساسي | نمط الحركة / القياس | المخرجات الأساسية |
+| القطاع الأفقي (Horizontal Profiling) | كشف التغيرات الجانبية عند عمق ثابت | مجموعة Wenner بتباعد ثابت على طول الخط | منحنى ρa مقابل المسافة الأفقية |
+| السبر الرأسي (VES) | تحديد تتابع الطبقات الأفقية عموديًا | 7 تباعدات حول نفس المنتصف (زيادة AB/2) | منحنى السبر والطبقات التقريبية |
+| الخط الطويل المتتابع (Roll-along) | تغطية خطوط أطول من الكابل | حفظ كل نقلة ثم تحريك 8 أوتاد مع دمج المكرر | مقطع ظاهري موحّد |
+| المسح المتكرر (Time-lapse) | رصد التغير الزمني (رطوبة/تسرب) | خط أساس + إعادة بنفس الإحداثيات والمصفوفة | نسبة التغير المئوية (0% دون تغير) |
+| مقاومية التربة للتأريض (Earthing) | قياس ρ لتصميم شبكات التأريض | 4 أوتاد مستقيمة بتباعد متساوٍ (Wenner) | ρ مقابل التباعد (دون حكم مطابقة قانوني) |
+| الاستقطاب المستحث (IP) | رصد قابلية الشحن الكهربائي | نموذجان أماميان باستخدام FWD.charge | الشحنية الظاهرية بوحدة mV/V |
+| الجهد الذاتي (SP) | قياس الجهد الطبيعي السلبي دون حقن | فرق جهد بالنسبة لقطب مرجعي (Mehanee 2023) | منحنى الجهد الذاتي |
+| دراسة بين بئرين (Cross-hole) | اختبار أثر عمق الأقطاب | مرجع تحليلي (محدود بأقطاب السطح حاليًا) | ملاحظات حدود المحرك FWD |
+
+### 1. القطاع الأفقي (Horizontal Profiling)
+تتحرك مجموعة وينر على الخط بتباعد ثابت. يُختار التباعد من العمق المتوسط المطلوب ويعرض المنحنى تغير المقاومية على طول الخط.
+
+### 2. السبر الرأسي VES
+تقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.
+
+### 3. الخط الطويل المتتابع Roll-along
+احفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.
+
+### 4. المسح المتكرر Time-lapse
+يُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.
+
+### 5. مقاومية التربة للتأريض (Earthing)
+أربعة أوتاد على خط مستقيم بتباعد متساوٍ لكل قراءة. تعرض المحاكاة المقاومية مقابل تباعد الأوتاد، ولا تقرر مطابقة نظام التأريض.
+
+### 6. الاستقطاب المستحث IP
+تحسب الشحنية الظاهرية من نموذجين أماميين باستخدام FWD.charge، وتعرض لكل قراءة بوحدة mV/V. لا تكفي الشحنية وحدها لتحديد معدن.
+
+### 7. الجهد الذاتي SP
+المحاكاة تعرض فرق الجهد إلى قطب مرجعي دون حقن، لنموذج كرة ثنائية القطب من المعادلة 1 في Mehanee وآخرين (2023).
+
+### 8. دراسة بين بئرين Cross-hole
+يختبر المرجع التحليلي أثر عمق الأقطاب في أرض متجانسة. محرك FWD الحالي يقتصر على أقطاب السطح؛ لذلك لا توجد محاكاة مسح بين بئرين من هذا المحرك.`, `## Unified Reference Annex: Specialized Field Measurement Methods
+This single reference book consolidates **all 10 injection arrays** and **all 8 specialized field measurement methods**, including their comparative selection table and current simulation boundaries.
+
+| Method | Primary Objective | Spread / Acquisition Mode | Primary Output |
+| Horizontal Profiling | Lateral variations at fixed target depth | Fixed-spacing Wenner spread moved along line | ρa vs. horizontal distance |
+| Vertical Electrical Sounding (VES) | Vertical horizontal-layer stratigraphy | 7 expanding AB/2 spacings around same midpoint | Sounding curve & estimated layers |
+| Roll-along | Lines longer than one cable spread | Save each spread, shift 8 electrodes, deduplicate | Unified pseudosection |
+| Time-lapse Monitoring | Temporal changes (moisture/seepage) | Baseline + repeat with identical geometry/array | % difference (0% if unchanged) |
+| Soil Resistivity for Earthing | Soil ρ for grounding design | 4 collinear pins at equal spacing (Wenner) | ρ vs. pin spacing (no compliance claim) |
+| Induced Polarization (IP) | Electrical chargeability response | Two forward models via FWD.charge | Apparent chargeability (mV/V) |
+| Self-Potential (SP) | Passive natural voltage (no injection) | Voltage vs. reference electrode (Mehanee 2023) | Passive SP profile |
+| Cross-hole Study | Borehole electrode depth effects | Analytical reference (surface solver limit) | FWD solver boundary note |
+
+### 1. Horizontal Profiling
+A Wenner array moves along the line with fixed separation. Spacing is chosen from the median depth and the curve plots apparent resistivity along the line.
+
+### 2. Vertical Electrical Sounding (VES)
+As AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.
+
+### 3. Roll-along
+Save each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.
+
+### 4. Time-lapse Monitoring
+The saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.
+
+### 5. Soil Resistivity for Earthing
+Four pins in a line have equal spacing for each reading. The simulation plots resistivity against pin spacing without a grounding compliance determination.
+
+### 6. Induced Polarization (IP)
+FWD.charge derives apparent chargeability from two forward models. Values are shown per reading in mV/V. Chargeability alone cannot identify a mineral.
+
+### 7. Self-Potential (SP)
+The simulation plots the voltage relative to a reference electrode without injection, using the spherical dipole model of Mehanee et al. (2023), eq. 1.
+
+### 8. Cross-hole Study
+The homogeneous reference shows the influence of electrode depth. The existing FWD solver only accepts surface electrodes and does not run cross-hole surveys.`) },
 
   { id:'laws', icon:'🧮', t:['القوانين والحسابات', 'Laws and calculations'], s:['من قانون أوم إلى حساب العمق والتيار', 'From Ohm’s law to depth and current'], body:() => T(`## 1. من المقاومة إلى المقاومة النوعية
 المقاومة R تخص جسمًا بعينه، والمقاومة النوعية ρ تخص المادة نفسها. وحدتها أوم·متر.
