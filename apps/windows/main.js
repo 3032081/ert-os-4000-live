@@ -1,4 +1,5 @@
-const { app, BrowserWindow, shell, session, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, session, ipcMain, globalShortcut } = require('electron');
+const { execFile } = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,8 +18,77 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8'
 };
 
+if (process.env.ERT_USER_DATA) {
+  app.setPath('userData', process.env.ERT_USER_DATA);
+}
+
+const isTestRun = process.env.ERT_SESSION_TEST === '1' || process.env.ERT_SESSION_TEST === '2' || process.env.ERT_SMOKE_TEST === '1';
+
+function configPath() {
+  return path.join(app.getPath('userData'), 'ert-desktop-config.json');
+}
+
+function loadDesktopConfig() {
+  const defaults = { kioskMode: false, autoStart: false, alwaysOnTop: false };
+  try {
+    const raw = fs.readFileSync(configPath(), 'utf8');
+    const parsed = JSON.parse(raw);
+    return { ...defaults, ...parsed };
+  } catch (_) {
+    return defaults;
+  }
+}
+
+function saveDesktopConfig(cfg) {
+  try {
+    fs.mkdirSync(path.dirname(configPath()), { recursive: true });
+    fs.writeFileSync(configPath(), JSON.stringify(cfg, null, 2), 'utf8');
+  } catch (_) {}
+}
+
+function applyAutoStart(cfg) {
+  if (isTestRun) return;
+  try {
+    if (process.platform === 'win32' || process.platform === 'darwin') {
+      const args = cfg.kioskMode ? ['--kiosk'] : [];
+      app.setLoginItemSettings({
+        openAtLogin: !!cfg.autoStart,
+        path: process.execPath,
+        args
+      });
+    }
+  } catch (_) {}
+}
+
+function applyWindowKiosk(win, cfg) {
+  if (!win || win.isDestroyed() || isTestRun) return;
+  const k = !!cfg.kioskMode;
+  try {
+    win.setAlwaysOnTop(k || !!cfg.alwaysOnTop, k ? 'screen-saver' : 'normal');
+    win.setKiosk(k);
+    win.setFullScreen(k);
+    win.setMenuBarVisibility(!k);
+    if (!k) {
+      win.setFullScreenable(true);
+    }
+  } catch (_) {}
+}
+
+function runWinCmd(cmd, args) {
+  return new Promise((resolve) => {
+    try {
+      execFile(cmd, args, { windowsHide: true }, (err) => {
+        if (err) resolve({ ok: false, error: err.message });
+        else resolve({ ok: true });
+      });
+    } catch (e) {
+      resolve({ ok: false, error: String(e && e.message || e) });
+    }
+  });
+}
+
 function startStaticServer() {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const urlPath = (req.url || '/').split('?')[0];
       const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
@@ -39,12 +109,9 @@ function startStaticServer() {
   });
 }
 
-if (process.env.ERT_USER_DATA) {
-  app.setPath('userData', process.env.ERT_USER_DATA);
-}
-
 let mainWin = null;
 let staticSrv = null;
+let desktopCfg = { kioskMode: false, autoStart: false, alwaysOnTop: false };
 
 async function waitForCondition(webContents, expr, timeoutMs = 60000) {
   const start = Date.now();
@@ -57,6 +124,12 @@ async function waitForCondition(webContents, expr, timeoutMs = 60000) {
 }
 
 async function createWindow() {
+  desktopCfg = loadDesktopConfig();
+  if (process.argv.includes('--kiosk')) {
+    desktopCfg.kioskMode = true;
+  }
+  applyAutoStart(desktopCfg);
+
   staticSrv = await startStaticServer();
   const { port } = staticSrv.address();
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -75,13 +148,20 @@ async function createWindow() {
     callback(portList && portList.length ? portList[0].portId : '');
   });
 
+  const useKiosk = !isTestRun && !!desktopCfg.kioskMode;
   mainWin = new BrowserWindow({
     width: 1366,
     height: 768,
-    minWidth: 1280,
-    minHeight: 720,
+    minWidth: 1024,
+    minHeight: 680,
     title: 'ERT OS 4000',
     icon: path.join(__dirname, 'icon.png'),
+    kiosk: useKiosk,
+    fullscreen: useKiosk,
+    frame: !useKiosk,
+    autoHideMenuBar: true,
+    alwaysOnTop: useKiosk || !!desktopCfg.alwaysOnTop,
+    backgroundColor: '#050a14',
     webPreferences: {
       contextIsolation: true,
       sandbox: true,
@@ -89,6 +169,25 @@ async function createWindow() {
       preload: path.join(__dirname, 'preload.js')
     }
   });
+  if (!isTestRun) {
+    mainWin.setMenuBarVisibility(false);
+  }
+
+  // Safe engineer escape shortcut: Ctrl+Shift+Alt+X exits kiosk mode to Windows Desktop
+  if (!isTestRun) {
+    try {
+      globalShortcut.register('CommandOrControl+Shift+Alt+X', () => {
+        desktopCfg.kioskMode = false;
+        desktopCfg.alwaysOnTop = false;
+        saveDesktopConfig(desktopCfg);
+        applyAutoStart(desktopCfg);
+        applyWindowKiosk(mainWin, desktopCfg);
+        if (process.platform === 'win32') {
+          runWinCmd('explorer.exe', []);
+        }
+      });
+    } catch (_) {}
+  }
 
   mainWin.webContents.on('console-message', (_event, level, message) => {
     if (level === 3 && !/Failed to load resource|TypeError: Failed to fetch|Offline tile unavailable/.test(message)) {
@@ -192,16 +291,103 @@ async function createWindow() {
   }
 }
 
+// Single-instance lock so Windows boot never spawns duplicate consoles
+if (!isTestRun) {
+  const gotLock = app.requestSingleInstanceLock();
+  if (!gotLock) {
+    app.quit();
+  } else {
+    app.on('second-instance', () => {
+      if (mainWin) {
+        if (mainWin.isMinimized()) mainWin.restore();
+        mainWin.focus();
+      }
+    });
+  }
+}
+
 app.whenReady().then(() => createWindow().catch((err) => {
   console.error(err);
   process.exitCode = 1;
   app.quit();
 }));
+
+app.on('will-quit', () => {
+  try { globalShortcut.unregisterAll(); } catch (_) {}
+});
+
 app.on('window-all-closed', () => {
   if (staticSrv) staticSrv.close();
   app.quit();
 });
+
 ipcMain.on('ert-quit-app', () => {
   try { if (staticSrv) staticSrv.close(); } catch (_) {}
   app.quit();
+});
+
+ipcMain.handle('ert-get-config', () => ({ ...desktopCfg }));
+
+ipcMain.handle('ert-get-status', () => ({
+  platform: process.platform,
+  isPackaged: app.isPackaged,
+  version: app.getVersion(),
+  kioskMode: !!desktopCfg.kioskMode,
+  autoStart: !!desktopCfg.autoStart,
+  alwaysOnTop: !!desktopCfg.alwaysOnTop,
+  escapeShortcut: 'Ctrl+Shift+Alt+X'
+}));
+
+ipcMain.handle('ert-set-config', (_event, patch) => {
+  if (patch && typeof patch === 'object') {
+    if (typeof patch.kioskMode === 'boolean') desktopCfg.kioskMode = patch.kioskMode;
+    if (typeof patch.autoStart === 'boolean') desktopCfg.autoStart = patch.autoStart;
+    if (typeof patch.alwaysOnTop === 'boolean') desktopCfg.alwaysOnTop = patch.alwaysOnTop;
+  }
+  saveDesktopConfig(desktopCfg);
+  applyAutoStart(desktopCfg);
+  applyWindowKiosk(mainWin, desktopCfg);
+  return { ok: true, config: { ...desktopCfg } };
+});
+
+ipcMain.handle('ert-power', async (_event, action) => {
+  const act = String(action || '').toLowerCase();
+  if (act === 'restart') {
+    try { if (staticSrv) staticSrv.close(); } catch (_) {}
+    app.relaunch({ args: desktopCfg.kioskMode ? ['--kiosk'] : [] });
+    app.exit(0);
+    return { ok: true, action: act };
+  }
+  if (act === 'quit') {
+    try { if (staticSrv) staticSrv.close(); } catch (_) {}
+    app.quit();
+    return { ok: true, action: act };
+  }
+  if (act === 'exit_kiosk') {
+    desktopCfg.kioskMode = false;
+    desktopCfg.alwaysOnTop = false;
+    saveDesktopConfig(desktopCfg);
+    applyAutoStart(desktopCfg);
+    applyWindowKiosk(mainWin, desktopCfg);
+    if (process.platform === 'win32') {
+      return await runWinCmd('explorer.exe', []);
+    }
+    return { ok: true, action: act };
+  }
+  if (process.platform !== 'win32') {
+    return { ok: false, unsupported: true, platform: process.platform, error: 'OS power commands require Windows.' };
+  }
+  if (act === 'shutdown') {
+    return await runWinCmd('shutdown', ['/s', '/t', '0']);
+  }
+  if (act === 'restart_pc') {
+    return await runWinCmd('shutdown', ['/r', '/t', '0']);
+  }
+  if (act === 'sleep') {
+    return await runWinCmd('rundll32.exe', ['powrprof.dll,SetSuspendState', '0,1,0']);
+  }
+  if (act === 'lock') {
+    return await runWinCmd('rundll32.exe', ['user32.dll,LockWorkStation']);
+  }
+  return { ok: false, error: `Unknown power action: ${act}` };
 });

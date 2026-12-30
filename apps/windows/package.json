@@ -1,7 +1,7 @@
 {
   "name": "ert-os-4000-windows",
-  "version": "1.0.0",
-  "description": "ERT OS 4000 Desktop Shell for Windows (Simulation & Field Console)",
+  "version": "1.1.0",
+  "description": "ERT OS 4000 Operational Desktop Console for Windows (Kiosk & Auto-Start Ready)",
   "main": "main.js",
   "scripts": {
     "prepare-www": "node ../shared/copy-app.mjs www",
@@ -24,12 +24,22 @@
       "icon.png",
       "www/**/*"
     ],
+    "extraResources": [
+      "enable-kiosk-autostart.bat",
+      "disable-kiosk-autostart.bat"
+    ],
     "win": {
       "icon": "icon.ico",
       "target": [
         "nsis",
         "portable"
       ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     }
   }
 }
