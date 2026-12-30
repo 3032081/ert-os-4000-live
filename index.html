@@ -9283,8 +9283,26 @@ function openModal(id){
     const _backBar = () => ''; // the side list and the back button of the window do this now
     if(spg === 'home'){
       t.textContent = '⚙️ الإعدادات';
+      const curOp = (typeof window.getOpMode === 'function') ? window.getOpMode() : 'simulation';
+      const isLiveOp = curOp === 'operational';
+      const mcuOk = !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
+      const opBar = `<div id="cfgOpModeCard" class="card ${isLiveOp ? 'gold' : 'sky'}" style="margin-bottom:10px;gap:8px;padding:10px 12px">
+        <div class="card-h" style="color:${isLiveOp ? '#fde047' : '#7dd3fc'}">
+          <span>⚙️ وضع تشغيل النظام: ${isLiveOp ? '🏭 نظام التشغيل الكامل' : '🧪 نظام المحاكاة'}</span>
+          <span class="mono" style="font-size:10.5px;color:${isLiveOp ? (mcuOk ? '#4ade80' : '#fda4af') : '#bae6fd'}">${isLiveOp ? (mcuOk ? '🟢 ميكروكنترولر متصل' : '⚠️ بانتظار اتصال الميكروكنترولر') : 'محاكاة وتدريب'}</span>
+        </div>
+        <div class="grid2" style="gap:8px">
+          <button type="button" id="btnModeSim" onclick="setOpMode('simulation')" class="btn ${!isLiveOp ? 'btn-sky on' : ''}" style="min-height:42px;font-size:12.5px">🧪 نظام المحاكاة (Simulation)</button>
+          <button type="button" id="btnModeOp" onclick="setOpMode('operational')" class="btn ${isLiveOp ? 'btn-gold on' : ''}" style="min-height:42px;font-size:12.5px">🏭 نظام التشغيل الكامل (Operational)</button>
+        </div>
+        <div id="cfgOpModeMsg" style="font-size:11.5px;color:#cbd5e1;line-height:1.5">${isLiveOp
+          ? (mcuOk
+              ? '✅ وضع التشغيل الكامل مفعّل والميكروكنترولر متصل. جميع قواعد الأمان مفعّلة (لا يُمسح FAULT_LATCHED تلقائياً).'
+              : '⚠️ وضع التشغيل الكامل مفعّل لكن لم يتصل ميكروكنترولر ميداني بعد — تبقى القراءات غير المتصلة موسومة كمحاكاة حتى الاتصال الفعلي. <button type="button" class="btn btn-sky" style="min-height:24px;padding:1px 8px;font-size:10.5px;margin-inline-start:6px" onclick="openModal(\'mcu\')">🔌 فتح الاتصالات</button>')
+          : 'يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.'}</div>
+      </div>`;
       const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
-      b.innerHTML = `<div class="hub">
+      b.innerHTML = opBar + `<div class="hub">
         ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
         ${_hubCard('tools','🧰','مهام التصوير والعمل','المنحنيات والجدول والأقطاب والمربعات والمجسم والمعايرة والتقارير','rgba(245,158,11,.85)')}
         ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
@@ -10160,19 +10178,43 @@ function openModal(id){
       </div>
     </div>`;
   } else if(id === 'power'){
-    t.textContent = '⏻ الإيقاف والتشغيل (Windows)';
+    const isDesk = !!(window.ERT_DESKTOP && window.ERT_DESKTOP.isDesktopShell);
+    const dkBadge = isDesk
+      ? '<span style="color:#4ade80;font-weight:900">🖥️ تطبيق ويندوز تشغيلي متصل</span>'
+      : '<span style="color:#fde047;font-weight:800">🌐 وضع المتصفح (يعمل الإغلاق وإعادة التشغيل الحقيقي داخل نسخة Windows .EXE)</span>';
+    t.textContent = '⏻ الإيقاف والتشغيل ووضع الجهاز المستقل (Windows)';
     b.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
       <div class="card sky" style="gap:6px">
-        <div class="card-h" style="color:#7dd3fc"><span>🛡️ الحفظ التلقائي قبل أي إجراء طاقة</span></div>
+        <div class="card-h" style="color:#7dd3fc"><span>🛡️ الحفظ التلقائي قبل أي إجراء طاقة</span>${dkBadge}</div>
         <div style="font-size:12px;color:#cbd5e1;line-height:1.6">يتم حفظ آخر جلسة مسح وإعداداتك تلقائياً قبل إغلاق البرنامج أو إعادة تشغيل أو إيقاف الجهاز.</div>
       </div>
-      <div class="grid2" style="gap:10px">
-        <button onclick="winPowerAction('restart')" class="btn btn-gold" style="min-height:48px;font-size:13.5px">🔄 إعادة تشغيل البرنامج</button>
-        <button onclick="winPowerAction('shutdown')" class="btn btn-red" style="min-height:48px;font-size:13.5px">⏻ إيقاف تشغيل الجهاز</button>
-        <button onclick="winPowerAction('update')" class="btn btn-sky" style="min-height:48px;font-size:13.5px">⬇️ تحديث البرنامج</button>
-        <button onclick="closeEntireApp()" class="btn" style="min-height:48px;font-size:13.5px;border-color:rgba(248,113,113,.6);color:#fecaca">✕ إغلاق البرنامج فقط</button>
+      <div class="card gold" style="gap:8px">
+        <div class="card-h" style="color:#fde047"><span>🚀 التشغيل التلقائي ووضع الجهاز المستقل (Kiosk Mode)</span></div>
+        <div style="font-size:11.5px;color:#cbd5e1;line-height:1.55">عند تفعيل هذا الوضع يعمل البرنامج تلقائياً فور فتح الويندوز وبملء الشاشة الكاملة كأنه البرنامج الوحيد على الجهاز. للخروج الآمن لسطح المكتب في أي وقت اضغط <b class="mono" style="color:#fde047">Ctrl+Shift+Alt+X</b>.</div>
+        <div class="grid2" style="gap:8px">
+          <label style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid rgba(56,189,248,.35);cursor:pointer;font-size:12px;font-weight:800;color:#bae6fd">
+            <input type="checkbox" id="chkWinAutoStart" onchange="winDesktopToggle('autoStart',this.checked)" style="width:17px;height:17px;accent-color:#4ade80">
+            <span>🚀 التشغيل تلقائياً مع فتح الويندوز</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid rgba(251,191,36,.45);cursor:pointer;font-size:12px;font-weight:800;color:#fef08a">
+            <input type="checkbox" id="chkWinKiosk" onchange="winDesktopToggle('kioskMode',this.checked)" style="width:17px;height:17px;accent-color:#fbbf24">
+            <span>🖥️ وضع الجهاز المستقل الكامل (Kiosk)</span>
+          </label>
+        </div>
+        <div id="winDeskMsg" class="mono" style="font-size:11px;color:#86efac;min-height:14px"></div>
+      </div>
+      <div class="grid2" style="gap:9px">
+        <button onclick="winPowerAction('shutdown')" class="btn btn-red" style="min-height:46px;font-size:13px">⏻ إيقاف تشغيل الويندوز</button>
+        <button onclick="winPowerAction('restart_pc')" class="btn btn-gold" style="min-height:46px;font-size:13px">🔄 إعادة تشغيل الويندوز</button>
+        <button onclick="winPowerAction('sleep')" class="btn btn-purp" style="min-height:46px;font-size:13px">😴 وضع السكون (Sleep)</button>
+        <button onclick="winPowerAction('lock')" class="btn btn-sky" style="min-height:46px;font-size:13px">🔒 قفل الشاشة (Lock)</button>
+        <button onclick="winPowerAction('restart')" class="btn" style="min-height:44px;font-size:12.5px;border-color:#fde047;color:#fef08a">↻ إعادة تشغيل البرنامج</button>
+        <button onclick="winPowerAction('exit_kiosk')" class="btn" style="min-height:44px;font-size:12.5px;border-color:#38bdf8;color:#bae6fd">🖥️ الخروج لسطح المكتب (Explorer)</button>
+        <button onclick="winPowerAction('update')" class="btn btn-sky" style="min-height:44px;font-size:12.5px">⬇️ تحديث البرنامج</button>
+        <button onclick="closeEntireApp()" class="btn" style="min-height:44px;font-size:12.5px;border-color:rgba(248,113,113,.6);color:#fecaca">✕ إغلاق البرنامج فقط</button>
       </div>
     </div>`;
+    setTimeout(syncWinDesktopUi, 0);
   }
   bg.classList.add('open');
 }
@@ -14941,25 +14983,117 @@ function showPowerScreen(title, sub, pct, canReopen){
   p.style.display = 'flex'; document.getElementById('splashScreen').classList.remove('hidden');
   requestAnimationFrame(() => requestAnimationFrame(() => { p.querySelector('.boot-bar-fill').style.width = pct + '%'; }));
 }
-function winPowerAction(mode){
+window.getOpMode = () => {
+  try{
+    const v = localStorage.getItem('ert_op_mode_v1');
+    return v === 'operational' ? 'operational' : 'simulation';
+  }catch(_){ return S.opMode === 'operational' ? 'operational' : 'simulation'; }
+};
+window.setOpMode = mode => {
+  const m = mode === 'operational' ? 'operational' : 'simulation';
+  S.opMode = m;
+  try{ localStorage.setItem('ert_op_mode_v1', m); }catch(_){}
+  const mcuOk = !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
+  if(m === 'operational' && !mcuOk){
+    setStatus('⚠️ تم تفعيل نظام التشغيل الكامل — بانتظار اتصال الميكروكنترولر الميداني (القراءات الحالية تبقى محاكاة)');
+  } else if(m === 'operational'){
+    setStatus('🏭 نظام التشغيل الكامل مفعّل — ميكروكنترولر متصل');
+  } else {
+    setStatus('🧪 تم التبديل إلى نظام المحاكاة (Simulation)');
+  }
+  if(S.openModalId === 'settings' && (S.settingsPage || 'home') === 'home'){
+    openModal('settings');
+  }
+};
+S.opMode = window.getOpMode();
+async function syncWinDesktopUi(){
+  const aEl = document.getElementById('chkWinAutoStart');
+  const kEl = document.getElementById('chkWinKiosk');
+  const msg = document.getElementById('winDeskMsg');
+  let cfg = { autoStart: false, kioskMode: false };
+  try{ cfg = JSON.parse(localStorage.getItem('ert_win_kiosk_pref') || '{}') || cfg; }catch(_){}
+  if(window.ERT_DESKTOP && typeof window.ERT_DESKTOP.getConfig === 'function'){
+    try{
+      const real = await window.ERT_DESKTOP.getConfig();
+      if(real) cfg = { ...cfg, ...real };
+    }catch(_){}
+  }
+  if(aEl) aEl.checked = !!cfg.autoStart;
+  if(kEl) kEl.checked = !!cfg.kioskMode;
+  if(msg && !window.ERT_DESKTOP?.isDesktopShell){
+    msg.textContent = 'تم حفظ التفضيل محلياً — سيتم تطبيقه فعلياً داخل تطبيق Windows .EXE';
+  }
+}
+async function winDesktopToggle(key, val){
+  const msg = document.getElementById('winDeskMsg');
+  let pref = {};
+  try{ pref = JSON.parse(localStorage.getItem('ert_win_kiosk_pref') || '{}') || {}; }catch(_){}
+  pref[key] = !!val;
+  try{ localStorage.setItem('ert_win_kiosk_pref', JSON.stringify(pref)); }catch(_){}
+  if(window.ERT_DESKTOP && typeof window.ERT_DESKTOP.setConfig === 'function'){
+    try{
+      const res = await window.ERT_DESKTOP.setConfig({ [key]: !!val });
+      if(msg) msg.textContent = res && res.ok
+        ? (key === 'kioskMode' ? (val ? '✅ تم تفعيل وضع الجهاز المستقل Kiosk (الخروج: Ctrl+Shift+Alt+X)' : '✅ تم إيقاف وضع Kiosk والعودة لوضع النافذة') : (val ? '✅ تم تفعيل التشغيل التلقائي عند فتح الويندوز' : '✅ تم إيقاف التشغيل التلقائي'))
+        : '⚠️ تعذّر تطبيق الإعداد';
+    }catch(e){
+      if(msg) msg.textContent = '⚠️ خطأ: ' + (e.message || e);
+    }
+  } else if(msg){
+    msg.textContent = '✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE';
+  }
+}
+async function winPowerAction(mode){
+  if((mode === 'shutdown' || mode === 'restart_pc') && !confirm(mode === 'shutdown' ? 'هل تريد حقاً إيقاف تشغيل جهاز الويندوز الآن؟ (سيتم حفظ الجلسة تلقائياً)' : 'هل تريد حقاً إعادة تشغيل جهاز الويندوز الآن؟ (سيتم حفظ الجلسة تلقائياً)')) return;
   saveLastSession();
   closeModal(true);
-  if(mode === 'shutdown'){
-    showPowerScreen('⏻ جاري إرسال طلب إيقاف التشغيل وحفظ الجلسة...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
-    Promise.resolve().then(() => fetch('/api/system/shutdown', { method:'POST' })).then(res => {
+  // Real Electron Windows EXE integration
+  if(window.ERT_DESKTOP && typeof window.ERT_DESKTOP.power === 'function' && mode !== 'update'){
+    const labels = {
+      shutdown: '⏻ جاري إيقاف تشغيل الويندوز بأمان...',
+      restart_pc: '🔄 جاري إعادة تشغيل الويندوز...',
+      sleep: '😴 جاري الدخول في وضع السكون...',
+      lock: '🔒 جاري قفل الشاشة...',
+      restart: '↻ جاري إعادة تشغيل البرنامج...',
+      exit_kiosk: '🖥️ جاري الخروج إلى سطح المكتب...'
+    };
+    showPowerScreen(labels[mode] || 'جاري التنفيذ...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 70, false);
+    try{
+      const res = await window.ERT_DESKTOP.power(mode);
+      if(res && res.ok){
+        if(mode === 'exit_kiosk' || mode === 'lock' || mode === 'sleep'){
+          setTimeout(() => { try{ document.getElementById('splashScreen')?.classList.add('hidden'); }catch(_){} }, 600);
+        } else {
+          showPowerScreen('✅ تم إرسال الأمر إلى Windows بنجاح', 'يمكنك الانتظار حتى يكتمل التنفيذ', 100, true);
+        }
+        return;
+      }
+      showPowerScreen('⚠️ تعذّر تنفيذ أمر الطاقة مباشرة', (res && res.error) ? res.error : 'تأكد من تشغيل البرنامج كمسؤول على Windows', 100, true);
+      return;
+    }catch(e){
+      showPowerScreen('⚠️ خطأ في تنفيذ أمر Windows', String(e && e.message || e), 100, true);
+      return;
+    }
+  }
+  if(mode === 'shutdown' || mode === 'restart_pc' || mode === 'sleep' || mode === 'lock'){
+    showPowerScreen('⏻ جاري حفظ الجلسة وإرسال الطلب...', 'تم حفظ جميع بيانات المسح والإعدادات بأمان', 65, false);
+    Promise.resolve().then(() => fetch('/api/system/' + mode, { method:'POST' })).then(res => {
       if(res && res.ok){
         try{ window.open('','_self'); window.close(); }catch(_){}
-        showPowerScreen('⏻ تم إيقاف تشغيل النظام بأمان', 'Windows Embedded Shut Down Complete — يمكنك إغلاق النافذة الآن', 100, true);
+        showPowerScreen('✅ تم إرسال أمر النظام بأمان', 'Windows Power Action Sent', 100, true);
       } else {
-        showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن', 100, true);
+        showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'لتنفيذ أزرار طاقة Windows مباشرة، استخدم نسخة Windows التشغيلية (.EXE)', 100, true);
       }
     }).catch(() => {
-      showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'المتصفح لا يستطيع إيقاف Windows مباشرة — يمكنك إيقاف التشغيل من قائمة Windows الآن', 100, true);
+      showPowerScreen('💾 تم حفظ الجلسة والإعدادات بأمان', 'لتنفيذ أزرار طاقة Windows مباشرة، استخدم نسخة Windows التشغيلية (.EXE)', 100, true);
     });
-  } else { // the browser can only reload the program; the device itself needs a reply from a local server
+  } else if(mode === 'exit_kiosk'){
+    try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_){}
+    showPowerScreen('🖥️ تم الخروج من وضع ملء الشاشة', 'في نسخة Windows .EXE يعيدك هذا الزر مباشرة لسطح المكتب (Explorer)', 100, true);
+  } else {
     const up = mode === 'update', go = up ? forceHardRefresh : () => location.reload();
-    showPowerScreen(up ? '🔄 جاري تحديث البرنامج...' : '🔄 جاري إعادة تشغيل البرنامج...', up ? 'يتم تحميل أحدث نسخة من البرنامج. تحديثات Windows من إعدادات Windows نفسها' : 'تم حفظ الجلسة. إعادة تشغيل الجهاز نفسه من قائمة Windows', 60, false);
-    setTimeout(go, 1500);
+    showPowerScreen(up ? '🔄 جاري تحديث البرنامج...' : '🔄 جاري إعادة تشغيل البرنامج...', up ? 'يتم تحميل أحدث نسخة من البرنامج.' : 'تم حفظ الجلسة بنجاح.', 60, false);
+    setTimeout(go, 1200);
   }
 }
 function closeEntireApp(){
