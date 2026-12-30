@@ -25,7 +25,9 @@ with sync_playwright() as pw:
             buttons = p.locator('.hdr-acts > button[data-ui-item]:visible')
             assert buttons.count()>=2
             old = order()
-            buttons.nth(0).drag_to(buttons.nth(1))
+            buttons.nth(0).scroll_into_view_if_needed()
+            buttons.nth(1).scroll_into_view_if_needed()
+            buttons.nth(0).drag_to(buttons.nth(1), timeout=12000)
             assert old != order()
         def act(fn):
             p.locator('#uiEditBar button[onclick="UI_EDIT.'+fn+'"]').click()
