@@ -362,7 +362,7 @@ const SCR = (() => {
   .drawer.dragging{cursor:grabbing;user-select:none}
   .drawer.closed{transform:translateX(105%)}
   html[dir="ltr"] .drawer.closed{transform:translateX(-105%)}
-  .drawer-resizer{position:absolute;top:0;bottom:0;inset-inline-start:342px;width:11px;background:linear-gradient(180deg,rgba(251,191,36,.42),rgba(56,189,248,.75),rgba(251,191,36,.42));cursor:ew-resize;flex-shrink:0;z-index:1505;display:flex;align-items:center;justify-content:center;touch-action:none;transition:background .15s,width .15s;box-shadow:0 0 10px rgba(251,191,36,.35)}
+  .drawer-resizer{position:absolute;top:0;bottom:0;left:auto;right:auto;width:11px;background:linear-gradient(180deg,rgba(251,191,36,.42),rgba(56,189,248,.75),rgba(251,191,36,.42));cursor:ew-resize;flex-shrink:0;z-index:1505;display:flex;align-items:center;justify-content:center;touch-action:none;transition:background .15s,width .15s;box-shadow:0 0 10px rgba(251,191,36,.35)}
   .drawer-resizer:hover,.drawer-resizer.active{background:#fde047;width:13px;box-shadow:0 0 14px rgba(253,224,71,.75)}
   .drawer-resizer::after{content:"";width:4px;height:56px;border-radius:99px;background:#fef08a;box-shadow:0 0 6px rgba(0,0,0,.7)}
   .drawer-edge-btn{position:absolute;top:50%;inset-inline-start:0;transform:translateY(-50%);z-index:1510;width:26px;height:148px;min-height:148px;padding:0;border:1.5px solid #fbbf24;border-inline-start:none;border-start-start-radius:0;border-end-start-radius:0;border-start-end-radius:12px;border-end-end-radius:12px;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;font-size:13px;font-weight:900;font-family:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:default;touch-action:none;box-shadow:0 4px 12px rgba(56,189,248,.32),inset 0 1px 0 rgba(253,224,71,.35);transition:inset-inline-start .2s ease,background .15s;user-select:none;white-space:nowrap}
@@ -387,7 +387,15 @@ const SCR = (() => {
   .card.gold{border-color:rgba(251,191,36,.58);box-shadow:0 2px 12px rgba(251,191,36,.08)}
   .card.sky{border-color:rgba(56,189,248,.62);background:linear-gradient(160deg,#0f2140 0%,#0b172e 100%)}
   .card.purp{border-color:rgba(192,132,252,.62);background:linear-gradient(160deg,#1a1638 0%,#10142a 100%)}
-  .card-h{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:800;color:#fef08a;gap:6px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;font-weight:800;color:#fef08a;gap:4px 8px;line-height:1.32}
+  .card-h>span:first-child{min-width:0;overflow-wrap:break-word}
+  .card label,.modal-b label,.drawer label{line-height:1.35;min-width:0}
+  .card input,.card select,.card textarea,.drawer input,.drawer select,.modal-b input,.modal-b select{box-sizing:border-box;max-width:100%;line-height:1.3}
+  .grid2,.grid3{min-width:0;align-items:stretch}
+  .grid2>*,.grid3>*{min-width:0}
+  .btn{line-height:1.28;vertical-align:middle}
+  .drawer .card{padding:10px;gap:7px}
+  .drawer .card .btn{padding:6px 9px;font-size:12px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;min-width:0}
   .grid2>*,.grid3>*{min-width:0}
@@ -3732,9 +3740,9 @@ function syncDrawerEdgeBtn(){
   const w = Math.round(drw.offsetWidth);
   btn.style.left = ''; btn.style.right = ''; btn.style.insetInlineStart = '';
   if(side === 'left'){
-    btn.style.left = (closed ? 0 : w) + 'px';
+    btn.style.left = (closed ? 0 : w + 6) + 'px';
   } else if(side === 'right'){
-    btn.style.right = (closed ? 0 : w) + 'px';
+    btn.style.right = (closed ? 0 : w + 6) + 'px';
   } else {
     // top / bottom: horizontal grip centered at saved X or 50%
     btn.style.left = btn.dataset.atX ? btn.dataset.atX : '50%';
@@ -3747,9 +3755,22 @@ function syncDrawerEdgeBtn(){
   }
   if(rsz){
     const showRsz = !closed && (side === 'left' || side === 'right');
-    rsz.style.display = showRsz ? '' : 'none';
-    if(showRsz){ rsz.style.left = side === 'left' ? w + 'px' : 'auto'; rsz.style.right = side === 'right' ? w + 'px' : 'auto'; rsz.style.insetInlineStart = 'auto'; }
+    rsz.style.display = showRsz ? 'flex' : 'none';
+    if(showRsz){
+      const work = drw.parentElement;
+      const workW = work ? work.clientWidth : window.innerWidth;
+      rsz.style.setProperty('inset-inline-start', 'auto', 'important');
+      rsz.style.setProperty('inset-inline-end', 'auto', 'important');
+      if(side === 'right'){
+        rsz.style.setProperty('left', Math.max(0, workW - w - 5) + 'px', 'important');
+        rsz.style.setProperty('right', 'auto', 'important');
+      } else {
+        rsz.style.setProperty('left', Math.max(0, w - 5) + 'px', 'important');
+        rsz.style.setProperty('right', 'auto', 'important');
+      }
+    }
   }
+  if(typeof window._syncDrawer3Side === 'function') window._syncDrawer3Side();
 }
 function toggleDrawer(forceClosed){
   const drw = document.getElementById('drawer');
@@ -12699,7 +12720,7 @@ document.addEventListener('pointerdown', e => {
   // 2. Side Control Drawer (#drawer)
   const drw = document.getElementById('drawer');
   if(drw && !drw.classList.contains('closed')){
-    if(!t.closest('#drawer,#drawerEdgeBtn,#drawerResizer,#btnLineToolsToggle')){
+    if(!t.closest('#drawer,#drawerEdgeBtn,#drawerResizer,#drwRz_l,#drwRz_r,#drwRz_b,#btnLineToolsToggle')){
       if(typeof toggleDrawer === 'function') toggleDrawer(true);
     }
   }
@@ -15143,6 +15164,93 @@ enableDragScroll(document.getElementById('hdrExtra'));
   res.addEventListener('touchstart', e => { if(e.touches[0]) start(e.touches[0].clientX); }, { passive:true });
   window.addEventListener('touchmove', e => { if(active && e.touches[0]) move(e.touches[0].clientX); }, { passive:true });
   window.addEventListener('touchend', stop);
+
+  // 3-sided resize handles when Control drawer is docked in the center (top / bottom)
+  const work = drw.parentElement;
+  if(work){
+    const drwRz = {};
+    ['l', 'r', 'b'].forEach(edge => {
+      const h = document.createElement('div');
+      h.className = `dock-rz dock-rz-${edge}`;
+      h.id = `drwRz_${edge}`;
+      h.style.zIndex = '1506';
+      h.title = 'اسحب لتغيير حجم مربع التحكم من 3 جهات';
+      let st = null;
+      h.addEventListener('pointerdown', e => {
+        if(e.button) return;
+        e.preventDefault(); e.stopPropagation();
+        const wr = work.getBoundingClientRect(), dr = drw.getBoundingClientRect();
+        const z = (typeof SCR !== 'undefined' && SCR.zoomOf) ? (SCR.zoomOf(work) || 1) : 1;
+        st = { sx: e.clientX, sy: e.clientY, z, workW: work.clientWidth, workH: work.clientHeight, l: (dr.left - wr.left) / z, t: (dr.top - wr.top) / z, w: dr.width / z, h: dr.height / z };
+        drw.style.transition = 'none';
+        h.classList.add('drag');
+        h.setPointerCapture(e.pointerId);
+      });
+      h.addEventListener('pointermove', e => {
+        if(!st) return;
+        const dx = (e.clientX - st.sx) / st.z, dy = (e.clientY - st.sy) / st.z;
+        const side = drw.dataset.side || 'top';
+        const minW = Math.min(300, st.workW - 16), minH = 180;
+        let nl = st.l, nw = st.w, nh = st.h, nt = st.t;
+        if(edge === 'r'){
+          nw = Math.max(minW, Math.min(st.workW - st.l - 6, st.w + dx));
+        } else if(edge === 'l'){
+          const re = st.l + st.w;
+          nl = Math.max(6, Math.min(re - minW, st.l + dx));
+          nw = re - nl;
+        } else if(edge === 'b'){
+          if(side === 'bottom'){
+            const be = st.t + st.h;
+            nt = Math.max(6, Math.min(be - minH, st.t + dy));
+            nh = be - nt;
+          } else {
+            nh = Math.max(minH, Math.min(st.workH - st.t - 6, st.h + dy));
+          }
+        }
+        drw.style.setProperty('left', Math.round(nl) + 'px', 'important');
+        drw.style.setProperty('right', 'auto', 'important');
+        drw.style.setProperty('transform', 'none', 'important');
+        drw.style.setProperty('width', Math.round(nw) + 'px', 'important');
+        drw.style.setProperty('top', Math.round(nt) + 'px', 'important');
+        drw.style.setProperty('bottom', 'auto', 'important');
+        drw.style.setProperty('height', Math.round(nh) + 'px', 'important');
+        drw.classList.toggle('wide', nw >= 490);
+        window._syncDrawer3Side();
+        if(typeof map !== 'undefined' && map) map.resize();
+      });
+      const done = () => {
+        if(!st) return;
+        st = null;
+        h.classList.remove('drag');
+        drw.style.transition = '';
+        window._syncDrawer3Side();
+        if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); }
+      };
+      h.addEventListener('pointerup', done);
+      h.addEventListener('pointercancel', done);
+      work.appendChild(h);
+      drwRz[edge] = h;
+    });
+    window._syncDrawer3Side = () => {
+      const closed = drw.classList.contains('closed');
+      const side = drw.dataset.side || 'right';
+      const show = !closed && (side === 'top' || side === 'bottom');
+      if(!show){
+        Object.values(drwRz).forEach(el => { el.style.display = 'none'; });
+        return;
+      }
+      const wr = work.getBoundingClientRect(), dr = drw.getBoundingClientRect();
+      const z = (typeof SCR !== 'undefined' && SCR.zoomOf) ? (SCR.zoomOf(work) || 1) : 1;
+      const l = (dr.left - wr.left) / z, t = (dr.top - wr.top) / z, w = dr.width / z, h = dr.height / z;
+      drwRz.l.style.display = 'flex';
+      Object.assign(drwRz.l.style, { left:(l - 6) + 'px', top:(t + 12) + 'px', height:Math.max(30, h - 24) + 'px' });
+      drwRz.r.style.display = 'flex';
+      Object.assign(drwRz.r.style, { left:(l + w - 8) + 'px', top:(t + 12) + 'px', height:Math.max(30, h - 24) + 'px' });
+      drwRz.b.style.display = 'flex';
+      const by = side === 'bottom' ? (t - 7) : (t + h - 7);
+      Object.assign(drwRz.b.style, { left:(l + 18) + 'px', top:by + 'px', width:Math.max(48, w - 36) + 'px' });
+    };
+  }
 })();
 
 // Make Control button (#drawerEdgeBtn) single-tap to open/close + draggable to ANY side (top/bottom/left/right)
