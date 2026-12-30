@@ -1831,7 +1831,7 @@ const SCR = (() => {
             <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
             <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
             <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
-            <button id="btnGridMode" onclick="openModal('grid')" class="btn btn-purp">▦ مربع 3D</button>
+            <button id="btnGridMode" onclick="window._toggleLineGridBtn()" class="btn btn-purp">▦ مربع 3D</button>
             <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
             <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
             <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
@@ -4690,7 +4690,7 @@ function gridModal(t, b){
   if(V && g._cutFor !== V.id){ g._cutFor = V.id; Object.assign(g, gridCutAt(g.view)); }
   t.textContent = '▦ مسح مربع ثلاثي الأبعاد (خطوط متوازية مدمجة)';
   b.innerHTML = `<div style="display:flex;flex-direction:column;gap:9px">
-    <div class="grid2"><button onclick="gridConfig('on',false)" class="btn ${g.on?'':'btn-gold'}">${SVG_LINE_ICON}<span>خط</span></button><button onclick="gridConfig('on',true)" class="btn ${g.on?'btn-gold':''}">${SVG_SQ_ICON}<span>مربعات</span></button></div>
+    <div class="grid2"><button onclick="gridApply('on',false);closeModal(true);" class="btn ${g.on?'':'btn-gold'}">${SVG_LINE_ICON}<span>خط</span></button><button onclick="gridConfig('on',true)" class="btn ${g.on?'btn-gold':''}">${SVG_SQ_ICON}<span>مربعات</span></button></div>
     ${!g.on ? '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.8">اختر «مربع» لمسح عدة خطوط متوازية بنفس عدد الأقطاب، تمسحها وتحفظها خطاً بعد خط، ثم تُدمج في مجسم 3D واحد.</div><button onclick="gridConfig(\'on\',true)" class="btn btn-gold" style="min-height:44px">▦ ابدأ نظام المربعات بدون خريطة</button><button onclick="gridPick()" class="btn btn-gold" style="min-height:44px">📍 حدد المربع على الخريطة (3 لمسات)</button>' : `
     <div class="card gold"><div class="card-h">1. حدد المربع</div>
       <button onclick="gridPick()" class="btn btn-gold" style="min-height:44px" ${dis}>📍 حدد المربع على الخريطة (3 لمسات)</button>
@@ -5142,6 +5142,13 @@ function stepAzimuth(d){ setAzimuth(S.azDeg + d); }
 
 const SVG_LINE_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex-shrink:0"><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="3" cy="8" r="1.8" fill="#fde047"/><circle cx="8" cy="8" r="1.8" fill="#fde047"/><circle cx="13" cy="8" r="1.8" fill="#fde047"/></svg>';
 const SVG_SQ_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex-shrink:0"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="rgba(253,224,71,.28)"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="rgba(253,224,71,.28)"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="rgba(253,224,71,.28)"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="rgba(253,224,71,.28)"/></svg>';
+window._toggleLineGridBtn = function(){
+  if(S && S.grid && S.grid.on){
+    if(typeof gridApply === 'function') gridApply('on', false);
+  } else {
+    openModal('grid');
+  }
+};
 function syncGridModeBtn(){
   const on = !!(S && S.grid && S.grid.on);
   const trTxt = s => (typeof L10N !== 'undefined' && L10N.txt) ? L10N.txt(s) : s;
