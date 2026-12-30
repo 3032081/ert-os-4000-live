@@ -585,6 +585,7 @@ const SCR = (() => {
   .lib-card-h b{color:#fde047;font-size:14px}
   .lib-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);direction:ltr}
   .lib-svg{width:100%;height:70px;background:#040812;border:1px solid rgba(148,163,184,.2);border-radius:8px;display:block}
+  .lib-svg.ert-plate-svg{height:auto;max-width:100%}
   .lib-ref{margin:10px 0;padding:11px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.3);background:rgba(15,26,48,.72)}.lib-ref p{margin:3px 0}.lib-ref-t{font-size:15px;color:#fde68a}.lib-ref-by,.lib-ref-u{color:#94a3b8;font-size:12px}.lib-ref-u{overflow-wrap:anywhere;text-align:left}.lib-ref-r{color:#a7f3d0;font-size:12.5px}.lib-ref-go{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 3px}.lib-ref-go .btn{text-decoration:none}
   .lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}
   .lib-tbl th{background:#122240;color:#fef08a;padding:7px 8px;border:1px solid rgba(251,191,36,.28);position:static}
@@ -18565,6 +18566,7 @@ const SND = (() => {
 })();
 </script>
 <script src="manuals/help-bubbles.js"></script>
+<script src="manuals/book-diagrams.js"></script>
 <script src="manuals/book-operation.js"></script>
 <script src="manuals/book-academic-arrays.js"></script>
 <script src="manuals/book-software-catalogs.js"></script>
@@ -18595,6 +18597,7 @@ window.ERT_LIBRARY = (() => {
     txt.trim().split('\n').forEach(l => {
       l = l.trim(); if(!l){ end(); return; } let m;
       if(l === '@@PAGEBREAK@@'){ end(); if(sec){ h += '</div>'; sec = false; } h += '<div class="lib-pb"></div>'; return; }
+      if((m = l.match(/^@@SVG:(ui|arr):([a-z0-9_]+)@@$/))){ end(); if(window.ERT_BOOK_DIAGRAMS){ const p = m[1] === 'ui' ? ERT_BOOK_DIAGRAMS.uiPlate(m[2], isAr() ? 'ar' : 'en') : ERT_BOOK_DIAGRAMS.arrayPlate(m[2], isAr() ? 'ar' : 'en'); if(p) h += p; } return; }
       if(l.startsWith('| ')){ if(!tbl) end(); (tbl = tbl || []).push(l.slice(2).split(' | ')); return; }
       if((m = l.match(/^(- |\d+\. )(.*)/))){ const k = m[1] === '- ' ? 'ul' : 'ol'; if(list !== k){ end(); h += `<${k}>`; list = k; } h += `<li>${inl(m[2])}</li>`; return; }
       end();
@@ -19877,7 +19880,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   h1{font-size:23px;margin:0 0 4px}.toc{columns:2;margin:12px 0 24px;padding-inline-start:20px}.chapter+.chapter{break-before:page;page-break-before:always;margin-top:34px}.lib-pb{break-before:page;page-break-before:always;height:0;margin:0;border:none}
   .lib-hero{border-bottom:3px solid #0369a1;padding-bottom:8px;margin-bottom:14px}.lib-hero h2{margin:0;font-size:20px}.lib-hero p{margin:2px 0;color:#334155}.lib-hero .lib-sim{color:#b91c1c;font-weight:700}
   .lib-sec{margin:0 0 16px}.lib-sec h3{margin:0 0 6px;color:#075985;font-size:16px;break-after:avoid}.lib-h4{color:#0f172a!important;border-bottom:1px solid #cbd5e1!important;font-size:14.5px;margin:12px 0 6px;break-after:avoid}.lib-sec p{margin:5px 0}.lib-sec li{margin-bottom:4px}.lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",serif;font-size:15px;background:#fefce8;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;margin:7px 0;break-inside:avoid}
-  .lib-svg{width:100%;max-width:440px;height:100px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
+  .lib-svg{width:100%;max-width:440px;height:100px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-svg.ert-plate-svg{max-width:100%!important;height:auto!important}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
   .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}.lib-toc{border:1px solid;border-radius:9px;padding:10px 14px;margin-bottom:14px}.lib-toc>ul{list-style:none;padding:0;margin:6px 0;columns:300px 2;column-gap:24px}.lib-toc li{overflow-wrap:anywhere;font-weight:700}.lib-toc li li{break-inside:avoid;font-weight:400}.lib-toc ul ul{list-style:circle;padding-inline-start:22px;margin:0}.lib-more summary{display:none}.lib-toc a{text-decoration:none}.lib-back{font-size:12px}@media print{.lib-back{display:none}}.lib-toc a,.lib-back{color:#075985}.lib-ref{border:1px solid #cbd5e1;border-radius:6px;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-ref p{margin:2px 0}.lib-ref-by,.lib-ref-u{color:#475569;font-size:11.5px}.lib-ref-u{overflow-wrap:anywhere;text-align:left}.lib-ref-go a{color:#0369a1}code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}button{display:none!important}@page{size:A4;margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
 </style></head><body><div class="wrap"><h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>${one ? '' : `<ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d).replaceAll('<details class="lib-more">', '<details class="lib-more" open>')}</section>`).join('')}</div></body></html>`;
   }
