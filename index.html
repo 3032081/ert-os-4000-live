@@ -615,7 +615,14 @@ const SCR = (() => {
   .scan-lock [data-lockset]{opacity:.5;cursor:not-allowed}
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
-  body.map-off #mapOff{display:grid;grid-template:minmax(0,.8fr) minmax(0,1.2fr)/repeat(2,minmax(0,1fr));gap:0;background:#000;padding-top:42px;padding-bottom:0!important}
+  body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:0;background:#000;padding-top:42px;padding-bottom:0!important}
+  #fvRowSplit{position:absolute;left:0;right:0;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) - 4px);height:8px;z-index:22;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  body.map-off #fvRowSplit{display:flex}
+  #fvRowSplit::after{content:'';width:64px;height:3px;border-radius:3px;background:rgba(56,189,248,.65);transition:background .15s}
+  #fvRowSplit:hover::after,#fvRowSplit.drag::after{background:#fde047}
+  .fv-sz{display:inline-flex;align-items:center;gap:3px;margin-inline-start:auto}
+  .fv-sz-btn{min-width:20px;height:18px;padding:0 5px;border-radius:5px;border:1px solid rgba(56,189,248,.5);background:rgba(15,23,42,.9);color:#7dd3fc;font-size:11px;font-weight:900;line-height:1;cursor:pointer}
+  .fv-sz-btn:hover{background:#1e3a8a;color:#fef08a;border-color:#fde047}
   body.map-off.sq-on #mapOff{grid-template-columns:repeat(3,minmax(0,1fr))} body:not(.sq-on) .fv-p{display:none}
   #mapOff::before{display:none}
   .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);border:1px solid rgba(51,65,85,.45);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
@@ -1269,9 +1276,10 @@ const SCR = (() => {
           <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
           <section class="fv fv-i"><div class="fv-h">🔌 الحقن<span id="fvPhase"></span></div><canvas id="fvInj"></canvas>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
-            <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas>
+          <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span><span class="fv-sz"><button type="button" class="fv-sz-btn" title="تصغير مربع الحقن والقراءة" onclick="window._setFvTop(0.55)">−</button><button type="button" class="fv-sz-btn" title="تكبير مربع الحقن والقراءة" onclick="window._setFvTop(0.24)">+</button><button type="button" class="fv-sz-btn" title="الحجم الافتراضي" onclick="window._setFvTop(0.40)">↺</button></span></div><canvas id="fvRead"></canvas>
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
           <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span></div><canvas id="fvPlan"></canvas></section>
+          <div id="fvRowSplit" title="اسحب لأعلى أو لأسفل لتغيير حجم مربع الحقن والقراءة (نقر مزدوج = افتراضي)"></div>
         </div>
         <!-- REAL GOOGLE MAPS-STYLE FLOATING SIDE CONTROLS (2 NON-OVERLAPPING COLUMNS) -->
         <div class="g-ctrls">
@@ -5978,20 +5986,27 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
     const rho = shownRho(hv.xN, hv.zN);
     const xm = (hv.xN * Lm).toFixed(1), zm = (hv.zN * zE).toFixed(1);
     const eIdx = Math.min(S.count, Math.max(1, Math.round(hv.xN * (S.count - 1)) + 1));
-    const tag = rho < 40 ? 'مياه' : (rho < 150 ? 'رطب' : (rho < 500 ? 'طمي' : (rho < 1500 ? 'صخر' : 'فراغ/عرق')));
+    const tag = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rho) : (rho < 40 ? 'مياه' : rho < 150 ? 'رطب' : rho < 500 ? 'طمي' : rho < 1500 ? 'صخر' : 'فراغ/عرق');
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(hv.px, hv.py, 5, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = ertColor(rho, 1);
     ctx.beginPath(); ctx.arc(hv.px, hv.py, 3, 0, Math.PI * 2); ctx.fill();
-    const bw = 166, bh = 34;
+    const l1 = `المقاومة = ${rhoTx(rho, 1)} Ω·m` + (REAL.cur() ? '' : ` (${tag})`);
+    const l2 = `X:${xm}م (ق${eIdx}) | Z:${zm}م`;
+    ctx.font = 'bold 11px system-ui';
+    const w1 = ctx.measureText(l1).width;
+    ctx.font = 'bold 10px ui-monospace,monospace';
+    const w2 = ctx.measureText(l2).width;
+    const bw = Math.max(w1, w2) + 18, bh = 38;
     const bx = (hv.px + 12 + bw <= W - 4) ? hv.px + 12 : Math.max(4, hv.px - bw - 12);
     const by = (hv.py - bh - 8 >= 4) ? hv.py - bh - 8 : Math.min(H - bh - 4, hv.py + 10);
-    ctx.fillStyle = 'rgba(6,10,18,0.94)'; ctx.strokeStyle = ertColor(rho, 0.95); ctx.lineWidth = 1.4;
+    ctx.fillStyle = 'rgba(6,10,18,0.95)'; ctx.strokeStyle = ertColor(rho, 0.98); ctx.lineWidth = 1.8;
     ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
-    ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px ui-monospace,monospace'; ctx.textAlign = 'left';
-    ctx.fillText(`ρa = ${rhoTx(rho, 1)} Ω·m${REAL.cur() ? '' : ` (${tag})`}`, bx + 6, by + 13);
-    ctx.fillStyle = '#7dd3fc'; ctx.font = '9.5px ui-monospace,monospace';
-    ctx.fillText(`X:${xm}m (E${eIdx}) | Z:${zm}m`, bx + 6, by + 27);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px system-ui';
+    ctx.fillText(l1, bx + bw / 2, by + 15);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 10px ui-monospace,monospace';
+    ctx.fillText(l2, bx + bw / 2, by + 30);
   }
 
   if(empty){
@@ -6269,18 +6284,20 @@ function draw3DVolumeOn(c, interactive){
         const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
         const rhoV = shownRho(S.calX, S.calZ);
         const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rhoV) : '';
-        const l1 = `X:${xm}م (ق${eIdx}) • Z:${zm}م`;
-        const l2 = `${rhoTx(rhoV)} Ω·m` + (zLbl ? ` • ${zLbl}` : '');
-        ctx.font = 'bold 10.5px system-ui';
-        const bw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 14;
-        const bh = 32;
+        const l1 = `المقاومة = ${rhoTx(rhoV, 1)} Ω·m` + (!REAL.cur() && zLbl ? ` (${zLbl})` : '');
+        const l2 = `X:${xm}م (ق${eIdx}) | Z:${zm}م`;
+        ctx.font = 'bold 11px system-ui';
+        const w1 = ctx.measureText(l1).width;
+        ctx.font = 'bold 10px ui-monospace,monospace';
+        const w2 = ctx.measureText(l2).width;
+        const bw = Math.max(w1, w2) + 18, bh = 38;
         const bx = ip.x + 14 + bw > W - 6 ? Math.max(6, ip.x - 14 - bw) : ip.x + 14;
         const by = Math.max(6, Math.min(H - bh - 6, ip.y - bh / 2));
-        ctx.fillStyle = 'rgba(6,13,28,0.92)'; ctx.strokeStyle = 'rgba(253,224,71,0.75)'; ctx.lineWidth = 1.2;
+        ctx.fillStyle = 'rgba(6,10,18,0.95)'; ctx.strokeStyle = ertColor(rhoV, 0.98); ctx.lineWidth = 1.8;
         ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
-        ctx.textAlign = 'left'; ctx.fillStyle = '#fef08a'; ctx.fillText(l1, bx + 7, by + 13);
-        ctx.fillStyle = '#7dd3fc'; ctx.fillText(l2, bx + 7, by + 26);
         ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px system-ui'; ctx.fillText(l1, bx + bw / 2, by + 15);
+        ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.fillText(l2, bx + bw / 2, by + 30);
       }
     }
     ctx.setLineDash([]);
@@ -6385,6 +6402,37 @@ function attachSectionPointer(c, getMode, redraw){
   c.addEventListener('pointerleave', () => { if(c._hover){ c._hover = null; updateCalReadout(); requestAnimationFrame(redraw); } });
 }
 attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode, drawMiniSection);
+// Resizable electrodes vs Injection/Reading curves row inside #mapOff
+(() => {
+  const KEY = 'ert_fv_top_v1';
+  const box = document.getElementById('mapOff');
+  const sp = document.getElementById('fvRowSplit');
+  const apply = f => {
+    const c = Math.max(0.18, Math.min(0.75, +f || 0.40));
+    if(box){
+      box.style.setProperty('--fv-top', (c * 100).toFixed(1) + '%');
+      box.style.setProperty('--fv-top-f', c.toFixed(3));
+    }
+    try{ localStorage.setItem(KEY, c.toFixed(3)); }catch(_){}
+    if(typeof drawFieldSide === 'function') requestAnimationFrame(drawFieldSide);
+    if(typeof drawMiniSection === 'function') requestAnimationFrame(drawMiniSection);
+  };
+  window._setFvTop = apply;
+  try{ const saved = parseFloat(localStorage.getItem(KEY)); if(saved >= 0.18 && saved <= 0.75) apply(saved); }catch(_){}
+  if(sp && box){
+    let dragging = false;
+    sp.addEventListener('pointerdown', e => { dragging = true; sp.classList.add('drag'); sp.setPointerCapture(e.pointerId); e.preventDefault(); });
+    sp.addEventListener('pointermove', e => {
+      if(!dragging) return;
+      const r = box.getBoundingClientRect();
+      const usable = Math.max(120, r.height - 42);
+      apply((e.clientY - r.top - 42) / usable);
+    });
+    const stop = () => { dragging = false; sp.classList.remove('drag'); };
+    sp.addEventListener('pointerup', stop); sp.addEventListener('pointercancel', stop);
+    sp.addEventListener('dblclick', () => apply(0.40));
+  }
+})();
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
