@@ -19903,6 +19903,12 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     s:['الصور التاريخية KML، QGIS، وpyGIMLi / ResIPy', 'KML historical imagery, QGIS, Excel & pyGIMLi'],
     body: () => B.gisEarthManual(bookCtx())
   });
+  if(typeof B.auxAnalysisSoftware === 'function') insertBeforeUpdates({
+    id:'aux_software', icon:'🧰',
+    t:['برامج التحليلية المساعدة', 'Auxiliary Analysis Software'],
+    s:['كتالوجاتنا + الكتالوجات الأصلية + روابط التحميل + مجلد التثبيت', 'Our catalogs, official manuals, downloads & local installer slot'],
+    body: () => B.auxAnalysisSoftware(bookCtx())
+  });
   if(typeof B.references === 'function') insertBeforeUpdates({
     id:'references', icon:'🔗',
     t:['كتيب المراجع', 'References'],

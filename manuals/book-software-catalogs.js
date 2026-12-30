@@ -320,3 +320,80 @@ Every export from **ERT PRO AI 4000** produces a standardized, analysis-ready bu
 - **Python (\`pandas\` / \`PyGIMLi\` / \`ResIPy\`):** Load with \`import pandas as pd; df = pd.read_csv("07_Excel_Data_....csv")\`, inspect \`df.describe()\`, filter positive resistivity values, and export 600 DPI publication figures.
 - **\`08_Project_Backup_*.ert.json\`:** Restore any project across browser, Windows, and Android via **Saved Files → Restore Backup**. Follow the **3-2-1 backup rule** (device + USB flash + encrypted cloud copy).`);
 };
+
+window.ERT_BOOKS.auxAnalysisSoftware = function(ctx){
+  const { T } = ctx;
+  return T(`## 1. برامج التحليلية المساعدة — كتالوجاتنا + الكتالوجات والمواقع الأصلية
+يجمع هذا القسم **كتالوجات ERT OS 4000 التشغيلية** مع **الكتالوجات والمواقع الرسمية الأصلية للتحميل والتوثيق** لكل برامج الفحص والعكس الرياضي والخرائط، بالإضافة إلى **مجلد التثبيت المحلي** لوضع نسخك المرخّصة الجاهزة للتثبيت على الحاسوب.
+
+## 2. مجلد البرامج الجاهزة للتثبيت المحلي (\`tools/installers/\`)
+لحفظ الخصوصية وحقوق الترخيص وعدم رفع ملفات تثبيت تجارية إلى GitHub، خصّصنا مجلد **\`tools/installers/\`** بجانب البرنامج / على فلاشة التثبيت لوضع نسخك المرخّصة من برامج الفحص التالية:
+| البرنامج | اسم المجلد/الملف المقترح محلياً | ملف الإدخال من حزمة التصدير (ZIP) | الحالة |
+| **Golden Software Surfer** | \`tools/installers/Surfer_Setup.exe\` | \`04_Surfer_*.dat\` | ضع نسختك المرخّصة هنا |
+| **RES2DINV (2D)** | \`tools/installers/RES2DINV_Setup.exe\` | \`02_RES2DINV_*.dat\` | ضع نسختك المرخّصة هنا |
+| **RES3DINV (3D)** | \`tools/installers/RES3DINV_Setup.exe\` | \`03_RES3DINV_*.dat\` | ضع نسختك المرخّصة هنا |
+| **برامج إضافية اختيارية** | \`tools/installers/*.exe\` أو \`*.msi\` | \`05_*.kml / 06_*.txt / 07_*.csv\` | اختياري (QGIS / Google Earth / ParaView) |
+
+! **تنبيه قانوني وأمني مهم:** لا يُرفق أي برنامج تجاري مقرصن أو غير مرخّص داخل المستودع؛ يوضع في مجلد \`tools/installers/\` فقط ما تملكه من **نسخ رسمية مرخّصة**، وتُستثنى ملفات \`.exe / .msi / .zip\` تلقائياً من Git.
+
+@@PAGEBREAK@@
+## 3. الكتالوجات الرسمية الأصلية ومواقع التحميل المباشرة
+### أ. البرامج التجارية الأساسية (تتكامل مباشرة مع ملفات التصدير)
+| البرنامج | كتالوجنا داخل المكتبة | الموقع الرسمي للتحميل | الكتالوج / التوثيق الرسمي الأصلي |
+| **Golden Software Surfer** | كتالوج Surfer الكامل | https://www.goldensoftware.com/products/surfer | https://surferhelp.goldensoftware.com/ |
+| **RES2DINV (2D Inversion)** | كتالوج RES2DINV الكامل | https://www.seequent.com/products-solutions/res2dinv/ | https://www.aarhusgeosoftware.dk/res2dinv |
+| **RES3DINV (3D Inversion)** | كتالوج RES3DINV الكامل | https://www.seequent.com/products-solutions/res3dinv/ | https://www.aarhusgeosoftware.dk/res3dinv |
+| **Golden Software Voxler** | ضمن كتالوج Surfer / 3D | https://www.goldensoftware.com/products/voxler | https://www.goldensoftware.com/support |
+| **AGI EarthImager 2D / 3D** | مقارنة البرامج | https://www.agiusa.com/earthimager-2d | https://www.agiusa.com/earthimager-3d |
+| **Aarhus Workbench / Inv** | مقارنة البرامج | https://www.aarhusgeosoftware.dk/aarhus-workbench | https://www.aarhusgeosoftware.dk/ |
+| **MATLAB** | تحليل \`06_*.txt\` و\`07_*.csv\` | https://www.mathworks.com/products/matlab.html | https://www.mathworks.com/help/ |
+
+### ب. البرامج العلمية المجانية ومفتوحة المصدر (مثالية للجامعات والأبحاث)
+| البرنامج | المجال | الموقع الرسمي للتحميل / المستودع |
+| **PyGIMLi / BERT** | عكس 2D/3D بالعناصر المحدودة (Python) | https://www.pygimli.org/ |
+| **ResIPy** | واجهة رسومية سهلة للعكس 2D/3D وIP | https://gitlab.com/hkex/resipy |
+| **SimPEG** | إطار عمل متعدد الفيزياء (ERT/IP/EM/Gravity) | https://simpeg.xyz/ |
+| **E4D (PNNL)** | عكس متوازٍ 3D ومراقبة زمنية 4D | https://www.pnnl.gov/projects/e4d |
+| **ParaView** | عرض المجسمات ثلاثية الأبعاد وVTK/Isosurface | https://www.paraview.org/download/ |
+| **QGIS** | نظم معلومات جغرافية ودمج KML/DEM | https://qgis.org/download/ |
+| **Google Earth Pro** | استعراض المواقع والصور التاريخية KML | https://www.google.com/earth/about/versions/#earth-pro |
+| **LibreOffice Calc** | بديل مجاني لـ Excel لفتح \`07_*.csv\` | https://www.libreoffice.org/download/ |
+| **Python / Anaconda** | تشغيل PyGIMLi وSimPEG وResIPy وpandas | https://www.python.org/downloads/ |`,
+
+`## 1. Auxiliary Analysis Software — Our Catalogs & Original Official Catalogs
+This dedicated volume pairs **ERT OS 4000's built-in operational catalogs** with **original manufacturer manuals, official download sites**, and a **local ready-to-install folder (\`tools/installers/\`)** for licensed field PC copies.
+
+## 2. Local Ready-to-Install Folder (\`tools/installers/\`)
+To respect software licensing and keep commercial binaries out of GitHub, place your **own licensed installers** inside **\`tools/installers/\`** next to the application or USB deployment drive:
+| Software | Suggested Local Filename | Export Bundle Input | Status |
+| **Golden Software Surfer** | \`tools/installers/Surfer_Setup.exe\` | \`04_Surfer_*.dat\` | Place your licensed copy here |
+| **RES2DINV (2D)** | \`tools/installers/RES2DINV_Setup.exe\` | \`02_RES2DINV_*.dat\` | Place your licensed copy here |
+| **RES3DINV (3D)** | \`tools/installers/RES3DINV_Setup.exe\` | \`03_RES3DINV_*.dat\` | Place your licensed copy here |
+| **Optional Helpers** | \`tools/installers/*.exe\` or \`*.msi\` | \`05_*.kml / 06_*.txt / 07_*.csv\` | Optional (QGIS / Google Earth / ParaView) |
+
+! **Licensing & Security Notice:** No cracked or unlicensed commercial software is ever committed to the repository. Only place properly licensed installers inside \`tools/installers/\`; \`.exe / .msi / .zip\` files in that folder are ignored by Git.
+
+@@PAGEBREAK@@
+## 3. Original Official Catalogs & Direct Download Links
+### A. Core Commercial Platforms (Direct Export Compatibility)
+| Software | Our Library Catalog | Official Download Page | Official Documentation / Catalog |
+| **Golden Software Surfer** | Surfer Complete Catalog | https://www.goldensoftware.com/products/surfer | https://surferhelp.goldensoftware.com/ |
+| **RES2DINV (2D Inversion)** | RES2DINV Complete Catalog | https://www.seequent.com/products-solutions/res2dinv/ | https://www.aarhusgeosoftware.dk/res2dinv |
+| **RES3DINV (3D Inversion)** | RES3DINV Complete Catalog | https://www.seequent.com/products-solutions/res3dinv/ | https://www.aarhusgeosoftware.dk/res3dinv |
+| **Golden Software Voxler** | Surfer / 3D Catalog | https://www.goldensoftware.com/products/voxler | https://www.goldensoftware.com/support |
+| **AGI EarthImager 2D / 3D** | Software Comparison | https://www.agiusa.com/earthimager-2d | https://www.agiusa.com/earthimager-3d |
+| **Aarhus Workbench / Inv** | Software Comparison | https://www.aarhusgeosoftware.dk/aarhus-workbench | https://www.aarhusgeosoftware.dk/ |
+| **MATLAB** | \`06_*.txt\` & \`07_*.csv\` | https://www.mathworks.com/products/matlab.html | https://www.mathworks.com/help/ |
+
+### B. Free & Open-Source Scientific Tools (Universities & Research)
+| Software | Domain | Official Download / Repository |
+| **PyGIMLi / BERT** | 2D/3D FEM inversion (Python) | https://www.pygimli.org/ |
+| **ResIPy** | Intuitive 2D/3D ERT & IP GUI | https://gitlab.com/hkex/resipy |
+| **SimPEG** | Multi-physics Python inversion (ERT/IP/EM/Gravity) | https://simpeg.xyz/ |
+| **E4D (PNNL)** | Parallel 3D & 4D time-lapse inversion | https://www.pnnl.gov/projects/e4d |
+| **ParaView** | 3D scientific isosurfaces & VTK visualization | https://www.paraview.org/download/ |
+| **QGIS** | GIS mapping with KML & DEM overlays | https://qgis.org/download/ |
+| **Google Earth Pro** | Satellite & historical imagery (KML) | https://www.google.com/earth/about/versions/#earth-pro |
+| **LibreOffice Calc** | Free Excel alternative for \`07_*.csv\` | https://www.libreoffice.org/download/ |
+| **Python / Anaconda** | Runtime for PyGIMLi, SimPEG, ResIPy & pandas | https://www.python.org/downloads/ |`);
+};
