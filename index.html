@@ -687,7 +687,9 @@ const SCR = (() => {
   .fv-win-ctl{display:inline-flex;align-items:center;gap:2px;background:rgba(15,23,42,.82);border:1px solid rgba(56,189,248,.35);border-radius:6px;padding:0 2px;height:18px}
   .fv-win-ctl .fv-full-btn{height:15px;min-width:16px;padding:0 3px;border:none;background:transparent;font-size:11px;line-height:1}
   .fv-win-ctl .fv-full-btn:hover{background:rgba(56,189,248,.22);color:#fef08a}
-  #fvWinLbl{min-width:20px;text-align:center;font-size:9.5px;font-weight:800;color:#fef08a}
+  #fvWinLbl{width:30px;min-width:26px;height:15px;padding:0 1px;margin:0;text-align:center;font-size:9.5px;font-weight:800;color:#fef08a;background:rgba(2,12,28,.75);border:1px solid rgba(56,189,248,.35);border-radius:4px;outline:none;-moz-appearance:textfield}
+  #fvWinLbl::-webkit-outer-spin-button,#fvWinLbl::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  #fvWinLbl:focus{border-color:#fde047;background:#0a192f}
   :root{--cube-bg-top:#001e4a;--cube-bg-bot:#02122b}
   #miniSecRow,.cube-side-panel{background:linear-gradient(180deg,var(--cube-bg-top) 0%,var(--cube-bg-bot) 100%)!important}
   .cube-side-panel{border:none!important;border-radius:0!important;position:relative;transition:width .16s ease}
@@ -1358,7 +1360,7 @@ const SCR = (() => {
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
           <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
-          <section class="fv fv-i"><div class="fv-h">🔌 الحقن + 📈 منحنى المقاومات<span style="display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto"><span id="fvPhase"></span><span class="fv-win-ctl" title="تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة"><button type="button" id="btnFvWinDec" class="fv-full-btn" title="تقليل العدد (توسيع النبضات)" onclick="window._stepFvWin(-1)">−</button><span id="fvWinLbl" class="mono">16</span><button type="button" id="btnFvWinInc" class="fv-full-btn" title="زيادة العدد" onclick="window._stepFvWin(1)">+</button></span><button type="button" id="btnFvFullToggle" class="fv-full-btn" title="إظهار منحنى المصفوفة بالكامل أو العرض الحالي" onclick="window._toggleFvFull()">⊞ كامل المصفوفة</button></span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:3px"><canvas id="fvInj" style="flex:1;min-height:0;width:100%"></canvas><div style="border-top:1px dashed rgba(56,189,248,.32);flex:1.15;min-height:0;display:flex;flex-direction:column;position:relative"><span style="position:absolute;top:1px;right:6px;font-size:9.5px;color:#fde047;font-weight:800;pointer-events:none">منحنى المقاومات (Ω·m)</span><canvas id="fvRhoCurve" style="flex:1;min-height:0;width:100%"></canvas><input type="range" id="fvRhoScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك منحنى المقاومات ومنحنى الحقن معاً" oninput="window._onFvRhoScroll(this.value)"></div></div>
+          <section class="fv fv-i"><div class="fv-h">🔌 الحقن + 📈 منحنى المقاومات<span style="display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto"><span id="fvPhase"></span><span class="fv-win-ctl" title="تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة"><button type="button" id="btnFvWinDec" class="fv-full-btn" title="تقليل العدد (توسيع النبضات)" onclick="window._stepFvWin(-1)">−</button><input type="number" id="fvWinLbl" class="mono" min="2" max="500" value="23" title="اكتب عدد القراءات والنبضات الظاهرة" onchange="window._setFvWin(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"><button type="button" id="btnFvWinInc" class="fv-full-btn" title="زيادة العدد" onclick="window._stepFvWin(1)">+</button></span><button type="button" id="btnFvFullToggle" class="fv-full-btn" title="إظهار منحنى المصفوفة بالكامل أو العرض الحالي" onclick="window._toggleFvFull()">⊞ كامل المصفوفة</button></span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:3px"><canvas id="fvInj" style="flex:1;min-height:0;width:100%"></canvas><div style="border-top:1px dashed rgba(56,189,248,.32);flex:1.15;min-height:0;display:flex;flex-direction:column;position:relative"><span style="position:absolute;top:1px;right:6px;font-size:9.5px;color:#fde047;font-weight:800;pointer-events:none">منحنى المقاومات (Ω·m)</span><canvas id="fvRhoCurve" style="flex:1;min-height:0;width:100%"></canvas><input type="range" id="fvRhoScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك منحنى المقاومات ومنحنى الحقن معاً" oninput="window._onFvRhoScroll(this.value)"></div></div>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
           <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas><input type="range" id="fvReadScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك أعمدة القراءة" oninput="window._onFvReadScroll(this.value)">
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
@@ -1848,20 +1850,20 @@ const SCR = (() => {
         <div id="miniSecRow" style="position:relative;flex:1;min-height:0;display:flex;gap:0;align-items:stretch;width:100%">
           <button type="button" id="msCutRestore" class="cube-side-restore" style="inset-inline-start:6px" onclick="window._cubePanelAct('msCutPanel','show')" title="إظهار لوحة قص 3D">✂️ قص</button>
           <button type="button" id="msColRestore" class="cube-side-restore" style="inset-inline-end:6px" onclick="window._cubePanelAct('msColorPanel','show')" title="إظهار لوحة الألوان">🎨 ألوان</button>
-          <div id="msCutPanel" class="cube-side-panel" style="display:none;flex-direction:column;gap:2px;width:128px;flex-shrink:0;padding:4px 6px;font-size:10px;overflow:hidden">
-            <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('msCutPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#fde047;font-size:10.5px">✂️ قص 3D</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msCutPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msCutPanel','hide')" title="إخفاء">✕</button></div>
-            <label style="display:flex;flex-direction:column;gap:1px;color:#fda4af;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع X</span><span data-sv="xv" class="mono" style="color:#fff">100%</span></span><input data-sr="x" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('x',this.value/100)" style="width:100%"></label>
-            <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع Y</span><span data-sv="yv" class="mono" style="color:#fff">100%</span></span><input data-sr="y" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('y',this.value/100)" style="width:100%"></label>
-            <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قص Z</span><span data-sv="zv" class="mono" style="color:#fff">100%</span></span><input data-sr="z" type="range" min="20" max="100" value="100" oninput="window._setVolSlice('z',this.value/100)" style="width:100%"></label>
+          <div id="msCutPanel" class="cube-side-panel cp-collapsed" style="display:none;flex-direction:column;gap:2px;width:128px;flex-shrink:0;padding:4px 6px;font-size:10px;overflow:hidden">
+            <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('msCutPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#fde047;font-size:10.5px">✂️ قص 3D</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msCutPanel','collapse')" title="تصغير / تكبير">▸</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msCutPanel','hide')" title="إخفاء">✕</button></div>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fda4af;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع X</span><span data-sv="xv" class="mono" style="color:#fff">100%</span></span><input data-sr="x" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('x',this.value/100)" style="width:100%;accent-color:#fb7185"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع Y</span><span data-sv="yv" class="mono" style="color:#fff">100%</span></span><input data-sr="y" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('y',this.value/100)" style="width:100%;accent-color:#4ade80"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قص Z</span><span data-sv="zv" class="mono" style="color:#fff">100%</span></span><input data-sr="z" type="range" min="20" max="100" value="100" oninput="window._setVolSlice('z',this.value/100)" style="width:100%;accent-color:#fde047"></label>
             <button type="button" class="btn btn-gold" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:4px" onclick="window._setVolSlice('all',1)">↺ الكل 100%</button>
           </div>
           <canvas id="miniSecCanvas" style="flex:1;min-width:0;touch-action:none;cursor:crosshair"></canvas>
-          <div id="msColorPanel" class="cube-side-panel" style="display:none;flex-direction:column;gap:2px;width:138px;flex-shrink:0;padding:4px 6px;font-size:10px;overflow:hidden">
-            <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('msColorPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#7dd3fc;font-size:10.5px">🎨 الألوان</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msColorPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msColorPanel','hide')" title="إخفاء">✕</button></div>
-            <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">12</span></span><input data-cr="count" type="range" min="5" max="64" step="1" value="12" oninput="window._setColOpt('count',+this.value)" style="width:100%"></label>
-            <label style="display:flex;flex-direction:column;gap:1px;color:#7dd3fc;font-weight:800"><span style="display:flex;justify-content:space-between"><span>نعومة/تداخل</span><span data-cv="blend" class="mono" style="color:#fff">90%</span></span><input data-cr="blend" type="range" min="0" max="100" step="5" value="90" oninput="window._setColOpt('blend',+this.value)" style="width:100%"></label>
-            <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>تباين Gamma</span><span data-cv="gamma" class="mono" style="color:#fff">1</span></span><input data-cr="gamma" type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="window._setColOpt('gamma',+this.value)" style="width:100%"></label>
-            <label style="display:flex;flex-direction:column;gap:1px;color:#fbbf24;font-weight:800"><span style="display:flex;justify-content:space-between"><span>شفافية الغلاف</span><span data-av="alpha" class="mono" style="color:#fff">56%</span></span><input data-ar="alpha" type="range" min="15" max="100" step="1" value="56" oninput="window._setVolAlpha(this.value/100)" style="width:100%"></label>
+          <div id="msColorPanel" class="cube-side-panel cp-collapsed" style="display:none;flex-direction:column;gap:2px;width:138px;flex-shrink:0;padding:4px 6px;font-size:10px;overflow:hidden">
+            <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('msColorPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#7dd3fc;font-size:10.5px">🎨 الألوان</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msColorPanel','collapse')" title="تصغير / تكبير">▸</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msColorPanel','hide')" title="إخفاء">✕</button></div>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">12</span></span><input data-cr="count" type="range" min="5" max="64" step="1" value="12" oninput="window._setColOpt('count',+this.value)" style="width:100%;accent-color:#fde047"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#7dd3fc;font-weight:800"><span style="display:flex;justify-content:space-between"><span>نعومة/تداخل</span><span data-cv="blend" class="mono" style="color:#fff">90%</span></span><input data-cr="blend" type="range" min="0" max="100" step="5" value="90" oninput="window._setColOpt('blend',+this.value)" style="width:100%;accent-color:#38bdf8"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>تباين Gamma</span><span data-cv="gamma" class="mono" style="color:#fff">1</span></span><input data-cr="gamma" type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="window._setColOpt('gamma',+this.value)" style="width:100%;accent-color:#4ade80"></label>
+            <label style="display:flex;flex-direction:column;gap:1px;color:#fbbf24;font-weight:800"><span style="display:flex;justify-content:space-between"><span>شفافية الغلاف</span><span data-av="alpha" class="mono" style="color:#fff">56%</span></span><input data-ar="alpha" type="range" min="15" max="100" step="1" value="56" oninput="window._setVolAlpha(this.value/100)" style="width:100%;accent-color:#f59e0b"></label>
             <button type="button" class="btn btn-sky" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:4px" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي</button>
           </div>
         </div>
@@ -2502,10 +2504,11 @@ function drawFieldSide(){
     });
   }
   put('fvLine', (S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : '') + `${N} قطب • المسافة ${fmtD(spM())}`);
-  // Window/Full toggle, adjustable curve/pulse count & synchronized cross-chart jumping
-  const WIN_STEPS = [4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128];
-  if(!window._fvWinM || !WIN_STEPS.includes(window._fvWinM)) window._fvWinM = 16;
-  const WIN_M = window._fvWinM;
+  // Window/Full toggle, adjustable curve/pulse count (default 23, ±1 or direct input) & synchronized cross-chart jumping
+  const WIN_MIN = 2, WIN_MAX = 500;
+  if(typeof window._fvWinM !== 'number' || !isFinite(window._fvWinM) || window._fvWinM < WIN_MIN) window._fvWinM = 23;
+  const WIN_M = Math.max(WIN_MIN, Math.min(WIN_MAX, Math.round(window._fvWinM)));
+  window._fvWinM = WIN_M;
   const fullMode = !!window._fvFullMode;
   const maxOff = Math.max(0, i - WIN_M);
   const fullBtn = document.getElementById('btnFvFullToggle');
@@ -2514,7 +2517,9 @@ function drawFieldSide(){
     fullBtn.textContent = fullMode ? '⊟ العرض الحالي' : '⊞ كامل المصفوفة';
   }
   const winLbl = document.getElementById('fvWinLbl');
-  if(winLbl) winLbl.textContent = fullMode ? String(i || 0) : String(WIN_M);
+  if(winLbl && document.activeElement !== winLbl){
+    winLbl.value = fullMode ? String(i || 0) : String(WIN_M);
+  }
   const rStart = fullMode ? 0 : Math.max(0, Math.min(maxOff, window._fvReadOff == null ? maxOff : window._fvReadOff));
   const rM = fullMode ? i : Math.min(i, WIN_M);
   const cStart = fullMode ? 0 : Math.max(0, Math.min(maxOff, window._fvRhoOff == null ? maxOff : window._fvRhoOff));
@@ -2529,7 +2534,7 @@ function drawFieldSide(){
     window._fvJumpTo = (idx, toggle = true) => {
       const tot = S.scanIdx || 0;
       if(idx < 0 || idx >= tot) return;
-      const wm = window._fvWinM || 16;
+      const wm = window._fvWinM || 23;
       const mx = Math.max(0, tot - wm);
       const centered = Math.max(0, Math.min(mx, idx - Math.floor(wm / 2)));
       const off = centered >= mx ? null : centered;
@@ -2548,11 +2553,12 @@ function drawFieldSide(){
       }
       requestAnimationFrame(drawFieldSide);
     };
-    window._stepFvWin = dir => {
-      const curIdx = Math.max(0, WIN_STEPS.indexOf(window._fvWinM || 16));
-      const nextIdx = Math.max(0, Math.min(WIN_STEPS.length - 1, curIdx + (dir > 0 ? 1 : -1)));
+    window._setFvWin = val => {
+      const n = Math.round(Number(val));
+      if(!isFinite(n)) return;
+      const totMax = Math.max(WIN_MIN, S.scanIdx || WIN_MAX);
       window._fvFullMode = false;
-      window._fvWinM = WIN_STEPS[nextIdx];
+      window._fvWinM = Math.max(WIN_MIN, Math.min(Math.min(WIN_MAX, totMax), n));
       const tot = S.scanIdx || 0, mx = Math.max(0, tot - window._fvWinM);
       if(typeof window._fvSelIdx === 'number' && window._fvSelIdx >= 0 && window._fvSelIdx < tot){
         const off = Math.max(0, Math.min(mx, window._fvSelIdx - Math.floor(window._fvWinM / 2)));
@@ -2564,9 +2570,13 @@ function drawFieldSide(){
       }
       requestAnimationFrame(drawFieldSide);
     };
+    window._stepFvWin = dir => {
+      const cur = (typeof window._fvWinM === 'number' && isFinite(window._fvWinM)) ? window._fvWinM : 23;
+      window._setFvWin(cur + (dir > 0 ? 1 : -1));
+    };
     window._toggleFvFull = () => { window._fvFullMode = !window._fvFullMode; requestAnimationFrame(drawFieldSide); };
-    window._onFvReadScroll = v => { const wm = window._fvWinM || 16; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
-    window._onFvRhoScroll = v => { const wm = window._fvWinM || 16; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvReadScroll = v => { const wm = window._fvWinM || 23; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvRhoScroll = v => { const wm = window._fvWinM || 23; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
     window.addEventListener('keydown', e => {
       if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Escape') return;
       if(typeof window._fvSelIdx !== 'number' || window._fvSelIdx < 0) return;
@@ -2581,7 +2591,7 @@ function drawFieldSide(){
       if(next === window._fvSelIdx) return;
       window._fvSelIdx = next;
       if(!window._fvFullMode){
-        const wm = window._fvWinM || 16;
+        const wm = window._fvWinM || 23;
         const mx = Math.max(0, tot - wm);
         const keepIn = off => {
           let cur = off == null ? mx : Math.max(0, Math.min(mx, off));
@@ -8998,21 +9008,21 @@ function openModal(id){
       <div style="position:relative;flex:1;min-height:0;display:flex;gap:0;align-items:stretch;background:linear-gradient(180deg,var(--cube-bg-top) 0%,var(--cube-bg-bot) 100%)">
         <button type="button" id="tmCutRestore" class="cube-side-restore" style="inset-inline-start:6px" onclick="window._cubePanelAct('tmCutPanel','show')" title="إظهار لوحة قص المجسم">✂️ قص</button>
         <button type="button" id="tmColRestore" class="cube-side-restore" style="inset-inline-end:6px" onclick="window._cubePanelAct('tmColorPanel','show')" title="إظهار لوحة الألوان">🎨 ألوان</button>
-        <div id="tmCutPanel" class="cube-side-panel" style="display:${S.tomoMode==='3d'?'flex':'none'};flex-direction:column;gap:5px;width:168px;flex-shrink:0;padding:6px 8px;font-size:11px;overflow-y:auto">
-          <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('tmCutPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#fde047;font-size:12px">✂️ قص المجسم</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmCutPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmCutPanel','hide')" title="إخفاء">✕</button></div>
+        <div id="tmCutPanel" class="cube-side-panel cp-collapsed" style="display:${S.tomoMode==='3d'?'flex':'none'};flex-direction:column;gap:5px;width:168px;flex-shrink:0;padding:6px 8px;font-size:11px;overflow-y:auto">
+          <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('tmCutPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#fde047;font-size:12px">✂️ قص المجسم</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmCutPanel','collapse')" title="تصغير / تكبير">▸</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmCutPanel','hide')" title="إخفاء">✕</button></div>
           <label style="display:flex;flex-direction:column;gap:3px;color:#fda4af;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>قطع X</span><span id="tmCutXv" class="mono" style="color:#fff">${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}%</span></span>
-            <input id="tmCutX" type="range" min="15" max="100" value="${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}" oninput="S.volSliceX=this.value/100;document.getElementById('tmCutXv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
+            <input id="tmCutX" type="range" min="15" max="100" value="${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}" oninput="S.volSliceX=this.value/100;document.getElementById('tmCutXv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%;accent-color:#fb7185">
             <small style="color:#94a3b8;font-weight:600">يمين ← يسار</small>
           </label>
           <label style="display:flex;flex-direction:column;gap:3px;color:#86efac;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>قطع Y</span><span id="tmCutYv" class="mono" style="color:#fff">${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}%</span></span>
-            <input id="tmCutY" type="range" min="15" max="100" value="${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}" oninput="S.volSliceY=this.value/100;document.getElementById('tmCutYv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
+            <input id="tmCutY" type="range" min="15" max="100" value="${Math.round((S.volSliceY!=null?S.volSliceY:1)*100)}" oninput="S.volSliceY=this.value/100;document.getElementById('tmCutYv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%;accent-color:#4ade80">
             <small style="color:#94a3b8;font-weight:600">قدام ← ورا</small>
           </label>
           <label style="display:flex;flex-direction:column;gap:3px;color:#fde047;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>قص Z</span><span id="tmCutZv" class="mono" style="color:#fff">${Math.round(S.volSliceZ*100)}%</span></span>
-            <input id="tmCutZ" type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;document.getElementById('tmCutZv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
+            <input id="tmCutZ" type="range" min="20" max="100" value="${Math.round(S.volSliceZ*100)}" oninput="S.volSliceZ=this.value/100;document.getElementById('tmCutZv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%;accent-color:#fde047">
             <small style="color:#94a3b8;font-weight:600">فوق ← تحت</small>
           </label>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px">
@@ -9022,15 +9032,15 @@ function openModal(id){
           </div>
           <label style="display:flex;flex-direction:column;gap:3px;color:#7dd3fc;font-weight:800;border-top:1px solid rgba(56,189,248,.22);padding-top:6px">
             <span style="display:flex;justify-content:space-between"><span>👁️ شفافية الغلاف</span><span id="tmAlphav" class="mono" style="color:#fff">${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}%</span></span>
-            <input id="tmAlpha" type="range" min="15" max="100" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('tmAlphav').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
+            <input id="tmAlpha" type="range" min="15" max="100" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('tmAlphav').textContent=this.value+'%';drawTomoCanvas();" style="width:100%;accent-color:#f59e0b">
             <small style="color:#94a3b8;font-weight:600">لرؤية الهدف بالداخل</small>
           </label>
           <button id="tmAlphaTog" type="button" class="btn" style="padding:3px 6px;min-height:28px;font-size:10.5px;width:100%" onclick="const solid=(S.volAlpha??0.56)<0.95;S.volAlpha=solid?1:0.56;const p=Math.round(S.volAlpha*100);const e=document.getElementById('tmAlpha'),v=document.getElementById('tmAlphav');if(e)e.value=p;if(v)v.textContent=p+'%';this.textContent=solid?'⬛ مصمت ⇄ شفاف':'👁️ شفاف ⇄ مصمت';drawTomoCanvas();">${(S.volAlpha!=null?S.volAlpha:0.56)<0.95?'👁️ شفاف ⇄ مصمت':'⬛ مصمت ⇄ شفاف'}</button>
           <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:4px" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;S.volAlpha=.56;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});const ae=document.getElementById('tmAlpha'),av=document.getElementById('tmAlphav');if(ae)ae.value=56;if(av)av.textContent='56%';drawTomoCanvas();">↺ الكل 100%</button>
         </div>
         <div style="flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'default'}"></canvas></div>
-        <div id="tmColorPanel" class="cube-side-panel" style="display:flex;flex-direction:column;gap:6px;width:168px;flex-shrink:0;padding:6px 8px;font-size:11px;overflow-y:auto">
-          <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('tmColorPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#7dd3fc;font-size:12px">🎨 الألوان</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmColorPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmColorPanel','hide')" title="إخفاء">✕</button></div>
+        <div id="tmColorPanel" class="cube-side-panel cp-collapsed" style="display:flex;flex-direction:column;gap:6px;width:168px;flex-shrink:0;padding:6px 8px;font-size:11px;overflow-y:auto">
+          <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('tmColorPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#7dd3fc;font-size:12px">🎨 الألوان</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmColorPanel','collapse')" title="تصغير / تكبير">▸</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmColorPanel','hide')" title="إخفاء">✕</button></div>
           <label style="display:flex;flex-direction:column;gap:3px;color:#fde047;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">${(S.colorCfg&&S.colorCfg.count)||12}</span></span>
             <input data-cr="count" type="range" min="5" max="64" step="1" value="${(S.colorCfg&&S.colorCfg.count)||12}" oninput="window._setColOpt('count',+this.value)" style="width:100%">
