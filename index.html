@@ -649,8 +649,8 @@ const SCR = (() => {
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
   body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/minmax(0,var(--fv-col,50%)) minmax(0,1fr);gap:0;background:#000;padding-top:42px;padding-bottom:0!important}
-  #fvRowSplit{position:absolute;left:0;right:0;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
-  #fvColSplit{position:absolute;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4));bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  #fvRowSplit{position:absolute;left:0;right:0;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:24;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  #fvColSplit{position:absolute;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) + 10px);bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
   body.map-off #fvRowSplit,body.map-off #fvColSplit{display:flex}
   body.map-off.sq-on #fvColSplit{display:none}
   #fvRowSplit::before{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
@@ -1766,7 +1766,6 @@ const SCR = (() => {
           <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
           <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
           <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
-          <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
           <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
           <div style="margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11.5px;font-weight:800">0 / 0</span>
@@ -1785,11 +1784,12 @@ const SCR = (() => {
             <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
             <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل بين المقطع الثنائي 2D والمجسم الثلاثي 3D">📊 مقطع 2D ⇄ 3D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
-            <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
+            <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const tc=document.getElementById('tm-cal');if(tc)tc.classList.toggle('on',S.calOn);drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
             <button onclick="setCalEnd()" data-i18n="calEnd" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
             <button onclick="clearCalRange()" class="btn">✕</button>
             <button onclick="openModal('tomo')" data-i18n="fullScr" class="btn btn-gold">⤢ ملء الشاشة</button>
+            <button onclick="openModal('tomo')" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
             <button id="btnRhoTable" onclick="openModal('tbl')" class="btn btn-sky" title="جدول المقاومات وموقع كل نقطة وعمقها">📋 جدول المقاومات</button>
             <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI</button>
             <button id="btnColorPal" onclick="cycleColorPalette()" class="btn btn-sky" title="تبديل تدرج الألوان">🎨 ERT-4000</button>
@@ -8578,6 +8578,7 @@ function openModal(id){
       <div class="row" style="flex-wrap:wrap;gap:5px">
         <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D ⇄ 2D':'📊 مقطع 2D ⇄ 3D'}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
+        <button id="tm-cal" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const mc=document.getElementById('ms-cal');if(mc)mc.classList.toggle('on',S.calOn);drawTomoCanvas();drawMiniSection();" class="btn ${S.calOn?'on':''}" title="إظهار أو إخفاء خطي القياس X/Z">✛ خطين X/Z</button>
         <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
         <button onclick="clearCalRange()" class="btn">✕</button>
