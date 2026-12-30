@@ -272,6 +272,12 @@ const SCR = (() => {
   .dock-rz-br::after{border-right:2.5px solid rgba(251,191,36,.75)}
   .dock-rz-bl.up,.dock-rz-br.up{transform:scaleY(-1)} .dock-rz-bl.up{cursor:nwse-resize} .dock-rz-br.up{cursor:nesw-resize} /* a panel at the bottom grows upwards: its height handles stand on its top edge */
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
+  .modal-bg:has(.modal.modal-full){padding:0!important}
+  .modal.modal-full{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;margin:0!important;border-width:0!important}
+  .modal.modal-full .tomo-fill{height:calc(100dvh / var(--ui,1) - 118px)!important}
+  .tomo-bar{display:flex;align-items:center;gap:5px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:1px}
+  .tomo-bar::-webkit-scrollbar{display:none}
+  .tomo-bar .btn{flex:0 0 auto;min-height:31px;padding:4px 8px;font-size:11.5px;white-space:nowrap}
   @media(min-width:1000px){.modal.wide #modalBody{zoom:calc(1.14 * var(--mk,1))}}
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
   .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:max(112px,calc(17dvh / var(--ui,1) / 1.14 / var(--mk,1)));padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,#111d36,#090f1d);border:2px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
@@ -4285,7 +4291,10 @@ function syncPaletteLabel(){
   const pal = COLOR_PALS[S.colorPal] || COLOR_PALS.ert4k;
   const grad = 'linear-gradient(90deg,' + pal.stops.map(([p,c]) => `rgb(${c[0]},${c[1]},${c[2]}) ${Math.round(p*100)}%`).join(',') + ')';
   const n = (S.colorCfg && S.colorCfg.count) || 12;
-  el.innerHTML = `<span style="display:inline-block;width:22px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.55);background:${grad};vertical-align:middle;margin-inline-end:4px"></span>${pal.name} (${n})`;
+  const html = `<span style="display:inline-block;width:22px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.55);background:${grad};vertical-align:middle;margin-inline-end:4px"></span>${pal.name} (${n})`;
+  el.innerHTML = html;
+  const tmPal = document.getElementById('tmPalBtn');
+  if(tmPal) tmPal.innerHTML = html;
 }
 syncPaletteLabel();
 function ertColorTRgb(t){
@@ -9019,15 +9028,17 @@ function openModal(id){
   if(id === 'tomo'){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
     b.innerHTML = `<div class="tomo-fill" style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
-      <div class="row" style="flex-wrap:wrap;gap:5px">
+      <div class="tomo-bar">
         <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D':'📊 مقطع 2D'}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
         <button id="tm-cal" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const mc=document.getElementById('ms-cal');if(mc)mc.classList.toggle('on',S.calOn);drawTomoCanvas();drawMiniSection();" class="btn ${S.calOn?'on':''}" title="إظهار أو إخفاء خطي القياس X/Z">✛ خطين X/Z</button>
         <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
         <button onclick="clearCalRange()" class="btn">✕</button>
-        <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
-        <button onclick="openSettings('colors')" class="btn btn-sky" style="margin-inline-start:auto">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
+        <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس</button>
+        <button id="tmPalBtn" type="button" onclick="cycleColorPalette()" class="btn" style="margin-inline-start:auto;border-color:#38bdf8" title="تغيير نظام عرض الألوان (ERT-4000 / RES2D / Surfer / Zond / Rainbow / Thermal)"></button>
+        <button onclick="openSettings('colors')" class="btn btn-sky">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
+        <button id="tmFullBtn" type="button" onclick="window._toggleTomoFull()" class="btn btn-gold" title="تكبير الاستوديو لشاشة كاملة أو تصغيره">⛶ شاشة كاملة</button>
       </div>
       <div style="position:relative;flex:1;min-height:0;display:flex;gap:0;align-items:stretch;background:linear-gradient(180deg,var(--cube-bg-top) 0%,var(--cube-bg-bot) 100%)">
         <button type="button" id="tmCutRestore" class="cube-side-restore" style="inset-inline-start:6px" onclick="window._cubePanelAct('tmCutPanel','show')" title="إظهار لوحة قص المجسم">✂️ قص</button>
@@ -9100,6 +9111,7 @@ function openModal(id){
     const tc = document.getElementById('tomoCanvas');
     attachSectionPointer(tc, () => S.tomoMode, drawTomoCanvas);
     updateCalReadout();
+    if(typeof syncPaletteLabel === 'function') syncPaletteLabel();
     requestAnimationFrame(drawTomoCanvas);
     return;
   }
@@ -10223,10 +10235,18 @@ function openModal(id){
   }
   bg.classList.add('open');
 }
+window._toggleTomoFull = function(){
+  const md = document.querySelector('#modalBg .modal');
+  const btn = document.getElementById('tmFullBtn');
+  if(!md) return;
+  const full = md.classList.toggle('modal-full');
+  if(btn) btn.textContent = full ? '🗗 تصغير' : '⛶ شاشة كاملة';
+  setTimeout(() => { if(typeof drawTomoCanvas === 'function') drawTomoCanvas(); }, 40);
+};
 function closeModal(out){
   if(window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll();
   if(S._inSet && S.openModalId && !out){ if((S._setTrail || []).length) settingsBack(); return; } // a form was saved or cancelled: stay in the settings
-  document.getElementById('modalBg').classList.remove('open'); S.openModalId = null; S._inSet = false; S._setTrail = []; S._modalKey = null;
+  document.getElementById('modalBg').classList.remove('open'); document.querySelector('#modalBg .modal')?.classList.remove('modal-full'); S.openModalId = null; S._inSet = false; S._setTrail = []; S._modalKey = null;
 }
 function drawModalCurves(){
   // pos: the place of each value along the axis in metres (X or depth Z), in rising order; without it the values stand at equal steps
