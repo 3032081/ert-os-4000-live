@@ -10709,11 +10709,7 @@ const LANG_EN_NAMES = {
   ur:'Urdu', vi:'Vietnamese'
 };
 function getSortedLangCodes(){
-  return Object.keys(I18N).sort((a, b) => {
-    const na = (LANG_EN_NAMES[a] || langDisplayName(a)).toLowerCase();
-    const nb = (LANG_EN_NAMES[b] || langDisplayName(b)).toLowerCase();
-    return na.localeCompare(nb, 'en');
-  });
+  return Object.keys(I18N).sort((a, b) => langDisplayName(a).localeCompare(langDisplayName(b), 'en'));
 }
 const _langPickCallbacks = {};
 function _closeAllLangMenus(){
