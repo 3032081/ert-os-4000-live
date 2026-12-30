@@ -9283,8 +9283,26 @@ function openModal(id){
     const _backBar = () => ''; // the side list and the back button of the window do this now
     if(spg === 'home'){
       t.textContent = '⚙️ الإعدادات';
+      const curOp = (typeof window.getOpMode === 'function') ? window.getOpMode() : 'simulation';
+      const isLiveOp = curOp === 'operational';
+      const mcuOk = !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
+      const opBar = `<div id="cfgOpModeCard" class="card ${isLiveOp ? 'gold' : 'sky'}" style="margin-bottom:10px;gap:8px;padding:10px 12px">
+        <div class="card-h" style="color:${isLiveOp ? '#fde047' : '#7dd3fc'}">
+          <span>⚙️ وضع تشغيل النظام: ${isLiveOp ? '🏭 نظام التشغيل الكامل' : '🧪 نظام المحاكاة'}</span>
+          <span class="mono" style="font-size:10.5px;color:${isLiveOp ? (mcuOk ? '#4ade80' : '#fda4af') : '#bae6fd'}">${isLiveOp ? (mcuOk ? '🟢 ميكروكنترولر متصل' : '⚠️ بانتظار اتصال الميكروكنترولر') : 'محاكاة وتدريب'}</span>
+        </div>
+        <div class="grid2" style="gap:8px">
+          <button type="button" id="btnModeSim" onclick="setOpMode('simulation')" class="btn ${!isLiveOp ? 'btn-sky on' : ''}" style="min-height:42px;font-size:12.5px">🧪 نظام المحاكاة (Simulation)</button>
+          <button type="button" id="btnModeOp" onclick="setOpMode('operational')" class="btn ${isLiveOp ? 'btn-gold on' : ''}" style="min-height:42px;font-size:12.5px">🏭 نظام التشغيل الكامل (Operational)</button>
+        </div>
+        <div id="cfgOpModeMsg" style="font-size:11.5px;color:#cbd5e1;line-height:1.5">${isLiveOp
+          ? (mcuOk
+              ? '✅ وضع التشغيل الكامل مفعّل والميكروكنترولر متصل. جميع قواعد الأمان مفعّلة (لا يُمسح FAULT_LATCHED تلقائياً).'
+              : '⚠️ وضع التشغيل الكامل مفعّل لكن لم يتصل ميكروكنترولر ميداني بعد — تبقى القراءات غير المتصلة موسومة كمحاكاة حتى الاتصال الفعلي. <button type="button" class="btn btn-sky" style="min-height:24px;padding:1px 8px;font-size:10.5px;margin-inline-start:6px" onclick="openModal(\'mcu\')">🔌 فتح الاتصالات</button>')
+          : 'يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.'}</div>
+      </div>`;
       const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
-      b.innerHTML = `<div class="hub">
+      b.innerHTML = opBar + `<div class="hub">
         ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
         ${_hubCard('tools','🧰','مهام التصوير والعمل','المنحنيات والجدول والأقطاب والمربعات والمجسم والمعايرة والتقارير','rgba(245,158,11,.85)')}
         ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
@@ -14965,6 +14983,29 @@ function showPowerScreen(title, sub, pct, canReopen){
   p.style.display = 'flex'; document.getElementById('splashScreen').classList.remove('hidden');
   requestAnimationFrame(() => requestAnimationFrame(() => { p.querySelector('.boot-bar-fill').style.width = pct + '%'; }));
 }
+window.getOpMode = () => {
+  try{
+    const v = localStorage.getItem('ert_op_mode_v1');
+    return v === 'operational' ? 'operational' : 'simulation';
+  }catch(_){ return S.opMode === 'operational' ? 'operational' : 'simulation'; }
+};
+window.setOpMode = mode => {
+  const m = mode === 'operational' ? 'operational' : 'simulation';
+  S.opMode = m;
+  try{ localStorage.setItem('ert_op_mode_v1', m); }catch(_){}
+  const mcuOk = !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
+  if(m === 'operational' && !mcuOk){
+    setStatus('⚠️ تم تفعيل نظام التشغيل الكامل — بانتظار اتصال الميكروكنترولر الميداني (القراءات الحالية تبقى محاكاة)');
+  } else if(m === 'operational'){
+    setStatus('🏭 نظام التشغيل الكامل مفعّل — ميكروكنترولر متصل');
+  } else {
+    setStatus('🧪 تم التبديل إلى نظام المحاكاة (Simulation)');
+  }
+  if(S.openModalId === 'settings' && (S.settingsPage || 'home') === 'home'){
+    openModal('settings');
+  }
+};
+S.opMode = window.getOpMode();
 async function syncWinDesktopUi(){
   const aEl = document.getElementById('chkWinAutoStart');
   const kEl = document.getElementById('chkWinKiosk');

@@ -41,7 +41,7 @@ INTERSECTION = """c => {
 
 
 def check(page, canvas, mode):
-    page.click("#ms-" + mode)
+    page.evaluate("mode => setMiniMode(mode)", mode)
     if not page.evaluate("S.calOn"):
         page.click("#ms-cal")
     page.mouse.move(1, 1)

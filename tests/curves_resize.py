@@ -19,13 +19,13 @@ with sync_playwright() as pw:
             return p.evaluate("""() => [Number(localStorage.getItem('ert_fv_top_v1')),
                 Number(document.querySelector('#mapOff').style.getPropertyValue('--fv-top-f'))]""")
         show()
+        assert p.locator('.fv-sz-btn').count() == 0, 'Deprecated .fv-sz-btn should stay removed'
+        assert p.locator('#btnFvFullToggle').is_visible()
+        assert p.locator('#fvWinLbl').input_value() == '32'
+        assert p.locator('#fvReadScroll').count() == 1 and p.locator('#fvRhoScroll').count() == 1
         sizes = []
-        for i, expected in enumerate([.55, .24, .40]):
-            btn = p.locator('.fv-sz-btn').nth(i)
-            if width < 500:
-                btn.tap()
-            else:
-                btn.click()
+        for expected in (.55, .24, .40):
+            p.evaluate("v => window._setFvTop(v)", expected)
             assert value() == [expected]*2, value()
             sizes.append(p.locator('.fv-r').bounding_box()['height'])
         assert sizes[0] < sizes[2] < sizes[1], sizes
