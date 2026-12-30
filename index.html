@@ -188,18 +188,49 @@ const SCR = (() => {
   #oskFab{position:fixed;bottom:14px;inset-inline-end:14px;z-index:5100;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 100%);color:#fef08a;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.72);cursor:pointer;touch-action:manipulation;user-select:none}
   #oskFab.show{display:inline-flex}
   #oskFab:hover{background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);color:#050a14}
-  #oskPanel{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:5200;display:none;flex-direction:column;gap:5px;width:min(680px,calc(100vw - 12px));padding:8px;border-radius:14px;background:rgba(15,23,42,.97);border:1.5px solid rgba(148,163,184,.45);box-shadow:0 18px 50px rgba(0,0,0,.85);user-select:none;-webkit-user-select:none;direction:ltr}
+  #oskPanel{position:fixed;left:0;right:0;bottom:0;z-index:5200;display:none;flex-direction:column;gap:5px;width:100vw;max-width:100vw;padding:8px 10px 10px;border-radius:12px 12px 0 0;background:rgba(32,32,32,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.12);border-bottom:none;box-shadow:0 -12px 44px rgba(0,0,0,.78);user-select:none;-webkit-user-select:none;direction:ltr;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
   #oskPanel.show{display:flex}
-  #oskPanel .osk-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 4px;border-bottom:1px solid rgba(148,163,184,.2);cursor:default;touch-action:none;color:#e2e8f0;font-size:12px;font-weight:800}
+  #oskPanel.theme-light{background:rgba(243,243,243,.97);border-color:rgba(0,0,0,.12);color:#111}
+  #oskPanel.theme-gold{background:rgba(7,15,31,.98);border-color:rgba(251,191,36,.45);color:#fef3c7}
+  #oskPanel.mode-compact{left:50%;right:auto;bottom:10px;transform:translateX(-50%);width:min(780px,calc(100vw - 16px));border-radius:12px;border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 18px 54px rgba(0,0,0,.85)}
+  #oskPanel.mode-numpad{left:50%;right:auto;bottom:10px;transform:translateX(-50%);width:min(360px,calc(100vw - 16px));border-radius:12px;border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 18px 54px rgba(0,0,0,.85)}
+  #oskPanel.mode-split .osk-row{justify-content:space-between;gap:5px}
+  #oskPanel.mode-split .osk-gap{flex:1.4;pointer-events:none}
+  #oskPanel .osk-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 5px;border-bottom:1px solid rgba(255,255,255,.09);cursor:default;touch-action:none;color:#f1f5f9;font-size:12px;font-weight:700;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #oskPanel.theme-light .osk-head{border-bottom-color:rgba(0,0,0,.1);color:#1f2937}
   #oskPanel .osk-head:active{cursor:grabbing}
-  #oskPanel .osk-row{display:flex;gap:4px;justify-content:center}
-  #oskPanel .osk-k{flex:1;min-width:0;min-height:36px;padding:0 3px;border-radius:7px;border:1px solid rgba(148,163,184,.28);border-bottom:2px solid #020617;background:linear-gradient(180deg,#334155 0%,#1e293b 100%);color:#f8fafc;font-size:14px;font-weight:700;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
-  #oskPanel .osk-k:active{background:#0ea5e9;color:#050a14;transform:translateY(1px)}
-  #oskPanel .osk-k.fn{flex:1.4;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);color:#bae6fd;font-size:12px}
-  #oskPanel .osk-k.fn.on{background:#fbbf24;color:#050a14}
-  #oskPanel .osk-k.sp{flex:4.2}
-  #oskPanel .osk-k.ok{flex:1.5;background:linear-gradient(180deg,#16a34a 0%,#15803d 100%);color:#fff}
-  @media(max-width:600px){#oskPanel .osk-k{min-height:38px;font-size:13px;border-radius:6px}#oskPanel{padding:6px 5px;gap:4px}}
+  #oskPanel .osk-tb-grp{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  #oskPanel .osk-tb-btn{min-width:30px;height:28px;padding:0 7px;border-radius:6px;border:1px solid transparent;background:transparent;color:inherit;font-size:12px;font-weight:700;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap}
+  #oskPanel .osk-tb-btn:hover{background:rgba(255,255,255,.1)}
+  #oskPanel.theme-light .osk-tb-btn:hover{background:rgba(0,0,0,.07)}
+  #oskPanel .osk-tb-btn.on{background:#0078d4;color:#fff;border-color:#38bdf8}
+  #oskPanel .osk-sug-bar{display:flex;align-items:center;gap:6px;flex:1;min-width:0;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:0 4px}
+  #oskPanel .osk-sug{padding:3px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  #oskPanel.theme-light .osk-sug{border-color:rgba(0,0,0,.12);background:rgba(0,0,0,.05)}
+  #oskPanel .osk-sug:hover{background:#0078d4;color:#fff;border-color:#0078d4}
+  #oskPanel .osk-subpanel{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);max-height:112px;overflow-y:auto;align-items:center;font-size:12px}
+  #oskPanel.theme-light .osk-subpanel{background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.12);color:#111}
+  #oskPanel .osk-em{min-width:34px;height:32px;border-radius:6px;border:none;background:transparent;font-size:19px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  #oskPanel .osk-em:hover{background:rgba(255,255,255,.14)}
+  #oskPanel .osk-rows{display:flex;flex-direction:column;gap:5px;width:100%}
+  #oskPanel .osk-row{display:flex;gap:5px;justify-content:center;width:100%}
+  #oskPanel .osk-k{position:relative;flex:1;min-width:0;min-height:46px;padding:2px 4px;border-radius:6px;border:1px solid rgba(255,255,255,.08);border-bottom:2px solid rgba(0,0,0,.55);background:linear-gradient(180deg,#3b3b3b 0%,#323232 100%);color:#fff;font-size:16px;font-weight:500;font-family:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+  #oskPanel .osk-k .osk-hint{position:absolute;top:2px;left:5px;font-size:9px;color:rgba(255,255,255,.45);font-weight:500;line-height:1}
+  #oskPanel.theme-light .osk-k{background:#fff;border-color:rgba(0,0,0,.12);border-bottom-color:rgba(0,0,0,.22);color:#111;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  #oskPanel.theme-light .osk-k .osk-hint{color:rgba(0,0,0,.45)}
+  #oskPanel.theme-gold .osk-k{background:linear-gradient(180deg,#162544 0%,#0f1c34 100%);border-color:rgba(251,191,36,.28);color:#fef3c7}
+  #oskPanel .osk-k:active{background:#0078d4!important;color:#fff!important;transform:translateY(1px)}
+  #oskPanel .osk-k.fn{flex:1.45;background:linear-gradient(180deg,#2b2b2b 0%,#242424 100%);color:#e2e8f0;font-size:12.5px;font-weight:600}
+  #oskPanel.theme-light .osk-k.fn{background:#e5e7eb;color:#1f2937}
+  #oskPanel.theme-gold .osk-k.fn{background:linear-gradient(180deg,#0f172a 0%,#09101f 100%);color:#fde047}
+  #oskPanel .osk-k.fn.on{background:#0078d4!important;color:#fff!important;border-color:#60a5fa}
+  #oskPanel .osk-k.wide{flex:1.85}
+  #oskPanel .osk-k.sp{flex:5.2;font-size:12.5px;color:rgba(255,255,255,.78)}
+  #oskPanel.theme-light .osk-k.sp{color:#374151}
+  #oskPanel .osk-k.ok{flex:1.95;background:linear-gradient(180deg,#0078d4 0%,#0067c0 100%)!important;color:#fff!important;border-color:#38bdf8;font-size:13.5px;font-weight:700}
+  #oskPanel .osk-k.ok:active{background:#005a9e!important}
+  #oskPanel .osk-k.num{min-height:50px;font-size:19px;font-weight:700}
+  @media(max-width:640px){#oskPanel{padding:5px 4px 7px;gap:3px}#oskPanel .osk-k{min-height:42px;font-size:14px;border-radius:5px}#oskPanel .osk-row{gap:3px}#oskPanel .osk-k .osk-hint{display:none}}
   /* MCU link + tiny TX/RX LEDs */
   #mcuLedBar{display:inline-flex;align-items:center;gap:4px;padding:0 7px;min-height:30px;border-radius:9px;background:rgba(6,12,24,.9);border:1px solid rgba(56,189,248,.45);font-size:10px;font-weight:900;color:#bae6fd;cursor:pointer;white-space:nowrap;flex-shrink:0}
   .led-g{display:inline-flex;align-items:center;gap:2px}
@@ -9112,8 +9143,29 @@ function openModal(id){
       t.textContent = '🖱️ الماوس ولوحة المفاتيح';
       b.innerHTML = `<div class="card sky"><div class="card-h"><span>⌨️🖱️ أجهزة الإدخال</span></div><p style="margin:0;color:#cbd5e1">اختر صفحة مستقلة للإعدادات دون تغيير إعدادات النظام.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sky" onclick="openSettings('keyboard_settings')">⌨️ إعدادات لوحة المفاتيح</button><button type="button" class="btn btn-gold" onclick="openSettings('mouse_settings')">🖱️ إعدادات الماوس</button></div></div>`;
     } else if(spg === 'keyboard_settings'){
-      t.textContent = '⌨️ إعدادات لوحة المفاتيح'; const ic = INPUT_UI.getCfg();
-      b.innerHTML = `<div class="card sky"><div class="card-h"><span>⌨️ لوحة المفاتيح الافتراضية داخل التطبيق</span></div><label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.oskEnabled ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskEnabled:this.checked})"> إظهار أيقونة لوحة المفاتيح عند فتح حقل قابل للتحرير</label><label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>لغة لوحة المفاتيح الافتراضية:</span><select onchange="INPUT_UI.setCfg({oskLang:this.value})"><option value="ar" ${ic.oskLang==='ar'?'selected':''}>العربية (AR)</option><option value="en" ${ic.oskLang==='en'?'selected':''}>English (EN)</option></select></label><label style="font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>حجم لوحة المفاتيح: <b class="mono" style="color:#fde047">${ic.oskScale}%</b></span><input type="range" min="80" max="130" step="5" value="${ic.oskScale}" onchange="INPUT_UI.setCfg({oskScale:+this.value});openSettings('keyboard_settings')" style="max-width:160px"></label><button type="button" class="btn btn-gold" onclick="OSK.open()">⌨️ فتح لوحة المفاتيح الآن</button><p style="margin:0;color:#94a3b8;font-size:11px">تدعم العربية والإنجليزية والأرقام والرموز والمسافة والحذف وEnter والأسهم، دون إرسال تلقائي أو تخزين مدخلات حساسة.</p></div>`;
+      t.textContent = '⌨️ إعدادات لوحة المفاتيح (Windows 11)'; const ic = INPUT_UI.getCfg(); const kc = (window.OSK && OSK.getCfg) ? OSK.getCfg() : { mode:'full', theme:'dark', sound:true, suggest:true, autoCap:true, doubleSpace:true, hints:true, scale:100 };
+      b.innerHTML = `<div class="card sky" style="gap:9px"><div class="card-h"><span>⌨️ لوحة مفاتيح Windows 11 داخل التطبيق</span><button type="button" class="btn btn-gold" style="padding:3px 10px;min-height:28px;font-size:11.5px" onclick="OSK.open()">⌨️ فتح اللوحة الآن</button></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.oskEnabled ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskEnabled:this.checked})"> إظهار أيقونة لوحة المفاتيح عند فتح حقل قابل للتحرير</label>
+        <div class="grid2" style="gap:8px">
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>التخطيط الافتراضي:</span><select onchange="OSK.setCfg({mode:this.value})"><option value="full" ${kc.mode==='full'?'selected':''}>كامل (من الحافة للحافة)</option><option value="compact" ${kc.mode==='compact'?'selected':''}>مصغّر عائم (قابل للسحب)</option><option value="split" ${kc.mode==='split'?'selected':''}>منقسم للإبهامين</option><option value="numpad" ${kc.mode==='numpad'?'selected':''}>لوحة أرقام</option></select></label>
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>مظهر لوحة المفاتيح:</span><select onchange="OSK.setCfg({theme:this.value})"><option value="dark" ${kc.theme==='dark'?'selected':''}>Windows 11 داكن (Mica)</option><option value="light" ${kc.theme==='light'?'selected':''}>Windows 11 فاتح</option><option value="gold" ${kc.theme==='gold'?'selected':''}>ERT-4000 ذهبي فاخر</option></select></label>
+        </div>
+        <div class="grid2" style="gap:8px">
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>لغة لوحة المفاتيح الافتراضية:</span><select onchange="INPUT_UI.setCfg({oskLang:this.value});OSK.setLang(this.value)"><option value="ar" ${ic.oskLang==='ar'?'selected':''}>العربية (AR)</option><option value="en" ${ic.oskLang==='en'?'selected':''}>English (EN)</option></select></label>
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>حجم لوحة المفاتيح: <b class="mono" style="color:#fde047">${kc.scale||ic.oskScale}%</b></span><input type="range" min="80" max="125" step="5" value="${kc.scale||ic.oskScale}" oninput="INPUT_UI.setCfg({oskScale:+this.value});OSK.setCfg({scale:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value+'%'"></label>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;font-size:12.5px">
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${kc.sound?'checked':''} onchange="OSK.setCfg({sound:this.checked})"> صوت نقر المفاتيح</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${kc.suggest?'checked':''} onchange="OSK.setCfg({suggest:this.checked})"> شريط اقتراح الكلمات الذكي</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${kc.autoCap?'checked':''} onchange="OSK.setCfg({autoCap:this.checked})"> حروف كبيرة تلقائياً (EN)</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${kc.doubleSpace?'checked':''} onchange="OSK.setCfg({doubleSpace:this.checked})"> مسافتين ← نقطة تلقائية</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${kc.hints?'checked':''} onchange="OSK.setCfg({hints:this.checked})"> تلميحات Shift والرموز</label>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold" onclick="OSK.open()">⌨️ فتح بالحجم الكامل</button>
+          <button type="button" class="btn btn-sky" onclick="OSK.reset();INPUT_UI.setCfg({oskEnabled:true,oskLang:'ar',oskScale:100});openSettings('keyboard_settings')">↺ استعادة الإعدادات الافتراضية</button>
+        </div>
+        <p style="margin:0;color:#94a3b8;font-size:11px">تفتح افتراضياً بعرض الشاشة الكامل من الحافة للحافة مع زر «تصغير» وإيموجي وحافظة وإملاء صوتي ورموز (&123) وصفحات تشكيل عربية وأسهم وتكرار مستمر للحذف.</p></div>`;
     } else if(spg === 'mouse_settings'){
       t.textContent = '🖱️ إعدادات الماوس'; const ic = INPUT_UI.getCfg();
       b.innerHTML = `<div class="card gold"><div class="card-h"><span>🖱️ تحكم الماوس داخل التطبيق</span></div><label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>شكل وحجم المؤشر:</span><select onchange="INPUT_UI.setCfg({cursor:this.value})"><option value="default" ${ic.cursor==='default'?'selected':''}>عادي (افتراضي)</option><option value="large" ${ic.cursor==='large'?'selected':''}>كبير واضح</option><option value="cross" ${ic.cursor==='cross'?'selected':''}>صليب دقيق</option></select></label><label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.soundClick ? 'checked' : ''} onchange="INPUT_UI.setCfg({soundClick:this.checked})"> صوت نقر خفيف</label><p style="margin:0;color:#cbd5e1">تؤثر هذه الخيارات على واجهة التطبيق فقط، ولا تغيّر إعدادات نظام التشغيل.</p><button type="button" class="btn btn-sky" onclick="INPUT_UI.setCfg({cursor:'default',soundClick:true});openSettings('mouse_settings')">↺ استعادة الافتراضى</button></div>`;
@@ -12162,29 +12214,92 @@ window.UI_EDIT = (() => {
   setTimeout(applyLayout, 150);
   return { set, toggle: () => set(!active), isOn: () => active, holdMs: HOLD_MS, applyLayout, resize, hideSelected, openAdd, restoreKey, revert, reset };
 })();
-// ================= WINDOWS-STYLE ON-SCREEN KEYBOARD (OSK) =================
+// ================= WINDOWS 11 TOUCH KEYBOARD (OSK) — FULL EDGE-TO-EDGE =================
 window.OSK = (() => {
-  const ROWS = {
+  const KEY_CFG = 'ert_os_win11_osk_v1';
+  const DEF = { mode:'full', theme:'dark', lang:'ar', sound:true, suggest:true, autoCap:true, doubleSpace:true, hints:true, scale:100 };
+  let cfg = { ...DEF };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY_CFG) || '{}') || {}); } catch(_){}
+  const saveCfg = () => { try { localStorage.setItem(KEY_CFG, JSON.stringify(cfg)); } catch(_){} };
+
+  const EMOJIS = ['😊','👍','✅','❌','⚠️','📍','🗺️','💎','🪙','💧','⚡','🔥','🛠️','📊','📈','📁','💾','🔍','🤖','📡','🔋','⏱️','🎯','🧭','🏠','📞','💬','⭐','❤️','🙏','📝','🔒','🔓','🚀','💡','📌','🎉','👏','🤝','🔢'];
+  const DICT_AR = ['ذهب','كوارتز','فراغ','نفق','بئر','مياه','مقاومة','عمق','مسح','بحث','تقرير','عميل','موقع','نقطة','خط','بداية','نهاية','كهف','معدن','خام','صلصال','صخر','رمل','جير','كبريتيد','ERT','متر','أوم'];
+  const DICT_EN = ['depth','target','void','gold','quartz','water','resistivity','survey','client','site','report','start','end','line','array','dipole','wenner','schlumberger','spacing','electrode','save','backup','settings','search','export','map','grid'];
+
+  const LAYOUT = {
     ar: [
-      ['1','2','3','4','5','6','7','8','9','0','-','.'],
-      ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د'],
-      ['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],
-      ['ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ','،']
+      [['`','~'],['1','!'],['2','@'],['3','#'],['4','$'],['5','%'],['6','^'],['7','&'],['8','*'],['9','('],['0',')'],['-','_'],['=','+']],
+      [['ض','َ'],['ص','ً'],['ث','ُ'],['ق','ٌ'],['ف','لإ'],['غ','إ'],['ع','‘'],['ه','÷'],['خ','×'],['ح','؛'],['ج','<'],['د','>']],
+      [['ش','ِ'],['س','ٍ'],['ي',']'],['ب','['],['ل','لأ'],['ا','أ'],['ت','ـ'],['ن','،'],['م','/'],['ك',':'],['ط','"']],
+      [['ئ','~'],['ء','ْ'],['ؤ','}'],['ر','{'],['لا','لآ'],['ى','آ'],['ة','’'],['و',','],['ز','.'],['ظ','؟']]
     ],
     en: [
-      ['1','2','3','4','5','6','7','8','9','0','-','.'],
-      ['q','w','e','r','t','y','u','i','o','p'],
-      ['a','s','d','f','g','h','j','k','l'],
-      ['z','x','c','v','b','n','m',',','/','@']
+      [['`','~'],['1','!'],['2','@'],['3','#'],['4','$'],['5','%'],['6','^'],['7','&'],['8','*'],['9','('],['0',')'],['-','_'],['=','+']],
+      [['q','Q'],['w','W'],['e','E'],['r','R'],['t','T'],['y','Y'],['u','U'],['i','I'],['o','O'],['p','P'],['[','{'],[']','}'],['\\','|']],
+      [['a','A'],['s','S'],['d','D'],['f','F'],['g','G'],['h','H'],['j','J'],['k','K'],['l','L'],[';',':'],['\'','"']],
+      [['z','Z'],['x','X'],['c','C'],['v','V'],['b','B'],['n','N'],['m','M'],[',','<'],['.','>'],['/','?']]
+    ],
+    sym1: [
+      [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['0','0']],
+      [['@','@'],['#','#'],['$','$'],['%','%'],['&','&'],['-','-'],['+','+'],['(','('],[')',')'],['/','/']],
+      [['*','*'],['"','"'],['\'','\''],[':',':'],[';',';'],['!','!'],['?','?'],['؟','؟'],['،','،'],['Ω','Ω']],
+      [['±','±'],['°','°'],['×','×'],['÷','÷'],['=','='],['<','<'],['>','>'],['_','_'],['·','·'],['€','€']]
+    ],
+    sym2: [
+      [['~','~'],['`','`'],['|','|'],['•','•'],['√','√'],['π','π'],['÷','÷'],['×','×'],['¶','¶'],['∆','∆']],
+      [['£','£'],['¢','¢'],['¥','¥'],['^','^'],['°','°'],['=','='],['{','{'],['}','}'],['\\','\\'],['©','©']],
+      [['®','®'],['™','™'],['✓','✓'],['[','['],[']',']'],['«','«'],['»','»'],['§','§'],['μ','μ'],['Ω','Ω']],
+      [['َ','َ'],['ً','ً'],['ُ','ُ'],['ٌ','ٌ'],['ِ','ِ'],['ٍ','ٍ'],['ْ','ْ'],['ّ','ّ'],['أ','أ'],['إ','إ']]
+    ],
+    num: [
+      [['7','7'],['8','8'],['9','9']],
+      [['4','4'],['5','5'],['6','6']],
+      [['1','1'],['2','2'],['3','3']],
+      [['.','.'],['0','0'],['-','-']]
     ]
   };
-  let target = null, lang = 'ar', shift = false, open = false, fab = null, panel = null;
+
+  let target = null, shift = false, caps = false, ctrl = false, alt = false, symPage = 0;
+  let subView = null; // null | 'emoji' | 'clip' | 'cfg'
+  let open = false, fab = null, panel = null, lastSpaceTs = 0, clipHist = ['ERT PRO AI 4000', 'Wenner', 'Dipole-Dipole'];
+  let audioCtx = null, recog = null, listening = false;
   const isEditable = el => el && (el.matches('textarea,[contenteditable="true"]') || (el.matches('input') && !/^(checkbox|radio|range|color|file|button|submit|reset|hidden)$/i.test(el.type || 'text')));
   const fire = el => { el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); };
+  const clickSound = () => {
+    if(!cfg.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = 540;
+      g.gain.setValueAtTime(0.035, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.03);
+    } catch(_){}
+  };
+  const rememberClip = txt => {
+    const t = String(txt || '').trim();
+    if(t.length < 2 || t.length > 80) return;
+    clipHist = [t, ...clipHist.filter(x => x !== t)].slice(0, 12);
+  };
+  const applyPanelClasses = () => {
+    if(!panel) return;
+    panel.classList.remove('theme-light','theme-gold','mode-compact','mode-split','mode-numpad');
+    if(cfg.theme === 'light') panel.classList.add('theme-light');
+    else if(cfg.theme === 'gold') panel.classList.add('theme-gold');
+    if(cfg.mode === 'compact') panel.classList.add('mode-compact');
+    else if(cfg.mode === 'split') panel.classList.add('mode-split');
+    else if(cfg.mode === 'numpad') panel.classList.add('mode-numpad');
+    if(cfg.mode === 'full' || cfg.mode === 'split'){
+      panel.style.left = '0'; panel.style.right = '0'; panel.style.top = 'auto'; panel.style.bottom = '0'; panel.style.transform = 'none';
+    } else {
+      panel.style.left = '50%'; panel.style.right = 'auto'; panel.style.top = 'auto'; panel.style.bottom = '10px'; panel.style.transform = 'translateX(-50%)';
+    }
+    panel.style.zoom = ((cfg.scale || 100) / 100).toString();
+  };
   const ensure = () => {
     if(!fab){
       fab = document.createElement('button');
-      fab.id = 'oskFab'; fab.type = 'button'; fab.title = 'لوحة المفاتيح (Windows)';
+      fab.id = 'oskFab'; fab.type = 'button'; fab.title = 'لوحة مفاتيح Windows 11';
       fab.textContent = '⌨';
       fab.addEventListener('pointerdown', e => { e.preventDefault(); toggle(); });
       document.body.appendChild(fab);
@@ -12192,16 +12307,18 @@ window.OSK = (() => {
     if(!panel){
       panel = document.createElement('div');
       panel.id = 'oskPanel';
-      panel.addEventListener('pointerdown', e => { if(e.target.closest('.osk-k')) e.preventDefault(); });
+      panel.addEventListener('pointerdown', e => { if(e.target.closest('.osk-k,.osk-tb-btn,.osk-sug,.osk-em')) e.preventDefault(); });
       document.body.appendChild(panel);
+      applyPanelClasses();
       render();
-      // Draggable header like Windows OSK
+      // Draggable header only in floating compact/numpad modes
       let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
       panel.addEventListener('pointerdown', e => {
-        if(!e.target.closest('.osk-head') || e.target.closest('button')) return;
+        if(!e.target.closest('.osk-head') || e.target.closest('button,input,select')) return;
+        if(cfg.mode === 'full' || cfg.mode === 'split') return;
         const r = panel.getBoundingClientRect();
         drag = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
-        panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.bottom = 'auto'; panel.style.transform = 'none';
+        panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.bottom = 'auto'; panel.style.right = 'auto'; panel.style.transform = 'none';
         panel.setPointerCapture?.(e.pointerId);
       });
       panel.addEventListener('pointermove', e => {
@@ -12216,8 +12333,21 @@ window.OSK = (() => {
       panel.addEventListener('pointercancel', stop);
     }
   };
-  const insert = txt => {
+  const insert = (txt, raw = false) => {
+    clickSound();
     if(!target) return;
+    if(txt === ' ' && cfg.doubleSpace && !raw){
+      const now = Date.now();
+      if(now - lastSpaceTs < 340 && !target.isContentEditable){
+        const v = target.value || '', s = target.selectionStart ?? v.length;
+        if(s > 0 && v[s - 1] === ' '){
+          target.value = v.slice(0, s - 1) + '. ' + v.slice(s);
+          target.setSelectionRange?.(s + 1, s + 1);
+          lastSpaceTs = 0; fire(target); renderSuggestions(); return;
+        }
+      }
+      lastSpaceTs = now;
+    } else { lastSpaceTs = 0; }
     if(target.isContentEditable){ document.execCommand('insertText', false, txt); return; }
     const v = target.value || '';
     try {
@@ -12225,9 +12355,13 @@ window.OSK = (() => {
       target.value = v.slice(0, s) + txt + v.slice(e);
       target.setSelectionRange?.(s + txt.length, s + txt.length);
     } catch(_){ target.value = v + txt; }
+    if(cfg.autoCap && cfg.lang === 'en' && /[.!?]\s?$/.test(txt)) shift = true;
     fire(target);
+    if(ctrl || alt){ ctrl = false; alt = false; render(); }
+    else renderSuggestions();
   };
   const backspace = () => {
+    clickSound();
     if(!target) return;
     if(target.isContentEditable){ document.execCommand('delete'); return; }
     const v = target.value || '';
@@ -12236,68 +12370,241 @@ window.OSK = (() => {
       if(s !== e){ target.value = v.slice(0, s) + v.slice(e); target.setSelectionRange?.(s, s); }
       else if(s > 0){ target.value = v.slice(0, s - 1) + v.slice(s); target.setSelectionRange?.(s - 1, s - 1); }
     } catch(_){ target.value = v.slice(0, -1); }
-    fire(target);
+    fire(target); renderSuggestions();
   };
   const move = dir => {
+    clickSound();
     if(!target || target.isContentEditable) return;
     try {
       const p = Math.max(0, Math.min((target.value || '').length, (target.selectionStart ?? 0) + dir));
       target.setSelectionRange?.(p, p);
     } catch(_){}
   };
-  const key = (label, fn, cls = '') => {
+  const toggleVoice = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ if(typeof toast === 'function') toast('الإملاء الصوتي غير مدعوم في هذا المتصفح'); return; }
+    if(listening){ try{ recog?.stop(); }catch(_){} listening = false; render(); return; }
+    try {
+      recog = new SR();
+      recog.lang = cfg.lang === 'ar' ? 'ar-EG' : 'en-US';
+      recog.interimResults = false; recog.maxAlternatives = 1;
+      recog.onresult = ev => { const tx = ev.results?.[0]?.[0]?.transcript; if(tx){ insert(tx + ' ', true); rememberClip(tx); } };
+      recog.onend = () => { listening = false; render(); };
+      recog.onerror = () => { listening = false; render(); };
+      listening = true; recog.start(); render();
+    } catch(_){ listening = false; render(); }
+  };
+  const makeKey = (label, fn, cls = '', hint = '', repeatable = false) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'osk-k' + (cls ? ' ' + cls : ''); b.textContent = label;
-    b.addEventListener('click', fn);
+    b.type = 'button'; b.className = 'osk-k' + (cls ? ' ' + cls : '');
+    if(hint && cfg.hints){
+      const h = document.createElement('span'); h.className = 'osk-hint'; h.textContent = hint; b.appendChild(h);
+    }
+    const lb = document.createElement('span'); lb.textContent = label; b.appendChild(lb);
+    if(repeatable){
+      let tm = null, iv = null;
+      const start = () => { fn(); tm = setTimeout(() => { iv = setInterval(fn, 62); }, 380); };
+      const stop = () => { clearTimeout(tm); clearInterval(iv); tm = null; iv = null; };
+      b.addEventListener('pointerdown', start);
+      b.addEventListener('pointerup', stop);
+      b.addEventListener('pointerleave', stop);
+      b.addEventListener('pointercancel', stop);
+    } else {
+      b.addEventListener('click', fn);
+    }
     return b;
+  };
+  let sugBarEl = null;
+  const renderSuggestions = () => {
+    if(!sugBarEl) return;
+    sugBarEl.innerHTML = '';
+    if(!cfg.suggest) return;
+    const val = (target && !target.isContentEditable ? target.value : '') || '';
+    const lastWord = (val.split(/\s+/).pop() || '').trim();
+    const pool = cfg.lang === 'ar' ? DICT_AR : DICT_EN;
+    const list = lastWord ? pool.filter(w => w.toLowerCase().startsWith(lastWord.toLowerCase())).slice(0, 5) : pool.slice(0, 5);
+    list.forEach(w => {
+      const s = document.createElement('button');
+      s.type = 'button'; s.className = 'osk-sug'; s.textContent = w;
+      s.addEventListener('click', () => {
+        if(lastWord && target && !target.isContentEditable){
+          const v = target.value || '';
+          const idx = v.lastIndexOf(lastWord);
+          if(idx >= 0){ target.value = v.slice(0, idx) + w + ' ' + v.slice(idx + lastWord.length); fire(target); rememberClip(w); renderSuggestions(); return; }
+        }
+        insert(w + ' ', true); rememberClip(w);
+      });
+      sugBarEl.appendChild(s);
+    });
+  };
+  const renderSub = () => {
+    if(!subView) return null;
+    const sp = document.createElement('div'); sp.className = 'osk-subpanel';
+    if(subView === 'emoji'){
+      EMOJIS.forEach(em => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'osk-em'; b.textContent = em;
+        b.addEventListener('click', () => insert(em, true)); sp.appendChild(b);
+      });
+    } else if(subView === 'clip'){
+      if(!clipHist.length){ sp.textContent = 'الحافظة فارغة'; }
+      else clipHist.forEach(txt => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'osk-sug'; b.textContent = txt;
+        b.addEventListener('click', () => insert(txt, true)); sp.appendChild(b);
+      });
+      const addCur = document.createElement('button'); addCur.type = 'button'; addCur.className = 'osk-tb-btn on';
+      addCur.textContent = '+ حفظ النص الحالي';
+      addCur.addEventListener('click', () => { if(target?.value){ rememberClip(target.value); render(); } });
+      sp.appendChild(addCur);
+    } else if(subView === 'cfg'){
+      sp.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;direction:rtl';
+      sp.innerHTML = `
+        <label style="display:flex;align-items:center;gap:4px"><span>التخطيط:</span>
+          <select id="oskCfgMode" style="min-height:26px;font-size:11.5px;padding:1px 6px">
+            <option value="full" ${cfg.mode==='full'?'selected':''}>كامل (من الحافة للحافة)</option>
+            <option value="compact" ${cfg.mode==='compact'?'selected':''}>مصغّر عائم</option>
+            <option value="split" ${cfg.mode==='split'?'selected':''}>منقسم للإبهامين</option>
+            <option value="numpad" ${cfg.mode==='numpad'?'selected':''}>لوحة أرقام</option>
+          </select>
+        </label>
+        <label style="display:flex;align-items:center;gap:4px"><span>المظهر:</span>
+          <select id="oskCfgTheme" style="min-height:26px;font-size:11.5px;padding:1px 6px">
+            <option value="dark" ${cfg.theme==='dark'?'selected':''}>Win11 داكن</option>
+            <option value="light" ${cfg.theme==='light'?'selected':''}>Win11 فاتح</option>
+            <option value="gold" ${cfg.theme==='gold'?'selected':''}>ERT ذهبي</option>
+          </select>
+        </label>
+        <label style="display:flex;align-items:center;gap:4px"><span>الحجم ${cfg.scale}%</span><input id="oskCfgScale" type="range" min="80" max="125" step="5" value="${cfg.scale}" style="width:90px"></label>
+        <label style="display:inline-flex;align-items:center;gap:3px"><input id="oskCfgSnd" type="checkbox" ${cfg.sound?'checked':''}> صوت</label>
+        <label style="display:inline-flex;align-items:center;gap:3px"><input id="oskCfgSug" type="checkbox" ${cfg.suggest?'checked':''}> اقتراحات</label>
+        <label style="display:inline-flex;align-items:center;gap:3px"><input id="oskCfgCap" type="checkbox" ${cfg.autoCap?'checked':''}> حروف كبيرة تلقائي</label>
+        <label style="display:inline-flex;align-items:center;gap:3px"><input id="oskCfgDsp" type="checkbox" ${cfg.doubleSpace?'checked':''}> مسافتين=نقطة</label>
+        <label style="display:inline-flex;align-items:center;gap:3px"><input id="oskCfgHnt" type="checkbox" ${cfg.hints?'checked':''}> تلميحات Shift</label>
+        <button id="oskCfgRst" type="button" class="osk-tb-btn on">↺ افتراضي</button>`;
+      setTimeout(() => {
+        sp.querySelector('#oskCfgMode')?.addEventListener('change', e => { cfg.mode = e.target.value; saveCfg(); applyPanelClasses(); render(); });
+        sp.querySelector('#oskCfgTheme')?.addEventListener('change', e => { cfg.theme = e.target.value; saveCfg(); applyPanelClasses(); render(); });
+        sp.querySelector('#oskCfgScale')?.addEventListener('input', e => { cfg.scale = +e.target.value; saveCfg(); applyPanelClasses(); });
+        sp.querySelector('#oskCfgSnd')?.addEventListener('change', e => { cfg.sound = e.target.checked; saveCfg(); });
+        sp.querySelector('#oskCfgSug')?.addEventListener('change', e => { cfg.suggest = e.target.checked; saveCfg(); renderSuggestions(); });
+        sp.querySelector('#oskCfgCap')?.addEventListener('change', e => { cfg.autoCap = e.target.checked; saveCfg(); });
+        sp.querySelector('#oskCfgDsp')?.addEventListener('change', e => { cfg.doubleSpace = e.target.checked; saveCfg(); });
+        sp.querySelector('#oskCfgHnt')?.addEventListener('change', e => { cfg.hints = e.target.checked; saveCfg(); render(); });
+        sp.querySelector('#oskCfgRst')?.addEventListener('click', () => { cfg = { ...DEF }; saveCfg(); applyPanelClasses(); render(); });
+      }, 0);
+    }
+    return sp;
   };
   const render = () => {
     if(!panel) return;
+    applyPanelClasses();
     panel.innerHTML = '';
-    const hd = document.createElement('div');
-    hd.className = 'osk-head';
-    hd.innerHTML = `<span>⌨ لوحة المفاتيح • ${lang === 'ar' ? 'العربية' : 'English'}</span>`;
-    const cls = document.createElement('button');
-    cls.type = 'button'; cls.className = 'btn btn-red';
-    cls.style.cssText = 'min-height:24px;padding:1px 8px;font-size:11px';
-    cls.textContent = '✕';
-    cls.addEventListener('pointerdown', e => { e.preventDefault(); setOpen(false); });
-    hd.appendChild(cls);
+
+    // Windows 11 Toolbar
+    const hd = document.createElement('div'); hd.className = 'osk-head';
+    const gL = document.createElement('div'); gL.className = 'osk-tb-grp';
+    const tbBtn = (txt, title, active, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'osk-tb-btn' + (active ? ' on' : '');
+      b.textContent = txt; b.title = title;
+      b.addEventListener('click', fn);
+      return b;
+    };
+    gL.appendChild(tbBtn('⚙️', 'إعدادات الكتابة والتخطيط', subView === 'cfg', () => { subView = subView === 'cfg' ? null : 'cfg'; render(); }));
+    gL.appendChild(tbBtn('😊', 'إيموجي ورموز', subView === 'emoji', () => { subView = subView === 'emoji' ? null : 'emoji'; render(); }));
+    gL.appendChild(tbBtn('📋', 'سجل الحافظة', subView === 'clip', () => { subView = subView === 'clip' ? null : 'clip'; render(); }));
+    gL.appendChild(tbBtn(listening ? '🔴' : '🎤', 'الإملاء الصوتي', listening, toggleVoice));
+    hd.appendChild(gL);
+
+    sugBarEl = document.createElement('div'); sugBarEl.className = 'osk-sug-bar';
+    hd.appendChild(sugBarEl); renderSuggestions();
+
+    const gR = document.createElement('div'); gR.className = 'osk-tb-grp';
+    gR.appendChild(tbBtn(cfg.mode === 'full' ? '🗗 تصغير' : '🗖 كامل', 'تبديل الحجم الكامل من الحافة للحافة / مصغّر', false, () => {
+      cfg.mode = cfg.mode === 'full' ? 'compact' : 'full'; saveCfg(); render();
+    }));
+    gR.appendChild(tbBtn('123', 'لوحة الأرقام', cfg.mode === 'numpad', () => {
+      cfg.mode = cfg.mode === 'numpad' ? 'full' : 'numpad'; saveCfg(); render();
+    }));
+    gR.appendChild(tbBtn('⌄', 'إخفاء لوحة المفاتيح', false, () => setOpen(false)));
+    hd.appendChild(gR);
     panel.appendChild(hd);
-    const rows = ROWS[lang];
-    rows.forEach((r, ri) => {
-      const row = document.createElement('div');
-      row.className = 'osk-row';
-      r.forEach(ch => {
-        const out = (lang === 'en' && shift) ? ch.toUpperCase() : ch;
-        row.appendChild(key(out, () => { insert(out); if(shift && lang === 'en'){ shift = false; render(); } }));
+
+    const sub = renderSub();
+    if(sub) panel.appendChild(sub);
+
+    const wrap = document.createElement('div'); wrap.className = 'osk-rows';
+    if(cfg.mode === 'numpad'){
+      LAYOUT.num.forEach(r => {
+        const row = document.createElement('div'); row.className = 'osk-row';
+        r.forEach(([ch]) => row.appendChild(makeKey(ch, () => insert(ch, true), 'num')));
+        wrap.appendChild(row);
       });
-      if(ri === 0) row.appendChild(key('⌫', backspace, 'fn'));
-      panel.appendChild(row);
+      const br = document.createElement('div'); br.className = 'osk-row';
+      br.appendChild(makeKey('⌫', backspace, 'fn num', '', true));
+      br.appendChild(makeKey('مسح', () => { if(target){ target.value = ''; fire(target); } }, 'fn'));
+      br.appendChild(makeKey('↵', () => { if(target?.tagName === 'TEXTAREA') insert('\n', true); else setOpen(false); }, 'ok'));
+      wrap.appendChild(br);
+      panel.appendChild(wrap);
+      return;
+    }
+
+    const activeRows = symPage === 1 ? LAYOUT.sym1 : symPage === 2 ? LAYOUT.sym2 : LAYOUT[cfg.lang];
+    const isShifted = shift || caps;
+    activeRows.forEach((r, ri) => {
+      const row = document.createElement('div'); row.className = 'osk-row';
+      if(ri === 1 && symPage === 0) row.appendChild(makeKey('Tab', () => insert('    ', true), 'fn'));
+      if(ri === 2 && symPage === 0) row.appendChild(makeKey(caps ? '⇪ CAPS' : 'Caps', () => { caps = !caps; shift = false; render(); }, 'fn' + (caps ? ' on' : '')));
+      if(ri === 3) row.appendChild(makeKey(symPage ? (symPage === 1 ? '1/2' : '2/2') : '⇧ Shift', () => {
+        if(symPage){ symPage = symPage === 1 ? 2 : 1; } else { shift = !shift; } render();
+      }, 'fn wide' + ((shift && !symPage) ? ' on' : '')));
+
+      const mid = Math.ceil(r.length / 2);
+      r.forEach((pair, ki) => {
+        if(cfg.mode === 'split' && ki === mid){ const gap = document.createElement('div'); gap.className = 'osk-gap'; row.appendChild(gap); }
+        const [lo, hi] = pair;
+        const out = (symPage === 0 && isShifted) ? hi : lo;
+        const hint = (symPage === 0 && !isShifted && hi !== lo) ? hi : '';
+        row.appendChild(makeKey(out, () => {
+          insert(out);
+          if(shift && !caps && symPage === 0){ shift = false; render(); }
+        }, '', hint));
+      });
+
+      if(ri === 0) row.appendChild(makeKey('⌫', backspace, 'fn wide', '', true));
+      if(ri === 2) row.appendChild(makeKey('Enter ↵', () => {
+        if(target && target.tagName === 'TEXTAREA') insert('\n', true);
+        else { if(target?.value) rememberClip(target.value); setOpen(false); }
+      }, 'ok'));
+      if(ri === 3) row.appendChild(makeKey('⌫', backspace, 'fn wide', '', true));
+      wrap.appendChild(row);
     });
-    const bot = document.createElement('div');
-    bot.className = 'osk-row';
-    bot.appendChild(key(lang === 'ar' ? '🌐 EN' : '🌐 عربي', () => { lang = lang === 'ar' ? 'en' : 'ar'; render(); }, 'fn'));
-    if(lang === 'en') bot.appendChild(key('⇧', () => { shift = !shift; render(); }, 'fn' + (shift ? ' on' : '')));
-    bot.appendChild(key('مسح', () => { if(target){ target.value = ''; fire(target); } }, 'fn'));
-    bot.appendChild(key('مسافة', () => insert(' '), 'sp'));
-    bot.appendChild(key('←', () => move(-1), 'fn'));
-    bot.appendChild(key('→', () => move(1), 'fn'));
-    bot.appendChild(key('↵', () => { if(target && target.tagName === 'TEXTAREA') insert('\n'); else setOpen(false); }, 'fn'));
-    bot.appendChild(key('✓ تم', () => setOpen(false), 'ok'));
-    panel.appendChild(bot);
+
+    // Bottom Windows 11 Row
+    const bot = document.createElement('div'); bot.className = 'osk-row';
+    bot.appendChild(makeKey(symPage ? 'ABC' : '&123', () => { symPage = symPage ? 0 : 1; render(); }, 'fn' + (symPage ? ' on' : '')));
+    bot.appendChild(makeKey('Ctrl', () => { ctrl = !ctrl; render(); }, 'fn' + (ctrl ? ' on' : '')));
+    bot.appendChild(makeKey(cfg.lang === 'ar' ? '🌐 EN' : '🌐 عربي', () => { cfg.lang = cfg.lang === 'ar' ? 'en' : 'ar'; symPage = 0; shift = false; saveCfg(); render(); }, 'fn'));
+    bot.appendChild(makeKey(cfg.lang === 'ar' ? 'العربية' : 'English', () => insert(' '), 'sp'));
+    bot.appendChild(makeKey(cfg.lang === 'ar' ? '،' : ',', () => insert(cfg.lang === 'ar' ? '،' : ','), 'fn'));
+    bot.appendChild(makeKey('.', () => insert('.'), 'fn'));
+    bot.appendChild(makeKey('←', () => move(-1), 'fn', '', true));
+    bot.appendChild(makeKey('→', () => move(1), 'fn', '', true));
+    bot.appendChild(makeKey('✓ تم', () => setOpen(false), 'fn'));
+    wrap.appendChild(bot);
+    panel.appendChild(wrap);
   };
   const setOpen = v => {
     ensure(); open = !!v;
     panel.classList.toggle('show', open);
-    if(open && target) target.focus?.();
+    if(open){ render(); if(target) target.focus?.(); }
   };
   const toggle = () => setOpen(!open);
+  const setCfg = p => { Object.assign(cfg, p || {}); saveCfg(); applyPanelClasses(); render(); };
   document.addEventListener('focusin', e => {
     if(e.target.closest?.('#oskPanel,#oskFab')) return;
     if(isEditable(e.target)){
       ensure(); target = e.target;
-      if(document.documentElement.lang && !document.documentElement.lang.startsWith('ar') && !open) lang = 'en';
+      if(document.documentElement.lang && !document.documentElement.lang.startsWith('ar') && !open) cfg.lang = 'en';
       fab.classList.add('show');
     }
   });
@@ -12310,7 +12617,11 @@ window.OSK = (() => {
       }
     }, 180);
   });
-  return { open: () => setOpen(true), close: () => setOpen(false), toggle, isOpen: () => open, setLang: l => { lang = l === 'en' ? 'en' : 'ar'; render(); } };
+  return {
+    open: () => setOpen(true), close: () => setOpen(false), toggle, isOpen: () => open,
+    setLang: l => { cfg.lang = l === 'en' ? 'en' : 'ar'; saveCfg(); render(); },
+    setCfg, getCfg: () => ({ ...cfg }), reset: () => { cfg = { ...DEF }; saveCfg(); applyPanelClasses(); render(); }
+  };
 })();
 // ================= BATTERY WIDGET & SETTINGS =================
 window.BAT_UI = (() => {
