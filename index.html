@@ -502,6 +502,8 @@ const SCR = (() => {
   .wg-acts{display:flex;gap:5px;margin-top:2px}
   .wg-acts .btn{flex:1;min-height:26px;padding:2px 6px;font-size:10.5px}
   @media(max-width:700px){.work-guide-card{top:auto;bottom:44px;width:236px}}
+  .fab-btns>.btn{touch-action:none;user-select:none}
+  .fab-btns>.btn.fab-dragging{opacity:.88;transform:scale(1.06);outline:2px dashed #fde047!important;box-shadow:0 8px 22px rgba(251,191,36,.45)!important;z-index:99;cursor:grabbing!important}
   .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;flex-shrink:0;z-index:660}
   .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:14px;font-weight:800;border-radius:10px}
   .sec-splitter{height:8px;min-height:8px;padding:0;background:linear-gradient(90deg,rgba(251,191,36,.25),rgba(56,189,248,.45),rgba(251,191,36,.25));display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;flex-shrink:0;z-index:650;transition:.15s}
@@ -15591,6 +15593,75 @@ enableDragScroll(document.getElementById('hdrExtra'));
   };
   btn.addEventListener('pointerup', end);
   btn.addEventListener('pointercancel', end);
+})();
+
+// Make Run/Action Bar buttons (#fieldActionBar .fab-btns) directly draggable to reorder (saved in localStorage)
+(function initDraggableFabButtons(){
+  const KEY = 'ert_os_fab_order_v1';
+  const box = document.querySelector('#fieldActionBar .fab-btns');
+  if(!box) return;
+  const keyOf = el => el.id || el.dataset.i18n || el.getAttribute('onclick') || '';
+  const applyOrder = () => {
+    try{
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(!Array.isArray(saved) || !saved.length) return;
+      const map = new Map([...box.children].filter(c => c.matches('button')).map(c => [keyOf(c), c]));
+      saved.forEach(k => { const el = map.get(k); if(el){ box.appendChild(el); map.delete(k); } });
+      map.forEach(el => box.appendChild(el));
+    }catch(_){}
+  };
+  const saveOrder = () => {
+    try{
+      const order = [...box.children].filter(c => c.matches('button')).map(keyOf).filter(Boolean);
+      localStorage.setItem(KEY, JSON.stringify(order));
+    }catch(_){}
+  };
+  window._resetFabOrder = () => { try{ localStorage.removeItem(KEY); }catch(_){} location.reload(); };
+  applyOrder();
+
+  let active = null, moved = false, sx = 0, sy = 0, pid = null, suppressClick = false;
+  box.addEventListener('pointerdown', e => {
+    if(e.button > 0) return;
+    const btn = e.target.closest('button');
+    if(!btn || btn.parentElement !== box) return;
+    active = btn; moved = false; sx = e.clientX; sy = e.clientY; pid = e.pointerId;
+  });
+  window.addEventListener('pointermove', e => {
+    if(!active || (pid !== null && e.pointerId !== pid)) return;
+    if(!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 9) return;
+    if(!moved){
+      moved = true;
+      active.classList.add('fab-dragging');
+      try{ active.setPointerCapture?.(pid); }catch(_){}
+    }
+    const others = [...box.children].filter(c => c.matches('button') && c !== active && c.offsetParent !== null);
+    for(const o of others){
+      const r = o.getBoundingClientRect();
+      if(e.clientX >= r.left && e.clientX <= r.right){
+        const rtl = getComputedStyle(box).direction === 'rtl';
+        const before = rtl ? (e.clientX > r.left + r.width / 2) : (e.clientX < r.left + r.width / 2);
+        if(before && o.previousElementSibling !== active) box.insertBefore(active, o);
+        else if(!before && o.nextElementSibling !== active) box.insertBefore(active, o.nextSibling);
+        break;
+      }
+    }
+  });
+  const end = () => {
+    if(!active) return;
+    const el = active; active = null; pid = null;
+    el.classList.remove('fab-dragging');
+    if(moved){
+      moved = false;
+      suppressClick = true;
+      saveOrder();
+      setTimeout(() => { suppressClick = false; }, 120);
+    }
+  };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  box.addEventListener('click', e => {
+    if(suppressClick){ e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+  }, true);
 })();
 
 // Make top taskbar edge button (#btnExpandHdr) draggable left & right + click to toggle
