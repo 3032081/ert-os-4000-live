@@ -6389,7 +6389,7 @@ function draw3DVolumeOn(c, interactive){
       ctx.fillStyle = 'rgba(253,224,71,0.28)'; ctx.beginPath(); ctx.arc(ip.x, ip.y, 11, 0, Math.PI*2); ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ip.x, ip.y, 6, 0, Math.PI*2); ctx.stroke();
       ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ip.x, ip.y, 2.8, 0, Math.PI*2); ctx.fill();
-      if(interactive || W >= 520){
+      if((interactive || W >= 520) && c._tipShow){
         const xm = (S.calX * Lm).toFixed(1), zm = (S.calZ * zE).toFixed(1);
         const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
         const rhoV = shownRho(S.calX, S.calZ);
@@ -6470,15 +6470,32 @@ function attachSectionPointer(c, getMode, redraw){
     if(getMode() === '2d'){ drag = { mode:'cal' }; moveCal(e); return; }
     const [lx, ly] = SCR.at(e, c);
     const nearCal = S.calOn && c._calPt && Math.hypot(lx - c._calPt.x, ly - c._calPt.y) <= 24;
-    if(nearCal || e.shiftKey){ drag = { mode:'cal3d' }; c.style.cursor = 'move'; moveCal3D(e); }
+    if(nearCal || e.shiftKey){ drag = { mode:'cal3d' }; c._tipShow = true; clearTimeout(c._tipTimer); c.style.cursor = 'move'; moveCal3D(e); }
     else { drag = { mode:'rot', x: e.clientX, y: e.clientY }; c.style.cursor = 'grabbing'; }
   });
+  const scheduleTipHide = (ms = 2200) => {
+    clearTimeout(c._tipTimer);
+    c._tipTimer = setTimeout(() => {
+      let dirty = false;
+      if(c._tipShow){ c._tipShow = false; dirty = true; }
+      if(c._hover){ c._hover = null; updateCalReadout(); dirty = true; }
+      if(dirty) requestAnimationFrame(redraw);
+    }, ms);
+  };
   c.addEventListener('pointermove', e => {
     if(!drag){
       if(getMode() === '3d'){
         const [lx, ly] = SCR.at(e, c);
-        const nearCal = S.calOn && c._calPt && Math.hypot(lx - c._calPt.x, ly - c._calPt.y) <= 24;
-        c.style.cursor = nearCal ? 'move' : 'default';
+        const dist = (S.calOn && c._calPt) ? Math.hypot(lx - c._calPt.x, ly - c._calPt.y) : 1e9;
+        c.style.cursor = dist <= 24 ? 'move' : 'default';
+        if(dist <= 44){
+          const was = c._tipShow;
+          c._tipShow = true;
+          scheduleTipHide(2200);
+          if(!was) requestAnimationFrame(redraw);
+        } else if(c._tipShow){
+          scheduleTipHide(600);
+        }
         return;
       }
       if(getMode() === '2d' && c._plot){
@@ -6495,21 +6512,26 @@ function attachSectionPointer(c, getMode, redraw){
           const txt = `X:${xm}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m • ρ:${rho}Ω` + (zLbl ? ` • ${zLbl}` : '');
           const el = document.getElementById('calReadout'); if(el) el.textContent = txt;
           const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
+          scheduleTipHide(2200);
           requestAnimationFrame(redraw);
-        } else if(c._hover){ c._hover = null; requestAnimationFrame(redraw); }
+        } else if(c._hover){ scheduleTipHide(350); }
       }
       return;
     }
     if(drag.mode === 'cal'){ moveCal(e); return; }
-    if(drag.mode === 'cal3d'){ moveCal3D(e); return; }
+    if(drag.mode === 'cal3d'){ c._tipShow = true; scheduleTipHide(2200); moveCal3D(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
     S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
     drag = { mode:'rot', x: e.clientX, y: e.clientY };
     requestAnimationFrame(redraw);
   });
-  const end = () => { drag = null; c.style.cursor = getMode() === '2d' ? 'crosshair' : 'default'; };
+  const end = () => {
+    if(drag && drag.mode === 'cal3d') scheduleTipHide(1800);
+    drag = null;
+    c.style.cursor = getMode() === '2d' ? 'crosshair' : 'default';
+  };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
-  c.addEventListener('pointerleave', () => { if(c._hover){ c._hover = null; updateCalReadout(); requestAnimationFrame(redraw); } });
+  c.addEventListener('pointerleave', () => { scheduleTipHide(400); });
 }
 attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode, drawMiniSection);
 // Resizable electrodes vs Injection/Reading curves row inside #mapOff
