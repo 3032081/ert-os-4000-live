@@ -760,6 +760,19 @@ const SCR = (() => {
   @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:206px}}
   .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;height:100%;max-height:calc(100dvh - 130px);overflow:hidden}
   #arrGuideBody .ag-left > canvas{flex:0 0 auto;position:sticky;top:0;z-index:2}
+  #agFloat{position:fixed;z-index:740;display:none;flex-direction:column;border-radius:11px;background:rgba(4,10,22,.9);border:1.5px solid rgba(251,191,36,.58);box-shadow:0 8px 24px rgba(0,0,0,.58);overflow:hidden;user-select:none;touch-action:none;min-width:168px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 80px)}
+  #agFloat.agf-show{display:flex}
+  #agFloat.agf-min{width:auto!important;height:auto!important;min-width:0;border-radius:999px}
+  #agFloat.agf-min #agFloatCv,#agFloat.agf-min #agFloatRz,#agFloat.agf-min .agf-sz{display:none}
+  .agf-hd{display:flex;align-items:center;gap:4px;padding:3px 6px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(251,191,36,.32);cursor:grab;flex:0 0 auto;min-height:24px}
+  .agf-hd:active{cursor:grabbing}
+  #agFloat.agf-min .agf-hd{border-bottom:0;padding:3px 8px}
+  .agf-title{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  .agf-btn{min-width:20px;width:20px;height:18px;padding:0;border-radius:5px;border:1px solid rgba(56,189,248,.48);background:rgba(7,15,31,.92);color:#bae6fd;font-size:11px;font-weight:900;line-height:1;cursor:pointer;display:inline-grid;place-items:center;flex:0 0 auto}
+  .agf-btn:hover{background:#1e3a8a;color:#fef08a;border-color:#fde047}
+  #agFloatCv{width:100%;flex:1 1 auto;min-height:0;display:block;background:#040812}
+  #agFloatRz{position:absolute;bottom:0;inset-inline-end:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none;z-index:3;background:linear-gradient(135deg,transparent 50%,rgba(253,224,71,.78) 50%,rgba(253,224,71,.78) 65%,transparent 65%,transparent 80%,rgba(253,224,71,.78) 80%)}
+  [dir="rtl"] #agFloatRz{cursor:nesw-resize;background:linear-gradient(225deg,transparent 50%,rgba(253,224,71,.78) 50%,rgba(253,224,71,.78) 65%,transparent 65%,transparent 80%,rgba(253,224,71,.78) 80%)}
   .ag-ctl-bar{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;padding:2px 0}
   .ag-ctl-bar .btn{min-height:26px;padding:2px 10px;font-size:11px;font-weight:800;white-space:nowrap}
   .ag-trace{display:flex;flex-direction:column;flex:1 1 0;min-height:120px;max-height:100%;overflow:hidden;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
@@ -2659,15 +2672,25 @@ const ARR_GUIDE = (() => {
     syncPauseBtn();
     run();
   };
+  let _agfLast = 0;
   function frame(t){
-    raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
+    raf = 0; const L = cards(), p = panelOpen(), af = el('agFloat'), afOn = !!(af && af.classList.contains('agf-show') && !af.classList.contains('agf-min'));
+    if(!L.length && !p && !afOn) return; raf = requestAnimationFrame(frame);
     if(t - last < SCR.ms(33) - 4) return; last = t;
     const msP = paused ? pauseMs : Math.max(0, t - t0);
-    try{ if(p){ fill(); syncPauseBtn(); const sh = steady().show; draw(el('fvGuide'), sh, msP); updateTrace(sh, msP); }
-      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
+    try{
+      if(p){ fill(); syncPauseBtn(); const sh = steady().show; draw(el('fvGuide'), sh, msP); updateTrace(sh, msP); }
+      if(afOn && t - _agfLast >= 48){
+        _agfLast = t;
+        const sh = steady().show, tn = el('agFloatName');
+        if(tn){ const lbl = nm(sh); if(tn._s !== lbl){ tn._s = lbl; tn.textContent = lbl; } }
+        draw(el('agFloatCv'), sh, msP);
+      }
+      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } });
+    }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, nm, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -3505,7 +3528,12 @@ function setHistoricalMapSource(src, waybackIdx, opacity){
   if(!navigator.onLine && MAP_SRC.active !== 'google'){
     setStatus('⚠️ لا يوجد اتصال — الخرائط والصور القديمة تحتاج اتصالاً بالإنترنت');
   }
-  if(S.openModalId === 'map_sources') openModal('map_sources');
+  if(typeof opacity === 'number'){
+    if(S.openModalId === 'map_sources') openModal('map_sources');
+  } else if(S.openModalId === 'map_sources'){
+    if(S.mapDisabled && typeof applyMapEnabledState === 'function'){ S.mapDisabled = false; applyMapEnabledState(); }
+    closeModal();
+  }
 }
 
 function openGoogleEarthAtSurvey(){
@@ -57927,6 +57955,102 @@ const L10N = (() => {
   function html(h){ const t = document.createElement('template'); t.innerHTML = h; walk(t.content); return t.innerHTML; }
   all(); try{ drawMiniSection(); drawAllMapLayers(); }catch(_){}
   return { tx, txt:tx, html, all, missing: l => Object.values(EN).filter(v => !Object.hasOwn(OTHER[l] || {}, v)) };
+})();
+</script>
+<div id="agFloat" aria-live="off">
+  <div class="agf-hd" id="agFloatDrag">
+    <span class="agf-title"><span>📐</span><span id="agFloatName">Dipole-Dipole</span></span>
+    <button type="button" class="agf-btn agf-sz" id="agfMinus" title="تصغير">−</button>
+    <button type="button" class="agf-btn agf-sz" id="agfPlus" title="تكبير">+</button>
+    <button type="button" class="agf-btn" id="agfFold" title="طي / فتح">▾</button>
+    <button type="button" class="agf-btn" id="agfFull" title="فتح الشاشة الكاملة">⤢</button>
+  </div>
+  <canvas id="agFloatCv"></canvas>
+  <div id="agFloatRz" title="اسحب لتغيير الحجم"></div>
+</div>
+<script>
+(() => {
+  const el = document.getElementById('agFloat'), hd = document.getElementById('agFloatDrag'), rz = document.getElementById('agFloatRz');
+  const bMin = document.getElementById('agfMinus'), bPlus = document.getElementById('agfPlus'), bFold = document.getElementById('agfFold'), bFull = document.getElementById('agfFull');
+  const nmEl = document.getElementById('agFloatName');
+  if(!el || !hd || !rz) return;
+  const isBlk = () => document.body.classList.contains('map-off');
+  const key = () => isBlk() ? 'ert_os_agf_blk_v1' : 'ert_os_agf_map_v1';
+  const def = () => isBlk()
+    ? { w: 216, h: 118, x: 10, y: 46, min: false }
+    : { w: Math.min(340, Math.max(240, Math.round(innerWidth * .28))), h: 186, x: 12, y: Math.max(60, innerHeight - 310), min: false };
+  const load = () => {
+    try { const v = JSON.parse(localStorage.getItem(key()) || 'null'); if(v && +v.w && +v.h) return Object.assign(def(), v); } catch(_) {}
+    return def();
+  };
+  let curMode = null, st = load();
+  const save = () => { try { localStorage.setItem(key(), JSON.stringify(st)); } catch(_) {} };
+  const clamp = () => {
+    const maxW = Math.max(172, innerWidth - 16), maxH = Math.max(88, innerHeight - 88);
+    st.w = Math.max(172, Math.min(maxW, Math.round(st.w)));
+    st.h = Math.max(88, Math.min(maxH, Math.round(st.h)));
+    const bw = st.min ? 140 : st.w, bh = st.min ? 28 : st.h;
+    st.x = Math.max(4, Math.min(innerWidth - bw - 4, Math.round(st.x)));
+    st.y = Math.max(4, Math.min(innerHeight - bh - 4, Math.round(st.y)));
+  };
+  const apply = () => {
+    clamp();
+    el.classList.toggle('agf-min', !!st.min);
+    el.style.left = st.x + 'px';
+    el.style.top = st.y + 'px';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    if(!st.min){ el.style.width = st.w + 'px'; el.style.height = st.h + 'px'; }
+    bFold.textContent = st.min ? '▴' : '▾';
+    if(window.ARR_GUIDE && typeof ARR_GUIDE.nm === 'function' && window.S){
+      const sh = ARR_GUIDE.now ? ARR_GUIDE.now().show : S.arr;
+      const lbl = ARR_GUIDE.nm(sh);
+      if(lbl && nmEl._s !== lbl){ nmEl._s = lbl; nmEl.textContent = lbl; }
+    }
+    if(window.ARR_GUIDE && ARR_GUIDE.run) ARR_GUIDE.run();
+  };
+  const sync = () => {
+    const m = isBlk() ? 'blk' : 'map';
+    if(m !== curMode){ curMode = m; st = load(); apply(); }
+    const sp = document.getElementById('splashScreen'), ag = document.getElementById('arrGuideBody'), md = document.getElementById('modalBg');
+    const hide = (sp && !sp.classList.contains('hidden')) || (ag && ag.style.display !== 'none') || (md && md.classList.contains('open'));
+    el.classList.toggle('agf-show', !hide);
+    if(!hide){ apply(); }
+  };
+  bMin.addEventListener('click', e => { e.stopPropagation(); st.w -= 46; st.h -= 28; save(); apply(); });
+  bPlus.addEventListener('click', e => { e.stopPropagation(); st.w += 46; st.h += 28; save(); apply(); });
+  bFold.addEventListener('click', e => { e.stopPropagation(); st.min = !st.min; save(); apply(); });
+  bFull.addEventListener('click', e => {
+    e.stopPropagation();
+    const btn = document.getElementById('btnArrGuide');
+    if(btn) btn.click();
+  });
+  let drag = null;
+  hd.addEventListener('pointerdown', e => {
+    if(e.target.closest('button')) return;
+    drag = { type:'move', sx:e.clientX, sy:e.clientY, ox:st.x, oy:st.y };
+    hd.setPointerCapture(e.pointerId);
+  });
+  rz.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    drag = { type:'rz', sx:e.clientX, sy:e.clientY, ow:st.w, oh:st.h, rtl:document.documentElement.dir === 'rtl' };
+    rz.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', e => {
+    if(!drag) return;
+    if(drag.type === 'move'){ st.x = drag.ox + (e.clientX - drag.sx); st.y = drag.oy + (e.clientY - drag.sy); }
+    else { const dx = (drag.rtl ? -1 : 1) * (e.clientX - drag.sx); st.w = drag.ow + dx; st.h = drag.oh + (e.clientY - drag.sy); }
+    apply();
+  });
+  window.addEventListener('pointerup', () => { if(drag){ drag = null; save(); } });
+  window.addEventListener('resize', () => { if(el.classList.contains('agf-show')) apply(); });
+  const mo = new MutationObserver(sync);
+  mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
+  const sp0 = document.getElementById('splashScreen'), ag0 = document.getElementById('arrGuideBody'), md0 = document.getElementById('modalBg');
+  if(sp0) mo.observe(sp0, { attributes:true, attributeFilter:['class'] });
+  if(ag0) mo.observe(ag0, { attributes:true, attributeFilter:['style'] });
+  if(md0) mo.observe(md0, { attributes:true, attributeFilter:['class'] });
+  sync();
 })();
 </script>
 <div id="printReportHost"></div>
