@@ -275,6 +275,9 @@ const SCR = (() => {
   .modal-bg:has(.modal.modal-full){padding:0!important}
   .modal.modal-full{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;margin:0!important;border-width:0!important}
   .dock-panel.dock-max{left:4px!important;right:4px!important;top:calc(var(--dk-top,72px) + 2px)!important;bottom:4px!important;width:auto!important;height:auto!important;max-height:none!important;transform:none!important;border-radius:8px!important;animation:none!important}
+  .drawer.drawer-max{left:4px!important;right:4px!important;top:4px!important;bottom:4px!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;transform:none!important;border-radius:10px!important;z-index:1502!important}
+  .drawer-top-bar{display:flex;align-items:center;gap:6px;padding:4px 6px 8px;border-bottom:1px solid rgba(251,191,36,.28);margin-bottom:2px;flex-shrink:0}
+  .drawer-top-bar>span{margin-inline-end:auto;font-size:14.5px;font-weight:900;color:#fde047}
   .win-max-btn{min-width:38px!important;padding:4px 10px!important;font-size:15px!important;font-weight:900!important;line-height:1!important}
   .win-max-btn.is-max{border-color:#fde047!important;color:#fde047!important;background:linear-gradient(180deg,#1e3a8a,#0f172a)!important}
   .modal.modal-full .tomo-fill{height:calc(100dvh / var(--ui,1) - 118px)!important}
@@ -1114,6 +1117,11 @@ const SCR = (() => {
   <div class="work">
     <!-- COLLAPSIBLE FIELD CONTROL DRAWER -->
     <aside id="drawer" class="drawer">
+      <div id="drawerTopBar" class="drawer-top-bar">
+        <span>🎛️ التحكم</span>
+        <button id="drwMaxBtn" type="button" class="btn win-max-btn" style="min-height:28px;padding:2px 9px" onclick="window._drawerToggleMax()" title="شاشة كاملة / تصغير" aria-label="شاشة كاملة / تصغير">□</button>
+        <button type="button" class="btn btn-red" style="min-height:28px;padding:2px 9px;font-size:11.5px" onclick="toggleDrawer(true)">✕ إغلاق</button>
+      </div>
 
       <!-- 1. REAL LIVE + OFFLINE SATELLITE GPS BLUE DOT -->
       <div class="card sky">
@@ -1374,6 +1382,24 @@ const SCR = (() => {
             <div style="display:flex;justify-content:space-between;color:#bae6fd"><span>🎨 التصوير</span><b data-sync-text="heatOpTxt" class="mono">72%</b></div>
             <input data-sync="rngHeatOp" type="range" min="5" max="100" value="72" oninput="syncFromMirror(this)">
           </div>
+        </div>
+      </div>
+
+      <!-- 6. QUICK MAP, GRID, PALETTE & HARDWARE CONTROLS -->
+      <div class="card sky" id="drawerQuickCtlCard">
+        <div class="card-h" style="color:#7dd3fc">
+          <span>🛠️ أدوات الخريطة والمربع والعرض السريعة</span>
+        </div>
+        <div class="grid2">
+          <button type="button" onclick="toggleMapEnabled()" class="btn btn-sky">🗺️ تفعيل / إيقاف الخريطة</button>
+          <button type="button" onclick="toggleMap3D()" class="btn btn-purp">🌐 تفعيل / إيقاف 3D</button>
+          <button type="button" onclick="toggleFlipUnderground()" class="btn btn-gold">🔄 قلب الخريطة (العمق)</button>
+          <button type="button" onclick="resetNorth()" class="btn">🧭 تثبيت الشمال</button>
+          <button type="button" onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع 3D</button>
+          <button type="button" onclick="cycleColorPalette()" class="btn btn-sky">🎨 تبديل نظام الألوان</button>
+          <button type="button" onclick="openModal('elecs')" class="btn btn-purp">📍 مواقع الأقطاب</button>
+          <button type="button" onclick="openModal('mcu')" class="btn btn-green">🔌 الاتصالات والجهاز</button>
+          <button type="button" onclick="openModal('files')" class="btn" style="grid-column:1 / -1">💾 الملفات المحفوظة والتصدير</button>
         </div>
       </div>
 
@@ -3754,7 +3780,8 @@ function syncDrawerEdgeBtn(){
     }
   }
   if(rsz){
-    const showRsz = !closed && (side === 'left' || side === 'right');
+    const isDrwMax = drw.classList.contains('drawer-max');
+    const showRsz = !closed && !isDrwMax && (side === 'left' || side === 'right');
     rsz.style.display = showRsz ? 'flex' : 'none';
     if(showRsz){
       const work = drw.parentElement;
@@ -3777,6 +3804,7 @@ function toggleDrawer(forceClosed){
   if(!drw) return;
   if(typeof forceClosed === 'boolean') drw.classList.toggle('closed', forceClosed);
   else drw.classList.toggle('closed');
+  if(typeof window._applyDrawerMaxState === 'function') window._applyDrawerMaxState();
   syncDrawerEdgeBtn();
   setTimeout(()=>{ syncDrawerEdgeBtn(); if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); } dockSync(); }, 230);
 }
@@ -9109,7 +9137,8 @@ function openModal(id){
   const was = S.openModalId, bg = document.getElementById('modalBg'), box = bg.querySelector('.modal'), inSet = id === 'settings' || !!(was && S._inSet);
   if(was && id !== 'ai_voice' && window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll(); // no microphone or voice behind another window
   let T = inSet && S._inSet && S._setTrail || []; if(id === 'settings') T = []; else if(inSet && was !== id){ const k = T.indexOf(id); T = k >= 0 ? T.slice(0, k) : [...T, was]; }
-  S._setTrail = T; S._inSet = inSet; S.openModalId = id; const pg = S.settingsPage || 'home'; if(id === 'settings') S._setRoot = pg;
+  S._setTrail = T; S._inSet = inSet; S.openModalId = id;
+  if(typeof window._applyModalMaxState === 'function') window._applyModalMaxState(id); const pg = S.settingsPage || 'home'; if(id === 'settings') S._setRoot = pg;
   const t = document.getElementById('modalTitle'), b = document.getElementById('modalBody'), act = document.getElementById('modalActionBtn'), key = id + (id === 'settings' ? pg : ''), nav = document.getElementById('setNav'), list = inSet && !(id === 'settings' && pg === 'home');
   if(S._modalKey !== key){ S._modalKey = key; b.scrollTop = 0; }
   document.getElementById('modalBackSettingsBtn').style.display = list ? 'inline-flex' : 'none';
@@ -9564,10 +9593,16 @@ function openModal(id){
         setLanguage(code);
       });
       previewFontLive(true);
-    } else if(spg === 'ctl'){ // the same values as the control panel of the main screen, laid out as a page
-      t.textContent = '🎛️ التحكم';
-      const from = document.getElementById('lineToolsBody'), cards = [...from.children].filter(c => c.classList.contains('card') && !c.querySelector('[id]')).concat(['rngAz', 'rngBend'].map(k => document.querySelector(`.drawer [data-sync="${k}"]`)?.closest('.card')).filter(Boolean));
-      b.innerHTML = `<div class="set-ctl">${cards.map(c => c.outerHTML).join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
+    } else if(spg === 'ctl'){ // ALL control cards from the main Control drawer, mirrored safely without duplicate IDs
+      t.textContent = '🎛️ جميع أدوات التحكم';
+      const drw = document.getElementById('drawer');
+      const allCards = drw ? [...drw.querySelectorAll(':scope > .card')].map(c => {
+        const cl = c.cloneNode(true);
+        cl.removeAttribute('id');
+        cl.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        return cl.outerHTML;
+      }) : [];
+      b.innerHTML = `<div class="set-ctl">${allCards.join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
         <label style="font-size:13px;color:#cbd5e1">العمق المطلوب الافتراضي (m):<input id="cfgDepth" type="number" min="2" max="300" value="${cfg.depth}" style="width:100%;margin-top:4px"></label>
         <label style="font-size:13px;color:#cbd5e1">مدة الحقن الافتراضية T_on (ms):<input id="cfgTon" type="number" min="100" max="10000" step="50" value="${cfg.ton}" style="width:100%;margin-top:4px"></label>
         <button type="button" onclick="saveAppSettings()" class="btn btn-gold">💾 حفظ الإعدادات</button></div>${REAL.card()}</div>`;
@@ -10383,31 +10418,69 @@ function openModal(id){
   }
   bg.classList.add('open');
 }
-window._toggleTomoFull = function(){
-  const md = document.querySelector('#modalBg .modal');
-  if(!md) return;
-  const full = md.classList.toggle('modal-full');
+window._WIN_MAX_KEY = 'ert_os_win_max_v1';
+window._loadWinMax = function(){ try{ return JSON.parse(localStorage.getItem(window._WIN_MAX_KEY) || '{}') || {}; }catch(_){ return {}; } };
+window._saveWinMax = function(k, v){ const m = window._loadWinMax(); if(v) m[k] = 1; else delete m[k]; try{ localStorage.setItem(window._WIN_MAX_KEY, JSON.stringify(m)); }catch(_){} };
+window._syncModalMaxUi = function(full){
   const mb = document.getElementById('modalMaxBtn');
   if(mb){ mb.textContent = full ? '❐' : '□'; mb.classList.toggle('is-max', full); mb.title = full ? 'تصغير النافذة' : 'شاشة كاملة'; }
   const tb = document.getElementById('tmFullBtn');
   if(tb) tb.textContent = full ? '🗗 تصغير' : '⛶ شاشة كاملة';
+};
+window._applyModalMaxState = function(id){
+  const md = document.querySelector('#modalBg .modal'); if(!md) return;
+  const full = !!window._loadWinMax()['modal_' + id];
+  md.classList.toggle('modal-full', full);
+  window._syncModalMaxUi(full);
+};
+window._toggleTomoFull = function(){
+  const md = document.querySelector('#modalBg .modal');
+  if(!md) return;
+  const full = md.classList.toggle('modal-full');
+  if(S && S.openModalId) window._saveWinMax('modal_' + S.openModalId, full);
+  window._syncModalMaxUi(full);
   setTimeout(() => { window.dispatchEvent(new Event('resize')); if(typeof drawTomoCanvas === 'function') drawTomoCanvas(); }, 40);
+};
+window._applyDockMaxState = function(id){
+  const el = document.getElementById(id); if(!el) return;
+  const max = !!window._loadWinMax()['dock_' + id];
+  el.classList.toggle('dock-max', max);
+  const btn = document.getElementById('dockMax_' + id);
+  if(btn){ btn.textContent = max ? '❐' : '□'; btn.classList.toggle('is-max', max); btn.title = max ? 'تصغير القائمة' : 'شاشة كاملة'; }
+  if(max) el.classList.add('rz-custom');
 };
 window._dockToggleMax = function(id){
   const el = document.getElementById(id);
   if(!el) return;
   const max = el.classList.toggle('dock-max');
+  window._saveWinMax('dock_' + id, max);
   const btn = document.getElementById('dockMax_' + id);
   if(btn){ btn.textContent = max ? '❐' : '□'; btn.classList.toggle('is-max', max); btn.title = max ? 'تصغير القائمة' : 'شاشة كاملة'; }
   if(max){ el.classList.add('rz-custom'); }
   else if(typeof dockApplySize === 'function'){ dockApplySize(id); }
   setTimeout(() => { if(typeof dockFit === 'function') dockFit(id); if(typeof dockSyncHandles === 'function') dockSyncHandles(id); }, 40);
 };
+window._applyDrawerMaxState = function(){
+  const drw = document.getElementById('drawer'); if(!drw) return;
+  const max = !!window._loadWinMax()['drawer'];
+  drw.classList.toggle('drawer-max', max);
+  const btn = document.getElementById('drwMaxBtn');
+  if(btn){ btn.textContent = max ? '❐' : '□'; btn.classList.toggle('is-max', max); btn.title = max ? 'تصغير التحكم' : 'شاشة كاملة'; }
+  drw.classList.toggle('wide', max || drw.offsetWidth >= 490);
+};
+window._drawerToggleMax = function(){
+  const drw = document.getElementById('drawer'); if(!drw) return;
+  const max = drw.classList.toggle('drawer-max');
+  window._saveWinMax('drawer', max);
+  window._applyDrawerMaxState();
+  if(typeof syncDrawerEdgeBtn === 'function') syncDrawerEdgeBtn();
+  setTimeout(() => { if(typeof map !== 'undefined' && map){ map.resize(); drawGeoDepthOverlay(); drawMiniSection(); } }, 40);
+};
 function closeModal(out){
   if(window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll();
   if(S._inSet && S.openModalId && !out){ if((S._setTrail || []).length) settingsBack(); return; } // a form was saved or cancelled: stay in the settings
   document.getElementById('modalBg').classList.remove('open'); document.querySelector('#modalBg .modal')?.classList.remove('modal-full');
-  const mb = document.getElementById('modalMaxBtn'); if(mb){ mb.textContent = '□'; mb.classList.remove('is-max'); mb.title = 'شاشة كاملة'; }
+  window._syncModalMaxUi(false);
   S.openModalId = null; S._inSet = false; S._setTrail = []; S._modalKey = null;
 }
 function drawModalCurves(){
@@ -12641,6 +12714,7 @@ function dockFit(id){
   el.style.setProperty('--dk-cols', col || Math.max(1, Math.min(cards, Math.floor((W + 10) / (236 * .8 + 10))))); set(best || .8); // too small even so: it scrolls
 }
 function dockResetSize(id){
+  if(typeof window._saveWinMax === 'function') window._saveWinMax('dock_' + id, false);
   const dEl = dockEl(id); if(dEl) dEl.classList.remove('dock-max'); const db = document.getElementById('dockMax_' + id); if(db){ db.textContent = '□'; db.classList.remove('is-max'); db.title = 'شاشة كاملة'; }
   _saveDockSize(id, null);
   dockApplySize(id);
@@ -12671,7 +12745,7 @@ function dockOpen(id, want){
   if(bk) bk.style.display = (open && S._dockBackSettings === id) ? 'inline-flex' : 'none';
   if(!open && S._dockBackSettings === id) S._dockBackSettings = null;
   if(id === 'arrGuideBody') ARR_GUIDE.pick(''); // opens on the array of the survey and goes back to it when closed
-  if(open){ dockApplySize(id); el.scrollTop = 0; }
+  if(open){ dockApplySize(id); if(typeof window._applyDockMaxState === 'function') window._applyDockMaxState(id); el.scrollTop = 0; }
   document.body.classList.toggle('tools-open', dockEl('lineToolsBody').style.display !== 'none'); dockSync();
   requestAnimationFrame(() => dockSyncHandles(id));
   if(open) setTimeout(() => dockSyncHandles(id), 210);
@@ -15234,7 +15308,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
     window._syncDrawer3Side = () => {
       const closed = drw.classList.contains('closed');
       const side = drw.dataset.side || 'right';
-      const show = !closed && (side === 'top' || side === 'bottom');
+      const show = !closed && !drw.classList.contains('drawer-max') && (side === 'top' || side === 'bottom');
       if(!show){
         Object.values(drwRz).forEach(el => { el.style.display = 'none'; });
         return;
