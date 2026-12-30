@@ -1,9 +1,7 @@
-"""Offline Chromium regression for 3D slicing. Run with Python, Playwright and Pillow."""
+"""Offline Chromium regression for 3D slicing. Run with Python, Playwright."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64
-from io import BytesIO
-from PIL import Image
 import os
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,10 +10,15 @@ OUT.mkdir(exist_ok=True)
 errors = []
 
 def capture(page, canvas, name):
-    data = page.locator(canvas).evaluate("c => c.toDataURL()")
-    im = Image.open(BytesIO(base64.b64decode(data.split(',')[1]))).convert("RGBA")
-    im.save(OUT / (name + ".png"))
-    return im
+    data, size, edges = page.locator(canvas).evaluate("""c => {
+        const {width:w,height:h}=c, ctx=c.getContext('2d'), edges=[];
+        for(const x of [2,w-3]) for(const y of [2,Math.floor(h/2),h-3])
+            edges.push(Array.from(ctx.getImageData(x,y,1,1).data));
+        return [c.toDataURL(),[w,h],edges];
+    }""")
+    png = base64.b64decode(data.split(',')[1])
+    (OUT / (name + ".png")).write_bytes(png)
+    return png, size, edges
 
 def test():
     with sync_playwright() as pw:
@@ -98,10 +101,8 @@ def run(page):
         for axis in 'XYZ':
             step(axis,base)
         original = capture(page,'#'+canvas,mode+'-full')
-        w,h=original.size
-        points=[(x,y) for x in (2,w-3) for y in (2,h//2,h-3)]
-        background=[original.getpixel(p) for p in points]
-        print(mode,original.size,'edge samples',background)
+        background=original[2]
+        print(mode,original[1],'edge samples',background)
         assert all(p[-1]==255 for p in background)
         for i,axis in enumerate('XYZ'):
             low=0 if grid else (15,15,20)[i]
@@ -115,10 +116,10 @@ def run(page):
                 if requested==0 and low:
                     print('DISCREPANCY Volume',axis,'0% clamped to',low,'%')
                 im=capture(page,'#'+canvas,f'{mode}-{axis}-{expected[i]}')
-                assert im.size==original.size
-                assert [im.getpixel(p) for p in points]==background,(mode,axis,requested)
+                assert im[1]==original[1]
+                assert im[2]==background,(mode,axis,requested)
                 if requested==50:
-                    assert im.tobytes()!=original.tobytes(),(mode,axis,'unchanged')
+                    assert im[0]!=original[0],(mode,axis,'unchanged')
             print(mode,axis,'minimum wire margin px',round(min(margins),2))
             step(axis,base)
         if not grid:
@@ -130,7 +131,7 @@ def run(page):
                 print('DISCREPANCY ½',axis,'sets',actual[i],'%')
                 capture(page,'#'+canvas,'half-'+axis)
             assert step('X','reset')['vals']==[100]*3
-            assert capture(page,'#'+canvas,'reset').tobytes()==original.tobytes()
+            assert capture(page,'#'+canvas,'reset')[0]==original[0]
         page.evaluate('closeModal(true)')
 
 if __name__=='__main__':
