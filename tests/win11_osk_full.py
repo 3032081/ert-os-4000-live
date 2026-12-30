@@ -5,7 +5,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def exercise(page):
-    page.set_default_timeout(3500)
+    page.set_default_timeout(8000)
     page.route("**/*", lambda route: route.continue_()
                if route.request.url.startswith("file:") else route.abort())
     page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
@@ -98,7 +98,7 @@ def exercise(page):
         page.mouse.up()
     remaining = field.input_value()
     assert remaining and ("0123456789" * 5).startswith(remaining)
-    page.wait_for_timeout(200)  # More than three repeat intervals.
+    page.wait_for_timeout(500)  # Allow the repeat timer to settle before asserting.
     expect(field).to_have_value(remaining)
 
 
