@@ -141,7 +141,11 @@ async function createWindow() {
   }
 
   const ses = session.defaultSession;
-  ses.setPermissionCheckHandler((_wc, permission) => permission === 'serial');
+  const ALLOWED_PERMS = new Set(['serial', 'geolocation', 'clipboard-read', 'clipboard-sanitized-write']);
+  ses.setPermissionCheckHandler((_wc, permission) => ALLOWED_PERMS.has(permission));
+  ses.setPermissionRequestHandler((_wc, permission, callback) => {
+    callback(ALLOWED_PERMS.has(permission));
+  });
   ses.setDevicePermissionHandler((details) => details.deviceType === 'serial');
   ses.on('select-serial-port', (event, portList, _wc, callback) => {
     event.preventDefault();
