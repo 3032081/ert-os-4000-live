@@ -688,6 +688,19 @@ const SCR = (() => {
   .fv-win-ctl .fv-full-btn{height:15px;min-width:16px;padding:0 3px;border:none;background:transparent;font-size:11px;line-height:1}
   .fv-win-ctl .fv-full-btn:hover{background:rgba(56,189,248,.22);color:#fef08a}
   #fvWinLbl{min-width:20px;text-align:center;font-size:9.5px;font-weight:800;color:#fef08a}
+  :root{--cube-bg-top:#001e4a;--cube-bg-bot:#02122b}
+  #miniSecRow,.cube-side-panel{background:linear-gradient(180deg,var(--cube-bg-top) 0%,var(--cube-bg-bot) 100%)!important}
+  .cube-side-panel{border:none!important;border-radius:0!important;position:relative;transition:width .16s ease}
+  .cube-side-hd{display:flex;align-items:center;justify-content:space-between;gap:2px;cursor:pointer;user-select:none;padding:1px 2px 3px;border-bottom:1px solid rgba(148,163,184,.16);margin-bottom:2px}
+  .cube-side-hd b{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cube-side-act{background:rgba(15,23,42,.45);border:1px solid rgba(148,163,184,.28);color:#cbd5e1;border-radius:4px;min-width:16px;height:16px;padding:0 3px;font-size:9px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .cube-side-act:hover{color:#fde047;border-color:#fde047;background:rgba(30,58,138,.6)}
+  .cube-side-panel.cp-collapsed > :not(.cube-side-hd){display:none!important}
+  .cube-side-panel.cp-collapsed{width:auto!important;min-width:74px;padding:4px 5px!important;align-self:flex-start}
+  .cube-side-panel.cp-hidden{display:none!important}
+  .cube-side-restore{position:absolute;top:6px;z-index:20;display:none;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:800;cursor:pointer;background:rgba(2,18,43,.86);border:1px solid rgba(56,189,248,.45);color:#7dd3fc;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .cube-side-restore:hover{border-color:#fde047;color:#fef08a}
+  .cube-side-restore.show{display:inline-flex}
   body.map-off.sq-on #mapOff{grid-template-columns:repeat(3,minmax(0,1fr))} body:not(.sq-on) .fv-p{display:none}
   #mapOff::before{display:none}
   .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);border:1px solid rgba(51,65,85,.45);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
@@ -1824,17 +1837,19 @@ const SCR = (() => {
             <button id="btnColorCfg" onclick="openSettings('colors')" class="btn" style="border-color:#fbbf24;color:#fef08a;padding:4px 8px" title="إعدادات الألوان وعدد الدرجات (5 إلى 64)">🎨 عدد الألوان</button>
           </div>
         </div>
-        <div id="miniSecRow" style="flex:1;min-height:0;display:flex;gap:5px;align-items:stretch;width:100%">
-          <div id="msCutPanel" style="display:none;flex-direction:column;gap:3px;width:128px;flex-shrink:0;padding:4px 6px;border-radius:0;background:transparent;border:none;font-size:10px;overflow-y:auto">
-            <b style="color:#fde047;font-size:10.5px;text-align:center">✂️ قص 3D</b>
+        <div id="miniSecRow" style="position:relative;flex:1;min-height:0;display:flex;gap:0;align-items:stretch;width:100%">
+          <button type="button" id="msCutRestore" class="cube-side-restore" style="inset-inline-start:6px" onclick="window._cubePanelAct('msCutPanel','show')" title="إظهار لوحة قص 3D">✂️ قص</button>
+          <button type="button" id="msColRestore" class="cube-side-restore" style="inset-inline-end:6px" onclick="window._cubePanelAct('msColorPanel','show')" title="إظهار لوحة الألوان">🎨 ألوان</button>
+          <div id="msCutPanel" class="cube-side-panel" style="display:none;flex-direction:column;gap:3px;width:128px;flex-shrink:0;padding:4px 6px;font-size:10px;overflow-y:auto">
+            <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('msCutPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#fde047;font-size:10.5px">✂️ قص 3D</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msCutPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msCutPanel','hide')" title="إخفاء">✕</button></div>
             <label style="display:flex;flex-direction:column;gap:1px;color:#fda4af;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع X</span><span data-sv="xv" class="mono" style="color:#fff">100%</span></span><input data-sr="x" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('x',this.value/100)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قطع Y</span><span data-sv="yv" class="mono" style="color:#fff">100%</span></span><input data-sr="y" type="range" min="15" max="100" value="100" oninput="window._setVolSlice('y',this.value/100)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>قص Z</span><span data-sv="zv" class="mono" style="color:#fff">100%</span></span><input data-sr="z" type="range" min="20" max="100" value="100" oninput="window._setVolSlice('z',this.value/100)" style="width:100%"></label>
             <button type="button" class="btn btn-gold" style="padding:2px 4px;min-height:22px;font-size:9.5px;margin-top:4px" onclick="window._setVolSlice('all',1)">↺ الكل 100%</button>
           </div>
           <canvas id="miniSecCanvas" style="flex:1;min-width:0;touch-action:none;cursor:crosshair"></canvas>
-          <div id="msColorPanel" style="display:none;flex-direction:column;gap:3px;width:138px;flex-shrink:0;padding:4px 6px;border-radius:0;background:transparent;border:none;font-size:10px;overflow-y:auto">
-            <b style="color:#7dd3fc;font-size:10.5px;text-align:center">🎨 الألوان</b>
+          <div id="msColorPanel" class="cube-side-panel" style="display:none;flex-direction:column;gap:3px;width:138px;flex-shrink:0;padding:4px 6px;font-size:10px;overflow-y:auto">
+            <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('msColorPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#7dd3fc;font-size:10.5px">🎨 الألوان</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msColorPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('msColorPanel','hide')" title="إخفاء">✕</button></div>
             <label style="display:flex;flex-direction:column;gap:1px;color:#fde047;font-weight:800"><span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">12</span></span><input data-cr="count" type="range" min="5" max="64" step="1" value="12" oninput="window._setColOpt('count',+this.value)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#7dd3fc;font-weight:800"><span style="display:flex;justify-content:space-between"><span>نعومة/تداخل</span><span data-cv="blend" class="mono" style="color:#fff">90%</span></span><input data-cr="blend" type="range" min="0" max="100" step="5" value="90" oninput="window._setColOpt('blend',+this.value)" style="width:100%"></label>
             <label style="display:flex;flex-direction:column;gap:1px;color:#86efac;font-weight:800"><span style="display:flex;justify-content:space-between"><span>تباين Gamma</span><span data-cv="gamma" class="mono" style="color:#fff">1</span></span><input data-cr="gamma" type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="window._setColOpt('gamma',+this.value)" style="width:100%"></label>
@@ -6503,13 +6518,34 @@ function isoNote(ctx, W, H){
   ctx.fillStyle = 'rgba(5,10,20,.92)'; ctx.fillRect(W/2 - w/2, H/2 - 27, w, 54); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2; ctx.strokeRect(W/2 - w/2, H/2 - 27, w, 54);
   ctx.fillStyle = '#fde047'; ctx.fillText(L[0], W/2, H/2 - 6, w - 12); ctx.fillStyle = '#e2e8f0'; ctx.fillText(L[1], W/2, H/2 + 15, w - 12); ctx.restore();
 }
+window._cubePanelAct = (id, act) => {
+  const el = document.getElementById(id); if(!el) return;
+  const rMap = { msCutPanel:'msCutRestore', msColorPanel:'msColRestore', tmCutPanel:'tmCutRestore', tmColorPanel:'tmColRestore' };
+  const rb = document.getElementById(rMap[id]);
+  if(act === 'collapse'){
+    const on = el.classList.toggle('cp-collapsed');
+    const b = el.querySelector('.cube-side-act'); if(b) b.textContent = on ? '▸' : '▾';
+  } else if(act === 'hide'){
+    el.classList.add('cp-hidden');
+    if(rb) rb.classList.add('show');
+  } else if(act === 'show'){
+    el.classList.remove('cp-hidden');
+    el.classList.remove('cp-collapsed');
+    const b = el.querySelector('.cube-side-act'); if(b) b.textContent = '▾';
+    if(rb) rb.classList.remove('show');
+  }
+  requestAnimationFrame(() => {
+    try{ if(typeof drawMiniSection === 'function') drawMiniSection(); }catch(_){}
+    try{ if(S.openModalId === 'tomo' && typeof drawTomoCanvas === 'function') drawTomoCanvas(); }catch(_){}
+  });
+};
 function draw3DVolumeOn(c, interactive){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
   const g = ctx.createLinearGradient(0, 0, 0, H);
   if(c._paper){ g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eef3fb'); }
-  else if(S.colorPal === 'ert4k'){ g.addColorStop(0, '#001e4a'); g.addColorStop(1, '#02122b'); }
-  else { g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d'); }
+  else if(S.colorPal === 'ert4k'){ g.addColorStop(0, '#001e4a'); g.addColorStop(1, '#02122b'); document.documentElement.style.setProperty('--cube-bg-top','#001e4a'); document.documentElement.style.setProperty('--cube-bg-bot','#02122b'); }
+  else { g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d'); document.documentElement.style.setProperty('--cube-bg-top','#0a1326'); document.documentElement.style.setProperty('--cube-bg-bot','#03060d'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const sX = S.volSliceX != null ? Math.max(0.15, Math.min(1, S.volSliceX)) : 1;
@@ -8898,9 +8934,11 @@ function openModal(id){
         <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس START↔END</button>
         <button onclick="openSettings('colors')" class="btn btn-sky" style="margin-inline-start:auto">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
       </div>
-      <div style="flex:1;min-height:0;display:flex;gap:8px;align-items:stretch">
-        <div id="tmCutPanel" style="display:${S.tomoMode==='3d'?'flex':'none'};flex-direction:column;gap:5px;width:168px;flex-shrink:0;padding:6px 8px;border-radius:0;background:transparent;border:none;font-size:11px;overflow-y:auto">
-          <b style="color:#fde047;font-size:12px;text-align:center">✂️ قص المجسم 3D</b>
+      <div style="position:relative;flex:1;min-height:0;display:flex;gap:0;align-items:stretch;background:linear-gradient(180deg,var(--cube-bg-top) 0%,var(--cube-bg-bot) 100%)">
+        <button type="button" id="tmCutRestore" class="cube-side-restore" style="inset-inline-start:6px" onclick="window._cubePanelAct('tmCutPanel','show')" title="إظهار لوحة قص المجسم">✂️ قص</button>
+        <button type="button" id="tmColRestore" class="cube-side-restore" style="inset-inline-end:6px" onclick="window._cubePanelAct('tmColorPanel','show')" title="إظهار لوحة الألوان">🎨 ألوان</button>
+        <div id="tmCutPanel" class="cube-side-panel" style="display:${S.tomoMode==='3d'?'flex':'none'};flex-direction:column;gap:5px;width:168px;flex-shrink:0;padding:6px 8px;font-size:11px;overflow-y:auto">
+          <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('tmCutPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#fde047;font-size:12px">✂️ قص المجسم</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmCutPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmCutPanel','hide')" title="إخفاء">✕</button></div>
           <label style="display:flex;flex-direction:column;gap:3px;color:#fda4af;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>قطع X</span><span id="tmCutXv" class="mono" style="color:#fff">${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}%</span></span>
             <input id="tmCutX" type="range" min="15" max="100" value="${Math.round((S.volSliceX!=null?S.volSliceX:1)*100)}" oninput="S.volSliceX=this.value/100;document.getElementById('tmCutXv').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
@@ -8930,8 +8968,8 @@ function openModal(id){
           <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:4px" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;S.volAlpha=.56;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});const ae=document.getElementById('tmAlpha'),av=document.getElementById('tmAlphav');if(ae)ae.value=56;if(av)av.textContent='56%';drawTomoCanvas();">↺ الكل 100%</button>
         </div>
         <div style="flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'default'}"></canvas></div>
-        <div id="tmColorPanel" style="display:flex;flex-direction:column;gap:6px;width:168px;flex-shrink:0;padding:6px 8px;border-radius:0;background:transparent;border:none;font-size:11px;overflow-y:auto">
-          <b style="color:#7dd3fc;font-size:12px;text-align:center">🎨 الألوان والتدرج</b>
+        <div id="tmColorPanel" class="cube-side-panel" style="display:flex;flex-direction:column;gap:6px;width:168px;flex-shrink:0;padding:6px 8px;font-size:11px;overflow-y:auto">
+          <div class="cube-side-hd" onclick="if(!event.target.closest('button'))window._cubePanelAct('tmColorPanel','collapse')" title="اضغط للتصغير أو التكبير"><b style="color:#7dd3fc;font-size:12px">🎨 الألوان</b><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmColorPanel','collapse')" title="تصغير / تكبير">▾</button><button type="button" class="cube-side-act" onclick="window._cubePanelAct('tmColorPanel','hide')" title="إخفاء">✕</button></div>
           <label style="display:flex;flex-direction:column;gap:3px;color:#fde047;font-weight:800">
             <span style="display:flex;justify-content:space-between"><span>عدد الألوان</span><span data-cv="count" class="mono" style="color:#fff">${(S.colorCfg&&S.colorCfg.count)||12}</span></span>
             <input data-cr="count" type="range" min="5" max="64" step="1" value="${(S.colorCfg&&S.colorCfg.count)||12}" oninput="window._setColOpt('count',+this.value)" style="width:100%">
