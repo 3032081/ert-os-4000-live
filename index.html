@@ -651,7 +651,7 @@ const SCR = (() => {
   body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/minmax(0,var(--fv-col,50%)) minmax(0,1fr);gap:0;background:#000;padding-top:var(--fv-pad-top,42px);padding-bottom:0!important}
   #fvTopEdge{position:absolute;left:0;right:0;top:calc(var(--fv-pad-top,42px) - 5px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
   #fvRowSplit{position:absolute;left:0;right:0;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
-  #fvColSplit{position:absolute;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4));bottom:0;left:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  #fvColSplit{position:absolute;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4));bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
   body.map-off #fvTopEdge,body.map-off #fvRowSplit,body.map-off #fvColSplit{display:flex}
   body.map-off.sq-on #fvColSplit{display:none}
   #fvTopEdge::before,#fvRowSplit::before{content:'';position:absolute;left:8px;right:8px;height:1px;background:rgba(56,189,248,.38);pointer-events:none}
@@ -6564,7 +6564,7 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
     redraw();
   };
   const applyCol = f => {
-    const c = Math.max(0.24, Math.min(0.76, +f || 0.50));
+    const c = Math.max(0.15, Math.min(0.85, +f || 0.50));
     if(box){
       box.style.setProperty('--fv-col', (c * 100).toFixed(1) + '%');
       box.style.setProperty('--fv-col-f', c.toFixed(3));
@@ -6583,7 +6583,7 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
   window._setFvPadTop = applyPadTop;
   try{
     const st = parseFloat(localStorage.getItem(KEY_TOP)); if(st >= 0.18 && st <= 0.75) apply(st);
-    const sc = parseFloat(localStorage.getItem(KEY_COL)); if(sc >= 0.24 && sc <= 0.76) applyCol(sc);
+    const sc = parseFloat(localStorage.getItem(KEY_COL)); if(sc >= 0.15 && sc <= 0.85) applyCol(sc);
     const spv = parseInt(localStorage.getItem(KEY_PT), 10); if(spv >= 6 && spv <= 260) applyPadTop(spv);
   }catch(_){}
   const bindDrag = (el, onMove, onReset) => {
@@ -6597,7 +6597,7 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
   };
   bindDrag(spTop, (e, r) => applyPadTop(e.clientY - r.top), () => applyPadTop(42));
   bindDrag(sp, (e, r) => apply((e.clientY - r.top - padTop) / Math.max(120, r.height - padTop)), () => apply(0.40));
-  bindDrag(spCol, (e, r) => applyCol((e.clientX - r.left) / Math.max(120, r.width)), () => applyCol(0.50));
+  bindDrag(spCol, (e, r) => { const rtl = getComputedStyle(box).direction === 'rtl'; applyCol((rtl ? (r.right - e.clientX) : (e.clientX - r.left)) / Math.max(120, r.width)); }, () => applyCol(0.50));
 })();
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
