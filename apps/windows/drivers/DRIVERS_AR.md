@@ -6,14 +6,14 @@
 
 ## 1. التعريفات الأساسية المطلوبة (حسب نوع الكابل / اللوحة)
 
-| الشريحة / الجهاز | الاستخدام الشائع | الرابط الرسمي |
-|---|---|---|
-| **WCH CH340 / CH341** | كابلات USB-RS485/RS232، لوحات Arduino وESP32 المتوافقة | https://www.wch-ic.com/downloads/CH341SER_EXE.html |
-| **Silicon Labs CP210x** | محولات USB-UART الصناعية ولوحات ESP32 الأصلية | https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers |
-| **FTDI FT232R / FT2232** | محولات USB-RS232 / USB-RS485 الاحترافية عالية الاستقرار | https://ftdichip.com/drivers/vcp-drivers/ |
-| **STM32 Virtual COM Port** | لوحات التحكم المبنية على STM32 (USB CDC) | https://www.st.com/en/development-tools/stsw-stm32102.html |
-| **Prolific PL2303** | بعض كابلات USB-RS232 القديمة | https://www.prolific.com.tw/US/ShowProduct.aspx?p_id=225&pcid=41 |
-| **u-blox / GPS NMEA 0183** | أجهزة تحديد الموقع GPS الخارجية عبر USB/COM | https://www.u-blox.com/en/product/u-center |
+| الشريحة / الجهاز | المعمارية المدعومة (32/64) | الاستخدام الشائع | الرابط الرسمي |
+|---|---|---|---|
+| **WCH CH340 / CH341** | **32-bit (x86) + 64-bit (x64)** — مثبّت واحد شامل | كابلات USB-RS485/RS232، لوحات Arduino وESP32 المتوافقة | https://www.wch-ic.com/downloads/CH341SER_EXE.html |
+| **Silicon Labs CP210x** | **32-bit (x86) + 64-bit (x64)** — داخل ملف ZIP الرسمي (`CP210xVCPInstaller_x86.exe` / `_x64.exe`) | محولات USB-UART الصناعية ولوحات ESP32 الأصلية | https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers |
+| **FTDI FT232R / FT2232** | **32-bit (x86) + 64-bit (x64)** — مثبّت CDM شامل | محولات USB-RS232 / USB-RS485 الاحترافية عالية الاستقرار | https://ftdichip.com/drivers/vcp-drivers/ |
+| **STM32 Virtual COM Port** | **32-bit (x86) + 64-bit (x64)** — ملفا `dpinst_x86.exe` و`dpinst_amd64.exe` | لوحات التحكم المبنية على STM32 (USB CDC) | https://www.st.com/en/development-tools/stsw-stm32102.html |
+| **Prolific PL2303** | **32-bit (x86) + 64-bit (x64)** — مثبّت شامل | بعض كابلات USB-RS232 القديمة | https://www.prolific.com.tw/US/ShowProduct.aspx?p_id=225&pcid=41 |
+| **u-blox / GPS NMEA 0183** | **32-bit (x86) + 64-bit (x64)** | أجهزة تحديد الموقع GPS الخارجية عبر USB/COM | https://www.u-blox.com/en/product/u-center |
 
 > **ملاحظة:** على Windows 10/11 قد يتعرف النظام تلقائيًا على **FTDI** و**CP210x** و**STM32** عند وجود إنترنت؛ أما **CH340/CH341** و**PL2303** فعادةً تحتاج التثبيت اليدوي من الرابط الرسمي أعلاه.
 
