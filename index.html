@@ -374,7 +374,7 @@ const SCR = (() => {
   .drawer-edge-btn:active{cursor:grabbing}
   .drawer-edge-btn span:last-child{writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.5px}
   .drawer-edge-btn:hover{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
-  .drawer-edge-btn[data-side="top"],.drawer-edge-btn[data-side="bottom"]{width:148px!important;height:26px!important;min-height:26px!important;flex-direction:row!important;transform:translateX(-50%)!important;inset-inline-start:auto}
+  .drawer-edge-btn[data-side="top"],.drawer-edge-btn[data-side="bottom"]{width:148px;height:26px!important;min-height:26px!important;flex-direction:row!important;transform:translateX(-50%)!important;inset-inline-start:auto}
   .drawer-edge-btn[data-side="top"] span:last-child,.drawer-edge-btn[data-side="bottom"] span:last-child{writing-mode:horizontal-tb!important}
   .drawer-edge-btn[data-side="top"]{top:0!important;bottom:auto!important;border-top:none;border-radius:0 0 12px 12px}
   .drawer-edge-btn[data-side="bottom"]{top:auto!important;bottom:0!important;border-bottom:none;border-radius:12px 12px 0 0}
@@ -487,10 +487,10 @@ const SCR = (() => {
   .float-bot.min:is([data-edge="left"],[data-edge="right"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #wgHeadTitle{writing-mode:vertical-rl!important;text-orientation:mixed!important;white-space:nowrap!important;max-height:175px;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;line-height:1.2!important;transform:rotate(180deg)}
   .float-bot.min:is([data-edge="left"],[data-edge="right"]) #btnHudMin,.work-guide-card.min:is([data-edge="left"],[data-edge="right"]) #btnWgToggle{padding:2px 4px!important;min-height:22px!important;min-width:22px!important;font-size:11px!important}
   .float-bot.min:is([data-edge="top"],[data-edge="bottom"]) #lineInfoTxt,.work-guide-card.min:is([data-edge="top"],[data-edge="bottom"]) #wgHeadTitle{writing-mode:horizontal-tb!important;transform:none!important}
-  .float-bot.min{width:auto;padding:4px 8px}
+  .float-bot.min{width:auto;max-width:calc(100% - 12px);padding:4px 8px;box-sizing:border-box}
   .float-bot.min .fb-body{display:none}
   .work-guide-card{position:absolute;top:6px;inset-inline-start:8px;z-index:745;background:rgba(8,14,28,.93);border:1px solid rgba(56,189,248,.48);border-radius:10px;padding:5px 8px;width:270px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11px;line-height:1.5;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.55);transition:none;cursor:default;touch-action:none}
-  .work-guide-card.min{width:auto;padding:4px 8px}
+  .work-guide-card.min{width:auto;max-width:calc(100% - 12px);padding:4px 8px;box-sizing:border-box}
   .work-guide-card.min .wg-body{display:none}
   .wg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:800;color:#7dd3fc;cursor:pointer}
   .wg-body{margin-top:5px;display:grid;gap:4px;border-top:1px solid rgba(56,189,248,.22);padding-top:5px}
@@ -12821,7 +12821,7 @@ function dockSpread(place, fixed, W, H, T){
   const G = 6, on = sd => Object.values(place).filter(q => q.side === sd).sort((a, b) => a.want - b.want);
   const pack = (sd, list) => {
     const flat = sd === 'top' || sd === 'bottom', A = flat ? 1 : T + DOCK_THICK, B = flat ? W - 1 : H - DOCK_THICK, F = fixed.filter(f => f.side === sd).map(f => [f.c - f.len / 2 - G, f.c + f.len / 2 + G]);
-    for(let len = DOCK_LEN; len >= 96; len -= 2){
+    for(let len = DOCK_LEN; len >= 80; len -= 2){
       const h = len / 2, free = (c, dir) => { const f = F.find(x => c + h > x[0] && c - h < x[1]); return f ? (dir > 0 ? f[1] + h : f[0] - h) : c; };
       const last = []; let x = B - h, y = A + h; // the latest place of each one that leaves room for those after it
       for(let i = list.length - 1; i >= 0; i--){ last[i] = x = free(x, -1); x -= len + G; }
@@ -12883,15 +12883,37 @@ document.addEventListener('pointerdown', e => {
 function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
-  const uniLen = W < DOCK_LEN * 2 + 24 ? Math.min(DOCK_LEN, Math.max(108, Math.floor((W - 18) / 2))) : DOCK_LEN;
-  if(dr){ dr.style.height = uniLen < DOCK_LEN ? uniLen + 'px' : ''; dr.style.minHeight = uniLen < DOCK_LEN ? uniLen + 'px' : ''; }
-  if(dr && dr.offsetParent && dockEl('drawer').classList.contains('closed')){
-    const a = SCR.rect(app), r = dr.getBoundingClientRect();
-    const ds = dr.dataset.side || ((r.left - a.left) / a.z > W / 2 ? 'right' : 'left');
-    const flat = ds === 'top' || ds === 'bottom';
-    used.push({ side:ds, c:flat ? (r.left + r.width / 2 - a.left) / a.z : (r.top + r.height / 2 - a.top) / a.z, len:flat ? r.width / a.z : r.height / a.z });
+  const entries = Object.entries(DOCK).filter(([, d]) => { const el = dockEl(d.btn); return el && getComputedStyle(el).display !== 'none'; }), pairOverride = {};
+  const drVis = dr && dr.offsetParent && dockEl('drawer').classList.contains('closed');
+  const drSide = drVis ? (dr.dataset.side || 'right') : '';
+  const sameRowCount = (drVis && (drSide === 'top' || drSide === 'bottom') ? 1 : 0) + entries.filter(([, d]) => d.side === (drSide || 'top')).length;
+  const maxRowCount = Math.max(entries.filter(([, d]) => d.side === 'top').length + (drVis && drSide === 'top' ? 1 : 0), entries.filter(([, d]) => d.side === 'bottom').length + (drVis && drSide === 'bottom' ? 1 : 0), 2);
+  const gapPx = 6;
+  const uniLen = W < DOCK_LEN * maxRowCount + gapPx * (maxRowCount + 1) ? Math.min(DOCK_LEN, Math.max(84, Math.floor((W - gapPx * (maxRowCount + 1)) / maxRowCount))) : DOCK_LEN;
+  if(dr){
+    if(drSide === 'top' || drSide === 'bottom'){
+      dr.style.width = uniLen < DOCK_LEN ? uniLen + 'px' : '';
+      dr.style.height = ''; dr.style.minHeight = '';
+      const curAt = parseFloat(dr.dataset.atX);
+      const effLen = uniLen < DOCK_LEN ? uniLen : DOCK_LEN;
+      if(isFinite(curAt)){
+        const clamped = Math.max(effLen / 2 + 2, Math.min(Math.max(effLen / 2 + 2, W - effLen / 2 - 2), curAt));
+        dr.style.left = Math.round(clamped) + 'px';
+      }
+    } else {
+      dr.style.width = '';
+      dr.style.height = uniLen < DOCK_LEN ? uniLen + 'px' : '';
+      dr.style.minHeight = uniLen < DOCK_LEN ? uniLen + 'px' : '';
+    }
   }
-  const entries = Object.entries(DOCK).filter(([, d]) => { const el = dockEl(d.btn); return el && getComputedStyle(el).display !== 'none'; }), pairOverride = {}, fixed = [...used];
+  if(drVis){
+    const a = SCR.rect(app), r = dr.getBoundingClientRect();
+    const ds = drSide || ((r.left - a.left) / a.z > W / 2 ? 'right' : 'left');
+    const flat = ds === 'top' || ds === 'bottom';
+    const drLen = flat ? (uniLen < DOCK_LEN ? uniLen : r.width / a.z) : r.height / a.z;
+    used.push({ side:ds, c:flat ? (r.left + r.width / 2 - a.left) / a.z : (r.top + r.height / 2 - a.top) / a.z, len:drLen });
+  }
+  const fixed = [...used];
   if(entries.length === 2 && W < DOCK_LEN * 2 + 24){
     const [[id1, d1], [id2, d2]] = entries;
     if(d1.side === d2.side && (d1.side === 'top' || d1.side === 'bottom')){
@@ -12989,15 +13011,64 @@ function syncMapOverlaysLayout(){
     mo.style.paddingBottom = '';
     if(mapOff && typeof drawFieldSide === 'function') drawFieldSide();
   }
-  for(const el of [fb, wg]){
-    if(el && el.dataset.dragged === '1' && el.offsetParent !== null) clampFloatBox(el, wrap, z);
+  const draggedBars = [fb, wg].filter(el => el && el.dataset.dragged === '1' && el.offsetParent !== null);
+  for(const el of draggedBars) clampFloatBox(el, wrap, z);
+  // Auto-separate two floating info bars if they share the same edge and overlap horizontally
+  if(draggedBars.length === 2){
+    const [a, b] = draggedBars;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    if(ra.left < rb.right + 4 && ra.right > rb.left - 4 && ra.top < rb.bottom + 4 && ra.bottom > rb.top - 4){
+      const W = wrap.clientWidth, gap = 6;
+      const aL = (ra.left - wr.left) / z, aW = ra.width / z, bW = rb.width / z;
+      if(aL + aW + gap + bW <= W){
+        b.style.left = Math.round(aL + aW + gap) + 'px';
+        b.style.right = 'auto';
+      } else if(aL - gap - bW >= 0){
+        b.style.left = Math.round(aL - gap - bW) + 'px';
+        b.style.right = 'auto';
+      } else if(b.dataset.edge === 'top'){
+        b.style.top = Math.min(Math.max(0, wrap.clientHeight - rb.height / z), Math.ceil((ra.bottom - wr.top) / z) + 4) + 'px';
+        b.style.bottom = 'auto';
+      } else if(b.dataset.edge === 'bottom'){
+        b.style.bottom = Math.min(Math.max(0, wrap.clientHeight - rb.height / z), Math.ceil((wr.bottom - ra.top) / z) + 4) + 'px';
+        b.style.top = 'auto';
+      }
+    }
   }
 }
+function _getTopDockBlockers(wrap){
+  const out = [];
+  const dr = document.getElementById('drawerEdgeBtn');
+  if(dr && dr.dataset.side === 'top' && dr.offsetParent !== null && dockEl('drawer')?.classList.contains('closed')) out.push(dr.getBoundingClientRect());
+  if(typeof DOCK === 'object'){
+    for(const {btn} of Object.values(DOCK)){
+      const b = dockEl(btn);
+      if(b && b.dataset.side === 'top' && b.offsetParent !== null) out.push(b.getBoundingClientRect());
+    }
+  }
+  const ft = wrap ? wrap.querySelector('.float-top') : null;
+  if(ft && ft.offsetParent !== null) out.push(ft.getBoundingClientRect());
+  return out;
+}
+function _topClearanceForBox(el, wrap, z, targetL, targetW){
+  const wr = wrap.getBoundingClientRect();
+  const bl = targetL !== undefined ? wr.left + targetL * z : el.getBoundingClientRect().left;
+  const br = targetW !== undefined ? bl + targetW * z : el.getBoundingClientRect().right;
+  let minTop = 0;
+  for(const r of _getTopDockBlockers(wrap)){
+    if(r.left < br + 2 && r.right > bl - 2){
+      const bLocal = Math.ceil((r.bottom - wr.top) / z) + 4;
+      if(bLocal > minTop) minTop = bLocal;
+    }
+  }
+  return Math.max(0, Math.min(Math.max(0, wrap.clientHeight - (el.offsetHeight || 28)), minTop));
+}
 function applyFloatEdgeSnap(el, wrap, clientX, clientY){
-  const SNAP = 42, TOP_GUARD = 0;
+  const SNAP = 42;
   const wr = wrap.getBoundingClientRect(), z = SCR.zoomOf(wrap) || 1;
   const W = wrap.clientWidth, H = wrap.clientHeight;
-  let l = parseFloat(el.style.left) || 0, t = parseFloat(el.style.top) || 0;
+  let l = parseFloat(el.style.left); if(!isFinite(l)) l = (el.getBoundingClientRect().left - wr.left) / z;
+  let t = parseFloat(el.style.top); if(!isFinite(t)) t = (el.getBoundingClientRect().top - wr.top) / z;
   let edge = '';
   if(typeof clientX === 'number' && typeof clientY === 'number'){
     const px = (clientX - wr.left) / z, py = (clientY - wr.top) / z;
@@ -13008,20 +13079,39 @@ function applyFloatEdgeSnap(el, wrap, clientX, clientY){
     else if(dB <= SNAP) edge = 'bottom';
   } else {
     const maxL = Math.max(0, W - el.offsetWidth), maxT = Math.max(0, H - el.offsetHeight);
-    if(l <= SNAP) edge = 'left';
+    if(el.style.bottom === '0px') edge = 'bottom';
+    else if(l <= SNAP) edge = 'left';
     else if(l >= maxL - SNAP) edge = 'right';
-    else if(t <= SNAP) edge = 'top';
+    else if(t <= SNAP + 34) edge = 'top';
     else if(t >= maxT - SNAP) edge = 'bottom';
   }
   if(edge){
     el.dataset.edge = edge;
     const w2 = el.offsetWidth, h2 = el.offsetHeight;
-    if(edge === 'top') t = Math.min(Math.max(0, H - h2), TOP_GUARD);
-    else if(edge === 'bottom') t = Math.max(0, H - h2);
-    else if(edge === 'left') l = 0;
-    else if(edge === 'right') l = Math.max(0, W - w2);
-    el.style.left = Math.max(0, Math.min(Math.max(0, W - w2), l)) + 'px';
-    el.style.top = Math.max(0, Math.min(Math.max(0, H - h2), t)) + 'px';
+    el.style.insetInlineStart = 'auto';
+    el.style.transform = 'none';
+    if(edge === 'top'){
+      const topGuard = _topClearanceForBox(el, wrap, z, Math.max(0, Math.min(Math.max(0, W - w2), l)), w2);
+      el.style.left = Math.max(0, Math.min(Math.max(0, W - w2), l)) + 'px';
+      el.style.right = 'auto';
+      el.style.top = topGuard + 'px';
+      el.style.bottom = 'auto';
+    } else if(edge === 'bottom'){
+      el.style.left = Math.max(0, Math.min(Math.max(0, W - w2), l)) + 'px';
+      el.style.right = 'auto';
+      el.style.top = 'auto';
+      el.style.bottom = '0px';
+    } else if(edge === 'left'){
+      el.style.left = '0px';
+      el.style.right = 'auto';
+      el.style.top = Math.max(0, Math.min(Math.max(0, H - h2), t)) + 'px';
+      el.style.bottom = 'auto';
+    } else if(edge === 'right'){
+      el.style.left = 'auto';
+      el.style.right = '0px';
+      el.style.top = Math.max(0, Math.min(Math.max(0, H - h2), t)) + 'px';
+      el.style.bottom = 'auto';
+    }
     const arrows = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' };
     const min = el.classList.contains('min');
     const btn = el.id === 'floatBot' ? document.getElementById('btnHudMin') : el.id === 'workGuideCard' ? document.getElementById('btnWgToggle') : null;
@@ -13031,16 +13121,40 @@ function applyFloatEdgeSnap(el, wrap, clientX, clientY){
   }
 }
 function clampFloatBox(el, wrap, z){
-  const maxL = Math.max(0, wrap.clientWidth - el.offsetWidth);
-  const maxT = Math.max(0, wrap.clientHeight - el.offsetHeight);
-  const l = Math.max(0, Math.min(maxL, parseFloat(el.style.left) || 0));
-  const t = Math.max(0, Math.min(maxT, parseFloat(el.style.top) || 0));
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const w2 = el.offsetWidth, h2 = el.offsetHeight;
+  const maxL = Math.max(0, W - w2);
+  const maxT = Math.max(0, H - h2);
+  const edge = el.dataset.edge || '';
+  el.style.insetInlineStart = 'auto';
+  el.style.transform = 'none';
+  if(edge === 'bottom'){
+    const wr = wrap.getBoundingClientRect();
+    let curL = parseFloat(el.style.left); if(!isFinite(curL)) curL = (el.getBoundingClientRect().left - wr.left) / (z || 1);
+    el.style.left = Math.max(0, Math.min(maxL, curL)) + 'px';
+    el.style.right = 'auto';
+    el.style.top = 'auto';
+    el.style.bottom = '0px';
+    return;
+  }
+  if(edge === 'right'){
+    let curT = parseFloat(el.style.top); if(!isFinite(curT)) curT = 0;
+    el.style.left = 'auto';
+    el.style.right = '0px';
+    el.style.top = Math.max(0, Math.min(maxT, curT)) + 'px';
+    el.style.bottom = 'auto';
+    return;
+  }
+  let l = Math.max(0, Math.min(maxL, parseFloat(el.style.left) || 0));
+  let t = Math.max(0, Math.min(maxT, parseFloat(el.style.top) || 0));
+  if(edge === 'top'){
+    const minTop = _topClearanceForBox(el, wrap, z || 1, l, w2);
+    if(t < minTop) t = Math.min(maxT, minTop);
+  }
   el.style.left = l + 'px';
   el.style.top = t + 'px';
   el.style.right = 'auto';
   el.style.bottom = 'auto';
-  el.style.insetInlineStart = 'auto';
-  el.style.transform = 'none';
 }
 function resolveFloatOverlap(el, wrap, z, allowSwap){
   const peers = ['floatBot', 'workGuideCard', 'gMeasureBar', 'gPinCard']
@@ -13093,7 +13207,7 @@ function resolveFloatOverlap(el, wrap, z, allowSwap){
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(_){}
   const ids = ['floatBot', 'workGuideCard', 'gMeasureBar', 'gPinCard'];
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(_){} };
-  const saveEl = el => { if(el && el.id && el.dataset.dragged === '1') saved[el.id] = { left: Math.round(parseFloat(el.style.left) || 0), top: Math.round(parseFloat(el.style.top) || 0) }; };
+  const saveEl = el => { if(el && el.id && el.dataset.dragged === '1') saved[el.id] = { left: Math.round(parseFloat(el.style.left) || 0), top: Math.round(parseFloat(el.style.top) || 0), edge: el.dataset.edge || '' }; };
   window._resetFloatPositions = () => {
     saved = {};
     try { localStorage.removeItem(KEY); } catch(_){}
@@ -13113,14 +13227,15 @@ function resolveFloatOverlap(el, wrap, z, allowSwap){
     el.style.touchAction = el.style.touchAction || 'none';
     if(saved[id] && typeof saved[id].left === 'number' && typeof saved[id].top === 'number'){
       el.dataset.dragged = '1';
+      if(saved[id].edge) el.dataset.edge = saved[id].edge;
       el.style.left = saved[id].left + 'px';
-      el.style.top = saved[id].top + 'px';
       el.style.right = 'auto';
-      el.style.bottom = 'auto';
       el.style.insetInlineStart = 'auto';
       el.style.transform = 'none';
+      if(saved[id].edge === 'bottom'){ el.style.top = 'auto'; el.style.bottom = '0px'; }
+      else { el.style.top = saved[id].top + 'px'; el.style.bottom = 'auto'; }
       const wrap0 = el.closest('.map-wrap');
-      if(wrap0) setTimeout(() => applyFloatEdgeSnap(el, wrap0), 80);
+      if(wrap0) setTimeout(() => { applyFloatEdgeSnap(el, wrap0); if(typeof syncMapOverlaysLayout === 'function') syncMapOverlaysLayout(); }, 80);
     }
     let sx = 0, sy = 0, sl = 0, st = 0, active = false, moved = false;
     el.addEventListener('pointerdown', e => {
@@ -14024,9 +14139,10 @@ function clearDockOverlap(){
   const p=bar.getBoundingClientRect();
   if(p.width && p.height){
     let dy=0;
-    for(const {btn} of Object.values(DOCK)){
-      const el=dockEl(btn);
-      if(el?.dataset.side!=='top') continue;
+    const topEls=[...Object.values(DOCK).map(({btn})=>dockEl(btn)), document.getElementById('drawerEdgeBtn')];
+    for(const el of topEls){
+      if(!el || el.dataset.side!=='top' || el.offsetParent===null) continue;
+      if(el.id==='drawerEdgeBtn' && !dockEl('drawer')?.classList.contains('closed')) continue;
       const r=el.getBoundingClientRect();
       if(r.left<p.right && r.right>p.left && r.top<p.bottom && r.bottom>p.top)
         dy=Math.max(dy,r.bottom-p.top+4);
@@ -15447,6 +15563,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
       btn.style.top = Math.round(cy) + 'px';
     }
     syncDrawerEdgeBtn();
+    if(typeof dockSync === 'function') dockSync();
   });
   const end = e => {
     if(!down) return;
