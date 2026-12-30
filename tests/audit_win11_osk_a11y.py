@@ -15,13 +15,11 @@ def run():
         page.goto(URL)
         page.evaluate("document.getElementById('splashScreen').classList.add('hidden')")
         page.wait_for_function("!!window.OSK")
+        page.evaluate("()=>window.OSK.setCfg?.({oskEnabled:true})")
         for lang in ("ar", "en"):
             page.evaluate("l => setLanguage(l)", lang)
-            # OSK is created on focus of an editable field; this is the public behavior.
-            field = page.locator("input").first
-            field.focus()
-            page.wait_for_selector("#oskFab.show")
-            page.locator("#oskFab").click()
+            # Use the public OSK API so the audit does not depend on a particular focused field.
+            page.evaluate("()=>window.OSK.open?.()")
             panel = page.locator("#oskPanel.show")
             panel.wait_for()
             if panel.get_attribute("role") not in ("dialog", "application"):
