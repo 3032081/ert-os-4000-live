@@ -6228,7 +6228,25 @@ function syncCubePanelFit(){
   const row = document.getElementById('miniSecRow');
   const cp = document.getElementById('msCutPanel'), cl = document.getElementById('msColorPanel');
   const cr = document.getElementById('msCutRestore'), clr = document.getElementById('msColRestore');
-  const canFit = S.miniMode === '3d' && !!row && row.clientHeight >= 195;
+  let canFit = S.miniMode === '3d' && !!row && row.clientWidth >= 520;
+  if(canFit && cp && cl){
+    // Measure natural required height of BOTH panels (unclipped) — if either does not fit, hide BOTH together
+    const prevCpD = cp.style.display, prevClD = cl.style.display;
+    const prevCpC = cp.classList.contains('cp-collapsed'), prevClC = cl.classList.contains('cp-collapsed');
+    const prevCpH = cp.classList.contains('cp-hidden'), prevClH = cl.classList.contains('cp-hidden');
+    if(!window._cubeNeedH){
+      cp.style.display = 'flex'; cl.style.display = 'flex';
+      cp.classList.remove('cp-collapsed','cp-hidden'); cl.classList.remove('cp-collapsed','cp-hidden');
+      const needCut = cp.scrollHeight, needCol = cl.scrollHeight;
+      window._cubeNeedH = Math.max(195, needCut, needCol);
+      cp.style.display = prevCpD; cl.style.display = prevClD;
+      if(prevCpC) cp.classList.add('cp-collapsed'); if(prevClC) cl.classList.add('cp-collapsed');
+      if(prevCpH) cp.classList.add('cp-hidden'); if(prevClH) cl.classList.add('cp-hidden');
+    }
+    canFit = row.clientHeight >= window._cubeNeedH;
+  } else {
+    canFit = false;
+  }
   if(cp) cp.style.display = canFit ? 'flex' : 'none';
   if(cl) cl.style.display = canFit ? 'flex' : 'none';
   if(cr) cr.classList.toggle('show', canFit && !!cp?.classList.contains('cp-hidden'));
