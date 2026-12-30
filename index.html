@@ -13645,18 +13645,20 @@ function viewState(){
   let want = false, pre = null; try{ want = _entered ? !!S.map3D : _spWantMap3D; pre = _entered ? S.preset : _preset0; }catch(_){}
   return { preset:pre || null, flipped:!!S.flipped, ug:S.ugStyle, cal:S.calOn !== false, map3D:want, yaw:S.mapYaw || 0, prevOp:S.prevMapOpacity, mini:S.miniFrac || null, det:{ traffic:GM_DETAILS.traffic, transit:GM_DETAILS.transit, bike:GM_DETAILS.bike } };
 }
+const _MAIN_SP_PRESETS = new Set(['gold', 'void', 'water', 'mine']);
 function markPreset(){
   document.querySelectorAll('[data-sp-mode]').forEach(b => {
     const m = b.getAttribute('data-sp-mode'), on = m === 'map3d' ? _spWantMap3D : m === S.preset;
     b.classList.toggle('active', on); if(m !== 'map3d' && !b.classList.contains('sp-pill')) b.classList.toggle('on', on);
   });
   const wp = S.preset && SP_PRESETS[S.preset];
-  const wTxt = (wp ? workText(wp.i) : workText(15)) + ' ▾';
+  const isCustomWork = !!(wp && !_MAIN_SP_PRESETS.has(S.preset));
+  const wTxt = (isCustomWork ? workText(wp.i) : workText(15)) + ' ▾';
   document.querySelectorAll('[data-work-label="15"]').forEach(el => {
     el.textContent = wTxt;
     const btn = el.closest('button');
-    if(btn && !btn.classList.contains('sp-pill')) btn.classList.toggle('on', !!wp);
-    if(btn && btn.classList.contains('sp-pill')) btn.classList.toggle('active', !!wp);
+    if(btn && !btn.classList.contains('sp-pill')) btn.classList.toggle('on', isCustomWork);
+    if(btn && btn.classList.contains('sp-pill')) btn.classList.toggle('active', isCustomWork);
   });
 }
 function restoreView(v){
@@ -14339,13 +14341,7 @@ function applySplashPreset(mode, btn, insideApp){
   }
   if(!insideApp){
     S.preset = S.preset === mode ? null : mode; // a second touch cancels the choice
-    document.querySelectorAll('[data-sp-mode]').forEach(b => {
-      const m = b.getAttribute('data-sp-mode');
-      if(m !== 'map3d'){
-        b.classList.toggle('active', m === S.preset);
-        if(!b.classList.contains('sp-pill')) b.classList.toggle('on', m === S.preset);
-      }
-    });
+    markPreset();
     return;
   }
   const p = SP_PRESETS[mode]; if(!p) return;
