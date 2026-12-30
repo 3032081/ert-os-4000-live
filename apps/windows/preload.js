@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('ERT_DESKTOP', {
   power: (action) => ipcRenderer.invoke('ert-power', String(action || '')),
   getConfig: () => ipcRenderer.invoke('ert-get-config'),
   setConfig: (patch) => ipcRenderer.invoke('ert-set-config', patch || {}),
-  getStatus: () => ipcRenderer.invoke('ert-get-status')
+  getStatus: () => ipcRenderer.invoke('ert-get-status'),
+  getLocation: () => ipcRenderer.invoke('ert-get-location')
 });

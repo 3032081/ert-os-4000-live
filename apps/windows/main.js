@@ -395,3 +395,50 @@ ipcMain.handle('ert-power', async (_event, action) => {
   }
   return { ok: false, error: `Unknown power action: ${act}` };
 });
+
+ipcMain.handle('ert-get-location', async () => {
+  if (process.platform !== 'win32') {
+    return { ok: false, error: 'Native location requires Windows.' };
+  }
+  const psScript = [
+    "Add-Type -AssemblyName System.Device;",
+    "$w = New-Object System.Device.Location.GeoCoordinateWatcher;",
+    "$w.Start();",
+    "$tries = 0;",
+    "while (($w.Status -ne 'Ready' -or $w.Position.Location.IsUnknown) -and $tries -lt 40) { Start-Sleep -Milliseconds 250; $tries++; }",
+    "$loc = $w.Position.Location;",
+    "$w.Stop();",
+    "if ($loc.IsUnknown) { Write-Output 'UNKNOWN' } else { Write-Output (@{ lat=$loc.Latitude; lon=$loc.Longitude; acc=$loc.HorizontalAccuracy; alt=$loc.Altitude } | ConvertTo-Json -Compress) }"
+  ].join(' ');
+  return new Promise((resolve) => {
+    const child = require('node:child_process').execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-Command', psScript],
+      { timeout: 13000, windowsHide: true },
+      (err, stdout) => {
+        if (err) return resolve({ ok: false, error: err.message });
+        const out = String(stdout || '').trim();
+        if (!out || out === 'UNKNOWN') return resolve({ ok: false, error: 'Location unavailable from Windows Location Service.' });
+        try {
+          const d = JSON.parse(out);
+          if (typeof d.lat !== 'number' || typeof d.lon !== 'number') return resolve({ ok: false, error: 'Invalid coordinates.' });
+          resolve({
+            ok: true,
+            coords: {
+              latitude: d.lat,
+              longitude: d.lon,
+              accuracy: Number.isFinite(d.acc) && d.acc > 0 ? d.acc : 50,
+              altitude: Number.isFinite(d.alt) ? d.alt : null,
+              heading: null,
+              speed: null
+            },
+            timestamp: Date.now()
+          });
+        } catch (e) {
+          resolve({ ok: false, error: e.message });
+        }
+      }
+    );
+    child.on('error', (e) => resolve({ ok: false, error: e.message }));
+  });
+});
