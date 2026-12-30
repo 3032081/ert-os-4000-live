@@ -2422,18 +2422,64 @@ function drawFieldSide(){
     c.lineWidth = 2; c.strokeStyle = '#7f1d1d'; wave(1);
     if(live){ c.lineWidth = 3; c.strokeStyle = '#f87171'; wave(f); c.strokeStyle = '#fde047'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 + f * L, 2); c.lineTo(x0 + f * L, H - 2); c.stroke(); }
   }
-  // 3. the last readings, log scale, coloured like the section
-  P = prepCanvas(document.getElementById('fvRead'));
+  // 3. the last readings, log scale, coloured like the section (click any bar to inspect its value underneath)
+  const fvCv = document.getElementById('fvRead');
+  const selIdx = (typeof window._fvSelIdx === 'number' && window._fvSelIdx >= 0 && window._fvSelIdx < i && S.readings[window._fvSelIdx]) ? window._fvSelIdx : -1;
+  P = prepCanvas(fvCv);
   if(P){
     const { ctx:c, W, H } = P, x0 = 34, L = W - x0 - 6, Y = v => H - 5 - (Math.log10(Math.max(10, Math.min(10000, v))) - 1) / 3 * (H - 14);
     c.font = '700 10px system-ui'; c.textAlign = 'left'; c.lineWidth = 1;
     [10, 100, 1000, 10000].forEach(v => { c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, Y(v)); c.lineTo(W, Y(v)); c.stroke(); c.fillStyle = '#94a3b8'; c.fillText(v >= 1000 ? v / 1000 + 'k' : v, 6, Y(v) + 3); });
-    const M = Math.max(12, Math.floor(L / 9)), R = S.readings.slice(Math.max(0, i - M), i);
-    R.forEach((q, k) => { c.fillStyle = ertColor(q.rho, 1); c.fillRect(x0 + k * L / M + 1, Y(q.rho), L / M - 2, H - 5 - Y(q.rho)); });
+    const M = Math.max(12, Math.floor(L / 9)), startIdx = Math.max(0, i - M), R = S.readings.slice(startIdx, i);
+    const bw = L / M;
+    fvCv._bars = { x0, L, M, bw, startIdx, count: R.length };
+    R.forEach((q, k) => {
+      const bx = x0 + k * bw + 1, by = Y(q.rho), bh = H - 5 - by, wBar = Math.max(1, bw - 2);
+      const isSel = (startIdx + k) === selIdx;
+      c.fillStyle = ertColor(q.rho, isSel ? 1 : (selIdx >= 0 ? 0.62 : 1));
+      c.fillRect(bx, by, wBar, bh);
+      if(isSel){
+        c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+        c.strokeRect(bx - 0.5, by - 0.5, wBar + 1, bh + 1);
+        c.fillStyle = '#fde047';
+        c.beginPath(); c.arc(bx + wBar / 2, Math.max(5, by - 5), 3.2, 0, Math.PI * 2); c.fill();
+      }
+    });
+    if(!fvCv._pickBound){
+      fvCv._pickBound = true;
+      fvCv.style.cursor = 'pointer';
+      const pickAt = e => {
+        const b = fvCv._bars; if(!b || !b.count) return -1;
+        const [lx] = SCR.at(e, fvCv);
+        if(lx < b.x0 || lx > b.x0 + b.L) return -1;
+        const k = Math.floor((lx - b.x0) / b.bw);
+        return (k >= 0 && k < b.count) ? (b.startIdx + k) : -1;
+      };
+      fvCv.addEventListener('pointerdown', e => {
+        const idx = pickAt(e);
+        if(idx < 0) return;
+        window._fvSelIdx = (window._fvSelIdx === idx) ? -1 : idx;
+        requestAnimationFrame(drawFieldSide);
+      });
+      fvCv.addEventListener('pointermove', e => {
+        fvCv.style.cursor = pickAt(e) >= 0 ? 'pointer' : 'default';
+      });
+      fvCv.addEventListener('dblclick', () => { window._fvSelIdx = -1; requestAnimationFrame(drawFieldSide); });
+    }
   }
+  const showR = selIdx >= 0 ? S.readings[selIdx] : last;
+  const showQ = selIdx >= 0 ? showR : now;
+  const zLbl = (showR && typeof rhoZoneLabel === 'function') ? rhoZoneLabel(showR.rho) : '';
   put('fvPhase', S.checking ? 'فحص الأقطاب...' : !live ? (i >= n && n ? 'اكتمل المسح' : i ? 'متوقف' : 'في انتظار بدء المسح') : ph > 0 ? 'حقن موجب' : ph < 0 ? 'حقن سالب' : 'قياس بعد فصل التيار');
-  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? `A${now.a} B${now.b||'∞'} M${now.m} N${now.n||'∞'}` : '—');
-  put('fvRho', last ? last.rho + ' Ω·m' : '—'); put('fvV', last ? last.v + ' mV' : '—'); put('fvZ', last ? fmtD(last.z) : '—'); put('fvCnt', `${i}/${n}`);
+  put('fvI', showQ ? (selIdx < 0 && ph < 0 ? '−' : '') + showQ.i + ' mA' : '—');
+  put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks);
+  put('fvQuad', showQ ? `A${showQ.a} B${showQ.b||'∞'} M${showQ.m} N${showQ.n||'∞'}` : '—');
+  put('fvRho', showR ? showR.rho + ' Ω·m' + (zLbl ? ` (${zLbl})` : '') : '—');
+  put('fvV', showR ? showR.v + ' mV' : '—');
+  put('fvZ', showR ? fmtD(showR.z) : '—');
+  put('fvCnt', selIdx >= 0 ? `#${selIdx + 1}/${n} ★` : `${i}/${n}`);
+  const rhoEl = document.getElementById('fvRho');
+  if(rhoEl) rhoEl.style.color = showR && selIdx >= 0 ? ertColor(showR.rho, 1) : '';
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
 function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
