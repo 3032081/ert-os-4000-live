@@ -5,7 +5,7 @@
   "main": "main.js",
   "scripts": {
     "prepare-www": "node ../shared/copy-app.mjs www",
-    "pack": "electron-builder --win nsis portable --x64 --ia32"
+    "pack": "electron-builder --win nsis portable --x64 && electron-builder --win nsis portable --ia32"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -36,20 +36,8 @@
     "win": {
       "icon": "icon.ico",
       "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64",
-            "ia32"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64",
-            "ia32"
-          ]
-        }
+        "nsis",
+        "portable"
       ]
     },
     "nsis": {
