@@ -2459,8 +2459,34 @@ function drawFieldSide(){
   if(!window._fvCtrlInit){
     window._fvCtrlInit = true;
     window._toggleFvFull = () => { window._fvFullMode = !window._fvFullMode; requestAnimationFrame(drawFieldSide); };
-    window._onFvReadScroll = v => { const mx = Math.max(0, (S.scanIdx || S.readings.length || 0) - WIN_M); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
-    window._onFvRhoScroll = v => { const mx = Math.max(0, (S.scanIdx || S.readings.length || 0) - WIN_M); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvReadScroll = v => { const mx = Math.max(0, (S.scanIdx || 0) - WIN_M); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvRhoScroll = v => { const mx = Math.max(0, (S.scanIdx || 0) - WIN_M); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window.addEventListener('keydown', e => {
+      if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Escape') return;
+      if(typeof window._fvSelIdx !== 'number' || window._fvSelIdx < 0) return;
+      if(S.openModalId) return;
+      const ae = document.activeElement;
+      if(ae && (ae.isContentEditable || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.type !== 'range'))) return;
+      if(e.key === 'Escape'){ window._fvSelIdx = -1; requestAnimationFrame(drawFieldSide); return; }
+      const tot = S.scanIdx || 0;
+      if(!tot) return;
+      e.preventDefault();
+      const next = Math.max(0, Math.min(tot - 1, window._fvSelIdx + (e.key === 'ArrowRight' ? 1 : -1)));
+      if(next === window._fvSelIdx) return;
+      window._fvSelIdx = next;
+      if(!window._fvFullMode){
+        const mx = Math.max(0, tot - WIN_M);
+        const keepIn = off => {
+          let cur = off == null ? mx : Math.max(0, Math.min(mx, off));
+          if(next < cur) cur = next;
+          else if(next >= cur + WIN_M) cur = Math.min(mx, next - WIN_M + 1);
+          return cur >= mx ? null : cur;
+        };
+        window._fvReadOff = keepIn(window._fvReadOff);
+        window._fvRhoOff = keepIn(window._fvRhoOff);
+      }
+      requestAnimationFrame(drawFieldSide);
+    });
   }
   const selIdx = (typeof window._fvSelIdx === 'number' && window._fvSelIdx >= 0 && window._fvSelIdx < i && S.readings[window._fvSelIdx]) ? window._fvSelIdx : -1;
   // 2. injected current synchronized with #fvRhoCurve window (falls back to single pulse if < 2 readings)
