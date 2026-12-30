@@ -767,6 +767,11 @@ const SCR = (() => {
   .ag-grid .ag-tr-ttl{font-size:12.5px}
   .ag-grid .ag-tr-log{flex:none!important;height:320px!important;max-height:46vh!important;min-height:220px!important;gap:5px;padding-inline-end:6px}
   .ag-grid .ag-tr-row{font-size:12.5px;padding:6px 10px;gap:4px 10px;line-height:1.45;border-radius:8px}
+  .ag-detail-2col{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,0.95fr);gap:14px;align-items:start}
+  .ag-detail-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .ag-detail-left canvas{width:100%;height:260px!important;display:block;border-radius:10px;background:#040812;border:1px solid rgba(56,189,248,.28)}
+  .ag-detail-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+  @media(max-width:960px){.ag-detail-2col{grid-template-columns:1fr}}
   .ag-law{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border-radius:10px;background:rgba(8,20,42,.92);border:1px solid rgba(251,191,36,.42);font-size:11.5px;line-height:1.5;color:#e2e8f0}
   .ag-law-h{color:#fde047;font-weight:900;font-size:12px}
   .ag-law-eq{direction:ltr;unicode-bidi:isolate;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:900;color:#7dd3fc;background:rgba(2,6,23,.8);border:1px solid rgba(56,189,248,.35);border-radius:7px;padding:4px 7px}
@@ -2482,10 +2487,23 @@ const ARR_GUIDE = (() => {
     const k = pageKey;
     return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">` +
       `<button type="button" class="btn btn-sky" onclick="ARR_GUIDE.openPage('')">◀ رجوع لقائمة المصفوفات</button>` +
+      `<div style="font-size:15.5px;font-weight:900;color:#fde047;display:flex;align-items:center;gap:8px"><span>📐 ${nm(k)}</span>${k === S.arr ? '<span style="font-size:11px;padding:2px 10px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde047">المصفوفة الحالية</span>' : ''}</div>` +
       `${speedSel('agSpeed')}` +
       `</div>` +
-      `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>` +
-      `<div class="ag-grid"><div class="ag-c${k === S.arr ? ' on' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:15.5px;font-weight:900;color:#fde047;border-bottom:1px solid rgba(56,189,248,.28);padding-bottom:6px"><span>📐 ${nm(k)}</span>${k === S.arr ? '<span style="font-size:11px;padding:2px 10px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde047">المصفوفة الحالية</span>' : ''}</div><canvas data-ag="${k}"></canvas><div class="ag-trace" data-ag-trace="${k}"></div><div class="ag-t">${words(k)}</div></div></div>`;
+      `<div style="font-size:12px;color:#cbd5e1;line-height:1.65;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>` +
+      `<div class="ag-grid"><div class="ag-c${k === S.arr ? ' on' : ''}" style="padding:12px">` +
+      `<div class="ag-detail-2col">` +
+      `<div class="ag-detail-left">` +
+      `<canvas data-ag="${k}"></canvas>` +
+      `<div class="ag-ctl-bar">` +
+      `<button type="button" class="btn btn-sky" onclick="ARR_GUIDE.cardStep('${k}',-1)">⏮ رجوع</button>` +
+      `<button type="button" id="btnAgCardPause" class="btn btn-gold" onclick="ARR_GUIDE.cardTogglePause('${k}')">⏸ إيقاف مؤقت</button>` +
+      `<button type="button" class="btn btn-sky" onclick="ARR_GUIDE.cardStep('${k}',1)">تقدم ⏭</button>` +
+      `</div>` +
+      `<div class="ag-trace" data-ag-trace="${k}"></div>` +
+      `</div>` +
+      `<div class="ag-detail-right"><div class="ag-t">${words(k)}</div></div>` +
+      `</div></div></div>`;
   };
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
@@ -2493,7 +2511,27 @@ const ARR_GUIDE = (() => {
     if(!sel.options.length && window.ERT_LIBRARY) sel.innerHTML = '<option value="">المصفوفة الحالية</option>' + Object.keys(G).map(k => `<option value="${k}">${nm(k)}</option>`).join('');
     if(!el('fvGSpeed')) sel.closest('label').insertAdjacentHTML('afterend', speedSel('fvGSpeed')); if(sel.value !== pick) sel.value = pick; if(box._k !== key){ box._k = key; box.innerHTML = words(w.k, pick && pick !== S.arr); }
   }
-  let paused = false, pauseMs = 0;
+  let paused = false, pauseMs = 0, cardPaused = false, cardPauseMs = 0;
+  const syncCardPauseBtn = () => { const b = el('btnAgCardPause'); if(!b) return; b.textContent = cardPaused ? '▶ تشغيل' : '⏸ إيقاف مؤقت'; b.classList.toggle('btn-green', cardPaused); b.classList.toggle('btn-gold', !cardPaused); };
+  const cardTogglePause = k => {
+    const c = document.querySelector(`canvas[data-ag="${k}"]`); if(!c) return;
+    const nowT = performance.now();
+    if(cardPaused){ cardPaused = false; c._t0 = nowT - cardPauseMs; }
+    else { cardPauseMs = Math.max(0, nowT - (c._t0 || nowT)); cardPaused = true; }
+    syncCardPauseBtn(); run();
+  };
+  const cardStep = (k, dir) => {
+    const c = document.querySelector(`canvas[data-ag="${k}"]`); if(!c) return;
+    const mv = steps(k); if(!mv.length) return;
+    const nowT = performance.now();
+    const curMs = Math.max(0, cardPaused ? cardPauseMs : (nowT - (c._t0 || nowT)));
+    const [curI] = clock(mv.length, curMs);
+    const n = mv.length, nextI = ((curI + (dir >= 0 ? 1 : -1)) % n + n) % n;
+    cardPaused = true; cardPauseMs = stepElapsed(n, nextI); c._t0 = nowT - cardPauseMs;
+    syncCardPauseBtn();
+    try{ draw(c, k, cardPauseMs); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(k, cardPauseMs, trEl); }catch(_){}
+    run();
+  };
   const syncPauseBtn = () => { const b = el('btnAgPause'); if(!b) return; b.textContent = paused ? '▶ تشغيل' : '⏸ إيقاف مؤقت'; b.classList.toggle('btn-green', paused); b.classList.toggle('btn-gold', !paused); };
   const stepElapsed = (n, idx) => Math.min(idx, SLOW) * slowMs() + Math.max(0, idx - SLOW) * fast(n) + 1;
   const jumpStep = idx => {
@@ -2521,10 +2559,10 @@ const ARR_GUIDE = (() => {
     if(t - last < SCR.ms(33) - 4) return; last = t;
     const msP = paused ? pauseMs : Math.max(0, t - t0);
     try{ if(p){ fill(); syncPauseBtn(); const sh = steady().show; draw(el('fvGuide'), sh, msP); updateTrace(sh, msP); }
-      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = t - (c._t0 = c._t0 || t); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
+      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, openPage, run, togglePause, step, jumpStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, page, openPage, run, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
