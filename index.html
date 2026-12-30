@@ -13647,6 +13647,15 @@ window.OSK = (() => {
     if(!panel){
       panel = document.createElement('div');
       panel.id = 'oskPanel';
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', (document.documentElement.lang || 'ar').startsWith('ar') ? 'لوحة المفاتيح على الشاشة' : 'On-screen keyboard');
+      new MutationObserver(() => panel.setAttribute('aria-label', (document.documentElement.lang || 'ar').startsWith('ar') ? 'لوحة المفاتيح على الشاشة' : 'On-screen keyboard')).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      document.addEventListener('keydown', e => {
+        if(e.key === 'Escape' && panel.classList.contains('show')){
+          e.preventDefault(); e.stopPropagation();
+          panel.classList.remove('show');
+        }
+      }, true);
       panel.addEventListener('pointerdown', e => { if(e.target.closest('.osk-k,.osk-tb-btn,.osk-sug,.osk-em')) e.preventDefault(); });
       document.body.appendChild(panel);
       applyPanelClasses();
