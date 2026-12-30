@@ -13,14 +13,16 @@ def run(page):
         page.wait_for_function("_entered")
         for selector in ("#mainActionRow","#splashActions","#runBar"):
             row=page.locator(selector)
-            if row.count():
-                assert row.evaluate("(e)=>getComputedStyle(e).whiteSpace") in ("nowrap","normal")
-                if selector=="#mainActionRow":
-                    assert row.bounding_box()["height"] < 80
+            assert row.count() == 1, f"missing required row {selector} at {width}x{height}"
+            assert row.is_visible(), f"hidden required row {selector} at {width}x{height}"
+            box=row.bounding_box()
+            assert box and box["height"] < 80, f"row wrapped or collapsed: {selector} {box}"
+            white=row.evaluate("(e)=>getComputedStyle(e).whiteSpace")
+            assert white == "nowrap", f"{selector} white-space={white}"
         page.wait_for_timeout(100)
 
 if __name__=="__main__":
     with sync_playwright() as pw:
         b=pw.chromium.launch()
         try: run(b.new_page(offline=True))
-        finally: b.close()
+        finally b.close()
