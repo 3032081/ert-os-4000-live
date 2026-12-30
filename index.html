@@ -274,6 +274,9 @@ const SCR = (() => {
   .modal.wide{width:1500px;max-width:calc(97vw / var(--ui,1));height:calc(94dvh / var(--ui,1))}
   .modal-bg:has(.modal.modal-full){padding:0!important}
   .modal.modal-full{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;margin:0!important;border-width:0!important}
+  .dock-panel.dock-max{left:4px!important;right:4px!important;top:calc(var(--dk-top,72px) + 2px)!important;bottom:4px!important;width:auto!important;height:auto!important;max-height:none!important;transform:none!important;border-radius:8px!important;animation:none!important}
+  .win-max-btn{min-width:38px!important;padding:4px 10px!important;font-size:15px!important;font-weight:900!important;line-height:1!important}
+  .win-max-btn.is-max{border-color:#fde047!important;color:#fde047!important;background:linear-gradient(180deg,#1e3a8a,#0f172a)!important}
   .modal.modal-full .tomo-fill{height:calc(100dvh / var(--ui,1) - 118px)!important}
   .tomo-bar{display:flex;align-items:center;gap:5px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:1px}
   .tomo-bar::-webkit-scrollbar{display:none}
@@ -1928,6 +1931,7 @@ const SCR = (() => {
       <div style="display:flex;gap:6px">
         <button id="modalBackSettingsBtn" type="button" onclick="settingsBack()" class="btn btn-sky" style="display:none">◀ رجوع</button>
         <button id="modalActionBtn" class="btn btn-gold" style="display:none"></button>
+        <button id="modalMaxBtn" type="button" onclick="window._toggleTomoFull()" class="btn win-max-btn" title="شاشة كاملة / تصغير (Windows)" aria-label="شاشة كاملة / تصغير">□</button>
         <button onclick="closeModal(true)" data-i18n="closeBtn" class="btn">✕ إغلاق</button>
       </div>
     </div>
@@ -10280,16 +10284,30 @@ function openModal(id){
 }
 window._toggleTomoFull = function(){
   const md = document.querySelector('#modalBg .modal');
-  const btn = document.getElementById('tmFullBtn');
   if(!md) return;
   const full = md.classList.toggle('modal-full');
-  if(btn) btn.textContent = full ? '🗗 تصغير' : '⛶ شاشة كاملة';
-  setTimeout(() => { if(typeof drawTomoCanvas === 'function') drawTomoCanvas(); }, 40);
+  const mb = document.getElementById('modalMaxBtn');
+  if(mb){ mb.textContent = full ? '❐' : '□'; mb.classList.toggle('is-max', full); mb.title = full ? 'تصغير النافذة' : 'شاشة كاملة'; }
+  const tb = document.getElementById('tmFullBtn');
+  if(tb) tb.textContent = full ? '🗗 تصغير' : '⛶ شاشة كاملة';
+  setTimeout(() => { window.dispatchEvent(new Event('resize')); if(typeof drawTomoCanvas === 'function') drawTomoCanvas(); }, 40);
+};
+window._dockToggleMax = function(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const max = el.classList.toggle('dock-max');
+  const btn = document.getElementById('dockMax_' + id);
+  if(btn){ btn.textContent = max ? '❐' : '□'; btn.classList.toggle('is-max', max); btn.title = max ? 'تصغير القائمة' : 'شاشة كاملة'; }
+  if(max){ el.classList.add('rz-custom'); }
+  else if(typeof dockApplySize === 'function'){ dockApplySize(id); }
+  setTimeout(() => { if(typeof dockFit === 'function') dockFit(id); if(typeof dockSyncHandles === 'function') dockSyncHandles(id); }, 40);
 };
 function closeModal(out){
   if(window.ERT_AI_VOICE) ERT_AI_VOICE.stopAll();
   if(S._inSet && S.openModalId && !out){ if((S._setTrail || []).length) settingsBack(); return; } // a form was saved or cancelled: stay in the settings
-  document.getElementById('modalBg').classList.remove('open'); document.querySelector('#modalBg .modal')?.classList.remove('modal-full'); S.openModalId = null; S._inSet = false; S._setTrail = []; S._modalKey = null;
+  document.getElementById('modalBg').classList.remove('open'); document.querySelector('#modalBg .modal')?.classList.remove('modal-full');
+  const mb = document.getElementById('modalMaxBtn'); if(mb){ mb.textContent = '□'; mb.classList.remove('is-max'); mb.title = 'شاشة كاملة'; }
+  S.openModalId = null; S._inSet = false; S._setTrail = []; S._modalKey = null;
 }
 function drawModalCurves(){
   // pos: the place of each value along the axis in metres (X or depth Z), in rising order; without it the values stand at equal steps
@@ -12522,6 +12540,7 @@ function dockFit(id){
   el.style.setProperty('--dk-cols', col || Math.max(1, Math.min(cards, Math.floor((W + 10) / (236 * .8 + 10))))); set(best || .8); // too small even so: it scrolls
 }
 function dockResetSize(id){
+  const dEl = dockEl(id); if(dEl) dEl.classList.remove('dock-max'); const db = document.getElementById('dockMax_' + id); if(db){ db.textContent = '□'; db.classList.remove('is-max'); db.title = 'شاشة كاملة'; }
   _saveDockSize(id, null);
   dockApplySize(id);
   requestAnimationFrame(() => dockSyncHandles(id));
@@ -13735,7 +13754,7 @@ if(window.ResizeObserver){
   Object.entries(DOCK).forEach(([id, d]) => {
     const q = sv[id], own = q && !(d.next && (q.next || q.side === 'bottom' && q.at === .5)); // not dragged yet: also a place saved while its own was the bottom
     if(own && ['top','bottom','left','right'].includes(q.side) && q.at >= 0 && q.at <= 1){ Object.assign(d, { side:q.side, at:q.at }); delete d.next; }
-    const el = dockEl(id), b = dockEl(d.btn), h = document.createElement('div'); h.className = 'dock-h'; h.innerHTML = `<span>${d.lbl}</span><button id="dockBack_${id}" type="button" class="btn btn-sky" style="display:none;min-height:30px;padding:3px 10px;font-size:12px" onclick="dockOpen('${id}',false);S.settingsPage='home';openModal('settings')">◀ رجوع للإعدادات</button><button type="button" class="btn" style="min-height:30px;padding:3px 9px;font-size:11.5px" onclick="dockResetSize('${id}')">↺ حجم تلقائي</button><button class="btn btn-red" onclick="dockOpen('${id}', false)">✕ إغلاق</button>`; el.prepend(h); app.append(el);
+    const el = dockEl(id), b = dockEl(d.btn), h = document.createElement('div'); h.className = 'dock-h'; h.innerHTML = `<span>${d.lbl}</span><button id="dockBack_${id}" type="button" class="btn btn-sky" style="display:none;min-height:30px;padding:3px 10px;font-size:12px" onclick="dockOpen('${id}',false);S.settingsPage='home';openModal('settings')">◀ رجوع للإعدادات</button><button type="button" class="btn" style="min-height:30px;padding:3px 9px;font-size:11.5px" onclick="dockResetSize('${id}')">↺ حجم تلقائي</button><button id="dockMax_${id}" type="button" class="btn win-max-btn" style="min-height:30px" onclick="window._dockToggleMax('${id}')" title="شاشة كاملة / تصغير">□</button><button class="btn btn-red" onclick="dockOpen('${id}', false)">✕ إغلاق</button>`; el.prepend(h); app.append(el);
     // 3-sided drag-resize handles (Left, Right, Bottom + Bottom-Left & Bottom-Right corners)
     DOCK_RZ[id] = {};
     ['l', 'r', 'b', 'bl', 'br'].forEach(edge => {
