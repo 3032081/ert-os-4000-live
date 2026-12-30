@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         keys = p.evaluate('ARR_GUIDE.keys')
         for key in keys:
             spacing, rows = p.evaluate("""key=>{
-                S.arr=key; S.count=14; rebuildSurvey(false);
+                document.querySelectorAll('#selArray,select[data-sync="selArray"]').forEach(e=>e.value=key); document.querySelectorAll('#selCount,select[data-sync="selCount"]').forEach(e=>{if(![...e.options].some(o=>o.value==='14'))e.add(new Option('14','14')); e.value='14';}); S.arr=key; S.count=14; rebuildSurvey(false);
                 return [spM(),S.readings.map(({a,b,m,n,k,rho,v,i})=>[a,b,m,n,k,rho,v,i])]
             }""",key)
             assert rows and spacing>0
