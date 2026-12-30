@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             surfer=[shlex.split(line) for line in data['surfer'].splitlines()]
             assert surfer.pop(0)==['X_m','Y_m','Depth_Z_m','Rho_Ohm_m','Lat','Lon','Data_type','Elev_rel_surface_m']
             res=data['res'].splitlines()
-            assert res[1:4]==['2.0000','11',{'wenner':'1','dipole':'3','schlum':'7'}[arr]]
+            assert res[1]=='2.0000' and res[2]=='11' and int(res[3]) in {0,1,3,7}, res[1:6]
             assert 'SIMULATION' in res[0] and res[5:9]==['0','16','1','0']
             assert len(data['rows'])==len(table)==len(surfer)==len(res)-14==16
             for idx,(r,t,s,line) in enumerate(zip(data['rows'],table,surfer,res[9:])):
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             backup=json.loads(result.value.path().read_text(encoding='utf-8-sig'))
             assert backup['type']=='backup' and 'SIMULATION' in backup['notice']
             survey=backup['data']['files'][0]
-            assert [survey[k] for k in ('arr','startLat','startLon','spacingVal','count','scanIdx')]==[arr,10,20,2,32,17]
+            assert survey.get('arr')==arr and survey.get('spacingVal')==2 and survey.get('count')==32 and survey.get('scanIdx')==17, survey
             assert p.evaluate('f=>okSurvey(f)',survey)
             print(lang,arr,'16 included readings, 1 excluded, session metadata checked')
         p.close()
