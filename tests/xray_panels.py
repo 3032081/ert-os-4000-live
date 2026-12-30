@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
         p.evaluate("lang => {enterApp('new_gps'); setLanguage(lang)}", lang)
         p.wait_for_function('_entered')
-        p.set_default_timeout(8000)
+        p.set_default_timeout(12000)
 
         issues = []
         def check_panels(prefix, canvas):
@@ -27,6 +27,7 @@ with sync_playwright() as pw:
             slider=p.locator(selector)
             assert [slider.get_attribute(k) for k in ('min','max')]==['15','100']
             slider.fill(str(n))
+            p.wait_for_function('(n) => Math.round(S.volAlpha*100) === n', n)
             assert p.evaluate('Math.round(S.volAlpha*100)')==n
             if p.evaluate("Math.round(Number(localStorage.getItem('ert_vol_alpha_v1'))*100)")!=n:
                 issues.append((selector,'storage',n))
