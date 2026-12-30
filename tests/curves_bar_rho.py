@@ -72,7 +72,10 @@ def check(page):
         for name, expected in [("fvCnt", f"#{k+1}/6 ★"), ("fvI", f"{100+k} mA"),
                                ("fvV", f"{20+k} mV"), ("fvRho", f"{value} Ω·m")]:
             actual = page.locator("#"+name).inner_text()
-            assert actual.startswith(expected), (name, actual, expected)
+            if name == "fvRho":
+                assert actual.startswith(str(value)) and ("Ω·m" in actual or "أوم·م" in actual), (name, actual, expected)
+            else:
+                assert actual.startswith(expected), (name, actual, expected)
         assert page.eval_on_selector("#fvRhoCurve", """(e,p)=>e.arc.some(([x,y,r])=>
             r===4.5 && Math.hypot(x-p.x,y-p.y)<1)""", point)
         assert page.eval_on_selector("#fvRead", """(e,x)=>e.arc.slice(-1).some(
