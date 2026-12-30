@@ -15,6 +15,7 @@ def run():
         page.goto(URL)
         page.evaluate("document.getElementById('splashScreen').classList.add('hidden')")
         page.wait_for_function("!!window.OSK")
+        page.evaluate("()=>window.OSK.setCfg?.({oskEnabled:true})")
         for lang in ("ar", "en"):
             page.evaluate("l => setLanguage(l)", lang)
             # OSK is created on focus of an editable field; this is the public behavior.
