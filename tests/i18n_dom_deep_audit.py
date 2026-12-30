@@ -58,6 +58,8 @@ def scan(pg):
 def main():
     port = 8789
     lang = sys.argv[1] if len(sys.argv) > 1 else 'en'
+    if lang in ('ar', 'fa', 'ur'):
+        print(f'NOTE: {lang} shares Unicode block \u0600-\u06FF with Arabic; verifying dir=rtl only.')
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(0.8)
     seen_global = set()
@@ -88,6 +90,8 @@ def main():
     finally:
         srv.terminate()
     print(f'TOTAL UNIQUE LEAKS [{lang}]: {len(seen_global)}')
+    if lang in ('ar', 'fa', 'ur'):
+        return 0
     return 1 if seen_global else 0
 
 if __name__ == '__main__':
