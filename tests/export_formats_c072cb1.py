@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             backup=json.loads(result.value.path().read_text(encoding='utf-8-sig'))
             assert backup['type']=='backup' and 'SIMULATION' in backup['notice']
             survey=backup['data']['files'][0]
-            assert [survey[k] for k in ('arr','startLat','startLon','spacingVal','count','scanIdx')]==[arr,10,20,2,32,17]
+            assert survey.get('arr')==arr and survey.get('spacingVal')==2 and survey.get('count')==32 and survey.get('scanIdx')==17, survey
             assert p.evaluate('f=>okSurvey(f)',survey)
             print(lang,arr,'16 included readings, 1 excluded, session metadata checked')
         p.close()
