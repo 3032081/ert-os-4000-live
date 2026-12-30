@@ -1941,6 +1941,7 @@ const SCR = (() => {
             <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
           </div>
           <div class="fab-stats fab-slot-l" style="flex:1 1 0;min-width:fit-content;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:nowrap">
+            <span id="scanTimerBadge" class="mono" style="color:#fde047;font-size:11.5px;font-weight:900;background:rgba(15,23,42,.88);border:1px solid rgba(251,191,36,.45);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums" title="مدة المسح">⏱ 00:00</span>
             <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11.5px;font-weight:800">0 / 0</span>
             <span id="autosaveTxt" style="font-size:11.5px"></span>
           </div>
@@ -5555,18 +5556,35 @@ function faultReset(step){
     openModal('safe'); say('✅ تم فك قفل العطل');
   }, () => { const e = document.getElementById('faultPin'); if(e) e.focus(); say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); });
 }
+function _fmtScanTime(ms){
+  const s = Math.max(0, Math.floor((ms || 0) / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h > 0 ? `${p(h)}:${p(m)}:${p(sec)}` : `${p(m)}:${p(sec)}`;
+}
+function _paintScanTimer(){
+  const b = document.getElementById('scanTimerBadge'); if(!b) return;
+  const live = S.scanning && S._scanRunAt ? (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt) : (S.scanElapsedMs || 0);
+  const txt = `⏱ ${_fmtScanTime(live)}`;
+  if(b._s !== txt){ b._s = txt; b.textContent = txt; }
+  b.style.color = S.scanning ? '#4ade80' : '#fde047';
+  b.style.borderColor = S.scanning ? 'rgba(74,222,128,.6)' : 'rgba(251,191,36,.45)';
+}
+setInterval(() => { if(S.scanning && !document.hidden) _paintScanTimer(); }, 500);
 function startSurveyScan(){
   if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
   if(S.grid.on && !gridPrepareStart()) return;
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
-  if(S.scanIdx >= S.readings.length) S.scanIdx = 0;
+  if(S.scanIdx >= S.readings.length){ S.scanIdx = 0; S.scanElapsedMs = 0; }
   if(!S.scanIdx && !S.grid.on && REAL.fits() !== !!REAL.cur()) rebuildSurvey(false); // the line was bent or made straight after the readings were calculated
-  S.scanning = true; syncScanBtns();
+  if(!S.scanElapsedMs) S.scanElapsedMs = 0;
+  S._scanRunAt = Date.now();
+  S.scanning = true; syncScanBtns(); _paintScanTimer();
   setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
 }
 function pauseSurveyScan(){
   if(S.scanning){
-    S.scanning = false; syncScanBtns(); saveLastSession();
+    if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
+    S.scanning = false; syncScanBtns(); _paintScanTimer(); saveLastSession();
     setStatus(`⏸ تم الإيقاف المؤقت عند القراءة ${S.scanIdx}/${S.readings.length} — اضغط (▶ استئناف) للمتابعة`);
   } else if(S.checking){
     S.checking = false; syncScanBtns();
@@ -5578,8 +5596,8 @@ function pauseSurveyScan(){
 function resetSurveyScan(){
   if(S.grid.on){ gridRedoLine(); return; }
   stashUnsaved(); S.unsaved = false;
-  S.scanning = false; S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0;
-  syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+  S.scanning = false; S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
+  syncScanBtns(); _paintScanTimer(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
 }
 
@@ -12797,9 +12815,10 @@ setInterval(() => {
     }
     updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
     S.unsaved = true; autosaveTick(); if(S.grid.on) gridBar();
-    if(S.scanIdx >= S.readings.length && S.grid.on){ S.scanning = false; gridLineDone(); }
+    if(S.scanIdx >= S.readings.length && S.grid.on){ if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; } S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); gridLineDone(); }
     else if(S.scanIdx >= S.readings.length){
-      S.scanning = false; syncScanBtns(); saveLastSession();
+      if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
+      S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); syncScanBtns(); saveLastSession();
       setStatus(`✅ اكتمل فحص المصفوفة الكاملة (${S.readings.length} قراءة • مدة حقن ${S.tonMs}ms × ${S.stacks})`);
       REAL.sync(); drawMiniSection();
     }
