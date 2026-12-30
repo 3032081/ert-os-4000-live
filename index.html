@@ -1360,7 +1360,7 @@ const SCR = (() => {
         <canvas id="geoDepthCanvas"></canvas>
         <div id="mapOff">
           <section class="fv fv-e"><div class="fv-h">⚡ الأقطاب<span id="fvLine"></span></div><canvas id="fvElec"></canvas></section>
-          <section class="fv fv-i"><div class="fv-h">🔌 الحقن + 📈 منحنى المقاومات<span style="display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto"><span id="fvPhase"></span><span class="fv-win-ctl" title="تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة"><button type="button" id="btnFvWinDec" class="fv-full-btn" title="تقليل العدد (توسيع النبضات)" onclick="window._stepFvWin(-1)">−</button><input type="number" id="fvWinLbl" class="mono" min="2" max="500" value="23" title="اكتب عدد القراءات والنبضات الظاهرة" onchange="window._setFvWin(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"><button type="button" id="btnFvWinInc" class="fv-full-btn" title="زيادة العدد" onclick="window._stepFvWin(1)">+</button></span><button type="button" id="btnFvFullToggle" class="fv-full-btn" title="إظهار منحنى المصفوفة بالكامل أو العرض الحالي" onclick="window._toggleFvFull()">⊞ كامل المصفوفة</button></span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:3px"><canvas id="fvInj" style="flex:1;min-height:0;width:100%"></canvas><div style="border-top:1px dashed rgba(56,189,248,.32);flex:1.15;min-height:0;display:flex;flex-direction:column;position:relative"><span style="position:absolute;top:1px;right:6px;font-size:9.5px;color:#fde047;font-weight:800;pointer-events:none">منحنى المقاومات (Ω·m)</span><canvas id="fvRhoCurve" style="flex:1;min-height:0;width:100%"></canvas><input type="range" id="fvRhoScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك منحنى المقاومات ومنحنى الحقن معاً" oninput="window._onFvRhoScroll(this.value)"></div></div>
+          <section class="fv fv-i"><div class="fv-h">🔌 الحقن + 📈 منحنى المقاومات<span style="display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto"><span id="fvPhase"></span><span class="fv-win-ctl" title="تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة"><button type="button" id="btnFvWinDec" class="fv-full-btn" title="تقليل العدد (توسيع النبضات)" onclick="window._stepFvWin(-1)">−</button><input type="number" id="fvWinLbl" class="mono" min="2" max="500" value="32" title="اكتب عدد القراءات والنبضات الظاهرة" onchange="window._setFvWin(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"><button type="button" id="btnFvWinInc" class="fv-full-btn" title="زيادة العدد" onclick="window._stepFvWin(1)">+</button></span><button type="button" id="btnFvFullToggle" class="fv-full-btn" title="إظهار منحنى المصفوفة بالكامل أو العرض الحالي" onclick="window._toggleFvFull()">⊞ كامل المصفوفة</button></span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:3px"><canvas id="fvInj" style="flex:1;min-height:0;width:100%"></canvas><div style="border-top:1px dashed rgba(56,189,248,.32);flex:1.15;min-height:0;display:flex;flex-direction:column;position:relative"><span style="position:absolute;top:1px;right:6px;font-size:9.5px;color:#fde047;font-weight:800;pointer-events:none">منحنى المقاومات (Ω·m)</span><canvas id="fvRhoCurve" style="flex:1;min-height:0;width:100%"></canvas><input type="range" id="fvRhoScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك منحنى المقاومات ومنحنى الحقن معاً" oninput="window._onFvRhoScroll(this.value)"></div></div>
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
           <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas><input type="range" id="fvReadScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك أعمدة القراءة" oninput="window._onFvReadScroll(this.value)">
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
@@ -2508,9 +2508,9 @@ function drawFieldSide(){
     });
   }
   put('fvLine', (S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : '') + `${N} قطب • المسافة ${fmtD(spM())}`);
-  // Window/Full toggle, adjustable curve/pulse count (default 23, ±1 or direct input) & synchronized cross-chart jumping
+  // Window/Full toggle, adjustable curve/pulse count (default 32, ±1 or direct input) & synchronized cross-chart jumping
   const WIN_MIN = 2, WIN_MAX = 500;
-  if(typeof window._fvWinM !== 'number' || !isFinite(window._fvWinM) || window._fvWinM < WIN_MIN) window._fvWinM = 23;
+  if(typeof window._fvWinM !== 'number' || !isFinite(window._fvWinM) || window._fvWinM < WIN_MIN) window._fvWinM = 32;
   const WIN_M = Math.max(WIN_MIN, Math.min(WIN_MAX, Math.round(window._fvWinM)));
   window._fvWinM = WIN_M;
   const fullMode = !!window._fvFullMode;
@@ -2538,7 +2538,7 @@ function drawFieldSide(){
     window._fvJumpTo = (idx, toggle = true) => {
       const tot = S.scanIdx || 0;
       if(idx < 0 || idx >= tot) return;
-      const wm = window._fvWinM || 23;
+      const wm = window._fvWinM || 32;
       const mx = Math.max(0, tot - wm);
       const centered = Math.max(0, Math.min(mx, idx - Math.floor(wm / 2)));
       const off = centered >= mx ? null : centered;
@@ -2575,12 +2575,12 @@ function drawFieldSide(){
       requestAnimationFrame(drawFieldSide);
     };
     window._stepFvWin = dir => {
-      const cur = (typeof window._fvWinM === 'number' && isFinite(window._fvWinM)) ? window._fvWinM : 23;
+      const cur = (typeof window._fvWinM === 'number' && isFinite(window._fvWinM)) ? window._fvWinM : 32;
       window._setFvWin(cur + (dir > 0 ? 1 : -1));
     };
     window._toggleFvFull = () => { window._fvFullMode = !window._fvFullMode; requestAnimationFrame(drawFieldSide); };
-    window._onFvReadScroll = v => { const wm = window._fvWinM || 23; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
-    window._onFvRhoScroll = v => { const wm = window._fvWinM || 23; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvReadScroll = v => { const wm = window._fvWinM || 32; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvReadOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
+    window._onFvRhoScroll = v => { const wm = window._fvWinM || 32; const mx = Math.max(0, (S.scanIdx || 0) - wm); const nv = Math.max(0, Math.min(mx, Number(v) || 0)); window._fvRhoOff = nv >= mx ? null : nv; requestAnimationFrame(drawFieldSide); };
     window.addEventListener('keydown', e => {
       if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Escape') return;
       if(typeof window._fvSelIdx !== 'number' || window._fvSelIdx < 0) return;
@@ -2595,7 +2595,7 @@ function drawFieldSide(){
       if(next === window._fvSelIdx) return;
       window._fvSelIdx = next;
       if(!window._fvFullMode){
-        const wm = window._fvWinM || 23;
+        const wm = window._fvWinM || 32;
         const mx = Math.max(0, tot - wm);
         const keepIn = off => {
           let cur = off == null ? mx : Math.max(0, Math.min(mx, off));
@@ -6614,6 +6614,18 @@ window._cubePanelAct = (id, act) => {
     try{ if(S.openModalId === 'tomo' && typeof drawTomoCanvas === 'function') drawTomoCanvas(); }catch(_){}
   });
 };
+if(!window._cubeOutsideInit){
+  window._cubeOutsideInit = true;
+  document.addEventListener('pointerdown', e => {
+    const t = e.target;
+    ['msCutPanel', 'msColorPanel', 'tmCutPanel', 'tmColorPanel'].forEach(id => {
+      const el = document.getElementById(id);
+      if(!el || el.classList.contains('cp-collapsed') || el.classList.contains('cp-hidden') || el.offsetParent === null) return;
+      if(el.contains(t)) return;
+      window._cubePanelAct(id, 'collapse');
+    });
+  }, true);
+}
 function draw3DVolumeOn(c, interactive){
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
