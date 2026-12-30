@@ -651,14 +651,16 @@ const SCR = (() => {
   body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/minmax(0,var(--fv-col,50%)) minmax(0,1fr);gap:0;background:#000;padding-top:var(--fv-pad-top,42px);padding-bottom:0!important}
   #fvTopEdge{position:absolute;left:0;right:0;top:calc(var(--fv-pad-top,42px) - 5px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
   #fvRowSplit{position:absolute;left:0;right:0;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:23;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
-  #fvColSplit{position:absolute;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4));bottom:0;left:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  #fvColSplit{position:absolute;top:calc(var(--fv-pad-top,42px) + (100% - var(--fv-pad-top,42px)) * var(--fv-top-f,0.4));bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
   body.map-off #fvTopEdge,body.map-off #fvRowSplit,body.map-off #fvColSplit{display:flex}
   body.map-off.sq-on #fvColSplit{display:none}
-  #fvTopEdge::before,#fvRowSplit::before{content:'';position:absolute;left:8px;right:8px;height:1px;background:rgba(56,189,248,.38);pointer-events:none}
-  #fvTopEdge::after,#fvRowSplit::after{content:'══ ↕ ══';position:relative;padding:0 10px;height:12px;line-height:10px;border-radius:999px;background:rgba(8,20,42,.96);border:1.5px solid rgba(56,189,248,.85);color:#7dd3fc;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px rgba(0,0,0,.75);transition:all .15s}
-  #fvColSplit::before{content:'';position:absolute;top:8px;bottom:8px;width:1px;background:rgba(56,189,248,.38);pointer-events:none}
-  #fvColSplit::after{content:'↔';position:relative;width:14px;height:46px;line-height:44px;text-align:center;border-radius:999px;background:rgba(8,20,42,.96);border:1.5px solid rgba(56,189,248,.85);color:#7dd3fc;font-size:11px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.75);transition:all .15s}
-  #fvTopEdge:hover::after,#fvTopEdge.drag::after,#fvRowSplit:hover::after,#fvRowSplit.drag::after,#fvColSplit:hover::after,#fvColSplit.drag::after{background:#1e3a8a;border-color:#fde047;color:#fde047;box-shadow:0 0 12px rgba(253,224,71,.55)}
+  #fvTopEdge::before,#fvRowSplit::before{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
+  #fvTopEdge::after,#fvRowSplit::after{content:'';position:relative;width:36px;height:2px;border-radius:999px;background:rgba(148,163,184,.28);transition:all .15s}
+  #fvColSplit::before{content:'';position:absolute;top:0;bottom:0;width:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
+  #fvColSplit::after{content:'';position:relative;width:2px;height:36px;border-radius:999px;background:rgba(148,163,184,.28);transition:all .15s}
+  #fvTopEdge:hover::before,#fvTopEdge.drag::before,#fvRowSplit:hover::before,#fvRowSplit.drag::before,#fvColSplit:hover::before,#fvColSplit.drag::before{background:rgba(253,224,71,.45)}
+  #fvTopEdge:hover::after,#fvTopEdge.drag::after,#fvRowSplit:hover::after,#fvRowSplit.drag::after{width:56px;height:3px;background:#fde047;box-shadow:0 0 8px rgba(253,224,71,.65)}
+  #fvColSplit:hover::after,#fvColSplit.drag::after{width:3px;height:56px;background:#fde047;box-shadow:0 0 8px rgba(253,224,71,.65)}
   .fv-sz{display:inline-flex;align-items:center;gap:3px;margin-inline-start:auto}
   .fv-sz-btn{min-width:20px;height:18px;padding:0 5px;border-radius:5px;border:1px solid rgba(56,189,248,.5);background:rgba(15,23,42,.9);color:#7dd3fc;font-size:11px;font-weight:900;line-height:1;cursor:pointer}
   .fv-sz-btn:hover{background:#1e3a8a;color:#fef08a;border-color:#fde047}
@@ -674,7 +676,7 @@ const SCR = (() => {
   body.dk-bot footer{padding-bottom:31px} /* room for a grip at the bottom: it covers nothing */
   #arrGuideBody.dock-panel{width:min(860px,calc(100% - 24px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 16px;align-items:stretch} #arrGuideBody canvas{width:100%;height:280px;flex:0 0 auto;display:block;background:#040812;border-radius:10px;border:1px solid rgba(148,163,184,.22)}
   .ag-t{display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.65;color:#e2e8f0;min-width:0} .ag-t b{font-size:15px} .ag-t .fx{color:#fde047} .ag-t .mv{color:#4ade80} .ag-t .rm{color:#fdba74} .ag-t .no{color:#94a3b8;font-size:12px} .ag-t :empty{display:none} .ag-t b.ds{font-size:13px;unicode-bidi:isolate;overflow-wrap:anywhere} .ag-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 8px;font-weight:800} .ag-r div{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px} .ag-r b,.ag-t .ag-r b{display:inline-grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;color:#060b16;font-size:13px} .ag-r i{font-style:normal;color:#fde047} .ag-r .fx{color:#fde047} .ag-r .mv{color:#4ade80} .ag-r .rm{color:#fdba74} .ag-rn{color:#fde047;font-weight:800} .ag-r b.c{background:#ef4444} .ag-r b.v{background:#38bdf8}
-  .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:8px} .ag-grid{column-width:290px;column-gap:10px;display:block} .ag-c{break-inside:avoid;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.35)} .ag-c.on{border-color:#fbbf24} .ag-c canvas{width:100%;height:190px;display:block} .ag-c .ag-t{font-size:12px;gap:3px;line-height:1.55} .ag-c .ag-t b{font-size:13px}
+  .ag-sp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1} .ag-sp select{flex:1;min-width:0;max-width:240px} .ag-sp+.ag-grid{margin-top:10px} .ag-grid{display:flex;flex-direction:column;gap:14px;width:100%} .ag-c{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#000;border:1.5px solid rgba(56,189,248,.38)} .ag-c.on{border-color:#fbbf24;box-shadow:0 0 18px rgba(251,191,36,.18)} .ag-c canvas{width:100%;height:225px;display:block;border-radius:8px} .ag-c .ag-t{font-size:12.5px;gap:5px;line-height:1.6} .ag-c .ag-t b{font-size:13.5px} .ag-c .ag-tr-log{max-height:126px;overflow-y:auto}
   @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:206px}}
   .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;height:100%}
   .ag-trace{display:flex;flex-direction:column;flex:1 1 auto;min-height:160px;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
@@ -1782,11 +1784,8 @@ const SCR = (() => {
       <div id="miniSec" class="mini-sec">
         <div class="mini-sec-h">
           <div class="row" style="gap:5px;flex-wrap:wrap">
-            <button onclick="setMiniHeightPct(60)" data-i18n="expSec" class="btn">⏶ توسيع الشكل</button>
-            <button onclick="setMiniHeightPct(42)" class="btn">⚖️ 50/50</button>
-            <button onclick="setMiniHeightPct(18)" data-i18n="expMap" class="btn">⏷ توسيع الخريطة</button>
-            <button id="ms-2d" data-i18n="sec2d" onclick="setMiniMode('2d')" class="btn on">📊 مقطع 2D</button>
-            <button id="ms-3d" data-i18n="mod3d" onclick="setMiniMode('3d')" class="btn btn-purp">🧊 مجسم 3D</button>
+            <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
+            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل بين المقطع الثنائي 2D والمجسم الثلاثي 3D">📊 مقطع 2D ⇄ 3D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
             <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
@@ -2100,7 +2099,7 @@ const S = {
   // Target depth + depth slice + 3D map + underground flip + transparency
   targetDepthM: 30, mapSliceFrac: 0.45, map3D: false, mapYaw: 0,
   flipped: false, ugStyle: '3d', miniMode: '2d', tomoMode: '3d',
-  flipLR: false, isoOnly: false, rotY: -0.62, rotX: 0.48, volSliceZ: 1.0, volAlpha: 0.56, volShowTarget: true,
+  flipLR: false, isoOnly: false, rotY: -0.62, rotX: 0.48, volSliceZ: 1.0, volAlpha: (() => { try { const v = parseFloat(localStorage.getItem('ert_vol_alpha_v1')); return (v >= 0.15 && v <= 1) ? v : 0.56; } catch(_) { return 0.56; } })(), volShowTarget: true,
   mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 0.72,
   calOn: true, calX: 0.64, calZ: 0.44, calX1: null, calZ1: null, calX2: null, calZ2: null
 };
@@ -2256,9 +2255,11 @@ const ARR_GUIDE = (() => {
       else if(go){ const e = x + go * 8, s0 = x - go * 8, ay = by + 5; c.strokeStyle = '#4ade80'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s0, ay); c.lineTo(e, ay); c.moveTo(e - go * 4, ay - 4); c.lineTo(e, ay); c.lineTo(e - go * 4, ay + 4); c.stroke(); }
     });
   }
-  const _tr = { key:'', maxI:-1, curI:-1 };
-  function updateTrace(k, ms){
-    const host = el('fvGTrace'); if(!host) return;
+  const _trMap = {};
+  function updateTrace(k, ms, hostOverride){
+    const host = hostOverride || el('fvGTrace'); if(!host) return;
+    const hKey = host.id || ('ag_' + (host.dataset.agTrace || k));
+    const _tr = _trMap[hKey] || (_trMap[hKey] = { key:'', maxI:-1, curI:-1 });
     const mv = steps(k); if(!mv.length) return;
     const [i] = clock(mv.length, Math.max(0, ms || 0));
     const aM = spM(), totM = +((S.count - 1) * aM).toFixed(2), fmt = v => +(v).toFixed(2);
@@ -2303,17 +2304,17 @@ const ARR_GUIDE = (() => {
       host.innerHTML =
         `<div class="ag-tr-hd"><span style="color:#cbd5e1;font-weight:800">📏 الأطوال (${S.count} قطب • ${totM} ${u}):</span>${mults}</div>` +
         `<div class="ag-tr-fix"><span style="color:#fde047">▲ الأقطاب الثابتة (فوق):</span>${fixHtml}${varLetters.length?`<span style="color:#86efac;margin-inline-start:auto">⇄ المتغيرة: ${varLetters.join('، ')}</span>`:''}</div>` +
-        `<div class="ag-tr-ttl"><span>سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)</span><span class="mono" id="agTrCnt">${_tr.maxI+1}/${mv.length}</span></div>` +
-        `<div class="ag-tr-log" id="agTrLog">${rowsHtml.join('')}</div>`;
+        `<div class="ag-tr-ttl"><span>سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)</span><span class="mono ag-tr-cnt">${_tr.maxI+1}/${mv.length}</span></div>` +
+        `<div class="ag-tr-log">${rowsHtml.join('')}</div>`;
       return;
     }
-    const log = el('agTrLog'); if(!log) return;
+    const log = host.querySelector('.ag-tr-log'); if(!log) return;
     if(i > _tr.maxI){
       let add = '';
       for(let idx=_tr.maxI+1; idx<=i; idx++) add += buildRow(idx);
       log.insertAdjacentHTML('beforeend', add);
       _tr.maxI = i;
-      const cnt = el('agTrCnt'); if(cnt) cnt.textContent = `${_tr.maxI+1}/${mv.length}`;
+      const cnt = host.querySelector('.ag-tr-cnt'); if(cnt) cnt.textContent = `${_tr.maxI+1}/${mv.length}`;
       log.scrollTop = log.scrollHeight;
     }
     if(_tr.curI !== i){
@@ -2357,7 +2358,7 @@ const ARR_GUIDE = (() => {
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
   function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
-  const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><canvas data-ag="${k}"></canvas><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
+  const page = () => `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:8px"><span>الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.</span> <span>الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.</span> <span>النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.</span> <span>a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.</span></div>${speedSel('agSpeed')}<div class="ag-grid">${Object.keys(G).map(k => `<div class="ag-c${k === S.arr ? ' on' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;color:#fde047;border-bottom:1px solid rgba(56,189,248,.28);padding-bottom:4px"><span>📐 ${nm(k)}</span>${k === S.arr ? '<span style="font-size:11px;padding:1px 8px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde047">المصفوفة الحالية</span>' : ''}</div><canvas data-ag="${k}"></canvas><div class="ag-trace" data-ag-trace="${k}"></div><div class="ag-t">${words(k)}</div></div>`).join('')}</div>`;
   const panelOpen = () => { const p = el('arrGuideBody'); return p && p.style.display !== 'none'; }, cards = () => S.openModalId === 'settings' && S.settingsPage === 'arrays' ? [...document.querySelectorAll('canvas[data-ag]')] : [];
   function fill(){ // list and words of the panel
     const sel = el('fvGSel'), w = steady(), key = [w.k, S.arr, S.count, S.spacingVal, S.unit, S.grid.on, document.documentElement.lang].join(), box = el('fvGInfo');
@@ -2368,10 +2369,10 @@ const ARR_GUIDE = (() => {
     raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
     if(t - last < SCR.ms(33) - 4) return; last = t;
     try{ if(p){ fill(); const sh = steady().show; draw(el('fvGuide'), sh, t - t0); updateTrace(sh, t - t0); }
-      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight) draw(c, c.dataset.ag, t - (c._t0 = c._t0 || t)); }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
+      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = t - (c._t0 = c._t0 || t); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; _tr.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, page, run, pick:k => { pick = G[k] ? k : ''; held = null; if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -2420,18 +2421,64 @@ function drawFieldSide(){
     c.lineWidth = 2; c.strokeStyle = '#7f1d1d'; wave(1);
     if(live){ c.lineWidth = 3; c.strokeStyle = '#f87171'; wave(f); c.strokeStyle = '#fde047'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 + f * L, 2); c.lineTo(x0 + f * L, H - 2); c.stroke(); }
   }
-  // 3. the last readings, log scale, coloured like the section
-  P = prepCanvas(document.getElementById('fvRead'));
+  // 3. the last readings, log scale, coloured like the section (click any bar to inspect its value underneath)
+  const fvCv = document.getElementById('fvRead');
+  const selIdx = (typeof window._fvSelIdx === 'number' && window._fvSelIdx >= 0 && window._fvSelIdx < i && S.readings[window._fvSelIdx]) ? window._fvSelIdx : -1;
+  P = prepCanvas(fvCv);
   if(P){
     const { ctx:c, W, H } = P, x0 = 34, L = W - x0 - 6, Y = v => H - 5 - (Math.log10(Math.max(10, Math.min(10000, v))) - 1) / 3 * (H - 14);
     c.font = '700 10px system-ui'; c.textAlign = 'left'; c.lineWidth = 1;
     [10, 100, 1000, 10000].forEach(v => { c.strokeStyle = '#1e293b'; c.beginPath(); c.moveTo(x0, Y(v)); c.lineTo(W, Y(v)); c.stroke(); c.fillStyle = '#94a3b8'; c.fillText(v >= 1000 ? v / 1000 + 'k' : v, 6, Y(v) + 3); });
-    const M = Math.max(12, Math.floor(L / 9)), R = S.readings.slice(Math.max(0, i - M), i);
-    R.forEach((q, k) => { c.fillStyle = ertColor(q.rho, 1); c.fillRect(x0 + k * L / M + 1, Y(q.rho), L / M - 2, H - 5 - Y(q.rho)); });
+    const M = Math.max(12, Math.floor(L / 9)), startIdx = Math.max(0, i - M), R = S.readings.slice(startIdx, i);
+    const bw = L / M;
+    fvCv._bars = { x0, L, M, bw, startIdx, count: R.length };
+    R.forEach((q, k) => {
+      const bx = x0 + k * bw + 1, by = Y(q.rho), bh = H - 5 - by, wBar = Math.max(1, bw - 2);
+      const isSel = (startIdx + k) === selIdx;
+      c.fillStyle = ertColor(q.rho, isSel ? 1 : (selIdx >= 0 ? 0.62 : 1));
+      c.fillRect(bx, by, wBar, bh);
+      if(isSel){
+        c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+        c.strokeRect(bx - 0.5, by - 0.5, wBar + 1, bh + 1);
+        c.fillStyle = '#fde047';
+        c.beginPath(); c.arc(bx + wBar / 2, Math.max(5, by - 5), 3.2, 0, Math.PI * 2); c.fill();
+      }
+    });
+    if(!fvCv._pickBound){
+      fvCv._pickBound = true;
+      fvCv.style.cursor = 'pointer';
+      const pickAt = e => {
+        const b = fvCv._bars; if(!b || !b.count) return -1;
+        const [lx] = SCR.at(e, fvCv);
+        if(lx < b.x0 || lx > b.x0 + b.L) return -1;
+        const k = Math.floor((lx - b.x0) / b.bw);
+        return (k >= 0 && k < b.count) ? (b.startIdx + k) : -1;
+      };
+      fvCv.addEventListener('pointerdown', e => {
+        const idx = pickAt(e);
+        if(idx < 0) return;
+        window._fvSelIdx = (window._fvSelIdx === idx) ? -1 : idx;
+        requestAnimationFrame(drawFieldSide);
+      });
+      fvCv.addEventListener('pointermove', e => {
+        fvCv.style.cursor = pickAt(e) >= 0 ? 'pointer' : 'default';
+      });
+      fvCv.addEventListener('dblclick', () => { window._fvSelIdx = -1; requestAnimationFrame(drawFieldSide); });
+    }
   }
+  const showR = selIdx >= 0 ? S.readings[selIdx] : last;
+  const showQ = selIdx >= 0 ? showR : now;
+  const zLbl = (showR && typeof rhoZoneLabel === 'function') ? rhoZoneLabel(showR.rho) : '';
   put('fvPhase', S.checking ? 'فحص الأقطاب...' : !live ? (i >= n && n ? 'اكتمل المسح' : i ? 'متوقف' : 'في انتظار بدء المسح') : ph > 0 ? 'حقن موجب' : ph < 0 ? 'حقن سالب' : 'قياس بعد فصل التيار');
-  put('fvI', now ? (ph < 0 ? '−' : '') + now.i + ' mA' : '—'); put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks); put('fvQuad', now ? `A${now.a} B${now.b||'∞'} M${now.m} N${now.n||'∞'}` : '—');
-  put('fvRho', last ? last.rho + ' Ω·m' : '—'); put('fvV', last ? last.v + ' mV' : '—'); put('fvZ', last ? fmtD(last.z) : '—'); put('fvCnt', `${i}/${n}`);
+  put('fvI', showQ ? (selIdx < 0 && ph < 0 ? '−' : '') + showQ.i + ' mA' : '—');
+  put('fvTon', S.tonMs + ' ms'); put('fvStk', '×' + S.stacks);
+  put('fvQuad', showQ ? `A${showQ.a} B${showQ.b||'∞'} M${showQ.m} N${showQ.n||'∞'}` : '—');
+  put('fvRho', showR ? showR.rho + ' Ω·m' + (zLbl ? ` (${zLbl})` : '') : '—');
+  put('fvV', showR ? showR.v + ' mV' : '—');
+  put('fvZ', showR ? fmtD(showR.z) : '—');
+  put('fvCnt', selIdx >= 0 ? `#${selIdx + 1}/${n} ★` : `${i}/${n}`);
+  const rhoEl = document.getElementById('fvRho');
+  if(rhoEl) rhoEl.style.color = showR && selIdx >= 0 ? ertColor(showR.rho, 1) : '';
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
 function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
@@ -5778,10 +5825,22 @@ function updateCalReadout(){
   const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
 }
 
+window._miniHtIdx = 1;
+function cycleMiniHeight(){
+  const steps = [[60, '⏶ توسيع الشكل'], [42, '⚖️ 50/50'], [18, '⏷ توسيع الخريطة']];
+  window._miniHtIdx = ((window._miniHtIdx ?? 1) + 1) % steps.length;
+  const [pct, lbl] = steps[window._miniHtIdx];
+  setMiniHeightPct(pct);
+  const b = document.getElementById('ms-size-tog'); if(b) b.textContent = lbl;
+}
 function setMiniMode(m){
   S.miniMode = m;
-  document.getElementById('ms-2d').classList.toggle('on', m === '2d');
-  document.getElementById('ms-3d').classList.toggle('on', m === '3d');
+  const b = document.getElementById('ms-mode-tog');
+  if(b){
+    b.classList.toggle('on', true);
+    b.classList.toggle('btn-purp', m === '3d');
+    b.textContent = m === '3d' ? '🧊 مجسم 3D ⇄ 2D' : '📊 مقطع 2D ⇄ 3D';
+  }
   const mc = document.getElementById('miniSecCanvas');
   if(mc) mc.style.cursor = m === '2d' ? 'crosshair' : 'default';
   drawMiniSection();
@@ -6564,7 +6623,7 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
     redraw();
   };
   const applyCol = f => {
-    const c = Math.max(0.24, Math.min(0.76, +f || 0.50));
+    const c = Math.max(0.15, Math.min(0.85, +f || 0.50));
     if(box){
       box.style.setProperty('--fv-col', (c * 100).toFixed(1) + '%');
       box.style.setProperty('--fv-col-f', c.toFixed(3));
@@ -6583,28 +6642,48 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
   window._setFvPadTop = applyPadTop;
   try{
     const st = parseFloat(localStorage.getItem(KEY_TOP)); if(st >= 0.18 && st <= 0.75) apply(st);
-    const sc = parseFloat(localStorage.getItem(KEY_COL)); if(sc >= 0.24 && sc <= 0.76) applyCol(sc);
+    const sc = parseFloat(localStorage.getItem(KEY_COL)); if(sc >= 0.15 && sc <= 0.85) applyCol(sc);
     const spv = parseInt(localStorage.getItem(KEY_PT), 10); if(spv >= 6 && spv <= 260) applyPadTop(spv);
   }catch(_){}
-  const bindDrag = (el, onMove, onReset) => {
+  const bindDrag = (el, onMove, onReset, onStart) => {
     if(!el || !box) return;
-    let dragging = false;
-    el.addEventListener('pointerdown', e => { dragging = true; el.classList.add('drag'); el.setPointerCapture(e.pointerId); e.preventDefault(); });
-    el.addEventListener('pointermove', e => { if(dragging) onMove(e, box.getBoundingClientRect()); });
-    const stop = () => { dragging = false; el.classList.remove('drag'); };
+    let dragging = false, st = null;
+    el.addEventListener('pointerdown', e => {
+      dragging = true;
+      st = onStart ? onStart(e, box.getBoundingClientRect()) : null;
+      el.classList.add('drag');
+      el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', e => { if(dragging) onMove(e, box.getBoundingClientRect(), st); });
+    const stop = () => { dragging = false; st = null; el.classList.remove('drag'); };
     el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
     el.addEventListener('dblclick', onReset);
   };
   bindDrag(spTop, (e, r) => applyPadTop(e.clientY - r.top), () => applyPadTop(42));
-  bindDrag(sp, (e, r) => apply((e.clientY - r.top - padTop) / Math.max(120, r.height - padTop)), () => apply(0.40));
-  bindDrag(spCol, (e, r) => applyCol((e.clientX - r.left) / Math.max(120, r.width)), () => applyCol(0.50));
+  // Drag UP -> enlarge electrodes (fv-e) & shrink curves; Drag DOWN -> shrink electrodes & enlarge curves
+  bindDrag(sp,
+    (e, r, st) => apply(st.f + (st.y - e.clientY) / Math.max(120, r.height - padTop)),
+    () => apply(0.40),
+    (e) => ({ y: e.clientY, f: parseFloat(box.style.getPropertyValue('--fv-top-f')) || 0.40 })
+  );
+  // Drag RIGHT -> shrink injection & enlarge reading; Drag LEFT -> enlarge injection & shrink reading (RTL 1:1)
+  bindDrag(spCol,
+    (e, r) => { const rtl = getComputedStyle(box).direction === 'rtl'; applyCol((rtl ? (r.right - e.clientX) : (e.clientX - r.left)) / Math.max(120, r.width)); },
+    () => applyCol(0.50)
+  );
 })();
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
 function setTomoMode(m){
   S.tomoMode = m;
-  ['2d','3d'].forEach(k => { const b = document.getElementById('tm-' + k); if(b) b.classList.toggle('on', k === m); });
+  const b = document.getElementById('tm-mode-tog');
+  if(b){
+    b.classList.toggle('on', true);
+    b.classList.toggle('btn-purp', m === '3d');
+    b.textContent = m === '3d' ? '🧊 مجسم 3D ⇄ 2D' : '📊 مقطع 2D ⇄ 3D';
+  }
   const cp = document.getElementById('tmCutPanel'); if(cp) cp.style.display = m === '3d' ? 'flex' : 'none';
   drawTomoCanvas();
 }
@@ -8462,8 +8541,7 @@ function openModal(id){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
     b.innerHTML = `<div class="tomo-fill" style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
       <div class="row" style="flex-wrap:wrap;gap:5px">
-        <button id="tm-3d" onclick="setTomoMode('3d')" class="btn btn-purp ${S.tomoMode==='3d'?'on':''}">🧊 مجسم 3D</button>
-        <button id="tm-2d" onclick="setTomoMode('2d')" class="btn ${S.tomoMode==='2d'?'on':''}">📊 مقطع 2D</button>
+        <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D ⇄ 2D':'📊 مقطع 2D ⇄ 3D'}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
         <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
@@ -8499,10 +8577,7 @@ function openModal(id){
             <input id="tmAlpha" type="range" min="15" max="100" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('tmAlphav').textContent=this.value+'%';drawTomoCanvas();" style="width:100%">
             <small style="color:#94a3b8;font-weight:600">لرؤية الهدف بالداخل</small>
           </label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
-            <button type="button" class="btn" style="padding:2px 0;min-height:26px;font-size:10px" onclick="S.volAlpha=.56;document.getElementById('tmAlpha').value=56;document.getElementById('tmAlphav').textContent='56%';drawTomoCanvas();">👁️ شفاف</button>
-            <button type="button" class="btn" style="padding:2px 0;min-height:26px;font-size:10px" onclick="S.volAlpha=1;document.getElementById('tmAlpha').value=100;document.getElementById('tmAlphav').textContent='100%';drawTomoCanvas();">⬛ مصمت</button>
-          </div>
+          <button id="tmAlphaTog" type="button" class="btn" style="padding:3px 6px;min-height:28px;font-size:10.5px;width:100%" onclick="const solid=(S.volAlpha??0.56)<0.95;S.volAlpha=solid?1:0.56;const p=Math.round(S.volAlpha*100);const e=document.getElementById('tmAlpha'),v=document.getElementById('tmAlphav');if(e)e.value=p;if(v)v.textContent=p+'%';this.textContent=solid?'⬛ مصمت ⇄ شفاف':'👁️ شفاف ⇄ مصمت';drawTomoCanvas();">${(S.volAlpha!=null?S.volAlpha:0.56)<0.95?'👁️ شفاف ⇄ مصمت':'⬛ مصمت ⇄ شفاف'}</button>
           <button type="button" class="btn btn-gold" style="padding:4px 6px;min-height:30px;font-size:11px;margin-top:auto" onclick="S.volSliceX=1;S.volSliceY=1;S.volSliceZ=1;S.volAlpha=.56;['X','Y','Z'].forEach(a=>{const e=document.getElementById('tmCut'+a),v=document.getElementById('tmCut'+a+'v');if(e)e.value=100;if(v)v.textContent='100%';});const ae=document.getElementById('tmAlpha'),av=document.getElementById('tmAlphav');if(ae)ae.value=56;if(av)av.textContent='56%';drawTomoCanvas();">↺ الكل 100%</button>
         </div>
         <div style="flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden"><canvas id="tomoCanvas" style="width:100%;height:100%;display:block;cursor:${S.tomoMode==='2d'?'crosshair':'default'}"></canvas></div>
@@ -9160,6 +9235,10 @@ function openModal(id){
         <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px">
           <span>تباين التدرج (Gamma): <b id="colGamVal" style="color:#86efac">${cfg.gamma}</b></span>
           <input type="range" min="0.6" max="1.6" step="0.05" value="${cfg.gamma}" oninput="document.getElementById('colGamVal').textContent=this.value" onchange="COLOR_UI.setCfg({gamma:+this.value});openSettings('colors')" style="max-width:220px;flex:1">
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px">
+          <span>👁️ شفافية غلاف المجسم 3D (رؤية الهدف بالداخل): <b id="colVolAlphaVal" style="color:#fbbf24">${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}%</b></span>
+          <input type="range" min="15" max="100" step="1" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('colVolAlphaVal').textContent=this.value+'%';try{localStorage.setItem('ert_vol_alpha_v1',S.volAlpha.toFixed(2));}catch(_){}const te=document.getElementById('tmAlpha'),tv=document.getElementById('tmAlphav');if(te)te.value=this.value;if(tv)tv.textContent=this.value+'%';if(typeof drawMiniSection==='function')drawMiniSection();if(typeof drawTomoCanvas==='function')drawTomoCanvas();" style="max-width:220px;flex:1">
         </label>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:7px;align-items:center">
           <label style="font-size:12px">أقل مقاومة (Ω·m): <input type="number" min="1" max="5000" value="${cfg.minRho}" onchange="COLOR_UI.setCfg({minRho:+this.value});openSettings('colors')" style="width:76px"></label>
@@ -11771,6 +11850,46 @@ function dockSpread(place, fixed, W, H, T){
     p.forEach((v, i) => Object.assign(list[i], v));
   }
 }
+// Close any arrow-opened panel, drawer, or floating card when clicking/tapping anywhere outside it
+document.addEventListener('pointerdown', e => {
+  if(document.body.classList.contains('ui-edit-mode')) return;
+  const t = e.target;
+  if(!t || !t.closest) return;
+  if(t.closest('#oskPanel,#oskFab,.modal-bg.open,#aiSearchModal,#guardNote')) return;
+  // 1. DOCK panels (التحكم / المهام / طريقة الحقن)
+  if(typeof DOCK === 'object' && typeof dockOpen === 'function'){
+    Object.keys(DOCK).forEach(id => {
+      const p = document.getElementById(id);
+      if(!p || p.style.display === 'none') return;
+      const btnId = DOCK[id].btn;
+      if(t.closest('#' + id) || (btnId && t.closest('#' + btnId))) return;
+      dockOpen(id, false);
+    });
+  }
+  // 2. Side Control Drawer (#drawer)
+  const drw = document.getElementById('drawer');
+  if(drw && !drw.classList.contains('closed')){
+    if(!t.closest('#drawer,#drawerEdgeBtn,#drawerResizer,#btnLineToolsToggle')){
+      if(typeof toggleDrawer === 'function') toggleDrawer(true);
+    }
+  }
+  // 3. Floating Distance / Line Info Card (#floatBot)
+  const fb = document.getElementById('floatBot');
+  if(fb && !fb.classList.contains('min') && !t.closest('#floatBot')){
+    fb.classList.add('min');
+    if(typeof dockSync === 'function') setTimeout(dockSync, 40);
+  }
+  // 4. Floating Work Guide Card (#workGuideCard)
+  const wg = document.getElementById('workGuideCard');
+  if(wg && !wg.classList.contains('min') && !t.closest('#workGuideCard')){
+    wg.classList.add('min');
+  }
+  // 5. Expanded Header Extra Bar (#topHdr.expanded)
+  const th = document.getElementById('topHdr');
+  if(th && th.classList.contains('expanded') && !t.closest('#hdrExtra,#btnExpandHdr')){
+    th.classList.remove('expanded');
+  }
+}, true);
 function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
