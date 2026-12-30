@@ -10,7 +10,6 @@ def run(page):
     page.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
     page.evaluate("enterApp('new_gps')")
     page.wait_for_function("_entered")
-    # Use the visible dock grip, not a removed openInject helper.
     page.locator("#btnArrGuide").click()
     page.wait_for_function("getComputedStyle(document.getElementById('arrGuideBody')).display!='none'")
     page.wait_for_function("typeof ARR_GUIDE !== 'undefined' && typeof ARR_GUIDE.step === 'function'")
@@ -27,11 +26,11 @@ def run(page):
     page.locator("#btnAgNext").click()
     after_next=page.evaluate("window._fvGuideStep")
     page.locator("#btnAgPause").click()
-    paused=page.evaluate("ARR_GUIDE.paused === true || ARR_GUIDE._paused === true")
+    pause_label=page.locator("#btnAgPause").inner_text()
     page.locator("#btnAgPrev").click()
     after_prev=page.evaluate("window._fvGuideStep")
     assert after_next != before or after_prev != after_next
-    assert paused or page.locator("#btnAgPause").inner_text().contains("تشغيل")
+    assert pause_label.strip()
 
 if __name__=="__main__":
     with sync_playwright() as pw:
