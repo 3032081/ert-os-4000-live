@@ -9876,7 +9876,10 @@ function openModal(id){
     } else if(spg === 'keyboard_settings'){
       t.textContent = '⌨️ إعدادات لوحة المفاتيح (Windows 11)'; const ic = INPUT_UI.getCfg(); const kc = (window.OSK && OSK.getCfg) ? OSK.getCfg() : { mode:'full', theme:'dark', sound:true, suggest:true, autoCap:true, doubleSpace:true, hints:true, scale:100 };
       b.innerHTML = `<div class="card sky" style="gap:9px"><div class="card-h"><span>⌨️ لوحة مفاتيح Windows 11 داخل التطبيق</span><button type="button" class="btn btn-gold" style="padding:3px 10px;min-height:28px;font-size:11.5px" onclick="OSK.open()">⌨️ فتح اللوحة الآن</button></div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.oskEnabled ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskEnabled:this.checked})"> إظهار أيقونة لوحة المفاتيح عند فتح حقل قابل للتحرير</label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;font-size:12.5px">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" ${ic.oskEnabled ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskEnabled:this.checked})"> إظهار أيقونة لوحة المفاتيح عند التحرير</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" ${ic.oskAutoShow ? 'checked' : ''} onchange="INPUT_UI.setCfg({oskAutoShow:this.checked})"> فتح اللوحة تلقائياً عند لمس حقل نصي</label>
+        </div>
         <div class="grid2" style="gap:8px">
           <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>التخطيط الافتراضي:</span><select onchange="OSK.setCfg({mode:this.value})"><option value="full" ${kc.mode==='full'?'selected':''}>كامل (من الحافة للحافة)</option><option value="compact" ${kc.mode==='compact'?'selected':''}>مصغّر عائم (قابل للسحب)</option><option value="split" ${kc.mode==='split'?'selected':''}>منقسم للإبهامين</option><option value="numpad" ${kc.mode==='numpad'?'selected':''}>لوحة أرقام</option></select></label>
           <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>مظهر لوحة المفاتيح:</span><select onchange="OSK.setCfg({theme:this.value})"><option value="dark" ${kc.theme==='dark'?'selected':''}>Windows 11 داكن (Mica)</option><option value="light" ${kc.theme==='light'?'selected':''}>Windows 11 فاتح</option><option value="gold" ${kc.theme==='gold'?'selected':''}>ERT-4000 ذهبي فاخر</option></select></label>
@@ -9892,14 +9895,55 @@ function openModal(id){
           <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${kc.doubleSpace?'checked':''} onchange="OSK.setCfg({doubleSpace:this.checked})"> مسافتين ← نقطة تلقائية</label>
           <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${kc.hints?'checked':''} onchange="OSK.setCfg({hints:this.checked})"> تلميحات Shift والرموز</label>
         </div>
+      </div>
+      <div class="card gold" style="gap:9px;margin-top:8px">
+        <div class="card-h"><span>⚙️ خصائص لوحة المفاتيح (مثل Windows)</span></div>
+        <div class="grid2" style="gap:10px">
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>تأخير التكرار (Repeat delay): <b class="mono" style="color:#fde047">${ic.kbRepeatDelay||500} ms</b></span><input type="range" min="200" max="1000" step="50" value="${ic.kbRepeatDelay||500}" oninput="INPUT_UI.setCfg({kbRepeatDelay:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value+' ms'"><small style="color:#94a3b8;display:flex;justify-content:space-between"><span>قصير</span><span>طويل</span></small></label>
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>معدل التكرار (Repeat rate): <b class="mono" style="color:#fde047">${ic.kbRepeatRate||18} /ث</b></span><input type="range" min="2" max="30" step="1" value="${ic.kbRepeatRate||18}" oninput="INPUT_UI.setCfg({kbRepeatRate:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value+' /ث'"><small style="color:#94a3b8;display:flex;justify-content:space-between"><span>بطيء</span><span>سريع</span></small></label>
+        </div>
+        <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>سرعة وميض مؤشر الكتابة (Cursor blink rate): <b class="mono" style="color:#fde047">${ic.kbBlinkRate||530} ms</b></span><input type="range" min="200" max="1200" step="30" value="${ic.kbBlinkRate||530}" oninput="INPUT_UI.setCfg({kbBlinkRate:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value+' ms'"></label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;font-size:12.5px">
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.kbStickyKeys?'checked':''} onchange="INPUT_UI.setCfg({kbStickyKeys:this.checked})"> المفاتيح الثابتة (Sticky Keys)</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.kbToggleKeys?'checked':''} onchange="INPUT_UI.setCfg({kbToggleKeys:this.checked})"> نغمة Caps / Num Lock (Toggle Keys)</label>
+        </div>
+        <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>حقل اختبار الكتابة والتكرار:</span><input type="text" placeholder="اضغط باستمرار على أي مفتاح لاختبار السرعة والتكرار..." style="width:100%"></label>
         <div class="row" style="gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-gold" onclick="OSK.open()">⌨️ فتح بالحجم الكامل</button>
-          <button type="button" class="btn btn-sky" onclick="OSK.reset();INPUT_UI.setCfg({oskEnabled:true,oskLang:'ar',oskScale:100});openSettings('keyboard_settings')">↺ استعادة الإعدادات الافتراضية</button>
+          <button type="button" class="btn btn-sky" onclick="OSK.reset();INPUT_UI.resetKb();openSettings('keyboard_settings')">↺ استعادة الإعدادات الافتراضية</button>
         </div>
-        <p style="margin:0;color:#94a3b8;font-size:11px">تفتح افتراضياً بعرض الشاشة الكامل من الحافة للحافة مع زر «تصغير» وإيموجي وحافظة وإملاء صوتي ورموز (&123) وصفحات تشكيل عربية وأسهم وتكرار مستمر للحذف.</p></div>`;
+      </div>`;
     } else if(spg === 'mouse_settings'){
-      t.textContent = '🖱️ إعدادات الماوس'; const ic = INPUT_UI.getCfg();
-      b.innerHTML = `<div class="card gold"><div class="card-h"><span>🖱️ تحكم الماوس داخل التطبيق</span></div><label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>شكل وحجم المؤشر:</span><select onchange="INPUT_UI.setCfg({cursor:this.value})"><option value="default" ${ic.cursor==='default'?'selected':''}>عادي (افتراضي)</option><option value="large" ${ic.cursor==='large'?'selected':''}>كبير واضح</option><option value="cross" ${ic.cursor==='cross'?'selected':''}>صليب دقيق</option></select></label><label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><input type="checkbox" ${ic.soundClick ? 'checked' : ''} onchange="INPUT_UI.setCfg({soundClick:this.checked})"> صوت نقر خفيف</label><p style="margin:0;color:#cbd5e1">تؤثر هذه الخيارات على واجهة التطبيق فقط، ولا تغيّر إعدادات نظام التشغيل.</p><button type="button" class="btn btn-sky" onclick="INPUT_UI.setCfg({cursor:'default',soundClick:true});openSettings('mouse_settings')">↺ استعادة الافتراضى</button></div>`;
+      t.textContent = '🖱️ إعدادات الماوس (Windows 11)'; const ic = INPUT_UI.getCfg();
+      b.innerHTML = `<div class="card gold" style="gap:10px">
+        <div class="card-h"><span>🖱️ شكل وحجم مؤشر الماوس (Pointer Style & Size)</span><span class="mono" style="color:#7dd3fc">حجم: ${ic.cursorSize||1} / 5</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px">
+          ${[['default','أبيض (Windows)'],['dark','داكن عالي التباين'],['gold','ذهبي ERT-4000'],['inverted','أزرق سماوي'],['cross','صليب قياس دقيق']].map(([v,lbl]) => `<button type="button" class="btn${ic.cursor===v?' on':''}" onclick="INPUT_UI.setCfg({cursor:'${v}'});openSettings('mouse_settings')" style="font-size:12px">${lbl}</button>`).join('')}
+        </div>
+        <label style="font-size:12.5px;display:flex;flex-direction:column;gap:4px"><span>حجم المؤشر (Pointer size): <b class="mono" style="color:#fde047">${ic.cursorSize||1}</b></span><input type="range" min="1" max="5" step="1" value="${ic.cursorSize||1}" oninput="INPUT_UI.setCfg({cursorSize:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value"><small style="color:#94a3b8;display:flex;justify-content:space-between"><span>1 — عادي</span><span>3 — كبير</span><span>5 — عملاق</span></small></label>
+      </div>
+      <div class="card sky" style="gap:10px;margin-top:8px">
+        <div class="card-h"><span>⚡ السرعة والأزرار والتمرير (مثل Windows 11)</span></div>
+        <div class="grid2" style="gap:10px">
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>سرعة المؤشر (Pointer speed): <b class="mono" style="color:#fde047">${ic.pointerSpeed||10} / 20</b></span><input type="range" min="1" max="20" step="1" value="${ic.pointerSpeed||10}" oninput="INPUT_UI.setCfg({pointerSpeed:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value+' / 20'"><small style="color:#94a3b8;display:flex;justify-content:space-between"><span>بطيء</span><span>سريع</span></small></label>
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>أسطر التمرير في كل لفة: <b class="mono" style="color:#fde047">${ic.wheelLines||3}</b></span><input type="range" min="1" max="12" step="1" value="${ic.wheelLines||3}" oninput="INPUT_UI.setCfg({wheelLines:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value"></label>
+        </div>
+        <div class="grid2" style="gap:10px">
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>الزر الأساسي للماوس:</span><select onchange="INPUT_UI.setCfg({primaryBtn:this.value})"><option value="left" ${ic.primaryBtn!=='right'?'selected':''}>الزر الأيسر (افتراضي)</option><option value="right" ${ic.primaryBtn==='right'?'selected':''}>الزر الأيمن (لليد اليسرى)</option></select></label>
+          <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>سرعة النقر المزدوج: <b class="mono" style="color:#fde047">${ic.dblClickMs||500} ms</b></span><input type="range" min="200" max="800" step="50" value="${ic.dblClickMs||500}" oninput="INPUT_UI.setCfg({dblClickMs:+this.value});this.previousElementSibling.querySelector('b').textContent=this.value+' ms'"></label>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;font-size:12.5px">
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.ctrlLocate?'checked':''} onchange="INPUT_UI.setCfg({ctrlLocate:this.checked})"> إظهار دائرة تحديد المؤشر عند ضغط Ctrl</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.naturalScroll?'checked':''} onchange="INPUT_UI.setCfg({naturalScroll:this.checked})"> عكس اتجاه عجلة التمرير</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.hideOnType?'checked':''} onchange="INPUT_UI.setCfg({hideOnType:this.checked})"> إخفاء المؤشر أثناء الكتابة</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.soundClick?'checked':''} onchange="INPUT_UI.setCfg({soundClick:this.checked})"> صوت نقر خفيف</label>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold" onclick="INPUT_UI.showCtrlRing()">🎯 تجربة دائرة تحديد المؤشر</button>
+          <button type="button" class="btn btn-sky" onclick="INPUT_UI.resetMouse();openSettings('mouse_settings')">↺ استعادة الإعدادات الافتراضية</button>
+        </div>
+        <p style="margin:0;color:#94a3b8;font-size:11px">تُطبّق هذه الإعدادات فوراً داخل التطبيق وتحفظ تلقائياً دون تغيير إعدادات Windows الأصلية.</p>
+      </div>`;
     } else if(spg === 'backup_reset'){
       t.textContent = '💾 النسخ الاحتياطي وضبط المصنع';
       const bks = getDatedBackupsList();
@@ -13596,23 +13640,73 @@ window.BAT_UI = (() => {
 // ================= MOUSE & KEYBOARD SETTINGS =================
 window.INPUT_UI = (() => {
   const KEY = 'ert_os_input_cfg_v1';
-  let cfg = { oskEnabled:true, oskLang:'ar', oskScale:100, cursor:'default', soundClick:false };
+  const DEF = {
+    oskEnabled:true, oskLang:'ar', oskScale:100, oskAutoShow:false,
+    kbRepeatDelay:500, kbRepeatRate:18, kbBlinkRate:530, kbStickyKeys:false, kbToggleKeys:false,
+    cursor:'default', cursorSize:1, pointerSpeed:10, wheelLines:3, dblClickMs:500,
+    primaryBtn:'left', naturalScroll:false, ctrlLocate:true, hideOnType:false, pointerTrail:false, soundClick:false
+  };
+  let cfg = { ...DEF };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch(_){} };
+  let lastX = window.innerWidth / 2, lastY = window.innerHeight / 2;
+  const buildCursorStyle = () => {
+    let st = document.getElementById('ertCursorStyle');
+    if(!st){ st = document.createElement('style'); st.id = 'ertCursorStyle'; document.head.appendChild(st); }
+    const sz = Math.max(1, Math.min(5, Math.round(cfg.cursorSize || 1)));
+    const px = 20 + (sz - 1) * 7;
+    if(cfg.cursor === 'default' && sz === 1){ st.textContent = ''; return; }
+    if(cfg.cursor === 'cross'){
+      const hs = Math.round(px / 2);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22" stroke="#000" stroke-width="3.2"/><line x1="2" y1="12" x2="22" y2="12" stroke="#000" stroke-width="3.2"/><line x1="12" y1="2" x2="12" y2="22" stroke="#fde047" stroke-width="1.6"/><line x1="2" y1="12" x2="22" y2="12" stroke="#fde047" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="#38bdf8"/></svg>`;
+      st.textContent = `body,body *{cursor:url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hs} ${hs}, crosshair!important}`;
+      return;
+    }
+    const fillMap = { default:'#ffffff', large:'#ffffff', dark:'#0f172a', gold:'#fde047', inverted:'#38bdf8' };
+    const strokeMap = { default:'#0f172a', large:'#0f172a', dark:'#ffffff', gold:'#090d16', inverted:'#0f172a' };
+    const fill = fillMap[cfg.cursor] || '#ffffff';
+    const stroke = strokeMap[cfg.cursor] || '#0f172a';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24"><path d="M3 2 L3 20 L8.5 15 L12.5 22 L15 20.6 L11.1 13.8 L18.5 13.8 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+    st.textContent = `body,body *{cursor:url("data:image/svg+xml,${encodeURIComponent(svg)}") 3 2, auto!important}`;
+  };
+  const showCtrlRing = () => {
+    if(!cfg.ctrlLocate) return;
+    let ring = document.getElementById('ertCtrlRing');
+    if(!ring){
+      ring = document.createElement('div');
+      ring.id = 'ertCtrlRing';
+      ring.style.cssText = 'position:fixed;pointer-events:none;z-index:99999;border:2.5px solid #fde047;border-radius:50%;transform:translate(-50%,-50%);transition:width .38s ease-out,height .38s ease-out,opacity .38s ease-out;opacity:0';
+      document.body.appendChild(ring);
+    }
+    ring.style.transition = 'none';
+    ring.style.left = lastX + 'px'; ring.style.top = lastY + 'px';
+    ring.style.width = '96px'; ring.style.height = '96px'; ring.style.opacity = '1';
+    void ring.offsetWidth;
+    ring.style.transition = 'width .38s ease-out,height .38s ease-out,opacity .38s ease-out';
+    ring.style.width = '14px'; ring.style.height = '14px'; ring.style.opacity = '0';
+  };
   const apply = () => {
     document.body.classList.remove('cursor-large', 'cursor-cross');
-    if(cfg.cursor === 'large') document.body.classList.add('cursor-large');
-    else if(cfg.cursor === 'cross') document.body.classList.add('cursor-cross');
+    buildCursorStyle();
+    document.documentElement.style.setProperty('--mouse-speed', String(cfg.pointerSpeed || 10));
     const fab = document.getElementById('oskFab'), pnl = document.getElementById('oskPanel');
     if(fab && !cfg.oskEnabled) fab.classList.remove('show');
     if(pnl) pnl.style.zoom = (cfg.oskScale || 100) / 100;
     if(window.OSK && cfg.oskLang) OSK.setLang?.(cfg.oskLang);
   };
-  document.addEventListener('focusin', () => {
-    if(!cfg.oskEnabled){ const fab = document.getElementById('oskFab'); if(fab) fab.classList.remove('show'); }
+  document.addEventListener('pointermove', e => { lastX = e.clientX; lastY = e.clientY; if(cfg.hideOnType) document.body.style.cursor = ''; }, { passive:true });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Control') showCtrlRing();
+    if(cfg.kbToggleKeys && (e.key === 'CapsLock' || e.key === 'NumLock' || e.key === 'ScrollLock')){
+      try{ const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); setTimeout(() => { o.stop(); ac.close(); }, 60); }catch(_){}
+    }
+  });
+  document.addEventListener('focusin', e => {
+    if(!cfg.oskEnabled){ const fab = document.getElementById('oskFab'); if(fab) fab.classList.remove('show'); return; }
+    if(cfg.oskAutoShow && e.target && e.target.matches('input[type="text"],input[type="search"],textarea')) window.OSK?.open?.();
   }, true);
   setTimeout(apply, 120);
-  return { getCfg: () => ({...cfg}), setCfg: p => { Object.assign(cfg, p); save(); apply(); }, apply };
+  return { getCfg: () => ({...cfg}), setCfg: p => { Object.assign(cfg, p); save(); apply(); }, resetMouse: () => { Object.assign(cfg, { cursor:'default', cursorSize:1, pointerSpeed:10, wheelLines:3, dblClickMs:500, primaryBtn:'left', naturalScroll:false, ctrlLocate:true, hideOnType:false, pointerTrail:false, soundClick:false }); save(); apply(); }, resetKb: () => { Object.assign(cfg, { oskEnabled:true, oskLang:'ar', oskScale:100, oskAutoShow:false, kbRepeatDelay:500, kbRepeatRate:18, kbBlinkRate:530, kbStickyKeys:false, kbToggleKeys:false }); save(); apply(); }, apply, showCtrlRing };
 })();
 
 // ================= MCU LINK + TX/RX LED INDICATOR =================
