@@ -2347,7 +2347,27 @@ const ARR_GUIDE = (() => {
     spd = v; try{ localStorage.setItem(SPD_KEY, v); }catch(e){} const ago = ([n, i]) => t - (Math.min(i, SLOW) * slowMs() + Math.max(0, i - SLOW) * fast(n) + 1);
     t0 = ago(at[0]); L.forEach((c, i) => { c._t0 = ago(at[i + 1]); }); document.querySelectorAll('select[data-agspd]').forEach(e => { e.value = v; }); run();
   }
-  const speedSel = id => `<label class="ag-sp"><span>سرعة العرض:</span> <select id="${id}" data-agspd onchange="ARR_GUIDE.setSpeed(this.value)">${Object.keys(SPD).map(k => `<option value="${k}"${k === spd ? ' selected' : ''}>${SPD_LBL[k]}</option>`).join('')}</select></label>`;
+  const SND_KEY = 'ert_os_guide_sound_v1';
+  let sndOn = true; try{ const sv = localStorage.getItem(SND_KEY); if(sv === '0') sndOn = false; }catch(e){}
+  let _lastSnd = {};
+  const playStepSnd = (slot, k, idx, mv) => {
+    if(!sndOn || typeof SND === 'undefined' || !SND.fx || !SND.fx.elecStep) return;
+    const sig = `${k}|${idx}`;
+    if(_lastSnd[slot] === sig) return;
+    _lastSnd[slot] = sig;
+    const q = mv[idx], prev = idx > 0 ? mv[idx - 1] : null;
+    const g = q ? (G[q.of] || {}) : {};
+    let moved = 0;
+    if(prev && q){ for(let j = 0; j < 4; j++) if(prev[j] !== q[j]) moved++; }
+    try{ SND.fx.elecStep(!!g.swap, idx, moved || 1); }catch(_){}
+  };
+  const syncSndBtns = () => document.querySelectorAll('button[data-agsnd]').forEach(b => {
+    b.textContent = sndOn ? (typeof L10N !== 'undefined' ? L10N.txt('🔊 صوت') : '🔊 صوت') : (typeof L10N !== 'undefined' ? L10N.txt('🔇 كتم') : '🔇 كتم');
+    b.classList.toggle('btn-green', sndOn);
+    b.classList.toggle('btn-red', !sndOn);
+  });
+  const toggleSound = () => { sndOn = !sndOn; try{ localStorage.setItem(SND_KEY, sndOn ? '1' : '0'); }catch(e){} syncSndBtns(); if(sndOn && typeof SND !== 'undefined' && SND.fx?.elecStep) SND.fx.elecStep(false, 2, 2); };
+  const speedSel = id => `<label class="ag-sp"><span>سرعة العرض:</span> <select id="${id}" data-agspd onchange="ARR_GUIDE.setSpeed(this.value)">${Object.keys(SPD).map(k => `<option value="${k}"${k === spd ? ' selected' : ''}>${SPD_LBL[k]}</option>`).join('')}</select></label> <button type="button" data-agsnd class="btn ${sndOn ? 'btn-green' : 'btn-red'}" style="min-height:28px;padding:2px 9px;font-size:11.5px" onclick="ARR_GUIDE.toggleSound()" title="صوت حركة الأقطاب">${sndOn ? '🔊 صوت' : '🔇 كتم'}</button>`;
   const TAG = { WN:'wenner', DP:'dipole', SC:'schlum', GR:'gradient' }, m = v => Math.round(v), txt = {}, el = id => document.getElementById(id), nm = k => window.ERT_LIBRARY && ERT_LIBRARY.sci[k] || k;
   // Remote electrodes: twice L/20L minus L/41L of the longest reading is about 7.5% of it, and at thirty times about 5% (docs/science/k-depth.md)
   const longAM = (k, n = S.count) => arrayQuads(k, n).reduce((v, q) => Math.max(v, Math.abs(q.m - q.a)), 0);
@@ -2387,6 +2407,7 @@ const ARR_GUIDE = (() => {
   function draw(cv, k, ms){
     ms = Math.max(0, ms || 0); // the clock of the first frame can be a little behind
     const P = prepCanvas(cv); if(!P) return; const { ctx:c, W, H } = P, mv = steps(k), [i, f] = clock(mv.length, ms), of = mv[i].of, g = G[of], from = i && mv[i - 1].of === of ? mv[i - 1] : mv[i], ez = g.swap ? 1 : f * f * (3 - 2 * f);
+    playStepSnd(cv.id || cv.dataset.ag || k, k, i, mv);
     const far = mv[i].includes(0), x0 = far ? 58 : 22, px = (W - 2 * x0) / 13, X = v => x0 + (v - 1) * px, r = Math.max(8, Math.min(13, px * .42)), L = 'ABMN', WRD = [...L].map(ch => ROLE[ch][0]), ww = (c.font = '800 10.5px system-ui', Math.max(...WRD.map(t => c.measureText(t).width)) + 5), rows = Math.max(1, Math.min(4, Math.ceil(ww / px))), rank = [0, 1, 2, 3].map(j => mv[i][j] || (L[j] === 'B' ? -9 : 99)), row = j => rank.filter((v, n) => v < rank[j]).length % rows, y = r * 2 + 34 + rows * 12, at = j => { const v = mv[i][j]; return v ? X(from[j] + (v - from[j]) * ez) : L[j] === 'B' ? 16 : W - 16; };
     c.textAlign = 'center'; c.lineCap = 'round'; c.fillStyle = '#fde047'; c.font = '800 13px system-ui'; c.fillText(k === of ? nm(k) : `${nm(k)} • ${nm(of)}`, W / 2, 14); c.textAlign = 'left'; c.fillStyle = '#94a3b8'; c.font = '700 11px system-ui'; c.fillText(`${i + 1}/${mv.length}`, 6, 14); c.textAlign = 'center';
     c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(1) - 8, y); c.lineTo(X(14) + 8, y); c.stroke();
@@ -2608,7 +2629,7 @@ const ARR_GUIDE = (() => {
       L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, openPage, run, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -18323,6 +18344,17 @@ const SND = (() => {
     start(){ tone(330, .5, { to:880, g:.2, type:'sawtooth', a:.05 }); tone(440, .5, { to:1100, g:.2, type:'triangle', a:.05 }); },
     pulse(p){ const f = p > 0 ? 780 : 585; tone(f, .19, { g:.17, type:'square', to:f * .97 }); tone(f / 2, .22, { g:.26, type:'triangle' }); },
     probe(rc){ rc > 5 ? tone(300, .1, { g:.26, type:'square' }) : tone(rc >= 2 ? 800 : 1400, .07, { g:.26 }); },
+    elecStep(isSwap, stepIdx, moved){
+      if(cfg.mute || cfg.vol <= 0) return;
+      const base = 580 + ((stepIdx || 0) % 8) * 32;
+      if(isSwap){
+        tone(520, .035, { to:420, g:.16, type:'triangle', a:.003 });
+        tone(760, .042, { at:.045, to:620, g:.18, type:'sine', a:.004 });
+      } else {
+        tone(base, .032, { to:base * 0.72, g:.17 + Math.min(.06, (moved || 1) * .015), type:'triangle', a:.003 });
+        tone(base * 1.9, .022, { at:.012, to:base * 1.4, g:.09, type:'sine', a:.002 });
+      }
+    },
     done(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, .32, { at:i * .11, g:.22, type:'triangle' })); },
     ok(){ tone(784, .1, { g:.18 }); tone(1175, .16, { at:.08, g:.18 }); },
     warn(){ tone(440, .14, { g:.24, type:'square' }); tone(330, .2, { at:.17, g:.24, type:'square' }); },
@@ -57750,7 +57782,7 @@ const L10N = (() => {
   }
 })) Object.assign(OTHER[code],labels);
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
-  Object.assign(EN, {"🔍 بحث": "🔍 Search", "🤖 المساعد": "🤖 Assistant", "ابحث أو اسأل...": "Search or ask...", "إغلاق الويندوز / إعادة تشغيل / تحديث": "Windows Shut down / Restart / Update", "حالة اتصال الميكروكنترولر ولمبتي الإرسال والاستقبال TX / RX": "Microcontroller connection & TX / RX LED status", "إعدادات البطارية والطاقة": "Battery & Power Settings", "بحث ذكي في جميع الصفحات والأدوات": "Smart search across all pages & tools", "المساعد الذكي AI": "Smart AI Assistant", "شاشة كاملة / تصغير": "Fullscreen / Restore", "شاشة كاملة / تصغير (Windows)": "Fullscreen / Restore (Windows)", "(ق{})": "(E{})", "🛠️ أدوات الخريطة والمربع والعرض السريعة": "🛠️ Quick Map, Grid & Display Tools", "🗺️ تفعيل / إيقاف الخريطة": "🗺️ Toggle Map On / Off", "🔄 قلب الخريطة (العمق)": "🔄 Flip Map (Depth)", "▦ إعدادات المربع 3D": "▦ 3D Grid Settings", "🎨 تبديل نظام الألوان": "🎨 Switch Color Palette", "🔌 الاتصالات والجهاز": "🔌 Communications & Device", "💾 الملفات المحفوظة والتصدير": "💾 Saved Files & Export", "⊞ كامل المصفوفة": "⊞ Full Array", "منحنى المقاومات (Ω·m)": "Resistivity Curve (Ω·m)", "⏮ رجوع": "⏮ Prev", "تقدم ⏭": "Next ⏭", "تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة": "Decrease or increase visible curves & pulses", "تقليل العدد (توسيع النبضات)": "Decrease count (wider pulses)", "اكتب عدد القراءات والنبضات الظاهرة": "Enter visible readings & pulses count", "زيادة العدد": "Increase count", "إظهار منحنى المصفوفة بالكامل أو العرض الحالي": "Show full array curve or current window", "تحريك منحنى المقاومات ومنحنى الحقن معاً": "Scroll resistivity & injection curves together", "تحريك أعمدة القراءة": "Scroll reading bars", "الرجوع خطوة للخلف": "Step backward", "إيقاف مؤقت أو تشغيل العرض": "Pause or play animation", "التقدم خطوة للأمام": "Step forward", "طريقة المسح": "Survey Method", "مصدر الخريطة والصور القديمة": "Map Source & Historical Imagery", "تثبيت الموقع / متابعة بالبوصلة": "Lock Location / Follow Compass", "موازاة الخريطة مع الخط": "Align Map to Survey Line", "تدوير يسار (2D / 3D)": "Rotate Left (2D / 3D)", "تدوير يمين (2D / 3D)": "Rotate Right (2D / 3D)", "تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة": "Toggle Section Size: Expand / 50/50 / Expand Map", "تبديل تدرج الألوان": "Switch Color Gradient", "إعدادات الألوان وعدد الدرجات (5 إلى 64)": "Color settings & levels (5 to 64)", "اضغط للتصغير أو التكبير": "Click to collapse or expand", "تصغير / تكبير": "Collapse / Expand", "إخفاء": "Hide", "كبريتيدات/معادن موصلة": "Sulfides / Conductive Minerals", "تمعدن/عرق معدني": "Mineralization / Ore Vein", "تحول صخري/رطوبة": "Alteration / Moisture", "رمال صحراوية/حطام": "Desert Sand / Debris", "صخر متشقق": "Fractured Rock", "صخر مضيف/جاف": "Dry Host Rock", "عرق كوارتز": "Quartz Vein", "كوارتز/عرق ذهب": "Quartz / Gold Vein", "عرق ذهب حر/فراغ": "Free Gold Vein / Void", "ذهب وكوارتز / معادن": "Gold & Quartz / Minerals", "{} ({}%)": "{} ({}%)", "{}: {} ({}%)": "{}: {} ({}%)", "{} • {} ({})": "{} • {} ({})", "{} • {} • {}": "{} • {} • {}"});
+  Object.assign(EN, {"🔍 بحث": "🔍 Search", "🤖 المساعد": "🤖 Assistant", "ابحث أو اسأل...": "Search or ask...", "إغلاق الويندوز / إعادة تشغيل / تحديث": "Windows Shut down / Restart / Update", "حالة اتصال الميكروكنترولر ولمبتي الإرسال والاستقبال TX / RX": "Microcontroller connection & TX / RX LED status", "إعدادات البطارية والطاقة": "Battery & Power Settings", "بحث ذكي في جميع الصفحات والأدوات": "Smart search across all pages & tools", "المساعد الذكي AI": "Smart AI Assistant", "شاشة كاملة / تصغير": "Fullscreen / Restore", "شاشة كاملة / تصغير (Windows)": "Fullscreen / Restore (Windows)", "(ق{})": "(E{})", "🛠️ أدوات الخريطة والمربع والعرض السريعة": "🛠️ Quick Map, Grid & Display Tools", "🗺️ تفعيل / إيقاف الخريطة": "🗺️ Toggle Map On / Off", "🔄 قلب الخريطة (العمق)": "🔄 Flip Map (Depth)", "▦ إعدادات المربع 3D": "▦ 3D Grid Settings", "🎨 تبديل نظام الألوان": "🎨 Switch Color Palette", "🔌 الاتصالات والجهاز": "🔌 Communications & Device", "💾 الملفات المحفوظة والتصدير": "💾 Saved Files & Export", "⊞ كامل المصفوفة": "⊞ Full Array", "منحنى المقاومات (Ω·m)": "Resistivity Curve (Ω·m)", "⏮ رجوع": "⏮ Prev", "تقدم ⏭": "Next ⏭", "تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة": "Decrease or increase visible curves & pulses", "تقليل العدد (توسيع النبضات)": "Decrease count (wider pulses)", "اكتب عدد القراءات والنبضات الظاهرة": "Enter visible readings & pulses count", "زيادة العدد": "Increase count", "إظهار منحنى المصفوفة بالكامل أو العرض الحالي": "Show full array curve or current window", "تحريك منحنى المقاومات ومنحنى الحقن معاً": "Scroll resistivity & injection curves together", "تحريك أعمدة القراءة": "Scroll reading bars", "الرجوع خطوة للخلف": "Step backward", "إيقاف مؤقت أو تشغيل العرض": "Pause or play animation", "التقدم خطوة للأمام": "Step forward", "طريقة المسح": "Survey Method", "🔊 صوت": "🔊 Sound", "🔇 كتم": "🔇 Mute", "صوت حركة الأقطاب": "Electrode movement sound", "مصدر الخريطة والصور القديمة": "Map Source & Historical Imagery", "تثبيت الموقع / متابعة بالبوصلة": "Lock Location / Follow Compass", "موازاة الخريطة مع الخط": "Align Map to Survey Line", "تدوير يسار (2D / 3D)": "Rotate Left (2D / 3D)", "تدوير يمين (2D / 3D)": "Rotate Right (2D / 3D)", "تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة": "Toggle Section Size: Expand / 50/50 / Expand Map", "تبديل تدرج الألوان": "Switch Color Gradient", "إعدادات الألوان وعدد الدرجات (5 إلى 64)": "Color settings & levels (5 to 64)", "اضغط للتصغير أو التكبير": "Click to collapse or expand", "تصغير / تكبير": "Collapse / Expand", "إخفاء": "Hide", "كبريتيدات/معادن موصلة": "Sulfides / Conductive Minerals", "تمعدن/عرق معدني": "Mineralization / Ore Vein", "تحول صخري/رطوبة": "Alteration / Moisture", "رمال صحراوية/حطام": "Desert Sand / Debris", "صخر متشقق": "Fractured Rock", "صخر مضيف/جاف": "Dry Host Rock", "عرق كوارتز": "Quartz Vein", "كوارتز/عرق ذهب": "Quartz / Gold Vein", "عرق ذهب حر/فراغ": "Free Gold Vein / Void", "ذهب وكوارتز / معادن": "Gold & Quartz / Minerals", "{} ({}%)": "{} ({}%)", "{}: {} ({}%)": "{}: {} ({}%)", "{} • {} ({})": "{} • {} ({})", "{} • {} • {}": "{} • {} • {}"});
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k] });
     else { plain.set(k, EN[k]); const n = k.replace(num, '#'); if(n !== k && !numbered.has(n)) numbered.set(n, EN[k]); }
