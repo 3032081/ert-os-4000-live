@@ -7090,17 +7090,15 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   if(!tex){
   ctx.font = '800 ' + (detailed ? 13 : (compact ? 11 : 12)) + 'px Cairo,Segoe UI,sans-serif'; ctx.fillStyle = '#e2e8f0';
   ctx.textAlign = 'right';
-  const zt = compact ? 2 : 5;
   const calHz = S.calOn ? (pt + S.calZ * gh) : -999;
-  for(let i=0; i<=zt; i++){
-    const y = pt + gh*i/zt;
-    if(Math.abs(y - ys) < 13 || Math.abs(y - calHz) < 13) continue;
-    ctx.fillText((zE*i/zt).toFixed(1) + 'm', pl - 4, y + 4);
-  }
+  const num = v => +v.toFixed(1) + 'm', zs = metreScale(zE, gh, 15), stroke = (L, f) => { ctx.beginPath(); L.forEach(f); ctx.stroke(); };
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; stroke(zs.ticks, v => { const y = pt + gh * v / zE; ctx.moveTo(pl - 3, y); ctx.lineTo(pl, y); }); ctx.strokeStyle = '#e2e8f0'; stroke(zs.nums, v => { const y = pt + gh * v / zE; ctx.moveTo(pl - 6, y); ctx.lineTo(pl, y); });
+  zs.nums.forEach(v => { const y = pt + gh * v / zE; if(Math.abs(y - ys) < 13 || Math.abs(y - calHz) < 13) return; ctx.fillText(num(v), pl - 8, y + 4); });
   ctx.fillStyle = '#fde047'; ctx.fillText((S.mapSliceFrac*zE).toFixed(1) + '◀', pl - 4, ys + 3);
   ctx.textAlign = 'center'; ctx.fillStyle = '#cbd5e1';
-  const xt = detailed ? 8 : 4;
-  for(let i=0; i<=xt; i++){ const x = pl + gw*i/xt; ctx.fillText((Lm*i/xt).toFixed(1) + 'm', x, pt - 4); }
+  const xs = metreScale(Lm, gw, (Lm >= 100 ? 25 : 16.4) * (detailed ? 1.15 : 1), 40), xm1 = v => pl + gw * (S.flipLR ? 1 - v / Lm : v / Lm);
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; stroke(xs.ticks, v => { ctx.moveTo(xm1(v), pt - 3); ctx.lineTo(xm1(v), pt); }); ctx.strokeStyle = '#e2e8f0'; stroke(xs.nums, v => { ctx.moveTo(xm1(v), pt - 6); ctx.lineTo(xm1(v), pt); });
+  xs.nums.forEach((v, i) => { const end = i === xs.nums.length - 1, t = end ? num(v) : String(+v.toFixed(1)), w = ctx.measureText(end ? t + ' ' : t).width / 2; ctx.fillText(t, Math.max(w + 1, Math.min(W - w - 1, xm1(v))), pt - 7); }); // the unit once, at the end: so there is room for every metre
   ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(S.flipLR ? 'END ■' : '⚓ START', pl, pt + gh + (compact ? 13 : 16));
   ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + (compact ? 13 : 16));
   c._plot = { pl, pt, gw, gh };
@@ -7230,18 +7228,23 @@ function draw3DOn(c, interactive){
 const blockWidthM = () => 2 * Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * .12));
 // Length, width and depth in metres along the outer edges of the block, whichever way it is turned
 const sayTxt = t => typeof L10N === 'undefined' ? t : L10N.txt(t); // the last session is drawn before the languages are ready
+// A scale in whole metres for an edge of len px: a stroke at every metre, a number at every metre where there is room for it, else at every 2, 5, 10 … metres
+function metreScale(max, len, gap, last = gap * .9){
+  const nice = v => { const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }, px = len / max, st = max < 3 ? nice(gap / px) : Math.max(1, nice(gap / px)), tk = max < 3 ? st : px >= 2.6 ? 1 : nice(2.6 / px);
+  const to = (d, end) => { const v = []; for(let i = 0; i * d < max - end; i++) v.push(+(i * d).toFixed(3)); return v; };
+  return { ticks:to(tk, 1e-6), nums:[...to(st, last / px), max] };
+}
 function blockRulers(ctx, proj, BX, BY, BZ, Lm, zE, big, c, W){
   const mid = proj(0, 0, -BZ / 2), nearY = proj(0, -BY, -BZ).d < proj(0, BY, -BZ).d ? -BY : BY, nearX = proj(-BX, 0, -BZ).d < proj(BX, 0, -BZ).d ? -BX : BX, WM = blockWidthM();
   const posts = [[-BX, -BY], [BX, -BY], [BX, BY], [-BX, BY]].sort((a, b) => proj(a[0], a[1], -BZ / 2).x - proj(b[0], b[1], -BZ / 2).x), post = posts[nearX > 0 ? 0 : 3];
-  const nice = v => { const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
   c._rulers = [];
   ctx.save(); ctx.lineWidth = 1.2; ctx.textBaseline = 'middle';
   [['الطول (م)', Lm, '#7dd3fc', t => proj((S.flipLR ? 1 - 2 * t : 2 * t - 1) * BX, nearY, -BZ), 40], ['عرض الرسم (م)', WM, '#86efac', t => proj(nearX, (2 * t - 1) * BY, -BZ), 26], ['العمق (م)', zE, '#fde047', t => proj(post[0], post[1], -t * BZ), 19]].forEach(([name, max, col, at, gap], n) => {
     const a = at(0), b = at(1), len = Math.hypot(b.x - a.x, b.y - a.y); if(len < 24 || !(max > 0)) return;
     let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len; const m = at(.5); if((m.x - mid.x) * nx + (m.y - mid.y) * ny < 0){ nx = -nx; ny = -ny; }
-    const st = nice(max * gap / len), V = []; for(let v = 0; v < max - st * .7; v += st) V.push(v); V.push(max);
+    const { ticks, nums:V } = metreScale(max, len, gap);
     ctx.strokeStyle = ctx.fillStyle = col; ctx.font = (big ? '900 13px' : '900 11.5px') + ' Cairo,Segoe UI,sans-serif'; ctx.textAlign = Math.abs(nx) < .5 ? 'center' : nx < 0 ? 'right' : 'left';
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); V.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 6, q.y + ny * 6); }); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ticks.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 3, q.y + ny * 3); }); V.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 6, q.y + ny * 6); }); ctx.stroke();
     const out = Math.abs(nx) >= .5 && Math.abs(b.x - a.x) < 60 ? (nx > 0 ? Math.max(a.x, b.x) : Math.min(a.x, b.x)) : null; // an edge that runs away from the eye: its numbers stand outside the block
     V.forEach(v => { const q = at(v / max); if(n === 1 && v === 0) return; ctx.fillText(String(+v.toFixed(max < 10 ? 2 : 1)), (out ?? q.x) + nx * 10, q.y + ny * (Math.abs(nx) < .5 ? 14 : 10)); });
     ctx.font = '900 ' + (big ? 14 : 12) + 'px Cairo,Segoe UI,sans-serif'; ctx.textAlign = 'center'; const o = big ? 34 : 26;
