@@ -27,6 +27,7 @@ with sync_playwright() as pw:
         page.evaluate(f"COLOR_UI.setPal('{k}')"); c = page.evaluate("S.colorCfg"); own = page.evaluate("COLOR_PALS[S.colorPal].own"); rng = page.evaluate("COLOR_PALS[S.colorPal].range")
         lo, hi = page.evaluate("[Math.min(...S.readings.map(d => d.rho)), Math.max(...S.readings.map(d => d.rho))]")
         assert c['count'] == (own or [12])[0] and ([c['minRho'], c['maxRho']] == rng if rng else c['auto'] and abs(c['minRho'] - lo) <= 1 and abs(c['maxRho'] - hi) <= 1), (k, c, lo, hi)
+        page.evaluate("COLOR_UI.setCfg({count:40, blend:33, gamma:1.4, minRho:5, maxRho:900}); COLOR_UI.reset()"); assert page.evaluate("[S.colorPal, S.colorCfg]") == [k, c], ('default is that of the chosen system', k)
     for lang in ('ar', 'en', 'fr', 'es'):
         page.evaluate("l => { setLanguage(l); COLOR_UI.setPal('res2d'); openSettings('colors'); }", lang); page.wait_for_timeout(300); txt = page.inner_text('#palInfo'); assert '17' in txt and (lang == 'ar' or not any('\u0600' <= q <= '\u06ff' for q in txt)), (lang, txt)
         if lang == 'ar': assert page.evaluate("[...document.querySelectorAll('.col-row')].every(r => { const [t, i, v] = [...r.children].map(e => e.getBoundingClientRect()); return Math.abs(t.left - i.right) < 24 && Math.abs(i.left - v.right) < 24; })"), 'slider beside its words'
