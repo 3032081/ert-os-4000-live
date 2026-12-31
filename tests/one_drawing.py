@@ -1,4 +1,4 @@
-# The map and the drawing under it are one drawing: same measured ground, colours, lines, cuts and opacity, and they turn together
+# The map and the drawing under it are one drawing: same measured ground, colours, lines, cuts and opacity, and each turns and goes 2D / 3D by itself (owner, 2026-12-31)
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 bad = []
@@ -25,10 +25,10 @@ with sync_playwright() as pw:
     a = p.evaluate("(sectionTexture(), _secKey)"); do("S.calX1 = .2; S.calZ1 = .1; S.calX2 = .5; S.calZ2 = .6; S.calX = .4; drawMiniSection()"); ok('lines, start and end reach the map', p.evaluate("(sectionTexture(), _secKey)") != a)
     do("S.scanIdx = S.readings.length; setMiniMode('3d'); toggleMap3D()", 1300)
     y = p.evaluate("[S.rotY, S.rotX, map.getPitch(), map.getBearing(), S.azDeg]")
-    ok('the block turns with the map', abs(y[1] - (90 - y[2]) * 3.14159 / 180) < .02 and abs(y[0] - (90 - (y[4] - y[3])) * 3.14159 / 180) < .02, y)
-    do("map.jumpTo({ bearing:40 })"); z = p.evaluate('S.rotY'); ok('map turned 40°: the block too', abs(z - y[0] - (40 - y[3]) * 3.14159 / 180) < .02, (y[0], z))
-    do("S.rotY += .5; mapFromBlock()"); m = p.evaluate('map.getBearing()'); ok('block turned by hand: the map too', abs(m - 40 - 28.65) < 1, m)
-    ok('one mode for both', p.evaluate("(setUndergroundStyle('2d'), S.miniMode) === '2d' && (setMiniMode('3d'), S.ugStyle) === '3d'"))
+    ok('the map tilts, the block stays as it was', y[2] > 50 and y[1] == .12 and y[0] == 0, y)
+    do("map.jumpTo({ bearing:40 })"); z = p.evaluate('S.rotY'); ok('map turned 40°: the block stays', z == y[0], (y[0], z))
+    do("S.rotY += .5; drawMiniSection()"); m = p.evaluate('[map.getBearing(), map.getPitch()]'); ok('block turned by hand: the map stays', abs(m[0] - 40) < .01 and abs(m[1] - y[2]) < .01, m)
+    ok('each has its own mode', p.evaluate("(setMiniMode('2d'), S.ugStyle) === '3d' && (setUndergroundStyle('2d'), setMiniMode('3d'), S.ugStyle) === '2d' && (setUndergroundStyle('3d'), true)"))
     n = "(() => { drawGeoDepthOverlay(); const c = document.getElementById('geoDepthCanvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for(let i = 3; i < d.length; i += 16) if(d[i] > 40) n++; return n; })()"
     f = p.evaluate(n); do("S.volSliceX = .4; drawMiniSection()"); g = p.evaluate(n); ok('a cut of the block cuts it on the map', g < f * .8, (f, g))
     p.evaluate('S.volSliceX = 1'); f = p.evaluate(n); p.evaluate('S.volSliceZ = .4'); g = p.evaluate(n); ok('a cut of the depth too', g < f * .8, (f, g)); p.evaluate('S.volSliceZ = 1')

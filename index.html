@@ -190,7 +190,7 @@ const SCR = (() => {
   #oskFab{position:fixed;bottom:14px;inset-inline-end:14px;z-index:5100;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 100%);color:#fef08a;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.72);cursor:pointer;touch-action:manipulation;user-select:none}
   #oskFab.show{display:inline-flex}
   #oskFab:hover{background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);color:#050a14}
-  #oskPanel{position:fixed;left:0;right:0;bottom:0;z-index:5200;display:none;flex-direction:column;gap:5px;width:100vw;max-width:100vw;padding:8px 10px 10px;border-radius:12px 12px 0 0;background:rgba(32,32,32,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.12);border-bottom:none;box-shadow:0 -12px 44px rgba(0,0,0,.78);user-select:none;-webkit-user-select:none;direction:ltr;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+  #oskPanel{position:fixed;left:0;right:0;bottom:0;z-index:5200;display:none;flex-direction:column;gap:5px;width:100vw;max-width:100vw;padding:8px 10px 10px;border-radius:12px 12px 0 0;background:rgba(32,32,32,.97);border:1px solid rgba(255,255,255,.12);border-bottom:none;box-shadow:0 -12px 44px rgba(0,0,0,.78);user-select:none;-webkit-user-select:none;direction:ltr;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
   #oskPanel.show{display:flex}
   #oskPanel.theme-light{background:rgba(243,243,243,.97);border-color:rgba(0,0,0,.12);color:#111}
   #oskPanel.theme-gold{background:rgba(7,15,31,.98);border-color:rgba(251,191,36,.45);color:#fef3c7}
@@ -548,10 +548,17 @@ const SCR = (() => {
   .seg-bar{min-height:30px;width:100%;border-radius:7px;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;gap:0;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:800;scrollbar-width:thin;scrollbar-color:#38bdf8 #071022;background:#030812}
   .seg-bar::-webkit-scrollbar{height:5px}
   .seg-bar::-webkit-scrollbar-thumb{background:#38bdf8;border-radius:4px}
-  .seg-z{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 7px;border:0;white-space:nowrap;flex-shrink:0;line-height:1.15;min-width:86px;text-align:center;background:transparent;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .seg-z{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 7px;border:0;white-space:nowrap;flex:1 0 auto;line-height:1.15;min-width:86px;text-align:center;background:transparent;text-shadow:0 1px 2px rgba(0,0,0,.5)}
   .seg-z small{font-size:9px;font-weight:700;opacity:.94;direction:ltr;unicode-bidi:isolate}
   .seg-bar.few .seg-z{flex:1 1 0;min-width:0}
-  @media(min-width:1200px){#segBar .seg-z:first-child:nth-last-child(-n+12),#segBar .seg-z:first-child:nth-last-child(-n+12)~.seg-z{flex:1 1 0;min-width:0;white-space:normal;padding:1px 2px}} /* up to 12 colours are all in view on a computer; more slide */
+  /* The whole scale stands in the bar (segFit): names in two or three lines, or with many colours only the numbers that have room; the name is in the label of each colour */
+  .seg-bar.fit{overflow-x:hidden}
+  .seg-bar.fit .seg-z{flex:1 1 0;min-width:0;white-space:normal;padding:1px 2px}
+  .seg-bar.fit.tight .seg-z{font-size:9px;line-height:1.08}
+  .seg-bar.fit.nums .seg-z{overflow:visible;white-space:nowrap}
+  .seg-bar.fit.nums .seg-z>span{display:none}
+  .seg-bar.fit.nums .seg-z>small{visibility:hidden}
+  .seg-bar.fit.nums .seg-z.say>small{visibility:visible;width:0;display:flex;justify-content:center}
   .col-row{display:flex;align-items:center;gap:10px;font-size:12.5px;margin-top:6px}
   .col-row>span{width:300px;flex:0 0 auto}
   .col-row>input{width:240px;flex:0 1 240px;min-width:90px}
@@ -2389,7 +2396,7 @@ function toggleMapEnabled(){
 }
 // ================= ARRAY LAYOUT GUIDE =================
 // How each array is laid out, the polarity of each electrode, and what stays fixed while one operation goes deeper. One source for the
-// panel of its grip, the settings page, the books and the assistant. go = -1 left, 1 right. The moving drawing runs through every reading of the array on 14 stakes (steps).
+// panel of its grip, the settings page, the books and the assistant. go = -1 left, 1 right. The moving drawing runs through every reading of the array on the stakes of the survey, in its order (steps).
 const ARR_GUIDE = (() => {
   const all = { A:1, B:1, M:1, N:1 };
   const even = o => ({ fix:'', go:all, lay:[`${[...o].join(' ثم ')} بمسافات متساوية.`, `${[...o].join(', then ')}, equally spaced.`], op:['الأربعة تتحرك معًا. لزيادة العمق تكبر المسافات كلها بالتساوي.', 'All four move together. To go deeper all spacings grow equally.'] });
@@ -2403,20 +2410,22 @@ const ARR_GUIDE = (() => {
     reciprocal:{ fix:'AMNB', go:{}, swap:1, lay:['أماكن الأقطاب الأربعة لا تتغير.', 'The places of the four electrodes do not change.'], op:['كل قراءة تقاس مرتين: A وB يتبادلان الدور مع M وN.', 'Each reading is taken twice: A and B exchange roles with M and N.'] },
     full_matrix:{ lay:['أربع مصفوفات بالتتابع على الأوتاد نفسها.', 'Four arrays one after another on the same stakes.'], op:['أثناء المسح يعرض الرسم المصفوفة التي تقاس الآن.', 'During the survey the drawing shows the array being measured now.'] }
   };
-  // Every reading of the array on 14 stakes, places of A, B, M, N (0 = remote), in the order of the work: one operation goes deeper, then the
-  // set moves one stake along the line. x and z = place and median depth of the reading, of = its array
-  const NST = 14, _steps = {}, wide = q => Math.abs(q.m - q.n), BY = { schlum:q => [wide(q), q.m, q.lvl], dipole:q => [wide(q), q.b, q.lvl], gradient:q => [q.b - q.a, q.a, q.m], pole_dipole:q => [wide(q), q.tag === 'PDR', q.tag === 'PDR' ? -q.a : q.a, q.lvl], pole_pole:q => [q.a, q.m] };
+  // Every reading of the array, places of A, B, M, N (0 = remote), in the order in which the survey takes them and on its own stakes (24 at most: more
+  // cannot be told apart in the drawing): all of one depth along the line, then the next depth. x and z = place and median depth of the reading, of = its array
+  const NMAX = 24, _steps = {}, stakes = () => Math.max(4, Math.min(NMAX, S.count)), OF = { WN:'wenner', DP:'dipole', SC:'schlum', GR:'gradient' };
   function steps(k){
-    if(_steps[k]) return _steps[k]; const seen = {}, less = (p, q) => { for(let i = 0; i < p.length; i++) if(p[i] - q[i]) return p[i] - q[i]; return 0; };
-    if(k === 'full_matrix') return _steps[k] = ['wenner', 'dipole', 'schlum', 'gradient'].flatMap(steps).filter(q => !seen[q] && (seen[q] = 1));
-    const L = [...arrayQuads(k, NST)]; if(BY[k]) L.sort((p, q) => less(BY[k](p), BY[k](q)));
-    return _steps[k] = L.map(q => Object.assign([q.a, q.b, q.m, q.n], { of:k, x:q.x + 1, z:q.z }));
+    const n = stakes(), own = k === S.arr && n === S.count && S.readings.length, lim = n === S.count ? depthLimitM() / spM() : Infinity, was = _steps[k], sig = own ? S.readings : `${n}|${lim}`; // own = the readings of the survey themselves
+    if(was && was.sig === sig && was.len === (own ? S.readings.length : 0)) return was.L;
+    const to = (q, x, z) => Object.assign([q.a, q.b, q.m, q.n], { of:k === 'full_matrix' ? OF[q.arrTag || q.tag] || 'wenner' : k, x, z }), all = arrayQuads(k, n);
+    const L = own ? S.readings.map(q => to(q, q.x / spM() + 1, q.z / spM())) : (all.some(q => q.z <= lim) ? all.filter(q => q.z <= lim) : all).slice().sort((p, q) => (p.z - q.z) || (p.x - q.x)).map(q => to(q, q.x + 1, q.z));
+    _steps[k] = { sig, len:own ? S.readings.length : 0, L }; return L;
   }
   // Speed of the drawing, chosen by the user and kept on this device: ms for one reading; 'max' = the first 8 slowly, the rest within about 18 s. The finished shape stays for a while
   const SPD = { xslow:4000, slow:2500, mid:1500, fast:800, max:0 }, SPD_LBL = { xslow:'بطيء جدًا', slow:'بطيء', mid:'متوسط', fast:'سريع', max:'سريع جدًا' }, SPD_KEY = 'ert_os_guide_speed_v1';
   let spd = 'mid'; try{ const v = localStorage.getItem(SPD_KEY); if(Object.hasOwn(SPD, v)) spd = v; }catch(e){}
   const SLOW = 8, HOLD = 4000, slowMs = () => SPD[spd] || STEP, fast = n => SPD[spd] || Math.max(70, Math.min(450, 18000 / Math.max(1, n - SLOW))), runMs = n => Math.min(n, SLOW) * slowMs() + Math.max(0, n - SLOW) * fast(n);
-  function clock(n, ms){ if(still) return [n - 1, 1]; const t = ms % (runMs(n) + HOLD), a = SLOW * slowMs(); if(t >= runMs(n)) return [n - 1, 1]; const d = t < a || n <= SLOW ? slowMs() : fast(n), u = t < a || n <= SLOW ? t / slowMs() : SLOW + (t - a) / d, i = Math.min(n - 1, Math.floor(u)); return [i, Math.min(1, (u - i) * d / Math.min(Math.max(380, d * .3), d * .6))]; }
+  let pin = -1; // the reading of the survey of now, else -1
+  function clock(n, ms){ if(pin >= 0) return [Math.min(n - 1, pin), 1]; if(still) return [n - 1, 1]; const t = ms % (runMs(n) + HOLD), a = SLOW * slowMs(); if(t >= runMs(n)) return [n - 1, 1]; const d = t < a || n <= SLOW ? slowMs() : fast(n), u = t < a || n <= SLOW ? t / slowMs() : SLOW + (t - a) / d, i = Math.min(n - 1, Math.floor(u)); return [i, Math.min(1, (u - i) * d / Math.min(Math.max(380, d * .3), d * .6))]; }
   // another speed goes on from the reading of now
   function setSpeed(v){
     if(!Object.hasOwn(SPD, v)) return; const t = performance.now(), L = cards(), at = [[steps(steady().show).length, t - t0], ...L.map(c => [steps(c.dataset.ag).length, t - (c._t0 || t)])].map(([n, ms]) => [n, clock(n, Math.max(0, ms))[0]]);
@@ -2468,7 +2477,7 @@ const ARR_GUIDE = (() => {
   // What each electrode does in this array, in its order along the line; a remote one stands at its end. The reciprocal array exchanges the roles
   const ORD = { wenner:'AMNB', wenner_beta:'BAMN', wenner_gamma:'AMBN', schlum:'AMNB', dipole:'BAMN', gradient:'AMNB', pole_dipole:'BAMN', pole_pole:'BAMN', reciprocal:'AMNB' }, FAR = { pole_dipole:'B', pole_pole:'BN' }, FM = ['wenner', 'dipole', 'schlum', 'gradient'];
   const ROLE = { A:['حقن +', 'Injection +'], B:['حقن −', 'Injection −'], M:['قياس +', 'Measuring +'], N:['قياس −', 'Measuring −'] }, SWAP = { A:'M', B:'N', M:'A', N:'B' }, DOES = { far:['∞ بعيد وثابت', '∞ Remote and fixed'], fix:['▲ ثابت', '▲ Fixed'], go:['⇄ يتحرك', '⇄ Moves'] };
-  const roleOf = k => [...(ORD[k] || '')].map(c => ({ c, role:ROLE[c], then:G[k].swap ? ROLE[SWAP[c]] : null, does:(FAR[k] || '').includes(c) ? 'far' : G[k].fix.includes(c) ? 'fix' : 'go' }));
+  const roleOf = k => [...(ORD[k] || '')].map(c => ({ c, role:ROLE[c], then:G[k].swap ? ROLE[SWAP[c]] : null, does:(FAR[k] || '').includes(c) ? 'far' : 'go' }));
   const roles = k => k === 'full_matrix' ? FM.map(o => `<div class="ag-rn" data-raw>${nm(o)}</div>${roles(o)}`).join('') : `<div class="ag-r">${roleOf(k).map(o => `<div><b class="${o.c < 'C' ? 'c' : 'v'}" data-raw>${o.c}</b> <span>${o.role[0]}</span> ${o.then ? `<i data-raw>⇄</i> <span>${o.then[0]}</span>` : `<span class="${o.does === 'far' ? 'rm' : o.does === 'fix' ? 'fx' : 'mv'}">${DOES[o.does][0]}</span>`}</div>`).join('')}</div>`;
   const letters = t => [...t].join(', ') || '—', moves = g => 'ABMN'.split('').filter(c => g.go && g.go[c]).join('');
   let pick = '', t0 = 0, raf = 0, last = 0; const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 1100;
@@ -2484,11 +2493,11 @@ const ARR_GUIDE = (() => {
     ms = Math.max(0, ms || 0); // the clock of the first frame can be a little behind
     const P = prepCanvas(cv); if(!P) return; const { ctx:c, W, H } = P, mv = steps(k), [i, f] = clock(mv.length, ms), of = mv[i].of, g = G[of], from = i && mv[i - 1].of === of ? mv[i - 1] : mv[i], ez = g.swap ? 1 : f * f * (3 - 2 * f), pos = j => from[j] && mv[i][j] ? from[j] + (mv[i][j] - from[j]) * ez : mv[i][j], dx = from.x + (mv[i].x - from.x) * ez, dz = from.z + (mv[i].z - from.z) * ez; // the dot and the distances go with the electrodes
     playStepSnd(cv.id || cv.dataset.ag || k, k, i, mv);
-    const far = mv[i].includes(0), x0 = far ? 58 : 22, px = (W - 2 * x0) / 13, X = v => x0 + (v - 1) * px, r = Math.max(8, Math.min(13, px * .42)), L = 'ABMN', WRD = [...L].map(ch => ROLE[ch][0]), ww = (c.font = '800 10.5px system-ui', Math.max(...WRD.map(t => c.measureText(t).width)) + 5), rows = Math.max(1, Math.min(4, Math.ceil(ww / px))), rank = [0, 1, 2, 3].map(j => mv[i][j] || (L[j] === 'B' ? -9 : 99)), row = j => rank.filter((v, n) => v < rank[j]).length % rows, y = r * 2 + 34 + rows * 12, at = j => { const v = mv[i][j]; return v ? X(pos(j)) : L[j] === 'B' ? 16 : W - 16; };
+    const far = mv[i].includes(0), x0 = far ? 58 : 22, NS = stakes(), px = (W - 2 * x0) / (NS - 1), X = v => x0 + (v - 1) * px, r = Math.max(8, Math.min(13, px * .42)), L = 'ABMN', WRD = [...L].map(ch => ROLE[ch][0]), ww = (c.font = '800 10.5px system-ui', Math.max(...WRD.map(t => c.measureText(t).width)) + 5), rows = Math.max(1, Math.min(4, Math.ceil(ww / px))), rank = [0, 1, 2, 3].map(j => mv[i][j] || (L[j] === 'B' ? -9 : 99)), row = j => rank.filter((v, n) => v < rank[j]).length % rows, y = r * 2 + 34 + rows * 12, at = j => { const v = mv[i][j]; return v ? X(pos(j)) : L[j] === 'B' ? 16 : W - 16; };
     c.textAlign = 'center'; c.lineCap = 'round'; c.fillStyle = '#fde047'; c.font = '800 13px system-ui'; c.fillText(k === of ? nm(k) : `${nm(k)} • ${nm(of)}`, W / 2, 14); c.textAlign = 'left'; c.fillStyle = '#94a3b8'; c.font = '700 11px system-ui'; c.fillText(`${i + 1}/${mv.length}`, 6, 14); c.textAlign = 'center';
-    c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(1) - 8, y); c.lineTo(X(14) + 8, y); c.stroke();
-    for(let v = 1; v <= 14; v++){ c.fillStyle = '#475569'; c.beginPath(); c.arc(X(v), y, 3, 0, 7); c.fill(); }
-    if(far) L.split('').forEach((ch, j) => { if(!mv[i][j] && (ch === 'B' || k === 'pole_pole')){ const e = ch === 'B' ? X(1) - 8 : X(14) + 8, x = at(j); c.setLineDash([3, 5]); c.beginPath(); c.moveTo(x, y); c.lineTo(e, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#fdba74'; c.font = '900 15px system-ui'; c.fillText('∞', (x + e) / 2 + (ch === 'B' ? 5 : -5), y - 7); } });
+    c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(1) - 8, y); c.lineTo(X(NS) + 8, y); c.stroke();
+    for(let v = 1; v <= NS; v++){ c.fillStyle = '#475569'; c.beginPath(); c.arc(X(v), y, 3, 0, 7); c.fill(); }
+    if(far) L.split('').forEach((ch, j) => { if(!mv[i][j] && (ch === 'B' || k === 'pole_pole')){ const e = ch === 'B' ? X(1) - 8 : X(NS) + 8, x = at(j); c.setLineDash([3, 5]); c.beginPath(); c.moveTo(x, y); c.lineTo(e, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#fdba74'; c.font = '900 15px system-ui'; c.fillText('∞', (x + e) / 2 + (ch === 'B' ? 5 : -5), y - 7); } });
     // all readings of the array: faint = still to come, bright = measured, white = now
     const top = y + r + 40, kz = Math.min(px, (H - top - 8) / Math.max(...mv.map(q => q.z))), dot = (q, R, col) => { c.fillStyle = col; c.beginPath(); c.arc(X(q.x), top + q.z * kz, R, 0, 7); c.fill(); }, rd = Math.max(1.8, Math.min(3, px * .13));
     mv.forEach((q, j) => { if(j > i) dot(q, rd * .8, 'rgba(100,116,139,.5)'); }); mv.forEach((q, j) => { if(j < i || i === mv.length - 1) dot(q, rd, '#38bdf8'); }); dot({ x:dx, z:dz }, 4.5, '#fff');
@@ -2496,10 +2505,9 @@ const ARR_GUIDE = (() => {
     // distances between neighbouring electrodes, in units of the spacing a (exact metres shown in the trace box below)
     const nam = [0, 1, 2, 3].filter(j => mv[i][j]).sort((p, q) => mv[i][p] - mv[i][q]), fixd = j => (FIXD[of] || []).includes([L[nam[j]], L[nam[j + 1]]].sort().join('')), on = nam.map(j => mv[i][j]), yd = y + r + 24; c.lineWidth = 1; c.font = '800 11.5px system-ui';
     on.slice(1).forEach((v, j) => { const a = X(pos(nam[j])), b = X(pos(nam[j + 1])), d = v - on[j], t = (d === 1 ? '' : d) + 'a', w = Math.min((b - a) / 2 - 2, c.measureText(t).width / 2 + 3), mx = (a + b) / 2; c.strokeStyle = '#94a3b8'; c.beginPath(); [a, b].forEach(x => { c.moveTo(x, yd - 4); c.lineTo(x, yd + 4); }); if(b - a > 26){ c.moveTo(a, yd); c.lineTo(mx - w, yd); c.moveTo(mx + w, yd); c.lineTo(b, yd); } c.stroke(); c.fillStyle = g.swap ? '#fde68a' : fixd(j) ? '#fde047' : '#4ade80'; c.fillText(t, mx, yd + 4); });
-    const rev = k === 'pole_dipole' && mv[i][2] < mv[i][0];
     L.split('').forEach((ch, j) => {
       if(!mv[i][j] && ch === 'N' && k !== 'pole_pole') return;
-      const x = at(j), cur = j < 2, fix = g.fix.includes(ch) && !g.swap, go = (g.go[ch] || 0) * (rev ? -1 : 1), by = y + r + 4;
+      const x = at(j), cur = j < 2, fix = !g.swap && (!mv[i][j] || i > 0 && from[j] === mv[i][j]), go = g.swap ? 0 : Math.sign(mv[i][j] - from[j]), by = y + r + 4;
       c.fillStyle = cur ? '#ef4444' : '#38bdf8'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = fix ? '#fde047' : '#fff'; c.lineWidth = fix ? 3 : 1.5; c.stroke();
       c.fillStyle = '#060b16'; c.font = `900 ${Math.round(r * 1.2)}px system-ui`; c.fillText(ch, x, y + r * .43);
       c.fillStyle = cur ? '#fca5a5' : '#bae6fd'; c.font = '900 16px system-ui'; c.fillText(j % 2 ? '−' : '+', x, y - r - 4); { const wy = y - r - 19 - row(j) * 12, wx = Math.max(ww / 2, Math.min(W - ww / 2, x)); c.font = '800 10.5px system-ui'; if(row(j)){ c.strokeStyle = 'rgba(148,163,184,.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y - r - 17); c.lineTo(x, wy + 3); c.stroke(); } c.fillText(WRD[j], wx, wy); }
@@ -2516,9 +2524,9 @@ const ARR_GUIDE = (() => {
     const [i] = clock(mv.length, Math.max(0, ms || 0));
     const aM = spM(), totM = +((S.count - 1) * aM).toFixed(2), fmt = v => +(v).toFixed(2);
     const l = document.documentElement.lang || 'ar', u = l.startsWith('ar') ? 'م' : 'm';
-    const key = [k, S.count, aM, l].join('|');
+    const key = [k, S.count, aM, l, mv.length, pin >= 0].join('|');
     const of0 = mv[i].of, g0 = G[of0] || {}, farS = FAR[of0] || '';
-    const fixedLetters = [...(ORD[of0] || 'AMNB')].filter(c => (g0.fix || '').includes(c) || farS.includes(c));
+    const fixedLetters = [...(ORD[of0] || 'AMNB')].filter(c => farS.includes(c));
     const varLetters = [...(ORD[of0] || 'AMNB')].filter(c => !fixedLetters.includes(c));
     const L = 'ABMN';
     const buildRow = (idx) => {
@@ -2528,7 +2536,7 @@ const ARR_GUIDE = (() => {
         const j = L.indexOf(ch);
         if(j < 0) return '';
         const isFar = fS.includes(ch);
-        const isFix = (g.fix || '').includes(ch) && !g.swap;
+        const isFix = false;
         const pos = q[j] ? `${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})` : `${ch}=∞`;
         const col = isFar ? '#fdba74' : isFix ? '#fde047' : '#86efac';
         return `<span style="color:${col};font-weight:800" data-raw>${pos}</span>`;
@@ -2543,7 +2551,7 @@ const ARR_GUIDE = (() => {
       }
       return `<div class="ag-tr-row${idx===i?' now':''}" data-tri="${idx}"><span class="idx" data-raw>#${idx+1}</span><span class="mv-v" data-raw>${parts.join(' · ')}</span><span class="sp-v" data-raw>${spParts.join(' | ')}</span></div>`;
     };
-    if(_tr.key !== key || !host.querySelector('.ag-tr-log')){
+    if(_tr.key !== key || pin >= 0 && i < _tr.maxI || !host.querySelector('.ag-tr-log')){
       _tr.key = key; _tr.maxI = i; _tr.curI = i;
       const mults = [1,2,3,4].map(n => `<span class="ag-len${n===2?' hi':''}" data-raw>${n===1?'a':n+'a'} = ${fmt(n*aM)} ${u}</span>`).join('');
       const fixHtml = fixedLetters.length
@@ -2609,7 +2617,7 @@ const ARR_GUIDE = (() => {
   }
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
-  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
+  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div>${FAR[k] || FIXD[k] ? '' : `<div>${g.op[0]}</div>`}<div>الترتيب هنا هو ترتيب التشغيل نفسه: كل قراءات العمق الواحد على طول الخط، ثم العمق التالي.</div>${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
   let pageKey = '';
   const openPage = k => {
     pageKey = (k && G[k]) ? k : '';
@@ -2701,11 +2709,13 @@ const ARR_GUIDE = (() => {
     raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
     if(t - last < SCR.ms(33) - 4) return; last = t;
     const msP = paused ? pauseMs : Math.max(0, t - t0);
-    try{ if(p){ fill(); syncPauseBtn(); const sh = steady().show; draw(el('fvGuide'), sh, msP); updateTrace(sh, msP); }
-      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
+    try{ if(p){ fill(); syncPauseBtn(); pin = live(); const sh = pin >= 0 ? S.arr : steady().show; draw(el('fvGuide'), sh, msP); updateTrace(sh, msP); pin = -1; }
+      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ pin = -1; cancelAnimationFrame(raf); raf = 0; throw e; }
   }
+  // During the survey the panel shows the reading that is being injected now, not a demonstration of its own
+  const live = () => !paused && !pick && S.scanning && stakes() === S.count && S.scanIdx < S.readings.length ? S.scanIdx : -1;
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, nm, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, nm, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, stakes, live, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -3213,7 +3223,6 @@ map.on('load', () => {
 });
 
 map.on('move', () => {
-  if(S.miniMode === '3d') blockFromMap();
   if(!S._secMove) S._secMove = requestAnimationFrame(() => { S._secMove = 0; try{ drawMiniSection(); }catch(_){} }); // the electrodes of the section stay under those of the line
   const b = map.getBearing(), p = map.getPitch();
   const needle = document.getElementById('gCompassNeedle');
@@ -5807,6 +5816,7 @@ function arrayQuads(arr, count){
 // Settings are saved, not readings: an older file or session may hold another number of readings for the same settings
 const fitScanIdx = (idx, was) => { const n = S.readings.length, i = idx || 0; return !was || was === n ? Math.min(n, i) : i >= was ? n : Math.round(i / was * n); };
 
+const depthLimitM = () => Math.max(S.targetDepthM * 1.15, .6 * spM()); // readings deeper than this are not taken
 function rebuildSurvey(fitBounds=false){
   clearTimeout(rebuildSurvey.col); rebuildSurvey.col = setTimeout(() => { if(S.colorCfg && S.colorCfg.auto && !S.scanning) COLOR_UI.autoScale(); }, 60); // new readings: new limits of the colours
   const nNew = parseInt(document.getElementById('selCount').value, 10);
@@ -5835,7 +5845,7 @@ function rebuildSurvey(fitBounds=false){
   buildBentLine();
 
   const aM = spM(), totalLen = (S.count - 1) * aM, maxD = effDepth();
-  const depthLimit = Math.max(S.targetDepthM * 1.15, 0.6 * aM);
+  const depthLimit = depthLimitM();
   S.readings = [];
   const seen = new Set();
   let seq = 1;
@@ -6274,10 +6284,17 @@ function updateQualityBar(){
       const p = Math.round((c / tot) * 100);
       const lbl = rhoZoneLabel(rMid);
       return `<div class="seg-z" style="background:${bg};color:${fg};text-shadow:${sh}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small><span data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)}</span> Ω·m</small></div>`;
-    }).join('');
+    }).join(''); if(segEl.id === 'segBar') segFit(segEl);
   });
   REAL.sync();
 }
+// On a screen with room the bar never slides: every colour from the lowest to the highest resistivity is in view
+function segFit(el){
+  const n = el.children.length, W = el.clientWidth, w = W / Math.max(1, n), fit = n > 6 && W >= 640;
+  el.classList.toggle('fit', fit); el.classList.toggle('tight', fit && w < 105); el.classList.toggle('nums', fit && w < 70);
+  const k = Math.max(1, Math.ceil(78 / w)); if(fit && w < 70) [...el.children].forEach((c, i) => c.classList.toggle('say', i % k === Math.floor(k / 2) && (i + .5) * w > 36 && W - (i + .5) * w > 36));
+}
+if(window.ResizeObserver) document.querySelectorAll('#segBar').forEach(el => { let w = 0; new ResizeObserver(() => { if(el.clientWidth !== w){ w = el.clientWidth; segFit(el); } }).observe(el); });
 
 // ================= TARGET DEPTH PLANNER =================
 function maxReachM(){ return arrayQuads(S.arr, S.count).reach * spM(); } // median depth of the deepest reading
@@ -6327,23 +6344,18 @@ function setMapOpacity(v){
   document.getElementById('mapOpTxt').textContent = Math.round(S.mapOpacity * 100) + '%';
 }
 function setHeatOpacity(v){
-  S.heatAlpha = Math.max(0.05, Math.min(1, v / 100)); if(S.miniMode === '3d') window._setVolAlpha?.(S.heatAlpha);
+  S.heatAlpha = Math.max(0.05, Math.min(1, v / 100)); if(S.miniMode === '3d' || S.map3D) window._setVolAlpha?.(S.heatAlpha);
   document.getElementById('heatOpTxt').textContent = Math.round(S.heatAlpha * 100) + '%';
   drawAllMapLayers();
 }
 
 // ================= REAL GOOGLE-STYLE 3D MAP + UNDERGROUND FLIP =================
-// 2D / 3D is one choice: pressed on the map, on the lower drawing or in the studio, all three follow. Turning the map by hand changes only its angle
-function mapTo3D(on){
-  if(MAP_OFF || !map.easeTo || (map.getPitch() >= 20) === on) return;
-  if(!on && S.flipped){ toggleFlipUnderground(); return; }
-  map.easeTo({ pitch: on ? 62 : 0, bearing: typeof S.mapYaw === 'number' ? S.mapYaw : map.getBearing(), duration: 750 });
-}
+// The map and the block each have their own 2D / 3D and their own turning (owner, 2026-12-31): nothing pressed on one changes the other. The section under the map and the studio stay one choice
 function toggleMap3D(){
-  const go3d = MAP_OFF ? S.miniMode !== '3d' : map.getPitch() < 20, m = go3d ? '3d' : '2d';
+  const go3d = map.getPitch() < 20;
   const keepB = typeof S.mapYaw === 'number' ? S.mapYaw : map.getBearing();
   if(!go3d && S.flipped) toggleFlipUnderground(); else map.easeTo({ pitch: go3d ? 62 : 0, bearing: keepB, duration: 750 });
-  setMiniMode(m); showTomoMode(m);
+  if(go3d) setUndergroundStyle('3d');
   setStatus(go3d ? '🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة' : '🗺️ عودة للعرض المسطح 2D (مع الحفاظ على اتجاه الخريطة)');
 }
 function rotateMap3D(deg){
@@ -6437,7 +6449,7 @@ async function toggleCompassMode(forceLive){
   }, 600);
 }
 function setUndergroundStyle(m){
-  S.ugStyle = m; if(S.miniMode !== m) setMiniMode(m); // the map and the lower drawing are the same drawing
+  S.ugStyle = m; // what hangs under the tilted map; the drawing below has its own choice
   document.getElementById('gmUg-3d')?.classList.toggle('on', m === '3d');
   document.getElementById('gmUg-2d')?.classList.toggle('on', m === '2d');
   drawGeoDepthOverlay();
@@ -6485,7 +6497,7 @@ function drawGeoDepthOverlay(){
   }
 
   if(S.electrodes.length < 2 || !S.readings.length || S.scanIdx <= 0 || gridWhole()) return; // a whole square has its own slice on the map
-  const E = S.electrodes, N = E.length, pitchDeg = map.getPitch(), zE = effDepth(), three = S.miniMode === '3d';
+  const E = S.electrodes, N = E.length, pitchDeg = map.getPitch(), zE = effDepth(), three = S.ugStyle === '3d' && (S.flipped || pitchDeg > 17.5); // the map tilted: the block; flat: the section
   const mid = E[Math.floor(N / 2)], pA = map.project([mid.lon, mid.lat]), east10 = offsetLL(mid.lat, mid.lon, (map.getBearing() + 90) % 360, 10), pB = map.project([east10.lon, east10.lat]);
   const pxPerM = Math.max(0.02, Math.hypot(pB.x - pA.x, pB.y - pA.y) / 10), sinP = Math.sin(pitchDeg * Math.PI / 180);
   // Place on the line: u = 0 at the first electrode, 1 at the last, along the line as it was laid, also when it is bent
@@ -6497,7 +6509,7 @@ function drawGeoDepthOverlay(){
   const flip = u => S.flipLR ? 1 - u : u;
   if(three && t > .5){ // the block of the lower drawing, by the same function
     const half = blockWidthM() / 2, a = px(on(0)), b = px(on(1));
-    draw3DVolumeOn({}, false, { P, scale:Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2), at:(u, y, z) => { const q = beside(on(flip(u)), (S.flipLR ? -y : y) * half); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } });
+    draw3DVolumeOn({}, false, { P, ry:mapBlockYaw(), rx:Math.max(.05, Math.min(1.45, (90 - pitchDeg) * Math.PI / 180)), scale:Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2), at:(u, y, z) => { const q = beside(on(flip(u)), (S.flipLR ? -y : y) * half); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } });
   } else {
     const T = sectionTexture(), x1 = three ? Math.max(.15, Math.min(1, S.volSliceX ?? 1)) : 1, z0 = three ? 1 - Math.max(.2, Math.min(1, S.volSliceZ)) : 0, n = Math.max(2, Math.min(48, N - 1)), m = 3;
     ctx.save(); ctx.globalAlpha = three ? Math.max(.15, S.volAlpha ?? .56) : S.heatAlpha; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -6520,10 +6532,8 @@ function sectionTexture(){
   if(_secTex && _secKey === key && _secTex._of === S.readings) return _secTex;
   const c = _secTex || document.createElement('canvas'); c.width = 1000; c.height = 330; c._tex = true; draw2DSectionOn(c, false); c._of = S.readings; _secKey = key; return _secTex = c;
 }
-// The lower block and the tilted map turn together: whoever is moved takes the other with it
-const lineYaw = () => S.azDeg + (S.flipLR ? 180 : 0);
-function blockFromMap(){ if(MAP_OFF || !map.getBearing || map.getPitch() <= 15) return false; S.rotY = (90 - (lineYaw() - map.getBearing())) * Math.PI / 180; S.rotX = Math.max(.05, Math.min(1.45, (90 - map.getPitch()) * Math.PI / 180)); return true; }
-function mapFromBlock(){ if(MAP_OFF || !map.jumpTo || map.getPitch() <= 15) return; S.rotX = Math.min(S.rotX, 1.25); map.jumpTo({ bearing:lineYaw() - 90 + S.rotY * 180 / Math.PI, pitch:Math.max(18, Math.min(85, 90 - S.rotX * 180 / Math.PI)) }); S.mapYaw = map.getBearing(); }
+// How the block on the map is turned, from the map itself: only for what stands in front of what
+const mapBlockYaw = () => (90 - (S.azDeg + (S.flipLR ? 180 : 0) - map.getBearing())) * Math.PI / 180;
 
 // ================= DRAGGABLE UP/DOWN SPLITTER (MAP ↔ GEOMETRIC VIEW) =================
 function setMiniHeightPx(px){
@@ -6643,9 +6653,9 @@ window._setColOpt = (k, v) => {
   if(typeof drawMiniSection === 'function') drawMiniSection();
   if(typeof drawTomoCanvas === 'function') drawTomoCanvas();
 };
-function setMiniMode(m, all){ // all: the button was pressed, so the map and the studio follow
-  if(all){ mapTo3D(m === '3d'); showTomoMode(m); }
-  S.miniMode = m; S.ugStyle = m; ['3d', '2d'].forEach(k => document.getElementById('gmUg-' + k)?.classList.toggle('on', k === m)); if(m === '3d') blockFromMap();
+function setMiniMode(m, all){ // all: the button was pressed, so the studio follows
+  if(all) showTomoMode(m);
+  S.miniMode = m;
   const b = document.getElementById('ms-mode-tog');
   if(b){
     b.classList.toggle('on', true);
@@ -7161,7 +7171,7 @@ function draw3DVolumeOn(c, interactive, onMap){
   const xMinW = -BX, xMaxW = -BX + 2 * BX * sX;
   const yMinW = -BY + 2 * BY * yCut, yMaxW = BY;
   const zTopW = -BZ * zCut, zBotW = -BZ;
-  const cyw = Math.cos(S.rotY), syw = Math.sin(S.rotY), cp = Math.cos(S.rotX), sp = Math.sin(S.rotX);
+  const rY = onMap ? onMap.ry : S.rotY, rX = onMap ? onMap.rx : S.rotX, cyw = Math.cos(rY), syw = Math.sin(rY), cp = Math.cos(rX), sp = Math.sin(rX);
   const projRaw = (X, Y, Z) => {
     const x1 = X*cyw - Y*syw, y1 = X*syw + Y*cyw;
     const sy = -Z*cp - y1*sp, dz = y1*cp - Z*sp;
@@ -7606,7 +7616,7 @@ function attachSectionPointer(c, getMode, redraw){
     if(drag.mode === 'cal3d'){ c._tipShow = true; scheduleTipHide(2200); moveCal3D(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
     S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
-    drag = { mode:'rot', x: e.clientX, y: e.clientY }; mapFromBlock();
+    drag = { mode:'rot', x: e.clientX, y: e.clientY };
     requestAnimationFrame(redraw);
   });
   const end = () => {
@@ -7678,7 +7688,7 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
-function setTomoMode(m){ mapTo3D(m === '3d'); setMiniMode(m); showTomoMode(m); }
+function setTomoMode(m){ setMiniMode(m); showTomoMode(m); }
 function showTomoMode(m){
   S.tomoMode = m;
   const b = document.getElementById('tm-mode-tog');
@@ -13682,7 +13692,14 @@ window.UI_EDIT = (() => {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch(_){}
   if(!Array.isArray(state.hidden)) state.hidden = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(_){} };
-  const CONTAINERS = ['.hdr-row1', '.hdr-right', '#hdrStatusStack', '.hdr-acts', '#hdrSearchBox', '.g-ctrls .g-col', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3'];
+  const CONTAINERS = ['.hdr-row1', '.hdr-right', '#hdrStatusStack', '.hdr-acts', '#hdrSearchBox', '.g-ctrls .g-col', '#mapQuickBar', '#mapOff', '#drawer', '#botTaskbarBody', '#lineToolsBody', '#fieldActionBar', '#fieldActionBar .row', '#miniSec', '.mini-sec-h', '.mini-sec-h > div', '#segBar', 'footer', '.modal-b .grid2', '.modal-b .grid3', '.fab-btns', '#hdrExitStack', '.g-zoom-grp'];
+  // The item of the same group under the pointer: a group may hold smaller groups, so go up until it is one of its own
+  // The neighbour under the pointer. The buttons shake while they are arranged and there are gaps between them: then the nearest one within 16 px
+  const sibling = (e, el) => {
+    let o = document.elementFromPoint(e.clientX, e.clientY); while(o && !(o.dataset?.uiItem && o.parentNode === el.parentNode)) o = o.parentElement; if(o) return o !== el ? o : null;
+    const far = c => { const b = c.getBoundingClientRect(); return b.width ? Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)) : 1e9; };
+    const best = [...el.parentNode.children].filter(c => c.dataset?.uiItem).map(c => [far(c), c]).sort((p, q) => p[0] - q[0])[0]; return best && best[0] <= 16 && best[1] !== el ? best[1] : null;
+  };
   let active = false, selEl = null, dragEl = null, holdTimer = null, holdTick = null, holdStart = 0, barEl = null, tipEl = null, addEl = null;
 
   const itemKey = el => el.id || el.dataset.uiKey || '';
@@ -13743,7 +13760,7 @@ window.UI_EDIT = (() => {
       document.body.appendChild(addEl);
     }
   };
-  let _snap = null;
+  let _snap = null, _snapFab = null;
   const cloneState = s => JSON.parse(JSON.stringify({ orders: s.orders || {}, sizes: s.sizes || {}, hidden: s.hidden || [] }));
   const updateBar = () => {
     ensureChrome();
@@ -13756,7 +13773,7 @@ window.UI_EDIT = (() => {
   };
   const set = on => {
     const next = !!on;
-    if(next && !active) _snap = cloneState(state);
+    if(next && !active){ _snap = cloneState(state); _snapFab = window._fabOrder?.get(); }
     active = next;
     ensureChrome();
     applyLayout();
@@ -13764,7 +13781,7 @@ window.UI_EDIT = (() => {
     barEl.classList.toggle('show', active);
     if(!active){
       save();
-      _snap = cloneState(state);
+      _snap = cloneState(state); _snapFab = window._fabOrder?.get();
       if(selEl) selEl.classList.remove('ui-sel');
       selEl = null; dragEl = null;
       addEl.classList.remove('show');
@@ -13811,21 +13828,22 @@ window.UI_EDIT = (() => {
   document.addEventListener('pointermove', e => {
     if(!active || !dragEl) return;
     document.querySelectorAll('.ui-drag-over').forEach(x => x.classList.remove('ui-drag-over'));
-    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-ui-item]');
-    if(over && over !== dragEl && over.dataset.uiBox === dragEl.dataset.uiBox) over.classList.add('ui-drag-over');
+    const over = sibling(e, dragEl);
+    if(over) over.classList.add('ui-drag-over');
   }, true);
   document.addEventListener('pointerup', e => {
     if(!active || !dragEl) return;
-    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-ui-item]');
+    const over = sibling(e, dragEl);
     document.querySelectorAll('.ui-drag-over').forEach(x => x.classList.remove('ui-drag-over'));
-    if(over && over !== dragEl && over.dataset.uiBox === dragEl.dataset.uiBox){
+    if(over){
       const parent = dragEl.parentNode;
       const aNext = dragEl.nextSibling, bNext = over.nextSibling;
       if(aNext === over) parent.insertBefore(over, dragEl);
       else if(bNext === dragEl) parent.insertBefore(dragEl, over);
       else { parent.insertBefore(dragEl, bNext); parent.insertBefore(over, aNext); }
       const cid = dragEl.dataset.uiBox;
-      state.orders[cid] = [...parent.children].filter(c => c.dataset.uiKey).map(c => c.dataset.uiKey);
+      if(parent.matches('.fab-btns')) window._fabOrder?.save(); // this bar is dragged outside the edit mode too: one place keeps its order
+      else state.orders[cid] = [...parent.children].filter(c => c.dataset.uiKey).map(c => c.dataset.uiKey);
       save();
     }
     dragEl = null;
@@ -13861,7 +13879,7 @@ window.UI_EDIT = (() => {
   };
   const revert = () => {
     if(!_snap){ reset(); return; }
-    state = cloneState(_snap);
+    state = cloneState(_snap); if(_snapFab) window._fabOrder?.put(_snapFab);
     save();
     document.querySelectorAll('[data-ui-item]').forEach(el => {
       el.style.zoom = '';
@@ -13874,7 +13892,7 @@ window.UI_EDIT = (() => {
   const reset = () => {
     state = { orders:{}, sizes:{}, hidden:[] };
     try { localStorage.removeItem(KEY); } catch(_){}
-    window._resetFloatPositions?.();
+    window._resetFloatPositions?.(); window._fabOrder?.put(null);
     document.querySelectorAll('[data-ui-item]').forEach(el => { el.style.zoom = ''; el.classList.remove('ui-hidden-el','ui-sel'); });
     selEl = null; updateBar();
   };
@@ -13931,7 +13949,20 @@ window.OSK = (() => {
   let open = false, fab = null, panel = null, lastSpaceTs = 0, clipHist = ['ERT PRO AI 4000', 'Wenner', 'Dipole-Dipole'];
   let audioCtx = null, recog = null, listening = false;
   const isEditable = el => el && (el.matches('textarea,[contenteditable="true"]') || (el.matches('input') && !/^(checkbox|radio|range|color|file|button|submit|reset|hidden)$/i.test(el.type || 'text')));
-  const fire = el => { el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); };
+  // As with a real keyboard: «input» for every key, «change» once when the box is finished. A change for every letter built the whole survey again each time, and the keys felt slow
+  // A number waits for a short pause (depth, spacing and injection time calculate every reading again)
+  let dirty = null, numTm = 0;
+  const tell = el => el.dispatchEvent(new Event('input', { bubbles:true }));
+  const fire = el => { dirty = el; clearTimeout(numTm); if(el._oskNum === undefined) tell(el); else numTm = setTimeout(() => { if(dirty === el) tell(el); }, 450); };
+  const commit = () => {
+    const el = dirty; dirty = null; clearTimeout(numTm);
+    if(target?._oskNum !== undefined && target !== el) numBack(target);
+    if(!el) return; numBack(el); tell(el); el.dispatchEvent(new Event('change', { bubbles:true }));
+  };
+  // A number box throws away «1.» before the next digit comes, so a fraction could not be written: it is a text box while it is typed in
+  const numText = el => { if(el?.type !== 'number') return; const v = el.value; el._oskNum = v; el.type = 'text'; el.value = v; el.setSelectionRange(v.length, v.length); };
+  const numBack = el => { if(!el || el._oskNum === undefined) return; const v = el.value.replace(/[.\-]+$/, ''), was = el._oskNum; delete el._oskNum; el.type = 'number'; el.value = v; if(v && !el.value) el.value = was; };
+  const numOnly = t => t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[،,٫]/g, '.').replace(/[^0-9.\-]/g, '');
   const clickSound = () => {
     if(!cfg.sound) return;
     try {
@@ -13980,7 +14011,7 @@ window.OSK = (() => {
       document.addEventListener('keydown', e => {
         if(e.key === 'Escape' && panel.classList.contains('show')){
           e.preventDefault(); e.stopPropagation();
-          panel.classList.remove('show');
+          setOpen(false);
         }
       }, true);
       panel.addEventListener('pointerdown', e => { if(e.target.closest('.osk-k,.osk-tb-btn,.osk-sug,.osk-em')) e.preventDefault(); });
@@ -14012,6 +14043,7 @@ window.OSK = (() => {
   const insert = (txt, raw = false) => {
     clickSound();
     if(!target) return;
+    numText(target); if(target._oskNum !== undefined){ txt = numOnly(txt); if(!txt || txt === '.' && target.value.includes('.')) return; }
     if(txt === ' ' && cfg.doubleSpace && !raw){
       const now = Date.now();
       if(now - lastSpaceTs < 340 && !target.isContentEditable){
@@ -14040,7 +14072,7 @@ window.OSK = (() => {
     clickSound();
     if(!target) return;
     if(target.isContentEditable){ document.execCommand('delete'); return; }
-    const v = target.value || '';
+    numText(target); const v = target.value || '';
     try {
       const s = target.selectionStart ?? v.length, e = target.selectionEnd ?? v.length;
       if(s !== e){ target.value = v.slice(0, s) + v.slice(e); target.setSelectionRange?.(s, s); }
@@ -14070,7 +14102,8 @@ window.OSK = (() => {
       listening = true; recog.start(); render();
     } catch(_){ listening = false; render(); }
   };
-  const makeKey = (label, fn, cls = '', hint = '', repeatable = false) => {
+  // A key works when it is pressed, not when it is let go. late = keys that close the keyboard: they wait, so that the press does not reach what is under it
+  const makeKey = (label, fn, cls = '', hint = '', repeatable = false, late = false) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'osk-k' + (cls ? ' ' + cls : '');
     if(hint && cfg.hints){
@@ -14086,19 +14119,21 @@ window.OSK = (() => {
       b.addEventListener('pointerleave', stop);
       b.addEventListener('pointercancel', stop);
     } else {
-      b.addEventListener('click', fn);
+      let down = false;
+      if(!late) b.addEventListener('pointerdown', e => { if(e.button > 0) return; down = true; fn(); });
+      b.addEventListener('click', e => { if(down && e.detail){ down = false; return; } down = false; fn(); });
     }
     return b;
   };
   let sugBarEl = null;
   const renderSuggestions = () => {
     if(!sugBarEl) return;
-    sugBarEl.innerHTML = '';
-    if(!cfg.suggest) return;
+    if(!cfg.suggest){ sugBarEl.innerHTML = ''; sugBarEl._k = ''; return; }
     const val = (target && !target.isContentEditable ? target.value : '') || '';
     const lastWord = (val.split(/\s+/).pop() || '').trim();
     const pool = cfg.lang === 'ar' ? DICT_AR : DICT_EN;
     const list = lastWord ? pool.filter(w => w.toLowerCase().startsWith(lastWord.toLowerCase())).slice(0, 5) : pool.slice(0, 5);
+    const k = lastWord + '|' + list.join('|'); if(sugBarEl._k === k) return; sugBarEl._k = k; sugBarEl.innerHTML = ''; // the same words: nothing to draw again
     list.forEach(w => {
       const s = document.createElement('button');
       s.type = 'button'; s.className = 'osk-sug'; s.textContent = w;
@@ -14217,8 +14252,8 @@ window.OSK = (() => {
       });
       const br = document.createElement('div'); br.className = 'osk-row';
       br.appendChild(makeKey('⌫', backspace, 'fn num', '', true));
-      br.appendChild(makeKey('مسح', () => { if(target){ target.value = ''; fire(target); } }, 'fn'));
-      br.appendChild(makeKey('↵', () => { if(target?.tagName === 'TEXTAREA') insert('\n', true); else setOpen(false); }, 'ok'));
+      br.appendChild(makeKey('مسح', () => { if(target){ numText(target); target.value = ''; fire(target); } }, 'fn'));
+      br.appendChild(makeKey('↵', () => { if(target?.tagName === 'TEXTAREA') insert('\n', true); else setOpen(false); }, 'ok', '', false, true));
       wrap.appendChild(br);
       panel.appendChild(wrap);
       return;
@@ -14250,7 +14285,7 @@ window.OSK = (() => {
       if(ri === 2) row.appendChild(makeKey('Enter ↵', () => {
         if(target && target.tagName === 'TEXTAREA') insert('\n', true);
         else { if(target?.value) rememberClip(target.value); setOpen(false); }
-      }, 'ok'));
+      }, 'ok', '', false, true));
       if(ri === 3) row.appendChild(makeKey('⌫', backspace, 'fn wide', '', true));
       wrap.appendChild(row);
     });
@@ -14265,12 +14300,12 @@ window.OSK = (() => {
     bot.appendChild(makeKey('.', () => insert('.'), 'fn'));
     bot.appendChild(makeKey('←', () => move(-1), 'fn', '', true));
     bot.appendChild(makeKey('→', () => move(1), 'fn', '', true));
-    bot.appendChild(makeKey('✓ تم', () => setOpen(false), 'fn'));
+    bot.appendChild(makeKey('✓ تم', () => setOpen(false), 'fn', '', false, true));
     wrap.appendChild(bot);
     panel.appendChild(wrap);
   };
   const setOpen = v => {
-    ensure(); open = !!v;
+    ensure(); open = !!v; if(!open) commit();
     panel.classList.toggle('show', open);
     if(open){ render(); if(target) target.focus?.(); }
   };
@@ -14279,12 +14314,13 @@ window.OSK = (() => {
   document.addEventListener('focusin', e => {
     if(e.target.closest?.('#oskPanel,#oskFab')) return;
     if(isEditable(e.target)){
-      ensure(); target = e.target;
+      ensure(); if(target !== e.target) commit(); target = e.target;
       if(document.documentElement.lang && !document.documentElement.lang.startsWith('ar') && !open) cfg.lang = 'en';
       if(window.INPUT_UI?.getCfg?.().oskEnabled !== false) fab.classList.add('show');
     }
   });
-  document.addEventListener('focusout', () => {
+  document.addEventListener('focusout', e => {
+    if(e.target === dirty && !e.relatedTarget?.closest?.('#oskPanel,#oskFab')) setTimeout(() => { if(dirty === e.target && document.activeElement !== dirty) commit(); }, 0); // before a button that is pressed next reads the box
     setTimeout(() => {
       if(open) return;
       const ae = document.activeElement;
@@ -14889,6 +14925,7 @@ const HELP = (() => {
   function hide(){ clearTimeout(tm); clearTimeout(end); clearInterval(watch); shown = false; const e = document.getElementById('helpBubble'); if(e) e.classList.remove('show'); }
   function leave(){ hide(); if(cur && cur.e.getAttribute('aria-describedby') === 'helpBubble') cur.e.removeAttribute('aria-describedby'); cur = null; unmute(); }
   function show(){
+    if(document.body.classList.contains('ui-edit-mode')) return; // arranging the screen: a bubble would cover the place to drop on
     if(!cur || !cur.e.isConnected) return; const x = textOf(cur); if(!x || !x[1]) return;
     const e = box(), z = SCR.ui(), r = cur.e.getBoundingClientRect(), ar = lang() === 'ar';
     if(!r.width || r.bottom < 0 || r.top > innerHeight) return;
@@ -15991,6 +16028,8 @@ enableDragScroll(document.getElementById('hdrExtra'));
   const box = document.querySelector('#fieldActionBar .fab-btns');
   if(!box) return;
   const keyOf = el => el.id || el.dataset.i18n || el.getAttribute('onclick') || '';
+  [...box.children].forEach((c, i) => { c.dataset.uiKey = c.id || 'fab_' + i; }); // names for the edit mode, before any reordering
+  const first = [...box.children];
   const applyOrder = () => {
     try{
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -16008,12 +16047,13 @@ enableDragScroll(document.getElementById('hdrExtra'));
     }catch(_){}
   };
   window._resetFabOrder = () => { try{ localStorage.removeItem(KEY); }catch(_){} location.reload(); };
+  window._fabOrder = { save:saveOrder, get:() => ({ v:localStorage.getItem(KEY), els:[...box.children] }), put:o => { (o ? o.els : first).forEach(c => box.appendChild(c)); try{ if(o && o.v) localStorage.setItem(KEY, o.v); else localStorage.removeItem(KEY); }catch(_){} } };
   applyOrder();
 
   let active = null, moved = false, sx = 0, sy = 0, pid = null, suppressClick = false;
   box.addEventListener('dragstart', e => e.preventDefault());
   box.addEventListener('pointerdown', e => {
-    if(e.button > 0) return;
+    if(e.button > 0 || window.UI_EDIT?.isOn()) return;
     const btn = e.target.closest('button');
     if(!btn || btn.parentElement !== box) return;
     active = btn; moved = false; sx = e.clientX; sy = e.clientY; pid = e.pointerId;
@@ -22089,7 +22129,7 @@ const L10N = (() => {
     "متوسط الخطأ {}%.": "Misfit {}%.",
   });
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
-  Object.assign(EN, ARR_GUIDE.txt, { "شرح طرق المسح":"Survey methods guide","توزيع الأقطاب ومسار المسح والقيود":"Electrode layout, sequence and limitations", "⚠️ مساحة التخزين ممتلئة — نزل عملك غير المحفوظ في ملف ERT_Backup على جهازك": "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file", "سرعة العرض:": "Drawing speed:", "بطيء جدًا": "Very slow", "متوسط": "Medium", "سريع جدًا": "Very fast", "▲ ثابت": "▲ Fixed", "⇄ يتحرك": "⇄ Moves", "∞ بعيد وثابت": "∞ Remote and fixed", "حقن +": "Injection +", "حقن −": "Injection −", "قياس +": "Measuring +", "قياس −": "Measuring −", "المسافة الثابتة:": "Fixed distance:", "المسافة المتغيرة:": "Changing distance:", "ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.": "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.", "ثم ينتقل الترتيب ويتكرر حتى آخر الخط.": "Then the layout moves on and repeats to the end of the line.", "النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.": "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.", "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الحقن": "Injection method", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة حقن المصفوفات": "Injection methods of the arrays", "📐 طريقة حقن المصفوفات": "📐 Injection methods of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الحقن": "📐 Injection method", "📐 طريقة الحقن:": "📐 Injection method:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
+  Object.assign(EN, ARR_GUIDE.txt, { "شرح طرق المسح":"Survey methods guide","توزيع الأقطاب ومسار المسح والقيود":"Electrode layout, sequence and limitations", "⚠️ مساحة التخزين ممتلئة — نزل عملك غير المحفوظ في ملف ERT_Backup على جهازك": "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file", "سرعة العرض:": "Drawing speed:", "بطيء جدًا": "Very slow", "متوسط": "Medium", "سريع جدًا": "Very fast", "▲ ثابت": "▲ Fixed", "⇄ يتحرك": "⇄ Moves", "∞ بعيد وثابت": "∞ Remote and fixed", "حقن +": "Injection +", "حقن −": "Injection −", "قياس +": "Measuring +", "قياس −": "Measuring −", "المسافة الثابتة:": "Fixed distance:", "المسافة المتغيرة:": "Changing distance:", "ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.": "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.", "الترتيب هنا هو ترتيب التشغيل نفسه: كل قراءات العمق الواحد على طول الخط، ثم العمق التالي.": "The order here is that of the survey: all readings of one depth along the line, then the next depth.", "النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.": "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.", "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الحقن": "Injection method", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة حقن المصفوفات": "Injection methods of the arrays", "📐 طريقة حقن المصفوفات": "📐 Injection methods of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الحقن": "📐 Injection method", "📐 طريقة الحقن:": "📐 Injection method:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
@@ -23173,7 +23213,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Pendant le levé, le dessin montre le dispositif en cours de mesure.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 fois la plus grande distance A–M = 2000 m : erreur d’environ 7.5%. 30 fois = 3000 m : environ 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distance de B : au moins 5 fois la plus grande distance A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Puis la disposition avance et se répète jusqu’au bout de la ligne.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "L’ordre est celui du levé : toutes les mesures d’une même profondeur le long de la ligne, puis la profondeur suivante.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Points bleus : mesures déjà faites ; points pâles : mesures à venir, jusqu’à ce que la forme du dispositif soit complète.",
     "a is the distance between two stakes; 3a means three times that.": "a est la distance entre deux piquets ; 3a signifie trois fois cette distance.",
     "💬 Help bubbles": "💬 Bulles d’aide",
@@ -25290,7 +25330,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Durante el levantamiento, el dibujo muestra el arreglo que se mide ahora.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 veces la mayor distancia A–M = 2000 m: error de cerca de 7.5%. 30 veces = 3000 m: cerca de 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distancia de B: al menos 5 veces la mayor distancia A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Después la disposición avanza y se repite hasta el final de la línea.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "El orden es el del levantamiento: todas las lecturas de una misma profundidad a lo largo de la línea y luego la profundidad siguiente.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Los puntos azules son lecturas ya hechas; los tenues, las que faltan hasta completar la forma del arreglo.",
     "a is the distance between two stakes; 3a means three times that.": "a es la distancia entre dos estacas; 3a significa tres veces esa distancia.",
     "💬 Help bubbles": "💬 Globos de ayuda",
@@ -27404,7 +27444,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Während der Messung zeigt die Zeichnung die gerade gemessene Anordnung.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20-mal der größte Abstand A–M = 2000 m: Fehler etwa 7.5%. 30-mal = 3000 m: etwa 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Abstand von B: mindestens 5-mal der größte Abstand A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Dann rückt der Aufbau weiter und wiederholt sich bis zum Ende der Linie.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Die Reihenfolge ist die der Messung: alle Messwerte einer Tiefe entlang der Linie, dann die nächste Tiefe.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Blaue Punkte sind bereits gemessen, blasse stehen noch aus, bis die Form der Anordnung vollständig ist.",
     "a is the distance between two stakes; 3a means three times that.": "a ist der Abstand zwischen zwei Spießen; 3a bedeutet das Dreifache.",
     "💬 Help bubbles": "💬 Hilfeblasen",
@@ -29518,7 +29558,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Ölçüm sırasında çizim o anda ölçülen dizilimi gösterir.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "En uzun A–M mesafesinin 20 katı = 2000 m: hata yaklaşık 7.5%. 30 katı = 3000 m: yaklaşık 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B’nin uzaklığı: en uzun A–M mesafesinin en az 5 katı = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Sonra yerleşim ilerler ve hattın sonuna kadar tekrarlanır.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Sıra, ölçümdeki sıranın aynısıdır: hat boyunca bir derinliğin tüm okumaları, sonra bir sonraki derinlik.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Mavi noktalar alınmış okumalar, soluk noktalar ise dizilimin şekli tamamlanana kadar kalan okumalardır.",
     "a is the distance between two stakes; 3a means three times that.": "a iki kazık arasındaki mesafedir; 3a bunun üç katıdır.",
     "💬 Help bubbles": "💬 Yardım balonları",
@@ -31632,7 +31672,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "测量时，图中显示正在测量的装置。",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "最大 A–M 距离的 20 倍 = 2000 m：误差约 7.5%。30 倍 = 3000 m：约 5%。",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B 的距离：至少为最大 A–M 距离的 5 倍 = 500 m。",
-    "Then the layout moves on and repeats to the end of the line.": "然后整个排列向前移动，重复直到测线末端。",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "此处顺序与实际测量相同：先沿测线完成同一深度的全部读数，再测下一深度。",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "蓝点为已完成的读数，淡色点为尚未测量的读数，直到装置的形状完整。",
     "a is the distance between two stakes; 3a means three times that.": "a 是两个电极之间的距离，3a 表示其三倍。",
     "💬 Help bubbles": "💬 帮助气泡",
@@ -33749,7 +33789,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "測定中は、いま測定している電極配置を図に表示します。",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "最長の A–M 距離の 20 倍 = 2000 m: 誤差は約 7.5%。30 倍 = 3000 m: 約 5%。",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B までの距離: 最長の A–M 距離の 5 倍以上 = 500 m。",
-    "Then the layout moves on and repeats to the end of the line.": "その後、配置を移動しながら測線の終わりまで繰り返します。",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "順序は実際の測定と同じです。同じ深さの測定値を測線に沿ってすべて取り、次の深さへ進みます。",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "青い点は測定済み、薄い点は未測定で、電極配置の形が完成するまで続きます。",
     "a is the distance between two stakes; 3a means three times that.": "a は 2 本の電極棒の間隔で、3a はその 3 倍です。",
     "💬 Help bubbles": "💬 ヘルプの吹き出し",
@@ -35866,7 +35906,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "측정 중에는 지금 측정하는 전극배열을 그림에 표시합니다.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "가장 긴 A–M 거리의 20배 = 2000 m: 오차 약 7.5%. 30배 = 3000 m: 약 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B까지의 거리: 가장 긴 A–M 거리의 5배 이상 = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "그다음 배치가 이동하며 측선 끝까지 반복됩니다.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "순서는 실제 측정과 같습니다. 같은 깊이의 측정값을 측선을 따라 모두 얻은 뒤 다음 깊이로 넘어갑니다.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "파란 점은 측정한 값, 흐린 점은 남은 측정이며 전극배열의 모양이 완성될 때까지 이어집니다.",
     "a is the distance between two stakes; 3a means three times that.": "a는 전극봉 두 개 사이의 거리이고 3a는 그 세 배입니다.",
     "💬 Help bubbles": "💬 도움말 풍선",
@@ -37983,7 +38023,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Durante o levantamento, o desenho mostra o arranjo medido agora.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 vezes a maior distância A–M = 2000 m: erro de cerca de 7.5%. 30 vezes = 3000 m: cerca de 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distância de B: pelo menos 5 vezes a maior distância A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Depois a disposição avança e se repete até o fim da linha.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "A ordem é a mesma do levantamento: todas as leituras de uma profundidade ao longo da linha e depois a profundidade seguinte.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Os pontos azuis são leituras já feitas; os claros são as que faltam até completar a forma do arranjo.",
     "a is the distance between two stakes; 3a means three times that.": "a é a distância entre duas estacas; 3a significa três vezes essa distância.",
     "💬 Help bubbles": "💬 Balões de ajuda",
@@ -40100,7 +40140,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Durante il rilievo il disegno mostra la configurazione che si sta misurando.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 volte la massima distanza A–M = 2000 m: errore di circa 7.5%. 30 volte = 3000 m: circa 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distanza di B: almeno 5 volte la massima distanza A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Poi la disposizione avanza e si ripete fino alla fine della linea.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "L’ordine è quello del rilievo: tutte le letture di una profondità lungo la linea, poi la profondità successiva.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "I punti blu sono letture già fatte; quelli tenui mancano ancora, finché la forma della configurazione è completa.",
     "a is the distance between two stakes; 3a means three times that.": "a è la distanza tra due picchetti; 3a significa tre volte tanto.",
     "💬 Help bubbles": "💬 Fumetti di aiuto",
@@ -44164,7 +44204,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Tijdens de meting toont de tekening de opstelling die nu wordt gemeten.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 keer de grootste afstand A–M = 2000 m: fout ongeveer 7.5%. 30 keer = 3000 m: ongeveer 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Afstand van B: minstens 5 keer de grootste afstand A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Daarna schuift de opbouw op en herhaalt zich tot het einde van de lijn.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "De volgorde is die van de meting: alle metingen van één diepte langs de lijn, daarna de volgende diepte.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Blauwe punten zijn al gemeten; vage punten volgen nog, tot de vorm van de opstelling compleet is.",
     "a is the distance between two stakes; 3a means three times that.": "a is de afstand tussen twee pennen; 3a betekent drie keer zoveel.",
     "💬 Help bubbles": "💬 Hulpballonnen",
@@ -46300,7 +46340,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Podczas pomiaru rysunek pokazuje układ, który jest teraz mierzony.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 razy największa odległość A–M = 2000 m: błąd około 7.5%. 30 razy = 3000 m: około 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Odległość B: co najmniej 5 razy największa odległość A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Potem rozmieszczenie przesuwa się i powtarza do końca linii.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Kolejność jest taka jak w pomiarze: wszystkie odczyty jednej głębokości wzdłuż linii, potem następna głębokość.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Niebieskie punkty to wykonane odczyty; blade czekają, aż kształt układu będzie pełny.",
     "a is the distance between two stakes; 3a means three times that.": "a to odległość między dwoma palikami; 3a oznacza trzy razy tyle."
   }, id:{
@@ -46359,7 +46399,7 @@ const L10N = (() => {
     "📐 Injection methods of the arrays": "📐 Cara injeksi konfigurasi",
     "📐 Injection method": "📐 Cara injeksi",
     "📐 Injection method:": "📐 Cara injeksi:",
-    "Then the layout moves on and repeats to the end of the line.": "Lalu tata letak bergeser maju dan berulang sampai akhir lintasan.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Urutannya sama dengan survei: semua bacaan pada satu kedalaman di sepanjang lintasan, lalu kedalaman berikutnya.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Titik biru adalah bacaan yang sudah diambil; titik pudar masih menyusul, sampai bentuk konfigurasi lengkap.",
     "Save, open and export surveys": "Simpan, buka, dan ekspor survei",
     "Full report to print and send": "Laporan lengkap untuk dicetak dan dikirim",
@@ -49212,7 +49252,7 @@ const L10N = (() => {
     "Fixed distance:": "Стала відстань:",
     "Changing distance:": "Змінна відстань:",
     "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.": "Потім зйомка повторюється із ширшими парами (2a, потім 4a), щоб сягнути глибше.",
-    "Then the layout moves on and repeats to the end of the line.": "Потім розстановка зсувається далі й повторюється до кінця лінії.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Порядок такий самий, як під час зйомки: усі відліки однієї глибини вздовж лінії, потім наступна глибина.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Сині точки — уже зроблені вимірювання; бліді точки ще попереду, доки форма установки не стане повною.",
     "a is the distance between two stakes; 3a means three times that.": "a — відстань між двома кілками; 3a — утричі більша.",
     "Injection method": "Подача струму",
@@ -51326,7 +51366,7 @@ const L10N = (() => {
     "Fixed distance:": "Khoảng cách cố định:",
     "Changing distance:": "Khoảng cách thay đổi:",
     "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.": "Sau đó khảo sát lặp lại với các cặp rộng hơn (2a, rồi 4a) để xuống sâu hơn.",
-    "Then the layout moves on and repeats to the end of the line.": "Sau đó cách bố trí dời tiếp và lặp lại đến cuối tuyến.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Thứ tự giống như khi khảo sát: mọi số đo ở cùng một độ sâu dọc theo tuyến, rồi đến độ sâu tiếp theo.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Chấm xanh là số đo đã lấy; chấm mờ là số đo sắp tới, cho đến khi hình của hệ điện cực hoàn tất.",
     "a is the distance between two stakes; 3a means three times that.": "a là khoảng cách giữa hai cọc; 3a là gấp ba lần.",
     "Injection method": "Cách phát dòng",
@@ -53466,7 +53506,7 @@ const L10N = (() => {
     "Fixed distance:": "Σταθερή απόσταση:",
     "Changing distance:": "Μεταβαλλόμενη απόσταση:",
     "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.": "Στη συνέχεια η σάρωση επαναλαμβάνεται με πλατύτερα ζεύγη (2a, μετά 4a) για μεγαλύτερο βάθος.",
-    "Then the layout moves on and repeats to the end of the line.": "Στη συνέχεια η διάταξη μετακινείται και επαναλαμβάνεται έως το τέλος της γραμμής.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Η σειρά είναι ίδια με της σάρωσης: όλες οι μετρήσεις ενός βάθους κατά μήκος της γραμμής και μετά το επόμενο βάθος.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Οι μπλε κουκκίδες είναι μετρήσεις που έχουν ληφθεί· οι αχνές είναι όσες απομένουν, έως ότου ολοκληρωθεί το σχήμα της διάταξης.",
     "a is the distance between two stakes; 3a means three times that.": "Το a είναι η απόσταση μεταξύ δύο πασσάλων· 3a σημαίνει τρεις φορές αυτή.",
     "Injection method": "Μέθοδος έγχυσης",
@@ -54947,7 +54987,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Во время съёмки рисунок показывает измеряемую сейчас установку.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 наибольших расстояний A–M = 2000 m: погрешность около 7.5%. 30 = 3000 m: около 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Расстояние до B: не менее 5 наибольших расстояний A–M = 500 m.",
-    "Then the layout moves on and repeats to the end of the line.": "Затем расстановка сдвигается и повторяется до конца линии.",
+    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Порядок тот же, что при съёмке: все отсчёты одной глубины вдоль линии, затем следующая глубина.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Синие точки — выполненные измерения, бледные — оставшиеся, пока форма установки не станет полной.",
     "a is the distance between two stakes; 3a means three times that.": "a — расстояние между двумя электродами; 3a означает втрое больше.",
     "💬 Help bubbles": "💬 Всплывающие подсказки",
