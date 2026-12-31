@@ -10,7 +10,7 @@ window.ERT_BOOKS = window.ERT_BOOKS || {};
 // ---------- Suggestion #1: Worked Case Studies & University Labs ----------
 window.ERT_BOOKS.universityLabsBook = function(ctx){
   const { T } = ctx;
-  return T(`## 1. مجلد المشاريع والتجارب المحلولة للجامعات (Worked Case Studies & Labs)
+  const base = T(`## 1. مجلد المشاريع والتجارب المحلولة للجامعات (Worked Case Studies & Labs)
 يضم هذا المجلد **6 دراسات حالة تطبيقية كاملة** مع الحسابات الرقمية التفصيلية و**أسئلة امتحان عملي محلولة**، لتدريب طلاب الجيوفيزياء والهندسة الجيوتقنية.
 
 ### الدراسة 1: كشف كهف / فراغ هوائي تحت سطح الحجر الجيري
@@ -86,6 +86,33 @@ This volume provides **6 complete worked case studies** with numerical derivatio
 | **Q3:** \`R_fwd=10.0 Ω\`, \`R_rec=10.4 Ω\`. Acceptable? | Reciprocal error \`= 3.92%\` (acceptable \`< 5%\`). |
 | **Q4:** Why \`L1\` for voids and \`L2\` for aquifers? | \`L1\` preserves sharp boundaries; \`L2\` models smooth gradual strata. |
 | **Q5:** Stacks required to cut random noise by 4×? | \`N = 16\` (\`1/√16 = 1/4\`). |`);
+  const QZ = [
+    ['ما هو المعامل الهندسي K لمصفوفة Wenner-Alpha بتباعد a؟', 'What is the geometric factor K for Wenner-Alpha with spacing a?', ['πa', '2πa', '4πa', 'πa/2'], 1, 'K = 2πa'],
+    ['أي عكس رياضي يُفضّل لكشف الكهوف والفراغات الحادة؟', 'Which inversion constraint is preferred for sharp caves/voids?', ['L2 Smooth', 'L1 Robust (Blocky)', 'IDW', 'Linear'], 1, 'L1 preserves sharp resistivity boundaries.'],
+    ['كم مرة يجب تكرار القياس (Stacking) لخفض الضوضاء العشوائية للنصف؟', 'How many stacks cut random noise in half?', ['2', '4', '8', '16'], 1, 'σ ∝ 1/√N → √4 = 2.'],
+    ['ما هو الحد المقبول عادةً لخطأ المعاملة بالمثل Reciprocal %؟', 'What reciprocal error threshold is normally acceptable?', ['< 5%', '< 25%', '< 50%', '< 80%'], 0, '< 2% excellent, < 5% acceptable.'],
+    ['أي مصفوفة تعطي أعلى نسبة إشارة إلى ضوضاء (SNR) للطبقات الأفقية؟', 'Which array offers the highest SNR for flat strata?', ['Dipole-Dipole', 'Wenner-Alpha', 'Pole-Dipole', 'Cross-hole'], 1, 'Wenner-Alpha has the slowest signal decay.'],
+    ['ما هي مقاومة الإنهاء القياسية على طرفي خط RS-485؟', 'Standard end termination resistor on RS-485?', ['50 Ω', '75 Ω', '120 Ω', '1000 Ω'], 2, '120 Ω at both ends of the bus.'],
+    ['ما هو زمن دورة شبكة الكهرباء 50Hz لتقليل التشويش المنتظم؟', 'Period of a 50 Hz mains cycle for noise rejection?', ['10 ms', '16.7 ms', '20 ms', '50 ms'], 2, '1 / 50 Hz = 20 ms.'],
+    ['في وضع Pole-Pole كم يجب أن يكون بُعد القطب البعيد تقريبًا؟', 'Recommended remote electrode distance in Pole-Pole?', ['2×', '5×', '20–30×', '1×'], 2, '20× ≈ 7.5% error; 30× ≈ 5% error.'],
+    ['متى تُعتبر قناة الاتصال متصلة فعليًا في نافذة الاتصالات؟', 'When is a comms channel marked truly live?', ['At port open', 'After genuine RX bytes', 'After timeout', 'Always'], 1, 'Only after real received bytes (gotRx).'],
+    ['هل يُمسح قفل العطل FAULT_LATCHED تلقائيًا بعد إعادة التشغيل؟', 'Does FAULT_LATCHED auto-clear after reboot?', ['Yes', 'No — manual PIN reset required', 'After 5 min', 'In simulation'], 1, 'Never auto-cleared; requires manual 3-step PIN reset.']
+  ];
+  window._ertQuizGrade = () => {
+    let ok = 0;
+    QZ.forEach((q, i) => {
+      const sel = document.querySelector(`input[name="ertq_${i}"]:checked`);
+      const fb = document.getElementById(`ertqf_${i}`);
+      if(!fb) return;
+      if(!sel){ fb.textContent = '—'; fb.style.color = '#94a3b8'; return; }
+      if(+sel.value === q[3]){ ok++; fb.textContent = '✅ ' + q[4]; fb.style.color = '#4ade80'; }
+      else { fb.textContent = '❌ ' + q[4]; fb.style.color = '#f87171'; }
+    });
+    const out = document.getElementById('ertQuizScore');
+    if(out){ out.textContent = `${T('النتيجة:', 'Score:')} ${ok} / ${QZ.length} (${Math.round(ok / QZ.length * 100)}%)`; out.style.color = ok >= 8 ? '#4ade80' : ok >= 5 ? '#fde047' : '#f87171'; }
+  };
+  const qHtml = QZ.map((q, i) => `<div style="margin:6px 0;padding:8px;border:1px solid rgba(56,189,248,.3);border-radius:8px;background:#050b18"><b>${i+1}. ${T(q[0], q[1])}</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:5px">${q[2].map((o, j) => `<label style="cursor:pointer;font-size:12px"><input type="radio" name="ertq_${i}" value="${j}"> ${o}</label>`).join('')}</div><div id="ertqf_${i}" style="font-size:11.5px;margin-top:4px;font-weight:700"></div></div>`).join('');
+  return base + `\n\n## ${T('3. الاختبار التفاعلي الذاتي (10 أسئلة اختيار من متعدد)', '3. Interactive Self-Assessment Quiz (10 MCQs)')}\n@<div id="ertQuizWrap">${qHtml}<div style="display:flex;align-items:center;gap:12px;margin-top:10px"><button type="button" class="btn btn-gold" onclick="window._ertQuizGrade()">${T('✅ تصحيح الاختبار وإظهار النتيجة', '✅ Grade Quiz')}</button><b id="ertQuizScore" class="mono" style="font-size:14px"></b></div></div>`;
 };
 
 // ---------- Suggestion #4: Illustrated Anomaly & Field Fault Atlas ----------
