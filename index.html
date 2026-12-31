@@ -1023,6 +1023,7 @@ const SCR = (() => {
         <div id="bs2" onclick="toggleMapEnabled()" style="cursor:pointer" title="اضغط لفتح أو إغلاق الخريطة" data-i18n="bs2" class="boot-step">🗺️ تحميل خرائط Google ثلاثية الأبعاد</div>
         <div id="bs3" data-i18n="bs3" class="boot-step">🔵 تحديد الموقع الحالي</div>
         <div id="bs4" data-i18n="bs4" class="boot-step">🛡️ نظام الأمان</div>
+        <div id="bs5" class="boot-step" style="grid-column:1/-1;cursor:pointer" onclick="openModal('mcu')">🔌 فحص الاتصال الذاتي بالميكروكنترولر...</div>
       </div>
     </div>
 
@@ -1062,6 +1063,10 @@ const SCR = (() => {
       <div id="spLastBox" style="background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(212,175,55,.08));border:1px solid rgba(56,189,248,.38);border-radius:11px;padding:9px 12px;font-size:11.5px;color:#bae6fd" class="mono">
         آخر استخدام: جاهز للاستكمال
       </div>
+      <button type="button" id="spMcuBadge" onclick="openModal('mcu')" class="mono" style="width:100%;text-align:start;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.42);border-radius:10px;padding:7px 11px;font-size:11.5px;font-weight:800;color:#cbd5e1">
+        <span id="spMcuTxt">🔌 الميكروكنترولر: جاري الفحص...</span>
+        <span style="font-size:10px;opacity:.85">الاتصالات ▾</span>
+      </button>
       <button onclick="enterApp('resume')" id="spBtnResume" data-i18n="spResume" class="btn btn-gold" style="width:100%;min-height:46px;font-size:14px;box-shadow:0 6px 22px rgba(212,175,55,.35)">▶ استكمال آخر استخدام</button>
       <div class="grid2" style="gap:9px">
         <button onclick="enterApp('new_gps')" data-i18n="spNewGps" class="btn" style="min-height:44px;background:linear-gradient(135deg,#1d4ed8,#0284c7);border-color:#60a5fa;color:#fff">🔵 مسح جديد + GPS حي</button>
@@ -14819,6 +14824,7 @@ function openSplash(withBoot=false, forceLock=false){
     if(sc) sc.style.display = 'none';
     if(needLock){ renderSavedLoginUsers(); applyRememberedLogin(); if(sl) sl.style.display = 'flex'; if(sa) sa.style.display = 'none'; }
     else { if(sl) sl.style.display = 'none'; if(sa) sa.style.display = 'flex'; }
+    try{ window.MCU_HUB?.updateSplashMcuStatus?.(); }catch(_){}
     if(typeof SND !== 'undefined' && SND.royalBoot) try{ SND.royalBoot(); }catch(_){}
   };
   if(box && d && d.unsaved && hasWork(d)) box.textContent = `🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • ${box.textContent}${d.grid && d.grid.on ? ` • ▦ ${d.grid.done.length}/${d.grid.n} خطوط` : ''}`;
@@ -14838,6 +14844,7 @@ function openSplash(withBoot=false, forceLock=false){
     _ar ? '🛡️ تفعيل أمان REV228 — جاهز ✓' : '🛡️ REV228 Safety Active — Ready ✓'
   ];
   if(!S.gpsWatchId) setTimeout(() => { try{ activateRealGps(); }catch(_){} }, 250);
+  setTimeout(() => { try{ window.MCU_HUB?.autoConnectSavedPort?.('boot'); }catch(_){} }, 350);
   let p = 0;
   _bootIv = setInterval(() => {
     p = Math.min(100, p + 2); document.getElementById('bootTube')?.classList.remove('wait');
@@ -17232,7 +17239,7 @@ const MCU_HUB = (() => {
     if(state.replied) return; state.replied = true;
     if(state.status === 'connected' && snOk()) nowLive();
   }
-  function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); refreshModalIfOpen(); }
+  function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); updateSplashMcuStatus(); refreshModalIfOpen(); }
   // Safe passive receiver for arduino_ert4000.ino (DATA,arr,step,A,B,M,N,K,I_mA,dV_mV,RhoA,tag)
   let _rxLineBuf = '', _benchCount = 0;
   function ingestBenchLine(line){
@@ -18267,15 +18274,115 @@ const MCU_HUB = (() => {
     downloadWindowsAutoDriverPack({ name: d.chip, chip: d.chip, winDrv: d.winDrv, vid: d.vid, pid: d.pids[0], url: d.url, mode: (d.modes && d.modes[0]) || 'usb' });
   }
 
+  let _autoConnecting = false;
+  function updateSplashMcuStatus(customText, tone){
+    const bs5 = document.getElementById('bs5');
+    const badge = document.getElementById('spMcuBadge');
+    const txtEl = document.getElementById('spMcuTxt');
+    let text = customText, kind = tone;
+    if(!text){
+      const ar = document.documentElement.lang === 'ar';
+      if(isLive()){
+        const nm = state.activeDevice?.name || 'MCU';
+        const snPart = state.mcuSn ? ` • ${state.mcuSn}` : '';
+        text = ar ? `🟢 متصل بالميكروكنترولر: ${nm}${snPart}` : `🟢 MCU Connected: ${nm}${snPart}`;
+        kind = 'ok';
+      } else if(state.status === 'connected' && state.serialPort){
+        const nm = state.activeDevice?.name || 'Serial';
+        text = ar ? `🟡 المنفذ مفتوح (${nm}) — بانتظار رد الجهاز...` : `🟡 Port open (${nm}) — awaiting reply...`;
+        kind = 'warn';
+      } else if(_autoConnecting){
+        text = ar ? '🔄 جاري الاتصال الذاتي بالميكروكنترولر...' : '🔄 Auto-connecting to microcontroller...';
+        kind = 'warn';
+      } else {
+        text = ar ? '🔴 الميكروكنترولر: غير متصل (اضغط لاختيار المنفذ)' : '🔴 MCU: Not connected (click to select port)';
+        kind = 'off';
+      }
+    }
+    if(bs5){
+      bs5.textContent = text;
+      bs5.classList.toggle('ok', kind === 'ok');
+      bs5.style.color = kind === 'ok' ? '#86efac' : kind === 'warn' ? '#fde68a' : '#fca5a5';
+    }
+    if(txtEl) txtEl.textContent = text;
+    if(badge){
+      badge.style.borderColor = kind === 'ok' ? 'rgba(52,211,153,.65)' : kind === 'warn' ? 'rgba(251,191,36,.6)' : 'rgba(248,113,113,.48)';
+      badge.style.background = kind === 'ok' ? 'rgba(6,78,59,.42)' : kind === 'warn' ? 'rgba(120,53,15,.32)' : 'rgba(69,10,10,.32)';
+      badge.style.color = kind === 'ok' ? '#bbf7d0' : kind === 'warn' ? '#fef08a' : '#fecaca';
+    }
+  }
+
+  async function autoConnectSavedPort(reason){
+    if(isLive() && state.serialPort){ updateSplashMcuStatus(); return true; }
+    if(_autoConnecting) return false;
+    const ar = document.documentElement.lang === 'ar';
+    if(!('serial' in navigator) || !navigator.serial.getPorts){
+      updateSplashMcuStatus(ar ? '⚪ لا يوجد اتصال تسلسلي تلقائي في هذا المتصفح' : '⚪ Auto Serial unavailable in this browser', 'off');
+      return false;
+    }
+    _autoConnecting = true;
+    updateSplashMcuStatus(ar ? '🔄 جاري فحص الاتصال الذاتي بالميكروكنترولر...' : '🔄 Checking saved microcontroller...', 'warn');
+    try{
+      const ports = await navigator.serial.getPorts();
+      if(!ports || !ports.length){
+        _autoConnecting = false;
+        addLog('AUTO', 'لا يوجد منفذ مصرّح به مسبقاً — اضغط (الاتصالات) للربط أول مرة');
+        updateSplashMcuStatus(ar ? '🔴 الميكروكنترولر: غير متصل (اربط المنفذ أول مرة)' : '🔴 MCU: Not connected (pair port once)', 'off');
+        return false;
+      }
+      // Prefer the port matching the most recently saved hardware device (VID/PID)
+      let chosen = ports[0];
+      const lastReal = (installed || []).find(x => x && !x.simulated && typeof x.vid === 'number');
+      if(lastReal){
+        const hit = ports.find(pt => {
+          const inf = pt.getInfo ? pt.getInfo() : {};
+          return inf.usbVendorId === lastReal.vid && (typeof lastReal.pid !== 'number' || inf.usbProductId === lastReal.pid);
+        });
+        if(hit) chosen = hit;
+      }
+      const inf = chosen.getInfo ? chosen.getInfo() : {};
+      const drv = matchDriver({ vid: inf.usbVendorId, pid: inf.usbProductId, mode: 'usb' });
+      const devObj = {
+        id: `ser_${inf.usbVendorId||0}_${inf.usbProductId||0}`,
+        name: `${drv.chip}`,
+        mode: (lastReal && lastReal.mode && ['usb','rs232','rs485','can','fiber','extra'].includes(lastReal.mode)) ? lastReal.mode : 'usb',
+        vid: inf.usbVendorId, pid: inf.usbProductId,
+        chip: drv.chip, winDrv: drv.winDrv, url: drv.url, framing: drv.framing,
+        _port: chosen, real: true
+      };
+      addLog('AUTO', `محاولة اتصال ذاتي (${reason||'boot'}): ${devObj.name} VID=${_hex4(devObj.vid)} PID=${_hex4(devObj.pid)}`);
+      const ok = await runAutoInstallPipeline(devObj, () => openWebSerialTransport(chosen, devObj));
+      if(ok && !state.replied){
+        // Wait briefly for Arduino DTR auto-reset + IDENT? reply
+        for(let i = 0; i < 18 && !state.replied && state.status === 'connected'; i++){
+          await wait(160);
+        }
+      }
+      _autoConnecting = false;
+      updateSplashMcuStatus();
+      if(isLive()) addLog('AUTO', `✅ نجح الاتصال الذاتي بالميكروكنترولر: ${devObj.name}`);
+      else if(ok) addLog('AUTO', '🟡 تم فتح المنفذ ذاتياً — بانتظار رد الميكروكنترولر');
+      else addLog('AUTO', '🔴 فشل الاتصال الذاتي — تأكد من التوصيل أو أن المنفذ غير مستخدم في برنامج آخر');
+      return isLive();
+    }catch(e){
+      _autoConnecting = false;
+      addLog('AUTO', `تعذر الاتصال الذاتي: ${e?.message || e}`);
+      updateSplashMcuStatus();
+      return false;
+    }
+  }
+
   // Browser hardware plug-in auto-listener (auto-detects USB/Serial plug-in events)
   try{
     if('serial' in navigator && navigator.serial.addEventListener){
       navigator.serial.addEventListener('connect', () => {
-        addLog('PLUG', 'تم توصيل جهاز جديد');
-        setStatus('🔌 تم توصيل جهاز جديد على المنفذ');
+        addLog('PLUG', 'تم توصيل جهاز جديد — جاري الاتصال الذاتي...');
+        setStatus('🔌 تم توصيل جهاز جديد — جاري الاتصال الذاتي...');
+        setTimeout(() => { autoConnectSavedPort('hotplug'); }, 600);
       });
       navigator.serial.addEventListener('disconnect', () => {
         if(state.serialPort){ disconnect(); }
+        updateSplashMcuStatus();
       });
     }
   }catch(_){}
@@ -18286,7 +18393,7 @@ const MCU_HUB = (() => {
     clearLogs: () => { state.logs = []; refreshModalIfOpen(); },
     getDiscovered: i => state.discovered[i],
     getInstalled: i => installed[i],
-    compatCheck, readSn,
+    compatCheck, readSn, autoConnectSavedPort, updateSplashMcuStatus,
     getState: () => ({ status:state.status, live:isLive(), simulated:state.isSimulated, sn:state.mcuSn, tx:state.txCount, rx:state.rxCount, logs:[...state.logs] }),
     MODES, DRIVER_DB
   };
