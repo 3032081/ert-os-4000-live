@@ -540,6 +540,9 @@ const SCR = (() => {
   .seg-z{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 7px;border:0;white-space:nowrap;flex-shrink:0;line-height:1.15;min-width:86px;text-align:center;background:transparent;text-shadow:0 1px 2px rgba(0,0,0,.5)}
   .seg-z small{font-size:9px;font-weight:700;opacity:.94;direction:ltr;unicode-bidi:isolate}
   .seg-bar.few .seg-z{flex:1 1 0;min-width:0}
+  .tm-seg{flex-shrink:0;min-height:42px}
+  .tm-seg .seg-z{flex:1 0 74px;min-width:74px;padding:2px 3px;white-space:normal}
+  .tm-seg .seg-z small{white-space:nowrap}
 
   /* MODALS (MOVABLE & RESIZABLE) */
   .modal-bg{position:fixed;inset:0;background:rgba(4,7,14,.88);z-index:2000;display:none;align-items:center;justify-content:center;padding:10px}
@@ -6205,8 +6208,7 @@ function updateQualityBar(){
     const t = Math.max(0, Math.min(0.999999, (Math.log10(Math.max(1, d.rho)) - loLog) / Math.max(0.01, hiLog - loLog)));
     dBins[Math.floor(t * nCol)]++;
   });
-  const segEl = document.getElementById('segBar');
-  if(segEl){
+  document.querySelectorAll('#segBar,#tmSegBar').forEach(segEl => { // the foot of the screen and the studio: one bar
     segEl.classList.toggle('few', nCol <= 6);
     const dir = getComputedStyle(document.documentElement).direction === 'rtl' ? '270deg' : '90deg';
     segEl.innerHTML = dBins.map((c, i) => {
@@ -6223,7 +6225,7 @@ function updateQualityBar(){
       const lbl = rhoZoneLabel(rMid);
       return `<div class="seg-z" style="background:${bg};color:${fg};text-shadow:${sh}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small><span data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)}</span> Ω·m</small></div>`;
     }).join('');
-  }
+  });
   REAL.sync();
 }
 
@@ -6883,14 +6885,18 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
     if(!tex){ ctx.fillStyle = 'rgba(6,10,18,0.88)'; ctx.fillRect(rx + rw/2 - 64, Math.max(pt+2, ry - 16), 128, 14); }
     ctx.fillStyle = '#fde047'; ctx.font = 'bold 9.5px system-ui'; ctx.textAlign = 'center';
     if(!tex) ctx.fillText(`عرض ${wm}m × ارتفاع ${hm}m`, rx + rw/2, Math.max(pt+12, ry - 5));
-  } else if(S.calX1 !== null){
-    const px1 = xToPx(S.calX1), pz1 = pt + S.calZ1 * gh;
-    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.6;
+  } else if(S.calX1 !== null || S.calX2 !== null){
+    const one = S.calX1 !== null, px1 = xToPx(one ? S.calX1 : S.calX2), pz1 = pt + (one ? S.calZ1 : S.calZ2) * gh;
+    ctx.strokeStyle = one ? '#22c55e' : '#f43f5e'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(px1, pt); ctx.lineTo(px1, pt+gh); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pl, pz1); ctx.lineTo(pl+gw, pz1); ctx.stroke();
-    ctx.fillStyle = '#86efac'; ctx.font = 'bold 9.5px system-ui'; ctx.textAlign = 'center';
-    if(!tex) ctx.fillText('⊢ بداية', px1, pt + 11);
   }
+  // Grips: pull the tab (or the line) to move it along, pull the round point to change its depth too
+  c._grab = [];
+  [[1, S.calX1, S.calZ1, '#16a34a', '⊢'], [2, S.calX2, S.calZ2, '#e11d48', '⊣']].forEach(([n, x, z, col, t]) => { if(x === null) return;
+    const X = xToPx(x), Z = pt + z * gh, ty = pt + gh * (n === 1 ? .8 : .66), w = 22, h = 18; c._grab.push({ n, seg:[[X, pt, X, pt + gh]], pt:[X, Z], tab:[X, ty] }); if(tex) return;
+    ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(X - w / 2, ty - h / 2, w, h, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(t, X, ty + 4.5);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X, Z, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
 
   // Movable Horizontal (Z) & Vertical (X) Crosshair Lines
   if(S.calOn){
@@ -7295,7 +7301,7 @@ function draw3DVolumeOn(c, interactive, onMap){
   for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x-1.5, p.y-1.5, 3, 3); }
 
   // 3D Movable Horizontal (Z) & Vertical (X) Caliper Planes + Start/End Markers + Live Readout Pill
-  c._calPt = null; c._calProj = null;
+  c._calPt = null; c._calProj = null; c._grab = [];
   if(S.calOn){
     const cx3 = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX;
     const cz3 = -S.calZ * BZ;
@@ -7315,6 +7321,11 @@ function draw3DVolumeOn(c, interactive, onMap){
       const eq = [proj(ex3,-BY,0), proj(ex3,BY,0), proj(ex3,BY,-BZ), proj(ex3,-BY,-BZ)];
       ctx.beginPath(); eq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
     }
+    c._grab = []; ctx.setLineDash([]);
+    [[1, S.calX1, '#16a34a', '⊢'], [2, S.calX2, '#e11d48', '⊣']].forEach(([n, x, col, t]) => { if(x === null) return;
+      const X = -BX + (S.flipLR ? 1 - x : x) * 2 * BX, q = [proj(X, -BY, 0), proj(X, BY, 0), proj(X, BY, -BZ), proj(X, -BY, -BZ)], h = q[0].y > q[1].y ? q[0] : q[1]; c._grab.push({ n, tab:[h.x, h.y], seg:q.map((a, i) => { const b = q[(i + 1) % 4]; return [a.x, a.y, b.x, b.y]; }) });
+      ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(h.x - 11, h.y - 9, 22, 18, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(t, h.x, h.y + 4.5); });
+    ctx.setLineDash([4,3]);
     if(-cz3 <= BZ){
       ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 1.4;
       const hq = [proj(-BX,-BY,cz3), proj(BX,-BY,cz3), proj(BX,BY,cz3), proj(-BX,BY,cz3)];
@@ -7375,6 +7386,23 @@ function draw3DVolumeOn(c, interactive, onMap){
 function attachSectionPointer(c, getMode, redraw){
   let drag = null;
   c.style.touchAction = 'none';
+  // The start or end line under the pointer: its tab or round point first, then the line itself
+  const grabAt = e => {
+    const L = c._grab || []; if(!L.length) return null; const [x, y] = SCR.at(e, c), wide = e.pointerType === 'touch' ? 1.6 : 1; let best = null, bd = 1e9;
+    const seg = ([a, b, u, v]) => { const dx = u - a, dy = v - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / Math.max(1e-6, dx * dx + dy * dy))); return Math.hypot(x - a - t * dx, y - b - t * dy); };
+    const own = getMode() === '2d' ? c._plot && Math.hypot(x - c._plot.pl - (S.flipLR ? 1 - S.calX : S.calX) * c._plot.gw, y - c._plot.pt - S.calZ * c._plot.gh) : c._calPt && Math.hypot(x - c._calPt.x, y - c._calPt.y);
+    L.forEach(g => { const t = Math.hypot(x - g.tab[0], y - g.tab[1]); if(t < 15 * wide && t - 100 < bd && !(g.pt && Math.hypot(x - g.pt[0], y - g.pt[1]) < t)){ bd = t - 100; best = { n:g.n }; } });
+    if(best || (S.calOn && own < 13 * wide)) return best; // the crossing of X and Z keeps its own place
+    L.forEach(g => { const p = g.pt ? Math.hypot(x - g.pt[0], y - g.pt[1]) : 1e9, d = Math.min(...g.seg.map(seg)); if(p < 12 * wide && p - 50 < bd){ bd = p - 50; best = { n:g.n, z:true }; } else if(d < 7 * wide && d < bd){ bd = d; best = { n:g.n }; } });
+    return best;
+  };
+  const moveEdge = (e, g) => {
+    const [lx, ly] = SCR.at(e, c); let x, z;
+    if(getMode() === '2d'){ const P = c._plot; if(!P) return; x = (lx - P.pl) / P.gw; z = (ly - P.pt) / P.gh; }
+    else { const pr = c._calProj; if(!pr) return; const vx = pr.p10.x - pr.p00.x, vy = pr.p10.y - pr.p00.y; x = g.x0 + ((lx - g.px) * vx + (ly - g.py) * vy) / Math.max(1, vx * vx + vy * vy); }
+    x = Math.max(0, Math.min(1, x)); if(S.flipLR) x = 1 - x; S['calX' + g.n] = x; if(g.z) S['calZ' + g.n] = Math.max(0, Math.min(1, z)); S.calOn = true;
+    updateCalReadout(); requestAnimationFrame(redraw);
+  };
   const moveCal = (e) => {
     const P = c._plot; if(!P) return;
     const [lx, ly] = SCR.at(e, c);
@@ -7404,6 +7432,7 @@ function attachSectionPointer(c, getMode, redraw){
   };
   c.addEventListener('pointerdown', e => {
     c.setPointerCapture(e.pointerId);
+    const g = grabAt(e); if(g){ const [px, py] = SCR.at(e, c), v = S['calX' + g.n]; drag = { mode:'edge', g:{ ...g, px, py, x0:S.flipLR ? 1 - v : v } }; c.style.cursor = g.z ? 'move' : 'ew-resize'; return; }
     if(getMode() === '2d'){ drag = { mode:'cal' }; moveCal(e); return; }
     const [lx, ly] = SCR.at(e, c);
     const nearCal = S.calOn && c._calPt && Math.hypot(lx - c._calPt.x, ly - c._calPt.y) <= 24;
@@ -7421,6 +7450,7 @@ function attachSectionPointer(c, getMode, redraw){
   };
   c.addEventListener('pointermove', e => {
     if(!drag){
+      const g = grabAt(e); if(g){ c.style.cursor = g.z ? 'move' : 'ew-resize'; return; } if(getMode() === '2d') c.style.cursor = 'crosshair';
       if(getMode() === '3d'){
         const [lx, ly] = SCR.at(e, c);
         const dist = (S.calOn && c._calPt) ? Math.hypot(lx - c._calPt.x, ly - c._calPt.y) : 1e9;
@@ -7455,6 +7485,7 @@ function attachSectionPointer(c, getMode, redraw){
       }
       return;
     }
+    if(drag.mode === 'edge'){ moveEdge(e, drag.g); return; }
     if(drag.mode === 'cal'){ moveCal(e); return; }
     if(drag.mode === 'cal3d'){ c._tipShow = true; scheduleTipHide(2200); moveCal3D(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
@@ -7464,6 +7495,7 @@ function attachSectionPointer(c, getMode, redraw){
   });
   const end = () => {
     if(drag && drag.mode === 'cal3d') scheduleTipHide(1800);
+    if(drag && drag.mode === 'edge'){ drawAllMapLayers(); if(redraw !== drawMiniSection) drawMiniSection(); }
     drag = null;
     c.style.cursor = getMode() === '2d' ? 'crosshair' : 'default';
   };
@@ -7543,6 +7575,7 @@ function setTomoMode(m){
 }
 function drawTomoCanvas(){
   const c = document.getElementById('tomoCanvas'); if(!c) return;
+  clearTimeout(drawTomoCanvas.t); drawTomoCanvas.t = setTimeout(drawMiniSection, 180); // the section and the map follow what is changed in the studio
   const ib = document.getElementById('tm-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
   if(S.tomoMode === '3d') draw3DOn(c, true); else draw2DSectionOn(c, true);
 }
@@ -9469,6 +9502,7 @@ function openModal(id){
           <button type="button" class="btn btn-sky" style="padding:4px 6px;min-height:28px;font-size:10.5px;margin-top:4px" onclick="COLOR_UI.reset();window._setVolAlpha(0.56);window._syncSidePanels();">↺ افتراضي ERT-4000</button>
         </div>
       </div>
+      <div id="tmSegBar" class="seg-bar tm-seg"></div>
       <div class="row" style="justify-content:space-between;flex-wrap:wrap;font-size:10.5px">
         <span style="color:#7dd3fc">👆 في 2D اسحب لتحريك الخطين الأفقي والرأسى (ثم ⊢ بداية / ⊣ نهاية لحساب العرض والارتفاع) • في 3D اسحب للتدوير 360°</span>
         <span id="tmCalReadout" class="mono" style="color:#fde047"></span>
@@ -9479,6 +9513,7 @@ function openModal(id){
     attachSectionPointer(tc, () => S.tomoMode, drawTomoCanvas);
     updateCalReadout();
     if(typeof syncPaletteLabel === 'function') syncPaletteLabel();
+    updateQualityBar();
     requestAnimationFrame(drawTomoCanvas);
     return;
   }

@@ -32,5 +32,14 @@ with sync_playwright() as pw:
     n = "(() => { drawGeoDepthOverlay(); const c = document.getElementById('geoDepthCanvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for(let i = 3; i < d.length; i += 16) if(d[i] > 40) n++; return n; })()"
     f = p.evaluate(n); do("S.volSliceX = .4; drawMiniSection()"); g = p.evaluate(n); ok('a cut of the block cuts it on the map', g < f * .8, (f, g))
     p.evaluate('S.volSliceX = 1'); f = p.evaluate(n); p.evaluate('S.volSliceZ = .4'); g = p.evaluate(n); ok('a cut of the depth too', g < f * .8, (f, g)); p.evaluate('S.volSliceZ = 1')
-    ok('one opacity', p.evaluate("(setHeatOpacity(40), S.volAlpha)") == .4); ok('no page errors', not errs, errs[:2]); b.close()
+    # start and end lines are pulled with the pointer, in the section and in the block
+    def pull(n, dx, dy=0, on='tab'):
+        x, y = p.evaluate("([n, on]) => { const c = document.getElementById('miniSecCanvas'), g = c._grab.find(g => g.n === n), r = c.getBoundingClientRect(), k = r.width / SCR.rect(c).width; return [r.left + g[on][0] * k, r.top + g[on][1] * k]; }", [n, on]); p.mouse.move(x, y); p.mouse.down(); p.mouse.move(x + dx / 2, y + dy / 2); p.mouse.move(x + dx, y + dy); p.mouse.up(); p.wait_for_timeout(200)
+    C = '[S.calX1, S.calZ1, S.calX2, S.calZ2, S.calX, S.calZ, S.rotY]'
+    for m in ('2d', '3d'):
+        do(f"setMiniMode('{m}'); S.flipLR = false; S.calOn = true; S.calX1 = .3; S.calZ1 = .2; S.calX2 = .6; S.calZ2 = .5; S.calX = .45; S.calZ = .4; drawMiniSection()"); a0 = p.evaluate(C); pull(1, -60); a1 = p.evaluate(C); pull(2, 60); a2 = p.evaluate(C)
+        same = lambda a, b, k: all(abs(a[i] - b[i]) < 1e-9 for i in k); ok(m + ': start line pulled, nothing else moves', abs(a1[0] - a0[0]) > .02 and same(a0, a1, (1, 2, 3, 4, 5, 6)), (a0, a1)); ok(m + ': end line too', abs(a2[2] - a1[2]) > .02 and same(a1, a2, (0, 1, 3, 4, 5, 6)), (a1, a2))
+    do("setMiniMode('2d')"); a0 = p.evaluate(C); pull(2, 0, 20, 'pt'); a1 = p.evaluate(C); ok('its round point changes the depth', a1[3] > a0[3] + .02, (a0, a1))
+    do("S.calX = S.calX1; S.calZ = S.calZ1; drawMiniSection()"); pull(1, 80, 0, 'pt'); a2 = p.evaluate(C); ok('X/Z crossing on top of the start: the crossing moves', a2[0] == a1[0] and a2[4] > a1[0] + .02, (a1, a2))
+    do("setMiniMode('3d')"); ok('one opacity', p.evaluate("(setHeatOpacity(40), S.volAlpha)") == .4); ok('no page errors', not errs, errs[:2]); b.close()
 print('failed:', bad or 'none'); raise SystemExit(bool(bad))
