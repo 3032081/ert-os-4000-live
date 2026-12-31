@@ -2,19 +2,19 @@
 
 مواضع الدوال فى النسخة المرجعية. عند تغير الأسطر ابحث بالاسم وحدّث الروابط.
 
-- [runContactCheck](../index.html#L4417) — فحص التلامس المحاكى
-- [arrayQuads](../index.html#L4537) — توزيع الأقطاب
-- [rebuildSurvey](../index.html#L4565) — إعادة حساب المسح
-- [effDepth](../index.html#L4958) — تقييد العمق
-- [factoryResetAllData](../index.html#L10496) — التحقق قبل المسح الكامل للبيانات
-- [submitAboutFeedback](../index.html#L10593) — روابط التواصل
-- [saveLastSession](../index.html#L11496) — حفظ الجلسة
-- [restoreLastSession](../index.html#L11522) — استعادة الجلسة
-- [recommendWork](../index.html#L11747) — توصية المصفوفة
-- [chooseWork](../index.html#L11779) — تطبيق نوع العمل
-- [onSurveyMethodSelect](../index.html#L11827) — تبديل الطريقة
-- [updateWorkGuideCard](../index.html#L11872) — شرح الاختيار
-- [buildAiReportHtml](../index.html#L12942) — معاينة التقرير
+- [runContactCheck](../index.html#L5491) — فحص التلامس المحاكى
+- [arrayQuads](../index.html#L5688) — توزيع الأقطاب
+- [rebuildSurvey](../index.html#L5716) — إعادة حساب المسح
+- [effDepth](../index.html#L6188) — تقييد العمق
+- [factoryResetAllData](../index.html#L12735) — التحقق قبل المسح الكامل للبيانات
+- [submitAboutFeedback](../index.html#L12832) — روابط التواصل
+- [saveLastSession](../index.html#L14865) — حفظ الجلسة
+- [restoreLastSession](../index.html#L14891) — استعادة الجلسة
+- [recommendWork](../index.html#L15118) — توصية المصفوفة
+- [chooseWork](../index.html#L15150) — تطبيق نوع العمل
+- [onSurveyMethodSelect](../index.html#L15198) — تبديل الطريقة
+- [updateWorkGuideCard](../index.html#L15243) — شرح الاختيار
+- [buildAiReportHtml](../index.html#L16600) — معاينة التقرير
 
 ## فحوص Arduino وESP32 لدى الفريق المختص
 

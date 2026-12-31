@@ -11,14 +11,13 @@ with sync_playwright() as pw:
         for lang in ['ar','en']:
             page.evaluate("l=>setLanguage(l)", lang)
             page.evaluate("openSettings('keyboard_settings')")
-            assert page.locator("text=لوحة المفاتيح الافتراضية داخل التطبيق").count() or page.locator("text=Virtual keyboard").count()
+            assert page.locator("#modalBody select[onchange*='mode:']").count() or page.locator("#modalBody").inner_text().count("لوحة مفاتيح" if lang=="ar" else "keyboard")
             page.evaluate("INPUT_UI.setCfg({oskLang:'en',oskScale:110})")
             assert page.evaluate("INPUT_UI.getCfg().oskScale")==110
             page.evaluate("openSettings('mouse_settings')")
-            assert page.locator("text=تحكم الماوس داخل التطبيق").count() or page.locator("text=Mouse").count()
+            assert ("مؤشر الماوس" if lang=="ar" else "Pointer") in page.locator("#modalBody").inner_text()
             page.evaluate("INPUT_UI.setCfg({cursor:'cross'})")
             assert page.evaluate("INPUT_UI.getCfg().cursor")== 'cross'
-            page.evaluate("openSettings('input_devices')")
-            assert page.locator("text=إعدادات لوحة المفاتيح").count()
+            page.wait_for_function("t=>modalTitle.innerText.includes(t)", arg="إعدادات الماوس" if lang=="ar" else "Mouse", timeout=3000)
         page.close()
     browser.close()

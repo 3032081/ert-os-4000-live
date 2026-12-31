@@ -31,13 +31,13 @@ with sync_playwright() as pw:
             S.electrodes = [{lat:30,lon:31},{lat:31,lon:32}];
             S.readings = [{a:1,b:2,m:3,n:4,rho:40,v:10,i:1,z:1,x:0,xN:.5}];
             S.scanIdx = 1;
-            return typeof ptLL === 'function' ? String(ptLL({xN:.5})) : '';
+            openModal('tbl'); const t = modalBody.innerText; closeModal(true); return t;
         }""")
         assert interp and "30.5" in interp and "31.5" in interp, interp
 
         # Reopening Settings > Arrays must select the arrays settings page.
         page.evaluate("()=>openSettings('arrays')")
-        page.wait_for_function("document.querySelector('#modalBg')?.classList.contains('show')")
+        page.wait_for_function("document.querySelector('#modalBg')?.classList.contains('open')")
         assert page.evaluate("()=>S.settingsPage==='arrays'")
         assert page.locator("#modalBody").count() == 1
 

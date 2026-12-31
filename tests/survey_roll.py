@@ -55,10 +55,6 @@ with sync_playwright() as pw:
     assert page.locator(".roll-view tbody tr").count()==2
     assert page.evaluate("[ROLL56.load().saved,ROLL56.load().index]")==[2,1]
 
-    data = base64.b64encode(page.locator(".roll-view").screenshot(type="jpeg",quality=62)).decode("ascii")
-    for i in range(0,len(data),3000):
-        print("MENU56 ar",i,data[i:i+3000],flush=True)
-
     page.set_viewport_size({"width":390,"height":844})
     page.evaluate("closeModal(true);setLanguage('en');openModal('surveyMethods')")
     page.locator("[data-method=roll]").press("Enter")

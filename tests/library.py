@@ -41,6 +41,12 @@ async def main():
         one, every = ('downloadHtml(true)', 'printManual(true)'), ('downloadHtml(false)', 'printManual(false)', 'downloadTxt(false)')
         for l in ('ar', 'en'):
             await pg.evaluate("l=>{setLanguage(l);openModal('manual');ERT_LIBRARY.onSearch('');ERT_LIBRARY.select('operation')}", l)
+            faults = await pg.evaluate("""()=>{const o=[];for(const d of ERT_LIBRARY.docs){let v;try{v=d.body()}catch(e){o.push(d.id+': '+e.message);continue}
+              if(typeof v!=='string'||v.length<200){o.push(d.id+': its text is '+typeof v);continue}
+              try{ERT_LIBRARY.select(d.id)}catch(e){o.push(d.id+': '+e.message);continue} if(libDocBody.innerText.trim().length<200)o.push(d.id+': empty')}
+              for(const q of ['wenner','python'])try{ERT_LIBRARY.onSearch(q);if(!libNavList.querySelector('.lib-nav-item'))o.push('no result: '+q)}catch(e){o.push('search '+q+': '+e.message)}
+              ERT_LIBRARY.onSearch('');return o}""")
+            check(f'{l}: every booklet opens and the search works', not faults, faults)
             await pg.evaluate("ERT_LIBRARY.select('arrays')")
             link=pg.locator('#libDocBody .lib-toc a').filter(has_text='مختبر اختيار المصفوفة' if l=='ar' else 'Array selection lab')
             await link.first.click()

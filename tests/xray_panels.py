@@ -36,11 +36,11 @@ with sync_playwright() as pw:
         p.evaluate("setMiniHeightPct(55);setMiniMode('3d')")
         check_panels('ms','#miniSecCanvas')
         for n in (15,100,46):
-            page.evaluate("() => { setMiniHeightPct(50); drawMiniSection(); window._cubePanelAct('msColorPanel','show'); }")
+            p.evaluate("() => { setMiniHeightPct(55); drawMiniSection(); window._cubePanelAct('msColorPanel','show'); }")
             move('#msColorPanel [data-ar=alpha]',n)
         p.evaluate("S.tomoMode='3d';openModal('tomo')")
         check_panels('tm','#tomoCanvas')
-        page.evaluate("() => window._cubePanelAct('tmColorPanel','show')")
+        p.evaluate("() => window._cubePanelAct('tmColorPanel','show')")
         move('#tmColorPanel [data-ar=alpha]',73)
         move('#tmAlpha',38)
         p.evaluate("closeModal(true);openSettings('colors')")

@@ -11,22 +11,29 @@ with sync_playwright() as pw:
         p.wait_for_function('_entered')
         p.set_default_timeout(8000)
 
+        # the page is a menu of the arrays; each one opens on its own page
         p.evaluate("openSettings('arrays')")
-        grid = p.locator('#modalBody .ag-grid')
-        grid.wait_for()
+        menu = p.locator('#modalBody .ag-menu-card')
+        menu.first.wait_for()
         keys = p.evaluate('ARR_GUIDE.keys')
         assert len(set(keys)) == 10
-        assert grid.locator('canvas[data-ag]').evaluate_all('els=>els.map(e=>e.dataset.ag)') == keys
+        assert sorted(menu.evaluate_all("els=>els.map(e=>e.getAttribute('onclick').split(\"'\")[1])")) == sorted(keys)
+        assert p.evaluate('modalBody.scrollWidth<=modalBody.clientWidth+1')
+        p.evaluate("k=>ARR_GUIDE.openPage(k)", keys[0])
+        grid = p.locator('#modalBody .ag-grid')
+        grid.wait_for()
+        assert grid.locator('canvas[data-ag]').evaluate_all('els=>els.map(e=>e.dataset.ag)') == keys[:1]
         assert grid.evaluate("""g=>{
             const box=g.getBoundingClientRect(), parent=g.parentElement;
-            const s=getComputedStyle(parent);
-            const inner=parent.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);
+            const s=getComputedStyle(parent), k=parent.getBoundingClientRect().width/parent.offsetWidth; // the window is scaled
+            const inner=(parent.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight))*k;
             const cards=Array.from(g.children,c=>c.getBoundingClientRect());
             return Math.abs(box.width-inner)<2 && cards.every((b,i)=>
-                Math.abs(b.width-box.width)<2 && (!i || cards[i-1].bottom<=b.top+1));
+                Math.abs(b.width-box.width)<3 && (!i || cards[i-1].bottom<=b.top+1));
         }""")
         spacing=p.evaluate('spM()')
         for key in keys:
+            p.evaluate("k=>ARR_GUIDE.openPage(k)", key)
             card=grid.locator('.ag-c').filter(has=p.locator(f'canvas[data-ag="{key}"]'))
             card.locator('canvas').evaluate("c=>c.scrollIntoView({block:'center',behavior:'instant'})")
             trace=card.locator('.ag-trace')

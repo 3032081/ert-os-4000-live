@@ -6,7 +6,8 @@ from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent)
 bad = []
-GRIPS = {'lineToolsBody': 'btnLineToolsToggle', 'botTaskbarBody': 'btnTaskbarBelow', 'arrGuideBody': 'btnArrGuide'}
+# the Control grip is hidden since 2026-12-29 (owner): the side panel's button opens it
+GRIPS = {'botTaskbarBody': 'btnTaskbarBelow', 'arrGuideBody': 'btnArrGuide'}
 TOOLS = r"""window.T_ = {
   boxes:() => ['btnLineToolsToggle','btnTaskbarBelow','btnArrGuide','drawerEdgeBtn'].map(i => [i, document.getElementById(i).getBoundingClientRect()]).filter(x => x[1].width),
   over(){ const R = T_.boxes(), o = []; R.forEach((a, i) => R.forEach((b, j) => { if(j <= i) return; const x = Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left), y = Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top); if(x > 1 && y > 1) o.push(a[0] + '/' + b[0] + ' ' + Math.round(x) + 'x' + Math.round(y)); }));
@@ -67,7 +68,7 @@ async def main():
                 for side, x, y in (('left', 4, h * .6), ('right', w - 4, h * .6), ('bottom', w / 2, h - 4)):
                     for g in GRIPS.values():
                         await drag('#' + g, x, y)
-                    check(f'{t}: all three dragged to the {side}', not await pg.evaluate("T_.over()"), await pg.evaluate("T_.over()"))
+                    check(f'{t}: both dragged to the {side}', not await pg.evaluate("T_.over()"), await pg.evaluate("T_.over()"))
                 n = await pg.evaluate("T_.all()")
                 check(f'{t}: {n[0]} arrangements without a covered grip', n[1] == 0, n)
 

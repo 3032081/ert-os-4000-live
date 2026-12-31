@@ -1,7 +1,7 @@
 // ================= ERT OS 4000 — ILLUSTRATED ENCYCLOPEDIA & SCIENTIFIC VECTOR DIAGRAMS =================
 // Print-ready vector SVG plate engine for the University Library (dark screen & A4 PDF print).
 // Exposes window.ERT_BOOK_DIAGRAMS with:
-//   - uiPlate(id, lang)   : 7 annotated UI & architecture plates (header, actionbar, mapoff, agfloat, tomo, maps, safety)
+//   - uiPlate(id, lang)   : 6 annotated UI & architecture plates (header, actionbar, mapoff, tomo, maps, safety)
 //   - arrayPlate(key, lang): 10 physics diagrams (full_matrix, wenner, wenner_beta, wenner_gamma, schlumberger, dipole, pole_dipole, pole_pole, gradient, square)
 // Scientific references: Edwards (1977), Loke (2004/2022), Habberjam & Watkins (1967).
 // Safety alignment: 24 V battery / up to 120 V draft output cap, NO 1200 V commands, persistent FAULT_LATCHED with 3-step manual clear + PIN.
@@ -66,7 +66,9 @@
     const ar = lang === 'ar';
     const title = esc(pick(titlePair, lang));
     const cap = esc(pick(capPair, lang));
-    const svg = `<svg class="lib-svg ert-plate-svg" data-raw="1" viewBox="${viewBox}" width="100%" style="max-width:${maxW}px;height:auto;display:block;margin:0 auto;border-radius:9px;border:1px solid rgba(56,189,248,.38);background:#060c18;-webkit-print-color-adjust:exact;print-color-adjust:exact" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${title}">${DEFS}${innerSvg}</svg>`;
+    const own = `${kind}_${key}_`.replace(/[^\w]/g, '_'); // every drawing has its own ids: many stand on one printed page
+    const uniq = t => t.replace(/id="ert(\w+)"/g, `id="${own}ert$1"`).replace(/url\(#ert(\w+)\)/g, `url(#${own}ert$1)`);
+    const svg = `<svg class="lib-svg ert-plate-svg" data-raw="1" viewBox="${viewBox}" width="100%" style="max-width:${maxW}px;height:auto;display:block;margin:0 auto;border-radius:9px;border:1px solid rgba(56,189,248,.38);background:#060c18;-webkit-print-color-adjust:exact;print-color-adjust:exact" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${title}">${uniq(DEFS + innerSvg)}</svg>`;
     return oneLine(`<figure class="ert-plate ert-plate-${kind}" data-raw="1" data-plate="${kind}:${key}" dir="${ar ? 'rtl' : 'ltr'}" style="margin:12px auto;padding:10px 10px 8px;border-radius:11px;background:linear-gradient(180deg,#081224,#050a14);border:1px solid rgba(251,191,36,.32);break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${title}</span><span style="font-size:10px;color:#7dd3fc;font-family:${MONO}" dir="ltr">ERT OS 4000</span></div>${svg}<figcaption style="font-size:11px;color:#cbd5e1;margin-top:6px;line-height:1.5;text-align:center">${cap}</figcaption></figure>`);
   }
 
@@ -245,7 +247,7 @@
 
     mapoff(lang){
       const title = ['الشكل 7.1 — الشاشة السوداء الميدانية المقسمة (#mapOff)', 'Plate 7.1 — Black Screen Split View (#mapOff)'];
-      const cap = ['تخطيط الألواح الأربعة القابلة لتغيير الحجم بالسحب (الأقطاب، المنحنيات، القراءات، المخطط) مع نافذة دليل المصفوفة العائمة #agFloat.', 'Four resizable field panes (Electrodes, Curves, Readings, Plan) with horizontal/vertical splitters and floating #agFloat overlay.'];
+      const cap = ['تخطيط الألواح الأربعة القابلة لتغيير الحجم بالسحب (الأقطاب، المنحنيات، القراءات، المخطط).', 'Four resizable field panes (Electrodes, Curves, Readings, Plan) with horizontal/vertical splitters.'];
       const body = `
         <rect x="0" y="0" width="880" height="360" rx="8" fill="#030711"/>
         <!-- Outer window -->
@@ -284,15 +286,6 @@
         <rect x="436" y="24" width="8" height="208" rx="3" fill="#f59e0b" opacity="0.85"/>
         <rect x="24" y="124" width="832" height="8" rx="3" fill="#f59e0b" opacity="0.85"/>
         ${badge(440, 128, 5, '#f59e0b')}
-        <!-- Floating Array Guide overlay -->
-        ${rbox(316, 102, 198, 72, 'rgba(7,16,33,0.96)', '#22d3ee', 8, 1.8)}
-        <rect x="316" y="102" width="198" height="20" rx="7" fill="#0e7490"/>
-        <text x="326" y="115.5" font-size="8.5" font-weight="900" fill="#ecfeff" font-family="${FONT}">#agFloat · Wenner-Alpha</text>
-        <text x="504" y="115.5" text-anchor="end" font-size="9" font-weight="900" fill="#ecfeff" font-family="${MONO}">− + ▾ ⤢</text>
-        <line x1="334" y1="146" x2="496" y2="146" stroke="#64748b" stroke-width="1.5"/>
-        <circle cx="352" cy="146" r="5.5" fill="#ef4444"/><circle cx="396" cy="146" r="5.5" fill="#38bdf8"/><circle cx="436" cy="146" r="5.5" fill="#38bdf8"/><circle cx="478" cy="146" r="5.5" fill="#ef4444"/>
-        <text x="415" y="164" text-anchor="middle" font-size="8" font-weight="700" fill="#fde047" font-family="${MONO}">K = 2πna · z_e ≈ 0.173L</text>
-        ${badge(316, 102, 6, '#22d3ee')}
         <!-- Legend -->
         ${rbox(16, 254, 848, 92, 'rgba(15,23,42,0.88)', 'rgba(148,163,184,0.32)', 8)}
         ${svgLegend([
@@ -300,62 +293,10 @@
           { n:2, c:'#4ade80', t:['المنحنيات الحية (ρa / الجهد / المقاومة)', 'Live curves (ρa / V / R)'] },
           { n:3, c:'#facc15', t:['جدول القراءات الحية وحالة QC', 'Readings table & QC flags'] },
           { n:4, c:'#c084fc', t:['مخطط الخط أو المربع 3D', '2D survey line / 3D grid plan'] },
-          { n:5, c:'#f59e0b', t:['فواصل السحب لتغيير عرض/ارتفاع الألواح', 'Draggable row/col splitters'] },
-          { n:6, c:'#22d3ee', t:['دليل المصفوفة العائم #agFloat', 'Floating array guide (#agFloat)'] }
+          { n:5, c:'#f59e0b', t:['فواصل السحب لتغيير عرض/ارتفاع الألواح', 'Draggable row/col splitters'] }
         ], 28, 274, 824, 2, lang)}
       `;
       return wrapPlate('ui', 'mapoff', lang, title, cap, '0 0 880 360', body);
-    },
-
-    agfloat(lang){
-      const title = ['الشكل 7.2 — نافذة دليل المصفوفة العائمة (#agFloat)', 'Plate 7.2 — Floating Resizable Array Guide (#agFloat)'];
-      const cap = ['تشريح أدوات التحكم في نافذة الدليل العائمة: شريط السحب، اسم المصفوفة، التكبير/التصغير، الطي، التوسيع الكامل، ومقبض تغيير الحجم بالزاوية.', 'Detailed controls of the floating #agFloat overlay: drag header, array name, zoom controls, collapse toggle, expand, and corner resize grip.'];
-      const body = `
-        <rect x="0" y="0" width="880" height="270" rx="8" fill="url(#ertBg)"/>
-        <rect x="0" y="0" width="880" height="270" rx="8" fill="url(#ertGrid)"/>
-        <!-- Floating Card -->
-        ${rbox(190, 32, 500, 128, '#081427', '#22d3ee', 10, 2)}
-        <!-- Header Bar -->
-        <rect x="190" y="32" width="500" height="34" rx="9" fill="#0c4a6e"/>
-        <text x="208" y="53" font-size="11.5" font-weight="900" fill="#bae6fd" font-family="${FONT}">⋮⋮  ${esc(pick(['دليل المصفوفة العائم', 'Floating Array Guide'], lang))}</text>
-        ${rbox(384, 39, 134, 20, '#07243b', '#38bdf8', 5)}
-        <text x="451" y="52.5" text-anchor="middle" font-size="10" font-weight="900" fill="#fde047" font-family="${MONO}">Dipole-Dipole</text>
-        <!-- Header buttons -->
-        ${rbox(534, 39, 28, 20, '#0f2942', '#7dd3fc', 4)}<text x="548" y="53" text-anchor="middle" font-size="12" font-weight="900" fill="#e0f2fe" font-family="${MONO}">−</text>
-        ${rbox(567, 39, 28, 20, '#0f2942', '#7dd3fc', 4)}<text x="581" y="53" text-anchor="middle" font-size="12" font-weight="900" fill="#e0f2fe" font-family="${MONO}">+</text>
-        ${rbox(600, 39, 28, 20, '#0f2942', '#facc15', 4)}<text x="614" y="53" text-anchor="middle" font-size="11" font-weight="900" fill="#fde047" font-family="${MONO}">▾</text>
-        ${rbox(633, 39, 28, 20, '#0f2942', '#4ade80', 4)}<text x="647" y="53" text-anchor="middle" font-size="11" font-weight="900" fill="#86efac" font-family="${MONO}">⤢</text>
-        <!-- Body diagram preview -->
-        <line x1="226" y1="108" x2="654" y2="108" stroke="#64748b" stroke-width="2"/>
-        <circle cx="268" cy="108" r="10" fill="#ef4444" stroke="#fff" stroke-width="1.4"/><text x="268" y="111.5" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">B</text>
-        <circle cx="338" cy="108" r="10" fill="#ef4444" stroke="#fff" stroke-width="1.4"/><text x="338" y="111.5" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">A</text>
-        <circle cx="538" cy="108" r="10" fill="#38bdf8" stroke="#fff" stroke-width="1.4"/><text x="538" y="111.5" text-anchor="middle" font-size="10" font-weight="900" fill="#060c18">M</text>
-        <circle cx="608" cy="108" r="10" fill="#38bdf8" stroke="#fff" stroke-width="1.4"/><text x="608" y="111.5" text-anchor="middle" font-size="10" font-weight="900" fill="#060c18">N</text>
-        <text x="303" y="92" text-anchor="middle" font-size="9" font-weight="800" fill="#fde047" font-family="${MONO}">a</text>
-        <text x="438" y="92" text-anchor="middle" font-size="9" font-weight="800" fill="#fde047" font-family="${MONO}">n·a</text>
-        <text x="573" y="92" text-anchor="middle" font-size="9" font-weight="800" fill="#fde047" font-family="${MONO}">a</text>
-        <text x="440" y="142" text-anchor="middle" font-size="10" font-weight="800" fill="#7dd3fc" font-family="${MONO}">K = π·n(n+1)(n+2)·a  |  z_e ≈ 0.416·a (n=1)</text>
-        <!-- Corner resize grip -->
-        <path d="M674,154 L686,142 M679,154 L686,147 M684,154 L686,152" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
-        <!-- Badges -->
-        ${badge(208, 22, 1, '#38bdf8')}
-        ${badge(451, 22, 2, '#fde047')}
-        ${badge(565, 22, 3, '#7dd3fc')}
-        ${badge(614, 22, 4, '#facc15')}
-        ${badge(647, 22, 5, '#4ade80')}
-        ${badge(702, 150, 6, '#facc15')}
-        <!-- Legend -->
-        ${rbox(18, 178, 844, 76, 'rgba(15,23,42,0.88)', 'rgba(148,163,184,0.32)', 8)}
-        ${svgLegend([
-          { n:1, c:'#38bdf8', t:['شريط السحب لنقل النافذة بحرية', 'Drag header to reposition anywhere'] },
-          { n:2, c:'#fde047', t:['اسم المصفوفة النشطة ومعامل K', 'Active array name & K formula'] },
-          { n:3, c:'#7dd3fc', t:['أزرار − / + لتكبير وتصغير الرسم', '− / + diagram zoom controls'] },
-          { n:4, c:'#facc15', t:['زر ▾ / ▴ لطيّ وفتح النافذة', '▾ / ▴ collapse / expand toggle'] },
-          { n:5, c:'#4ade80', t:['زر ⤢ للتوسيع إلى لوحة كاملة', '⤢ expand to full reference panel'] },
-          { n:6, c:'#facc15', t:['مقبض الزاوية لتغيير الحجم بالسحب', 'Corner drag handle for resizing'] }
-        ], 30, 194, 820, 3, lang)}
-      `;
-      return wrapPlate('ui', 'agfloat', lang, title, cap, '0 0 880 270', body);
     },
 
     tomo(lang){

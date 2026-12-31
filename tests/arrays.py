@@ -48,7 +48,7 @@ async def main():
         check('library: no value is undefined or NaN', not re.search('undefined|NaN|Infinity', L['ar'] + L['en'])); check('library: array button refused during a survey, works after', L['kept'] and L['applied'], L)
         # books in manuals/: every element they name exists in the program, and every field scenario reaches the depth of its title
         root = pathlib.Path(__file__).resolve().parent.parent; app = (root / 'index.html').read_text(encoding='utf8'); books = ''.join(f.read_text(encoding='utf8') for f in sorted((root / 'manuals').glob('*.js')))
-        gone = sorted(i for i in set(re.findall(r'#([A-Za-z][\w-]{3,})', books)) if i not in app); check('books: every element they name exists', not gone, gone); check('books: no PIN is printed', not re.search(r'(default|PIN|السري)[^\n]{0,40}`4000`', books))
+        gone = sorted(i for i in set(re.findall(r'(?<![/(])#(?![0-9a-fA-F]{6}\b)([A-Za-z][\w-]{3,})', books)) if i not in app); check('books: every element they name exists', not gone, gone); check('books: no PIN is printed', not re.search(r'(default|PIN|السري)[^\n]{0,40}`4000`', books))
         KEY = {'Full Matrix': 'full_matrix', 'Dipole-Dipole': 'dipole', 'Pole-Pole': 'pole_pole', 'Wenner-Schlumberger': 'schlum', 'Pole-Dipole (Fwd + Rev)': 'pole_dipole'}; short = []
         for ti, arr, n, sp in re.findall(r"'(Scenario [^']+)', '([^']+)', (\d+), ([\d.]+),", books):
             d = re.search(r'\(([\d.]+) m Depth', ti)
