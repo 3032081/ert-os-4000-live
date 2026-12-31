@@ -46,7 +46,7 @@ def check(page):
         expect(target).to_be_visible()
         if collapsed:
             expect(target).not_to_have_class(marker)
-        find("#hdrStatusStack").click()
+        find(".brand-txt b").first.click()  # a neutral place: the status stack opens the communications window
         if collapsed:
             expect(target).to_have_class(marker)
         else:
@@ -55,11 +55,13 @@ def check(page):
     find("#btnTomoTop").click()
     mode = find("#tm-mode-tog")
     expect(mode).to_be_visible()
-    initial = "3D" if "3D" in mode.inner_text() else "2D"
-    expect(mode).to_contain_text(initial)
-    for expected in ("2D" if initial == "3D" else "3D", initial):
+    initial = page.evaluate("S.tomoMode")
+    words = {"3d": re.compile("3D|ثلاثي الأبعاد"), "2d": re.compile("2D|ثنائي الأبعاد")}
+    expect(mode).to_contain_text(words[initial])
+    for expected in ("2d" if initial == "3d" else "3d", initial):
         mode.click()
-        expect(mode).to_contain_text(expected)
+        assert page.evaluate("S.tomoMode") == expected
+        expect(mode).to_contain_text(words[expected])
     cal = find("#tm-cal")
     expect(cal).to_have_text("✛ خطين X/Z")
     enabled = cal.evaluate("button => button.classList.contains('on')")
