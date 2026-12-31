@@ -5002,6 +5002,11 @@ function applyElectrodes(list, was){ if(Array.isArray(list)) list.forEach((e, i)
 const quadKey = d => `${d.a}-${d.b}-${d.m}-${d.n}`, lineReadings = i => S.grid.on && i !== S.grid.cur ? S.grid.lines[i] : S.readings;
 function offState(){ const o = {}; (S.grid.on ? Array.from({length:S.grid.n}, (_, i) => i) : [0]).forEach(i => { const q = (lineReadings(i) || []).filter(d => !d.active).map(quadKey); if(q.length) o[i] = q; }); return Object.keys(o).length ? o : undefined; }
 function applyOff(o){ if(o && typeof o === 'object') Object.keys(o).forEach(i => { const q = new Set(Array.isArray(o[i]) ? o[i] : []); (lineReadings(+i) || []).forEach(d => { if(q.has(quadKey(d))) d.active = false; }); }); }
+// Readings that came from a device are kept as they are, by line and by electrodes, in the order they were measured: they cannot be built again from the settings
+function devState(){ const o = {}; (S.grid.on ? Array.from({length:S.grid.n}, (_, i) => i) : [0]).forEach(i => { const q = (lineReadings(i) || []).filter((d, j) => d.src && (lineReadings(i) !== S.readings || j < S.scanIdx)).map(d => [quadKey(d), d.rho, d.k, d.i, d.v, d.src]); if(q.length) o[i] = q; }); return Object.keys(o).length ? o : undefined; }
+function applyDev(o){ if(o && typeof o === 'object') Object.keys(o).forEach(i => { const list = lineReadings(+i), by = new Map((list || []).map(d => [quadKey(d), d])), got = [];
+  (Array.isArray(o[i]) ? o[i] : []).forEach(q => { const d = Array.isArray(q) && by.get(q[0]); if(!d || got.includes(d) || !(+q[1] > 0) || ![q[2], q[3], q[4]].every(Number.isFinite)) return; Object.assign(d, { rho:+q[1], k:q[2], i:q[3], v:q[4], src:String(q[5] || '').replace(/[^\w .-]/g, '').slice(0, 24) || 'DEVICE' }); got.push(d); });
+  if(got.length) list.splice(0, list.length, ...got, ...list.filter(d => !got.includes(d))); }); }
 function tickReading(i, on){ S.readings[i].active = on; if(S.scanIdx > 0) S.unsaved = true; updateQualityBar(); saveLastSession(); }
 const hasWork = d => !!d && ((d.scanIdx || 0) > 0 || !!(d.grid && d.grid.on && d.grid.done && d.grid.done.length));
 function storeFiles(list, quiet){ // the newest 5 automatic copies; a file the user named is never removed by the program. When the space is full, older automatic copies go first
@@ -5485,7 +5490,7 @@ function quickSaveNow(name){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
-    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState()
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState(), dev: devState()
   });
   if(!storeFiles(list)) return false;
   S.unsaved = false; saveLastSession();
@@ -6130,7 +6135,7 @@ const _mcuFieldAt = (xN, zN) => {
   const v1 = g[row1 + ix] + (g[row1 + ix + 1] - g[row1 + ix]) * tx;
   return v0 + (v1 - v0) * tz;
 };
-const _hasMcuData = () => ((typeof window.getOpMode !== 'function' || window.getOpMode() !== 'simulation') && S.scanIdx > 0 && S.readings.length > 0 && S.readings.some(r => r && r.src));
+const _hasMcuData = () => (S.scanIdx > 0 && S.readings.length > 0 && S.readings.some(r => r && r.src));
 const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : (_hasMcuData() ? _mcuFieldAt(xN, zN) : evalSubsurface(xN, zN));
 const isOddRho = (rho, zN) => REAL.cur() ? REAL.odd(rho, zN) : rho > 1200 || rho < 35;
 const rhoTx = (v, d = 0) => isNaN(v) ? '—' : v.toFixed(d);
@@ -12126,7 +12131,7 @@ function saveCurrentSurvey(){
     startLat: S.startLat, startLon: S.startLon, count: S.count, spacingVal: S.spacingVal, shiftM: S.shiftM,
     unit: S.unit, arr: S.arr, scen: S.scen, azDeg: S.azDeg, targetDepthM: S.targetDepthM,
     tonMs: S.tonMs, stacks: S.stacks, lenM: ((S.count-1)*spM()).toFixed(1), grid: gridState(), ...lineShape(),
-    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState()
+    readingsCount: S.grid.on && gridDone() ? S.grid.lines.reduce((c, l) => c + (l ? l.length : 0), 0) : S.readings.length, scanIdx: S.scanIdx, electrodes: serializeElectrodes(), off: offState(), dev: devState()
   });
   if(!storeFiles(list)) return false;
   S.unsaved = false; saveLastSession();
@@ -12145,7 +12150,7 @@ function loadSavedSurvey(idx){
   _restoring = true;
   try{
     applyLineShape(f); rebuildSurvey(true); if(f.bendMode) setBendMode(f.bendMode);
-    applyGridState(f.grid, f.scanIdx); applyElectrodes(f.electrodes, hasWork(f)); applyOff(f.off);
+    applyGridState(f.grid, f.scanIdx); applyElectrodes(f.electrodes, hasWork(f)); applyDev(f.dev); applyOff(f.off);
     if(!S.grid.on) S.scanIdx = f.scanIdx == null ? S.readings.length : fitScanIdx(f.scanIdx, f.readingsCount);
     S.unsaved = false;
   } finally { _restoring = false; }
@@ -14884,7 +14889,7 @@ function saveLastSession(){
       layer: curLayerKey, miniMode: S.miniMode, tomoMode: S.tomoMode,
       scanIdx: S.scanIdx, isoOnly: S.isoOnly, flipLR: S.flipLR,
       calX: S.calX, calZ: S.calZ, calX1: S.calX1, calZ1: S.calZ1, calX2: S.calX2, calZ2: S.calZ2,
-      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), off: offState(), view: viewState()
+      unsaved: S.unsaved, readingsCount: S.readings.length, grid: gridState(), ...lineShape(), electrodes: serializeElectrodes(), off: offState(), dev: devState(), view: viewState()
     });
     const k = userKey('ert_os_last_session_v1'), prev = localStorage.getItem(k);
     if(prev && prev.endsWith('}')) try{ localStorage.setItem(k + '_prev', prev); }catch(_){} // second copy in case power is cut during a write
@@ -14929,7 +14934,7 @@ function restoreLastSession(){
   _restoring = true;
   try{
     applyLineShape(d); rebuildSurvey(true); if(d.bendMode) setBendMode(d.bendMode);
-    applyGridState(d.grid, d.scanIdx, d.readingsCount); applyElectrodes(d.electrodes, hasWork(d)); applyOff(d.off);
+    applyGridState(d.grid, d.scanIdx, d.readingsCount); applyElectrodes(d.electrodes, hasWork(d)); applyDev(d.dev); applyOff(d.off);
     if(!S.grid.on) S.scanIdx = fitScanIdx(d.scanIdx, d.readingsCount);
     S.unsaved = !!d.unsaved && hasWork(d);
   } finally { _restoring = false; }
@@ -16006,7 +16011,8 @@ window.getOpMode = () => {
   }catch(_){ return S.opMode === 'operational' ? 'operational' : 'simulation'; }
 };
 window.setOpMode = mode => {
-  const m = mode === 'operational' ? 'operational' : 'simulation';
+  const m = mode === 'operational' ? 'operational' : 'simulation', was = window.getOpMode();
+  if(m !== was && scanLocked()){ guardNote(scanLocked()); return; } // the change builds the readings again: never during a survey
   S.opMode = m;
   try{ localStorage.setItem('ert_op_mode_v1', m); }catch(_){}
   const mcuOk = !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
@@ -16017,10 +16023,9 @@ window.setOpMode = mode => {
   } else {
     window._mcuScanActive = false; window._mcuWaiting = false;
     if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
-    if(Array.isArray(S.readings)) S.readings.forEach(r => { if(r) delete r.src; });
     window._benchRev = (window._benchRev || 0) + 1;
     try{ window.MCU_HUB?.resetBenchMap?.(); }catch(_){}
-    if(typeof rebuildSurvey === 'function') rebuildSurvey(false);
+    if(Array.isArray(S.readings) && S.readings.some(r => r && r.src)) rebuildSurvey(false); // only readings of a device are replaced; unsaved work is copied to the files first
     try{ if(typeof updateQualityBar === 'function') updateQualityBar(); }catch(_){}
     try{ if(typeof drawAllMapLayers === 'function') drawAllMapLayers(); }catch(_){}
     try{ if(typeof drawMiniSection === 'function') drawMiniSection(); }catch(_){}
@@ -17403,18 +17408,19 @@ const MCU_HUB = (() => {
   function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); updateSplashMcuStatus(); if(typeof S !== 'undefined' && S.openModalId === 'settings' && (S.settingsPage || 'home') === 'home' && typeof openModal === 'function') openModal('settings'); refreshModalIfOpen(); }
   // Safe passive receiver for arduino_ert4000.ino (DATA,arr,step,A,B,M,N,K,I_mA,dV_mV,RhoA,tag)
   let _rxLineBuf = '', _benchCount = 0, _benchSkipped = 0;
-  let _benchMatched = new Set(), _benchMap = null, _benchMapLen = -1, _benchMapArr = '';
-  const _resetBenchMap = () => { _benchMatched = new Set(); _benchSkipped = 0; _benchMap = null; _benchMapLen = -1; _benchMapArr = ''; };
+  let _benchMatched = new Set(), _benchMap = null, _benchMapOf = null;
+  const _resetBenchMap = () => { _benchMatched = new Set(); _benchSkipped = 0; _benchMap = null; _benchMapOf = null; };
   const _getBenchMap = () => {
     if(typeof S === 'undefined' || !Array.isArray(S.readings)) return null;
-    if(_benchMap && _benchMapLen === S.readings.length && _benchMapArr === (S.arr || '')) return _benchMap;
+    if(_benchMap && _benchMapOf === S.readings) return _benchMap;
+    _benchMatched = new Set(); // other readings are on the screen now: those a device measured before count as measured
     const m = new Map();
     for(let i = 0; i < S.readings.length; i++){
       const r = S.readings[i];
       if(!r) continue;
-      m.set(`${r.a}-${r.b}-${r.m}-${r.n}`, i);
+      m.set(quadKey(r), r); if(r.src && i < S.scanIdx) _benchMatched.add(quadKey(r));
     }
-    _benchMap = m; _benchMapLen = S.readings.length; _benchMapArr = (S.arr || '');
+    _benchMap = m; _benchMapOf = S.readings;
     return m;
   };
   function ingestBenchLine(line){
@@ -17461,16 +17467,19 @@ const MCU_HUB = (() => {
       if(typeof S !== 'undefined' && Array.isArray(S.readings)){
         const qKey = `${a}-${b}-${m}-${n}`;
         const qMap = _getBenchMap();
-        const rIdx = (qMap && qMap.has(qKey)) ? qMap.get(qKey) : -1;
-        if(rIdx < 0){
+        const r = qMap && qMap.get(qKey);
+        if(!r){
           _benchSkipped++;
           setStatus(`ℹ️ تم تجاهل قراءة خارج نطاق المسح الحالي (${qKey}) • مُتطابق ${_benchMatched.size}/${S.readings.length} • مُتجاهَل ${_benchSkipped}`);
           return;
         }
-        const r = S.readings[rIdx];
         // Write into the program's exact field names (k, i, v, rho, src) WITHOUT overwriting r.a/r.b/r.m/r.n
         r.rho = rhoA; r.k = K; r.i = I_mA; r.v = dV_mV; r.src = tag;
-        _benchMatched.add(qKey);
+        if(!_benchMatched.has(qKey)){ // measured readings stand first, in the order of the device: everything before S.scanIdx was really measured
+          const to = _benchMatched.size, from = S.readings.indexOf(r); if(from > to){ S.readings.splice(from, 1); S.readings.splice(to, 0, r); }
+          _benchMatched.add(qKey);
+        }
+        S.unsaved = true; autosaveTick();
         S.scanIdx = Math.min(S.readings.length, _benchMatched.size);
         S.pulseAccumMs = (S.pulseAccumMs || 0) + Math.max(200, S.tonMs || 500);
         const qt = document.getElementById('quadTxt'), lr = document.getElementById('liveRho'), lz = document.getElementById('liveZ');
@@ -18683,7 +18692,7 @@ const MCU_HUB = (() => {
       try{ await sendRawText('RESET_SCAN\r\n'); addLog('SYNC', 'تم تصفير عداد خطوات الجهاز (RESET_SCAN)'); return true; }catch(_){ return false; }
     },
     resetBenchMap: _resetBenchMap,
-    getBenchStats: () => ({ matched: _benchMatched.size, skipped: _benchSkipped, received: _benchCount }),
+    ingestBenchLine, getBenchStats: () => ({ matched: _benchMatched.size, skipped: _benchSkipped, received: _benchCount }),
     resetArduino: async () => {
       const p = state.serialPort;
       if(!p || !p.setSignals){ addLog('RST', 'لا يوجد منفذ تسلسلي مفتوح لإعادة التشغيل'); return false; }
@@ -58662,7 +58671,7 @@ const L10N = (() => {
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('PING')">PING</button>
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('IDENT?')">IDENT</button>
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('READ?')">READ?</button>
-    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="window._mcuRawLines=[];const p=document.getElementById('mcuSerialPre');if(p)p.textContent='';const l=document.getElementById('mcuLiveLine');if(l)l.textContent='Serial: cleared';const sl=document.getElementById('mcuSlotSerial');if(sl)sl.innerHTML='<span style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block">Serial: cleared</span>';">Clear</button>
+    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="window._mcuRawLines=[];const p=document.getElementById('mcuSerialPre');if(p)p.textContent='';const l=document.getElementById('mcuLiveLine');if(l)l.textContent='Serial: cleared';const sl=document.getElementById('mcuSlotSerial');if(sl)sl.textContent='Serial: cleared';">Clear</button>
     <button type="button" class="btn btn-red" style="min-height:20px;padding:0 6px;font-size:10px" onclick="const h=document.getElementById('mcuSerialHud');if(h){h.style.display='none';h._userClosed=true;}const b=document.getElementById('btnSerialHudTog');if(b)b.classList.remove('on');">✕</button>
   </div>
   <pre id="mcuSerialPre" class="mono" style="margin:0;padding:6px 8px;flex:1 1 auto;overflow:auto;color:#e2e8f0;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#020612">Waiting for Device Serial TX/RX…</pre>
