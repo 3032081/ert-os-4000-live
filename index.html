@@ -1091,6 +1091,21 @@ const SCR = (() => {
   .curve-box,.fv-pane,.fv-box{border-top-color:rgba(255,255,255,.5);box-shadow:0 4px 0 #081730,0 9px 13px rgba(0,0,0,.5),inset 0 2px 1px rgba(255,255,255,.25)} .sec-splitter{background:linear-gradient(180deg,#8a5206 0%,#f3a712 30%,#fff3b0 46%,#b8790c 70%,#5c3403 100%)}
   #segBar,#tmSegBar{border-radius:10px;box-shadow:0 4px 0 #050b18,0 8px 10px rgba(0,0,0,.5)} :is(#segBar,#tmSegBar)>*{box-shadow:inset 0 9px 8px -5px rgba(255,255,255,.55),inset 0 -9px 9px -4px rgba(0,0,0,.45)} footer{background:linear-gradient(180deg,#1f3463 0%,#0f1f42 45%,#091530 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.26)}
   input[type=checkbox]{filter:drop-shadow(0 2px 1px rgba(0,0,0,.7))} .modal-b td{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  /* the guide scale at the foot and the line above it (owner, 2027-01-01): each colour a raised key with a lit top and a dark foot, the words above on raised plates */
+  :is(#segBar,#tmSegBar){background:linear-gradient(180deg,#02050d,#101d3c);border:1px solid #6b8fce;border-top-color:#0b1c3e;border-radius:13px;padding:4px 5px 8px;gap:3px;box-shadow:inset 0 4px 7px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.3)}
+  :is(#segBar,#tmSegBar)>.seg-z{position:relative;isolation:isolate;border-radius:8px;box-shadow:0 5px 0 -1px rgba(0,0,0,.55),0 7px 7px rgba(0,0,0,.75),inset 0 2px 1px rgba(255,255,255,.8),inset 0 -4px 5px rgba(0,0,0,.4),inset 2px 0 2px rgba(255,255,255,.28),inset -2px 0 2px rgba(0,0,0,.28)}
+  :is(#segBar,#tmSegBar)>.seg-z::before{content:'';position:absolute;z-index:-1;inset:0;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.2) 38%,rgba(255,255,255,0) 52%,rgba(0,0,0,.1) 100%);pointer-events:none}
+  :is(#segBar,#tmSegBar)>.seg-z::after{content:'';position:absolute;z-index:-2;left:1px;right:1px;height:7px;bottom:-4px;border-radius:0 0 8px 8px;background:inherit;filter:brightness(.5)} #segBar>.seg-z{padding-top:4px!important;padding-bottom:4px!important}
+  #segBar.nums{gap:1px} #segBar.nums>.seg-z,#segBar.nums>.seg-z::before{border-radius:4px}
+  .ft-top{border:1px solid #6b8fce;border-top-color:#d5e5ff;border-radius:12px;padding:4px 10px 5px;background:linear-gradient(180deg,#4a68a6 0%,#223c72 44%,#132852 54%,#0c1c3c 100%);box-shadow:0 4px 0 #081730,0 8px 10px rgba(0,0,0,.55),inset 0 2px 1px rgba(255,255,255,.4);margin-bottom:5px}
+  @media(max-width:1500px){.ft-top{gap:5px;padding-inline:7px} .ft-top>*{zoom:.88}} @media(max-width:1330px){.ft-top>*{zoom:.8}}
+  .ft-top>div:first-child{text-shadow:0 1px 0 #6b4a05,0 2px 2px #000} .ft-top #calReadout{background:linear-gradient(180deg,#01040b,#0c1a36)!important;border-color:#0b1c3e #6b8fce #a9c4f5!important;border-radius:9px!important;padding:3px 11px!important;box-shadow:inset 0 3px 5px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.35)}
+  /* header with depth on a computer (owner, 2027-01-01): clock, then logo and name, then position, TX / RX and battery together in the middle. The position button is moved into that group by LOOK.header() */
+  @media(min-width:701px){
+    #topHdr .hdr-right{flex:1 1 auto} #topHdr .hdr-acts{flex:0 1 auto} #topHdr .brand{order:1;margin-inline:auto} #topHdr #hdrStatusStack{order:2;display:grid;grid-template-columns:auto auto;gap:7px 6px;align-items:center;margin-inline-end:auto}
+    #topHdr #hdrStatusStack>#btnGpsTop.btn{grid-column:1/-1;width:100%;min-height:26px!important;height:26px!important;font-size:11.5px!important;font-weight:900;padding:0 12px!important;border-radius:99px!important;border:1px solid rgba(255,255,255,.65)!important;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 8px rgba(0,0,0,.55),inset 0 7px 6px -4px rgba(255,255,255,.75),inset 0 -5px 6px rgba(0,0,0,.34)!important}
+    #topHdr #hdrStatusStack>:is(#mcuLedBar,#osBatteryWidget){min-height:25px;height:25px;box-sizing:border-box;align-items:center}
+  }
   /* size of the icons (LOOK): --izr is the choice of the user, --iz what a place can take */
   .hub.hub-3d button>span{width:calc(68px*var(--iz,1));height:calc(68px*var(--iz,1));font-size:calc(34px*var(--iz,1))!important}
   .hdr-orb .orb{width:calc(31px*var(--iz,1));height:calc(31px*var(--iz,1))} .hdr-orb svg{width:calc(18px*var(--iz,1));height:calc(18px*var(--iz,1))}
@@ -1119,7 +1134,8 @@ const LOOK = (() => {
   let v = get(K) === '2d' ? '2d' : '3d', z = Math.max(70, Math.min(150, +get(Z) || 100));
   const paint = () => { ['css3d', 'b3Css', 'repCss3'].forEach(i => { const e = document.getElementById(i); if(e) e.media = v === '3d' ? 'all' : 'not all'; }); const f = document.getElementById('css2d'); if(f) f.media = v === '2d' ? 'all' : 'not all'; const h = document.documentElement; h.dataset.look = v; h.style.setProperty('--izr', z / 100); };
   function map3(){ try{ [['main', v === '3d' ? '#2563eb' : '#f5df94', v === '3d' ? 6 : 3, 1], ['case', '', 0, v === '3d' ? .8 : 0], ['shine', '', 0, v === '3d' ? .95 : 0]].forEach(([n, c, w, o]) => { if(!map.getLayer('ert-line-' + n)) return; map.setPaintProperty('ert-line-' + n, 'line-opacity', o); if(c){ map.setPaintProperty('ert-line-' + n, 'line-color', c); map.setPaintProperty('ert-line-' + n, 'line-width', w); } }); }catch(_){} }
-  function redraw(){ try{ B3.apply(); L10N.all(); }catch(_){} map3(); dispatchEvent(new Event('resize')); requestAnimationFrame(() => { try{ drawFieldSide(); drawMiniSection(); if(S.openModalId === 'tomo') refreshTomoViews(); if(MAP_OFF) drawBlackGridCanvas(); }catch(_){} }); }
+  const wide = matchMedia('(min-width:701px)'); function header(){ const g = document.getElementById('btnGpsTop'), t = document.querySelector('.brand-txt'), k = document.getElementById('hdrStatusStack'); if(!g || !t || !k) return; const to = v === '3d' && wide.matches ? k : t; if(g.parentElement !== to) to.prepend(g); } wide.addEventListener('change', header);
+  function redraw(){ header(); try{ B3.apply(); L10N.all(); }catch(_){} map3(); dispatchEvent(new Event('resize')); requestAnimationFrame(() => { try{ drawFieldSide(); drawMiniSection(); if(S.openModalId === 'tomo') refreshTomoViews(); if(MAP_OFF) drawBlackGridCanvas(); }catch(_){} }); }
   function set(n){ v = n === '2d' ? '2d' : '3d'; put(K, v); paint(); redraw(); const e = document.getElementById('scrLook'); if(e) e.value = v; }
   function size(n){ z = Math.max(70, Math.min(150, Math.round(n / 10) * 10)); put(Z, z); paint(); dispatchEvent(new Event('resize')); const e = document.getElementById('icoVal'); if(e) e.textContent = z + '%'; }
   // first start on this device. A browser driven by a test is not asked (navigator.webdriver), or the question would cover every test
@@ -1129,7 +1145,7 @@ const LOOK = (() => {
     document.body.append(e); e.querySelector('button').focus();
   }
   function pick(k){ const e = document.getElementById('lookAsk'); if(e) e.remove(); set(k); }
-  paint(); return { is3:() => v === '3d', get:() => v, set, size, sizeNow:() => z, ask, pick, paint, map3, reset(){ set('3d'); size(100); } };
+  paint(); return { is3:() => v === '3d', get:() => v, set, size, sizeNow:() => z, ask, pick, paint, header, map3, reset(){ set('3d'); size(100); } };
 })();
 </script>
 <style id="repCss">
@@ -22648,7 +22664,7 @@ window.ERT_AI_VOICE = (() => {
 })();
 </script>
 <script>
-B3.apply(); // the buttons of the main screen exist now
+B3.apply(); LOOK.header(); // the buttons of the main screen exist now
 // ================= ONE LANGUAGE AT A TIME =================
 // The app is written in Arabic. This layer shows every text node, tooltip and canvas label in the chosen language only:
 // Arabic → foreign words are replaced by Arabic ones; other languages → the phrase table below (missing languages use English).
