@@ -9601,7 +9601,7 @@ function openModal(id){
       <div class="card" style="border-color:#22c55e">
         <div class="card-h" style="color:#86efac">فاحص مقاومة الأرضي الآمن 50V / 50mA</div>
         <div class="mono" style="background:#050810;padding:8px;border-radius:7px;font-size:11px;line-height:1.7">
-          IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz<br>
+          IEC 61557-5 | كشف متزامن I/Q @ 105Hz<br>
           <b style="color:#4ade80">R_earth = 18.50 Ω</b> (50/60Hz Noise Rejected -68 dB)<br>
           Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω
         </div>
@@ -9680,7 +9680,7 @@ function openModal(id){
               ? (() => {
                   const st = MCU_HUB.getState ? MCU_HUB.getState() : {};
                   const info = `${st.sn ? ` • <b class="mono" style="color:#7dd3fc">${st.sn}</b>` : ''} • TX:${st.tx||0} / RX:${st.rx||0}`;
-                  return `✅ وضع التشغيل الكامل مفعّل والميكروكنترولر متصل حيّاً${info}. جميع قواعد الأمان مفعّلة (لا يُمسح FAULT_LATCHED تلقائياً). <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-green" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="MCU_HUB.sendSafeCommand('READ?')">📥 قراءة حية (READ?)</button><button type="button" class="btn btn-sky" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="MCU_HUB.sendSafeCommand('STATUS?')">📊 الحالة (STATUS?)</button><button type="button" class="btn" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="openModal('mcu')">🔌 الاتصالات</button></div>`;
+                  const _bWarn = (typeof _hasBenchSim === 'function' && _hasBenchSim()) ? ' <b style="color:#fde047">(⚠️ القراءات الحالية BENCH_SIM محاكاة وليست قياسات ميدانية)</b>' : ''; return `✅ وضع التشغيل الكامل مفعّل والجهاز متصل${info}${_bWarn}. جميع قواعد الأمان مفعّلة (لا يُمسح FAULT_LATCHED تلقائياً). <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-green" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="MCU_HUB.sendSafeCommand('READ?')">📥 قراءة حية (READ?)</button><button type="button" class="btn btn-sky" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="MCU_HUB.sendSafeCommand('STATUS?')">📊 الحالة (STATUS?)</button><button type="button" class="btn" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="openModal('mcu')">🔌 الاتصالات</button></div>`;
                 })()
               : '⚠️ وضع التشغيل الكامل مفعّل لكن لم يتصل ميكروكنترولر ميداني بعد — تبقى القراءات غير المتصلة موسومة كمحاكاة حتى الاتصال الفعلي. <button type="button" class="btn btn-sky" style="min-height:24px;padding:1px 8px;font-size:10.5px;margin-inline-start:6px" onclick="openModal(\'mcu\')">🔌 فتح الاتصالات</button>')
           : 'يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.'}</div>
@@ -12874,10 +12874,10 @@ function dl(n,t){ const a=document.createElement('a'); a.href=URL.createObjectUR
 function exportKml(){
   const coords = S.electrodes.map(e=>`${e.lon.toFixed(7)},${e.lat.toFixed(7)},0`).join('\n');
   const pins = S.electrodes.map(e=>`<Placemark><name>E${e.id}</name><description>Rc=${e.rc}kOhm</description><Point><coordinates>${e.lon.toFixed(7)},${e.lat.toFixed(7)},0</coordinates></Point></Placemark>`).join('\n');
-  dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey - SIMULATION</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
+  dl(`${stampFileName('ERT_PRO_AI_4000_Line')}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ERT OS 4000 Full Matrix Survey - SIMULATION${_hasBenchSim() ? ' (BENCH_SIM)' : ''}</name><Placemark><name>Survey Line</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${pins}</Document></kml>`);
 }
 function exportCsv(){
-  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.filter(exportEnabled).map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},SIMULATION`)].join('\n'));
+  dl(`${stampFileName('ERT_PRO_AI_4000_Matrix')}.csv`, ['Seq,Array,Level,A,B,M,N,K,X,Z,V_mV,I_mA,Ton_ms,Stacks,Rho_a,Pred,Data_type',...S.readings.filter(exportEnabled).map(d=>`${d.seq},${d.arrTag},${d.level},${d.a},${d.b},${d.m},${d.n},${d.k},${d.x},${d.z},${d.v},${d.i},${d.ton},${S.stacks},${d.rho},${d.pred ?? ''},${_dataTypeOf(d)}`)].join('\n'));
   const count = omittedCount([{l:S.readings}]); if(count) setStatus(omittedLabel(count));
 }
 
@@ -16565,7 +16565,8 @@ function exportClientHtmlReport(){
   const body = L10N.html(buildAiReportHtml(cm, ai));
   const rawName = (cm.clientName || cm.siteName || 'Client').replace(/[\\/:*?"<>|]/g, '_');
   const cp = getCurrentClockParts();
-  const fullDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss').textContent}</style></head><body>${body}</body></html>`;
+  const _simBanner = _hasBenchSim() ? `<div style="max-width:820px;margin:0 auto 10px;padding:8px 12px;border:2px solid #b45309;background:#fef3c7;color:#78350f;border-radius:8px;font-weight:800;text-align:center">⚠️ محاكاة — تتضمن هذه النتائج بيانات BENCH_SIM التجريبية وليست قياسات ميدانية فعلية</div>` : '';
+  const fullDoc = `<!DOCTYPE html><html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ERT_Report_${rawName}</title><style>body{margin:0;padding:12px;background:#dfe5ee;font-family:Segoe UI,Tahoma,sans-serif}.mono{font-family:ui-monospace,Consolas,monospace}.row{display:flex}.ai-report-sheet{max-width:820px;margin:0 auto}.no-print{display:none!important}${document.getElementById('repCss').textContent}</style></head><body>${_simBanner}${body}</body></html>`;
   const blob = new Blob([fullDoc], { type:'text/html;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `ERT_Report_${rawName}_${cp.isoDate}.html`; a.click();
@@ -17020,6 +17021,8 @@ async function packZip(files){
 
 // Every exported file says it is a simulation, and holds only the readings that were really scanned
 const SIM_MARK = 'SIMULATION - NOT FIELD RESULTS';
+const _dataTypeOf = r => (r && r.src === 'ADC_LOW_V') ? 'ADC_LOW_V (<=5V BENCH)' : (r && r.src === 'BENCH_SIM') ? 'SIMULATION (BENCH_SIM)' : 'SIMULATION';
+const _hasBenchSim = () => (typeof S !== 'undefined' && Array.isArray(S.readings) && S.readings.some(r => r && r.src === 'BENCH_SIM'));
 const packReadings = () => S.scanIdx > 0 ? S.readings.slice(0, S.scanIdx) : [];
 const packRawLines = () => S.grid.on && S.grid.lines.some(Boolean) ? S.grid.lines.map((l, i) => ({ l, li:i, y:i * S.grid.gap })).filter(q => q.l) : [{ l:packReadings(), li:S.grid.on ? S.grid.cur : 0, y:S.grid.on ? S.grid.cur * S.grid.gap : 0 }];
 const exportEnabled = r => r.active !== false;
@@ -17078,7 +17081,7 @@ function _buildRes3dinvDat(title){
 
 function _buildSurferDat(){
   const lines = ['"X_m" "Y_m" "Depth_Z_m" "Rho_Ohm_m" "Lat" "Lon" "Data_type" "Elev_rel_surface_m"']; // the last column is the depth as a negative height, so a section is drawn the right way up
-  packLines().forEach(({ l, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); lines.push(`${r.x.toFixed(3)} ${Y} ${r.z.toFixed(3)} ${r.rho.toFixed(3)} ${q.lat} ${q.lon} "SIMULATION" ${(-r.z).toFixed(3)}`); }); });
+  packLines().forEach(({ l, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); lines.push(`${r.x.toFixed(3)} ${Y} ${r.z.toFixed(3)} ${r.rho.toFixed(3)} ${q.lat} ${q.lon} "${_dataTypeOf(r)}" ${(-r.z).toFixed(3)}`); }); });
   return lines.join('\r\n');
 }
 
@@ -17116,7 +17119,7 @@ function _buildSurveyKmlStr(title, ai){
 
 function _buildSurveyCsvStr(){
   const rows = ['Index,Line,A,B,M,N,X_m,Y_m,Depth_Z_m,Rho_Ohm_m,Lat,Lon,Data_type']; let k = 1;
-  packLines().forEach(({ l, li, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); rows.push(`${k++},${li + 1},${r.a},${r.b},${r.m},${r.n},${r.x.toFixed(3)},${Y},${r.z.toFixed(3)},${r.rho.toFixed(3)},${q.lat},${q.lon},SIMULATION`); }); });
+  packLines().forEach(({ l, li, y }) => { const at = packLLText(y), Y = y.toFixed(3); l.forEach(r => { const q = at(r); rows.push(`${k++},${li + 1},${r.a},${r.b},${r.m},${r.n},${r.x.toFixed(3)},${Y},${r.z.toFixed(3)},${r.rho.toFixed(3)},${q.lat},${q.lon},${_dataTypeOf(r)}`); }); });
   return '\uFEFF' + rows.join('\r\n');
 }
 
@@ -17384,8 +17387,8 @@ const MCU_HUB = (() => {
       window._mcuScanActive = false; window._mcuWaiting = false;
       if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
       if(typeof S !== 'undefined'){ S.fsm = 'FAULT_LATCHED'; S.scanning = false; if(typeof syncScanBtns === 'function') syncScanBtns(); }
-      addLog('ALARM', '🛑 تم استلام FAULT_LATCHED من الأردوينو — القفل دائم حتى فكّه يدويًا');
-      setStatus('🛑 قفل عطل FAULT_LATCHED من الأردوينو');
+      addLog('ALARM', '🛑 تم استلام FAULT_LATCHED من الجهاز — القفل دائم حتى فكّه يدويًا');
+      setStatus('🛑 قفل عطل FAULT_LATCHED من الجهاز');
       return;
     }
     if(s === 'DONE'){
@@ -17441,7 +17444,8 @@ const MCU_HUB = (() => {
         }
       }
     }catch(_){}
-    setStatus(`📡 قراءة حية ${step+1}/${(typeof S!=='undefined'&&S.readings)?S.readings.length:0} [${tag}] • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
+    const _srcLbl = tag === 'BENCH_SIM' ? '🧪 محاكاة [BENCH_SIM]' : tag === 'ADC_LOW_V' ? '🔬 قياس جهد منخفض [ADC_LOW_V ≤5V]' : `📡 قراءة [${tag}]`;
+    setStatus(`${_srcLbl} ${step+1}/${(typeof S!=='undefined'&&S.readings)?S.readings.length:0} • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
   }
   // With compatibility on (settings page «توافق الميكروكنترولر») a device counts as connected only after it sends the serial number kept there
   const snOk = () => COMPAT.allows(state.mcuSn);
@@ -17700,7 +17704,7 @@ const MCU_HUB = (() => {
           await port.setSignals({ dataTerminalReady: false, requestToSend: false });
           await wait(150);
           await port.setSignals({ dataTerminalReady: true, requestToSend: false });
-          addLog('RST', '🔄 تم إرسال نبضة DTR لإعادة تشغيل الأردوينو تلقائياً');
+          addLog('RST', '🔄 تم إرسال نبضة إعادة تشغيل الجهاز تلقائياً');
         } else {
           await port.setSignals({ dataTerminalReady: true, requestToSend: false });
         }
@@ -18036,7 +18040,7 @@ const MCU_HUB = (() => {
       can:    { name:`ERT-4000 CAN-FD Node ${cfg.canNodeId||'0x101'} (${Math.round((+cfg.canBitrate||500000)/1000)}kbps) `, vid:0x1D50, pid:0x606F, fw:'CANopen-FD SIM' },
       fiber:  { name:'ERT-4000 Fiber Optic 1200V Isolated Link', vid:0x10C4, pid:0xEA60, fw:'POF-OPT-ISO SIM' },
       ble:    { name:'ERT-4000 ESP32-S3 BLE GATT', vid:0x303A, pid:0x1001, fw:'BLE-5.0 SIM' },
-      wifi:   { name:`ERT-4000 Wi-Fi MCU (${cfg.wifiHost}:${cfg.wifiPort}) `, fw:'ESP32-WS SIM' },
+      wifi:   { name:`ERT-4000 Wi-Fi Unit (${cfg.wifiHost}:${cfg.wifiPort}) `, fw:'ERT-WS SIM' },
       eth:    { name:`ERT-4000 Ethernet W5500 (${cfg.ethHost}:${cfg.ethPort}) `, fw:'ETH-TCP SIM' },
       remote: { name:`ERT-4000 Remote Cloud/4G (${cfg.remoteDeviceId}) `, fw:'WSS-MQTT SIM' },
       extra:  { name:`ERT-4000 ${(cfg.extraProto||'lora').toUpperCase()} Bridge (${cfg.extraFreq}) `, vid:0x04D8, pid:0x00DD, fw:'RF-BRIDGE SIM' }
@@ -18625,13 +18629,13 @@ const MCU_HUB = (() => {
         await wait(90);
         await sendRawText(`SET_A=${a}\r\n`);
         if(doReset){ await wait(90); await sendRawText('RESET_SCAN\r\n'); }
-        addLog('SYNC', `تمت مزامنة المصفوفة مع الأردوينو: ${arr} • N=${n} • a=${a}m${doReset?' • RESET':''}`);
+        addLog('SYNC', `تمت مزامنة المصفوفة مع الجهاز: ${arr} • N=${n} • a=${a}m${doReset?' • RESET':''}`);
         return true;
       }catch(e){ addLog('WARN', `تعذرت مزامنة المصفوفة: ${e?.message||e}`); return false; }
     },
     resetBenchScan: async () => {
       if(!isLive() || state.isSimulated || !state.serialPort) return false;
-      try{ await sendRawText('RESET_SCAN\r\n'); addLog('SYNC', 'تم تصفير عداد خطوات الأردوينو (RESET_SCAN)'); return true; }catch(_){ return false; }
+      try{ await sendRawText('RESET_SCAN\r\n'); addLog('SYNC', 'تم تصفير عداد خطوات الجهاز (RESET_SCAN)'); return true; }catch(_){ return false; }
     },
     resetArduino: async () => {
       const p = state.serialPort;
@@ -18641,10 +18645,10 @@ const MCU_HUB = (() => {
         await p.setSignals({ dataTerminalReady: false, requestToSend: false });
         await wait(180);
         await p.setSignals({ dataTerminalReady: true, requestToSend: false });
-        addLog('RST', '🔄 تمت إعادة تشغيل الأردوينو يدوياً عبر DTR');
+        addLog('RST', '🔄 تمت إعادة تشغيل الجهاز يدوياً');
         setTimeout(() => { if(state.readActive && state.serialPort === p) sendRawText('\r\nIDENT?\r\n').catch(()=>{}); }, 1900);
         return true;
-      }catch(e){ addLog('ERR', `فشل إعادة تشغيل الأردوينو: ${e?.message||e}`); return false; }
+      }catch(e){ addLog('ERR', `فشل إعادة تشغيل الجهاز: ${e?.message||e}`); return false; }
     },
     getState: () => ({ status:state.status, live:isLive(), simulated:state.isSimulated, sn:state.mcuSn, tx:state.txCount, rx:state.rxCount, logs:[...state.logs] }),
     MODES, DRIVER_DB
@@ -20299,7 +20303,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   overrideBook('field',        'fieldAcademic',   ['دليل العمل الحقلي والانتشار الميداني', 'Field Engineering & Deployment Manual'], ['التلامس، الأقطاب البعيدة، الطبوغرافيا والتشويش', 'Contact coupling, remote stakes, topography & noise']);
   overrideBook('maintenance',  'maintenanceFull', ['كتاب الصيانة الوقائية وتشخيص الأعطال', 'Preventive Maintenance & Diagnostics'], ['جداول الصيانة، 20 عطلاً وحلاً، ومعايرة Dummy Load', 'PM schedules, 20 fault solutions & dummy-load calibration']);
   overrideBook('safety',       'safetyFull',      ['كتاب السلامة الكهربائية وقفل العطل', 'Electrical Safety & Fault Latch Manual'], ['مسودة 24V/120V، الحماية العتادية، وقفل FAULT_LATCHED', '24V/120V draft limits, protections & persistent FAULT_LATCHED']);
-  overrideBook('hardware',     'hardwareFull',    ['مرجع مواصفات العتاد الهندسية', 'Hardware Specification Reference'], ['البطارية 24V، الخرج 120V، AD7124-4، STM32L4 وINA', '24V battery, 120V cap, AD7124-4, STM32L4 & INA']);
+  overrideBook('hardware',     'hardwareFull',    ['مرجع مواصفات العتاد الهندسية', 'Hardware Specification Reference'], ['البطارية 24V، الخرج 120V ودوائر القياس والعزل', '24V battery, 120V cap, sensing & isolation reference']);
   overrideBook('comms',        'commsFull',       ['دليل الاتصالات وقنواتها الـ 9', 'Communications Manual (9 links)'], ['وضع القراءة فقط READ_ONLY وقنوات USB/RS485/CAN/Fiber', 'Strict READ_ONLY posture across all 9 buses']);
   overrideBook('ai_assistant', 'aiAssistantFull', ['دليل المتحدث الذكي واستوديو الصوت iOS/Android', 'AI Voice Assistant & iOS/Android Studio'], ['الصوت (ذكر/أنثى/رفيع/تخين)، المخطط، الخطوط والتحجيم', 'Voice studio (iOS/Android), planner, fonts & resize']);
   overrideBook('glossary',     'glossaryFull',    ['القاموس الجيوفيزيائي والهندسي الشامل', 'Comprehensive Geophysical Glossary'], ['35+ رمزاً ومصطلحاً علمياً وتشغيلياً بالوحدات القياسية', '35+ scientific & operational terms with SI units']);
