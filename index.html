@@ -2482,15 +2482,15 @@ const ARR_GUIDE = (() => {
     reciprocal:{ fix:'AMNB', go:{}, swap:1, lay:['أماكن الأقطاب الأربعة لا تتغير.', 'The places of the four electrodes do not change.'], op:['كل قراءة تقاس مرتين: A وB يتبادلان الدور مع M وN.', 'Each reading is taken twice: A and B exchange roles with M and N.'] },
     full_matrix:{ lay:['أربع مصفوفات بالتتابع على الأوتاد نفسها.', 'Four arrays one after another on the same stakes.'], op:['أثناء المسح يعرض الرسم المصفوفة التي تقاس الآن.', 'During the survey the drawing shows the array being measured now.'] }
   };
-  // Every reading of the array, places of A, B, M, N (0 = remote), in the order in which the survey takes them and on its own stakes (24 at most: more
-  // cannot be told apart in the drawing): all of one depth along the line, then the next depth. x and z = place and median depth of the reading, of = its array
+  // Every reading of the array, places of A, B, M, N (0 = remote), in the order of the work (workOrder), which the survey follows too, and on its own stakes (24 at most: more
+  // cannot be told apart in the drawing). x and z = place and median depth of the reading, of = its array
   const NMAX = 24, _steps = {}, stakes = () => Math.max(4, Math.min(NMAX, S.count)), OF = { WN:'wenner', DP:'dipole', SC:'schlum', GR:'gradient' };
   function steps(k){
     const n = stakes(), own = k === S.arr && n === S.count && S.readings.length, lim = n === S.count ? depthLimitM() / spM() : Infinity, was = _steps[k], sig = own ? S.readings : `${n}|${lim}`; // own = the readings of the survey themselves
-    if(was && was.sig === sig && was.len === (own ? S.readings.length : 0)) return was.L;
-    const to = (q, x, z) => Object.assign([q.a, q.b, q.m, q.n], { of:k === 'full_matrix' ? OF[q.arrTag || q.tag] || 'wenner' : k, x, z }), all = arrayQuads(k, n);
-    const L = own ? S.readings.map(q => to(q, q.x / spM() + 1, q.z / spM())) : (all.some(q => q.z <= lim) ? all.filter(q => q.z <= lim) : all).slice().sort((p, q) => (p.z - q.z) || (p.x - q.x)).map(q => to(q, q.x + 1, q.z));
-    _steps[k] = { sig, len:own ? S.readings.length : 0, L }; return L;
+    if(was && was.sig === sig && was.len === (own ? S.readings.length + '|' + S.ord : 0)) return was.L;
+    const to = (q, x, z) => Object.assign([q.a, q.b, q.m, q.n], { of:k === 'full_matrix' ? OF[q.arrTag || q.tag] || 'wenner' : k, x, z }), all = workOrder(k, n);
+    const L = own ? S.readings.map(q => to(q, q.x / spM() + 1, q.z / spM())) : (all.some(q => q.z <= lim) ? all.filter(q => q.z <= lim) : all).map(q => to(q, q.x + 1, q.z));
+    _steps[k] = { sig, len:own ? S.readings.length + '|' + S.ord : 0, L }; return L;
   }
   // Speed of the drawing, chosen by the user and kept on this device: ms for one reading; 'max' = the first 8 slowly, the rest within about 18 s. The finished shape stays for a while
   const SPD = { xslow:4000, slow:2500, mid:1500, fast:800, max:0 }, SPD_LBL = { xslow:'بطيء جدًا', slow:'بطيء', mid:'متوسط', fast:'سريع', max:'سريع جدًا' }, SPD_KEY = 'ert_os_guide_speed_v1';
@@ -2549,7 +2549,7 @@ const ARR_GUIDE = (() => {
   // What each electrode does in this array, in its order along the line; a remote one stands at its end. The reciprocal array exchanges the roles
   const ORD = { wenner:'AMNB', wenner_beta:'BAMN', wenner_gamma:'AMBN', schlum:'AMNB', dipole:'BAMN', gradient:'AMNB', pole_dipole:'BAMN', pole_pole:'BAMN', reciprocal:'AMNB' }, FAR = { pole_dipole:'B', pole_pole:'BN' }, FM = ['wenner', 'dipole', 'schlum', 'gradient'];
   const ROLE = { A:['حقن +', 'Injection +'], B:['حقن −', 'Injection −'], M:['قياس +', 'Measuring +'], N:['قياس −', 'Measuring −'] }, SWAP = { A:'M', B:'N', M:'A', N:'B' }, DOES = { far:['∞ بعيد وثابت', '∞ Remote and fixed'], fix:['▲ ثابت', '▲ Fixed'], go:['⇄ يتحرك', '⇄ Moves'] };
-  const roleOf = k => [...(ORD[k] || '')].map(c => ({ c, role:ROLE[c], then:G[k].swap ? ROLE[SWAP[c]] : null, does:(FAR[k] || '').includes(c) ? 'far' : 'go' }));
+  const roleOf = k => [...(ORD[k] || '')].map(c => ({ c, role:ROLE[c], then:G[k].swap ? ROLE[SWAP[c]] : null, does:(FAR[k] || '').includes(c) ? 'far' : G[k].fix.includes(c) ? 'fix' : 'go' }));
   const roles = k => k === 'full_matrix' ? FM.map(o => `<div class="ag-rn" data-raw>${nm(o)}</div>${roles(o)}`).join('') : `<div class="ag-r">${roleOf(k).map(o => `<div><b class="${o.c < 'C' ? 'c' : 'v'}" data-raw>${o.c}</b> <span>${o.role[0]}</span> ${o.then ? `<i data-raw>⇄</i> <span>${o.then[0]}</span>` : `<span class="${o.does === 'far' ? 'rm' : o.does === 'fix' ? 'fx' : 'mv'}">${DOES[o.does][0]}</span>`}</div>`).join('')}</div>`;
   const letters = t => [...t].join(', ') || '—', moves = g => 'ABMN'.split('').filter(c => g.go && g.go[c]).join('');
   let pick = '', t0 = 0, raf = 0, last = 0; const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 1100;
@@ -2577,9 +2577,10 @@ const ARR_GUIDE = (() => {
     // distances between neighbouring electrodes, in units of the spacing a (exact metres shown in the trace box below)
     const nam = [0, 1, 2, 3].filter(j => mv[i][j]).sort((p, q) => mv[i][p] - mv[i][q]), fixd = j => (FIXD[of] || []).includes([L[nam[j]], L[nam[j + 1]]].sort().join('')), on = nam.map(j => mv[i][j]), yd = y + r + 24; c.lineWidth = 1; c.font = '800 11.5px system-ui';
     on.slice(1).forEach((v, j) => { const a = X(pos(nam[j])), b = X(pos(nam[j + 1])), d = v - on[j], t = (d === 1 ? '' : d) + 'a', w = Math.min((b - a) / 2 - 2, c.measureText(t).width / 2 + 3), mx = (a + b) / 2; c.strokeStyle = '#94a3b8'; c.beginPath(); [a, b].forEach(x => { c.moveTo(x, yd - 4); c.lineTo(x, yd + 4); }); if(b - a > 26){ c.moveTo(a, yd); c.lineTo(mx - w, yd); c.moveTo(mx + w, yd); c.lineTo(b, yd); } c.stroke(); c.fillStyle = g.swap ? '#fde68a' : fixd(j) ? '#fde047' : '#4ade80'; c.fillText(t, mx, yd + 4); });
+    const rev = k === 'pole_dipole' && mv[i][2] < mv[i][0];
     L.split('').forEach((ch, j) => {
       if(!mv[i][j] && ch === 'N' && k !== 'pole_pole') return;
-      const x = at(j), cur = j < 2, fix = !g.swap && (!mv[i][j] || i > 0 && from[j] === mv[i][j]), go = g.swap ? 0 : Math.sign(mv[i][j] - from[j]), by = y + r + 4;
+      const x = at(j), cur = j < 2, fix = g.fix.includes(ch) && !g.swap, go = (g.go[ch] || 0) * (rev ? -1 : 1), by = y + r + 4;
       c.fillStyle = cur ? '#ef4444' : '#38bdf8'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = fix ? '#fde047' : '#fff'; c.lineWidth = fix ? 3 : 1.5; c.stroke();
       c.fillStyle = '#060b16'; c.font = `900 ${Math.round(r * 1.2)}px system-ui`; c.fillText(ch, x, y + r * .43);
       c.fillStyle = cur ? '#fca5a5' : '#bae6fd'; c.font = '900 16px system-ui'; c.fillText(j % 2 ? '−' : '+', x, y - r - 4); { const wy = y - r - 19 - row(j) * 12, wx = Math.max(ww / 2, Math.min(W - ww / 2, x)); c.font = '800 10.5px system-ui'; if(row(j)){ c.strokeStyle = 'rgba(148,163,184,.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y - r - 17); c.lineTo(x, wy + 3); c.stroke(); } c.fillText(WRD[j], wx, wy); }
@@ -2598,7 +2599,7 @@ const ARR_GUIDE = (() => {
     const l = document.documentElement.lang || 'ar', u = l.startsWith('ar') ? 'م' : 'm';
     const key = [k, S.count, aM, l, mv.length, pin >= 0].join('|');
     const of0 = mv[i].of, g0 = G[of0] || {}, farS = FAR[of0] || '';
-    const fixedLetters = [...(ORD[of0] || 'AMNB')].filter(c => farS.includes(c));
+    const fixedLetters = [...(ORD[of0] || 'AMNB')].filter(c => (g0.fix || '').includes(c) || farS.includes(c));
     const varLetters = [...(ORD[of0] || 'AMNB')].filter(c => !fixedLetters.includes(c));
     const L = 'ABMN';
     const buildRow = (idx) => {
@@ -2608,7 +2609,7 @@ const ARR_GUIDE = (() => {
         const j = L.indexOf(ch);
         if(j < 0) return '';
         const isFar = fS.includes(ch);
-        const isFix = false;
+        const isFix = (g.fix || '').includes(ch) && !g.swap;
         const pos = q[j] ? `${ch}=${q[j]}(${fmt((q[j]-1)*aM)}${u})` : `${ch}=∞`;
         const col = isFar ? '#fdba74' : isFix ? '#fde047' : '#86efac';
         return `<span style="color:${col};font-weight:800" data-raw>${pos}</span>`;
@@ -2689,7 +2690,7 @@ const ARR_GUIDE = (() => {
   }
   const info = k => ({ ...G[k], fixed:letters(G[k].fix || ''), moving:letters(moves(G[k])), rem:remote(k), dist:dist(k), roles:roleOf(k).map(o => [0, 1].map(i => `**${o.c}** = ${o.role[i]} (${o.then ? '⇄ ' + o.then[i] : DOES[o.does][i]})`)) });
   // the words beside a drawing; note = what the list of the panel shows is not the survey
-  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div>${FAR[k] || FIXD[k] ? '' : `<div>${g.op[0]}</div>`}<div>الترتيب هنا هو ترتيب التشغيل نفسه: كل قراءات العمق الواحد على طول الخط، ثم العمق التالي.</div>${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
+  function words(k, note){ const g = info(k); return `${workMethodBox(k)}${roles(k)}${distHtml(k)}${formulaHtml(k)}<div>${g.lay[0]}</div><div>${g.op[0]}</div>${k === 'full_matrix' || k === 'reciprocal' ? '' : '<div>ثم ينتقل الترتيب ويتكرر حتى آخر الخط.</div>'}${g.rem ? `<div class="rm">${g.rem[0]}</div>` : ''}${note ? '<div class="no">للعرض فقط — مصفوفة المسح لا تتغير.</div>' : ''}`; }
   let pageKey = '';
   const openPage = k => {
     pageKey = (k && G[k]) ? k : '';
@@ -5274,8 +5275,8 @@ function applyGridState(d, scanIdx, was){ // rebuilds each finished line from it
   g.pt = d.pt || null; g.pts = Array.isArray(d.pts) ? d.pts : [];
   gridGoto(d.cur || 0); if(!g.lines[g.cur]) S.scanIdx = fitScanIdx(scanIdx, was);
 }
-function lineShape(){ return { bendAmp:S.bendAmp, bendMode:S.bendMode, singleElec:S.singleElec, bendStart:S.bendStart, bendEnd:S.bendEnd }; }
-function applyLineShape(d){ if(!d || d.bendAmp === undefined) return; ['bendAmp','bendMode','singleElec','bendStart','bendEnd'].forEach(k => { if(d[k] !== undefined) S[k] = d[k]; }); document.getElementById('rngBend').value = S.bendAmp; }
+function lineShape(){ return { ord:S.ord, bendAmp:S.bendAmp, bendMode:S.bendMode, singleElec:S.singleElec, bendStart:S.bendStart, bendEnd:S.bendEnd }; }
+function applyLineShape(d){ S.ord = d && d.ord !== 2 && d.scanIdx > 0 && (d.scanIdx < d.readingsCount || d.grid?.on) ? 1 : 2; if(!d || d.bendAmp === undefined) return; ['bendAmp','bendMode','singleElec','bendStart','bendEnd'].forEach(k => { if(d[k] !== undefined) S[k] = d[k]; }); document.getElementById('rngBend').value = S.bendAmp; }
 // `was` = for a file of an older version, which did not say whether the stakes were checked: a scan always checks them first
 function applyElectrodes(list, was){ if(Array.isArray(list)) list.forEach((e, i) => { const t = S.electrodes[i]; if(!t || typeof e.lat !== 'number') return; t.lat = e.lat; t.lon = e.lon; if(typeof e.rc === 'number' && e.rc > 0) t.rc = e.rc; t.checked = e.checked === undefined ? !!was : !!e.checked; }); }
 // Readings that the user left out (✓ in the table), by line and by electrodes: the readings themselves are built again from the settings
@@ -5823,6 +5824,7 @@ function startSurveyScan(){
   if(S.grid.on && !gridPrepareStart()) return;
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
   if(S.scanIdx >= S.readings.length){ S.scanIdx = 0; S.scanElapsedMs = 0; }
+  if(!S.scanIdx && S.ord === 1){ S.ord = 2; orderReadings(); }
   if(!S.scanIdx && !S.grid.on && REAL.fits() !== !!REAL.cur()) rebuildSurvey(false); // the line was bent or made straight after the readings were calculated
   if(!S.scanElapsedMs || (!S.scanIdx && !(S.grid.on && gridDone() > 0))) S.scanElapsedMs = 0; // a new survey counts from zero; the lines of one square add up
   S._scanRunAt = Date.now();
@@ -5979,6 +5981,21 @@ function arrayQuads(arr, count){
   out.reach = out.reduce((z, q) => Math.max(z, q.z), 0);
   return _quads[key] = out;
 }
+// The order of the work of every array: how its current and potential electrodes walk along the line (which pair stands still, which one moves). The survey
+// and the drawing of the injection method both take it from here (owner, 2026-12-31): never sort the readings of a survey another way
+const _work = {}, WORK_BY = (() => { const wide = q => Math.abs(q.m - q.n); return { schlum:q => [wide(q), q.m, q.lvl], dipole:q => [wide(q), q.b, q.lvl], gradient:q => [q.b - q.a, q.a, q.m], pole_dipole:q => [wide(q), q.tag === 'PDR', q.tag === 'PDR' ? -q.a : q.a, q.lvl], pole_pole:q => [q.a, q.m] }; })();
+function workOrder(arr, count){
+  const key = `${arr}-${count}`; if(_work[key]) return _work[key];
+  if(arr === 'full_matrix'){ const seen = {}, id = q => `${q.a}-${q.b}-${q.m}-${q.n}`; return _work[key] = ['wenner', 'dipole', 'schlum', 'gradient'].flatMap(k => workOrder(k, count)).filter(q => !seen[id(q)] && (seen[id(q)] = 1)); }
+  const L = [...arrayQuads(arr, count)], by = WORK_BY[arr]; if(by) L.sort((p, q) => { const a = by(p), b = by(q); for(let i = 0; i < a.length; i++) if(a[i] - b[i]) return a[i] - b[i]; return 0; });
+  return _work[key] = L;
+}
+// S.ord: 2 = this order. A survey stopped half way in an older version was measured by depth: its readings keep that order (1) until it starts again
+function orderReadings(){
+  if(S.ord === 1) S.readings.sort((p, q) => (p.z - q.z) || (p.x - q.x));
+  else { const at = new Map(workOrder(S.arr, S.count).map((q, i) => [`${q.a}-${q.b}-${q.m}-${q.n}`, i])), r = d => at.get(`${d.a}-${d.b}-${d.m}-${d.n}`) ?? 1e9; S.readings.sort((p, q) => r(p) - r(q)); }
+  S.readings.forEach((d, i) => d.seq = i + 1);
+}
 // Settings are saved, not readings: an older file or session may hold another number of readings for the same settings
 const fitScanIdx = (idx, was) => { const n = S.readings.length, i = idx || 0; return !was || was === n ? Math.min(n, i) : i >= was ? n : Math.round(i / was * n); };
 
@@ -6048,9 +6065,8 @@ function rebuildSurvey(fitBounds=false){
   });
 
   if(real) REAL.begin(noiseAmp);
-  // Sort by depth level so scan builds cleanly from surface downward across the full matrix!
-  S.readings.sort((p, q) => (p.z - q.z) || (p.x - q.x));
-  S.readings.forEach((d, idx) => d.seq = idx + 1);
+  if(!_restoring && !_gridKeep) S.ord = 2;
+  orderReadings();
   if(_quietRebuild) return;
 
   document.getElementById('matrixInfoTxt').textContent = `${S.readings.length} قراءة • 0–${effDepth().toFixed(1)}m`;
@@ -22444,7 +22460,7 @@ const L10N = (() => {
     "متوسط الخطأ {}%.": "Misfit {}%.",
   });
   const AR_ONLY = {"(UTC+00:00) Coordinated Universal Time (UTC)":"(+00:00) التوقيت العالمي","(UTC+00:00) Dublin, Edinburgh, Lisbon, London":"(+00:00) دبلن، إدنبرة، لشبونة، لندن","(UTC+01:00) Amsterdam, Berlin, Rome, Vienna":"(+01:00) أمستردام، برلين، روما، فيينا","(UTC+01:00) Brussels, Copenhagen, Madrid, Paris":"(+01:00) بروكسل، كوبنهاغن، مدريد، باريس","(UTC+02:00) Amman, Beirut, Damascus":"(+02:00) عمّان، بيروت، دمشق","(UTC+02:00) Athens, Bucharest":"(+02:00) أثينا، بوخارست","(UTC+02:00) Cairo (Egypt)":"(+02:00) القاهرة (مصر)","(UTC+02:00) Tripoli (Libya)":"(+02:00) طرابلس (ليبيا)","(UTC+03:00) Baghdad":"(+03:00) بغداد","(UTC+03:00) Istanbul":"(+03:00) إسطنبول","(UTC+03:00) Kuwait, Riyadh":"(+03:00) الكويت، الرياض","(UTC+03:00) Moscow, St. Petersburg":"(+03:00) موسكو، سانت بطرسبرغ","(UTC+03:30) Tehran":"(+03:30) طهران","(UTC+04:00) Abu Dhabi, Muscat":"(+04:00) أبوظبي، مسقط","(UTC+05:00) Islamabad, Karachi":"(+05:00) إسلام آباد، كراتشي","(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi":"(+05:30) تشيناي، كولكاتا، مومباي، نيودلهي","(UTC+07:00) Bangkok, Hanoi, Jakarta":"(+07:00) بانكوك، هانوي، جاكرتا","(UTC+08:00) Beijing, Hong Kong, Singapore":"(+08:00) بكين، هونغ كونغ، سنغافورة","(UTC+09:00) Osaka, Sapporo, Tokyo":"(+09:00) أوساكا، سابورو، طوكيو","(UTC+09:00) Seoul":"(+09:00) سيول","(UTC+10:00) Canberra, Melbourne, Sydney":"(+10:00) كانبرا، ملبورن، سيدني","(UTC-03:00) Brasilia":"(-03:00) برازيليا","(UTC-05:00) Eastern Time (US & Canada)":"(-05:00) التوقيت الشرقي (أمريكا وكندا)","(UTC-06:00) Central Time (US & Canada)":"(-06:00) التوقيت الأوسط (أمريكا وكندا)","(UTC-07:00) Mountain Time (US & Canada)":"(-07:00) توقيت الجبال (أمريكا وكندا)","(UTC-08:00) Pacific Time (US & Canada)":"(-08:00) توقيت المحيط الهادئ (أمريكا وكندا)","(UTC-12:00) International Date Line West":"(-12:00) غرب خط التاريخ الدولي","(50/60Hz Noise Rejected -68 dB)":"(رفض تشويش الشبكة 50/60 هرتز بمقدار 68 ديسيبل)","1. 1D VES Sounding (Log ρa vs Z)":"1. السبر الرأسي (المقاومة مع العمق)","2. ACK":"2. تأكيد","3. PIN 4000":"3. الرمز 4000","7-State Safety FSM (REV228)":"نموذج الأمان بسبع حالات","North":"شمال","A-B-M-N":"الأقطاب","K":"معامل الشكل","Pred":"المحسوبة","V(mV)":"الجهد (مللي فولت)","Tools":"أدوات","Multi-User":"متعدد المستخدمين","ERT PRO AI 4000 v4.9 • Multi-User • Auto-Save Active":"ERT PRO AI 4000 • إصدار 4.9 • متعدد المستخدمين • حفظ تلقائي","R_earth = 18.50 Ω":"مقاومة الأرضي = 18.50 أوم","Tagg 62% Check: 52%=18.4Ω | 62%=18.5Ω | 72%=18.6Ω":"فحص 62%: عند 52% = 18.4 | عند 62% = 18.5 | عند 72% = 18.6 أوم","IEC 61557-5 | AD7124-4 (4800 SPS) + STM32L4 Lock-in I/Q @ 105Hz":"المواصفة 61557-5 | كشف متزامن عند 105 هرتز","STATE: READY | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: جاهز","STATE: FAULT_LATCHED | PSFB 200kHz 2T:32T | 2× C3M0030170K":"الحالة: مقفول بسبب عطل","A:# B:#":"حقن: # و #","Alt: —":"الارتفاع: —","START":"البداية","END":"النهاية","⚓ START":"⚓ البداية","END ■":"النهاية ■","⚓ START ✥":"⚓ البداية ✥","END ■ ✥":"النهاية ■ ✥","Vertical ×#":"تكبير رأسي ×#","10k Ω·m":"10000 أوم·م","Electrode Contact Resistance (kΩ) — Green <2kΩ | Amber 2-5kΩ | Red >5kΩ":"مقاومة تلامس الأقطاب (ك.أوم) — أخضر أقل من 2 | أصفر 2-5 | أحمر أكبر من 5","Google 3D":"Google ثلاثية الأبعاد","3D":"مجسم"}; // labels that were written only in Latin letters
-  Object.assign(EN, ARR_GUIDE.txt, { "شرح طرق المسح":"Survey methods guide","توزيع الأقطاب ومسار المسح والقيود":"Electrode layout, sequence and limitations", "⚠️ مساحة التخزين ممتلئة — نزل عملك غير المحفوظ في ملف ERT_Backup على جهازك": "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file", "سرعة العرض:": "Drawing speed:", "بطيء جدًا": "Very slow", "متوسط": "Medium", "سريع جدًا": "Very fast", "▲ ثابت": "▲ Fixed", "⇄ يتحرك": "⇄ Moves", "∞ بعيد وثابت": "∞ Remote and fixed", "حقن +": "Injection +", "حقن −": "Injection −", "قياس +": "Measuring +", "قياس −": "Measuring −", "المسافة الثابتة:": "Fixed distance:", "المسافة المتغيرة:": "Changing distance:", "ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.": "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.", "الترتيب هنا هو ترتيب التشغيل نفسه: كل قراءات العمق الواحد على طول الخط، ثم العمق التالي.": "The order here is that of the survey: all readings of one depth along the line, then the next depth.", "النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.": "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.", "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الحقن": "Injection method", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة حقن المصفوفات": "Injection methods of the arrays", "📐 طريقة حقن المصفوفات": "📐 Injection methods of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الحقن": "📐 Injection method", "📐 طريقة الحقن:": "📐 Injection method:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
+  Object.assign(EN, ARR_GUIDE.txt, { "شرح طرق المسح":"Survey methods guide","توزيع الأقطاب ومسار المسح والقيود":"Electrode layout, sequence and limitations", "⚠️ مساحة التخزين ممتلئة — نزل عملك غير المحفوظ في ملف ERT_Backup على جهازك": "⚠️ Storage is full — your unsaved work was downloaded as an ERT_Backup file", "سرعة العرض:": "Drawing speed:", "بطيء جدًا": "Very slow", "متوسط": "Medium", "سريع جدًا": "Very fast", "▲ ثابت": "▲ Fixed", "⇄ يتحرك": "⇄ Moves", "∞ بعيد وثابت": "∞ Remote and fixed", "حقن +": "Injection +", "حقن −": "Injection −", "قياس +": "Measuring +", "قياس −": "Measuring −", "المسافة الثابتة:": "Fixed distance:", "المسافة المتغيرة:": "Changing distance:", "ثم يتكرر المسح بأزواج أعرض (2a ثم 4a) لعمق أكبر.": "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.", "ثم ينتقل الترتيب ويتكرر حتى آخر الخط.": "Then the layout moves on and repeats to the end of the line.", "النقاط الزرقاء قراءات تمت، والباهتة قراءات باقية حتى يكتمل شكل المصفوفة.": "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.", "a هي المسافة بين وتدين، و3a تعني ثلاثة أمثالها.": "a is the distance between two stakes; 3a means three times that.", "طريقة الحقن": "Injection method", "نوع المصفوفة:": "Array:", "▦ كل المصفوفات": "▦ All arrays", "طريقة حقن المصفوفات": "Injection methods of the arrays", "📐 طريقة حقن المصفوفات": "📐 Injection methods of the arrays", "رسم متحرك لكل مصفوفة: القطبية والثابت والمتحرك": "Moving drawing of each array: polarity, fixed and moving", "للعرض فقط — مصفوفة المسح لا تتغير.": "Only to look at — the array of the survey does not change.", "الأوتاد ثابتة في الأرض، والجهاز ينقل الأدوار A وB وM وN بينها.": "The stakes stay in the ground; the instrument moves the roles A, B, M and N among them.", "الأحمر للتيار والأزرق لقياس الجهد. النقطة البيضاء مكان القراءة وعمقها.": "Red is current, blue is voltage. The white dot is the place and depth of the reading.", "📐 طريقة الحقن": "📐 Injection method", "📐 طريقة الحقن:": "📐 Injection method:", "المصفوفة الحالية": "Current array", "▲ ثابت:": "▲ Fixed:", "⇄ يتحرك:": "⇄ Moves:", "اختر مصفوفة لعرض طريقة رصها": "Choose an array to see its layout", "🔁 في العملية الواحدة:": "🔁 Within one operation:", "⚡ القطبية:": "⚡ Polarity:", "A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.": "A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.", "📌 القطب البعيد:": "📌 Remote electrode:", "في جهتين متعاكستين.": "On opposite sides." }); // layout of the arrays
   const isAr = /[\u0600-\u06ff]/, num = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const plain = new Map(), numbered = new Map(), pats = [];
   // Opening page
@@ -23528,7 +23544,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Pendant le levé, le dessin montre le dispositif en cours de mesure.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 fois la plus grande distance A–M = 2000 m : erreur d’environ 7.5%. 30 fois = 3000 m : environ 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distance de B : au moins 5 fois la plus grande distance A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "L’ordre est celui du levé : toutes les mesures d’une même profondeur le long de la ligne, puis la profondeur suivante.",
+    "Then the layout moves on and repeats to the end of the line.": "Puis la disposition avance et se répète jusqu’au bout de la ligne.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Points bleus : mesures déjà faites ; points pâles : mesures à venir, jusqu’à ce que la forme du dispositif soit complète.",
     "a is the distance between two stakes; 3a means three times that.": "a est la distance entre deux piquets ; 3a signifie trois fois cette distance.",
     "💬 Help bubbles": "💬 Bulles d’aide",
@@ -25645,7 +25661,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Durante el levantamiento, el dibujo muestra el arreglo que se mide ahora.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 veces la mayor distancia A–M = 2000 m: error de cerca de 7.5%. 30 veces = 3000 m: cerca de 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distancia de B: al menos 5 veces la mayor distancia A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "El orden es el del levantamiento: todas las lecturas de una misma profundidad a lo largo de la línea y luego la profundidad siguiente.",
+    "Then the layout moves on and repeats to the end of the line.": "Después la disposición avanza y se repite hasta el final de la línea.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Los puntos azules son lecturas ya hechas; los tenues, las que faltan hasta completar la forma del arreglo.",
     "a is the distance between two stakes; 3a means three times that.": "a es la distancia entre dos estacas; 3a significa tres veces esa distancia.",
     "💬 Help bubbles": "💬 Globos de ayuda",
@@ -27759,7 +27775,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Während der Messung zeigt die Zeichnung die gerade gemessene Anordnung.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20-mal der größte Abstand A–M = 2000 m: Fehler etwa 7.5%. 30-mal = 3000 m: etwa 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Abstand von B: mindestens 5-mal der größte Abstand A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Die Reihenfolge ist die der Messung: alle Messwerte einer Tiefe entlang der Linie, dann die nächste Tiefe.",
+    "Then the layout moves on and repeats to the end of the line.": "Dann rückt der Aufbau weiter und wiederholt sich bis zum Ende der Linie.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Blaue Punkte sind bereits gemessen, blasse stehen noch aus, bis die Form der Anordnung vollständig ist.",
     "a is the distance between two stakes; 3a means three times that.": "a ist der Abstand zwischen zwei Spießen; 3a bedeutet das Dreifache.",
     "💬 Help bubbles": "💬 Hilfeblasen",
@@ -29873,7 +29889,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Ölçüm sırasında çizim o anda ölçülen dizilimi gösterir.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "En uzun A–M mesafesinin 20 katı = 2000 m: hata yaklaşık 7.5%. 30 katı = 3000 m: yaklaşık 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B’nin uzaklığı: en uzun A–M mesafesinin en az 5 katı = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Sıra, ölçümdeki sıranın aynısıdır: hat boyunca bir derinliğin tüm okumaları, sonra bir sonraki derinlik.",
+    "Then the layout moves on and repeats to the end of the line.": "Sonra yerleşim ilerler ve hattın sonuna kadar tekrarlanır.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Mavi noktalar alınmış okumalar, soluk noktalar ise dizilimin şekli tamamlanana kadar kalan okumalardır.",
     "a is the distance between two stakes; 3a means three times that.": "a iki kazık arasındaki mesafedir; 3a bunun üç katıdır.",
     "💬 Help bubbles": "💬 Yardım balonları",
@@ -31987,7 +32003,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "测量时，图中显示正在测量的装置。",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "最大 A–M 距离的 20 倍 = 2000 m：误差约 7.5%。30 倍 = 3000 m：约 5%。",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B 的距离：至少为最大 A–M 距离的 5 倍 = 500 m。",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "此处顺序与实际测量相同：先沿测线完成同一深度的全部读数，再测下一深度。",
+    "Then the layout moves on and repeats to the end of the line.": "然后整个排列向前移动，重复直到测线末端。",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "蓝点为已完成的读数，淡色点为尚未测量的读数，直到装置的形状完整。",
     "a is the distance between two stakes; 3a means three times that.": "a 是两个电极之间的距离，3a 表示其三倍。",
     "💬 Help bubbles": "💬 帮助气泡",
@@ -34104,7 +34120,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "測定中は、いま測定している電極配置を図に表示します。",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "最長の A–M 距離の 20 倍 = 2000 m: 誤差は約 7.5%。30 倍 = 3000 m: 約 5%。",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B までの距離: 最長の A–M 距離の 5 倍以上 = 500 m。",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "順序は実際の測定と同じです。同じ深さの測定値を測線に沿ってすべて取り、次の深さへ進みます。",
+    "Then the layout moves on and repeats to the end of the line.": "その後、配置を移動しながら測線の終わりまで繰り返します。",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "青い点は測定済み、薄い点は未測定で、電極配置の形が完成するまで続きます。",
     "a is the distance between two stakes; 3a means three times that.": "a は 2 本の電極棒の間隔で、3a はその 3 倍です。",
     "💬 Help bubbles": "💬 ヘルプの吹き出し",
@@ -36221,7 +36237,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "측정 중에는 지금 측정하는 전극배열을 그림에 표시합니다.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "가장 긴 A–M 거리의 20배 = 2000 m: 오차 약 7.5%. 30배 = 3000 m: 약 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "B까지의 거리: 가장 긴 A–M 거리의 5배 이상 = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "순서는 실제 측정과 같습니다. 같은 깊이의 측정값을 측선을 따라 모두 얻은 뒤 다음 깊이로 넘어갑니다.",
+    "Then the layout moves on and repeats to the end of the line.": "그다음 배치가 이동하며 측선 끝까지 반복됩니다.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "파란 점은 측정한 값, 흐린 점은 남은 측정이며 전극배열의 모양이 완성될 때까지 이어집니다.",
     "a is the distance between two stakes; 3a means three times that.": "a는 전극봉 두 개 사이의 거리이고 3a는 그 세 배입니다.",
     "💬 Help bubbles": "💬 도움말 풍선",
@@ -38338,7 +38354,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Durante o levantamento, o desenho mostra o arranjo medido agora.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 vezes a maior distância A–M = 2000 m: erro de cerca de 7.5%. 30 vezes = 3000 m: cerca de 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distância de B: pelo menos 5 vezes a maior distância A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "A ordem é a mesma do levantamento: todas as leituras de uma profundidade ao longo da linha e depois a profundidade seguinte.",
+    "Then the layout moves on and repeats to the end of the line.": "Depois a disposição avança e se repete até o fim da linha.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Os pontos azuis são leituras já feitas; os claros são as que faltam até completar a forma do arranjo.",
     "a is the distance between two stakes; 3a means three times that.": "a é a distância entre duas estacas; 3a significa três vezes essa distância.",
     "💬 Help bubbles": "💬 Balões de ajuda",
@@ -40455,7 +40471,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Durante il rilievo il disegno mostra la configurazione che si sta misurando.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 volte la massima distanza A–M = 2000 m: errore di circa 7.5%. 30 volte = 3000 m: circa 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Distanza di B: almeno 5 volte la massima distanza A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "L’ordine è quello del rilievo: tutte le letture di una profondità lungo la linea, poi la profondità successiva.",
+    "Then the layout moves on and repeats to the end of the line.": "Poi la disposizione avanza e si ripete fino alla fine della linea.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "I punti blu sono letture già fatte; quelli tenui mancano ancora, finché la forma della configurazione è completa.",
     "a is the distance between two stakes; 3a means three times that.": "a è la distanza tra due picchetti; 3a significa tre volte tanto.",
     "💬 Help bubbles": "💬 Fumetti di aiuto",
@@ -44519,7 +44535,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Tijdens de meting toont de tekening de opstelling die nu wordt gemeten.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 keer de grootste afstand A–M = 2000 m: fout ongeveer 7.5%. 30 keer = 3000 m: ongeveer 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Afstand van B: minstens 5 keer de grootste afstand A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "De volgorde is die van de meting: alle metingen van één diepte langs de lijn, daarna de volgende diepte.",
+    "Then the layout moves on and repeats to the end of the line.": "Daarna schuift de opbouw op en herhaalt zich tot het einde van de lijn.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Blauwe punten zijn al gemeten; vage punten volgen nog, tot de vorm van de opstelling compleet is.",
     "a is the distance between two stakes; 3a means three times that.": "a is de afstand tussen twee pennen; 3a betekent drie keer zoveel.",
     "💬 Help bubbles": "💬 Hulpballonnen",
@@ -46655,7 +46671,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Podczas pomiaru rysunek pokazuje układ, który jest teraz mierzony.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 razy największa odległość A–M = 2000 m: błąd około 7.5%. 30 razy = 3000 m: około 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Odległość B: co najmniej 5 razy największa odległość A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Kolejność jest taka jak w pomiarze: wszystkie odczyty jednej głębokości wzdłuż linii, potem następna głębokość.",
+    "Then the layout moves on and repeats to the end of the line.": "Potem rozmieszczenie przesuwa się i powtarza do końca linii.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Niebieskie punkty to wykonane odczyty; blade czekają, aż kształt układu będzie pełny.",
     "a is the distance between two stakes; 3a means three times that.": "a to odległość między dwoma palikami; 3a oznacza trzy razy tyle."
   }, id:{
@@ -46714,7 +46730,7 @@ const L10N = (() => {
     "📐 Injection methods of the arrays": "📐 Cara injeksi konfigurasi",
     "📐 Injection method": "📐 Cara injeksi",
     "📐 Injection method:": "📐 Cara injeksi:",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Urutannya sama dengan survei: semua bacaan pada satu kedalaman di sepanjang lintasan, lalu kedalaman berikutnya.",
+    "Then the layout moves on and repeats to the end of the line.": "Lalu tata letak bergeser maju dan berulang sampai akhir lintasan.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Titik biru adalah bacaan yang sudah diambil; titik pudar masih menyusul, sampai bentuk konfigurasi lengkap.",
     "Save, open and export surveys": "Simpan, buka, dan ekspor survei",
     "Full report to print and send": "Laporan lengkap untuk dicetak dan dikirim",
@@ -49567,7 +49583,7 @@ const L10N = (() => {
     "Fixed distance:": "Стала відстань:",
     "Changing distance:": "Змінна відстань:",
     "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.": "Потім зйомка повторюється із ширшими парами (2a, потім 4a), щоб сягнути глибше.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Порядок такий самий, як під час зйомки: усі відліки однієї глибини вздовж лінії, потім наступна глибина.",
+    "Then the layout moves on and repeats to the end of the line.": "Потім розстановка зсувається далі й повторюється до кінця лінії.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Сині точки — уже зроблені вимірювання; бліді точки ще попереду, доки форма установки не стане повною.",
     "a is the distance between two stakes; 3a means three times that.": "a — відстань між двома кілками; 3a — утричі більша.",
     "Injection method": "Подача струму",
@@ -51681,7 +51697,7 @@ const L10N = (() => {
     "Fixed distance:": "Khoảng cách cố định:",
     "Changing distance:": "Khoảng cách thay đổi:",
     "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.": "Sau đó khảo sát lặp lại với các cặp rộng hơn (2a, rồi 4a) để xuống sâu hơn.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Thứ tự giống như khi khảo sát: mọi số đo ở cùng một độ sâu dọc theo tuyến, rồi đến độ sâu tiếp theo.",
+    "Then the layout moves on and repeats to the end of the line.": "Sau đó cách bố trí dời tiếp và lặp lại đến cuối tuyến.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Chấm xanh là số đo đã lấy; chấm mờ là số đo sắp tới, cho đến khi hình của hệ điện cực hoàn tất.",
     "a is the distance between two stakes; 3a means three times that.": "a là khoảng cách giữa hai cọc; 3a là gấp ba lần.",
     "Injection method": "Cách phát dòng",
@@ -53821,7 +53837,7 @@ const L10N = (() => {
     "Fixed distance:": "Σταθερή απόσταση:",
     "Changing distance:": "Μεταβαλλόμενη απόσταση:",
     "Then the survey repeats with wider pairs (2a, then 4a) to go deeper.": "Στη συνέχεια η σάρωση επαναλαμβάνεται με πλατύτερα ζεύγη (2a, μετά 4a) για μεγαλύτερο βάθος.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Η σειρά είναι ίδια με της σάρωσης: όλες οι μετρήσεις ενός βάθους κατά μήκος της γραμμής και μετά το επόμενο βάθος.",
+    "Then the layout moves on and repeats to the end of the line.": "Στη συνέχεια η διάταξη μετακινείται και επαναλαμβάνεται έως το τέλος της γραμμής.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Οι μπλε κουκκίδες είναι μετρήσεις που έχουν ληφθεί· οι αχνές είναι όσες απομένουν, έως ότου ολοκληρωθεί το σχήμα της διάταξης.",
     "a is the distance between two stakes; 3a means three times that.": "Το a είναι η απόσταση μεταξύ δύο πασσάλων· 3a σημαίνει τρεις φορές αυτή.",
     "Injection method": "Μέθοδος έγχυσης",
@@ -55302,7 +55318,7 @@ const L10N = (() => {
     "During the survey the drawing shows the array being measured now.": "Во время съёмки рисунок показывает измеряемую сейчас установку.",
     "20 times the longest A–M distance = 2000 m: error about 7.5%. 30 times = 3000 m: about 5%.": "20 наибольших расстояний A–M = 2000 m: погрешность около 7.5%. 30 = 3000 m: около 5%.",
     "Distance of B: at least 5 times the longest A–M distance = 500 m.": "Расстояние до B: не менее 5 наибольших расстояний A–M = 500 m.",
-    "The order here is that of the survey: all readings of one depth along the line, then the next depth.": "Порядок тот же, что при съёмке: все отсчёты одной глубины вдоль линии, затем следующая глубина.",
+    "Then the layout moves on and repeats to the end of the line.": "Затем расстановка сдвигается и повторяется до конца линии.",
     "Blue dots are readings already taken; faint dots are still to come, until the shape of the array is complete.": "Синие точки — выполненные измерения, бледные — оставшиеся, пока форма установки не станет полной.",
     "a is the distance between two stakes; 3a means three times that.": "a — расстояние между двумя электродами; 3a означает втрое больше.",
     "💬 Help bubbles": "💬 Всплывающие подсказки",
