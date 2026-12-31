@@ -17577,12 +17577,19 @@ const MCU_HUB = (() => {
         const frame = buildModbusRtuFrame(parseInt(cfg.rs485SlaveId,10)||1, 0x03, 0x00, 0x00, 0x00, 0x02);
         await sendRawBytes(frame);
       } else {
-        await sendRawText('IDENT?\r\n');
+        await sendRawText('\r\nIDENT?\r\n');
       }
     };
     await sendHello();
-    setTimeout(() => { if(state.readActive && state.serialPort === port && !state.replied) sendHello(); }, 1800);
-    setTimeout(() => { if(state.readActive && state.serialPort === port && !state.replied) sendHello(); }, 3400);
+    let _helloTries = 0;
+    const _helloIv = setInterval(() => {
+      _helloTries++;
+      if(!state.readActive || state.serialPort !== port || state.replied || _helloTries > 8){
+        clearInterval(_helloIv);
+        return;
+      }
+      sendHello();
+    }, 1500);
     return true;
   }
 
@@ -18400,8 +18407,8 @@ const MCU_HUB = (() => {
       addLog('AUTO', `محاولة اتصال ذاتي (${reason||'boot'}): ${devObj.name} VID=${_hex4(devObj.vid)} PID=${_hex4(devObj.pid)}`);
       const ok = await runAutoInstallPipeline(devObj, () => openWebSerialTransport(chosen, devObj));
       if(ok && !state.replied){
-        // Wait up to ~4.8s for Arduino DTR auto-reset + IDENT? reply (sent at 0s, 1.8s, 3.4s)
-        for(let i = 0; i < 30 && !state.replied && state.status === 'connected'; i++){
+        // Wait up to ~6s for Arduino DTR auto-reset + IDENT? reply
+        for(let i = 0; i < 38 && !state.replied && state.status === 'connected'; i++){
           await wait(160);
         }
       }
