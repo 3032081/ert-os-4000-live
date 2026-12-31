@@ -34,16 +34,16 @@ with sync_playwright() as pw:
                 assert i>0 and abs(expected*v/i-rho) <= expected*(.005001 if v>=10 else .000051)/i, (key,v,rho)
         p.locator('#btnArrGuide').click()
         p.evaluate("ARR_GUIDE.pick('wenner')")
-        p.wait_for_function("document.querySelectorAll('#agTrLog [data-tri]').length>=3")
+        p.wait_for_function("document.querySelectorAll('#arrGuideBody .ag-tr-log [data-tri]').length>=3")
         labels = p.locator('#arrGuideBody .ag-len').all_text_contents()
         assert [s.split('=')[0].strip() for s in labels] == ['a','2a','3a','4a'], labels
         for n,s in enumerate(labels,1):
             assert isclose(float(s.split('=')[1].split()[0]),round(n*spacing,2))
-        log = p.locator('#agTrLog')
+        log = p.locator('#arrGuideBody .ag-tr-log')
         first = log.locator('[data-tri="0"]').text_content()
         assert all(ch in first for ch in 'ABMN')
         size = log.locator('[data-tri]').count()
-        p.wait_for_function("n=>document.querySelectorAll('#agTrLog [data-tri]').length>n",arg=size)
+        p.wait_for_function("n=>document.querySelectorAll('#arrGuideBody .ag-tr-log [data-tri]').length>n",arg=size)
         assert log.locator('[data-tri="0"]').text_content()==first
         assert log.evaluate("e=>e.scrollWidth<=e.clientWidth+1 && (e.scrollHeight<=e.clientHeight+1 || ['auto','scroll'].includes(getComputedStyle(e).overflowY))")
         print(width,lang,keys,size)

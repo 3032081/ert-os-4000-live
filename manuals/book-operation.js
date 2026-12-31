@@ -254,7 +254,6 @@ This book serves as the complete official operating reference for the **ERT PRO 
     'في المواقع التي لا تتوفر فيها خرائط أو على الأجهزة محدودة الرسوميات (أو بدون WebGL)، يتيح زر **«🗺️ الخريطة مفعّلة / ⬛ الخريطة مغلقة»** التحول الفوري إلى الشاشة السوداء المقسمة عالية التباين التي تعرض كل تفاصيل الحقن والأقطاب والقراءات والمخرجات 2D/3D بوضوح فائق تحت الشمس.',
     'Where maps are unnecessary or WebGL is unavailable, toggling **"🗺️ Map On / ⬛ Map Off"** switches immediately to the high-contrast Split Black Field Screen displaying live electrode status, injection waveforms, real-time readings, and 2D/3D output diagrams.'));
   sections.push('@@SVG:ui:mapoff@@');
-  sections.push('@@SVG:ui:agfloat@@');
 
   sections.push(ctrlCard('7.1', 'زر تفعيل/إغلاق الخريطة (#btnToggleMap) وأقسام الشاشة السوداء', 'Map Toggle (#btnToggleMap) & Black Field Screen Panels', {
     loc: ['في شريط التشغيل السريع أسفل مساحة العرض (#fieldActionBar) وكذلك على شاشة الدخول.', 'In the field action bar (#fieldActionBar) and on the splash entry screen.'],

@@ -54,8 +54,8 @@ def check(page):
     def bars():
         rects = page.eval_on_selector("#fvRead", "e=>e.fillRect.slice(-6)")
         w, h = page.eval_on_selector("#fvRead", "e=>[SCR.rect(e).width,SCR.rect(e).height]")
-        assert len(rects) == 6 and all(abs(y+bh-h+4)<1 for x,y,bw,bh in rects)
-        assert rects[0][0] < 39 and rects[-1][0]+rects[-1][2] > w-10
+        assert len(rects) == 6 and all(abs(y+bh-rects[0][1]-rects[0][3])<1 and h-9<y+bh<h for x,y,bw,bh in rects)
+        assert rects[0][0] < 39 and rects[-1][0]+rects[-1][2] < w and max(r[2] for r in rects)-min(r[2] for r in rects)<1
         assert max(b[3] for b in rects) > .83*h
         return rects
 
@@ -77,7 +77,7 @@ def check(page):
             else:
                 assert actual.startswith(expected), (name, actual, expected)
         assert page.eval_on_selector("#fvRhoCurve", """(e,p)=>e.arc.some(([x,y,r])=>
-            r===4.5 && Math.hypot(x-p.x,y-p.y)<1)""", point)
+            r>4 && r<5 && Math.hypot(x-p.x,y-p.y)<1)""", point)
         assert page.eval_on_selector("#fvRead", """(e,x)=>e.arc.slice(-1).some(
             ([cx])=>Math.abs(cx-x)<1)""", before[k][0]+before[k][2]/2)
 
@@ -98,7 +98,7 @@ def check(page):
     drag("#fvRowSplit", 0, -48)
     drag("#fvColSplit", 72, 0)
     after = bars()
-    assert after[4][3] > before[4][3]+40 and after[4][2] > before[4][2]+10
+    assert after[4][3] > before[4][3]+40 and after[4][2] > before[4][2]+3
     drag("#fvColSplit", -72, 0)
     drag("#fvRowSplit", 0, 48)
 

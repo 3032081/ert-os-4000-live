@@ -239,9 +239,9 @@ window.ERT_BOOKS.dataLabCatalog = function(ctx){
 ### الفصل 1: قائمة التحقق الكمية السريعة (Data Quality Lab)
 | الفحص | المعادلة / الخطوة | معيار القبول المرجعي |
 | القيم الموجبة | \`COUNTIF(Rho, "<=0")\` | **0** قراءات سالبة أو صفرية |
-| نسبة خطأ التكرار (Reciprocal %) | \`|R_fwd - R_rec| / mean(R) × 100\` | ممتاز `< 2%` • مقبول `< 5%` |
-| انحراف التكديس (Stacking STD) | \`STDEV.S / AVERAGE × 100\` | يفضّل `< 3%` |
-| مطابقة قانون Edwards (1977) | مقارنة \`z_e\` مع الجدول المرجعي | فرق الحساب العددي `< 0.5%` |
+| نسبة خطأ التكرار (Reciprocal %) | \`|R_fwd - R_rec| / mean(R) × 100\` | ممتاز \`< 2%\` • مقبول \`< 5%\` |
+| انحراف التكديس (Stacking STD) | \`STDEV.S / AVERAGE × 100\` | يفضّل \`< 3%\` |
+| مطابقة قانون Edwards (1977) | مقارنة \`z_e\` مع الجدول المرجعي | فرق الحساب العددي \`< 0.5%\` |
 | التحقق من \`K\` الهندسي | \`2π / (1/AM − 1/BM − 1/AN + 1/BN)\` | تطابق تام مع مواقع الأقطاب |
 
 ### الفصل 2: أمثلة كود جاهزة للمحاضرات والمعامل
@@ -262,9 +262,9 @@ window.ERT_BOOKS.dataLabCatalog = function(ctx){
 ### Chapter 1: Quantitative QC Lab Checklist
 | Check | Formula / Method | Reference Threshold |
 | Positive Resistivity | \`COUNTIF(Rho, "<=0")\` | **0** negative/zero readings |
-| Reciprocal Error (%) | \`|R_fwd - R_rec| / mean(R) × 100\` | Excellent `< 2%` • Acceptable `< 5%` |
-| Stacking Repeatability | \`STDEV.S / AVERAGE × 100\` | Target `< 3%` |
-| Edwards (1977) \`z_e\` | Verify numerical median depth | `< 0.5%` deviation vs. table |
+| Reciprocal Error (%) | \`|R_fwd - R_rec| / mean(R) × 100\` | Excellent \`< 2%\` • Acceptable \`< 5%\` |
+| Stacking Repeatability | \`STDEV.S / AVERAGE × 100\` | Target \`< 3%\` |
+| Edwards (1977) \`z_e\` | Verify numerical median depth | \`< 0.5%\` deviation vs. table |
 | Geometric Factor \`K\` | \`2π / (1/AM − 1/BM − 1/AN + 1/BN)\` | Exact match to stake geometry |
 
 ### Chapter 2: Ready-to-Run Lab Snippets
