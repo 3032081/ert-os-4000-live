@@ -303,11 +303,11 @@ async def main():
               const e=document.getElementById('btnTaskbarBelow'),a=document.getElementById('secStats');if(HELP.textOf({e})[1]!==T['#btnTaskbarBelow'])o.push('button shows another language');if(HELP.textOf({e:a,area:'#secStats'})!==A['#secStats'])o.push('area shows another language');return o})""" + f"('{lang}')")
             if own is not None: # languages without a table in help-bubbles.js show English
                 check(f'{lang}: the help bubbles speak this language, with the same numbers', not own, str(own[:12]))
-            # Verify power modal has 4 real action buttons
+            # Verify the action buttons of the power modal
             await pg.evaluate("openModal('power')")
             await pg.wait_for_timeout(120)
-            pwr_cnt = await pg.evaluate("document.querySelectorAll('#modalBody button').length")
-            check(f'{lang}: power modal renders 4 action buttons', pwr_cnt == 4, f'got {pwr_cnt}')
+            pwr = await pg.evaluate("[...document.querySelectorAll('#modalBody button')].map(b=>(b.getAttribute('onclick')||'').match(/winPowerAction\\('(\\w+)'/)?.[1]).filter(Boolean).sort()")
+            check(f'{lang}: the power window has each of its seven actions once', pwr == ['exit_kiosk', 'lock', 'restart', 'restart_pc', 'shutdown', 'sleep', 'update'], str(pwr))
             check(f'{lang}: no page errors', not pg.er, pg.er)
             await pg.context.close()
 
