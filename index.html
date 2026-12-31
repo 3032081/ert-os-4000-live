@@ -135,9 +135,13 @@ const SCR = (() => {
   .brand-txt{white-space:nowrap;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
   .brand-txt b{color:#fef08a;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:1.05;display:block}
   .brand-txt #btnGpsTop{min-height:20px!important;height:20px!important;padding:1px 8px!important;font-size:10.5px!important;font-weight:800!important;border-radius:6px!important;border-bottom-width:1.5px!important;line-height:1.1!important;box-shadow:none!important;max-width:100%}
-  .hdr-acts .btn.hdr-sq{flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:9px!important;flex-direction:column;gap:0;line-height:1.05;flex-shrink:0}
-  .hdr-acts .btn.hdr-sq#btnAboutTop{font-size:10px!important;font-weight:900!important;padding:2px!important;white-space:normal}
-  .hdr-acts .btn.snd-btn.hdr-sq{font-size:17px!important}
+  .hdr-acts .btn.hdr-icon3d{flex:0 0 auto!important;min-width:44px!important;max-width:64px!important;height:48px!important;min-height:48px!important;max-height:48px!important;padding:1px 4px!important;background:transparent!important;border:0!important;box-shadow:none!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:visible!important;cursor:pointer}
+  .hdr-acts .btn.hdr-icon3d .i3d{display:grid;place-items:center;width:34px;height:30px;border-radius:11px;font-size:16px;line-height:1;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),rgba(255,255,255,.08) 42%,transparent 68%),linear-gradient(155deg,#38bdf8 0%,#0284c7 55%,#0c4a6e 100%);border:1px solid rgba(186,230,253,.72);box-shadow:0 4px 0 #082f49,0 7px 14px rgba(0,0,0,.55),0 0 12px rgba(56,189,248,.35),inset 0 1.5px 2px rgba(255,255,255,.5);transition:transform .14s ease,box-shadow .14s ease,filter .14s ease;text-shadow:0 2px 3px rgba(0,0,0,.45)}
+  .hdr-acts .btn.snd-btn.hdr-icon3d .i3d{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.42),rgba(255,255,255,.06) 42%,transparent 68%),linear-gradient(155deg,#60a5fa 0%,#1d4ed8 55%,#172554 100%);border-color:rgba(147,197,253,.72);box-shadow:0 4px 0 #0f172a,0 7px 14px rgba(0,0,0,.55),0 0 12px rgba(59,130,246,.38),inset 0 1.5px 2px rgba(255,255,255,.48)}
+  .hdr-acts .btn.snd-btn.hdr-icon3d.snd-off .i3d{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 60%),linear-gradient(155deg,#fb7185 0%,#be123c 55%,#4c0519 100%);border-color:rgba(254,205,211,.7);box-shadow:0 4px 0 #3b0714,0 7px 14px rgba(0,0,0,.55),0 0 12px rgba(244,63,94,.4),inset 0 1.5px 2px rgba(255,255,255,.4)}
+  .hdr-acts .btn.hdr-icon3d .l3d{font-family:var(--ui-font);font-size:10.5px;font-weight:900;line-height:1.05;color:#f8fafc;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9);letter-spacing:.1px}
+  .hdr-acts .btn.hdr-icon3d:hover .i3d{transform:translateY(-2px) scale(1.07);filter:brightness(1.12)}
+  .hdr-acts .btn.hdr-icon3d:active .i3d{transform:translateY(2px) scale(.96);box-shadow:0 1.5px 0 #082f49,0 3px 6px rgba(0,0,0,.5),inset 0 1px 2px rgba(255,255,255,.35)}
   .card,.card label,.card span,.card b,.fv-h,.fv-n,.badge{font-family:var(--ui-font);font-weight:800}
   .card{font-size:14.5px} .card-h{font-size:15px;font-weight:900}
   .fv-h{font-size:13px;font-weight:900} .fv-n{font-size:12px;font-weight:800}
@@ -319,6 +323,17 @@ const SCR = (() => {
   .hub button:hover{background:#18294a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55)} .hub button:active{transform:translateY(1px)}
   @media(min-width:1000px) and (max-height:950px){.modal.wide .hub{gap:10px}.modal.wide .hub button{gap:4px;padding:8px 12px;min-height:calc((94dvh / var(--ui,1) - 88px) / 1.14 / var(--mk,1) / 4 - 11px)}.modal.wide .hub button>span{font-size:32px}.modal.wide .hub button>small{font-size:12px;line-height:1.3}}
   .hub button>span{font-size:42px;line-height:1.1} .hub button>b{font-size:18px;font-weight:900;color:#fef08a} .hub button>small{font-size:14px;font-weight:800;color:#e2e8f0;line-height:1.42}
+  .hub.hub-3d{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))!important;gap:18px 12px!important;padding:12px 6px}
+  @media(min-width:1000px){.modal.wide .hub.hub-3d{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:18px 10px!important}.modal.has-nav .hub.hub-3d{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+  @media(max-width:700px){.hub.hub-3d{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}}
+  .hub.hub-3d button{background:transparent!important;border:0!important;box-shadow:none!important;min-height:auto!important;padding:6px 4px!important;gap:10px!important;border-radius:16px!important;justify-content:flex-start}
+  .hub.hub-3d button:hover{background:rgba(56,189,248,.07)!important;transform:none;box-shadow:none!important}
+  .hub.hub-3d button>span{display:grid;place-items:center;width:68px;height:68px;border-radius:22px;font-size:34px!important;line-height:1;background:radial-gradient(circle at 28% 20%,rgba(255,255,255,.46) 0%,rgba(255,255,255,.1) 38%,transparent 65%),linear-gradient(155deg,color-mix(in srgb,var(--c,#38bdf8) 58%,#1e293b) 0%,color-mix(in srgb,var(--c,#38bdf8) 24%,#0b1428) 58%,#050b18 100%);border:1.5px solid color-mix(in srgb,var(--c,#38bdf8) 78%,rgba(255,255,255,.55));box-shadow:0 7px 0 color-mix(in srgb,var(--c,#38bdf8) 38%,#020617),0 14px 24px rgba(0,0,0,.62),0 0 22px color-mix(in srgb,var(--c,#38bdf8) 30%,transparent),inset 0 2px 3px rgba(255,255,255,.48),inset 0 -4px 8px rgba(0,0,0,.45);transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s ease,filter .16s ease;text-shadow:0 3px 6px rgba(0,0,0,.55)}
+  .hub.hub-3d button:hover>span{transform:translateY(-4px) scale(1.07);filter:brightness(1.12);box-shadow:0 10px 0 color-mix(in srgb,var(--c,#38bdf8) 42%,#020617),0 20px 30px rgba(0,0,0,.68),0 0 28px color-mix(in srgb,var(--c,#38bdf8) 50%,transparent),inset 0 2px 4px rgba(255,255,255,.56),inset 0 -4px 8px rgba(0,0,0,.4)}
+  .hub.hub-3d button:active>span{transform:translateY(3px) scale(.96);box-shadow:0 3px 0 color-mix(in srgb,var(--c,#38bdf8) 38%,#020617),0 6px 12px rgba(0,0,0,.55),inset 0 2px 4px rgba(0,0,0,.45)}
+  .hub.hub-3d button>b{font-family:var(--ui-font);font-size:13.5px!important;font-weight:900!important;color:#f8fafc!important;line-height:1.25;text-shadow:0 1px 4px rgba(0,0,0,.9);max-width:100%;overflow-wrap:anywhere}
+  .hub.hub-3d button>small{display:none!important}
+  @media(max-width:700px){.hub.hub-3d button>span{width:58px;height:58px;border-radius:19px;font-size:28px!important}.hub.hub-3d button>b{font-size:12px!important}}
   .os-clock{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(15,27,52,.96),rgba(23,37,68,.9));border:1.5px solid rgba(56,189,248,.55);box-shadow:0 2px 12px rgba(14,165,233,.22);cursor:pointer;transition:.15s;flex-shrink:0}
   .os-clock:hover{border-color:#fef08a;box-shadow:0 0 14px rgba(251,191,36,.35)}
   .os-clock-t{font-size:15px;font-weight:900;color:#fef08a;letter-spacing:.3px}
@@ -1167,8 +1182,8 @@ const SCR = (() => {
         </div>
         <button type="button" id="btnGlobalAi" onclick="AI_SEARCH.openAi(document.getElementById('hdrSearchInp')?.value||'')" class="btn btn-purp" title="المساعد الذكي AI">🤖 المساعد</button>
         <button onclick="S.settingsPage='home';openModal('settings')" data-i18n="set" class="btn btn-gold" title="الإعدادات">⚙️ الإعدادات</button>
-        <button onclick="openModal('about')" id="btnAboutTop" data-i18n="about" class="btn btn-sky hdr-sq" title="عنا">ℹ️ عنا</button>
-        <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn hdr-sq" title="الصوت">🔊</button>
+        <button onclick="openModal('about')" id="btnAboutTop" data-i18n="about" class="btn btn-sky hdr-icon3d" title="عنا"><span class="i3d">ℹ️</span><span class="l3d">عنا</span></button>
+        <button type="button" data-snd-btn onclick="SND.panel(this)" class="btn snd-btn hdr-icon3d" title="الصوت"><span class="i3d">🔊</span><span class="l3d">الصوت</span></button>
         <div id="selLangWrap" class="lang-pick"></div>
       </div>
     </div>
@@ -9922,8 +9937,8 @@ function openModal(id){
           : 'يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.'}</div>
         <div id="mcuLiveLine" class="mono" dir="ltr" style="height:22px;line-height:20px;padding:0 8px;border-radius:6px;background:#020612;border:1px solid rgba(56,189,248,.35);color:#7dd3fc;font-size:10.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:0 0 22px">${(window._mcuRawLines && window._mcuRawLines[0]) ? String(window._mcuRawLines[0]).replace(/</g,'&lt;') : 'Serial: waiting for TX/RX…'}</div>
       </div>`;
-      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
-      b.innerHTML = opBar + `<div class="hub">
+      const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" title="${sub}" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
+      b.innerHTML = opBar + `<div class="hub hub-3d">
         ${_hubCard('ctl','🎛️','التحكم','العمق والمصفوفة والحقن والخط والانحناء والـ GPS','rgba(56,189,248,.85)')}
         ${_hubCard('tools','🧰','مهام التصوير والعمل','المنحنيات والجدول والأقطاب والمربعات والمجسم والمعايرة والتقارير','rgba(245,158,11,.85)')}
         ${_hubCard('lang','🌐','اللغة والخطوط والوحدات','اللغة ونوع الخط وحجمه وسمكه وشكله ووحدة المسافة','rgba(251,191,36,.7)')}
@@ -10547,7 +10562,7 @@ function openModal(id){
       </div>`;
     } else if(spg === 'tools'){
       t.textContent = '🧰 مهام التصوير والعمل';
-      b.innerHTML = `${_backBar('🧰 مهام التصوير والعمل وضبطه')}<div class="hub">
+      b.innerHTML = `${_backBar('🧰 مهام التصوير والعمل وضبطه')}<div class="hub hub-3d">
         <button type="button" onclick="openModal('ai_report')" style="--c:rgba(192,132,252,.82)"><span>🤖</span><b>التقرير الذكي والمشاركة</b><small>تقرير كامل للطباعة والإرسال</small></button>
         <button type="button" onclick="openModal('crv')" style="--c:rgba(56,189,248,.85)"><span>📈</span><b>المنحنيات</b><small>رسوم القراءات مع العمق والمسافة</small></button>
         <button type="button" onclick="openModal('tbl')" style="--c:rgba(56,189,248,.85)"><span>📊</span><b>جدول القراءات</b><small>كل قراءة بأقطابها وقيمها</small></button>
@@ -12285,7 +12300,13 @@ function setLanguage(lang){
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     const txt = tr(key, '');
-    if(txt) el.textContent = txt;
+    if(txt){
+      if(el.classList.contains('hdr-icon3d')){
+        const m = txt.match(/^(\S+)\s+(.+)$/);
+        if(m) el.innerHTML = `<span class="i3d">${m[1]}</span><span class="l3d">${m[2]}</span>`;
+        else el.textContent = txt;
+      } else el.textContent = txt;
+    }
   });
   const hdr = document.getElementById('topHdr'), bExp = document.getElementById('btnExpandHdr'), bExp2 = document.getElementById('btnTaskbarBelow'), botBody = document.getElementById('botTaskbarBody');
   if(hdr && bExp) bExp.textContent = hdr.classList.contains('expanded') ? (t.collapseHdr || '▲') : (t.expandHdr || '▼');
@@ -19311,7 +19332,14 @@ const SND = (() => {
   const icon = () => cfg.mute || cfg.vol <= 0 ? '🔇' : cfg.vol < 40 ? '🔉' : '🔊';
   function paintUi(){
     const L = T();
-    document.querySelectorAll('[data-snd-btn]').forEach(b => { b.textContent = icon(); b.title = L.t.slice(3); b.setAttribute('aria-label', L.t.slice(3)); b.classList.toggle('snd-off', icon() === '🔇'); });
+    const _ar = document.documentElement.lang === 'ar';
+    const _tr = !_ar && typeof sayTxt === 'function' ? sayTxt('الصوت') : '';
+    const sLbl = _ar ? 'الصوت' : (_tr && !/[\u0600-\u06FF]/.test(_tr) ? _tr : (L.t.slice(3) || 'Sound'));
+    document.querySelectorAll('[data-snd-btn]').forEach(b => {
+      if(b.classList.contains('hdr-icon3d')) b.innerHTML = `<span class="i3d">${icon()}</span><span class="l3d">${sLbl}</span>`;
+      else b.textContent = icon();
+      b.title = L.t.slice(3); b.setAttribute('aria-label', L.t.slice(3)); b.classList.toggle('snd-off', icon() === '🔇');
+    });
     const p = document.getElementById('sndPanel'); if(!p || p.hidden) return;
     p.dir = document.documentElement.dir || 'rtl';
     p.querySelector('#sndMute').textContent = cfg.mute ? '🔊 ' + L.u : '🔇 ' + L.m;
