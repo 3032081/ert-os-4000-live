@@ -17216,7 +17216,7 @@ const MCU_HUB = (() => {
   };
 
   const _safe = s => typeof cleanTxt === 'function' ? cleanTxt(String(s ?? '')) : String(s ?? '').replace(/[<>&"]/g, '');
-  const READ_ONLY = ['IDENT?', 'PING', 'STATUS?', 'VERSION?', 'MODBUS_SCAN'];
+  const READ_ONLY = ['IDENT?', 'PING', 'STATUS?', 'VERSION?', 'ARRAYS?', 'READ?', 'MODBUS_SCAN'];
   const _hex4 = n => (typeof n === 'number' && !isNaN(n)) ? ('0x' + n.toString(16).toUpperCase().padStart(4, '0')) : '—';
   const _nowT = () => new Date().toLocaleTimeString('en-GB', { hour12:false });
 
@@ -17240,6 +17240,47 @@ const MCU_HUB = (() => {
     if(state.status === 'connected' && snOk()) nowLive();
   }
   function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); refreshModalIfOpen(); }
+  // Safe passive receiver for arduino_ert4000.ino (DATA,arr,step,A,B,M,N,K,I_mA,dV_mV,RhoA,tag)
+  let _rxLineBuf = '', _benchCount = 0;
+  function ingestBenchLine(line){
+    const s = (line || '').trim();
+    if(!s) return;
+    if(s.startsWith('ALARM,FAULT_LATCHED')){
+      if(typeof S !== 'undefined'){ S.fsm = 'FAULT_LATCHED'; S.scanning = false; }
+      addLog('ALARM', '🛑 تم استلام FAULT_LATCHED من الأردوينو — القفل دائم حتى فكّه يدويًا');
+      setStatus('🛑 قفل عطل FAULT_LATCHED من الأردوينو');
+      return;
+    }
+    if(s === 'DONE'){
+      if(typeof S !== 'undefined'){ S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); }
+      setStatus('✅ اكتمل تدفق قراءات الأردوينو');
+      return;
+    }
+    if(!s.startsWith('DATA,')) return;
+    const pts = s.split(',');
+    if(pts.length < 11) return;
+    const arr = pts[1], step = parseInt(pts[2], 10) || 0;
+    const a = parseInt(pts[3], 10) || 0, b = parseInt(pts[4], 10) || 0;
+    const m = parseInt(pts[5], 10) || 0, n = parseInt(pts[6], 10) || 0;
+    const K = parseFloat(pts[7]), I_mA = parseFloat(pts[8]), dV_mV = parseFloat(pts[9]), rhoA = parseFloat(pts[10]);
+    const tag = (pts[11] || 'BENCH_SIM').trim();
+    if(!isFinite(rhoA) || rhoA <= 0 || !isFinite(K)) return;
+    _benchCount++;
+    try{
+      if(typeof S !== 'undefined' && Array.isArray(S.readings)){
+        if(step >= 0 && step < S.readings.length){
+          const r = S.readings[step];
+          r.rho = rhoA; r.K = K; r.iMa = I_mA; r.dvMv = dV_mV; r.a = a; r.b = b; r.m = m; r.n = n; r.src = tag;
+          if(step + 1 > S.scanIdx) S.scanIdx = Math.min(S.readings.length, step + 1);
+        }
+        if(typeof updateQualityBar === 'function') updateQualityBar();
+        if(typeof drawAllMapLayers === 'function') drawAllMapLayers();
+        if(typeof drawMiniSection === 'function') drawMiniSection();
+        if(typeof refreshTomoViews === 'function') refreshTomoViews();
+      }
+    }catch(_){}
+    setStatus(`📡 قراءة حية #${step} [${tag}] • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
+  }
   // With compatibility on (settings page «توافق الميكروكنترولر») a device counts as connected only after it sends the serial number kept there
   const snOk = () => COMPAT.allows(state.mcuSn);
   const isLive = () => state.status === 'connected' && (state.isSimulated || state.replied) && snOk();
@@ -17473,7 +17514,7 @@ const MCU_HUB = (() => {
             gotRx(value.length);
             const hex = Array.from(value).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
             const raw = dec.decode(value, { stream:true }), txt = raw.replace(/[\r\n]+/g, ' ').trim();
-            addLog('RX', txt ? `${txt}  [HEX: ${hex.slice(0,48)}]` : `HEX: ${hex.slice(0,72)}`); readSn(raw);
+            addLog('RX', txt ? `${txt}  [HEX: ${hex.slice(0,48)}]` : `HEX: ${hex.slice(0,72)}`); readSn(raw); _rxLineBuf += raw; const _ls = _rxLineBuf.split(/\r?\n/); _rxLineBuf = _ls.pop() || ''; _ls.forEach(ingestBenchLine);
           }
         }
       }catch(e){
@@ -18177,6 +18218,9 @@ const MCU_HUB = (() => {
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button type="button" onclick="MCU_HUB.sendSafeCommand('PING')" class="btn btn-sky" style="min-height:34px;font-size:11.5px">📡 فحص النبض (PING)</button>
           <button type="button" onclick="MCU_HUB.sendSafeCommand('IDENT?')" class="btn btn-green" style="min-height:34px;font-size:11.5px">🪪 قراءة الهوية (IDENT)</button>
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('STATUS?')" class="btn" style="min-height:34px;font-size:11.5px;border-color:#38bdf8;color:#bae6fd">📊 الحالة (STATUS?)</button>
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('ARRAYS?')" class="btn" style="min-height:34px;font-size:11.5px;border-color:#a78bfa;color:#ddd6fe">📐 المصفوفات (ARRAYS?)</button>
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('READ?')" class="btn btn-gold" style="min-height:34px;font-size:11.5px">📥 قراءة واحدة (READ?)</button>
           ${state.activeDevice.mode==='rs485'?`<button type="button" onclick="MCU_HUB.sendSafeCommand('MODBUS_SCAN')" class="btn btn-gold" style="min-height:34px;font-size:11.5px">🔎 مسح عناوين RS485</button>`:''}
           <button type="button" onclick="MCU_HUB.downloadWindowsAutoDriverPack()" class="btn btn-gold" style="min-height:34px;font-size:11.5px">📥 ملف مساعد لتعريف ويندوز</button>
         </div>
