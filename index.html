@@ -502,7 +502,8 @@ const SCR = (() => {
   .wg-acts{display:flex;gap:5px;margin-top:2px}
   .wg-acts .btn{flex:1;min-height:26px;padding:2px 6px;font-size:10.5px}
   @media(max-width:700px){.work-guide-card{top:auto;bottom:44px;width:236px}}
-  .fab-btns>.btn{touch-action:none;user-select:none}
+  .fab-btns>.btn{touch-action:none;user-select:none;cursor:grab}
+  .fab-btns.fab-custom-order>.btn{order:0!important}
   .fab-btns>.btn.fab-dragging{opacity:.88;transform:scale(1.06);outline:2px dashed #fde047!important;box-shadow:0 8px 22px rgba(251,191,36,.45)!important;z-index:99;cursor:grabbing!important}
   .field-act-bar{background:linear-gradient(180deg,#0c162b,#091122);border-top:1px solid rgba(251,191,36,.45);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;flex-shrink:0;z-index:660}
   .field-act-bar .btn{min-height:40px;padding:6px 14px;font-size:14px;font-weight:800;border-radius:10px}
@@ -15729,6 +15730,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
       const map = new Map([...box.children].filter(c => c.matches('button')).map(c => [keyOf(c), c]));
       saved.forEach(k => { const el = map.get(k); if(el){ box.appendChild(el); map.delete(k); } });
       map.forEach(el => box.appendChild(el));
+      box.classList.add('fab-custom-order');
     }catch(_){}
   };
   const saveOrder = () => {
@@ -15741,6 +15743,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
   applyOrder();
 
   let active = null, moved = false, sx = 0, sy = 0, pid = null, suppressClick = false;
+  box.addEventListener('dragstart', e => e.preventDefault());
   box.addEventListener('pointerdown', e => {
     if(e.button > 0) return;
     const btn = e.target.closest('button');
@@ -15749,22 +15752,31 @@ enableDragScroll(document.getElementById('hdrExtra'));
   });
   window.addEventListener('pointermove', e => {
     if(!active || (pid !== null && e.pointerId !== pid)) return;
-    if(!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 9) return;
+    if(!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
     if(!moved){
       moved = true;
+      box.classList.add('fab-custom-order');
       active.classList.add('fab-dragging');
-      try{ active.setPointerCapture?.(pid); }catch(_){}
     }
+    try{ e.preventDefault(); }catch(_){}
     const others = [...box.children].filter(c => c.matches('button') && c !== active && c.offsetParent !== null);
+    if(!others.length) return;
+    // Row-aware closest target so dragging works smoothly on 1 row, wrapped 2 rows, gaps, and edges
+    let target = null, bestScore = Infinity;
     for(const o of others){
       const r = o.getBoundingClientRect();
-      if(e.clientX >= r.left && e.clientX <= r.right){
-        const rtl = getComputedStyle(box).direction === 'rtl';
-        const before = rtl ? (e.clientX > r.left + r.width / 2) : (e.clientX < r.left + r.width / 2);
-        if(before && o.previousElementSibling !== active) box.insertBefore(active, o);
-        else if(!before && o.nextElementSibling !== active) box.insertBefore(active, o.nextSibling);
-        break;
-      }
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dy = Math.abs(e.clientY - cy);
+      const dx = Math.abs(e.clientX - cx);
+      const score = dy * 2.8 + dx;
+      if(score < bestScore){ bestScore = score; target = o; }
+    }
+    if(target){
+      const r = target.getBoundingClientRect();
+      const rtl = getComputedStyle(box).direction === 'rtl';
+      const before = rtl ? (e.clientX > r.left + r.width / 2) : (e.clientX < r.left + r.width / 2);
+      if(before && target.previousElementSibling !== active) box.insertBefore(active, target);
+      else if(!before && target.nextElementSibling !== active) box.insertBefore(active, target.nextSibling);
     }
   });
   const end = () => {
