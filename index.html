@@ -14188,7 +14188,7 @@ window.OSK = (() => {
     if(isEditable(e.target)){
       ensure(); target = e.target;
       if(document.documentElement.lang && !document.documentElement.lang.startsWith('ar') && !open) cfg.lang = 'en';
-      fab.classList.add('show');
+      if(window.INPUT_UI?.getCfg?.().oskEnabled !== false) fab.classList.add('show');
     }
   });
   document.addEventListener('focusout', () => {
@@ -14392,7 +14392,7 @@ window.AI_SEARCH = (() => {
     list = document.getElementById('aiSearchList');
     inp.addEventListener('input', renderList);
     inp.addEventListener('keydown', e => {
-      if(e.key === 'Escape') close();
+      if(e.key === 'Escape'){ e.stopPropagation(); close(); } // only the search closes, not the page under it
       else if(e.key === 'Enter'){
         const first = list.querySelector('.ais-item');
         if(first) first.click(); else askAi();
@@ -14558,6 +14558,7 @@ const KEYS = (() => {
   const shown = id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' ? e : null; };
   // the layer on top: what is behind it is not reached
   function layer(){
+    const sr = document.getElementById('aiSearchModal'); if(sr && sr.classList.contains('show')) return { el:sr, in:true };
     const menu = document.querySelector('.lang-menu.open'); if(menu && menu.offsetParent) return { el:menu, in:true };
     const snd = document.getElementById('sndPanel'); if(snd && !snd.hidden) return { el:snd, in:true };
     if(document.getElementById('modalBg').classList.contains('open')) return { el:document.querySelector('#modalBg .modal'), in:true };
@@ -14619,6 +14620,7 @@ const KEYS = (() => {
     return false;
   }
   function escape(L){
+    if(L.el.id === 'aiSearchModal'){ AI_SEARCH.close(); return true; }
     const c = L.el;
     if(c.matches('.lang-menu')){ c.classList.remove('open'); const b = c.parentElement.querySelector('.lang-btn'); if(b) go(b, layer()); return true; }
     if(c.id === 'sndPanel'){ c.hidden = true; return true; }
