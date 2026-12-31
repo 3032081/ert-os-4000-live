@@ -5567,12 +5567,20 @@ function startSurveyScan(){
   const _liveMcu = (typeof window.getOpMode === 'function' && window.getOpMode() === 'operational') && !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
   if(_liveMcu){
     try{ if(window._mcuReadIv) clearInterval(window._mcuReadIv); }catch(_){}
-    try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){}
-    window._mcuReadIv = setInterval(() => {
-      if(!S.scanning || !window.MCU_HUB || !MCU_HUB.isConnected()){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; return; }
+    const _arrKey = (typeof S.array === 'string' && S.array) ? S.array : 'wenner';
+    const _aM = (typeof S.spacing === 'number' && S.spacing > 0) ? S.spacing : ((S.spacingCm || 200) / 100);
+    (async () => {
+      if(S.scanIdx === 0 && typeof MCU_HUB.syncBenchGeometry === 'function'){
+        await MCU_HUB.syncBenchGeometry(_arrKey, S.count || 16, _aM, true);
+      }
+      if(!S.scanning) return;
       try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){}
-    }, 650);
-    setStatus('🟢 جاري المسح الحي عبر الميكروكنترولر (قراءة آمنة READ? — بدون حقن جهد عالٍ)...');
+      window._mcuReadIv = setInterval(() => {
+        if(!S.scanning || !window.MCU_HUB || !MCU_HUB.isConnected()){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; return; }
+        try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){}
+      }, 650);
+    })();
+    setStatus('🟢 جاري المسح الحي عبر الميكروكنترولر (مزامنة المصفوفة + قراءة آمنة READ?)...');
   } else {
     setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
   }
@@ -5592,7 +5600,7 @@ function pauseSurveyScan(){
 function resetSurveyScan(){
   if(S.grid.on){ gridRedoLine(); return; }
   stashUnsaved(); S.unsaved = false;
-  S.scanning = false; if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; } S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
+  S.scanning = false; if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; } try{ window.MCU_HUB?.resetBenchScan?.(); }catch(_){} S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
   syncScanBtns(); _paintScanTimer(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
 }
@@ -17276,13 +17284,24 @@ const MCU_HUB = (() => {
     const s = (line || '').trim();
     if(!s) return;
     if(s.startsWith('ALARM,FAULT_LATCHED')){
-      if(typeof S !== 'undefined'){ S.fsm = 'FAULT_LATCHED'; S.scanning = false; }
+      if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
+      if(typeof S !== 'undefined'){ S.fsm = 'FAULT_LATCHED'; S.scanning = false; if(typeof syncScanBtns === 'function') syncScanBtns(); }
       addLog('ALARM', '🛑 تم استلام FAULT_LATCHED من الأردوينو — القفل دائم حتى فكّه يدويًا');
       setStatus('🛑 قفل عطل FAULT_LATCHED من الأردوينو');
       return;
     }
     if(s === 'DONE'){
-      if(typeof S !== 'undefined'){ S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); }
+      if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
+      if(typeof S !== 'undefined'){
+        S.scanning = false;
+        if(typeof syncScanBtns === 'function') syncScanBtns();
+        if(typeof _paintScanTimer === 'function') _paintScanTimer();
+        const doneN = S.scanIdx || 0, totN = (S.readings && S.readings.length) || 0;
+        if(totN && doneN < totN){
+          setStatus(`✅ اكتمل تدفق قراءات الأردوينو (${doneN}/${totN}) — كانت المصفوفة على الأردوينو أقصر؛ اضغط ▶ إعادة المسح لمزامنة ${S.array||'المصفوفة'}`);
+          return;
+        }
+      }
       setStatus('✅ اكتمل تدفق قراءات الأردوينو');
       return;
     }
@@ -18461,6 +18480,27 @@ const MCU_HUB = (() => {
     getDiscovered: i => state.discovered[i],
     getInstalled: i => installed[i],
     compatCheck, readSn, autoConnectSavedPort, updateSplashMcuStatus, isConnected: () => isLive(),
+    syncBenchGeometry: async (arrName, nElec, spacingM, doReset) => {
+      if(!isLive() || state.isSimulated || !state.serialPort) return false;
+      const OK_ARRS = ['full_matrix','wenner','wenner_beta','wenner_gamma','schlumberger','dipole','pole_dipole','pole_pole','gradient','square'];
+      const arr = OK_ARRS.includes(String(arrName)) ? String(arrName) : 'wenner';
+      const n = Math.max(4, Math.min(64, parseInt(nElec, 10) || 16));
+      const a = Math.max(0.1, Math.min(100, parseFloat(spacingM) || 2.0)).toFixed(2);
+      try{
+        await sendRawText(`ARRAY=${arr}\r\n`);
+        await wait(60);
+        await sendRawText(`SET_N=${n}\r\n`);
+        await wait(60);
+        await sendRawText(`SET_A=${a}\r\n`);
+        if(doReset){ await wait(60); await sendRawText('RESET_SCAN\r\n'); }
+        addLog('SYNC', `تمت مزامنة المصفوفة مع الأردوينو: ${arr} • N=${n} • a=${a}m${doReset?' • RESET':''}`);
+        return true;
+      }catch(e){ addLog('WARN', `تعذرت مزامنة المصفوفة: ${e?.message||e}`); return false; }
+    },
+    resetBenchScan: async () => {
+      if(!isLive() || state.isSimulated || !state.serialPort) return false;
+      try{ await sendRawText('RESET_SCAN\r\n'); addLog('SYNC', 'تم تصفير عداد خطوات الأردوينو (RESET_SCAN)'); return true; }catch(_){ return false; }
+    },
     resetArduino: async () => {
       const p = state.serialPort;
       if(!p || !p.setSignals){ addLog('RST', 'لا يوجد منفذ تسلسلي مفتوح لإعادة التشغيل'); return false; }
