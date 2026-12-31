@@ -170,6 +170,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
     'Top Command Header Bar — Every Control & Indicator',
     'يمثل الشريط العلوي (`#topHdr`) لوحة القيادة الدائمة في أعلى الشاشة، ويضم جميع المؤشرات الحية وأزرار الوصول السريع للأقسام الحرجة دون تغطية الخريطة أو المقطع الجيوفيزيائي.',
     'The top header (`#topHdr`) serves as the persistent command bar, housing live telemetry indicators and one-tap access to critical modules without obstructing the map or geophysical section.'));
+  sections.push('@@SVG:ui:header@@');
 
   sections.push(ctrlCard('4.1', 'زر تفعيل الموقع GPS (#btnGpsTop) وشريط الحالة الأعلى يساراً (#statusBanner)', 'Live GPS Button (#btnGpsTop) & Top-Left Status Banner (#statusBanner)', {
     loc: ['يمين الشريط العلوي (#btnGpsTop)، وتظهر رسائل الحالة والإشعارات في أعلى يسار منطقة العرض (#statusBanner).', 'Right group of #topHdr (#btnGpsTop); live status notices display cleanly at the top-left (#statusBanner).'],
@@ -232,6 +233,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
     'Live 3D Maps Engine, Google-Style Side Controls, Compass & Saved Pins',
     'تعتمد الخريطة على محرك MapLibre GL WebGL المحلي (`vendor/maplibre-gl-4.7.1`) مع طبقات صور الأقمار الصناعية والهجين والتضاريس والشوارع، ومباني ثلاثية الأبعاد، وإسقاط حي للأقطاب وخط المسح ومقطع المقاومة تحت السطح.',
     'The mapping stage runs on the bundled offline-capable MapLibre GL WebGL engine (`vendor/maplibre-gl-4.7.1`) with Satellite, Hybrid, Terrain, and Streets layers, 3D buildings, live electrode overlays, and underground depth projection.'));
+  sections.push('@@SVG:ui:maps@@');
 
   sections.push(ctrlCard('6.1', 'أزرار الخريطة الجانبية (الطبقات، البوصلة، تثبيت الموقع، حفظ دبوس، المحفوظات، مشاركة، 3D، قلب الخريطة، تكبير +/-)', 'Floating Map Controls (Layers, Compass, 3-State Location, Save Pin, Saved List, Share, 3D, Flip, Zoom +/-)', {
     loc: ['حافة الخريطة (الشريط الجانبي العمودي المصمم بأسلوب خرائط جوجل، مع زر الطبقات والبوصلة في الأعلى).', 'Map viewport edge (Google Maps-style vertical control rail plus top Layers & Compass controls).'],
@@ -251,6 +253,8 @@ This book serves as the complete official operating reference for the **ERT PRO 
     'Mapless Field Operation — Split Black Field Screen (MAP_OFF)',
     'في المواقع التي لا تتوفر فيها خرائط أو على الأجهزة محدودة الرسوميات (أو بدون WebGL)، يتيح زر **«🗺️ الخريطة مفعّلة / ⬛ الخريطة مغلقة»** التحول الفوري إلى الشاشة السوداء المقسمة عالية التباين التي تعرض كل تفاصيل الحقن والأقطاب والقراءات والمخرجات 2D/3D بوضوح فائق تحت الشمس.',
     'Where maps are unnecessary or WebGL is unavailable, toggling **"🗺️ Map On / ⬛ Map Off"** switches immediately to the high-contrast Split Black Field Screen displaying live electrode status, injection waveforms, real-time readings, and 2D/3D output diagrams.'));
+  sections.push('@@SVG:ui:mapoff@@');
+  sections.push('@@SVG:ui:agfloat@@');
 
   sections.push(ctrlCard('7.1', 'زر تفعيل/إغلاق الخريطة (#btnToggleMap) وأقسام الشاشة السوداء', 'Map Toggle (#btnToggleMap) & Black Field Screen Panels', {
     loc: ['في شريط التشغيل السريع أسفل مساحة العرض (#fieldActionBar) وكذلك على شاشة الدخول.', 'In the field action bar (#fieldActionBar) and on the splash entry screen.'],
@@ -295,6 +299,7 @@ ${guideTable()}
     'Target Depth, Electrode Count, Spacing & Scientific Array Configuration',
     'يُعد تصميم هندسة الخط أهم خطوة علمية قبل بدء أي قياس. يوفر قسم «🎯 العمق المطلوب والمصفوفة والأقطاب» في قائمة التحكم حسابات فورية لأقصى عمق متوسط فعلي استناداً إلى تكامل حساسية Edwards (1977) الحقيقي لكل مصفوفة.',
     'Line geometry design is the single most critical scientific step before scanning. The Target Depth, Array & Electrodes section in Control computes exact median depth reach using the Edwards (1977) sensitivity integral for each array.'));
+  sections.push('@@SVG:arr:full_matrix@@\n@@SVG:arr:wenner@@\n@@SVG:arr:wenner_beta@@\n@@SVG:arr:wenner_gamma@@\n@@SVG:arr:schlumberger@@\n@@SVG:arr:dipole@@\n@@SVG:arr:pole_dipole@@\n@@SVG:arr:pole_pole@@\n@@SVG:arr:gradient@@\n@@SVG:arr:square@@');
 
   sections.push(ctrlCard('8.1', 'حقل العمق المستهدف (#inpTargetDepth) ومؤشر التغطية وزر الضبط التلقائي للعمق', 'Target Depth (#inpTargetDepth), Coverage Indicator & Auto-Fit Depth Button', {
     loc: ['قائمة التحكم (#lineToolsBody) ← بطاقة «🎯 العمق المطلوب والمصفوفة والأقطاب».', 'Control panel (#lineToolsBody) → "🎯 Target depth, array and electrodes" card.'],
@@ -369,6 +374,7 @@ ${guideTable()}
     'Injection Pulse Timing, Stacking & Field Action Bar',
     'يتحكم شريط التشغيل السريع (`#fieldActionBar`) أسفل الخريطة مباشرة في دورة العمل الميدانية اليومية: فحص التلامس، إصلاح الأقطاب، بدء المسح، الإيقاف المؤقت، إعادة المسح، التبديل بين 2D/3D، وحفظ التصوير.',
     'The field action bar (`#fieldActionBar`) directly beneath the map drives the core daily workflow: contact check, stake repair, scan execution, pause/resume, reset, 2D/3D toggle, and saving.'));
+  sections.push('@@SVG:ui:actionbar@@');
 
   sections.push(ctrlCard('10.1', 'مدة الحقن T_on (#inpTon)، التكديس (#selStacks)، وسرعة المحاكاة (#selSpeed)', 'Injection Time T_on (#inpTon), Stacking (#selStacks) & Simulation Speed (#selSpeed)', {
     loc: ['قائمة التحكم ← بطاقة «⚡ مدة الحقن والنبضة الثنائية (T_on / IP)».', 'Control panel → Injection time & bipolar pulse card.'],
@@ -419,6 +425,7 @@ ${guideTable()}
     '2D / 3D Geophysical Imaging Studio & Target Dimension Measurement',
     'يوفر استوديو التصوير (`openModal("tomo")`) بيئة فحص عالية الدقة للمقطع ثنائي الأبعاد والمجسم ثلاثي الأبعاد مع أدوات قياس العرض والارتفاع والعمق وعزل الأهداف الشاذة.',
     'The Imaging Studio (`openModal("tomo")`) provides a high-resolution inspection environment for both 2D cross-sections and 3D subsurface models with crosshair dimension measurement and anomaly isolation.'));
+  sections.push('@@SVG:ui:tomo@@');
 
   sections.push(ctrlCard('12.1', 'أدوات الاستوديو: مقطع 2D، مجسم 3D، عزل الأهداف، خطين X/Z، بداية ⊢ ونهاية ⊣، قص Z، وعكس START↔END', 'Studio Tools: 2D Section, 3D Model, Isolate, X/Z Crosshairs, Start ⊢ / End ⊣, Cut Z & Swap START↔END', {
     loc: ['شريط التشغيل السريع (`🧊 3D`) أو قائمة المهام ← استوديو التصوير، وكذلك اللوحة السفلية للبرنامج.', 'Field action bar (`🧊 3D`), Tasks panel, and the bottom interactive plot pane.'],
@@ -612,6 +619,7 @@ ${guideTable()}
     'Safety System, Fault Latching, Survey Locks & Read-Only MCU Center',
     'صُمّم النظام بثلاث طبقات حماية صارمة: حماية بيانات المسح أثناء العمل (`scanLocked`, `lineLocked`, `presetBlocked`)، وحماية قفل العطل المستمر (`FAULT_LATCHED`)، وعزل نافذة الاتصالات في وضع القراءة فقط (`READ_ONLY`) التزاماً بقاعدة السلامة الكهربائية.',
     'Three strict protection layers guard every session: active survey data locks (`scanLocked`, `lineLocked`, `presetBlocked`), persistent fault latching (`FAULT_LATCHED`), and strict `READ_ONLY` communications window.'));
+  sections.push('@@SVG:ui:safety@@');
 
   sections.push(ctrlCard('19.1', 'لوحة الأمان (openModal("safe"))، قفل العطل الدائم، وتغيير الرقم السري', 'Safety Panel (openModal("safe")), Persistent Fault Latch & PIN Management', {
     loc: ['الإعدادات ← «🛡️ الأمان REV228»، أو قائمة المهام، أو الشريط العلوي.', 'Settings → "🛡️ Safety REV228", Tasks panel, or top bar.'],

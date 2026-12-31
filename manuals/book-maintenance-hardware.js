@@ -151,34 +151,202 @@ The legacy 48 V battery, 600 V / 1200 V high-voltage path, 3 A stage, and associ
 
 window.ERT_BOOKS.commsFull = function(ctx){
   const { T } = ctx;
-  return T(`## 1. سياسة الحماية: نافذة الاتصالات للقراءة فقط (\`READ_ONLY\`)
-تعرض نافذة الاتصالات (\`openModal("mcu")\`) قنوات الاتصال التسع وتدعم قراءة الهوية (\`IDENT\`) وفحص النبض (\`PING\`) فقط. لا تُعتبر القناة متصلة فعلياً (\`isLive = true\`) إلا بعد استلام رد حقيقي (\`gotRx\`)، ويُرفض أي أمر يطلب حقناً أو تشغيل ريليه أو شحن.
+  return T(`## 1. سياسة الحماية والموثوقية: نافذة الاتصالات للقراءة فقط (\`READ_ONLY\`)
+تُعد نافذة الاتصالات (\`openModal("mcu")\`) مركز تشخيص وربط شامل بين البرنامج والعتاد الميداني. لضمان السلامة الكهربائية الكاملة أثناء التطوير والاختبار الميداني، تعمل هذه النافذة وفق **ثلاث قواعد صارمة غير قابلة للتعطيل**:
+1. **وضع القراءة فقط (\`READ_ONLY\`):** يُسمح فقط بأوامر التشخيص الآمنة مثل قراءة الهوية (\`IDENT\`) وفحص النبض (\`PING\`) ومراقبة سجل البيانات (\`TX/RX\`). يُرفض ويُحظر تلقائياً أي أمر يطلب حقن تيار، أو تفعيل ريليه، أو شحن مكثفات، أو تعديل الجهد.
+2. **إثبات الاتصال الحقيقي (\`gotRx\`):** فتح المنفذ وحده لا يعني اتصال الجهاز. لا تتحول حالة القناة إلى **متصل حيّ (\`isLive = true\`)** إلا بعد استلام بايتات فعلية من الطرف الآخر عبر \`RX\`.
+3. **إشعار المحاكاة الدائم:** عند عدم اتصال عتاد حقيقي، يبقى البرنامج في وضع المحاكاة مع إظهار الإشعار بوضوح، ولا تُنسب أي قراءات محاكية إلى جهاز مادي.
 
-## 2. دليل قنوات الاتصال التسع والمعايير الفنية
-| القناة | البروتوكول / الواجهة | السرعة القياسية | الملاحظة الهندسية
-| USB Serial | Web Serial (CH340 / CP2102 / FT232 / STM32 VCP / ESP32) | 115200 bps (8N1) | يعمل مباشرة في Chrome/Edge؛ يتوفر مولّد \`.bat\` مساعد للتعريفات على Windows
-| RS232 | منفذ COM صناعي مباشر | 9600–115200 bps | للكابلات القصيرة (<15 م) داخل محطات القياس
-| RS485 | تفاضلي نصف مزدوج (Modbus RTU / CRC-16) | 9600–115200 bps | مقاوم للتشويش حتى 1200 م مع مقاومة إنهاء 120 Ω
-| CAN / CAN-FD | وضع الاستماع فقط (Listen-Only) | 250k / 500k bps | قراءة إطارات التشخيص دون إرسال أوامر تشغيل
-| Fiber Optic | وصلة ألياف ضوئية تسلسلية | 115200 bps | العزل يعتمد على المحوّل والكابل ويجب قياسه؛ البرنامج لا يفحصه
-| Bluetooth | Web Bluetooth BLE / SPP | — | قراءة لاسلكية قريبة المدى
-| Wi-Fi | WebSocket / TCP محلي | LAN / AP | مراقبة لاسلكية على الشبكة المحلية
-| Ethernet LAN | TCP/IP Telemetry | 100/1000 Mbps | للربط المختبري الثابت
-| Remote Link | WebSocket مشفر (\`wss://\` فقط) | — | يُرسل رمز الوصول المؤقت من الذاكرة فقط عبر اتصال مشفر`,
-`## 1. Strict \`READ_ONLY\` Safety Posture
-The Communications window (\`openModal("mcu")\`) surveys all 9 communication channels and permits read-only \`IDENT\` and \`PING\` diagnostics only. A port is marked connected (\`isLive = true\`) only after genuine received bytes (\`gotRx\`), and every HV, relay, or charge command is blocked.
+## 2. مصفوفة المقارنة الشاملة بين قنوات الاتصال التسع
+| القناة | المعيار / الطبقة الفيزيائية | أقصى مدى تقريبي | السرعة القياسية | مقاومة التشويش | أنسب استخدام ميداني |
+| **USB Serial (VCP)** | USB 2.0 / CDC / UART TTL | 3–5 م (أو كابل نشط) | \`115200 bps (8N1)\` | متوسطة | الربط المباشر بالحاسوب أو اللاب توب وأجهزة GPS المكتبية |
+| **RS-232** | TIA/EIA-232-F (أحادي الطرف ±12V) | حتى 15 م | \`9600–115200 bps\` | متوسطة | الأجهزة الصناعية القديمة والكونسول الميداني القصير |
+| **RS-485** | TIA/EIA-485-A (تفاضلي نصف مزدوج) | حتى 1200 م | \`9600–115200 bps\` | **عالية جداً** | خطوط المسح الطويلة والبيئات ذات التشويش الكهرومغناطيسي |
+| **CAN / CAN-FD** | ISO 11898 (تفاضلي متعدد العقد) | 40 م–1 كم (حسب السرعة) | \`250k / 500k bps\` | **عالية جداً** | تشخيص الوحدات بوضع الاستماع فقط (Listen-Only) |
+| **Fiber Optic** | ألياف ضوئية تسلسلية (MMF/SMF) | 100 م–كم (حسب المحوّل) | \`115200 bps\` | **ممتازة** | العزل الكهرومغناطيسي الكامل (يُقاس العزل خارجياً) |
+| **Bluetooth** | BLE GATT / SPP (2.4 GHz) | 10–30 م مفتوح | متغيرة | متوسطة | قراءة لاسلكية قريبة المدى من الهاتف أو التابلت |
+| **Wi-Fi** | IEEE 802.11 (TCP / WebSocket) | 30–100 م | LAN / AP | متوسطة | مراقبة لاسلكية محلية داخل الموقع أو المعمل |
+| **Ethernet LAN** | IEEE 802.3 (100/1000BASE-T) | 100 م (Cat5e/Cat6) | 100/1000 Mbps | عالية | المحطات الثابتة والمختبرات الجامعية |
+| **Remote Link** | TLS 1.3 + WebSocket (\`wss://\`) | عبر الإنترنت | متغيرة | عالية (مشفر) | المراقبة الآمنة عن بُعد برمز وصول مؤقت في الذاكرة فقط |
 
-## 2. Reference Specification of All 9 Communication Channels
-| Channel | Interface / Chipset | Standard Rate | Engineering Note
-| USB Serial | Web Serial (CH340 / CP2102 / FT232 / STM32 / ESP32) | 115200 bps (8N1) | Native in Chrome/Edge + sanitized Windows \`.bat\` driver helper
-| RS232 | Industrial COM port | 9600–115200 bps | Short links (<15 m)
-| RS485 | Half-duplex differential (Modbus RTU / CRC-16) | 9600–115200 bps | Long noise-immune runs up to 1200 m with 120 Ω termination
-| CAN / CAN-FD | Listen-Only diagnostic mode | 250k / 500k bps | Passive telemetry inspection only
-| Fiber Optic | Optical serial link | 115200 bps | Isolation depends on the adapter and cable and must be measured; the program does not check it
-| Bluetooth | Web Bluetooth BLE / SPP | — | Short-range wireless read-only link
-| Wi-Fi | Local WebSocket / TCP | LAN / AP | Local wireless monitoring
-| Ethernet LAN | TCP/IP Telemetry | 100/1000 Mbps | Fixed bench/station link
-| Remote Link | Encrypted \`wss://\` only | — | Ephemeral in-memory token over TLS only`);
+## 3. الشرح الهندسي الوافي لكل طريقة اتصال
+
+### 3.1 الاتصال عبر \`USB Serial\` (Web Serial API / Virtual COM Port)
+أكثر الطرق شيوعاً للربط المباشر مع المتحكمات الحديثة (ESP32، STM32، Arduino) ومحولات USB-UART.
+- **الشرائح الشائعة وتعريفاتها (Windows 32-bit و64-bit):**
+  - **FTDI (FT232RL / FT232H):** الأعلى استقراراً في البيئات الصناعية — تعريف VCP الرسمي من FTDI.
+  - **WCH (CH340 / CH341):** شائع في اللوحات الاقتصادية — تعريف \`CH341SER\`.
+  - **Silicon Labs (CP2102 / CP2104):** مستقر جداً مع ESP32 — تعريف \`CP210x VCP\`.
+  - **STM32 Native USB CDC:** يستخدم تعريف \`STSW-STM32102\` أو تعريف Windows القياسي (WinUSB/usbser).
+  - **ESP32-S3 Native USB:** يظهر مباشرة كمنفذ تسلسلي افتراضي (CDC-ACM) بدون محوّل خارجي.
+- **إعداد الإطار القياسي:** \`115200 bps\`، \`8\` بت بيانات، \`N\` بدون بت تكافؤ (Parity)، \`1\` بت إيقاف (\`8N1\`).
+- **التوافق:** يعمل مباشرة عبر \`Web Serial API\` في **Chrome / Edge / Electron (Windows)**، ويحتاج على أندرويد إلى **USB-OTG** مع صلاحية الوصول للجهاز التسلسلي.
+
+### 3.2 الاتصال التسلسلي \`RS-232\` (DB9)
+معيار صناعي كلاسيكي يعتمد على مستويات جهد سالبة وموجبة (\`+5..+15V\` للمنطق 0، و\`−5..−15V\` للمنطق 1) مما يمنحه مناعة أفضل من TTL لكن لمسافات قصيرة (**أقل من 15 متراً**).
+- **توصيل DB9 الأساسي (3 أسلاك):** الطرف \`2 (RX)\` ← يستقبل، الطرف \`3 (TX)\` ← يرسل، الطرف \`5 (GND)\` ← أرضي مشترك.
+- **خطأ شائع:** يجب تبديل \`TX ↔ RX\` (كابل Null-Modem) بين جهازين متماثلين (DTE-to-DTE).
+- **فحص سريع:** عند عدم وضوح الاستجابة، اختبر قصر \`TX\` مع \`RX\` (Loopback) للتأكد من سلامة المنفذ والكابل.
+
+### 3.3 ناقل \`RS-485\` وبروتوكول \`Modbus RTU\`
+المعيار الذهبي في الأنظمة الميدانية والصناعية لمسافات تصل إلى **1200 متر**. يعمل بنقل **تفاضلي (Differential)** على سلكين مجدولين محميين (\`A+\` و\`B−\`) مما يلغي معظم التشويش الكهرومغناطيسي المشترك (Common-Mode Noise).
+- **قواعد التوصيل الأساسية:**
+  1. **مقاومات الإنهاء (\`120 Ω\`):** تُركّب على طرفي الخط فقط (البداية والنهاية) لمنع انعكاس الإشارة.
+  2. **طوبولوجيا الخط (Daisy-Chain):** تجنب التفرعات الطويلة (Stubs) أو توصيل النجمة.
+  3. **الأرضي المرجعي (\`COM/SHIELD\`):** يُؤرّض الغلاف المعدني من **طرف واحد فقط** لتفادي الحلقات الأرضية (Ground Loops).
+- **إطار \`Modbus RTU\` للقراءة التشخيصية فقط:**
+  \`[عنوان العبد 1 بايت] | [كود الوظيفة 03/04] | [عنوان البداية 2 بايت] | [عدد السجلات 2 بايت] | [CRC-16 2 بايت]\`
+  يُستخدم هذا الوضع لقراءة سجلات الحالة والقياسات فقط، ولا تُرسل أوامر كتابة (\`FC05/FC06/FC15/FC16\`) للخرج عالي الجهد.
+
+### 3.4 ناقل \`CAN / CAN-FD\` (وضع الاستماع فقط — \`Listen-Only\`)
+بروتوكول متين متعدد العقد مصمم أصلًا للسيارات والمعدات الثقيلة:
+- يعمل بخطين تفاضليين (\`CAN_H\` و\`CAN_L\`) مع مقاومة إنهاء \`120 Ω\` في طرفي الناقل.
+- **في ERT OS 4000:** يتم التفعيل بوضع **الاستماع فقط (\`Listen-Only\`)**، أي أن المحوّل (مثل CANable) يستقبل إطارات التشخيص ولا يرسل أي نبضة ACK أو أوامر تشغيل حتى لا يتدخل في عمل الناقل إطلاقاً.
+
+### 3.5 وصلة الألياف الضوئية (\`Fiber Optic Serial\`)
+تُستخدم عندما يكون الموقع مجاوراً لمحطات جهد عالٍ أو أجهزة بث أو عندما يلزم فصل كهربائي تام بين وحدة القياس والحاسوب:
+- تنقل البيانات على شكل نبضات ضوئية غير متأثرة بالمجالات الكهرومغناطيسية.
+- ! **ملاحظة سلامة:** درجة العزل الكهربائي الفعلية تعتمد بالكامل على المحوّل الضوئي والكابل المستخدمَين ويجب قياسها واعتمادها خارجياً؛ البرنامج لا يختبر العزل الفيزيائي.
+
+### 3.6 الاتصال عبر \`Bluetooth\` (BLE / SPP)
+مناسب للمسح الميداني السريع بدون كابلات عند قرب المشغل من الوحدة (مدى عملي \`10–30 م\` في الفضاء المفتوح):
+- يعمل بتردد \`2.4 GHz\` (يتأثر بالجدران المعدنية والرطوبة الكثيفة والزحام اللاسلكي).
+- في المتصفح يتوفر \`Web Bluetooth\` فقط لنمط **BLE GATT** عبر \`HTTPS\` أو \`localhost\`، ولا يدعم كل المتصفحات \`Bluetooth Classic SPP\`.
+
+### 3.7 الاتصال عبر \`Wi-Fi\` (شبكة محلية LAN / نقطة وصول AP)
+يوفر عرضاً لاسلكياً فورياً لقراءات التشخيص على الأجهزة اللوحية أو الحواسيب المحمولة ضمن نفس الشبكة:
+- يُفضّل **نطاق \`2.4 GHz\`** للمدى الأوسع في الميدان المفتوح، و**\`5 GHz\`** للسرعة الأعلى داخل المعامل.
+- يجب حماية نقطة الوصول بكلمة مرور قوية \`WPA2/WPA3\` وتخصيص عنوان IP ثابت عند الربط المستمر.
+
+### 3.8 شبكة \`Ethernet LAN\` (RJ45)
+الخيار الأكثر ثباتاً وموثوقية في **الجامعات والمختبرات الثابتة**:
+- كابل Cat5e أو Cat6 بطول أقصى **100 متر** بين الجهاز والسويتش/الراوتر.
+- صفر تداخل لاسلكي وزمن استجابة شبه ثابت (Low Jitter).
+
+### 3.9 الرابط البعيد المشفر (\`Remote WSS\` فقط)
+عند الحاجة لمراقبة التشخيص عن بُعد عبر الإنترنت:
+- يُلزم البرنامج باستخدام بروتوكول **\`wss://\` المشفر (TLS)** فقط ويرفض \`ws://\` غير المشفر للمضيفات الخارجية.
+- يُحفظ رمز الجلسة المؤقت **في الذاكرة فقط** (لا يُكتب على القرص أو \`localStorage\`) ويُلغى فور إغلاق الجلسة.
+
+## 4. توصيل أجهزة تحديد الموقع \`GPS / GNSS\` (معيار \`NMEA 0183\`)
+يتعامل البرنامج مع موقعين للموقع الجغرافي:
+1. **مستقبل GPS خارجي عبر USB/COM (بروتوكول \`NMEA 0183\`):**
+   - السرعة القياسية: \`4800\` أو \`9600\` أو \`115200 bps\` (\`8N1\`).
+   - الجمل الأساسية: **\`$GNGGA / $GPGGA\`** (خط العرض، خط الطول، الارتفاع، عدد الأقمار، جودة الإشارة HDOP) و**\`$GPRMC / $GNRMC\`** (السرعة، الاتجاه، التاريخ، حالة القفل \`A=صحيح / V=تحذير\`).
+2. **تحديد الموقع داخل نسخة الويندوز (Windows \`GeoCoordinateWatcher\`):**
+   - تعتمد نسخة Electron المكتبية على خدمة الموقع الأصلية للويندوز كبديل احتياطي مباشر عندما لا يتوفر مفتاح خدمة Google السحابية، مما يتيح التقاط الموقع فوراً مثل المتصفح بشرط تفعيل **«خدمات الموقع»** في إعدادات Windows.
+
+## 5. فحص \`PING\` و\`IDENT\` وتفسير سجل \`TX/RX\`
+- **\`PING\`:** يتحقق من حياة الطرف المقابل وزمن الاستجابة بالملي ثانية (RTT).
+- **\`IDENT\`:** يقرأ سلسلة التعريف والإصدار لتأكيد نوع الوحدة قبل أي تحليل.
+- **مؤشرات السجل الحي:**
+  - **رموز مشوّهة / مربعات غير مفهومة:** عدم تطابق سرعة \`Baud Rate\` أو إعداد \`8N1\`.
+  - **\`TX\` يومض و\`RX\` صامت:** عكس أسلاك \`TX/RX\` أو منفذ COM خاطئ أو كابل شحن فقط (لا ينقل بيانات).
+  - **انقطاع متكرر:** كابل USB رديء أو هبوط جهد التغذية أو تداخل كهرومغناطيسي قوي.
+
+## 6. دليل استكشاف الأعطال الميداني السريع
+| العرض / المشكلة | السبب الأكثر احتمالاً | الحل العملي |
+| لا يظهر منفذ COM في Windows | تعريف الشريحة غير مثبّت أو كابل شحن فقط | شغّل \`drivers/check-drivers.bat\` أو معالج \`AUTORUN_WIZARD.ps1\` وجرّب كابل بيانات |
+| علامة تعجب صفراء في إدارة الأجهزة | عدم توافق تعريف 32/64-bit | ثبّت تعريف CH340/CP2102/FTDI المطابق لنواة الويندوز |
+| تم الفتح ولكن الحالة غير متصل | لم تصل بايتات \`RX\` حقيقية بعد | اضغط \`PING\` ثم راجع سرعة \`Baud\` والتوصيل |
+| ضوضاء عالية على RS-485 | غياب مقاومات الإنهاء أو طول التفرع | أضف \`120 Ω\` عند طرفي الخط واستخدم كابل مجدول محمي |
+| لا يتعرف المتصفح على USB | متصفح لا يدعم Web Serial أو فتح بـ HTTP | استخدم Chrome/Edge عبر \`HTTPS\` أو \`localhost\` أو تطبيق الويندوز |
+| GPS عالق على «جاري البحث» | الموقع داخل مبنى أو خدمة موقع الويندوز متوقفة | فعّل **خدمات الموقع** في Windows أو اخرج للسماء المكشوفة / اربط GPS خارجي |
+| خطأ CRC في Modbus RTU | انعكاس إشارة أو سرعة خاطئة أو تشويش | خفّض السرعة إلى \`9600 bps\` وافحص إنهاء الخط \`120 Ω\` |`,
+
+`## 1. Strict \`READ_ONLY\` Safety & Live Verification Posture
+The Communications window (\`openModal("mcu")\`) is the unified hardware diagnostics and link hub. To guarantee absolute electrical safety during field and lab work, it enforces **three non-negotiable rules**:
+1. **Strict \`READ_ONLY\` Mode:** Only passive diagnostics (\`IDENT\`, \`PING\`, and \`TX/RX\` monitoring) are permitted. Any command attempting to trigger current injection, relays, capacitor charging, or HV changes is blocked automatically.
+2. **True Live Verification (\`gotRx\`):** Opening a port does not prove a device is connected. A channel is marked **Live (\`isLive = true\`)** only after genuine response bytes arrive on \`RX\`.
+3. **Permanent Simulation Notice:** When no physical hardware responds, the app clearly remains in simulation mode and never attributes simulated readings to real equipment.
+
+## 2. Comprehensive Comparison Matrix of All 9 Channels
+| Channel | Standard / Physical Layer | Typical Max Range | Standard Rate | Noise Immunity | Best Field Use Case |
+| **USB Serial (VCP)** | USB 2.0 / CDC / UART | 3–5 m (longer active) | \`115200 bps (8N1)\` | Moderate | Direct laptop/PC link & desktop GPS receivers |
+| **RS-232** | TIA/EIA-232-F (±12V single-ended) | Up to 15 m | \`9600–115200 bps\` | Moderate | Legacy industrial consoles & short bench links |
+| **RS-485** | TIA/EIA-485-A (half-duplex diff.) | Up to 1200 m | \`9600–115200 bps\` | **Very High** | Long survey runs & high-EMI environments |
+| **CAN / CAN-FD** | ISO 11898 (multi-node diff.) | 40 m–1 km (rate-dep.) | \`250k / 500k bps\` | **Very High** | Listen-only module diagnostics without bus impact |
+| **Fiber Optic** | Optical serial (MMF/SMF) | 100 m–km (per trans.) | \`115200 bps\` | **Excellent** | Electrical isolation (verify physically) |
+| **Bluetooth** | BLE GATT / SPP (2.4 GHz) | 10–30 m open | Variable | Moderate | Short-range wireless readout on phone/tablet |
+| **Wi-Fi** | IEEE 802.11 (TCP / WebSocket) | 30–100 m | LAN / AP | Moderate | Local wireless monitoring in field or lab |
+| **Ethernet LAN** | IEEE 802.3 (100/1000BASE-T) | 100 m (Cat5e/Cat6) | 100/1000 Mbps | High | Fixed university lab & monitoring stations |
+| **Remote Link** | TLS 1.3 + WebSocket (\`wss://\`) | Internet | Variable | High (encrypted) | Remote monitoring via in-memory ephemeral token |
+
+## 3. Deep Engineering Guide to Every Communication Method
+
+### 3.1 \`USB Serial\` (Web Serial API / Virtual COM Port)
+The most common direct link for modern microcontrollers (ESP32, STM32, Arduino) and USB-UART bridges.
+- **Common Bridge Chipsets & Drivers (Windows 32-bit & 64-bit):**
+  - **FTDI (FT232RL / FT232H):** Highest industrial stability — official FTDI VCP driver.
+  - **WCH (CH340 / CH341):** Common on budget boards — \`CH341SER\` driver.
+  - **Silicon Labs (CP2102 / CP2104):** Widely used with ESP32 — \`CP210x VCP\` driver.
+  - **STM32 Native USB CDC:** \`STSW-STM32102\` or standard Windows \`usbser\` driver.
+  - **ESP32-S3 Native USB:** Enumerates directly as a CDC-ACM virtual COM port.
+- **Standard Framing:** \`115200 bps\`, \`8\` data bits, \`N\` no parity, \`1\` stop bit (\`8N1\`).
+- **Platform Support:** Native \`Web Serial API\` in **Chrome / Edge / Electron (Windows)**; Android requires **USB-OTG** with serial permission.
+
+### 3.2 \`RS-232\` (DB9 Industrial Serial)
+Classic point-to-point standard using bipolar levels (\`+5..+15V\` / \`−5..−15V\`) for better noise margin than raw TTL over short links (**<15 m**).
+- **Minimal DB9 Pinout:** Pin \`2 (RX)\`, Pin \`3 (TX)\`, Pin \`5 (GND)\`.
+- **Common Pitfall:** DTE-to-DTE links require a crossover (**Null-Modem**) cable swapping \`TX ↔ RX\`.
+- **Quick Test:** Short \`TX\` to \`RX\` (**Loopback**) to verify the port and cable independently.
+
+### 3.3 \`RS-485\` & \`Modbus RTU\`
+The gold standard for rugged field telemetry up to **1200 m**, using differential signaling over shielded twisted pair (\`A+\` / \`B−\`) to reject common-mode noise.
+- **Wiring Rules:**
+  1. Place **\`120 Ω\` termination resistors** strictly at both ends of the bus.
+  2. Wire as a linear **daisy-chain** — avoid star topology or long stubs.
+  3. Ground the cable shield at **one end only** to prevent ground loops.
+- **Read-Only \`Modbus RTU\` Frame:**
+  \`[Slave Addr 1B] | [Func 03/04] | [Start Reg 2B] | [Qty 2B] | [CRC-16 2B]\`
+  Diagnostic reads only — write functions (\`FC05/FC06/FC15/FC16\`) are never sent to HV outputs.
+
+### 3.4 \`CAN / CAN-FD\` (\`Listen-Only\` Mode)
+Robust multi-node differential bus (\`CAN_H / CAN_L\`, \`120 Ω\` dual termination):
+- **In ERT OS 4000:** Runs strictly in **\`Listen-Only\`** mode so adapters (e.g., CANable) passively inspect diagnostic frames without injecting ACKs or altering bus timing.
+
+### 3.5 \`Fiber Optic Serial\`
+Ideal near high-voltage substations or high-EMI sites:
+- Carries optical pulses immune to electromagnetic interference.
+- ! **Safety Note:** Actual dielectric isolation depends solely on the external optical transceiver and cable and must be verified with appropriate instruments; the software does not test physical isolation.
+
+### 3.6 \`Bluetooth\` (BLE / SPP)
+Cable-free short-range telemetry (\`10–30 m\` line-of-sight on \`2.4 GHz\`):
+- Browser \`Web Bluetooth\` supports **BLE GATT** over \`HTTPS\`/\`localhost\` only; \`Bluetooth Classic SPP\` requires native apps or desktop bridges.
+
+### 3.7 \`Wi-Fi\` (Local LAN / SoftAP)
+Wireless local monitoring across tablets and laptops:
+- Prefer **\`2.4 GHz\`** for open-field range and **\`5 GHz\`** for lab throughput; secure APs with \`WPA2/WPA3\` and static IPs for continuous monitoring.
+
+### 3.8 \`Ethernet LAN\` (IEEE 802.3)
+Most deterministic choice for **university labs and fixed stations** (Cat5e/Cat6 up to **100 m**, zero RF interference, low jitter).
+
+### 3.9 Encrypted Remote Link (\`wss://\` Only)
+For remote diagnostics over the internet:
+- Strictly enforces **TLS-encrypted \`wss://\`** (blocking unencrypted \`ws://\` to external hosts).
+- Uses an **ephemeral in-memory token only** (never persisted to disk or \`localStorage\`).
+
+## 4. External \`GPS / GNSS\` (\`NMEA 0183\`) & Native Windows Location
+1. **External USB/COM GPS Receiver (\`NMEA 0183\`):**
+   - Typical baud rates: \`4800\`, \`9600\`, or \`115200 bps\` (\`8N1\`).
+   - Key sentences: **\`$GNGGA / $GPGGA\`** (lat/lon, altitude, satellites, HDOP) and **\`$GPRMC / $GNRMC\`** (speed, heading, date, fix status \`A=valid / V=warning\`).
+2. **Windows Desktop Native Location (\`GeoCoordinateWatcher\`):**
+   - Electron uses Windows' native location stack as an automatic fallback when no private Google Geolocation API key is present, matching browser behavior once **Windows Location Services** are enabled.
+
+## 5. \`PING\`, \`IDENT\`, & Reading the \`TX/RX\` Console
+- **\`PING\`:** Verifies live responsiveness and round-trip latency (ms).
+- **\`IDENT\`:** Queries device identity and firmware version before analysis.
+- **Quick Diagnosis:** Garbled characters = baud/\`8N1\` mismatch; blinking \`TX\` with silent \`RX\` = swapped wires, wrong COM port, or charge-only USB cable; frequent drops = poor cable, brownout, or EMI.
+
+## 6. Field Troubleshooting Playbook
+| Symptom | Most Likely Cause | Practical Fix |
+| No COM port in Windows | Missing driver or charge-only cable | Run \`drivers/check-drivers.bat\` or \`AUTORUN_WIZARD.ps1\` and try a data cable |
+| Yellow \`!\` in Device Manager | 32/64-bit driver mismatch | Install matching CH340/CP2102/FTDI driver for your OS architecture |
+| Port opens but status stays offline | No genuine \`RX\` bytes received | Send \`PING\`, check baud rate, and inspect wiring |
+| Heavy noise on RS-485 | Missing termination or long stubs | Add \`120 Ω\` resistors at both ends and use shielded twisted pair |
+| Browser cannot see USB | Unsupported browser or plain HTTP | Use Chrome/Edge over \`HTTPS\`/\`localhost\` or the Windows desktop app |
+| GPS stuck on Searching | Indoors or Windows Location disabled | Enable **Windows Location Services**, move outdoors, or connect external USB GPS |
+| Modbus CRC errors | Signal reflection, EMI, or wrong baud | Lower rate to \`9600 bps\` and verify \`120 Ω\` end termination |`);
 };
 
 window.ERT_BOOKS.aiAssistantFull = function(ctx){
