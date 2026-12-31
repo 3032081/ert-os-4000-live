@@ -670,6 +670,7 @@ const SCR = (() => {
   /* ELECTRODE PINS */
   .epin{border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9px;color:#050810;box-shadow:0 1px 4px rgba(0,0,0,.75);cursor:pointer}
   .epin.bend-edge{border:3px solid #d8b4fe;box-shadow:0 0 10px #c084fc}
+  .epin.lk-c{outline:3px solid #f43f5e;outline-offset:1px} .epin.lk-v{outline:3px solid #38bdf8;outline-offset:1px} .epin.lk{outline:3px solid #fde047;outline-offset:2px;box-shadow:0 0 14px 5px rgba(253,224,71,.8)}
   .epin.active-tx{border:3px solid #fda4af;transform:scale(1.25)}
   .flag-lbl{background:rgba(6,10,18,.92);border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.7)}
 
@@ -2746,13 +2747,23 @@ const LINK = (() => {
     kept.set(L, { key, v }); return v;
   }
   const eAt = x => Math.max(0, Math.min(S.count - 1, Math.round(x * (S.count - 1))));
-  function paint(){ updateCalReadout(); drawMiniSection(); if(S.openModalId === 'tomo') refreshTomoViews(); drawFieldSide(); if(MAP_OFF) drawBlackGridCanvas(); }
+  function pins(){ const q = sel(); S.electrodes.forEach((e, i) => { const m = electrodeMarkers[i], c = m && m.getElement?.().classList; if(!c) return; const n = i + 1; c.toggle('lk', i === S.fvE); c.toggle('lk-c', !!q && i !== S.fvE && (n === q.a || n === q.b)); c.toggle('lk-v', !!q && i !== S.fvE && (n === q.m || n === q.n)); }); }
+  function paint(){ updateCalReadout(); drawMiniSection(); if(S.openModalId === 'tomo') refreshTomoViews(); drawFieldSide(); pins(); if(MAP_OFF) drawBlackGridCanvas(); }
+  // A press on the map: a line of the square, or a place of the section that is drawn there
+  function onMap(ev){
+    if(S.scanning) return; const { x, y } = ev.point, g = S.grid;
+    if(g.on){ let b = null; for(let i = 0; i < g.n; i++){ const p = gridLL(0, i * g.gap), q = gridLL(gridLen(), i * g.gap), a = map.project([p.lon, p.lat]), c = map.project([q.lon, q.lat]), dx = c.x - a.x, dy = c.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / Math.max(1e-6, dx * dx + dy * dy))), d = Math.hypot(x - a.x - t * dx, y - a.y - t * dy); if(d < 14 && (!b || d < b.d)) b = { i, t, d }; }
+      if(b){ gridShowLine(b.i); if(g.cur === b.i && S.scanIdx > 0) api.electrode(Math.round(b.t * (S.count - 1))); return; } }
+    const f = drawGeoDepthOverlay.place; if(!f || S.scanIdx <= 0) return; let b = null;
+    for(let k = 0; k <= 30; k++){ const z = k / 30, [a, c] = shapeAt(z); for(let j = 0; j <= 80; j++){ const u = a + (c - a) * j / 80, p = f(u, z), d = Math.hypot(p.x - x, p.y - y); if(!b || d < b.d) b = { u, z, d }; } }
+    if(b && b.d < 14){ S.calOn = true; S.calX = b.u; S.calZ = b.z; api.section(); updateCalReadout(); drawMiniSection(); drawGeoDepthOverlay(); }
+  }
   const show = i => { window._fvSelIdx = -1; if(i >= 0 && window._fvJumpTo) window._fvJumpTo(i, false, true); };
-  return { sel, near, under,
+  const api = { sel, near, under, pins, onMap,
     reading(i){ const q = S.readings[i]; if(!q) return; S.calOn = true; S.calX = q.xN; S.calZ = q.zN; S.fvE = eAt(q.xN); paint(); }, // from a curve
-    clear(){ S.fvE = -1; if(MAP_OFF) drawBlackGridCanvas(); },
+    clear(){ S.fvE = -1; pins(); if(MAP_OFF) drawBlackGridCanvas(); },
     electrode(e){ const x = e / Math.max(1, S.count - 1); S.fvE = e; S.calOn = true; S.calX = x; const i = near(x, S.calZ); if(i >= 0) S.calZ = S.readings[i].zN; show(i); paint(); },
-    section(){ S.fvE = eAt(S.calX); if(!S.scanning) show(near(S.calX, S.calZ)); if(MAP_OFF) drawBlackGridCanvas(); } }; // from the section or the block: the cross stays where it was put
+    section(){ S.fvE = eAt(S.calX); if(!S.scanning) show(near(S.calX, S.calZ)); pins(); if(MAP_OFF) drawBlackGridCanvas(); } }; return api; // from the section or the block: the cross stays where it was put
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -5324,10 +5335,11 @@ function drawAllMapLayers(){
   }
 
   // 3. Smart Electrode Markers on Google Maps
-  const curR = S.scanning ? liveReading() : null;
+  const curR = S.scanning ? liveReading() : null, RU = LINK.under(S.readings, S.scanIdx);
   S.electrodes.forEach((e, idx) => {
     let bg = '#64748b';
     if(e.checked) bg = e.rc > 5 ? '#ef4444' : (e.rc >= 2 ? '#f59e0b' : '#22c55e');
+    if(RU[idx] && !(e.checked && e.rc >= 2)) bg = ertColor(RU[idx], 1); // the colour of its bar in the curve; a poor contact keeps its warning
     if(S.checking && idx === S.checkIdx) bg = '#38bdf8';
     const isHighlight = (S.bendMode === 'single') ? (idx === S.singleElec) : (idx === S.bendStart || idx === S.bendEnd);
     const isTx = curR && (e.id === curR.a || e.id === curR.b);
@@ -5346,6 +5358,7 @@ function drawAllMapLayers(){
     const mk = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat([e.lon, e.lat]).addTo(map);
     electrodeMarkers.push(mk);
   });
+  LINK.pins();
 
   // Draggable START (⚓) and END (■) handles directly on Google Maps!
   const addFlag = (e, text, col, offsetY) => {
@@ -5424,6 +5437,7 @@ function applyStartAndEndPoints(p1, p2){
 }
 
 function onElectrodeClick(idx){
+  if(!S.pickMode && !S.scanning && S.scanIdx > 0){ LINK.electrode(idx); if(scanLocked() && !(S.electrodes[idx].rc > 5)) return; } // measured already: the press marks the electrode on the curves and the section
   if(scanLocked() && (S.pickMode || (S.bendMode === 'single' && !(S.electrodes[idx].rc > 5)))){ lineLocked(); return; } // wetting a bad electrode stays possible
   if(S.pickMode === 'single'){
     S.singleElec = idx; S.pickMode = null;
@@ -5481,7 +5495,7 @@ map.on('click', ev => {
     document.getElementById('btnPickLine').classList.remove('on');
     document.getElementById('btnPickLineTop').classList.remove('on');
     applyStartAndEndPoints(S.tempStartLL, p2);
-  }
+  } else if(!S.pickMode) LINK.onMap(ev);
 });
 
 // ================= CONTROLS =================
@@ -6574,7 +6588,7 @@ function drawGeoDepthOverlay(){
     ctx.restore();
   }
 
-  if(S.electrodes.length < 2 || !S.readings.length || S.scanIdx <= 0 || gridWhole()) return; // a whole square has its own slice on the map
+  drawGeoDepthOverlay.place = null; if(S.electrodes.length < 2 || !S.readings.length || S.scanIdx <= 0 || gridWhole()) return; // a whole square has its own slice on the map
   const E = S.electrodes, N = E.length, pitchDeg = map.getPitch(), zE = effDepth(), three = S.ugStyle === '3d' && (S.flipped || pitchDeg > 17.5); // the map tilted: the block; flat: the section
   const mid = E[Math.floor(N / 2)], pA = map.project([mid.lon, mid.lat]), east10 = offsetLL(mid.lat, mid.lon, (map.getBearing() + 90) % 360, 10), pB = map.project([east10.lon, east10.lat]);
   const pxPerM = Math.max(0.02, Math.hypot(pB.x - pA.x, pB.y - pA.y) / 10), sinP = Math.sin(pitchDeg * Math.PI / 180);
@@ -6585,6 +6599,7 @@ function drawGeoDepthOverlay(){
   const q0 = on(.5), low = beside(q0, -zE).y >= beside(q0, zE).y ? -1 : 1, t = S.flipped ? 1 : Math.max(0, Math.min(1, (pitchDeg - 5) / 25));
   const place = (u, z) => { const q = on(u), a = px(q), f = t < 1 ? beside(q, low * z * zE) : a, dn = z * zE * pxPerM * Math.max(.25, sinP); return { x:a.x + (f.x - a.x) * (1 - t), y:a.y + (f.y - a.y) * (1 - t) + dn * t + 10 }; }; // 10 px lower: the numbers of the electrodes stay readable
   const flip = u => S.flipLR ? 1 - u : u;
+  drawGeoDepthOverlay.place = three && t > .5 ? (u, z) => { const q = px(on(u)); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } : (u, z) => place(flip(u), z); // for a press on it
   if(three && t > .5){ // the block of the lower drawing, by the same function
     const half = blockWidthM() / 2, a = px(on(0)), b = px(on(1));
     draw3DVolumeOn({}, false, { P, ry:mapBlockYaw(), rx:Math.max(.05, Math.min(1.45, (90 - pitchDeg) * Math.PI / 180)), scale:Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2), at:(u, y, z) => { const q = beside(on(flip(u)), (S.flipLR ? -y : y) * half); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } });

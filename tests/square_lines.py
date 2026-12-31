@@ -47,6 +47,15 @@ with sync_playwright() as pw:
     p.evaluate("clearCal?.()") if p.evaluate("typeof clearCal === 'function'") else None
     p.evaluate("LINK.electrode(5)"); u = p.evaluate("() => { const v = LINK.under(S.readings), q = S.readings[_fvSelIdx]; return [v.length, v[5], q.rho, v.every(Boolean)]; }"); ok('the point of an electrode has the resistivity of its bar', u[1] == u[2] and u[3], u)
     p.keyboard.press('Escape'); ok('Escape takes the mark away', mk()[:2] == [-1, -1], mk())
+    # the map
+    p.evaluate("S.mapDisabled = false; applyMapEnabledState(); gridShowLine(3)"); p.wait_for_timeout(1500)
+    if p.evaluate("!MAP_OFF"):
+        p.evaluate("map.jumpTo({ center:[S.electrodes[8].lon, S.electrodes[8].lat], zoom:20.5, pitch:0 }); setMiniMode('2d'); LINK.clear(); drawAllMapLayers(); drawGeoDepthOverlay()"); p.wait_for_timeout(400)
+        p.evaluate("onElectrodeClick(4)"); m = mk(); ok('map: a press on an electrode marks it everywhere', m[0] == 4 and m[1] >= 0 and p.evaluate("electrodeMarkers[4].getElement().classList.contains('lk')"), m)
+        p.evaluate("() => { const l = gridLL(gridLen() * 6 / 15, S.grid.gap), q = map.project([l.lon, l.lat]); LINK.onMap({ point:q }); }"); p.wait_for_timeout(300); m = mk(); ok('map: a press on a line of the square opens it', m[5] == 1 and m[0] == 6, m)
+        p.evaluate("() => { drawGeoDepthOverlay(); const q = drawGeoDepthOverlay.place(.47, .3); LINK.onMap({ point:q }); }"); p.wait_for_timeout(300); m = mk(); ok('map: a press on the section marks the electrode and the reading', m[0] == 7 and abs(m[3] - .3) < .04 and m[1] >= 0, m)
+        if len(sys.argv) > 1: p.screenshot(path=sys.argv[1] + '5.png')
+    else: print('no map here: not tried')
     p.evaluate("saveLastSession()"); start('resume'); ok('after reopening the lines are there', p.evaluate('gridDone()') == 4)
     ok('no page errors', not errs, errs[:2]); b.close()
 print('failed:', bad or 'none'); raise SystemExit(bool(bad))
