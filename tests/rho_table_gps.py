@@ -15,9 +15,8 @@ with sync_playwright() as pw:
 
         # Synthetic points only. Force two observer deliveries past the first 250.
         p.evaluate("""() => {
-            S.unit='m'; S.count=64; S.arr='wenner'; rebuildSurvey(false);
-            Object.assign(S.electrodes[0], {lat:10,lon:20});
-            Object.assign(S.electrodes.at(-1), {lat:11,lon:22});
+            S.unit='m'; selCount.value='64'; selArray.value='full_matrix'; rebuildSurvey(false); // the program reads these two boxes
+            S.electrodes.forEach((e,i,all)=>Object.assign(e,{lat:10+i/(all.length-1),lon:20+2*i/(all.length-1)})); // the place comes from the two nearest electrodes
             S.readings=S.readings.slice(0,525);
             S.scanIdx=S.readings.length;
         }""")
