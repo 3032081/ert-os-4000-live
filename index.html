@@ -123,7 +123,7 @@ const SCR = (() => {
   html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:var(--ui-font);font-size:14px;font-weight:var(--ui-fweight);font-style:var(--ui-fstyle);letter-spacing:var(--ui-ftrack);line-height:var(--ui-fline);text-rendering:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
   button,input,select,textarea{font-family:var(--ui-font)}
   .app{display:flex;flex-direction:column;height:calc(100dvh / var(--ui,1));width:calc(100vw / var(--ui,1));zoom:var(--ui,1)}
-  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:11.5px!important;font-weight:800!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:84px!important}.ui-tight #selLangWrap{min-width:max-content;flex-shrink:0}.ui-tight #selLangWrap .lang-btn{font-size:0!important;gap:3px;padding:5px 7px}.ui-tight #selLangWrap .lang-btn>*{font-size:10px}.ui-tight #hdrSearchInp{display:none}.ui-tight:not([lang=ar]) #selLangWrap .lang-btn .ln{display:none}.ui-tight:not([lang=ar]) .brand-oem{font-size:9px!important;letter-spacing:.6px!important;padding-top:4px}.ui-tight .hdr-acts{flex-shrink:0}.ui-tight .float-top{max-width:min(640px,calc(100vw / var(--ui,1) - 24px))}
+  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:11.5px!important;font-weight:800!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:84px!important}.ui-tight #selLangWrap{min-width:max-content;flex-shrink:0}.ui-tight #selLangWrap .lang-btn{font-size:0!important;gap:3px;padding:5px 7px}.ui-tight #selLangWrap .lang-btn>*{font-size:10px}.ui-tight #hdrSearchInp{display:none}.ui-tight:not([lang=ar]) #selLangWrap .lang-btn .ln{display:none}.ui-tight:not([lang=ar]) .brand-oem{font-size:9px!important;letter-spacing:.6px!important;padding-top:4px}.ui-tight[lang=el] .hdr-acts .btn{padding:5px 3px!important;font-size:10.5px!important}.ui-tight .hdr-acts{flex-shrink:0}.ui-tight .float-top{max-width:min(640px,calc(100vw / var(--ui,1) - 24px))}
   #map,#geoDepthCanvas{zoom:calc(1 / var(--ui,1))} /* the map keeps true screen pixels, so touches and GPS points stay exact */
 
   /* EXPANDABLE HEADER / TASKBAR */
@@ -6192,7 +6192,7 @@ function updateQualityBar(){
       const sh = fg === '#ffffff' ? '0 1px 2px rgba(0,0,0,.65)' : '0 1px 0 rgba(255,255,255,.3)';
       const p = Math.round((c / tot) * 100);
       const lbl = rhoZoneLabel(rMid);
-      return `<div class="seg-z" style="background:${bg};color:${fg};text-shadow:${sh}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)} Ω·m</small></div>`;
+      return `<div class="seg-z" style="background:${bg};color:${fg};text-shadow:${sh}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small><span data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)}</span> Ω·m</small></div>`;
     }).join('');
   }
   REAL.sync();
@@ -6572,7 +6572,7 @@ function updateCalReadout(){
   const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
   const rho = shownRho(S.calX, S.calZ);
   const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rho) : '';
-  let txt = `X:${xm.toFixed(1)}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(خ${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m • ρ:${rhoTx(rho)}Ω` + (zLbl ? ` • ${zLbl}` : '');
+  let txt = `X:${xm.toFixed(1)}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m(خ${S.grid.cur+1}) ` : ''}Z:${zm.toFixed(1)}m • ρ:${rhoTx(rho)}Ω·m` + (zLbl ? ` • ${zLbl}` : '');
   if(S.calX1 !== null && S.calX2 !== null){
     const w = Math.abs(S.calX2 - S.calX1) * Lm, h = Math.abs(S.calZ2 - S.calZ1) * zE;
     txt += ` | عرض:${w.toFixed(1)}م ارتفاع:${h.toFixed(1)}م`;
@@ -7453,7 +7453,7 @@ function attachSectionPointer(c, getMode, redraw){
           const eIdx = Math.min(S.count, Math.max(1, Math.round(xN * (S.count - 1)) + 1));
           const rhoVal = shownRho(xN, zN), rho = rhoTx(rhoVal);
           const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(rhoVal) : '';
-          const txt = `X:${xm}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m • ρ:${rho}Ω` + (zLbl ? ` • ${zLbl}` : '');
+          const txt = `X:${xm}m(ق${eIdx}) ${S.grid.on ? `Y:${(S.grid.cur*S.grid.gap).toFixed(1)}m ` : ''}Z:${zm}m • ρ:${rho}Ω·m` + (zLbl ? ` • ${zLbl}` : '');
           const el = document.getElementById('calReadout'); if(el) el.textContent = txt;
           const te = document.getElementById('tmCalReadout'); if(te) te.textContent = txt;
           scheduleTipHide(2200);
@@ -10251,7 +10251,7 @@ function openModal(id){
         </div>
       </div>`;
     } else if(spg === 'mouse_settings'){
-      t.textContent = '🖱️ تحكم الماوس داخل التطبيق'; const ic = INPUT_UI.getCfg();
+      t.textContent = '🖱️ إعدادات الماوس'; const ic = INPUT_UI.getCfg();
       b.innerHTML = `<div class="card gold" style="gap:10px">
         <div class="card-h"><span>🖱️ شكل وحجم مؤشر الماوس</span><span class="mono" style="color:#7dd3fc"><span>حجم:</span> ${ic.cursorSize||1} / 5</span></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px">
