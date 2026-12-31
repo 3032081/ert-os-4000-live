@@ -9844,7 +9844,13 @@ function openModal(id){
       const allCards = drw ? [...drw.querySelectorAll(':scope > .card')].map(c => {
         const cl = c.cloneNode(true);
         cl.removeAttribute('id');
-        cl.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        cl.querySelectorAll('[id]').forEach(el => { // a copy works on the original: without this its lists and numbers would change nothing
+          const id = el.id; el.removeAttribute('id');
+          if(el.matches('input,select,textarea')){ el.setAttribute('data-sync', id); el.setAttribute('oninput', 'syncFromMirror(this)'); el.setAttribute('onchange', 'syncFromMirror(this)'); }
+          else if(el.matches('button')) el.setAttribute('data-sync-btn', id);
+          else if(!el.children.length) el.setAttribute('data-sync-text', id);
+          if(el.matches('div') && el.style.display === 'none') el.setAttribute('data-sync-vis', id);
+        });
         return cl.outerHTML;
       }) : [];
       b.innerHTML = `<div class="set-ctl">${allCards.join('')}<div class="card sky"><div class="card-h"><span>💾 القيم الافتراضية</span></div>
@@ -10246,7 +10252,7 @@ function openModal(id){
           <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.kbStickyKeys?'checked':''} onchange="INPUT_UI.setCfg({kbStickyKeys:this.checked})"> المفاتيح الثابتة</label>
           <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${ic.kbToggleKeys?'checked':''} onchange="INPUT_UI.setCfg({kbToggleKeys:this.checked})"> نغمة قفل الأحرف والأرقام</label>
         </div>
-        <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>حقل اختبار الكتابة والتكرار:</span><input type="text" placeholder="اضغط باستمرار على أي مفتاح لاختبار السرعة والتكرار..." style="width:100%"></label>
+        <label style="font-size:12px;display:flex;flex-direction:column;gap:4px"><span>حقل اختبار الكتابة والتكرار:</span><input id="kbTestField" type="text" placeholder="اضغط باستمرار على أي مفتاح لاختبار السرعة والتكرار..." style="width:100%"></label>
         <div class="row" style="gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-gold" onclick="OSK.open()">⌨️ فتح بالحجم الكامل</button>
           <button type="button" class="btn btn-sky" onclick="OSK.reset();INPUT_UI.resetKb();openSettings('keyboard_settings')">↺ استعادة الإعدادات الافتراضية</button>
