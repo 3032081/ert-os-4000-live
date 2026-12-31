@@ -17543,8 +17543,19 @@ const MCU_HUB = (() => {
       if(!opened) throw lastErr || new Error('تعذر فتح المنفذ التسلسلي');
     }
     state.serialPort = port;
-    // Explicitly assert DTR so Arduino Uno R3 (ATmega16U2) / CH340 USB-CDC starts forwarding RX/TX cleanly
-    try{ if(port.setSignals) await port.setSignals({ dataTerminalReady: true, requestToSend: false }); }catch(_){}
+    // Pulse DTR LOW->HIGH (like Arduino IDE) to cleanly restart Uno R3 / Mega / CH340 on every open
+    try{
+      if(port.setSignals){
+        if(!dev || !['can', 'rs485'].includes(dev.mode)){
+          await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+          await wait(150);
+          await port.setSignals({ dataTerminalReady: true, requestToSend: false });
+          addLog('RST', '🔄 تم إرسال نبضة DTR لإعادة تشغيل الأردوينو تلقائياً');
+        } else {
+          await port.setSignals({ dataTerminalReady: true, requestToSend: false });
+        }
+      }
+    }catch(_){}
     state.serialWriter = port.writable ? port.writable.getWriter() : null;
     state.readActive = true;
     addLog('OPEN', `فتح منفذ تسلسلي ${baud}bps (${opts.dataBits}${opts.parity[0].toUpperCase()}${opts.stopBits})`);
@@ -18450,6 +18461,19 @@ const MCU_HUB = (() => {
     getDiscovered: i => state.discovered[i],
     getInstalled: i => installed[i],
     compatCheck, readSn, autoConnectSavedPort, updateSplashMcuStatus, isConnected: () => isLive(),
+    resetArduino: async () => {
+      const p = state.serialPort;
+      if(!p || !p.setSignals){ addLog('RST', 'لا يوجد منفذ تسلسلي مفتوح لإعادة التشغيل'); return false; }
+      try{
+        state.replied = false;
+        await p.setSignals({ dataTerminalReady: false, requestToSend: false });
+        await wait(180);
+        await p.setSignals({ dataTerminalReady: true, requestToSend: false });
+        addLog('RST', '🔄 تمت إعادة تشغيل الأردوينو يدوياً عبر DTR');
+        setTimeout(() => { if(state.readActive && state.serialPort === p) sendRawText('\r\nIDENT?\r\n').catch(()=>{}); }, 1900);
+        return true;
+      }catch(e){ addLog('ERR', `فشل إعادة تشغيل الأردوينو: ${e?.message||e}`); return false; }
+    },
     getState: () => ({ status:state.status, live:isLive(), simulated:state.isSimulated, sn:state.mcuSn, tx:state.txCount, rx:state.rxCount, logs:[...state.logs] }),
     MODES, DRIVER_DB
   };
