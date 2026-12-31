@@ -5564,8 +5564,14 @@ function startSurveyScan(){
   if(!S.scanIdx && !S.grid.on && REAL.fits() !== !!REAL.cur()) rebuildSurvey(false); // the line was bent or made straight after the readings were calculated
   if(!S.scanElapsedMs) S.scanElapsedMs = 0;
   S._scanRunAt = Date.now();
+  const _opMode = (typeof window.getOpMode === 'function') ? window.getOpMode() : 'simulation';
+  const _mcuReady = !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
+  if(_opMode === 'operational' && !_mcuReady){
+    setStatus('⚠️ وضع التشغيل الكامل مفعّل — وصّل الجهاز أولاً (المحاكاة مفصولة عن التشغيل)');
+    return;
+  }
   S.scanning = true; syncScanBtns(); _paintScanTimer();
-  const _liveMcu = (typeof window.getOpMode === 'function' && window.getOpMode() === 'operational') && !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
+  const _liveMcu = (_opMode === 'operational') && _mcuReady;
   if(_liveMcu){
     try{ if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; } }catch(_){}
     window._mcuScanActive = true;
@@ -17454,7 +17460,6 @@ const MCU_HUB = (() => {
         if(qt) qt.textContent = `${arr} A:${a} B:${b||'∞'} M:${m} N:${n||'∞'}`;
         if(lr) lr.textContent = rhoA.toFixed(1);
         if(lz && r && r.z != null && typeof fmtD === 'function') lz.textContent = fmtD(r.z);
-        try{ if(typeof SND !== 'undefined' && SND.fx && SND.fx.elecStep) SND.fx.elecStep(false, Math.max(1, a), Math.max(1, Math.abs(b - a) || 1)); }catch(_){}
         if(!window._mcuDrawRaf){
           window._mcuDrawRaf = requestAnimationFrame(() => {
             window._mcuDrawRaf = 0;
