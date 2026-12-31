@@ -5566,36 +5566,55 @@ function startSurveyScan(){
   S.scanning = true; syncScanBtns(); _paintScanTimer();
   const _liveMcu = (typeof window.getOpMode === 'function' && window.getOpMode() === 'operational') && !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
   if(_liveMcu){
-    try{ if(window._mcuReadIv) clearInterval(window._mcuReadIv); }catch(_){}
+    try{ if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; } }catch(_){}
     window._mcuScanActive = true;
     window._mcuWaiting = false;
-    window._mcuLastTxAt = 0;
     const _arrKey = (typeof S.arr === 'string' && S.arr) ? S.arr : 'wenner';
     const _aM = (typeof spM === 'function') ? spM() : ((typeof S.spacingVal === 'number' && S.spacingVal > 0) ? S.spacingVal : 2.0);
-    const _sendNextRead = () => {
-      if(!S.scanning || !window.MCU_HUB || !MCU_HUB.isConnected()){
-        if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
-        window._mcuScanActive = false;
-        window._mcuWaiting = false;
+    // Exact drift-corrected shot period locked to user's configured S.tonMs (never jittery double-ticks!)
+    const _stepMs = Math.max(250, Math.round(S.tonMs || 500));
+    const _stopMcuLoop = () => {
+      if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
+      window._mcuScanActive = false;
+      window._mcuWaiting = false;
+    };
+    let _t0 = 0, _shot = 0;
+    const _scheduleNext = () => {
+      if(!S.scanning || !window._mcuScanActive || !window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop(); return; }
+      if(S.readings && S.readings.length && S.scanIdx >= S.readings.length){
+        _stopMcuLoop();
+        if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
+        S.scanning = false; syncScanBtns(); if(typeof _paintScanTimer === 'function') _paintScanTimer();
+        setStatus(`✅ اكتمل المسح الحي بالكامل (${S.readings.length}/${S.readings.length} • زمن كل حقنة ${_stepMs}ms)`);
         return;
       }
-      const now = Date.now();
-      // Deterministic single-clock pacing: wait for previous reply (or 1500ms safety timeout) before next READ?
-      if(window._mcuWaiting && (now - window._mcuLastTxAt) < 1500) return;
-      window._mcuWaiting = true;
-      window._mcuLastTxAt = now;
-      try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){ window._mcuWaiting = false; }
+      const nextDue = _t0 + (_shot * _stepMs);
+      const waitMs = Math.max(0, nextDue - performance.now());
+      window._mcuReadIv = setTimeout(async () => {
+        if(!S.scanning || !window._mcuScanActive || !window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop(); return; }
+        // Send READ? and wait for reply with safe non-blocking timeout so one dropped line never freezes the scan
+        window._mcuWaiting = true;
+        const _txAt = performance.now();
+        try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){ window._mcuWaiting = false; }
+        while(window._mcuWaiting && S.scanning && (performance.now() - _txAt) < Math.max(400, _stepMs * 0.9)){
+          await new Promise(r => setTimeout(r, 15));
+        }
+        window._mcuWaiting = false;
+        _shot++;
+        _scheduleNext();
+      }, waitMs);
     };
     (async () => {
       if(S.scanIdx === 0 && typeof MCU_HUB.syncBenchGeometry === 'function'){
         await MCU_HUB.syncBenchGeometry(_arrKey, S.count || 16, _aM, true);
-        await new Promise(r => setTimeout(r, 120));
+        await new Promise(r => setTimeout(r, 180));
       }
       if(!S.scanning) return;
-      _sendNextRead();
-      window._mcuReadIv = setInterval(_sendNextRead, 450);
+      _t0 = performance.now();
+      _shot = 0;
+      _scheduleNext();
     })();
-    setStatus(`🟢 جاري المسح الحي (${_arrKey} • ${S.count||16} قطب) — مزامنة زمنية ثابتة عبر الجهاز...`);
+    setStatus(`🟢 جاري المسح الحي (${_arrKey} • ${S.count||16} قطب • زمن ثابت ${_stepMs}ms لكل حقنة)`);
   } else {
     setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
   }
@@ -5603,7 +5622,7 @@ function startSurveyScan(){
 function pauseSurveyScan(){
   if(S.scanning){
     if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
-    S.scanning = false; window._mcuScanActive = false; window._mcuWaiting = false; if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; } syncScanBtns(); _paintScanTimer(); saveLastSession();
+    S.scanning = false; window._mcuScanActive = false; window._mcuWaiting = false; if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; } syncScanBtns(); _paintScanTimer(); saveLastSession();
     setStatus(`⏸ تم الإيقاف المؤقت عند القراءة ${S.scanIdx}/${S.readings.length} — اضغط (▶ استئناف) للمتابعة`);
   } else if(S.checking){
     S.checking = false; syncScanBtns();
@@ -5615,7 +5634,7 @@ function pauseSurveyScan(){
 function resetSurveyScan(){
   if(S.grid.on){ gridRedoLine(); return; }
   stashUnsaved(); S.unsaved = false;
-  S.scanning = false; window._mcuScanActive = false; window._mcuWaiting = false; if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; } try{ window.MCU_HUB?.resetBenchScan?.(); }catch(_){} S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
+  S.scanning = false; window._mcuScanActive = false; window._mcuWaiting = false; if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; } try{ window.MCU_HUB?.resetBenchScan?.(); }catch(_){} S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
   syncScanBtns(); _paintScanTimer(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
 }
@@ -17304,7 +17323,7 @@ const MCU_HUB = (() => {
     if(!s) return;
     if(s.startsWith('ALARM,FAULT_LATCHED')){
       window._mcuScanActive = false; window._mcuWaiting = false;
-      if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
+      if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
       if(typeof S !== 'undefined'){ S.fsm = 'FAULT_LATCHED'; S.scanning = false; if(typeof syncScanBtns === 'function') syncScanBtns(); }
       addLog('ALARM', '🛑 تم استلام FAULT_LATCHED من الأردوينو — القفل دائم حتى فكّه يدويًا');
       setStatus('🛑 قفل عطل FAULT_LATCHED من الأردوينو');
@@ -17312,7 +17331,7 @@ const MCU_HUB = (() => {
     }
     if(s === 'DONE'){
       window._mcuScanActive = false; window._mcuWaiting = false;
-      if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
+      if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
       if(typeof S !== 'undefined'){
         if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
         S.scanning = false;
@@ -18512,11 +18531,11 @@ const MCU_HUB = (() => {
       const a = Math.max(0.1, Math.min(100, parseFloat(spacingM) || 2.0)).toFixed(2);
       try{
         await sendRawText(`ARRAY=${arr}\r\n`);
-        await wait(60);
+        await wait(90);
         await sendRawText(`SET_N=${n}\r\n`);
-        await wait(60);
+        await wait(90);
         await sendRawText(`SET_A=${a}\r\n`);
-        if(doReset){ await wait(60); await sendRawText('RESET_SCAN\r\n'); }
+        if(doReset){ await wait(90); await sendRawText('RESET_SCAN\r\n'); }
         addLog('SYNC', `تمت مزامنة المصفوفة مع الأردوينو: ${arr} • N=${n} • a=${a}m${doReset?' • RESET':''}`);
         return true;
       }catch(e){ addLog('WARN', `تعذرت مزامنة المصفوفة: ${e?.message||e}`); return false; }
