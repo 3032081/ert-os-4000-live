@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     state = "[map.getPitch() >= 20 ? '3d' : '2d', S.miniMode, S.tomoMode].join()"; seen = []
     p.locator('#tm-mode-tog').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#tm-mode-tog').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.evaluate("closeModal(true)")
     p.locator('#ms-mode-tog').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#gBtn3D').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#gBtn3D').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state))
-    ok('2D / 3D of the studio, the section and the map change together', seen == ['2d,2d,2d', '3d,3d,3d', '2d,2d,2d', '3d,3d,3d', '2d,2d,2d'], seen)
+    ok('the map and the block each keep their own 2D / 3D', seen == ['2d,2d,2d', '2d,3d,3d', '2d,2d,2d', '3d,2d,2d', '2d,2d,2d'], seen)
     p.evaluate("openModal('tomo')"); p.evaluate("setLanguage('en')"); p.wait_for_timeout(300)
     ok('English', 'Full block' in p.locator('#tm-full').inner_text(), p.locator('#tm-full').inner_text())
     ok('no page errors', not errs, errs[:2]); b.close()

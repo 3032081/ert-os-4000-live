@@ -268,24 +268,24 @@ This book serves as the complete official operating reference for the **ERT PRO 
   }));
 
   sections.push(T(`### 7.2 «طريقة الحقن»: رسم متحرك لكل مصفوفة
-اضغط زر «▼ طريقة الحقن» (\`#btnArrGuide\`) أعلى الشاشة بجانب «المهام». الرسم يمر بكل قراءات المصفوفة على 14 وتدًا حتى يكتمل شكلها. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، ومن «سرعة العرض» (\`#fvGSpeed\`) تختار سرعة الحركة، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة حقن المصفوفات».
+اضغط زر «▼ طريقة الحقن» (\`#btnArrGuide\`) أعلى الشاشة بجانب «المهام». الرسم يمر بكل قراءات المصفوفة على أوتاد مسحك (24 على الأكثر) وبترتيب التشغيل نفسه. وأثناء المسح يعرض القراءة التي تُحقن الآن. اللوحة تفتح على المصفوفة الحالية. من القائمة (\`#fvGSel\`) تعرض أي مصفوفة أخرى دون تغيير المسح، ومن «سرعة العرض» (\`#fvGSpeed\`) تختار سرعة الحركة، وعند الإغلاق ترجع إلى الحالية. يمكن سحب الزر إلى أي جانب. وكل المصفوفات معًا في الإعدادات ثم «طريقة حقن المصفوفات».
 - **الدائرة الحمراء (الحقن):** A = حقن +، وB = حقن −. **الدائرة الزرقاء (القياس):** M = قياس +، وN = قياس −.
 - **المسافات:** الأصفر مسافة ثابتة، والأخضر مسافة تكبر لزيادة العمق. الأرقام بالمتر محسوبة من مسافة مسحك الحالي.
 - **القطبية:** A موجب وB سالب في النبضة الموجبة، وتنعكس في السالبة. الجهد المقاس هو M ناقص N.
-- **المثلث الأصفر:** قطب ثابت في العملية الواحدة. **السهم الأخضر:** قطب يتحرك واتجاه حركته. **∞:** قطب بعيد عن الخط. **النقطة البيضاء:** مكان القراءة وعمقها المتوسط.
-- **العملية الواحدة:** سلسلة القراءات التي تزيد العمق من مكان واحد. الأوتاد نفسها لا تُنقل من الأرض، والجهاز هو الذي يبدّل أدوارها. البرنامج يرتب القراءات من الأقل عمقًا إلى الأعمق، فترتيب القراءات على الشاشة قد يختلف عن ترتيب العملية الواحدة.
+- **المثلث الأصفر:** قطب بقي في مكانه منذ القراءة السابقة. **السهم الأخضر:** قطب يتحرك واتجاه حركته. **∞:** قطب بعيد عن الخط. **النقطة البيضاء:** مكان القراءة وعمقها المتوسط.
+- **العملية الواحدة:** سلسلة القراءات التي تزيد العمق من مكان واحد. الأوتاد نفسها لا تُنقل من الأرض، والجهاز هو الذي يبدّل أدوارها. البرنامج يرتب القراءات من الأقل عمقًا إلى الأعمق، فالمسح والرسم المتحرك ينهيان عمقًا واحدًا على طول الخط ثم ينزلان للتالي. الجدول يصف زيادة العمق من مكان واحد.
 | المصفوفة | الترتيب على الخط | ثابت | يتحرك | في العملية الواحدة
 ${guideTable()}
 - **Pole-Pole:** إذا كان B وN في جهتين متعاكستين على 20 مثل أطول مسافة بين A وM فالخطأ نحو 7.5% في أطول قراءة، وعلى 30 مثلًا نحو 5%.
 - **Pole-Dipole:** B على 5 أمثال أطول مسافة بين A وM على الأقل، ويفضل عموديًا على الخط.
 ! لا تلمس أي قطب أو سلك أثناء الحقن، ومنها الأقطاب البعيدة. يقف شخص عند كل قطب بعيد أو يوضع حوله تحذير.`,
 `### 7.2 "Injection method": a moving drawing of every array
-Press the "▼ Injection method" grip (\`#btnArrGuide\`) at the top of the screen beside Tasks. The drawing runs through every reading of the array on 14 stakes until its shape is complete. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey, and "Drawing speed" (\`#fvGSpeed\`) sets how fast it moves; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Injection methods of the arrays".
+Press the "▼ Injection method" grip (\`#btnArrGuide\`) at the top of the screen beside Tasks. The drawing runs through every reading of the array on the stakes of your survey (24 at most), in the order in which the survey takes them. During the survey it shows the reading being injected now. The panel opens on the present array. The list (\`#fvGSel\`) shows any other array without changing the survey, and "Drawing speed" (\`#fvGSpeed\`) sets how fast it moves; closing the panel goes back to the present one. The grip can be dragged to any side. All arrays together are in Settings, "Injection methods of the arrays".
 - **Red circle (injection):** A = injection +, B = injection −. **Blue circle (measuring):** M = measuring +, N = measuring −.
 - **Distances:** yellow stays fixed, green grows to go deeper. The metres come from the spacing of your present survey.
 - **Polarity:** A is positive and B negative in the positive pulse; they are reversed in the negative one. The measured voltage is M minus N.
-- **Yellow triangle:** stays fixed within one operation. **Green arrow:** moves, and in which direction. **∞:** remote electrode. **White dot:** place and median depth of the reading.
-- **One operation:** the series of readings that goes deeper from one place. The stakes themselves are not moved in the ground; the instrument changes their roles. The program orders the readings from shallow to deep, so the order of readings on the screen can differ from one operation.
+- **Yellow triangle:** has stayed in its place since the reading before. **Green arrow:** moves, and in which direction. **∞:** remote electrode. **White dot:** place and median depth of the reading.
+- **One operation:** the series of readings that goes deeper from one place. The stakes themselves are not moved in the ground; the instrument changes their roles. The program orders the readings from shallow to deep, so the survey and the moving drawing finish one depth along the line and then go to the next. The table describes going deeper from one place.
 | Array | Order on the line | Fixed | Moves | Within one operation
 ${guideTable()}
 - **Pole-Pole:** with B and N on opposite sides at 20 times the longest A–M distance, the longest reading has an error of about 7.5%; at 30 times, about 5%.
