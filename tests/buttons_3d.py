@@ -26,5 +26,9 @@ with sync_playwright() as pw:
     ok('a place that was not measured is not called a reservoir', p.evaluate("(()=>{S.calX=.5;S.calZ=.46;updateCalReadout();return calReadout.textContent})()").endswith('لم يُقَس بعد'), p.evaluate("calReadout.textContent"))
     # depth in metres with the spacing in cm
     r = p.evaluate("()=>{S.isoOnly=false;S.scanIdx=S.readings.length;S.unit='cm';toggleMapEnabled();drawFieldSide();const z=S.readings.at(-1).z;return [fvZ.textContent,z]}"); ok('depth is written in metres when the spacing is in cm', r[0].startswith(f'{r[1]:.2f}') and 'سم' not in r[0] and 'cm' not in r[0], r)
+    # look of the resistivity chart: flat first, with depth when chosen, and it stays
+    px = "()=>{drawFieldSide();const c=document.getElementById('fvRead');return c.toDataURL()}"; one = p.evaluate(px); p.evaluate("openSettings('screen')"); p.wait_for_timeout(400)
+    ok('the chart is flat until 3D is chosen', p.evaluate("CHART_LOOK.get()==='2d' && scrChart.value==='2d'")); p.locator('#scrChart').select_option('3d'); two = p.evaluate(px); ok('3D changes the drawing', one != two)
+    p.locator('#scrChart').select_option('2d'); ok('2D brings the flat bars back', p.evaluate(px) == one); p.locator('#scrChart').select_option('3d'); ok('the choice is kept on the device', p.evaluate("localStorage.getItem('ert_os_chart_look_v1')") == '3d')
     ok('no page errors', not err, err); b.close()
 print('failed:', bad or 'none'); sys.exit(bool(bad))
