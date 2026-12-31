@@ -33,10 +33,10 @@ with sync_playwright() as pw:
             cells = rows.nth(idx).locator('td').all_text_contents()
             d = p.evaluate('i=>S.readings[i]',idx)
             f = d['xN']
-            assert f"X: {d['x']}" in cells[4] and f"ق{int(f*63+.5)+1}" in cells[4], cells
+            assert f"X: {d['x']}" in cells[4] and f"({'ق' if lang=='ar' else 'E'}{int(f*63+.5)+1})" in cells[4], cells
             assert f"{10+f:.6f}, {20+2*f:.6f}" in cells[4], cells
-            assert cells[5] == f"{d['z']:.2f}m" and float(cells[9]) == d['rho']
-            assert cells[10] == p.evaluate('r=>rhoZoneLabel(r)',d['rho'])
+            assert cells[5].replace(' م','m') == f"{d['z']:.2f}m" and float(cells[9]) == d['rho']
+            assert cells[10] == p.evaluate('r=>L10N.txt(rhoZoneLabel(r))',d['rho'])
         with p.expect_download() as event:
             p.locator('#modalActionBtn').click()
         download = event.value

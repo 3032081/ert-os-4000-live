@@ -162,6 +162,7 @@ const SCR = (() => {
   @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:13px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
   .dock-panel.rz-active,.dock-panel.rz-custom{animation:none!important;transition:none!important;transform:none!important}
   /* a panel resized by hand: its content takes the size that fills it (dockFit) */
+  .dock-panel.rz-custom[data-side="bottom"],.dock-panel.rz-active[data-side="bottom"]{top:auto} /* its lower edge stays, the upper one follows the mouse */
   .dock-panel.rz-custom>*{zoom:var(--dk,1)} .dock-panel.rz-custom>.dock-h{zoom:min(var(--dk,1),1.5)}
   #botTaskbarBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,4),minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(40px,1fr);align-content:stretch} #botTaskbarBody.dock-panel.rz-custom>.btn{min-height:0}
   #lineToolsBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,5),minmax(0,1fr))}
@@ -13103,7 +13104,7 @@ function dockSync(){
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
   const entries = Object.entries(DOCK).filter(([, d]) => { const el = dockEl(d.btn); return el && getComputedStyle(el).display !== 'none'; }), pairOverride = {};
   const drVis = dr && dr.offsetParent && dockEl('drawer').classList.contains('closed');
-  const drSide = drVis ? (dr.dataset.side || 'right') : '';
+  const drSide = drVis ? (dr.dataset.side || (document.documentElement.dir === 'ltr' ? 'left' : 'right')) : ''; // without a side of its own it stands where the side panel is
   const sameRowCount = (drVis && (drSide === 'top' || drSide === 'bottom') ? 1 : 0) + entries.filter(([, d]) => d.side === (drSide || 'top')).length;
   const maxRowCount = Math.max(entries.filter(([, d]) => d.side === 'top').length + (drVis && drSide === 'top' ? 1 : 0), entries.filter(([, d]) => d.side === 'bottom').length + (drVis && drSide === 'bottom' ? 1 : 0), 2);
   const gapPx = 6;

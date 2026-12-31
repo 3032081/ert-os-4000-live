@@ -84,8 +84,8 @@ def exercise(page):
     for label in ("&123", "@", "1/2", "√", "2/2", "€", "ABC", "ب", "&123", "1/2"):
         key(label).click()
     marks = "ًٌٍَُِّْ"
-    for mark in marks:  # the same mark is also on the second layer of a letter key, which is hidden
-        panel.locator(".osk-k:visible").get_by_text(mark, exact=True).locator("visible=true").first.click()
+    for mark in marks:  # a mark alone has no width, so the key is pressed and not its text
+        panel.locator(".osk-k").filter(has_text=mark).first.click()
     key("ABC").click()
     expect(field).to_have_value("@√€ب" + marks)
 
