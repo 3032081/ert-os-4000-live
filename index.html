@@ -14828,7 +14828,7 @@ function openSplash(withBoot=false, forceLock=false){
     if(typeof SND !== 'undefined' && SND.royalBoot) try{ SND.royalBoot(); }catch(_){}
   };
   if(box && d && d.unsaved && hasWork(d)) box.textContent = `🛟 عمل غير محفوظ — تم الاحتفاظ به تلقائياً • ${box.textContent}${d.grid && d.grid.on ? ` • ▦ ${d.grid.done.length}/${d.grid.n} خطوط` : ''}`;
-  if(!withBoot){ finish(); return; }
+  if(!withBoot){ finish(); setTimeout(() => { try{ window.MCU_HUB?.autoConnectSavedPort?.('splash'); }catch(_){} }, 250); return; }
   if(sc) sc.style.display = 'block';
   if(bp) bp.style.display = 'flex';
   if(sa) sa.style.display = 'none';
@@ -17495,7 +17495,23 @@ const MCU_HUB = (() => {
       stopBits: parseInt(cfg.stopBits, 10) || 1,
       flowControl: cfg.flow || 'none'
     };
-    if(!port.readable) await port.open(opts);
+    if(!port.readable){
+      let opened = false, lastErr = null;
+      for(let attempt = 0; attempt < 4 && !opened; attempt++){
+        try{
+          await port.open(opts);
+          opened = true;
+        }catch(err){
+          lastErr = err;
+          if(err && err.name === 'InvalidStateError' && port.readable){ opened = true; break; }
+          if(attempt < 3){
+            addLog('AUTO', `المنفذ مشغول أو يعيد التهيئة (${attempt+1}/4) — إعادة المحاولة...`);
+            await wait(450 + attempt * 250);
+          }
+        }
+      }
+      if(!opened) throw lastErr || new Error('تعذر فتح المنفذ التسلسلي');
+    }
     state.serialPort = port;
     state.serialWriter = port.writable ? port.writable.getWriter() : null;
     state.readActive = true;
@@ -17535,7 +17551,8 @@ const MCU_HUB = (() => {
       }
     };
     await sendHello();
-    setTimeout(() => { if(state.readActive && state.serialPort === port && !state.replied) sendHello(); }, 2000);
+    setTimeout(() => { if(state.readActive && state.serialPort === port && !state.replied) sendHello(); }, 1800);
+    setTimeout(() => { if(state.readActive && state.serialPort === port && !state.replied) sendHello(); }, 3400);
     return true;
   }
 
@@ -18353,8 +18370,8 @@ const MCU_HUB = (() => {
       addLog('AUTO', `محاولة اتصال ذاتي (${reason||'boot'}): ${devObj.name} VID=${_hex4(devObj.vid)} PID=${_hex4(devObj.pid)}`);
       const ok = await runAutoInstallPipeline(devObj, () => openWebSerialTransport(chosen, devObj));
       if(ok && !state.replied){
-        // Wait briefly for Arduino DTR auto-reset + IDENT? reply
-        for(let i = 0; i < 18 && !state.replied && state.status === 'connected'; i++){
+        // Wait up to ~4.8s for Arduino DTR auto-reset + IDENT? reply (sent at 0s, 1.8s, 3.4s)
+        for(let i = 0; i < 30 && !state.replied && state.status === 'connected'; i++){
           await wait(160);
         }
       }
@@ -18399,6 +18416,29 @@ const MCU_HUB = (() => {
   };
 })();
 window.MCU_HUB = MCU_HUB;
+// Cleanly release serial port on reload/close so Windows COM port is immediately free on next load
+try{
+  window.addEventListener('pagehide', () => {
+    try{
+      const s = MCU_HUB.getState();
+      if(s && s.status === 'connected') MCU_HUB.disconnect();
+    }catch(_){}
+  });
+}catch(_){}
+// Always kick off auto-connect directly once MCU_HUB is ready (independent of splash timing / lock screen)
+try{
+  const _kickAuto = () => {
+    try{
+      MCU_HUB.updateSplashMcuStatus();
+      MCU_HUB.autoConnectSavedPort('startup');
+    }catch(_){}
+  };
+  if(document.readyState === 'complete' || document.readyState === 'interactive'){
+    setTimeout(_kickAuto, 250);
+  } else {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(_kickAuto, 250), { once:true });
+  }
+}catch(_){}
 </script>
 <script>
 // ================= SOUND ENGINE (Web Audio — generated live, no files, works offline) =================
