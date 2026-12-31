@@ -58197,7 +58197,7 @@ const L10N = (() => {
   const key = () => isBlk() ? 'ert_os_agf_blk_v1' : 'ert_os_agf_map_v1';
   const def = () => isBlk()
     ? { w: 216, h: 118, x: 10, y: 46, min: false }
-    : { w: Math.min(340, Math.max(240, Math.round(innerWidth * .28))), h: 186, x: 12, y: Math.max(60, innerHeight - 310), min: false };
+    : { w: Math.min(310, Math.max(230, Math.round(innerWidth * .25))), h: 168, x: 132, y: 126, min: false };
   const load = () => {
     try { const v = JSON.parse(localStorage.getItem(key()) || 'null'); if(v && +v.w && +v.h) return Object.assign(def(), v); } catch(_) {}
     return def();
@@ -58221,12 +58221,18 @@ const L10N = (() => {
     el.style.bottom = 'auto';
     if(!st.min){ el.style.width = st.w + 'px'; el.style.height = st.h + 'px'; }
     bFold.textContent = st.min ? '▴' : '▾';
-    if(window.ARR_GUIDE && typeof ARR_GUIDE.nm === 'function' && window.S){
-      const sh = ARR_GUIDE.now ? ARR_GUIDE.now().show : S.arr;
-      const lbl = ARR_GUIDE.nm(sh);
+    const _AG = (typeof ARR_GUIDE !== 'undefined') ? ARR_GUIDE : window.ARR_GUIDE;
+    if(_AG && typeof _AG.nm === 'function' && (typeof S !== 'undefined')){
+      const sh = _AG.now ? _AG.now().show : S.arr;
+      const lbl = _AG.nm(sh);
       if(lbl && nmEl._s !== lbl){ nmEl._s = lbl; nmEl.textContent = lbl; }
     }
-    if(window.ARR_GUIDE && ARR_GUIDE.run) ARR_GUIDE.run();
+    if(_AG){
+      if(!st.min && typeof ARR_GUIDE.draw === 'function'){
+        try{ const _cv = document.getElementById('agFloatCv'), _sh = ARR_GUIDE.now ? ARR_GUIDE.now().show : S.arr; if(_cv && _sh) _AG.draw(_cv, _sh, performance.now()); }catch(_){}
+      }
+      if(_AG.run) _AG.run();
+    }
   };
   const sync = () => {
     const m = isBlk() ? 'blk' : 'map';

@@ -163,7 +163,7 @@ window.ERT_BOOKS.fieldFaultAtlasBook = function(ctx){
   return T(`## أطلس أعطال الميدان والشذوذ المصوّر (Illustrated Fault Atlas)
 يساعدك هذا الأطلس المصوّر على **التفريق فورًا بين الشذوذ الجيولوجي الحقيقي وأخطاء القياس الميدانية** قبل تشغيل العكس الرياضي:`,
 `## Illustrated Field Fault & Anomaly Atlas
-Use these visual reference curves to **immediately distinguish true subsurface anomalies from field acquisition faults** before running inversion:`) + '\n\n' + p1 + p2 + p3 + p4 +
+Use these visual reference curves to **immediately distinguish true subsurface anomalies from field acquisition faults** before running inversion:`) + '\n\n' + [p1, p2, p3, p4].join('\n\n') +
     T(`\n\n### ملخص سريع لأخطاء إضافية
 - **قصر كابل أو رطوبة بالموصل:** هبوط عام ومفاجئ للمقاومة على كل القنوات المرتبطة بنفس الموصل — جفّف الموصلات وافحص العزل.
 - **قرب القطب البعيد (Pole-Dipole / Pole-Pole):** انحراف منهجي في القيم العميقة. القاعدة: أبعد القطب البعيد \`≥ 5×\` أطول مسافة \`A–M\` في \`Pole-Dipole\` و\`20–30×\` في \`Pole-Pole\`.`,
