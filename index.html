@@ -1015,7 +1015,7 @@ const SCR = (() => {
   #splashScreen .sp-card-top .snd-off.b3{--a:#fecaca;--b:#dc2626;--c:#5c0f0f}
   #spBtnResume{border-radius:99px!important;border:0!important;background:linear-gradient(180deg,rgba(255,255,255,.75) 4%,rgba(255,255,255,.12) 42%,transparent 46%),linear-gradient(180deg,#fde047 0%,#f59e0b 55%,#b45309 100%)!important;box-shadow:0 5px 0 #78350f,0 11px 18px rgba(0,0,0,.6),0 0 20px rgba(245,158,11,.3),inset 0 -5px 8px rgba(120,53,15,.5)!important;margin-bottom:6px;transition:transform .12s ease,box-shadow .12s ease}
   #spBtnResume:active{transform:translateY(4px)!important;box-shadow:0 1px 0 #78350f,0 3px 6px rgba(0,0,0,.6),inset 0 4px 9px rgba(120,53,15,.6)!important}
-  @media(max-width:700px){#splashScreen .splash-card .b3:is(.b3,#b3_ #b3_){--o:42px;font-size:calc(11px*var(--fk,1))!important}#splashScreen .sp-card-top .b3:is(.b3,#b3_ #b3_){--o:38px;font-size:0!important}html body #fieldActionBar .fab-row .fab-btns{gap:3px!important;align-items:flex-start!important}#fieldActionBar .fab-btns .b3:is(.b3,#b3_ #b3_){--o:28px;white-space:normal!important;max-width:50px!important;padding:2px 1px!important;font-size:calc(10px*var(--fk,1))!important}#miniSec .mini-sec-h .ms-row .b3:is(.b3,#b3_ #b3_){--o:20px;white-space:normal!important;max-width:49px!important;padding:3px 1px 0!important;font-size:calc(9.5px*var(--fk,1))!important}#miniSec .mini-sec-h .ms-row{align-items:flex-start!important;gap:3px!important}}
+  @media(max-width:700px){#splashScreen .splash-card .b3:is(.b3,#b3_ #b3_){--o:42px;font-size:calc(11px*var(--fk,1))!important}#splashScreen .sp-card-top .b3:is(.b3,#b3_ #b3_){--o:38px;font-size:0!important}html body #fieldActionBar .fab-row .fab-btns{gap:3px!important;align-items:flex-start!important}#fieldActionBar .fab-btns .b3:is(.b3,#b3_ #b3_){--o:28px;white-space:normal!important;max-width:50px!important;padding:2px 1px!important;font-size:calc(10px*var(--fk,1))!important}#miniSec .mini-sec-h .ms-row .b3:is(.b3,#b3_ #b3_){--o:20px;white-space:normal!important;max-width:49px!important;padding:3px 1px 0!important;font-size:calc(9.5px*var(--fk,1))!important}#miniSec .mini-sec-h .ms-row{align-items:flex-start!important;gap:3px!important}#topHdr .hdr-acts{gap:2px!important;flex-wrap:nowrap!important;align-items:center}#topHdr .hdr-acts .b3:is(.b3,#b3_ #b3_){--o:25px;padding:0 1px!important;font-size:calc(9px*var(--fk,1))!important}#topHdr .hdr-acts .hdr-orb:is(.hdr-orb,#b3_ #b3_){min-width:30px!important;padding:0 1px!important}#topHdr .hdr-orb .orb{width:25px;height:25px}#topHdr .hdr-orb .wd{font-size:9px}.hdr-acts #hdrSearchBox{flex:1 1 84px!important;gap:2px;min-width:0}.hdr-acts #hdrSearchInp{min-width:0;padding-inline:4px}#topHdr #selLangWrap{min-width:0!important;flex:0 0 auto}#topHdr #selLangWrap .lang-btn{font-size:0!important;gap:2px;padding:4px 5px}#topHdr #selLangWrap .lang-btn>*{font-size:11px}}
 </style>
 <style id="repCss">
   /* CLIENT REPORT: the preview, the printed PDF and the HTML file share this one paper design */
@@ -2835,9 +2835,9 @@ function stake3D(c, x, y, w, h){ // the metal stake under its electrode
 function bar3D(c, x, y, w, h, col, a = 1){ // the height of the front face is the value
   const d = w < 5 ? 0 : Math.min(7, w * .28), f = w - d, u = d * .62, face = (...p) => { c.beginPath(); p.forEach(([i, j], k) => k ? c.lineTo(i, j) : c.moveTo(i, j)); c.closePath(); c.fill(); }, tint = (s, ...p) => { c.fillStyle = col; face(...p); c.fillStyle = s; face(...p); };
   c.save(); c.globalAlpha *= a; c.fillStyle = col; c.fillRect(x, y, f, h);
-  if(w >= 3){ const g = c.createLinearGradient(x, 0, x + f, 0); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(.24, 'rgba(255,255,255,.5)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.32)'); c.fillStyle = g; c.fillRect(x, y, f, h); }
+  if(w >= 3){ const g = c.createLinearGradient(x, 0, x + f, 0); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(.24, 'rgba(255,255,255,.5)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.32)'); c.fillStyle = g; c.beginPath(); c.moveTo(x, y); c.lineTo(x + f, y); c.lineTo(x + f, y + h); c.lineTo(x, y + h); c.closePath(); c.fill(); }
   if(d){ tint('rgba(255,255,255,.5)', [x, y], [x + d, y - u], [x + w, y - u], [x + f, y]); tint('rgba(0,0,0,.5)', [x + f, y], [x + w, y - u], [x + w, y + h - u], [x + f, y + h]); }
-  c.restore();
+  c.restore(); return f;
 }
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -3105,13 +3105,13 @@ function drawFieldSide(){
       const gap = bw >= 10 ? 2 : (bw >= 5 ? 1 : 0.4);
       const bx = x0 + k * bw + gap / 2, by = Y(q.rho), bh = Math.max(2, H - padB - by), wBar = Math.max(1.2, bw - gap);
       const isSel = (startIdx + k) === selIdx;
-      bar3D(c, bx, by, wBar, bh, ertColor(q.rho, 1), isSel || selIdx < 0 ? 1 : .62);
+      const front = bar3D(c, bx, by, wBar, bh, ertColor(q.rho, 1), isSel || selIdx < 0 ? 1 : .62);
       if(!isSel && selIdx >= 0 && S.fvE >= 0 && Math.abs(q.xN * (S.count - 1) - S.fvE) <= .5){ c.fillStyle = 'rgba(253,224,71,.85)'; c.fillRect(bx, Math.max(1, by - 4), wBar, 2.5); } // the other depths under the same electrode
       if(isSel){
         c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
         c.strokeRect(Math.max(x0, bx - 0.5), Math.max(padT - 1, by - 0.5), Math.min(W - padR - bx + 0.5, wBar + 1), bh + 1);
         c.fillStyle = '#fde047';
-        c.beginPath(); c.arc(bx + wBar / 2, Math.max(5, by - 5), 3, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(bx + front / 2, Math.max(5, by - 5), 3, 0, Math.PI * 2); c.fill();
       }
     });
     c.restore();
