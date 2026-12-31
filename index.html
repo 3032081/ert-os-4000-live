@@ -2455,20 +2455,20 @@ const ARR_GUIDE = (() => {
   // One step of the operation. The stakes stay in the ground; the roles A, B, M, N go from stake to stake. The dot is the place and median depth of the reading.
   function draw(cv, k, ms){
     ms = Math.max(0, ms || 0); // the clock of the first frame can be a little behind
-    const P = prepCanvas(cv); if(!P) return; const { ctx:c, W, H } = P, mv = steps(k), [i, f] = clock(mv.length, ms), of = mv[i].of, g = G[of], from = i && mv[i - 1].of === of ? mv[i - 1] : mv[i], ez = g.swap ? 1 : f * f * (3 - 2 * f);
+    const P = prepCanvas(cv); if(!P) return; const { ctx:c, W, H } = P, mv = steps(k), [i, f] = clock(mv.length, ms), of = mv[i].of, g = G[of], from = i && mv[i - 1].of === of ? mv[i - 1] : mv[i], ez = g.swap ? 1 : f * f * (3 - 2 * f), pos = j => from[j] && mv[i][j] ? from[j] + (mv[i][j] - from[j]) * ez : mv[i][j], dx = from.x + (mv[i].x - from.x) * ez, dz = from.z + (mv[i].z - from.z) * ez; // the dot and the distances go with the electrodes
     playStepSnd(cv.id || cv.dataset.ag || k, k, i, mv);
-    const far = mv[i].includes(0), x0 = far ? 58 : 22, px = (W - 2 * x0) / 13, X = v => x0 + (v - 1) * px, r = Math.max(8, Math.min(13, px * .42)), L = 'ABMN', WRD = [...L].map(ch => ROLE[ch][0]), ww = (c.font = '800 10.5px system-ui', Math.max(...WRD.map(t => c.measureText(t).width)) + 5), rows = Math.max(1, Math.min(4, Math.ceil(ww / px))), rank = [0, 1, 2, 3].map(j => mv[i][j] || (L[j] === 'B' ? -9 : 99)), row = j => rank.filter((v, n) => v < rank[j]).length % rows, y = r * 2 + 34 + rows * 12, at = j => { const v = mv[i][j]; return v ? X(from[j] + (v - from[j]) * ez) : L[j] === 'B' ? 16 : W - 16; };
+    const far = mv[i].includes(0), x0 = far ? 58 : 22, px = (W - 2 * x0) / 13, X = v => x0 + (v - 1) * px, r = Math.max(8, Math.min(13, px * .42)), L = 'ABMN', WRD = [...L].map(ch => ROLE[ch][0]), ww = (c.font = '800 10.5px system-ui', Math.max(...WRD.map(t => c.measureText(t).width)) + 5), rows = Math.max(1, Math.min(4, Math.ceil(ww / px))), rank = [0, 1, 2, 3].map(j => mv[i][j] || (L[j] === 'B' ? -9 : 99)), row = j => rank.filter((v, n) => v < rank[j]).length % rows, y = r * 2 + 34 + rows * 12, at = j => { const v = mv[i][j]; return v ? X(pos(j)) : L[j] === 'B' ? 16 : W - 16; };
     c.textAlign = 'center'; c.lineCap = 'round'; c.fillStyle = '#fde047'; c.font = '800 13px system-ui'; c.fillText(k === of ? nm(k) : `${nm(k)} • ${nm(of)}`, W / 2, 14); c.textAlign = 'left'; c.fillStyle = '#94a3b8'; c.font = '700 11px system-ui'; c.fillText(`${i + 1}/${mv.length}`, 6, 14); c.textAlign = 'center';
     c.strokeStyle = '#a16207'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(1) - 8, y); c.lineTo(X(14) + 8, y); c.stroke();
     for(let v = 1; v <= 14; v++){ c.fillStyle = '#475569'; c.beginPath(); c.arc(X(v), y, 3, 0, 7); c.fill(); }
     if(far) L.split('').forEach((ch, j) => { if(!mv[i][j] && (ch === 'B' || k === 'pole_pole')){ const e = ch === 'B' ? X(1) - 8 : X(14) + 8, x = at(j); c.setLineDash([3, 5]); c.beginPath(); c.moveTo(x, y); c.lineTo(e, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#fdba74'; c.font = '900 15px system-ui'; c.fillText('∞', (x + e) / 2 + (ch === 'B' ? 5 : -5), y - 7); } });
     // all readings of the array: faint = still to come, bright = measured, white = now
     const top = y + r + 40, kz = Math.min(px, (H - top - 8) / Math.max(...mv.map(q => q.z))), dot = (q, R, col) => { c.fillStyle = col; c.beginPath(); c.arc(X(q.x), top + q.z * kz, R, 0, 7); c.fill(); }, rd = Math.max(1.8, Math.min(3, px * .13));
-    mv.forEach((q, j) => { if(j > i) dot(q, rd * .8, 'rgba(100,116,139,.5)'); }); mv.forEach((q, j) => { if(j < i || i === mv.length - 1) dot(q, rd, '#38bdf8'); }); dot(mv[i], 4.5, '#fff');
-    const zt = `z = ${mv[i].z.toFixed(1)} a`, right = X(mv[i].x) + 9 + 58 < W; c.font = '800 11px system-ui'; c.textAlign = right ? 'left' : 'right'; c.lineWidth = 4; c.strokeStyle = '#000'; const zx = X(mv[i].x) + (right ? 9 : -9), zy = top + mv[i].z * kz + 4; c.strokeText(zt, zx, zy); c.fillStyle = '#e2e8f0'; c.fillText(zt, zx, zy); c.textAlign = 'center';
+    mv.forEach((q, j) => { if(j > i) dot(q, rd * .8, 'rgba(100,116,139,.5)'); }); mv.forEach((q, j) => { if(j < i || i === mv.length - 1) dot(q, rd, '#38bdf8'); }); dot({ x:dx, z:dz }, 4.5, '#fff');
+    const zt = `z = ${dz.toFixed(1)} a`, right = X(dx) + 9 + 58 < W; c.font = '800 11px system-ui'; c.textAlign = right ? 'left' : 'right'; c.lineWidth = 4; c.strokeStyle = '#000'; const zx = X(dx) + (right ? 9 : -9), zy = top + dz * kz + 4; c.strokeText(zt, zx, zy); c.fillStyle = '#e2e8f0'; c.fillText(zt, zx, zy); c.textAlign = 'center';
     // distances between neighbouring electrodes, in units of the spacing a (exact metres shown in the trace box below)
     const nam = [0, 1, 2, 3].filter(j => mv[i][j]).sort((p, q) => mv[i][p] - mv[i][q]), fixd = j => (FIXD[of] || []).includes([L[nam[j]], L[nam[j + 1]]].sort().join('')), on = nam.map(j => mv[i][j]), yd = y + r + 24; c.lineWidth = 1; c.font = '800 11.5px system-ui';
-    on.slice(1).forEach((v, j) => { const a = X(on[j]), b = X(v), d = v - on[j], t = (d === 1 ? '' : d) + 'a', w = Math.min((b - a) / 2 - 2, c.measureText(t).width / 2 + 3), mx = (a + b) / 2; c.strokeStyle = '#94a3b8'; c.beginPath(); [a, b].forEach(x => { c.moveTo(x, yd - 4); c.lineTo(x, yd + 4); }); if(b - a > 26){ c.moveTo(a, yd); c.lineTo(mx - w, yd); c.moveTo(mx + w, yd); c.lineTo(b, yd); } c.stroke(); c.fillStyle = g.swap ? '#fde68a' : fixd(j) ? '#fde047' : '#4ade80'; c.fillText(t, mx, yd + 4); });
+    on.slice(1).forEach((v, j) => { const a = X(pos(nam[j])), b = X(pos(nam[j + 1])), d = v - on[j], t = (d === 1 ? '' : d) + 'a', w = Math.min((b - a) / 2 - 2, c.measureText(t).width / 2 + 3), mx = (a + b) / 2; c.strokeStyle = '#94a3b8'; c.beginPath(); [a, b].forEach(x => { c.moveTo(x, yd - 4); c.lineTo(x, yd + 4); }); if(b - a > 26){ c.moveTo(a, yd); c.lineTo(mx - w, yd); c.moveTo(mx + w, yd); c.lineTo(b, yd); } c.stroke(); c.fillStyle = g.swap ? '#fde68a' : fixd(j) ? '#fde047' : '#4ade80'; c.fillText(t, mx, yd + 4); });
     const rev = k === 'pole_dipole' && mv[i][2] < mv[i][0];
     L.split('').forEach((ch, j) => {
       if(!mv[i][j] && ch === 'N' && k !== 'pole_pole') return;
@@ -2683,7 +2683,7 @@ const ARR_GUIDE = (() => {
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
   const put = (id, t) => { const e = document.getElementById(id); if(e._src !== t){ e._src = t; e.textContent = t; } };
-  const n = S.readings.length, i = S.scanIdx, live = S.scanning, now = n && (i > 0 || live) ? S.readings[Math.min(n - 1, live ? i : i - 1)] : null, last = i > 0 ? S.readings[Math.min(n, i) - 1] : null;
+  const n = S.readings.length, i = S.scanIdx, live = S.scanning, now = liveReading(), last = i > 0 ? S.readings[Math.min(n, i) - 1] : null;
   const per = Math.max(1, 3 * S.tonMs * S.stacks), f = (S.pulseAccumMs % per) / per, ph = !live ? 0 : f < .33 ? 1 : f < .5 ? 0 : f < .83 ? -1 : 0, E = S.electrodes, N = E.length; let P;
   if(N < 2) return;
   // 1. electrodes: the line from the first to the last, the four in use, and the current path between A and B
@@ -3186,6 +3186,7 @@ map.on('load', () => {
 });
 
 map.on('move', () => {
+  if(S.miniMode !== '3d' && !S._secMove) S._secMove = requestAnimationFrame(() => { S._secMove = 0; try{ drawMiniSection(); }catch(_){} }); // the electrodes of the section stay under those of the line
   const b = map.getBearing(), p = map.getPitch();
   const needle = document.getElementById('gCompassNeedle');
   if(needle) needle.style.transform = `rotate(${-b}deg)`;
@@ -5158,7 +5159,7 @@ function drawAllMapLayers(){
   }
 
   // 3. Smart Electrode Markers on Google Maps
-  const curR = (S.scanning && S.scanIdx > 0) ? S.readings[S.scanIdx - 1] : null;
+  const curR = S.scanning ? liveReading() : null;
   S.electrodes.forEach((e, idx) => {
     let bg = '#64748b';
     if(e.checked) bg = e.rc > 5 ? '#ef4444' : (e.rc >= 2 ? '#f59e0b' : '#22c55e');
@@ -5570,7 +5571,7 @@ function startSurveyScan(){
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
   if(S.scanIdx >= S.readings.length){ S.scanIdx = 0; S.scanElapsedMs = 0; }
   if(!S.scanIdx && !S.grid.on && REAL.fits() !== !!REAL.cur()) rebuildSurvey(false); // the line was bent or made straight after the readings were calculated
-  if(!S.scanElapsedMs) S.scanElapsedMs = 0;
+  if(!S.scanElapsedMs || (!S.scanIdx && !(S.grid.on && gridDone() > 0))) S.scanElapsedMs = 0; // a new survey counts from zero; the lines of one square add up
   S._scanRunAt = Date.now();
   const _opMode = (typeof window.getOpMode === 'function') ? window.getOpMode() : 'simulation';
   const _mcuReady = !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
@@ -6514,8 +6515,8 @@ function drawGeoDepthOverlay(){
   ctx.beginPath(); ctx.moveTo(pS0.x, pS0.y); ctx.lineTo(pSb.x, pSb.y); ctx.lineTo(pEb.x, pEb.y); ctx.stroke();
   ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px ui-monospace,monospace'; ctx.textAlign = 'right';
   ctx.fillText(`Z = ${zShow.toFixed(1)}m`, pSb.x - 6, pSb.y + 4);
-  if(S.scanning && S.scanIdx > 0){
-    const cur = S.readings[S.scanIdx - 1];
+  if(S.scanning && liveReading()){
+    const cur = liveReading();
     const xU = S.flipLR ? 1 - cur.xN : cur.xN;
     const ei = Math.min(N - 1, Math.max(0, Math.round(xU * (N - 1))));
     const ap = projUG(S.electrodes[ei].lat, S.electrodes[ei].lon, cur.zN * zE);
@@ -6720,8 +6721,40 @@ function ensureCoverage(){
   _covGrid = g;
   return g;
 }
+// The reading on the screen now: during a survey the one being injected, so that A, B, M, N, the dot of the section and the numbers are the same reading.
+// A device reports a reading when it is finished, so there it is the last one received
+function liveReading(){
+  const n = S.readings.length, i = S.scanIdx; if(!n) return null;
+  if(S.scanning && !window._mcuScanActive) return S.readings[Math.min(n - 1, i)];
+  return i > 0 ? S.readings[Math.min(n, i) - 1] : null;
+}
+// Shape of the ground that this array reaches: for every depth the first and the last place of a reading, as parts of the line (0 to 1).
+// Going down it only becomes narrower; at the surface it is the line from the first to the last electrode in use
+let _shapeOf = null, _shape = null;
+function arrayShape(){
+  if(_shapeOf === S.readings && _shape) return _shape;
+  const half = .5 / Math.max(1, S.count - 1), L = new Map(); let e0 = 1, e1 = 0;
+  S.readings.forEach(d => { const k = d.zN.toFixed(3), q = L.get(k) || [d.zN, 1, 0]; q[1] = Math.min(q[1], d.xN); q[2] = Math.max(q[2], d.xN); L.set(k, q);
+    [d.a, d.b, d.m, d.n].forEach(e => { if(e){ const x = (e - 1) / Math.max(1, S.count - 1); e0 = Math.min(e0, x); e1 = Math.max(e1, x); } }); });
+  const T = [...L.values()].sort((a, b) => b[0] - a[0]); let lo = 1, hi = 0; // from the deepest up
+  const out = T.map(([z, a, b]) => { lo = Math.min(lo, Math.max(e0, a - half)); hi = Math.max(hi, Math.min(e1, b + half)); return [z, lo, hi]; }).reverse();
+  if(!out.length) return _shape = [[0, 0, 1], [1, 0, 1]];
+  out.unshift([0, Math.min(e0, out[0][1]), Math.max(e1, out[0][2])]);
+  _shapeOf = S.readings; return _shape = out;
+}
+function inShape(xN, zN){
+  const T = arrayShape(), n = T.length; if(zN > T[n - 1][0] + .5 / COV_Z) return false;
+  let i = 1; while(i < n - 1 && T[i][0] < zN) i++;
+  const a = T[i - 1], b = T[i], f = b[0] > a[0] ? Math.min(1, Math.max(0, (zN - a[0]) / (b[0] - a[0]))) : 1;
+  return xN >= a[1] + (b[1] - a[1]) * f && xN <= a[2] + (b[2] - a[2]) * f;
+}
+// The same shape as a path: X and Z change parts of the line and of the depth into places of the drawing
+function shapePath(ctx, X, Z){
+  const T = arrayShape(), n = T.length, zb = Math.min(1, T[n - 1][0] + .5 / COV_Z), P = [...T, [zb, T[n - 1][1], T[n - 1][2]]], x = v => X(S.flipLR ? 1 - v : v);
+  ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(x(q[2]), Z(q[0])) : ctx.moveTo(x(q[2]), Z(q[0]))); [...P].reverse().forEach(q => ctx.lineTo(x(q[1]), Z(q[0]))); ctx.closePath();
+}
 function isCellMeasured(xN, zN){
-  if(S.scanIdx <= 0 || !S.readings.length) return false;
+  if(S.scanIdx <= 0 || !S.readings.length || !inShape(xN, zN)) return false;
   if(S.scanIdx >= S.readings.length) return true;
   const g = ensureCoverage();
   const ix = Math.min(COV_X - 1, Math.max(0, Math.floor(xN * COV_X)));
@@ -6778,20 +6811,29 @@ function evalVolume(xN, yN, zN){
 }
 
 // ================= 2D TOMOGRAPHY SECTION (COMPLETE FRAMING + LIVE SCAN) =================
+// When the line lies flat across the screen above the section, every electrode of the section stands under the same electrode of the line
+function underLine(c, W, pl, pr){
+  try{
+    const E = S.electrodes, box = document.getElementById('map'); if(E.length < 2 || S.flipLR || !box || typeof map === 'undefined' || !map) return null;
+    const m = box.getBoundingClientRect(), r = c.getBoundingClientRect(), k = r.width / W, p = map.project([E[0].lon, E[0].lat]), q = map.project([E[E.length - 1].lon, E[E.length - 1].lat]); if(!m.width || !k) return null;
+    const x0 = (m.left + p.x - r.left) / k, x1 = (m.left + q.x - r.left) / k;
+    return Math.abs(p.y - q.y) < 4 && x0 >= pl && x1 <= W - pr && x1 - x0 > (W - pl - pr) * .8 && E.every(e => Math.abs(e.bendM || 0) < .001) ? [x0, W - x1] : null;
+  }catch(_){ return null; }
+}
 function draw2DSectionOn(c, detailed){ let shown = 0;
   const P = prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
   ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H);
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const compact = !detailed && H < 140;
-  const pl = detailed ? 48 : 38, pr = detailed ? 16 : 12;
+  let pl = detailed ? 48 : 38, pr = detailed ? 16 : 12; const u = detailed ? null : underLine(c, W, pl, pr); if(u) [pl, pr] = u;
   const pt = detailed ? 22 : (compact ? 11 : 18);
   const pb = detailed ? 28 : (compact ? 14 : 20);
-  const gw = Math.max(40, W - pl - pr), gh = Math.max(30, H - pt - pb), ins = gw * 0.14;
+  const gw = Math.max(40, W - pl - pr), gh = Math.max(30, H - pt - pb), frame = () => shapePath(ctx, x => pl + x * gw, z => pt + z * gh);
   const empty = S.scanIdx <= 0;
 
   ctx.save();
-  ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.clip();
+  frame(); ctx.clip();
   ctx.fillStyle = '#081122'; ctx.fillRect(pl, pt, gw, gh);
 
   const cols = detailed ? 280 : 200, rows = detailed ? 120 : 88;
@@ -6827,8 +6869,8 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
     ctx.fillRect(pl + xN*gw - 1, pt + d.zN*gh - 1, 2, 2);
   }
   // Live active measuring point pulse!
-  if(S.scanning && S.scanIdx > 0){
-    const cur = S.readings[S.scanIdx - 1];
+  if(S.scanning && liveReading()){
+    const cur = liveReading();
     const ax = pl + (S.flipLR ? 1 - cur.xN : cur.xN) * gw, ay = pt + cur.zN * gh;
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI*2); ctx.stroke();
@@ -6855,9 +6897,9 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   const ys = pt + S.mapSliceFrac * gh;
   ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(pl, ys); ctx.lineTo(pl+gw, ys); ctx.stroke(); ctx.setLineDash([]);
-  // Complete trapezoid frame + top electrode ticks
+  // Frame of the ground this array reaches + top electrode ticks
   ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl+gw, pt); ctx.lineTo(pl+gw-ins, pt+gh); ctx.lineTo(pl+ins, pt+gh); ctx.closePath(); ctx.stroke();
+  frame(); ctx.stroke();
   for(let i=0; i<S.count; i++){
     const ex = pl + (i / Math.max(1, S.count - 1)) * gw;
     ctx.fillStyle = '#22c55e'; ctx.fillRect(ex - 1, pt - 2, 2, 3);
@@ -7268,8 +7310,8 @@ function draw3DVolumeOn(c, interactive){
   }
 
   // Live active measuring probe inside 3D volume!
-  if(S.scanning && S.scanIdx > 0){
-    const cur = S.readings[S.scanIdx - 1];
+  if(S.scanning && liveReading()){
+    const cur = liveReading();
     const ax = -BX + (S.flipLR ? 1 - cur.xN : cur.xN) * 2 * BX;
     const az = -cur.zN * 0.62;
     if(-az <= BZ){
@@ -12904,7 +12946,9 @@ function exportCsv(){
 }
 
 // ================= REAL-TIME LOOP PACED BY INJECTION PULSE DURATION =================
+let _tickAt = 0, _drawAt = 0;
 setInterval(() => {
+  const _t = performance.now(), _dt = _tickAt ? Math.min(61000, _t - _tickAt) : 105; _tickAt = _t; // the real time since the last step: a heavy drawing does not slow the survey down
   if(S.checking){
     if(S.checkIdx < S.electrodes.length){
       S.electrodes[S.checkIdx].checked = true; S.checkIdx++;
@@ -12922,7 +12966,7 @@ setInterval(() => {
     if(S.simSpeed >= 999){
       S.scanIdx = S.readings.length;
     } else {
-      S.pulseAccumMs += 105 * S.simSpeed;
+      S.pulseAccumMs += _dt * S.simSpeed;
       const advance = Math.floor(S.pulseAccumMs / Math.max(150, perReadingMs));
       if(advance > 0){
         S.pulseAccumMs -= advance * perReadingMs;
@@ -12931,15 +12975,16 @@ setInterval(() => {
       // Show live bipolar pulse phase when running at 1x real timing
       const phaseFrac = (S.pulseAccumMs % Math.max(1, perReadingMs)) / Math.max(1, perReadingMs);
       const phTxt = phaseFrac < 0.33 ? `+I ON (${S.tonMs}ms)` : (phaseFrac < 0.50 ? 'IP OFF' : (phaseFrac < 0.83 ? `-I ON (${S.tonMs}ms)` : 'IP OFF'));
-      const cur = S.readings[Math.max(0, S.scanIdx - 1)];
+      const cur = liveReading();
       if(cur){
         document.getElementById('quadTxt').textContent = `${cur.arrTag} A:${cur.a} B:${cur.b||'∞'} M:${cur.m} N:${cur.n||'∞'}`;
         document.getElementById('liveRho').textContent = cur.rho;
         document.getElementById('liveZ').textContent = fmtD(cur.z);
-        setStatus(`▶ ${S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : ''}مصفوفة كاملة [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
+        setStatus(`▶ ${S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : ''}${window.ERT_LIBRARY?.sci?.[S.arr] || S.arr} [${S.scanIdx}/${S.readings.length}] • ${cur.arrTag} L${cur.level} • ${phTxt}`);
       }
     }
-    updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+    if(_t >= _drawAt || S.scanIdx >= S.readings.length){ // a slow drawing (the 3D block) is made less often, so that the pulses, sound and buttons stay smooth
+      updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); const e = performance.now(); _drawAt = e + 2 * (e - _t); }
     S.unsaved = true; autosaveTick(); if(S.grid.on) gridBar();
     if(S.scanIdx >= S.readings.length && S.grid.on){ if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; } S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); gridLineDone(); }
     else if(S.scanIdx >= S.readings.length){
@@ -16462,7 +16507,7 @@ function repScale(x, l, y, w){
 }
 function repSectionImg(T){
   return repFig(700, 500, (x, W, H) => {
-    const l = 56, t = 44, r = 24, b = 70, A = repAxes(x, W, H, l, t, r, b), ins = A.gw * .14, path = () => { x.beginPath(); x.moveTo(l, t); x.lineTo(l + A.gw, t); x.lineTo(l + A.gw - ins, t + A.gh); x.lineTo(l + ins, t + A.gh); x.closePath(); };
+    const l = 56, t = 44, r = 24, b = 70, A = repAxes(x, W, H, l, t, r, b), path = () => shapePath(x, u => l + u * A.gw, v => t + v * A.gh);
     x.save(); path(); x.clip();
     const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellMeasured(u, v)) continue; x.fillStyle = ertColor(shownRho(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
     x.fillStyle = 'rgba(15,23,42,.45)'; repActive().forEach(d => x.fillRect(A.X(d.x) - .9, A.Z(d.z) - .9, 1.8, 1.8)); x.restore();
