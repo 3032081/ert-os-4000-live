@@ -17207,6 +17207,22 @@ const MCU_HUB = (() => {
     if(term) term.textContent = state.logs.join('\n');
     const cEl = document.getElementById('mcuCounters');
     if(cEl) cEl.textContent = `TX: ${state.txCount} | RX: ${state.rxCount}` + (state.latencyMs != null ? ` | Ping: ${state.latencyMs}ms` : '');
+    try{
+      const hud = document.getElementById('mcuSerialHud');
+      const pre = document.getElementById('mcuSerialPre');
+      const cnt = document.getElementById('mcuSerialCnt');
+      if(pre){
+        const rawLine = `[${_nowT()}] ${dir}: ${msg}`;
+        if(!window._mcuRawLines) window._mcuRawLines = [];
+        window._mcuRawLines.unshift(rawLine);
+        if(window._mcuRawLines.length > 60) window._mcuRawLines.length = 60;
+        pre.textContent = window._mcuRawLines.join('\n');
+      }
+      if(cnt) cnt.textContent = `TX:${state.txCount} | RX:${state.rxCount}` + (state.latencyMs != null ? ` | ${state.latencyMs}ms` : '');
+      if(hud && (dir === 'OPEN' || dir === 'RX' || dir === 'ALARM') && !hud._userClosed){
+        hud.style.display = 'flex';
+      }
+    }catch(_){}
   }
 
   // Called for every real byte received: only this makes a device count as connected
@@ -58206,6 +58222,18 @@ const L10N = (() => {
   return { tx, txt:tx, html, all, missing: l => Object.values(EN).filter(v => !Object.hasOwn(OTHER[l] || {}, v)) };
 })();
 </script>
+<div id="mcuSerialHud" style="display:none;position:fixed;bottom:118px;inset-inline-end:12px;width:min(420px,calc(100vw - 24px));max-height:220px;z-index:760;flex-direction:column;border-radius:11px;background:rgba(2,6,15,.94);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 28px rgba(0,0,0,.65);overflow:hidden;font-size:11px;direction:ltr">
+  <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(56,189,248,.35);flex:0 0 auto">
+    <b style="color:#fde047;font-size:11px;white-space:nowrap">💻 Serial Monitor</b>
+    <span id="mcuSerialCnt" class="mono" style="color:#86efac;font-size:10px;margin-inline-end:auto;white-space:nowrap">TX:0 | RX:0</span>
+    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('PING')">PING</button>
+    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('IDENT?')">IDENT</button>
+    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('READ?')">READ?</button>
+    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="window._mcuRawLines=[];const p=document.getElementById('mcuSerialPre');if(p)p.textContent='';">Clear</button>
+    <button type="button" class="btn btn-red" style="min-height:20px;padding:0 6px;font-size:10px" onclick="const h=document.getElementById('mcuSerialHud');if(h){h.style.display='none';h._userClosed=true;}">✕</button>
+  </div>
+  <pre id="mcuSerialPre" class="mono" style="margin:0;padding:6px 8px;flex:1 1 auto;overflow:auto;color:#e2e8f0;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#020612">Waiting for Arduino Serial TX/RX…</pre>
+</div>
 <div id="printReportHost"></div>
 </body>
 </html>
