@@ -18570,6 +18570,7 @@ const SND = (() => {
 <script src="manuals/book-operation.js"></script>
 <script src="manuals/book-academic-arrays.js"></script>
 <script src="manuals/book-software-catalogs.js"></script>
+<script src="manuals/book-external-catalogs-pro.js"></script>
 <script src="manuals/book-maintenance-hardware.js"></script>
 <script src="manuals/book-references.js"></script>
 <script>
@@ -19908,6 +19909,42 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     t:['برامج التحليلية المساعدة', 'Auxiliary Analysis Software'],
     s:['كتالوجاتنا + الكتالوجات الأصلية + روابط التحميل + مجلد التثبيت', 'Our catalogs, official manuals, downloads & local installer slot'],
     body: () => B.auxAnalysisSoftware(bookCtx())
+  });
+  if(typeof B.pygimliResipyCatalog === 'function') insertBeforeUpdates({
+    id:'cat_pygimli_resipy', icon:'🧪',
+    t:['كتالوج PyGIMLi / BERT و ResIPy', 'PyGIMLi / BERT & ResIPy Catalog'],
+    s:['العكس الرياضي مفتوح المصدر 2D/3D/IP + الروابط الأصلية', 'Open-source 2D/3D/IP FEM inversion + official links'],
+    body: () => B.pygimliResipyCatalog(bookCtx())
+  });
+  if(typeof B.simpegE4dCatalog === 'function') insertBeforeUpdates({
+    id:'cat_simpeg_e4d', icon:'⚛️',
+    t:['كتالوج SimPEG و E4D', 'SimPEG & E4D Catalog'],
+    s:['العكس متعدد الفيزياء والمراقبة الزمنية 4D + الروابط الأصلية', 'Multi-physics & HPC 4D time-lapse + official links'],
+    body: () => B.simpegE4dCatalog(bookCtx())
+  });
+  if(typeof B.earthImagerAarhusCatalog === 'function') insertBeforeUpdates({
+    id:'cat_earthimager_aarhus', icon:'📈',
+    t:['كتالوج EarthImager و Aarhus Workbench', 'EarthImager & Aarhus Workbench Catalog'],
+    s:['العكس الاحترافي 2D/3D وSCI/LCI + الروابط الأصلية', 'Commercial 2D/3D & SCI/LCI inversion + official links'],
+    body: () => B.earthImagerAarhusCatalog(bookCtx())
+  });
+  if(typeof B.voxlerParaViewCatalog === 'function') insertBeforeUpdates({
+    id:'cat_voxler_paraview', icon:'🧊',
+    t:['كتالوج Voxler و ParaView (مجسمات 3D)', 'Voxler & ParaView 3D Catalog'],
+    s:['الشبكات الحجمية وIsosurfaces والتقطيع 3D + الروابط الأصلية', 'Volumetric grids, Isosurfaces & slicing + official links'],
+    body: () => B.voxlerParaViewCatalog(bookCtx())
+  });
+  if(typeof B.qgisEarthCatalog === 'function') insertBeforeUpdates({
+    id:'cat_qgis_earth', icon:'🛰️',
+    t:['كتالوج QGIS و Google Earth Pro', 'QGIS & Google Earth Pro Catalog'],
+    s:['خرائط GIS والصور التاريخية وDEM وUTM + الروابط الأصلية', 'GIS cartography, historical imagery & UTM + official links'],
+    body: () => B.qgisEarthCatalog(bookCtx())
+  });
+  if(typeof B.dataLabCatalog === 'function') insertBeforeUpdates({
+    id:'cat_data_lab', icon:'🧮',
+    t:['كتالوج معمل البيانات (Excel/Python/MATLAB)', 'Data Lab Catalog (Excel/Python/MATLAB)'],
+    s:['فحص الجودة الإحصائي وأكواد التحليل + الروابط الأصلية', 'Statistical QC lab & ready scripts + official links'],
+    body: () => B.dataLabCatalog(bookCtx())
   });
   if(typeof B.references === 'function') insertBeforeUpdates({
     id:'references', icon:'🔗',
