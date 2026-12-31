@@ -17543,6 +17543,8 @@ const MCU_HUB = (() => {
       if(!opened) throw lastErr || new Error('تعذر فتح المنفذ التسلسلي');
     }
     state.serialPort = port;
+    // Explicitly assert DTR so Arduino Uno R3 (ATmega16U2) / CH340 USB-CDC starts forwarding RX/TX cleanly
+    try{ if(port.setSignals) await port.setSignals({ dataTerminalReady: true, requestToSend: false }); }catch(_){}
     state.serialWriter = port.writable ? port.writable.getWriter() : null;
     state.readActive = true;
     addLog('OPEN', `فتح منفذ تسلسلي ${baud}bps (${opts.dataBits}${opts.parity[0].toUpperCase()}${opts.stopBits})`);
