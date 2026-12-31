@@ -5562,12 +5562,23 @@ function startSurveyScan(){
   if(!S.scanElapsedMs) S.scanElapsedMs = 0;
   S._scanRunAt = Date.now();
   S.scanning = true; syncScanBtns(); _paintScanTimer();
-  setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
+  const _liveMcu = (typeof window.getOpMode === 'function' && window.getOpMode() === 'operational') && !!(window.MCU_HUB && typeof MCU_HUB.isConnected === 'function' && MCU_HUB.isConnected());
+  if(_liveMcu){
+    try{ if(window._mcuReadIv) clearInterval(window._mcuReadIv); }catch(_){}
+    try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){}
+    window._mcuReadIv = setInterval(() => {
+      if(!S.scanning || !window.MCU_HUB || !MCU_HUB.isConnected()){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; return; }
+      try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){}
+    }, 650);
+    setStatus('🟢 جاري المسح الحي عبر الميكروكنترولر (قراءة آمنة READ? — بدون حقن جهد عالٍ)...');
+  } else {
+    setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
+  }
 }
 function pauseSurveyScan(){
   if(S.scanning){
     if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
-    S.scanning = false; syncScanBtns(); _paintScanTimer(); saveLastSession();
+    S.scanning = false; if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; } syncScanBtns(); _paintScanTimer(); saveLastSession();
     setStatus(`⏸ تم الإيقاف المؤقت عند القراءة ${S.scanIdx}/${S.readings.length} — اضغط (▶ استئناف) للمتابعة`);
   } else if(S.checking){
     S.checking = false; syncScanBtns();
@@ -5579,7 +5590,7 @@ function pauseSurveyScan(){
 function resetSurveyScan(){
   if(S.grid.on){ gridRedoLine(); return; }
   stashUnsaved(); S.unsaved = false;
-  S.scanning = false; S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
+  S.scanning = false; if(window._mcuReadIv){ clearInterval(window._mcuReadIv); window._mcuReadIv = null; } S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
   syncScanBtns(); _paintScanTimer(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
 }
@@ -9563,7 +9574,11 @@ function openModal(id){
         </div>
         <div id="cfgOpModeMsg" style="font-size:11.5px;color:#cbd5e1;line-height:1.5">${isLiveOp
           ? (mcuOk
-              ? '✅ وضع التشغيل الكامل مفعّل والميكروكنترولر متصل. جميع قواعد الأمان مفعّلة (لا يُمسح FAULT_LATCHED تلقائياً).'
+              ? (() => {
+                  const st = MCU_HUB.getState ? MCU_HUB.getState() : {};
+                  const info = `${st.sn ? ` • <b class="mono" style="color:#7dd3fc">${st.sn}</b>` : ''} • TX:${st.tx||0} / RX:${st.rx||0}`;
+                  return `✅ وضع التشغيل الكامل مفعّل والميكروكنترولر متصل حيّاً${info}. جميع قواعد الأمان مفعّلة (لا يُمسح FAULT_LATCHED تلقائياً). <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-green" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="MCU_HUB.sendSafeCommand('READ?')">📥 قراءة حية (READ?)</button><button type="button" class="btn btn-sky" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="MCU_HUB.sendSafeCommand('STATUS?')">📊 الحالة (STATUS?)</button><button type="button" class="btn" style="min-height:28px;padding:2px 10px;font-size:11px" onclick="openModal('mcu')">🔌 الاتصالات</button></div>`;
+                })()
               : '⚠️ وضع التشغيل الكامل مفعّل لكن لم يتصل ميكروكنترولر ميداني بعد — تبقى القراءات غير المتصلة موسومة كمحاكاة حتى الاتصال الفعلي. <button type="button" class="btn btn-sky" style="min-height:24px;padding:1px 8px;font-size:10.5px;margin-inline-start:6px" onclick="openModal(\'mcu\')">🔌 فتح الاتصالات</button>')
           : 'يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.'}</div>
       </div>`;
@@ -17239,7 +17254,7 @@ const MCU_HUB = (() => {
     if(state.replied) return; state.replied = true;
     if(state.status === 'connected' && snOk()) nowLive();
   }
-  function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); updateSplashMcuStatus(); refreshModalIfOpen(); }
+  function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); updateSplashMcuStatus(); if(typeof S !== 'undefined' && S.openModalId === 'settings' && (S.settingsPage || 'home') === 'home' && typeof openModal === 'function') openModal('settings'); refreshModalIfOpen(); }
   // Safe passive receiver for arduino_ert4000.ino (DATA,arr,step,A,B,M,N,K,I_mA,dV_mV,RhoA,tag)
   let _rxLineBuf = '', _benchCount = 0;
   function ingestBenchLine(line){
@@ -18410,7 +18425,7 @@ const MCU_HUB = (() => {
     clearLogs: () => { state.logs = []; refreshModalIfOpen(); },
     getDiscovered: i => state.discovered[i],
     getInstalled: i => installed[i],
-    compatCheck, readSn, autoConnectSavedPort, updateSplashMcuStatus,
+    compatCheck, readSn, autoConnectSavedPort, updateSplashMcuStatus, isConnected: () => isLive(),
     getState: () => ({ status:state.status, live:isLive(), simulated:state.isSimulated, sn:state.mcuSn, tx:state.txCount, rx:state.rxCount, logs:[...state.logs] }),
     MODES, DRIVER_DB
   };
