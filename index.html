@@ -6063,19 +6063,55 @@ const REAL = (() => {
   return { fits, cur, source, begin, sync, done, at, beside, odd, targets, marks, caption, set, card, words, NOTE, WEAK, WAIT, isOn:() => on, use:v => { on = !!v; } }; // use = for this page only, not kept
 })();
 // Resistivity that the drawings show at a place of the section
-const _mcuFieldAt = (xN, zN) => {
+let _mcuGridKey = '', _mcuGridData = null;
+const _MCU_GW = 32, _MCU_GH = 16;
+const _buildMcuGrid = () => {
   const rs = S.readings, n = Math.min(S.scanIdx || 0, rs.length);
-  if(!n) return 100;
-  let sw = 0, sl = 0;
+  const key = `${n}:${rs.length}:${window._benchRev||0}`;
+  if(_mcuGridKey === key && _mcuGridData) return _mcuGridData;
+  _mcuGridKey = key;
+  const g = new Float32Array(_MCU_GW * _MCU_GH);
+  // Pre-extract valid readings once
+  const xs = [], zs = [], ls = [];
+  let minL = 99, maxL = -99;
   for(let i = 0; i < n; i++){
     const r = rs[i];
     if(!r || !r.src || !isFinite(r.rho) || r.rho <= 0) continue;
-    const dx = xN - (r.xN != null ? r.xN : 0.5);
-    const dz = (zN - (r.zN != null ? r.zN : 0.5)) * 1.4;
-    const w = 1 / (dx * dx + dz * dz + 0.012);
-    sw += w; sl += w * Math.log10(Math.max(0.5, r.rho));
+    const lv = Math.log10(Math.max(0.5, r.rho));
+    xs.push(r.xN != null ? r.xN : 0.5);
+    zs.push(r.zN != null ? r.zN : 0.5);
+    ls.push(lv);
+    if(lv < minL) minL = lv;
+    if(lv > maxL) maxL = lv;
   }
-  return sw > 0 ? Math.pow(10, sl / sw) : 100;
+  if(!ls.length){ g.fill(100); _mcuGridData = g; return g; }
+  // Fast constant-field shortcut (e.g. uniform 100 Ω·m bench reference)
+  if(maxL - minL < 0.002){ g.fill(Math.pow(10, ls[0])); _mcuGridData = g; return g; }
+  for(let j = 0; j < _MCU_GH; j++){
+    const zN = j / (_MCU_GH - 1);
+    for(let i = 0; i < _MCU_GW; i++){
+      const xN = i / (_MCU_GW - 1);
+      let sw = 0, sl = 0;
+      for(let k = 0; k < ls.length; k++){
+        const dx = xN - xs[k], dz = (zN - zs[k]) * 1.4;
+        const w = 1 / (dx * dx + dz * dz + 0.012);
+        sw += w; sl += w * ls[k];
+      }
+      g[j * _MCU_GW + i] = sw > 0 ? Math.pow(10, sl / sw) : 100;
+    }
+  }
+  _mcuGridData = g;
+  return g;
+};
+const _mcuFieldAt = (xN, zN) => {
+  const g = _buildMcuGrid();
+  const fx = Math.max(0, Math.min(_MCU_GW - 1.001, xN * (_MCU_GW - 1)));
+  const fz = Math.max(0, Math.min(_MCU_GH - 1.001, zN * (_MCU_GH - 1)));
+  const ix = fx | 0, iz = fz | 0, tx = fx - ix, tz = fz - iz;
+  const row0 = iz * _MCU_GW, row1 = row0 + _MCU_GW;
+  const v0 = g[row0 + ix] + (g[row0 + ix + 1] - g[row0 + ix]) * tx;
+  const v1 = g[row1 + ix] + (g[row1 + ix + 1] - g[row1 + ix]) * tx;
+  return v0 + (v1 - v0) * tz;
 };
 const _hasMcuData = () => (S.scanIdx > 0 && S.readings.length > 0 && !!S.readings[0]?.src);
 const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : (_hasMcuData() ? _mcuFieldAt(xN, zN) : evalSubsurface(xN, zN));
@@ -17371,6 +17407,7 @@ const MCU_HUB = (() => {
     const tag = (pts[11] || 'BENCH_SIM').trim();
     if(!isFinite(rhoA) || rhoA <= 0 || !isFinite(K)) return;
     _benchCount++;
+    window._benchRev = (window._benchRev || 0) + 1;
     window._mcuWaiting = false;
     try{
       if(typeof S !== 'undefined' && Array.isArray(S.readings)){
@@ -17385,10 +17422,15 @@ const MCU_HUB = (() => {
         if(lr) lr.textContent = rhoA.toFixed(1);
         if(lz && S.readings[step] && S.readings[step].z != null && typeof fmtD === 'function') lz.textContent = fmtD(S.readings[step].z);
         try{ if(typeof SND !== 'undefined' && SND.fx && SND.fx.elecStep) SND.fx.elecStep(false, Math.max(1, a), Math.max(1, Math.abs(b - a) || 1)); }catch(_){}
-        if(typeof updateQualityBar === 'function') updateQualityBar();
-        if(typeof drawAllMapLayers === 'function') drawAllMapLayers();
-        if(typeof drawMiniSection === 'function') drawMiniSection();
-        if(typeof refreshTomoViews === 'function') refreshTomoViews();
+        if(!window._mcuDrawRaf){
+          window._mcuDrawRaf = requestAnimationFrame(() => {
+            window._mcuDrawRaf = 0;
+            try{ if(typeof updateQualityBar === 'function') updateQualityBar(); }catch(_){}
+            try{ if(typeof drawAllMapLayers === 'function') drawAllMapLayers(); }catch(_){}
+            try{ if(typeof drawMiniSection === 'function') drawMiniSection(); }catch(_){}
+            try{ if(typeof refreshTomoViews === 'function') refreshTomoViews(); }catch(_){}
+          });
+        }
       }
     }catch(_){}
     setStatus(`📡 قراءة حية ${step+1}/${(typeof S!=='undefined'&&S.readings)?S.readings.length:0} [${tag}] • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
