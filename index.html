@@ -18571,6 +18571,8 @@ const SND = (() => {
 <script src="manuals/book-academic-arrays.js"></script>
 <script src="manuals/book-software-catalogs.js"></script>
 <script src="manuals/book-external-catalogs-pro.js"></script>
+<script src="manuals/book-university-atlas-labs.js"></script>
+<script src="manuals/book-world-classics.js"></script>
 <script src="manuals/book-maintenance-hardware.js"></script>
 <script src="manuals/book-references.js"></script>
 <script>
@@ -19946,6 +19948,43 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     s:['فحص الجودة الإحصائي وأكواد التحليل + الروابط الأصلية', 'Statistical QC lab & ready scripts + official links'],
     body: () => B.dataLabCatalog(bookCtx())
   });
+  if(typeof B.worldClassicsBook === 'function') insertBeforeUpdates({
+    id:'world_classics', icon:'🏛️',
+    t:['مجلدات العالم في الجيوفيزياء الكهربائية', 'World Classics in Electrical Geophysics'],
+    s:['14 مرجعاً وكتاباً دولياً بتصميمنا + الموقع الرسمي لكل كتاب', '14 global textbooks, our study editions & official sites'],
+    body: () => B.worldClassicsBook(bookCtx())
+  });
+  if(typeof B.learningPathsBook === 'function') insertBeforeUpdates({
+    id:'learning_paths', icon:'🧭',
+    t:['خرائط القراءة حسب المستوى', 'Guided Learning Paths'],
+    s:['مسار المبتدئ والمهندس والباحث الجامعي', 'Beginner, Engineer & Researcher tracks'],
+    body: () => B.learningPathsBook(bookCtx())
+  });
+  if(typeof B.universityLabsBook === 'function') insertBeforeUpdates({
+    id:'uni_labs', icon:'🎓',
+    t:['دراسات حالة وتجارب جامعية محلولة', 'Worked University Case Studies & Labs'],
+    s:['6 مشاريع تطبيقية + أسئلة امتحان عملي محلولة', '6 applied projects + solved exam problems'],
+    body: () => B.universityLabsBook(bookCtx())
+  });
+  if(typeof B.fieldFaultAtlasBook === 'function') insertBeforeUpdates({
+    id:'fault_atlas', icon:'🚨',
+    t:['أطلس أعطال الميدان والشذوذ المصوّر', 'Illustrated Field Fault & Anomaly Atlas'],
+    s:['لوحات SVG للمقارنة بين السليم والعطل (Rc/50Hz/أنبوب/قطبية)', 'SVG plates comparing normal vs fault curves'],
+    body: () => B.fieldFaultAtlasBook(bookCtx())
+  });
+  insertBeforeUpdates({
+    id:'calc_lab', icon:'🔢',
+    t:['الحاسبات الهندسية التفاعلية', 'Interactive Engineering Calculators'],
+    s:['حساب حي لـ K و ρa و Rc و I و Archie و Reciprocal %', 'Live calculators for K, ρa, Rc, I, Archie & Reciprocal %'],
+    body: () => T(`## الحاسبات الهندسية التفاعلية المباشرة
+عدّل القيم أدناه لحساب المعاملات الجيوفيزيائية فوراً داخل المكتبة:`, `## Live Interactive Engineering Calculators
+Edit values below for instant geophysical calculations inside the Library:`) + "\n" +
+    `@<div id="ertCalcLab" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:8px 0">` +
+    `<div style="padding:10px;border:1px solid rgba(56,189,248,.4);border-radius:10px;background:#050b18"><b style="color:#fde047">1) K & ρa (AM, BM, AN, BN, ΔV, I)</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0;font-size:11px"><label>AM (m)<input id="ck_am" type="number" step="0.5" value="10" oninput="window._ertCalc()"></label><label>BM (m)<input id="ck_bm" type="number" step="0.5" value="20" oninput="window._ertCalc()"></label><label>AN (m)<input id="ck_an" type="number" step="0.5" value="20" oninput="window._ertCalc()"></label><label>BN (m)<input id="ck_bn" type="number" step="0.5" value="10" oninput="window._ertCalc()"></label><label>ΔV (mV)<input id="ck_dv" type="number" step="1" value="48" oninput="window._ertCalc()"></label><label>I (mA)<input id="ck_i" type="number" step="1" value="30" oninput="window._ertCalc()"></label></div><div id="ck_out" class="mono" style="color:#4ade80;font-weight:800;font-size:12px"></div></div>` +
+    `<div style="padding:10px;border:1px solid rgba(56,189,248,.4);border-radius:10px;background:#050b18"><b style="color:#fde047">2) Rc & I = V / (R_A + R_B)</b><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:6px 0;font-size:11px"><label>ρ (Ω·m)<input id="cr_rho" type="number" step="10" value="100" oninput="window._ertCalc()"></label><label>L (m)<input id="cr_l" type="number" step="0.05" value="0.30" oninput="window._ertCalc()"></label><label>d (mm)<input id="cr_d" type="number" step="1" value="12" oninput="window._ertCalc()"></label><label>V (≤120V)<input id="cr_v" type="number" step="5" max="120" value="60" oninput="window._ertCalc()"></label></div><div id="cr_out" class="mono" style="color:#7dd3fc;font-weight:800;font-size:12px"></div></div>` +
+    `<div style="padding:10px;border:1px solid rgba(56,189,248,.4);border-radius:10px;background:#050b18"><b style="color:#fde047">3) Archie & Reciprocal QC %</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0;font-size:11px"><label>φ<input id="ca_phi" type="number" step="0.05" value="0.25" oninput="window._ertCalc()"></label><label>Sw<input id="ca_sw" type="number" step="0.05" value="1.0" oninput="window._ertCalc()"></label><label>ρw<input id="ca_rw" type="number" step="0.5" value="2" oninput="window._ertCalc()"></label><label>R_fwd<input id="cq_f" type="number" step="0.1" value="10.0" oninput="window._ertCalc()"></label><label>R_rec<input id="cq_r" type="number" step="0.1" value="10.2" oninput="window._ertCalc()"></label></div><div id="ca_out" class="mono" style="color:#fde68a;font-weight:800;font-size:12px"></div></div>` +
+    `</div>`
+  });
   if(typeof B.references === 'function') insertBeforeUpdates({
     id:'references', icon:'🔗',
     t:['كتيب المراجع', 'References'],
@@ -19960,11 +19999,42 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     const maps = (raw.match(/data-sens=/g) || []).length, words = raw.replace(/<svg[\s\S]*?<\/svg>/g, ' ').split(/\s+/).filter(Boolean).length; // the numbers inside a drawing are not words; a map takes about a third of a page
     return Math.max(2, pbs + Math.ceil(words / 260 + maps / 3));
   }
+  const _LIB_PKEY = 'ert_os_lib_progress_v1';
+  const _libProg = () => { try { return JSON.parse(localStorage.getItem(_LIB_PKEY) || '{"bm":[],"done":[]}'); } catch(_) { return { bm:[], done:[] }; } };
+  const _saveLibProg = p => { try { localStorage.setItem(_LIB_PKEY, JSON.stringify(p)); } catch(_) {} };
+  window._ertLibToggle = (kind, id) => {
+    const p = _libProg(), arr = p[kind] || (p[kind] = []);
+    const i = arr.indexOf(id); if(i >= 0) arr.splice(i, 1); else arr.push(id);
+    _saveLibProg(p); renderView();
+  };
+  window._ertCalc = () => {
+    const g = id => +(document.getElementById(id)?.value || 0);
+    const am=g("ck_am"), bm=g("ck_bm"), an=g("ck_an"), bn=g("ck_bn"), dv=g("ck_dv"), ii=g("ck_i");
+    const den = (am?1/am:0) - (bm?1/bm:0) - (an?1/an:0) + (bn?1/bn:0);
+    const K = Math.abs(den) > 1e-9 ? (2 * Math.PI / den) : 0;
+    const rhoA = ii ? K * (dv / ii) : 0;
+    const o1 = document.getElementById("ck_out");
+    if(o1) o1.textContent = `K = ${K.toFixed(2)} m | ρa = ${rhoA.toFixed(2)} Ω·m`;
+    const rho=g("cr_rho"), L=Math.max(0.01,g("cr_l")), dm=Math.max(0.001,g("cr_d")/1000), V=Math.min(120,Math.max(0,g("cr_v")));
+    const Rc = (rho / (2 * Math.PI * L)) * (Math.log(8 * L / dm) - 1);
+    const Imax = Rc > 0 ? (V / (2 * Rc)) * 1000 : 0;
+    const o2 = document.getElementById("cr_out");
+    if(o2) o2.textContent = `Rc ≈ ${Rc.toFixed(1)} Ω | I ≈ ${Imax.toFixed(1)} mA (≤120V)`;
+    const phi=Math.max(0.01,g("ca_phi")), sw=Math.max(0.01,g("ca_sw")), rw=Math.max(0.01,g("ca_rw"));
+    const rRock = rw / (phi * phi * sw * sw);
+    const rf=g("cq_f"), rr=g("cq_r"), avg=(Math.abs(rf)+Math.abs(rr))/2 || 1;
+    const rErr = Math.abs(rf - rr) / avg * 100;
+    const o3 = document.getElementById("ca_out");
+    if(o3) o3.textContent = `Archie ρ ≈ ${rRock.toFixed(1)} Ω·m | Recip = ${rErr.toFixed(2)}% ${rErr<2?"(✅)":rErr<5?"(OK)":"(⚠)"}`;
+  };
   const render = (d, indexed = true) => {
     const n = NOTE[(document.documentElement.lang || '').slice(0, 2)];
     const raw = d.body();
     const pages = estPages(raw);
-    return `<div class="lib-hero"><h2>${d.icon || '📘'} ${esc(pick(d, 't'))} <span style="font-size:12px;color:#7dd3fc;font-weight:700">(${T(`~${pages} صفحة A4`, `~${pages} A4 pages`)})</span></h2><p>${esc(pick(d, 's'))}</p><p class="lib-sim">${SIM()}</p>${n ? `<p>${n}</p>` : ''}</div>` + md(raw, d.id, indexed);
+    const _lp = _libProg(), _isBm = _lp.bm.includes(d.id), _isDn = _lp.done.includes(d.id);
+    const _progBar = indexed ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn ${_isBm?'btn-gold':''}" style="min-height:24px;padding:1px 8px;font-size:11px" onclick="window._ertLibToggle('bm','${d.id}')">${_isBm?'⭐ ':'☆ '}${T('علامة مرجعية','Bookmark')}</button><button type="button" class="btn ${_isDn?'btn-green':''}" style="min-height:24px;padding:1px 8px;font-size:11px" onclick="window._ertLibToggle('done','${d.id}')">${_isDn?'✅ ':'☐ '}${T('أكملت الكتاب','Mark Complete')}</button><span class="mono" style="font-size:11px;color:#94a3b8;align-self:center">${_lp.done.length} / ${docs.length}</span></div>` : '';
+    if(d.id === 'calc_lab') setTimeout(() => { try{ window._ertCalc(); }catch(_){} }, 30);
+    return `<div class="lib-hero"><h2>${d.icon || '📘'} ${esc(pick(d, 't'))} <span style="font-size:12px;color:#7dd3fc;font-weight:700">(${T(`~${pages} صفحة A4`, `~${pages} A4 pages`)})</span></h2><p>${esc(pick(d, 's'))}</p><p class="lib-sim">${SIM()}</p>${n ? `<p>${n}</p>` : ''}${_progBar}</div>` + md(raw, d.id, indexed);
   };
   // register({ id, icon, t:[Arabic, English], s:[…], body:() => text }) adds a booklet or replaces one; it appears in the list, search, print and download
   function register(d){ if(!d || !d.id || !d.t || typeof d.body !== 'function') return; const i = docs.findIndex(x => x.id === d.id); if(i >= 0) docs[i] = d; else docs.splice(docs.length - 1, 0, d); }
@@ -19985,7 +20055,7 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   .lib-sec{margin:0 0 16px}.lib-sec h3{margin:0 0 6px;color:#075985;font-size:16px;break-after:avoid}.lib-h4{color:#0f172a!important;border-bottom:1px solid #cbd5e1!important;font-size:14.5px;margin:12px 0 6px;break-after:avoid}.lib-sec p{margin:5px 0}.lib-sec li{margin-bottom:4px}.lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",serif;font-size:15px;background:#fefce8;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;margin:7px 0;break-inside:avoid}
   .lib-svg{width:100%;max-width:440px;height:100px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-svg.ert-plate-svg{max-width:100%!important;height:auto!important}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
   .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}.lib-toc{border:1px solid;border-radius:9px;padding:10px 14px;margin-bottom:14px}.lib-toc>ul{list-style:none;padding:0;margin:6px 0;columns:300px 2;column-gap:24px}.lib-toc li{overflow-wrap:anywhere;font-weight:700}.lib-toc li li{break-inside:avoid;font-weight:400}.lib-toc ul ul{list-style:circle;padding-inline-start:22px;margin:0}.lib-more summary{display:none}.lib-toc a{text-decoration:none}.lib-back{font-size:12px}@media print{.lib-back{display:none}}.lib-toc a,.lib-back{color:#075985}.lib-ref{border:1px solid #cbd5e1;border-radius:6px;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-ref p{margin:2px 0}.lib-ref-by,.lib-ref-u{color:#475569;font-size:11.5px}.lib-ref-u{overflow-wrap:anywhere;text-align:left}.lib-ref-go a{color:#0369a1}code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}button{display:none!important}@page{size:A4;margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
-</style></head><body><div class="wrap"><h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>${one ? '' : `<ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d).replaceAll('<details class="lib-more">', '<details class="lib-more" open>')}</section>`).join('')}</div></body></html>`;
+</style></head><body><div class="wrap">${one ? `<h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>` : `<div style="text-align:center;padding:80px 24px 60px;border:3px double #0369a1;border-radius:12px;margin-bottom:28px;break-after:page;page-break-after:always"><div style="font-size:13px;letter-spacing:2px;color:#0369a1;font-weight:800">NORTH NAVIGER P • ERT PRO AI 4000</div><h1 style="font-size:32px;margin:18px 0 10px;color:#0f172a">${esc(title)}</h1><div style="font-size:15px;color:#334155;margin-bottom:24px">${T('موسوعة جامعية مرجعية ومصوّرة — ' + L.length + ' كتاباً', 'University Reference Encyclopedia — ' + L.length + ' Volumes')}</div><div style="display:inline-block;padding:8px 18px;border:1px solid #cbd5e1;border-radius:999px;font-size:13px;color:#475569">${date}</div><p style="margin-top:42px;color:#b91c1c;font-size:12px;font-weight:700">${SIM()}</p></div><h2>${T('فهرس الموسوعة الكامل', 'Master Table of Contents')}</h2><ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d).replaceAll('<details class="lib-more">', '<details class="lib-more" open>')}</section>`).join('')}</div></body></html>`;
   }
   const fileOf = (one, ext) => `ERT_4000_${one ? 'Manual_' + activeId : 'Complete_Library'}_${isAr() ? 'AR' : 'EN'}.${ext}`;
   function downloadHtml(one){ dl(fileOf(one, 'html'), buildPrintableHtml(one)); setStatus('📥 تم تنزيل الملف'); }
