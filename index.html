@@ -1995,7 +1995,8 @@ const SCR = (() => {
         <span id="rhoRangeTxt" class="mono" style="color:#7dd3fc">16 – 4600 Ω·m</span>
       </div>
       <span id="calReadout" class="mono" style="color:#fef08a;font-size:11.5px;font-weight:700;background:rgba(15,27,52,.92);padding:2px 8px;border-radius:6px;border:1px solid rgba(251,191,36,.45)">X: — | Z: —</span>
-      <div style="display:flex;gap:6px" class="mono">
+      <div style="display:flex;gap:6px;align-items:center" class="mono">
+        <button type="button" id="btnSerialHudTog" onclick="window._toggleMcuSerialHud && window._toggleMcuSerialHud()" class="btn" style="min-height:22px;height:22px;padding:0 7px;font-size:10.5px;border-color:rgba(56,189,248,.6);color:#7dd3fc;white-space:nowrap" title="إظهار / إخفاء نافذة Serial Monitor">💻 Serial</button>
         <span id="ftRms" class="badge b-err">نسبة الخطأ RMS: 1.9%</span>
         <span id="ftQual" class="badge b-qual">جودة الفحص: 94% (ممتاز)</span>
       </div>
@@ -9581,6 +9582,7 @@ function openModal(id){
                 })()
               : '⚠️ وضع التشغيل الكامل مفعّل لكن لم يتصل ميكروكنترولر ميداني بعد — تبقى القراءات غير المتصلة موسومة كمحاكاة حتى الاتصال الفعلي. <button type="button" class="btn btn-sky" style="min-height:24px;padding:1px 8px;font-size:10.5px;margin-inline-start:6px" onclick="openModal(\'mcu\')">🔌 فتح الاتصالات</button>')
           : 'يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.'}</div>
+        <div id="mcuLiveLine" class="mono" dir="ltr" style="height:22px;line-height:20px;padding:0 8px;border-radius:6px;background:#020612;border:1px solid rgba(56,189,248,.35);color:#7dd3fc;font-size:10.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:0 0 22px">${(window._mcuRawLines && window._mcuRawLines[0]) ? String(window._mcuRawLines[0]).replace(/</g,'&lt;') : 'Serial: waiting for TX/RX…'}</div>
       </div>`;
       const _hubCard = (go, ico, ttl, sub, col) => `<button type="button" ${go==='surveyLesson'?'data-help-key="surveyMethods"':''} onclick="openSettings('${go}')" style="--c:${col}"><span>${ico}</span><b>${ttl}</b><small>${sub}</small></button>`;
       b.innerHTML = opBar + `<div class="hub">
@@ -17241,8 +17243,9 @@ const MCU_HUB = (() => {
         pre.textContent = window._mcuRawLines.join('\n');
       }
       if(cnt) cnt.textContent = `TX:${state.txCount} | RX:${state.rxCount}` + (state.latencyMs != null ? ` | ${state.latencyMs}ms` : '');
-      if(hud && (dir === 'OPEN' || dir === 'RX' || dir === 'ALARM') && !hud._userClosed){
-        hud.style.display = 'flex';
+      const liveEl = document.getElementById('mcuLiveLine');
+      if(liveEl && window._mcuRawLines && window._mcuRawLines[0]){
+        liveEl.textContent = window._mcuRawLines[0];
       }
     }catch(_){}
   }
@@ -58384,15 +58387,15 @@ const L10N = (() => {
   return { tx, txt:tx, html, all, missing: l => Object.values(EN).filter(v => !Object.hasOwn(OTHER[l] || {}, v)) };
 })();
 </script>
-<div id="mcuSerialHud" style="display:none;position:fixed;bottom:118px;inset-inline-end:12px;width:min(420px,calc(100vw - 24px));min-width:260px;min-height:90px;height:190px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 80px);resize:both;z-index:760;flex-direction:column;border-radius:11px;background:rgba(2,6,15,.94);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 28px rgba(0,0,0,.65);overflow:hidden;font-size:11px;direction:ltr">
+<div id="mcuSerialHud" style="display:none;position:fixed;bottom:86px;inset-inline-end:12px;width:min(340px,calc(100vw - 20px));min-width:220px;min-height:76px;height:150px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 80px);resize:both;z-index:760;flex-direction:column;border-radius:10px;background:rgba(2,6,15,.94);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 28px rgba(0,0,0,.65);overflow:hidden;font-size:10.5px;direction:ltr">
   <div id="mcuSerialHdr" style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(56,189,248,.35);flex:0 0 auto;cursor:grab;user-select:none;touch-action:none">
     <b style="color:#fde047;font-size:11px;white-space:nowrap">⠿ 💻 Serial Monitor</b>
     <span id="mcuSerialCnt" class="mono" style="color:#86efac;font-size:10px;margin-inline-end:auto;white-space:nowrap">TX:0 | RX:0</span>
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('PING')">PING</button>
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('IDENT?')">IDENT</button>
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('READ?')">READ?</button>
-    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="window._mcuRawLines=[];const p=document.getElementById('mcuSerialPre');if(p)p.textContent='';">Clear</button>
-    <button type="button" class="btn btn-red" style="min-height:20px;padding:0 6px;font-size:10px" onclick="const h=document.getElementById('mcuSerialHud');if(h){h.style.display='none';h._userClosed=true;}">✕</button>
+    <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="window._mcuRawLines=[];const p=document.getElementById('mcuSerialPre');if(p)p.textContent='';const l=document.getElementById('mcuLiveLine');if(l)l.textContent='Serial: cleared';">Clear</button>
+    <button type="button" class="btn btn-red" style="min-height:20px;padding:0 6px;font-size:10px" onclick="const h=document.getElementById('mcuSerialHud');if(h){h.style.display='none';h._userClosed=true;}const b=document.getElementById('btnSerialHudTog');if(b)b.classList.remove('on');">✕</button>
   </div>
   <pre id="mcuSerialPre" class="mono" style="margin:0;padding:6px 8px;flex:1 1 auto;overflow:auto;color:#e2e8f0;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#020612">Waiting for Arduino Serial TX/RX…</pre>
 </div>
@@ -58430,6 +58433,17 @@ const L10N = (() => {
     const r = hud.getBoundingClientRect();
     try{ localStorage.setItem(K, JSON.stringify({ x:Math.round(r.left), y:Math.round(r.top) })); }catch(_){}
   });
+  window._toggleMcuSerialHud = () => {
+    const isOpen = hud.style.display === 'flex';
+    hud.style.display = isOpen ? 'none' : 'flex';
+    hud._userClosed = isOpen;
+    const btn = document.getElementById('btnSerialHudTog');
+    if(btn) btn.classList.toggle('on', !isOpen);
+    if(!isOpen){
+      const r = hud.getBoundingClientRect();
+      if(hud.style.left) place(r.left, r.top);
+    }
+  };
   window.addEventListener('resize', () => {
     if(hud.style.left){ const r = hud.getBoundingClientRect(); place(r.left, r.top); }
   });
