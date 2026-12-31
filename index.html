@@ -5574,14 +5574,23 @@ function startSurveyScan(){
     // Exact drift-corrected shot period locked to user's configured S.tonMs (never jittery double-ticks!)
     const _stepMs = Math.max(450, Math.round(S.tonMs || 500));
     const _rxWaitMax = Math.round(_stepMs * 0.7);
-    const _stopMcuLoop = () => {
+    const _stopMcuLoop = (faultMsg) => {
       if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
       window._mcuScanActive = false;
       window._mcuWaiting = false;
+      if(faultMsg){
+        if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
+        S.scanning = false;
+        S.fsm = 'FAULT_LATCHED';
+        try{ if(typeof syncScanBtns === 'function') syncScanBtns(); }catch(_){}
+        try{ if(typeof _paintScanTimer === 'function') _paintScanTimer(); }catch(_){}
+        try{ if(typeof SND !== 'undefined' && SND.fx && SND.fx.err) SND.fx.err(); }catch(_){}
+        setStatus(faultMsg);
+      }
     };
-    let _t0 = 0, _shot = 0;
-    const _scheduleNext = () => {
-      if(!S.scanning || !window._mcuScanActive || !window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop(); return; }
+    const _scheduleNext = (waitMs) => {
+      if(!S.scanning || !window._mcuScanActive){ _stopMcuLoop(); return; }
+      if(!window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop('🛑 عطل اتصال: انقطع اتصال الجهاز أثناء الفحص — توقف المسح وقُفل النظام (FAULT_LATCHED)'); return; }
       if(S.readings && S.readings.length && S.scanIdx >= S.readings.length){
         _stopMcuLoop();
         if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
@@ -5589,21 +5598,20 @@ function startSurveyScan(){
         setStatus(`✅ اكتمل المسح الحي بالكامل (${S.readings.length}/${S.readings.length} • زمن كل حقنة ${_stepMs}ms)`);
         return;
       }
-      const nextDue = _t0 + (_shot * _stepMs);
-      const waitMs = Math.max(0, nextDue - performance.now());
       window._mcuReadIv = setTimeout(async () => {
-        if(!S.scanning || !window._mcuScanActive || !window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop(); return; }
-        // Send READ? and wait for reply with safe non-blocking timeout so one dropped line never freezes the scan
+        if(!S.scanning || !window._mcuScanActive){ _stopMcuLoop(); return; }
+        if(!window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop('🛑 عطل اتصال: انقطع اتصال الجهاز أثناء الفحص — توقف المسح وقُفل النظام (FAULT_LATCHED)'); return; }
+        // No catch-up bursts: measure exact per-shot elapsed time and always sleep the smooth remainder
         window._mcuWaiting = true;
         const _txAt = performance.now();
         try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){ window._mcuWaiting = false; }
         while(window._mcuWaiting && S.scanning && (performance.now() - _txAt) < _rxWaitMax){
-          await new Promise(r => setTimeout(r, 15));
+          await new Promise(r => setTimeout(r, 12));
         }
         window._mcuWaiting = false;
-        _shot++;
-        _scheduleNext();
-      }, waitMs);
+        const _spent = performance.now() - _txAt;
+        _scheduleNext(Math.max(Math.round(_stepMs * 0.65), Math.round(_stepMs - _spent)));
+      }, Math.max(0, waitMs));
     };
     (async () => {
       if(S.scanIdx === 0 && typeof MCU_HUB.syncBenchGeometry === 'function'){
@@ -5611,9 +5619,7 @@ function startSurveyScan(){
         await new Promise(r => setTimeout(r, 180));
       }
       if(!S.scanning) return;
-      _t0 = performance.now();
-      _shot = 0;
-      _scheduleNext();
+      _scheduleNext(0);
     })();
     setStatus(`🟢 جاري المسح الحي (${_arrKey} • ${S.count||16} قطب • زمن ثابت ${_stepMs}ms لكل حقنة)`);
   } else {
@@ -17567,14 +17573,32 @@ const MCU_HUB = (() => {
     try{ if(state.bleDevice && state.bleDevice.gatt?.connected){ state.bleDevice.gatt.disconnect(); } }catch(_){}
     try{ if(state.ws){ state.ws.close(); } }catch(_){}
     state.serialPort = state.serialReader = state.serialWriter = state.usbDevice = state.hidDevice = state.bleDevice = state.bleTxChar = state.ws = null;
-    if(state.activeDevice) addLog('SYS', `تم فصل الاتصال عن ${state.activeDevice.name}`);
+    const _wasLiveScan = typeof S !== 'undefined' && S.scanning && (window._mcuScanActive || (typeof window.getOpMode === 'function' && window.getOpMode() === 'operational'));
+    if(_wasLiveScan){
+      if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
+      window._mcuScanActive = false;
+      window._mcuWaiting = false;
+      if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
+      S.scanning = false;
+      S.fsm = 'FAULT_LATCHED';
+      try{ if(typeof syncScanBtns === 'function') syncScanBtns(); }catch(_){}
+      try{ if(typeof _paintScanTimer === 'function') _paintScanTimer(); }catch(_){}
+      try{ if(typeof SND !== 'undefined' && SND.fx && SND.fx.err) SND.fx.err(); }catch(_){}
+      addLog('ALARM', '🛑 عطل: تم فصل الجهاز أثناء الفحص — تم إيقاف المسح وقفل النظام (FAULT_LATCHED)');
+    } else if(state.activeDevice){
+      addLog('SYS', `تم فصل الاتصال عن ${state.activeDevice.name}`);
+    }
     clearTimeout(state.snAsk); state.mcuSn = state.rxBuf = '';
     state.status = 'disconnected';
     state.activeDevice = null;
     state.isSimulated = false;
     state.latencyMs = null;
+    try{ updateSplashMcuStatus(); }catch(_){}
+    if(typeof S !== 'undefined' && S.openModalId === 'settings' && (S.settingsPage || 'home') === 'home' && typeof openModal === 'function'){
+      try{ openModal('settings'); }catch(_){}
+    }
     refreshModalIfOpen();
-    setStatus('🔌 تم فصل اتصال الميكروكنترولر');
+    setStatus(_wasLiveScan ? '🛑 عطل اتصال: تم فصل الجهاز أثناء الفحص — توقف المسح وقُفل النظام (FAULT_LATCHED)' : '🔌 تم فصل اتصال الجهاز');
   }
 
   async function runAutoInstallPipeline(dev, liveConnectFn){
@@ -18574,8 +18598,8 @@ const MCU_HUB = (() => {
         setTimeout(() => { autoConnectSavedPort('hotplug'); }, 600);
       });
       navigator.serial.addEventListener('disconnect', () => {
-        if(state.serialPort){ disconnect(); }
-        updateSplashMcuStatus();
+        if(state.serialPort || (typeof S !== 'undefined' && S.scanning && window._mcuScanActive)){ disconnect(); }
+        else { updateSplashMcuStatus(); }
       });
     }
   }catch(_){}
