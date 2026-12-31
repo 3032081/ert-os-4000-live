@@ -17458,17 +17458,7 @@ const MCU_HUB = (() => {
     state.readActive = true;
     addLog('OPEN', `فتح منفذ تسلسلي ${baud}bps (${opts.dataBits}${opts.parity[0].toUpperCase()}${opts.stopBits})`);
 
-    // Protocol-specific safe handshake
-    if(dev.mode === 'can'){
-      for(const f of buildSlcanInitFrames()) await sendRawText(f);
-    } else if(dev.mode === 'rs485'){
-      const frame = buildModbusRtuFrame(parseInt(cfg.rs485SlaveId,10)||1, 0x03, 0x00, 0x00, 0x00, 0x02);
-      await sendRawBytes(frame);
-    } else {
-      await sendRawText('IDENT?\r\n');
-    }
-
-    // Background reader loop
+    // Start background reader loop BEFORE handshake so early boot/reply bytes are never missed
     (async () => {
       try{
         const reader = port.readable.getReader();
@@ -17488,6 +17478,21 @@ const MCU_HUB = (() => {
         if(state.readActive) addLog('WARN', `توقف الاستقبال التسلسلي: ${e.message || e}`);
       }
     })();
+
+    // Protocol-specific safe READ_ONLY handshake (with 2s retry for Arduino DTR auto-reset)
+    const sendHello = async () => {
+      if(!state.readActive || state.serialPort !== port) return;
+      if(dev.mode === 'can'){
+        for(const f of buildSlcanInitFrames()) await sendRawText(f);
+      } else if(dev.mode === 'rs485'){
+        const frame = buildModbusRtuFrame(parseInt(cfg.rs485SlaveId,10)||1, 0x03, 0x00, 0x00, 0x00, 0x02);
+        await sendRawBytes(frame);
+      } else {
+        await sendRawText('IDENT?\r\n');
+      }
+    };
+    await sendHello();
+    setTimeout(() => { if(state.readActive && state.serialPort === port && !state.replied) sendHello(); }, 2000);
     return true;
   }
 
