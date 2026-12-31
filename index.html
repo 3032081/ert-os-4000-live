@@ -6861,6 +6861,11 @@ function arrayShape(){
   const out = T.map(([z, a, b]) => { lo = Math.min(lo, Math.max(e0, a - half)); hi = Math.max(hi, Math.min(e1, b + half)); return [z, lo, hi]; }).reverse();
   if(!out.length) return _shape = [[0, 0, 1], [1, 0, 1]];
   out.unshift([0, Math.min(e0, out[0][1]), Math.max(e1, out[0][2])]);
+  // Arrays that move by two or four electrodes at some depths leave out the last places of one side: the edge had steps there and was not the same on both sides.
+  // Each edge is now the tight line round the ends of all depths (never narrower than the readings)
+  const edge = (c, sg) => { const h = []; out.forEach(q => { while(h.length > 1){ const [z1, v1] = h[h.length - 2], [z2, v2] = h[h.length - 1]; if(sg * ((v2 - v1) * (q[0] - z1) - (q[c] - v1) * (z2 - z1)) <= 0) h.pop(); else break; } h.push([q[0], q[c]]); });
+    let i = 1; return out.map(q => { while(i < h.length - 1 && h[i][0] < q[0]) i++; const a = h[Math.max(0, i - 1)], b = h[Math.min(i, h.length - 1)]; return b[0] > a[0] ? a[1] + (b[1] - a[1]) * (q[0] - a[0]) / (b[0] - a[0]) : b[1]; }); };
+  const L1 = edge(1, -1), R1 = edge(2, 1); out.forEach((q, i) => { q[1] = L1[i]; q[2] = R1[i]; });
   _shapeOf = S.readings; return _shape = out;
 }
 // «المخطط كامل»: the drawing fills the whole line down to the chosen depth. The readings still end at arrayShape(), which then stands in it as a dashed line; targets come from inside it only.
@@ -7074,7 +7079,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(pl, ys); ctx.lineTo(pl+gw, ys); ctx.stroke(); ctx.setLineDash([]);
   // Frame of the ground this array reaches + top electrode ticks
-  ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(212,175,55,0.34)'; ctx.lineWidth = 1.4; // half transparent (owner, 21:40)
   frame(); ctx.stroke();
   if(S.fullBlock){ ctx.setLineDash([6,4]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; shapePath(ctx, x => pl + x * gw, z => pt + z * gh, arrayShape()); ctx.stroke(); ctx.setLineDash([]); }
   for(let i=0; i<S.count; i++){
