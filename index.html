@@ -5579,8 +5579,7 @@ function startSurveyScan(){
       window._mcuScanActive = false;
       window._mcuWaiting = false;
     };
-    let _t0 = 0, _shot = 0;
-    const _scheduleNext = () => {
+    const _scheduleNext = (waitMs) => {
       if(!S.scanning || !window._mcuScanActive || !window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop(); return; }
       if(S.readings && S.readings.length && S.scanIdx >= S.readings.length){
         _stopMcuLoop();
@@ -5589,21 +5588,19 @@ function startSurveyScan(){
         setStatus(`✅ اكتمل المسح الحي بالكامل (${S.readings.length}/${S.readings.length} • زمن كل حقنة ${_stepMs}ms)`);
         return;
       }
-      const nextDue = _t0 + (_shot * _stepMs);
-      const waitMs = Math.max(0, nextDue - performance.now());
       window._mcuReadIv = setTimeout(async () => {
         if(!S.scanning || !window._mcuScanActive || !window.MCU_HUB || !MCU_HUB.isConnected()){ _stopMcuLoop(); return; }
-        // Send READ? and wait for reply with safe non-blocking timeout so one dropped line never freezes the scan
+        // No catch-up bursts: measure exact per-shot elapsed time and always sleep the smooth remainder
         window._mcuWaiting = true;
         const _txAt = performance.now();
         try{ MCU_HUB.sendSafeCommand('READ?'); }catch(_){ window._mcuWaiting = false; }
         while(window._mcuWaiting && S.scanning && (performance.now() - _txAt) < _rxWaitMax){
-          await new Promise(r => setTimeout(r, 15));
+          await new Promise(r => setTimeout(r, 12));
         }
         window._mcuWaiting = false;
-        _shot++;
-        _scheduleNext();
-      }, waitMs);
+        const _spent = performance.now() - _txAt;
+        _scheduleNext(Math.max(Math.round(_stepMs * 0.65), Math.round(_stepMs - _spent)));
+      }, Math.max(0, waitMs));
     };
     (async () => {
       if(S.scanIdx === 0 && typeof MCU_HUB.syncBenchGeometry === 'function'){
@@ -5611,9 +5608,7 @@ function startSurveyScan(){
         await new Promise(r => setTimeout(r, 180));
       }
       if(!S.scanning) return;
-      _t0 = performance.now();
-      _shot = 0;
-      _scheduleNext();
+      _scheduleNext(0);
     })();
     setStatus(`🟢 جاري المسح الحي (${_arrKey} • ${S.count||16} قطب • زمن ثابت ${_stepMs}ms لكل حقنة)`);
   } else {
