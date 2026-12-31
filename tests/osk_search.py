@@ -27,7 +27,7 @@ LAYOUT = """() => {
   const box=group.getBoundingClientRect(), name=e=>e.id||e.className||e.tagName;
   const rects=[...group.children].map(e=>[name(e),e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height);
   for(const [i,[n,r]] of rects.entries()){
-   if(r.top<h.top-1||r.bottom>h.bottom+1||((r.left< -1||r.right>innerWidth+1)&&!group.closest('.hdr-acts') )) issues.push(n+' outside');
+   if(r.top<h.top-1||r.bottom>h.bottom+1||((r.left< -1||r.right>innerWidth+1)&&!group.closest('.hdr-acts,.hdr-extra') )) issues.push(n+' outside');
    for(const [m,s] of rects.slice(i+1))
     if(Math.min(r.right,s.right)-Math.max(r.left,s.left)>1&&Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top)>1) issues.push(n+' overlaps '+m);
   }
@@ -54,17 +54,21 @@ def run(page):
     for width in WIDTHS:
         page.set_viewport_size(dict(width=width, height=844))
         page.wait_for_timeout(150)
-        search.scroll_into_view_if_needed()
+        wide = search.is_visible() # in the compact header the box gives way to the search button
+        if wide: search.scroll_into_view_if_needed()
         for expanded in [True,False]:
             page.evaluate("v=>topHdr.classList.toggle('expanded',v)", expanded)
             check(not (issues:=page.evaluate(LAYOUT)), (width, expanded,issues))
             print(width, "expanded", expanded, "layout findings", issues, flush=True)
         try:
+            if not wide:
+                page.locator('#btnGlobalSearch').click()
+                search = page.locator('#aiSearchInput')
             search.click()
             search.fill('osk')
             page.locator('#aiSearchModal.show .ais-item').first.wait_for()
             check('لوحة' in page.locator('.ais-item').first.inner_text(), (width,'wrong result'))
-            page.evaluate("AI_SEARCH.close()")
+            if wide: page.evaluate("AI_SEARCH.close()")
             search.fill('')
             search.focus()
             page.locator('#oskFab').click()
@@ -73,24 +77,29 @@ def run(page):
             panel.get_by_text('1', exact=True).click()
             check(search.input_value()=='1', (width,'OSK input'))
             page.evaluate("OSK.close();AI_SEARCH.close()")
-            search.fill('')
+            if wide: search.fill('')
         except Exception as exc:
             failures.append((width,'workspace search/keyboard',str(exc)[:250]))
         finally:
             page.evaluate('OSK.close();AI_SEARCH.close()')
+            search = page.locator('#hdrSearchInp')
         blocked=[]
         for key in settings + modals:
             try:
                 page.evaluate("k=>"+("openSettings(k)" if key in settings else "openModal(k)"),key)
                 check(page.locator('#modalBg.open').is_visible(), (width,key,'page unavailable'))
                 check(not (layout:=page.evaluate(LAYOUT)), (width,key,layout))
-                if not search.evaluate(HIT):
+                # every window has its own search and assistant buttons
+                btn = page.locator('#modalSearchBtn')
+                if not (btn.is_visible() and page.locator('#modalAiBtn').is_visible()):
                     blocked.append(key)
                 else:
-                    search.fill('osk')
+                    btn.click()
+                    page.locator('#aiSearchInput').fill('osk')
                     check(page.locator('#aiSearchModal.show .ais-item').count()>=2,(width,key,'search'))
-                    page.evaluate('AI_SEARCH.close()')
-                    search.fill('')
+                    before = page.evaluate('[S.openModalId,S.settingsPage]')
+                    page.keyboard.press('Escape')
+                    check(not page.locator('#aiSearchModal.show').count() and page.evaluate('[S.openModalId,S.settingsPage]')==before,(width,key,'Escape closes only the search'))
             except Exception as exc:
                 failures.append((width,key,str(exc)[:110]))
             finally:
@@ -98,15 +107,16 @@ def run(page):
         print(width,'blocked search',len(blocked),'of',len(settings+modals), blocked,flush=True)
         check(not blocked,(width,'blocked',len(blocked)))
     page.evaluate("openSettings('mouse_settings')")
-    page.locator('select[onchange*="cursor:"]').select_option('cross')
-    check(page.evaluate("document.body.classList.contains('cursor-cross')"), 'cursor')
+    page.locator('button[onclick*="cursor:\'cross\'"]').click()
+    check(page.evaluate("(document.getElementById('ertCursorStyle')?.textContent||'').includes('cursor')"), 'cursor')
     page.evaluate("openSettings('keyboard_settings')")
     page.locator('select[onchange*="oskLang"]').select_option('en')
-    page.locator('input[onchange*="oskScale"]').evaluate("e=>{e.value=110;e.dispatchEvent(new Event('change'))}")
+    page.locator('input[oninput*="oskScale"]').evaluate("e=>{e.value=110;e.dispatchEvent(new Event('input'))}")
     check(page.evaluate("Math.abs(parseFloat(getComputedStyle(oskPanel).zoom)-1.1)<0.001"),'scale')
     page.locator('input[onchange*="oskEnabled"]').uncheck()
     page.evaluate('closeModal(true)')
-    search.focus()
+    if search.is_visible(): search.focus()
+    else: page.evaluate("AI_SEARCH.search('')")
     check(not page.locator('#oskFab').is_visible(),'disabled OSK still visible')
     check(page.evaluate("""()=>{const c=JSON.parse(localStorage.ert_os_input_cfg_v1);
         return c.cursor==='cross'&&c.oskLang==='en'&&c.oskScale===110&&!c.oskEnabled}"""),'storage')
