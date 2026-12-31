@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, session, ipcMain, globalShortcut } = require('electron');
+const { app, BrowserWindow, shell, session, ipcMain, globalShortcut, dialog } = require('electron');
 const { execFile } = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -147,15 +147,48 @@ async function createWindow() {
   }
 
   const ses = session.defaultSession;
-  const ALLOWED_PERMS = new Set(['serial', 'geolocation', 'clipboard-read', 'clipboard-sanitized-write']);
+  const ALLOWED_PERMS = new Set(['serial', 'usb', 'hid', 'bluetooth', 'geolocation', 'clipboard-read', 'clipboard-sanitized-write']);
+  const ALLOWED_DEVS = new Set(['serial', 'usb', 'hid', 'bluetooth']);
   ses.setPermissionCheckHandler((_wc, permission) => ALLOWED_PERMS.has(permission));
   ses.setPermissionRequestHandler((_wc, permission, callback) => {
     callback(ALLOWED_PERMS.has(permission));
   });
-  ses.setDevicePermissionHandler((details) => details.deviceType === 'serial');
+  ses.setDevicePermissionHandler((details) => ALLOWED_DEVS.has(details.deviceType));
   ses.on('select-serial-port', (event, portList, _wc, callback) => {
     event.preventDefault();
-    callback(portList && portList.length ? portList[0].portId : '');
+    if (!portList || !portList.length) {
+      callback('');
+      return;
+    }
+    if (isTestRun) {
+      callback(portList[0].portId);
+      return;
+    }
+    const score = (p) => {
+      const s = `${p.displayName || ''} ${p.portName || ''}`.toLowerCase();
+      if (/ch340|ch341|cp210|ftdi|ft232|stm32|esp32|arduino|silicon labs|wch|usb serial/.test(s)) return 0;
+      if (/bluetooth|intel.*sol|standard serial/.test(s)) return 2;
+      return 1;
+    };
+    const sorted = [...portList].sort((a, b) => score(a) - score(b));
+    if (sorted.length === 1) {
+      callback(sorted[0].portId);
+      return;
+    }
+    const labels = sorted.map((p) => `${p.portName || 'COM?'} — ${p.displayName || 'Serial Device'}`);
+    const cancelIdx = labels.length;
+    dialog.showMessageBox(mainWin, {
+      type: 'question',
+      title: 'اختر منفذ الميكروكنترولر / Select COM Port',
+      message: 'تم العثور على أكثر من منفذ تسلسلي. اختر المنفذ المتصل بالميكروكنترولر:',
+      detail: 'نصيحة: اختر CH340 / CP210x / FTDI / STM32 / ESP32 وتجنّب منافذ Bluetooth الوهمية.',
+      buttons: [...labels, 'إلغاء / Cancel'],
+      defaultId: 0,
+      cancelId: cancelIdx,
+      noLink: true
+    }).then((res) => {
+      callback(res.response >= 0 && res.response < sorted.length ? sorted[res.response].portId : '');
+    }).catch(() => callback(sorted[0].portId));
   });
 
   const useKiosk = !isTestRun && !!desktopCfg.kioskMode;
