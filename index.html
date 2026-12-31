@@ -123,7 +123,7 @@ const SCR = (() => {
   html,body{margin:0;padding:0;height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:var(--ui-font);font-size:14px;font-weight:var(--ui-fweight);font-style:var(--ui-fstyle);letter-spacing:var(--ui-ftrack);line-height:var(--ui-fline);text-rendering:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
   button,input,select,textarea{font-family:var(--ui-font)}
   .app{display:flex;flex-direction:column;height:calc(100dvh / var(--ui,1));width:calc(100vw / var(--ui,1));zoom:var(--ui,1)}
-  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:11.5px!important;font-weight:800!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:90px!important}.ui-tight #selLangWrap{min-width:0}.ui-tight .float-top{max-width:min(640px,calc(100vw / var(--ui,1) - 24px))}
+  .ui-tight .hdr-right{gap:7px!important}.ui-tight .brand{gap:6px!important}.ui-tight .os-clock{padding:4px 7px!important;gap:5px!important}.ui-tight .hdr-acts{gap:3px!important}.ui-tight .hdr-acts .btn{padding:5px 5px!important;font-size:11.5px!important;font-weight:800!important}.ui-tight .brand-txt{flex-shrink:0}.ui-tight .brand-txt b{font-size:15.5px!important}.ui-tight .hdr-earth-wrap{min-width:84px!important}.ui-tight #selLangWrap{min-width:max-content;flex-shrink:0}.ui-tight #selLangWrap .lang-btn{font-size:0!important;gap:3px;padding:5px 7px}.ui-tight #selLangWrap .lang-btn>*{font-size:10px}.ui-tight #hdrSearchInp{display:none}.ui-tight:not([lang=ar]) #selLangWrap .lang-btn .ln{display:none}.ui-tight:not([lang=ar]) .brand-oem{font-size:9px!important;letter-spacing:.6px!important;padding-top:4px}.ui-tight .hdr-acts{flex-shrink:0}.ui-tight .float-top{max-width:min(640px,calc(100vw / var(--ui,1) - 24px))}
   #map,#geoDepthCanvas{zoom:calc(1 / var(--ui,1))} /* the map keeps true screen pixels, so touches and GPS points stay exact */
 
   /* EXPANDABLE HEADER / TASKBAR */
@@ -162,6 +162,7 @@ const SCR = (() => {
   @media(max-width:700px){.dock-panel,.dock-panel[data-side="left"],.dock-panel[data-side="right"]{padding:12px 14px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px)}#botTaskbarBody.dock-panel{grid-template-columns:1fr 1fr}#botTaskbarBody.dock-panel>.btn{min-height:54px;font-size:13px}#lineToolsBody.dock-panel{grid-template-columns:1fr}}
   .dock-panel.rz-active,.dock-panel.rz-custom{animation:none!important;transition:none!important;transform:none!important}
   /* a panel resized by hand: its content takes the size that fills it (dockFit) */
+  .dock-panel.rz-custom[data-side="bottom"],.dock-panel.rz-active[data-side="bottom"]{top:auto} /* its lower edge stays, the upper one follows the mouse */
   .dock-panel.rz-custom>*{zoom:var(--dk,1)} .dock-panel.rz-custom>.dock-h{zoom:min(var(--dk,1),1.5)}
   #botTaskbarBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,4),minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(40px,1fr);align-content:stretch} #botTaskbarBody.dock-panel.rz-custom>.btn{min-height:0}
   #lineToolsBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,5),minmax(0,1fr))}
@@ -307,7 +308,7 @@ const SCR = (() => {
 .set-ctl .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .set-ctl{column-count:2;column-gap:12px;display:block} .set-ctl>.card{break-inside:avoid;margin-bottom:12px;width:100%} @media(max-width:760px){.set-ctl{column-count:1}} .set-ctl .card{gap:10px} .set-ctl .btn,.set-ctl select,.set-ctl input,.set-ctl span{font-size:13px!important} .set-ctl .btn,.set-ctl select{min-height:38px!important}
   @media(max-width:820px){.modal.in-set.has-nav{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.modal.in-set.has-nav #setNav{flex-direction:row;overflow-x:auto;padding:6px;border-inline-end:0;border-bottom:1px solid rgba(56,189,248,.35)}#setNav button{width:auto;white-space:nowrap;min-height:38px;border-inline-start:0}.set-ctl{column-count:1}}
-  @media(min-width:1000px){.modal.has-nav .hub{grid-template-columns:repeat(4,minmax(0,1fr))}} .hub button{min-width:0} @media(max-width:700px){.hub button>b{overflow-wrap:anywhere}}
+  @media(min-width:1000px){.modal.has-nav .hub{grid-template-columns:repeat(4,minmax(0,1fr))}} .hub button{min-width:0} @media(max-width:700px){.hub button>b,.hub button>small{overflow-wrap:anywhere;max-width:100%}}
   .hub button:hover{background:#18294a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55)} .hub button:active{transform:translateY(1px)}
   @media(min-width:1000px) and (max-height:950px){.modal.wide .hub{gap:10px}.modal.wide .hub button{gap:4px;padding:8px 12px;min-height:calc((94dvh / var(--ui,1) - 88px) / 1.14 / var(--mk,1) / 4 - 11px)}.modal.wide .hub button>span{font-size:32px}.modal.wide .hub button>small{font-size:12px;line-height:1.3}}
   .hub button>span{font-size:42px;line-height:1.1} .hub button>b{font-size:17px;font-weight:900;color:#fef08a} .hub button>small{font-size:13px;font-weight:700;color:#cbd5e1;line-height:1.45}
@@ -808,7 +809,7 @@ const SCR = (() => {
   .fv-n{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;color:#94a3b8}
   .fv-n b{color:#fff;font-size:12.5px;unicode-bidi:plaintext;display:inline-block;font-variant-numeric:tabular-nums}
   .fv-n .big{font-size:16px;color:#fde047;line-height:1.1}
-  @media(max-width:700px){#fieldActionBar>.row>div{flex-wrap:nowrap!important;flex-shrink:0;margin-inline-start:0!important}body.map-off #mapOff{grid-template:minmax(0,.72fr) minmax(0,1.28fr)/1fr 1fr}.fv{padding:3px 7px}.fv:last-child{grid-column:1/-1} body.map-off:not(.sq-on) #mapOff{grid-template-rows:minmax(0,.72fr) minmax(0,1.28fr)} body.map-off.sq-on #mapOff{grid-template:minmax(0,.65fr) minmax(0,1fr) minmax(0,.85fr)/1fr 1fr}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}.fv-e .fv-h span{display:none}}
+  @media(max-width:700px){#fieldActionBar>.row>div{flex-wrap:nowrap!important;flex-shrink:0;margin-inline-start:0!important}body.map-off #mapOff{grid-template:minmax(0,var(--fv-top,36%)) minmax(0,1fr)/1fr 1fr}.fv{padding:3px 7px}.fv:last-child{grid-column:1/-1} body.map-off:not(.sq-on) #mapOff{grid-template-rows:minmax(0,var(--fv-top,36%)) minmax(0,1fr)} body.map-off.sq-on #mapOff{grid-template:minmax(0,.65fr) minmax(0,1fr) minmax(0,.85fr)/1fr 1fr}.fv-n{font-size:10px;gap:0 7px}.fv-n b{font-size:11px}.fv-n .big{font-size:13px}.fv-e .fv-h span{display:none}}
   #sndPanel{position:fixed;z-index:3600;width:min(270px,calc(100vw - 16px));display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;background:#0c162b;border:1.5px solid rgba(56,189,248,.6);box-shadow:0 18px 50px rgba(0,0,0,.75);font-size:13px;color:#f1f5f9}
   #sndPanel[hidden]{display:none}
   #sndPanel .snd-h,#sndPanel .snd-v{display:flex;justify-content:space-between;align-items:center}
@@ -9426,7 +9427,7 @@ function openModal(id){
           </div>
           <label style="display:flex;flex-direction:column;gap:3px;color:#7dd3fc;font-weight:800;border-top:1px solid rgba(56,189,248,.22);padding-top:6px">
             <span style="display:flex;justify-content:space-between"><span>👁️ شفافية الغلاف</span><span id="tmAlphav" class="mono" style="color:#fff">${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}%</span></span>
-            <input id="tmAlpha" type="range" min="15" max="100" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('tmAlphav').textContent=this.value+'%';drawTomoCanvas();" style="width:100%;accent-color:#f59e0b">
+            <input id="tmAlpha" type="range" min="15" max="100" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="window._setVolAlpha(this.value/100)" style="width:100%;accent-color:#f59e0b">
             <small style="color:#94a3b8;font-weight:600">لرؤية الهدف بالداخل</small>
           </label>
           <button id="tmAlphaTog" type="button" class="btn" style="padding:3px 6px;min-height:28px;font-size:10.5px;width:100%" onclick="const solid=(S.volAlpha??0.56)<0.95;S.volAlpha=solid?1:0.56;const p=Math.round(S.volAlpha*100);const e=document.getElementById('tmAlpha'),v=document.getElementById('tmAlphav');if(e)e.value=p;if(v)v.textContent=p+'%';this.textContent=solid?'⬛ مصمت ⇄ شفاف':'👁️ شفاف ⇄ مصمت';drawTomoCanvas();">${(S.volAlpha!=null?S.volAlpha:0.56)<0.95?'👁️ شفاف ⇄ مصمت':'⬛ مصمت ⇄ شفاف'}</button>
@@ -10159,7 +10160,7 @@ function openModal(id){
         </label>
         <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px">
           <span>👁️ شفافية غلاف المجسم 3D (رؤية الهدف بالداخل): <b id="colVolAlphaVal" style="color:#fbbf24">${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}%</b></span>
-          <input type="range" min="15" max="100" step="1" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="S.volAlpha=this.value/100;document.getElementById('colVolAlphaVal').textContent=this.value+'%';try{localStorage.setItem('ert_vol_alpha_v1',S.volAlpha.toFixed(2));}catch(_){}const te=document.getElementById('tmAlpha'),tv=document.getElementById('tmAlphav');if(te)te.value=this.value;if(tv)tv.textContent=this.value+'%';if(typeof drawMiniSection==='function')drawMiniSection();if(typeof drawTomoCanvas==='function')drawTomoCanvas();" style="max-width:220px;flex:1">
+          <input type="range" min="15" max="100" step="1" value="${Math.round((S.volAlpha!=null?S.volAlpha:0.56)*100)}" oninput="document.getElementById('colVolAlphaVal').textContent=this.value+'%';window._setVolAlpha(this.value/100)" style="max-width:220px;flex:1">
         </label>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:7px;align-items:center">
           <label style="font-size:12px">أقل مقاومة (Ω·m): <input type="number" min="1" max="5000" value="${cfg.minRho}" onchange="COLOR_UI.setCfg({minRho:+this.value});openSettings('colors')" style="width:76px"></label>
@@ -11285,8 +11286,8 @@ function renderLangPicker(wrapId, currentLang, onPick){
   const oldM = document.getElementById(wrapId + '_menu');
   if(oldM) oldM.remove();
   wrap.innerHTML = `
-    <button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" onclick="event.stopPropagation();toggleLangMenu('${wrapId}')">
-      <span style="display:inline-flex;align-items:center;gap:7px">${flagImg(cur)}<span>${name}</span></span>
+    <button type="button" class="lang-btn" aria-label="${name}" aria-haspopup="listbox" aria-expanded="false" onclick="event.stopPropagation();toggleLangMenu('${wrapId}')">
+      <span style="display:inline-flex;align-items:center;gap:7px">${flagImg(cur)}<span class="ln">${name}</span></span>
       <span style="font-size:10px;opacity:.85">▾</span>
     </button>
   `;
@@ -13103,7 +13104,7 @@ function dockSync(){
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
   const entries = Object.entries(DOCK).filter(([, d]) => { const el = dockEl(d.btn); return el && getComputedStyle(el).display !== 'none'; }), pairOverride = {};
   const drVis = dr && dr.offsetParent && dockEl('drawer').classList.contains('closed');
-  const drSide = drVis ? (dr.dataset.side || 'right') : '';
+  const drSide = drVis ? (dr.dataset.side || (document.documentElement.dir === 'ltr' ? 'left' : 'right')) : ''; // without a side of its own it stands where the side panel is
   const sameRowCount = (drVis && (drSide === 'top' || drSide === 'bottom') ? 1 : 0) + entries.filter(([, d]) => d.side === (drSide || 'top')).length;
   const maxRowCount = Math.max(entries.filter(([, d]) => d.side === 'top').length + (drVis && drSide === 'top' ? 1 : 0), entries.filter(([, d]) => d.side === 'bottom').length + (drVis && drSide === 'bottom' ? 1 : 0), 2);
   const gapPx = 6;
@@ -14513,7 +14514,7 @@ const KEYS = (() => {
     }
     const q = s => A.find(e => e.matches(s));
     if(L.el.matches('.modal')) return q('#modalBody *') || A[0];
-    return q('.lang-opt.active') || q('#splashActions button') || q('.dock-panel>.btn,.dock-panel .card button') || q('#fieldActionBar button') || A[0];
+    return q('.lang-opt.active') || q('#splashActions button:not(#spMcuBadge)') || q('.dock-panel>.btn,.dock-panel .card button') || q('#fieldActionBar button') || A[0];
   }
   function next(from, A, [dx, dy]){
     const a = from.getBoundingClientRect(); let best = null, bs = 1e9;

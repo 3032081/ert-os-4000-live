@@ -40,7 +40,7 @@ READ = """nodes => nodes.map((el,i) => {
     return {key,text,clipped,visible:!!(option ? el.parentElement : el).getClientRects().length};
 })"""
 AR = re.compile(r"[ء-يپچژگکیےٹڈڑھں]")
-TECH = {"Pred", "K", "V(mV)", "A-B-M-N", "ρa (Ω·m)", "English", "العربية"}
+TECH = {"Pred", "K", "V(mV)", "A-B-M-N", "ρa (Ω·m)", "English", "العربية", "English (EN)", "العربية (AR)"}
 
 
 def audit(page, lang, baseline, issues):
@@ -48,9 +48,9 @@ def audit(page, lang, baseline, issues):
     page.evaluate("lang => setLanguage(lang)", lang)
     if page.locator("html").get_attribute("lang") != lang:
         issues.append(f"{lang}: language switch failed")
-    for screen, groups in SCREENS.items():
+    for screen, (action, groups) in SCREENS.items():
         try:
-            page.evaluate("() => {closeModal(true);" + screen + ";}")
+            page.evaluate("() => {closeModal(true);" + action + ";}")
             page.wait_for_timeout(350)  # Allow the translation observer and modal transition.
             for group, selector in groups.items():
                 prefix = f"{lang}/{screen}/{group}"

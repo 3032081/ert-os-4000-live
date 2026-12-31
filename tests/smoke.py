@@ -285,7 +285,7 @@ async def main():
                 const st=ARR_GUIDE.steps(k),all=arrayQuads(k,14),key=q=>[q.a,q.b,q.m,q.n].join();if(st.length!==all.length||new Set(st.map(q=>q.join())).size!==st.length||all.some(q=>!st.some(p=>p.join()===key(q))))bad(k,'not the whole array '+st.length+' of '+all.length);if(k!=='full_matrix'){const ok=new Set(ARR_GUIDE.steps(k).map(sig)),q=S.readings.find(q=>k!=='reciprocal'&&!ok.has(sig([q.a,q.b,q.m,q.n])));if(q)bad(k,'order '+JSON.stringify([q.a,q.b,q.m,q.n]))}dockOpen('arrGuideBody',false)}
               dockOpen('arrGuideBody',true);ARR_GUIDE.pick('dipole');await wait(60);if(ARR_GUIDE.now().k!=='dipole'||S.arr==='dipole')bad('pick',S.arr);dockOpen('botTaskbarBody',true);dockOpen('arrGuideBody',true);if(ARR_GUIDE.now().k!==S.arr||fvGSel.value)bad('closing','does not go back');dockOpen('arrGuideBody',false);
               {const was=ARR_GUIDE.speed(),n=20,ms={xslow:4000,slow:2500,mid:1500,fast:800};dockOpen('arrGuideBody',true);await wait(60);for(const v of [...Object.keys(ms),'max']){fvGSpeed.value=v;fvGSpeed.dispatchEvent(new Event('change'));if(ARR_GUIDE.speed()!==v||localStorage.getItem('ert_os_guide_speed_v1')!==v)bad('speed',v);if(ms[v]&&(ARR_GUIDE.clock(n,ms[v]*12.5)[0]!==12||ARR_GUIDE.clock(n,ms[v]*3.5)[0]!==3))bad('speed','steps '+v)}if(!ar&&/[\\u0600-\\u06ff]/.test(fvGSpeed.closest('label').textContent))bad('speed','Arabic');ARR_GUIDE.setSpeed(was);dockOpen('arrGuideBody',false)}
-              openSettings('arrays');await wait(120);const c=[...document.querySelectorAll('canvas[data-ag]')];if(c.length!==ARR_GUIDE.keys.length)bad('page',c.length);const u=c[0].toDataURL();await wait(1500);if(c[0].toDataURL()===u)bad('page','does not move');closeModal(true);
+              openSettings('arrays');await wait(120);{const m=document.querySelectorAll('#modalBody .ag-menu-card').length;if(m!==ARR_GUIDE.keys.length)bad('page',m)}for(const k of ARR_GUIDE.keys){ARR_GUIDE.openPage(k);await wait(60);const c=[...document.querySelectorAll('canvas[data-ag]')];if(c.length!==1||c[0].dataset.ag!==k){bad('page',k+' does not open');continue}if(k===ARR_GUIDE.keys[0]){const u=c[0].toDataURL();await wait(1500);if(c[0].toDataURL()===u)bad('page','does not move')}}closeModal(true);
               if(!(ERT_AI_VOICE.generateAnswer('Pole-Pole').html||'').includes('7.5%'))bad('assistant','7.5%');selArray.value=was[0];rebuildSurvey(false);S.scanIdx=Math.min(was[1],S.readings.length);return o})()""")
             check(f'{lang}: layout of every array: opens on the present one, moves, in the order the program measures', lay == [], str(lay))
             keys = await pg.evaluate("""(()=>{const ev=k=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true})),vals=()=>[...document.querySelectorAll('select,input[type=number],input[type=range]')].map(e=>e.value).join(),o={};
@@ -303,11 +303,11 @@ async def main():
               const e=document.getElementById('btnTaskbarBelow'),a=document.getElementById('secStats');if(HELP.textOf({e})[1]!==T['#btnTaskbarBelow'])o.push('button shows another language');if(HELP.textOf({e:a,area:'#secStats'})!==A['#secStats'])o.push('area shows another language');return o})""" + f"('{lang}')")
             if own is not None: # languages without a table in help-bubbles.js show English
                 check(f'{lang}: the help bubbles speak this language, with the same numbers', not own, str(own[:12]))
-            # Verify power modal has 4 real action buttons
+            # Verify the action buttons of the power modal
             await pg.evaluate("openModal('power')")
             await pg.wait_for_timeout(120)
-            pwr_cnt = await pg.evaluate("document.querySelectorAll('#modalBody button').length")
-            check(f'{lang}: power modal renders 4 action buttons', pwr_cnt == 4, f'got {pwr_cnt}')
+            pwr = await pg.evaluate("[...document.querySelectorAll('#modalBody button')].map(b=>(b.getAttribute('onclick')||'').match(/winPowerAction\\('(\\w+)'/)?.[1]).filter(Boolean).sort()")
+            check(f'{lang}: the power window has each of its seven actions once', pwr == ['exit_kiosk', 'lock', 'restart', 'restart_pc', 'shutdown', 'sleep', 'update'], str(pwr))
             check(f'{lang}: no page errors', not pg.er, pg.er)
             await pg.context.close()
 

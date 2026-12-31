@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         for arr in ('wenner','dipole','schlum'):
             data = p.evaluate("""arr=>{
                 Object.assign(S,{arr,count:32,spacingVal:2,unit:'m',startLat:10,startLon:20});
-                S.grid.on=false; rebuildSurvey(false);
+                S.grid.on=false; selCount.value='32'; selArray.value=arr; rebuildSurvey(false); // the program reads these two boxes
                 S.scanIdx=17; S.unsaved=true; S.readings[2].active=false;
                 return {rows:S.readings.slice(0,17).filter(r=>r.active!==false),
                     points:S.electrodes.map(e=>[e.lat,e.lon]),
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             backup=json.loads(result.value.path().read_text(encoding='utf-8-sig'))
             assert backup['type']=='backup' and 'SIMULATION' in backup['notice']
             survey=next((f for f in backup['data']['files'] if f.get('arr')==arr), backup['data']['files'][0])
-            assert survey.get('arr')==arr and survey.get('spacingVal')==2 and survey.get('count')==16 and survey.get('scanIdx')==17, survey
+            assert survey.get('arr')==arr and survey.get('spacingVal')==2 and survey.get('count')==32 and survey.get('scanIdx')==17, survey
             assert p.evaluate('f=>okSurvey(f)',survey)
             print(lang,arr,'16 included readings, 1 excluded, session metadata checked')
         p.close()
