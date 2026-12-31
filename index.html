@@ -58222,9 +58222,9 @@ const L10N = (() => {
   return { tx, txt:tx, html, all, missing: l => Object.values(EN).filter(v => !Object.hasOwn(OTHER[l] || {}, v)) };
 })();
 </script>
-<div id="mcuSerialHud" style="display:none;position:fixed;bottom:118px;inset-inline-end:12px;width:min(420px,calc(100vw - 24px));max-height:220px;z-index:760;flex-direction:column;border-radius:11px;background:rgba(2,6,15,.94);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 28px rgba(0,0,0,.65);overflow:hidden;font-size:11px;direction:ltr">
-  <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(56,189,248,.35);flex:0 0 auto">
-    <b style="color:#fde047;font-size:11px;white-space:nowrap">💻 Serial Monitor</b>
+<div id="mcuSerialHud" style="display:none;position:fixed;bottom:118px;inset-inline-end:12px;width:min(420px,calc(100vw - 24px));min-width:260px;min-height:90px;height:190px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 80px);resize:both;z-index:760;flex-direction:column;border-radius:11px;background:rgba(2,6,15,.94);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 28px rgba(0,0,0,.65);overflow:hidden;font-size:11px;direction:ltr">
+  <div id="mcuSerialHdr" style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(56,189,248,.35);flex:0 0 auto;cursor:grab;user-select:none;touch-action:none">
+    <b style="color:#fde047;font-size:11px;white-space:nowrap">⠿ 💻 Serial Monitor</b>
     <span id="mcuSerialCnt" class="mono" style="color:#86efac;font-size:10px;margin-inline-end:auto;white-space:nowrap">TX:0 | RX:0</span>
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('PING')">PING</button>
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="MCU_HUB.sendSafeCommand('IDENT?')">IDENT</button>
@@ -58234,6 +58234,45 @@ const L10N = (() => {
   </div>
   <pre id="mcuSerialPre" class="mono" style="margin:0;padding:6px 8px;flex:1 1 auto;overflow:auto;color:#e2e8f0;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#020612">Waiting for Arduino Serial TX/RX…</pre>
 </div>
+<script>
+(() => {
+  const hud = document.getElementById('mcuSerialHud'), hdr = document.getElementById('mcuSerialHdr');
+  if(!hud || !hdr) return;
+  const K = 'ert_os_serial_hud_pos_v1';
+  const clamp = (x, y) => ({
+    x: Math.max(4, Math.min(innerWidth - Math.max(120, hud.offsetWidth || 260) - 4, Math.round(x))),
+    y: Math.max(4, Math.min(innerHeight - Math.max(60, hud.offsetHeight || 90) - 4, Math.round(y)))
+  });
+  const place = (x, y) => {
+    const p = clamp(x, y);
+    hud.style.left = p.x + 'px'; hud.style.top = p.y + 'px';
+    hud.style.right = 'auto'; hud.style.bottom = 'auto'; hud.style.insetInlineEnd = 'auto';
+    return p;
+  };
+  try{ const saved = JSON.parse(localStorage.getItem(K) || 'null'); if(saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) place(saved.x, saved.y); }catch(_){}
+  let drag = null;
+  hdr.addEventListener('pointerdown', e => {
+    if(e.target.closest('button')) return;
+    const r = hud.getBoundingClientRect();
+    drag = { sx:e.clientX, sy:e.clientY, ox:r.left, oy:r.top };
+    hdr.style.cursor = 'grabbing';
+    try{ hdr.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  window.addEventListener('pointermove', e => {
+    if(!drag) return;
+    place(drag.ox + (e.clientX - drag.sx), drag.oy + (e.clientY - drag.sy));
+  });
+  window.addEventListener('pointerup', () => {
+    if(!drag) return;
+    drag = null; hdr.style.cursor = 'grab';
+    const r = hud.getBoundingClientRect();
+    try{ localStorage.setItem(K, JSON.stringify({ x:Math.round(r.left), y:Math.round(r.top) })); }catch(_){}
+  });
+  window.addEventListener('resize', () => {
+    if(hud.style.left){ const r = hud.getBoundingClientRect(); place(r.left, r.top); }
+  });
+})();
+</script>
 <div id="printReportHost"></div>
 </body>
 </html>
