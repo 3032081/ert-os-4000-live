@@ -10133,8 +10133,8 @@ Object.assign(ERT_HELP.de, {"setMiniMode(": "Wechselt die Ansicht: 2D-Schnitt, 3
 Object.assign(ERT_HELP.tr, {"setMiniMode(": "Görünümü değiştirir: 2D kesit, 3D blok veya tomografi: dik açılı üç gri kesit.", "setTomoMode(": "Görünümü değiştirir: 2D kesit, 3D blok veya tomografi: dik açılı üç gri kesit."});
 Object.assign(ERT_HELP.ru, {"setMiniMode(": "Меняет вид: разрез 2D, блок 3D или томограмма: три серых среза под прямым углом.", "setTomoMode(": "Меняет вид: разрез 2D, блок 3D или томограмма: три серых среза под прямым углом."});
 Object.assign(ERT_HELP.zh, {"setMiniMode(": "切换视图：2D 剖面、3D 立体块或 CT 图：三个互相垂直的灰度切片。", "setTomoMode(": "切换视图：2D 剖面、3D 立体块或 CT 图：三个互相垂直的灰度切片。"});
-Object.assign(ERT_HELP.ja, {"setMiniMode(": "表示を 2D 断面、3D ブロック、CT 表示（直交する 3 つの灰色の断面）に切り替えます。", "setTomoMode(": "表示を 2D 断面、3D ブロック、CT 表示（直交する 3 つの灰色の断面）に切り替えます。"});
-Object.assign(ERT_HELP.ko, {"setMiniMode(": "2D 단면, 3D 블록, CT 보기(직각을 이루는 회색 단면 3개)로 보기를 바꿉니다.", "setTomoMode(": "2D 단면, 3D 블록, CT 보기(직각을 이루는 회색 단면 3개)로 보기를 바꿉니다."});
+Object.assign(ERT_HELP.ja, {"setMiniMode(": "表示を 2D 断面、3D ブロック、CT 表示（直交する三つの灰色の断面）に切り替えます。", "setTomoMode(": "表示を 2D 断面、3D ブロック、CT 表示（直交する三つの灰色の断面）に切り替えます。"});
+Object.assign(ERT_HELP.ko, {"setMiniMode(": "2D 단면, 3D 블록, CT 보기(직각을 이루는 회색 단면 세 개)로 보기를 바꿉니다.", "setTomoMode(": "2D 단면, 3D 블록, CT 보기(직각을 이루는 회색 단면 세 개)로 보기를 바꿉니다."});
 Object.assign(ERT_HELP.pt, {"setMiniMode(": "Muda a vista: seção 2D, bloco 3D ou tomografia: três cortes em cinza em ângulo reto.", "setTomoMode(": "Muda a vista: seção 2D, bloco 3D ou tomografia: três cortes em cinza em ângulo reto."});
 Object.assign(ERT_HELP.it, {"setMiniMode(": "Cambia vista: sezione 2D, blocco 3D o tomografia: tre sezioni in grigio ad angolo retto.", "setTomoMode(": "Cambia vista: sezione 2D, blocco 3D o tomografia: tre sezioni in grigio ad angolo retto."});
 Object.assign(ERT_HELP.nl, {"setMiniMode(": "Wisselt de weergave: 2D-doorsnede, 3D-blok of CT-beeld: drie grijze sneden loodrecht op elkaar.", "setTomoMode(": "Wisselt de weergave: 2D-doorsnede, 3D-blok of CT-beeld: drie grijze sneden loodrecht op elkaar."});
