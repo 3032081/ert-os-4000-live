@@ -5642,7 +5642,7 @@ function pauseSurveyScan(){
 function resetSurveyScan(){
   if(S.grid.on){ gridRedoLine(); return; }
   stashUnsaved(); S.unsaved = false;
-  S.scanning = false; window._mcuScanActive = false; window._mcuWaiting = false; window._benchRev = (window._benchRev || 0) + 1; if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; } try{ window.MCU_HUB?.resetBenchScan?.(); }catch(_){} S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0; if(Array.isArray(S.readings)) S.readings.forEach(r => { if(r) delete r.src; });
+  S.scanning = false; window._mcuScanActive = false; window._mcuWaiting = false; window._benchRev = (window._benchRev || 0) + 1; if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; } try{ window.MCU_HUB?.resetBenchMap?.(); window.MCU_HUB?.resetBenchScan?.(); }catch(_){} S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0; if(Array.isArray(S.readings)) S.readings.forEach(r => { if(r) delete r.src; });
   syncScanBtns(); _paintScanTimer(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
 }
@@ -6074,8 +6074,8 @@ const REAL = (() => {
 let _mcuGridKey = '', _mcuGridData = null;
 const _MCU_GW = 32, _MCU_GH = 16;
 const _buildMcuGrid = () => {
-  const rs = S.readings, n = Math.min(S.scanIdx || 0, rs.length);
-  const key = `${n}:${rs.length}:${window._benchRev||0}`;
+  const rs = S.readings, n = rs.length;
+  const key = `${S.scanIdx||0}:${rs.length}:${window._benchRev||0}`;
   if(_mcuGridKey === key && _mcuGridData) return _mcuGridData;
   _mcuGridKey = key;
   const g = new Float32Array(_MCU_GW * _MCU_GH);
@@ -6121,7 +6121,7 @@ const _mcuFieldAt = (xN, zN) => {
   const v1 = g[row1 + ix] + (g[row1 + ix + 1] - g[row1 + ix]) * tx;
   return v0 + (v1 - v0) * tz;
 };
-const _hasMcuData = () => (S.scanIdx > 0 && S.readings.length > 0 && !!S.readings[0]?.src);
+const _hasMcuData = () => (S.scanIdx > 0 && S.readings.length > 0 && S.readings.some(r => r && r.src));
 const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : (_hasMcuData() ? _mcuFieldAt(xN, zN) : evalSubsurface(xN, zN));
 const isOddRho = (rho, zN) => REAL.cur() ? REAL.odd(rho, zN) : rho > 1200 || rho < 35;
 const rhoTx = (v, d = 0) => isNaN(v) ? '—' : v.toFixed(d);
@@ -17379,7 +17379,21 @@ const MCU_HUB = (() => {
   }
   function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); updateSplashMcuStatus(); if(typeof S !== 'undefined' && S.openModalId === 'settings' && (S.settingsPage || 'home') === 'home' && typeof openModal === 'function') openModal('settings'); refreshModalIfOpen(); }
   // Safe passive receiver for arduino_ert4000.ino (DATA,arr,step,A,B,M,N,K,I_mA,dV_mV,RhoA,tag)
-  let _rxLineBuf = '', _benchCount = 0;
+  let _rxLineBuf = '', _benchCount = 0, _benchSkipped = 0;
+  let _benchMatched = new Set(), _benchMap = null, _benchMapLen = -1, _benchMapArr = '';
+  const _resetBenchMap = () => { _benchMatched = new Set(); _benchSkipped = 0; _benchMap = null; _benchMapLen = -1; _benchMapArr = ''; };
+  const _getBenchMap = () => {
+    if(typeof S === 'undefined' || !Array.isArray(S.readings)) return null;
+    if(_benchMap && _benchMapLen === S.readings.length && _benchMapArr === (S.arr || '')) return _benchMap;
+    const m = new Map();
+    for(let i = 0; i < S.readings.length; i++){
+      const r = S.readings[i];
+      if(!r) continue;
+      m.set(`${r.a}-${r.b}-${r.m}-${r.n}`, i);
+    }
+    _benchMap = m; _benchMapLen = S.readings.length; _benchMapArr = (S.arr || '');
+    return m;
+  };
   function ingestBenchLine(line){
     const s = (line || '').trim();
     if(!s) return;
@@ -17422,16 +17436,24 @@ const MCU_HUB = (() => {
     window._mcuWaiting = false;
     try{
       if(typeof S !== 'undefined' && Array.isArray(S.readings)){
-        if(step >= 0 && step < S.readings.length){
-          const r = S.readings[step];
-          r.rho = rhoA; r.K = K; r.iMa = I_mA; r.dvMv = dV_mV; r.a = a; r.b = b; r.m = m; r.n = n; r.src = tag;
-          if(step + 1 > S.scanIdx) S.scanIdx = Math.min(S.readings.length, step + 1);
+        const qKey = `${a}-${b}-${m}-${n}`;
+        const qMap = _getBenchMap();
+        const rIdx = (qMap && qMap.has(qKey)) ? qMap.get(qKey) : -1;
+        if(rIdx < 0){
+          _benchSkipped++;
+          setStatus(`ℹ️ تم تجاهل قراءة خارج نطاق المسح الحالي (${qKey}) • مُتطابق ${_benchMatched.size}/${S.readings.length} • مُتجاهَل ${_benchSkipped}`);
+          return;
         }
+        const r = S.readings[rIdx];
+        // Write into the program's exact field names (k, i, v, rho, src) WITHOUT overwriting r.a/r.b/r.m/r.n
+        r.rho = rhoA; r.k = K; r.i = I_mA; r.v = dV_mV; r.src = tag;
+        _benchMatched.add(qKey);
+        S.scanIdx = Math.min(S.readings.length, _benchMatched.size);
         S.pulseAccumMs = (S.pulseAccumMs || 0) + Math.max(200, S.tonMs || 500);
         const qt = document.getElementById('quadTxt'), lr = document.getElementById('liveRho'), lz = document.getElementById('liveZ');
         if(qt) qt.textContent = `${arr} A:${a} B:${b||'∞'} M:${m} N:${n||'∞'}`;
         if(lr) lr.textContent = rhoA.toFixed(1);
-        if(lz && S.readings[step] && S.readings[step].z != null && typeof fmtD === 'function') lz.textContent = fmtD(S.readings[step].z);
+        if(lz && r && r.z != null && typeof fmtD === 'function') lz.textContent = fmtD(r.z);
         try{ if(typeof SND !== 'undefined' && SND.fx && SND.fx.elecStep) SND.fx.elecStep(false, Math.max(1, a), Math.max(1, Math.abs(b - a) || 1)); }catch(_){}
         if(!window._mcuDrawRaf){
           window._mcuDrawRaf = requestAnimationFrame(() => {
@@ -17445,7 +17467,7 @@ const MCU_HUB = (() => {
       }
     }catch(_){}
     const _srcLbl = tag === 'BENCH_SIM' ? '🧪 محاكاة [BENCH_SIM]' : tag === 'ADC_LOW_V' ? '🔬 قياس جهد منخفض [ADC_LOW_V ≤5V]' : `📡 قراءة [${tag}]`;
-    setStatus(`${_srcLbl} ${step+1}/${(typeof S!=='undefined'&&S.readings)?S.readings.length:0} • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
+    setStatus(`${_srcLbl} ${_benchMatched.size}/${(typeof S!=='undefined'&&S.readings)?S.readings.length:0} • ${arr} (${a},${b},${m},${n}) • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA${_benchSkipped ? ` • مُتجاهَل:${_benchSkipped}` : ''}`);
   }
   // With compatibility on (settings page «توافق الميكروكنترولر») a device counts as connected only after it sends the serial number kept there
   const snOk = () => COMPAT.allows(state.mcuSn);
@@ -18618,7 +18640,7 @@ const MCU_HUB = (() => {
     compatCheck, readSn, autoConnectSavedPort, updateSplashMcuStatus, isConnected: () => isLive(),
     syncBenchGeometry: async (arrName, nElec, spacingM, doReset) => {
       if(!isLive() || state.isSimulated || !state.serialPort) return false;
-      const OK_ARRS = ['full_matrix','wenner','wenner_beta','wenner_gamma','schlumberger','dipole','pole_dipole','pole_pole','gradient','square'];
+      const OK_ARRS = ['full_matrix','wenner','wenner_beta','wenner_gamma','schlum','schlumberger','dipole','pole_dipole','pole_pole','gradient','reciprocal','square'];
       const arr = OK_ARRS.includes(String(arrName)) ? String(arrName) : 'wenner';
       const n = Math.max(4, Math.min(64, parseInt(nElec, 10) || 16));
       const a = Math.max(0.1, Math.min(100, parseFloat(spacingM) || 2.0)).toFixed(2);
@@ -18628,15 +18650,18 @@ const MCU_HUB = (() => {
         await sendRawText(`SET_N=${n}\r\n`);
         await wait(90);
         await sendRawText(`SET_A=${a}\r\n`);
-        if(doReset){ await wait(90); await sendRawText('RESET_SCAN\r\n'); }
+        if(doReset){ _resetBenchMap(); await wait(90); await sendRawText('RESET_SCAN\r\n'); }
         addLog('SYNC', `تمت مزامنة المصفوفة مع الجهاز: ${arr} • N=${n} • a=${a}m${doReset?' • RESET':''}`);
         return true;
       }catch(e){ addLog('WARN', `تعذرت مزامنة المصفوفة: ${e?.message||e}`); return false; }
     },
     resetBenchScan: async () => {
+      _resetBenchMap();
       if(!isLive() || state.isSimulated || !state.serialPort) return false;
       try{ await sendRawText('RESET_SCAN\r\n'); addLog('SYNC', 'تم تصفير عداد خطوات الجهاز (RESET_SCAN)'); return true; }catch(_){ return false; }
     },
+    resetBenchMap: _resetBenchMap,
+    getBenchStats: () => ({ matched: _benchMatched.size, skipped: _benchSkipped, received: _benchCount }),
     resetArduino: async () => {
       const p = state.serialPort;
       if(!p || !p.setSignals){ addLog('RST', 'لا يوجد منفذ تسلسلي مفتوح لإعادة التشغيل'); return false; }
