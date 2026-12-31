@@ -585,6 +585,7 @@ const SCR = (() => {
   .lib-card-h b{color:#fde047;font-size:14px}
   .lib-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);direction:ltr}
   .lib-svg{width:100%;height:70px;background:#040812;border:1px solid rgba(148,163,184,.2);border-radius:8px;display:block}
+  .lib-svg.ert-plate-svg{height:auto;max-width:100%}
   .lib-ref{margin:10px 0;padding:11px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.3);background:rgba(15,26,48,.72)}.lib-ref p{margin:3px 0}.lib-ref-t{font-size:15px;color:#fde68a}.lib-ref-by,.lib-ref-u{color:#94a3b8;font-size:12px}.lib-ref-u{overflow-wrap:anywhere;text-align:left}.lib-ref-r{color:#a7f3d0;font-size:12.5px}.lib-ref-go{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 3px}.lib-ref-go .btn{text-decoration:none}
   .lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}
   .lib-tbl th{background:#122240;color:#fef08a;padding:7px 8px;border:1px solid rgba(251,191,36,.28);position:static}
@@ -760,6 +761,19 @@ const SCR = (() => {
   @media(max-width:700px){#arrGuideBody.dock-panel{grid-template-columns:1fr}#arrGuideBody canvas{height:206px}}
   .ag-left{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;height:100%;max-height:calc(100dvh - 130px);overflow:hidden}
   #arrGuideBody .ag-left > canvas{flex:0 0 auto;position:sticky;top:0;z-index:2}
+  #agFloat{position:fixed;z-index:740;display:none;flex-direction:column;border-radius:11px;background:rgba(4,10,22,.9);border:1.5px solid rgba(251,191,36,.58);box-shadow:0 8px 24px rgba(0,0,0,.58);overflow:hidden;user-select:none;touch-action:none;min-width:168px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 80px)}
+  #agFloat.agf-show{display:flex}
+  #agFloat.agf-min{width:auto!important;height:auto!important;min-width:0;border-radius:999px}
+  #agFloat.agf-min #agFloatCv,#agFloat.agf-min #agFloatRz,#agFloat.agf-min .agf-sz{display:none}
+  .agf-hd{display:flex;align-items:center;gap:4px;padding:3px 6px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(251,191,36,.32);cursor:grab;flex:0 0 auto;min-height:24px}
+  .agf-hd:active{cursor:grabbing}
+  #agFloat.agf-min .agf-hd{border-bottom:0;padding:3px 8px}
+  .agf-title{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  .agf-btn{min-width:20px;width:20px;height:18px;padding:0;border-radius:5px;border:1px solid rgba(56,189,248,.48);background:rgba(7,15,31,.92);color:#bae6fd;font-size:11px;font-weight:900;line-height:1;cursor:pointer;display:inline-grid;place-items:center;flex:0 0 auto}
+  .agf-btn:hover{background:#1e3a8a;color:#fef08a;border-color:#fde047}
+  #agFloatCv{width:100%;flex:1 1 auto;min-height:0;display:block;background:#040812}
+  #agFloatRz{position:absolute;bottom:0;inset-inline-end:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none;z-index:3;background:linear-gradient(135deg,transparent 50%,rgba(253,224,71,.78) 50%,rgba(253,224,71,.78) 65%,transparent 65%,transparent 80%,rgba(253,224,71,.78) 80%)}
+  [dir="rtl"] #agFloatRz{cursor:nesw-resize;background:linear-gradient(225deg,transparent 50%,rgba(253,224,71,.78) 50%,rgba(253,224,71,.78) 65%,transparent 65%,transparent 80%,rgba(253,224,71,.78) 80%)}
   .ag-ctl-bar{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;padding:2px 0}
   .ag-ctl-bar .btn{min-height:26px;padding:2px 10px;font-size:11px;font-weight:800;white-space:nowrap}
   .ag-trace{display:flex;flex-direction:column;flex:1 1 0;min-height:120px;max-height:100%;overflow:hidden;gap:5px;padding:7px 9px;border-radius:10px;background:#050b18;border:1px solid rgba(56,189,248,.38);font-size:11.5px;line-height:1.45;color:#e2e8f0}
@@ -1928,6 +1942,7 @@ const SCR = (() => {
             <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
           </div>
           <div class="fab-stats fab-slot-l" style="flex:1 1 0;min-width:fit-content;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:nowrap">
+            <span id="scanTimerBadge" class="mono" style="color:#fde047;font-size:11.5px;font-weight:900;background:rgba(15,23,42,.88);border:1px solid rgba(251,191,36,.45);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums" title="مدة المسح">⏱ 00:00</span>
             <span id="secStats" class="mono" style="color:#7dd3fc;font-size:11.5px;font-weight:800">0 / 0</span>
             <span id="autosaveTxt" style="font-size:11.5px"></span>
           </div>
@@ -2074,24 +2089,27 @@ const ErtLogo = (() => {
     v.Co.forEach((c, i) => { x.save(); x.rotate(t*(i ? -.013 : .018)); x.globalAlpha = .62 + .2*Math.sin(t*.5+i*2); x.drawImage(c, -c.width/2, -c.height/2); x.restore(); }); x.globalAlpha = 1;
     // Prominences: loops of red gas standing on the edge
     [[.7, .1, .085], [2.65, .07, .06], [4.3, .12, .075], [5.5, .06, .05]].forEach(([a, w, h], i) => { const q = a + t*.018, H = R*(1 + h*(.8 + .2*Math.sin(t*.35+i))*2); for(let k = 0; k < 3; k++){ const e = w*(1-k*.2), top = H - k*R*.035; x.strokeStyle = `rgba(255,${92+k*34},${46+k*16},${.3-k*.07})`; x.lineWidth = Math.max(.8, R*(.034-k*.008)); x.beginPath(); x.moveTo(Math.cos(q-e)*R*.985, Math.sin(q-e)*R*.985); x.bezierCurveTo(Math.cos(q-e*.95)*top, Math.sin(q-e*.95)*top, Math.cos(q+e*.7)*top, Math.sin(q+e*.7)*top, Math.cos(q+e)*R*.985, Math.sin(q+e)*R*.985); x.stroke(); } });
-    x.globalCompositeOperation = 'source-over'; if(!v.sunAt || t - v.sunAt > .1 || t < v.sunAt){ v.sunAt = t || .001; paintSun(v.S, -t*.006); } x.drawImage(v.S.c, -v.S.n/2, -v.S.n/2);
+    x.globalCompositeOperation = 'source-over'; if(!v.sunAt || t - v.sunAt > .18 || t < v.sunAt){ v.sunAt = t || .001; paintSun(v.S, -t*.006); } x.drawImage(v.S.c, -R, -R, R*2, R*2);
     x.globalCompositeOperation = 'lighter'; const g1 = x.createRadialGradient(0, 0, 0, 0, 0, R); g1.addColorStop(0, 'rgba(255,236,170,.3)'); g1.addColorStop(.7, 'rgba(255,190,90,.07)'); g1.addColorStop(1, 'rgba(255,150,50,0)'); x.fillStyle = g1; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.fill(); x.globalCompositeOperation = 'source-over';
     letters(x, R, t); x.restore();
   }
   function letters(x, R, t){
     x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = 'ltr'; x.lineJoin = 'round'; x.font = `900 ${R * 1.04}px "Segoe UI",Arial,sans-serif`;
-    const yaw = Math.sin(t * .9) * .62, w = Math.cos(yaw), D = R * .3, N = Math.max(6, Math.round(D * 1.4)), by = R * .36;
+    const yaw = Math.sin(t * .9) * .62, w = Math.cos(yaw), D = R * .3, N = Math.min(8, Math.max(5, Math.round(D * .45))), by = R * .36;
     const slice = (k, f) => { x.save(); x.translate(-Math.sin(yaw) * D * (k - .5), D * .42 * (.5 - k)); x.scale(w, 1); f(); x.restore(); };
-    x.shadowColor = 'rgba(70,22,0,.8)'; x.shadowBlur = R * .2; x.shadowOffsetY = R * .1; slice(0, () => { x.fillStyle = '#2a1002'; x.fillText('E4', 0, by); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
+    slice(0, () => { x.fillStyle = '#2a1002'; x.fillText('E4', 0, by); });
     for(let n = 0; n < N; n++){ const k = n / N; slice(k, () => { x.fillStyle = x.strokeStyle = `rgb(${26 + 60 * k | 0},${34 + 74 * k | 0},${62 + 96 * k | 0})`; x.lineWidth = R * .05; x.strokeText('E4', 0, by); x.fillText('E4', 0, by); }); }
     slice(1, () => { const g = x.createLinearGradient(0, -R * .4, 0, R * .4); g.addColorStop(0, '#6aa8ff'); g.addColorStop(.46, '#1f55d8'); g.addColorStop(.52, '#1438a6'); g.addColorStop(1, '#0a1f63');
       x.lineWidth = R * .075; x.strokeStyle = '#f3f8ff'; x.strokeText('E4', 0, by); x.fillStyle = g; x.fillText('E4', 0, by);
-      const p = (t % 5) / 1.5; if(p < 1){ const c0 = (p * 2 - 1) * R * 1.3, s = x.createLinearGradient(c0 - R * .28, -R * .2, c0 + R * .28, R * .2); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.95)'); s.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillText('E4', 0, by); } });
+      const p = (t % 5) / 1.5; if(p < 1){ const c0 = (p * 2 - 1) * R * 1.3, s = x.createLinearGradient(c0 - R * .28, -R * .2, c0 + R * .28, R * .2); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.9)'); s.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillText('E4', 0, by); } });
   }
   function add(id){
-    const c = document.getElementById(id); if(!c) return; const dpr = SCR.k(2) * (id === 'splashLogoCv' ? SCR.uiSplash() : SCR.ui()), W = +c.dataset.w * dpr, H = +c.dataset.h * dpr, R = +c.dataset.r * dpr;
+    const c = document.getElementById(id); if(!c) return;
+    const isSplash = id === 'splashLogoCv', dpr = Math.min(1.5, SCR.k(2) * (isSplash ? SCR.uiSplash() : SCR.ui()));
+    const W = Math.round(+c.dataset.w * dpr), H = Math.round(+c.dataset.h * dpr), R = +c.dataset.r * dpr;
+    const sScale = Math.min(1, (isSplash ? 52 : 28) / Math.max(1, R * .36));
     c.width = W; c.height = H; c.style.width = c.dataset.w + 'px'; c.style.height = c.dataset.h + 'px';
-    views.push({ c, x:c.getContext('2d'), W, H, R, S:sphere(R*.68, .12), E:sphere(R*.36, .41), M:sphere(R*.108, .03), Co:[corona(R*.68, 0), corona(R*.68, 9)], last:0 });
+    views.push({ c, x:c.getContext('2d'), W, H, R, S:sphere(R*.68*sScale, .12), E:sphere(R*.36*sScale, .41), M:sphere(R*.108*sScale, .03), Co:[corona(R*.68, 0), corona(R*.68, 9)], last:0, sunAt:0, earthAt:0, moonAt:0, isSplash });
   }
   // Real arrangement: Sun in the centre, Earth orbiting it, Moon orbiting Earth. Directions, 23.4° axis tilt, 5° lunar inclination and
   // 13.37 lunar months per year are real; sizes, distances and day length are compressed to fit.
@@ -2103,10 +2121,10 @@ const ErtLogo = (() => {
     const light = p => { const n = Math.hypot(p.x, p.up, p.z) || 1, a = -p.x/n, b = -p.up/n, c = -p.z/n + .92, k = Math.hypot(a, b, c); return [a/k, b/k, c/k]; };
     const ring = (X, Y, r, a, b, c) => { x.strokeStyle = c; x.lineWidth = Math.max(.8, R*.01); x.beginPath(); x.ellipse(X, Y, r, r*SE, 0, a, b); x.stroke(); };
     const put = (c, n, p) => { const k = 1 + .15*p.z/A, z = n*k; x.drawImage(c, cx+p.x-z/2, cy-p.up-z/2, z, z); };
-    x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; ring(cx, cy, A, Math.PI, TAU, 'rgba(148,197,253,.2)');
+    x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'medium'; ring(cx, cy, A, Math.PI, TAU, 'rgba(148,197,253,.2)');
     [{ z:0, f:() => { sunBody(v, cx, cy, R*.68, t); ring(cx, cy, A, 0, Math.PI, 'rgba(148,197,253,.26)'); } },
-     { z:e.z, f:() => { const L = light(e), k = 1 + .15*e.z/A, X = cx+e.x, Y = cy-e.up, r = R*.36*k, g = x.createRadialGradient(X, Y, r*.96, X, Y, r*1.2); g.addColorStop(0, 'rgba(96,170,255,.62)'); g.addColorStop(.35, 'rgba(70,146,255,.2)'); g.addColorStop(1, 'rgba(50,120,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r*1.2, 0, TAU); x.fill(); put(paintEarth(v.E, .1 - t*.05, -t*.004, L), v.E.n, e); } },
-     { z:m.z, f:() => put(paintMoon(v.M, light(m)), v.M.n, m) }].sort((a, b) => a.z-b.z).forEach(b => b.f());
+     { z:e.z, f:() => { const L = light(e), k = 1 + .15*e.z/A, X = cx+e.x, Y = cy-e.up, r = R*.36*k, g = x.createRadialGradient(X, Y, r*.96, X, Y, r*1.2); g.addColorStop(0, 'rgba(96,170,255,.62)'); g.addColorStop(.35, 'rgba(70,146,255,.2)'); g.addColorStop(1, 'rgba(50,120,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r*1.2, 0, TAU); x.fill(); if(!v.earthAt || t - v.earthAt > .08 || t < v.earthAt){ v.earthAt = t || .001; paintEarth(v.E, .1 - t*.05, -t*.004, L); } put(v.E.c, R*.72 + 2, e); } },
+     { z:m.z, f:() => { if(!v.moonAt || t - v.moonAt > .12 || t < v.moonAt){ v.moonAt = t || .001; paintMoon(v.M, light(m)); } put(v.M.c, R*.216 + 2, m); } }].sort((a, b) => a.z-b.z).forEach(b => b.f());
   }
   // Product & OEM names in solid gold: stacked slices, bevelled face with a horizon reflection, slow turn and a passing light
   const NAME = 'ERT PRO AI 4000', OEM_NAME = 'NORTH NAVIGER P'; let tv = null, ov = null;
@@ -2122,10 +2140,10 @@ const ErtLogo = (() => {
   }
   function sizeTitle(){ tv = sizeGold('titleCv', NAME, tv, 610, .152, true); ov = sizeGold('oemCv', OEM_NAME, ov, 392, .145, true); }
   function drawGold3D(v, t){
-    const { x, W, H, F, text } = v, yaw = Math.sin(t*.7)*.5, D = F*.3, N = Math.max(8, Math.round(D*.9)), by = F*.36; x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, W, H); x.translate(W/2, H*.47);
+    const { x, W, H, F, text } = v, yaw = Math.sin(t*.7)*.5, D = F*.3, N = Math.min(7, Math.max(4, Math.round(D*.35))), by = F*.36; x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, W, H); x.translate(W/2, H*.47);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.direction = 'ltr'; x.lineJoin = 'round'; x.font = `900 ${F}px "Segoe UI",Arial,sans-serif`;
     const at = (k, f) => { x.save(); x.translate(-Math.sin(yaw)*D*(k-.5), D*.5*(.5-k)); x.scale(1 - .025*yaw*yaw + .012*k, 1); f(); x.restore(); };
-    x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = F*.2; x.shadowOffsetY = F*.12; at(0, () => { x.fillStyle = '#2b1500'; x.fillText(text, 0, by); }); x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetY = 0;
+    at(0, () => { x.fillStyle = '#2b1500'; x.fillText(text, 0, by); });
     for(let n = 0; n < N; n++){ const k = n/N; at(k, () => { x.fillStyle = x.strokeStyle = `rgb(${74+92*k|0},${38+66*k|0},${4+14*k|0})`; x.lineWidth = F*.03; x.strokeText(text, 0, by); x.fillText(text, 0, by); }); }
     at(1, () => {
       x.lineWidth = F*.088; x.strokeStyle = '#421802'; x.strokeText(text, 0, by);
@@ -2155,11 +2173,22 @@ const ErtLogo = (() => {
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sv = null; });
   sizeTitle(); addEventListener('resize', sizeTitle); if(tv || ov) title(reduce ? 0 : .8); sizeSub(); if(sv) sub(.8);
   let first = true;
+  const _spEl = document.getElementById('splashScreen');
   function frame(now){
-    if(!tv || !ov) sizeTitle(); if(tv && !reduce && now - tv.last > SCR.ms(38) && tv.c.offsetParent !== null && !document.hidden && !document.getElementById('splashScreen').classList.contains('hidden')){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
-    views.forEach(v => { if(!first && (now - v.last < SCR.ms(32) || v.c.offsetParent === null || document.hidden)) return;
-      if(!first && v.c.id === 'hdrLogoCv' && !document.getElementById('splashScreen').classList.contains('hidden')) return; // header logo rests while the opening page covers it
-      v.last = now; draw(v, reduce ? 0 : now / 1000); });
+    if(document.hidden){ if(!reduce) requestAnimationFrame(frame); return; }
+    const spHidden = !_spEl || _spEl.classList.contains('hidden');
+    if(!spHidden){
+      if(!tv || !ov) sizeTitle();
+      if(tv && !reduce && now - tv.last > SCR.ms(45)){ tv.last = now; title(now/1000); sizeSub(); if(sv && sv.done !== SC){ sv.done = SC; sub(); } }
+    }
+    for(let i = 0; i < views.length; i++){
+      const v = views[i];
+      if(!first && v.isSplash && spHidden) continue;
+      if(!first && !v.isSplash && !spHidden) continue;
+      const gap = v.isSplash ? SCR.ms(28) : SCR.ms(65);
+      if(!first && now - v.last < gap) continue;
+      v.last = now; draw(v, reduce ? 0 : now / 1000);
+    }
     first = false; if(!reduce) requestAnimationFrame(frame);
   }
   Promise.all(Object.keys(SRC).map(load)).then(() => { if(!tex.earth || !tex.moon || !tex.cloud || !tex.night) return; makeSun(); add('splashLogoCv'); add('hdrLogoCv'); requestAnimationFrame(frame); });
@@ -2645,15 +2674,25 @@ const ARR_GUIDE = (() => {
     syncPauseBtn();
     run();
   };
+  let _agfLast = 0;
   function frame(t){
-    raf = 0; const L = cards(), p = panelOpen(); if(!L.length && !p) return; raf = requestAnimationFrame(frame);
+    raf = 0; const L = cards(), p = panelOpen(), af = el('agFloat'), afOn = !!(af && af.classList.contains('agf-show') && !af.classList.contains('agf-min'));
+    if(!L.length && !p && !afOn) return; raf = requestAnimationFrame(frame);
     if(t - last < SCR.ms(33) - 4) return; last = t;
     const msP = paused ? pauseMs : Math.max(0, t - t0);
-    try{ if(p){ fill(); syncPauseBtn(); const sh = steady().show; draw(el('fvGuide'), sh, msP); updateTrace(sh, msP); }
-      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } }); }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
+    try{
+      if(p){ fill(); syncPauseBtn(); const sh = steady().show; draw(el('fvGuide'), sh, msP); updateTrace(sh, msP); }
+      if(afOn && t - _agfLast >= 48){
+        _agfLast = t;
+        const sh = steady().show, tn = el('agFloatName');
+        if(tn){ const lbl = nm(sh); if(tn._s !== lbl){ tn._s = lbl; tn.textContent = lbl; } }
+        draw(el('agFloatCv'), sh, msP);
+      }
+      L.forEach(c => { const r = c.getBoundingClientRect(); if(r.bottom > 0 && r.top < innerHeight){ const ms = cardPaused ? cardPauseMs : Math.max(0, t - (c._t0 = c._t0 || t)); draw(c, c.dataset.ag, ms); const trEl = c.parentElement?.querySelector('.ag-trace'); if(trEl) updateTrace(c.dataset.ag, ms, trEl); } });
+    }catch(e){ cancelAnimationFrame(raf); raf = 0; throw e; }
   }
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
-  return { distHtml, roles, draw, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
+  return { distHtml, roles, draw, nm, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, keys:Object.keys(G) };
 })();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
@@ -3491,7 +3530,12 @@ function setHistoricalMapSource(src, waybackIdx, opacity){
   if(!navigator.onLine && MAP_SRC.active !== 'google'){
     setStatus('⚠️ لا يوجد اتصال — الخرائط والصور القديمة تحتاج اتصالاً بالإنترنت');
   }
-  if(S.openModalId === 'map_sources') openModal('map_sources');
+  if(typeof opacity === 'number'){
+    if(S.openModalId === 'map_sources') openModal('map_sources');
+  } else if(S.openModalId === 'map_sources'){
+    if(S.mapDisabled && typeof applyMapEnabledState === 'function'){ S.mapDisabled = false; applyMapEnabledState(); }
+    closeModal();
+  }
 }
 
 function openGoogleEarthAtSurvey(){
@@ -3791,7 +3835,7 @@ function flyToSavedPin(id){
   showPinCard(id);
 }
 function deleteSavedPin(id){
-  if(!confirm('حذف هذا الدبوس من المحفوظات؟')) return;
+  if(!confirm(typeof L10N!=='undefined'&&L10N.txt?L10N.txt('حذف هذا الدبوس من المحفوظات؟'):'حذف هذا الدبوس من المحفوظات؟')) return;
   setSavedPins(getSavedPins().filter(p => p.id !== id));
   if(gmSelectedPinId === id) closePinCard();
   if(S.openModalId === 'saved_pins') openModal('saved_pins');
@@ -5513,18 +5557,35 @@ function faultReset(step){
     openModal('safe'); say('✅ تم فك قفل العطل');
   }, () => { const e = document.getElementById('faultPin'); if(e) e.focus(); say(pin ? '⛔ الرقم السري غير صحيح — القفل باقٍ' : '🔑 اكتب الرقم السري أولاً'); });
 }
+function _fmtScanTime(ms){
+  const s = Math.max(0, Math.floor((ms || 0) / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h > 0 ? `${p(h)}:${p(m)}:${p(sec)}` : `${p(m)}:${p(sec)}`;
+}
+function _paintScanTimer(){
+  const b = document.getElementById('scanTimerBadge'); if(!b) return;
+  const live = S.scanning && S._scanRunAt ? (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt) : (S.scanElapsedMs || 0);
+  const txt = `⏱ ${_fmtScanTime(live)}`;
+  if(b._s !== txt){ b._s = txt; b.textContent = txt; }
+  b.style.color = S.scanning ? '#4ade80' : '#fde047';
+  b.style.borderColor = S.scanning ? 'rgba(74,222,128,.6)' : 'rgba(251,191,36,.45)';
+}
+setInterval(() => { if(S.scanning && !document.hidden) _paintScanTimer(); }, 500);
 function startSurveyScan(){
   if(S.fsm === 'FAULT_LATCHED'){ setStatus('🛑 النظام مقفول (FAULT_LATCHED) — افتح أمان REV228'); return; }
   if(S.grid.on && !gridPrepareStart()) return;
   S.checking = false; S.electrodes.forEach(e=>e.checked=true);
-  if(S.scanIdx >= S.readings.length) S.scanIdx = 0;
+  if(S.scanIdx >= S.readings.length){ S.scanIdx = 0; S.scanElapsedMs = 0; }
   if(!S.scanIdx && !S.grid.on && REAL.fits() !== !!REAL.cur()) rebuildSurvey(false); // the line was bent or made straight after the readings were calculated
-  S.scanning = true; syncScanBtns();
+  if(!S.scanElapsedMs) S.scanElapsedMs = 0;
+  S._scanRunAt = Date.now();
+  S.scanning = true; syncScanBtns(); _paintScanTimer();
   setStatus('▶ جاري المسح وتشكيل الرسم الجيوفيزيائي الحي على خريطة Google Maps...');
 }
 function pauseSurveyScan(){
   if(S.scanning){
-    S.scanning = false; syncScanBtns(); saveLastSession();
+    if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
+    S.scanning = false; syncScanBtns(); _paintScanTimer(); saveLastSession();
     setStatus(`⏸ تم الإيقاف المؤقت عند القراءة ${S.scanIdx}/${S.readings.length} — اضغط (▶ استئناف) للمتابعة`);
   } else if(S.checking){
     S.checking = false; syncScanBtns();
@@ -5536,8 +5597,8 @@ function pauseSurveyScan(){
 function resetSurveyScan(){
   if(S.grid.on){ gridRedoLine(); return; }
   stashUnsaved(); S.unsaved = false;
-  S.scanning = false; S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0;
-  syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
+  S.scanning = false; S.checking = false; S.scanIdx = 0; S.pulseAccumMs = 0; S.scanElapsedMs = 0; S._scanRunAt = 0;
+  syncScanBtns(); _paintScanTimer(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
   setStatus('↺ تم تصفير المسح — جاهز لبدء مسح جديد');
 }
 
@@ -11136,7 +11197,7 @@ function renderLangPicker(wrapId, currentLang, onPick){
   m.setAttribute('data-wrap', wrapId);
   const codes = getSortedLangCodes();
   m.innerHTML = `
-    <input type="search" class="lang-search" placeholder="🔍 Search language / بحث..." autocomplete="off">
+    <input type="search" class="lang-search" placeholder="🔍 Search language..." autocomplete="off">
     <div class="lang-list">
       ${codes.map(code => {
         const nat = langDisplayName(code);
@@ -12755,9 +12816,10 @@ setInterval(() => {
     }
     updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
     S.unsaved = true; autosaveTick(); if(S.grid.on) gridBar();
-    if(S.scanIdx >= S.readings.length && S.grid.on){ S.scanning = false; gridLineDone(); }
+    if(S.scanIdx >= S.readings.length && S.grid.on){ if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; } S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); gridLineDone(); }
     else if(S.scanIdx >= S.readings.length){
-      S.scanning = false; syncScanBtns(); saveLastSession();
+      if(S._scanRunAt){ S.scanElapsedMs = (S.scanElapsedMs || 0) + (Date.now() - S._scanRunAt); S._scanRunAt = 0; }
+      S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); syncScanBtns(); saveLastSession();
       setStatus(`✅ اكتمل فحص المصفوفة الكاملة (${S.readings.length} قراءة • مدة حقن ${S.tonMs}ms × ${S.stacks})`);
       REAL.sync(); drawMiniSection();
     }
@@ -13647,6 +13709,15 @@ window.OSK = (() => {
     if(!panel){
       panel = document.createElement('div');
       panel.id = 'oskPanel';
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', (document.documentElement.lang || 'ar').startsWith('ar') ? 'لوحة المفاتيح على الشاشة' : 'On-screen keyboard');
+      new MutationObserver(() => panel.setAttribute('aria-label', (document.documentElement.lang || 'ar').startsWith('ar') ? 'لوحة المفاتيح على الشاشة' : 'On-screen keyboard')).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      document.addEventListener('keydown', e => {
+        if(e.key === 'Escape' && panel.classList.contains('show')){
+          e.preventDefault(); e.stopPropagation();
+          panel.classList.remove('show');
+        }
+      }, true);
       panel.addEventListener('pointerdown', e => { if(e.target.closest('.osk-k,.osk-tb-btn,.osk-sug,.osk-em')) e.preventDefault(); });
       document.body.appendChild(panel);
       applyPanelClasses();
@@ -13722,7 +13793,7 @@ window.OSK = (() => {
   };
   const toggleVoice = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if(!SR){ if(typeof toast === 'function') toast('الإملاء الصوتي غير مدعوم في هذا المتصفح'); return; }
+    if(!SR){ if(typeof toast === 'function') toast(typeof L10N!=='undefined'&&L10N.txt?L10N.txt('الإملاء الصوتي غير مدعوم في هذا المتصفح'):'الإملاء الصوتي غير مدعوم في هذا المتصفح'); return; }
     if(listening){ try{ recog?.stop(); }catch(_){} listening = false; render(); return; }
     try {
       recog = new SR();
@@ -14647,7 +14718,7 @@ function syncAllMirrors(){
     if(src) el.style.display = src.style.display;
   });
 }
-setInterval(syncAllMirrors, 250);
+setInterval(() => { if(!document.hidden) syncAllMirrors(); }, 650);
 
 // Default Transparency/Depth HUD, Line Tools HUD, and Drawer to hidden/collapsed on startup
 toggleFloatHud(true);
@@ -15489,7 +15560,7 @@ enableDragScroll(document.getElementById('hdrExtra'));
       h.className = `dock-rz dock-rz-${edge}`;
       h.id = `drwRz_${edge}`;
       h.style.zIndex = '1506';
-      h.title = 'اسحب لتغيير حجم مربع التحكم من 3 جهات';
+      h.title = (typeof L10N!=='undefined'&&L10N.txt)?L10N.txt('اسحب لتغيير حجم مربع التحكم من 3 جهات'):'اسحب لتغيير حجم مربع التحكم من 3 جهات';
       let st = null;
       h.addEventListener('pointerdown', e => {
         if(e.button) return;
@@ -15860,7 +15931,7 @@ async function winDesktopToggle(key, val){
       if(msg) msg.textContent = '⚠️ خطأ: ' + (e.message || e);
     }
   } else if(msg){
-    msg.textContent = '✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE';
+    msg.textContent = typeof L10N!=='undefined'&&L10N.txt?L10N.txt('✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE'):'✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE';
   }
 }
 async function winPowerAction(mode){
@@ -16655,7 +16726,7 @@ async function shareSavedSurveyFile(idx){
   const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `${safeName}.ert.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
   try{ await navigator.clipboard.writeText(summary); }catch(_){}
-  if(confirm('تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟')){
+  if(confirm(typeof L10N!=='undefined'&&L10N.txt?L10N.txt('تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟'):'تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟')){
     window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
   }
 }
@@ -17145,7 +17216,7 @@ const MCU_HUB = (() => {
   };
 
   const _safe = s => typeof cleanTxt === 'function' ? cleanTxt(String(s ?? '')) : String(s ?? '').replace(/[<>&"]/g, '');
-  const READ_ONLY = ['IDENT?', 'PING', 'STATUS?', 'VERSION?', 'MODBUS_SCAN'];
+  const READ_ONLY = ['IDENT?', 'PING', 'STATUS?', 'VERSION?', 'ARRAYS?', 'READ?', 'MODBUS_SCAN'];
   const _hex4 = n => (typeof n === 'number' && !isNaN(n)) ? ('0x' + n.toString(16).toUpperCase().padStart(4, '0')) : '—';
   const _nowT = () => new Date().toLocaleTimeString('en-GB', { hour12:false });
 
@@ -17164,10 +17235,52 @@ const MCU_HUB = (() => {
   // Called for every real byte received: only this makes a device count as connected
   function gotRx(n){
     state.rxCount += n; if(state.tTx){ state.latencyMs = Math.max(1, Math.round(performance.now() - state.tTx)); state.tTx = 0; }
+    try{ window.MCU_LED?.pulseRx(); if(state.status === 'connected' && snOk()) window.MCU_LED?.setConnected(true); }catch(_){}
     if(state.replied) return; state.replied = true;
     if(state.status === 'connected' && snOk()) nowLive();
   }
   function nowLive(){ state.progress = 100; state.stepIdx = 5; setStatus('✅ الجهاز يرد — الاتصال يعمل'); refreshModalIfOpen(); }
+  // Safe passive receiver for arduino_ert4000.ino (DATA,arr,step,A,B,M,N,K,I_mA,dV_mV,RhoA,tag)
+  let _rxLineBuf = '', _benchCount = 0;
+  function ingestBenchLine(line){
+    const s = (line || '').trim();
+    if(!s) return;
+    if(s.startsWith('ALARM,FAULT_LATCHED')){
+      if(typeof S !== 'undefined'){ S.fsm = 'FAULT_LATCHED'; S.scanning = false; }
+      addLog('ALARM', '🛑 تم استلام FAULT_LATCHED من الأردوينو — القفل دائم حتى فكّه يدويًا');
+      setStatus('🛑 قفل عطل FAULT_LATCHED من الأردوينو');
+      return;
+    }
+    if(s === 'DONE'){
+      if(typeof S !== 'undefined'){ S.scanning = false; if(typeof _paintScanTimer === 'function') _paintScanTimer(); }
+      setStatus('✅ اكتمل تدفق قراءات الأردوينو');
+      return;
+    }
+    if(!s.startsWith('DATA,')) return;
+    const pts = s.split(',');
+    if(pts.length < 11) return;
+    const arr = pts[1], step = parseInt(pts[2], 10) || 0;
+    const a = parseInt(pts[3], 10) || 0, b = parseInt(pts[4], 10) || 0;
+    const m = parseInt(pts[5], 10) || 0, n = parseInt(pts[6], 10) || 0;
+    const K = parseFloat(pts[7]), I_mA = parseFloat(pts[8]), dV_mV = parseFloat(pts[9]), rhoA = parseFloat(pts[10]);
+    const tag = (pts[11] || 'BENCH_SIM').trim();
+    if(!isFinite(rhoA) || rhoA <= 0 || !isFinite(K)) return;
+    _benchCount++;
+    try{
+      if(typeof S !== 'undefined' && Array.isArray(S.readings)){
+        if(step >= 0 && step < S.readings.length){
+          const r = S.readings[step];
+          r.rho = rhoA; r.K = K; r.iMa = I_mA; r.dvMv = dV_mV; r.a = a; r.b = b; r.m = m; r.n = n; r.src = tag;
+          if(step + 1 > S.scanIdx) S.scanIdx = Math.min(S.readings.length, step + 1);
+        }
+        if(typeof updateQualityBar === 'function') updateQualityBar();
+        if(typeof drawAllMapLayers === 'function') drawAllMapLayers();
+        if(typeof drawMiniSection === 'function') drawMiniSection();
+        if(typeof refreshTomoViews === 'function') refreshTomoViews();
+      }
+    }catch(_){}
+    setStatus(`📡 قراءة حية #${step} [${tag}] • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
+  }
   // With compatibility on (settings page «توافق الميكروكنترولر») a device counts as connected only after it sends the serial number kept there
   const snOk = () => COMPAT.allows(state.mcuSn);
   const isLive = () => state.status === 'connected' && (state.isSimulated || state.replied) && snOk();
@@ -17186,6 +17299,7 @@ const MCU_HUB = (() => {
   }
 
   function updateHeaderBtn(){
+    try{ window.MCU_LED?.setConnected(isLive()); }catch(_){}
     const btn = document.getElementById('btnMcuTop');
     if(!btn) return;
     btn.classList.remove('mcu-on', 'mcu-scan');
@@ -17387,17 +17501,7 @@ const MCU_HUB = (() => {
     state.readActive = true;
     addLog('OPEN', `فتح منفذ تسلسلي ${baud}bps (${opts.dataBits}${opts.parity[0].toUpperCase()}${opts.stopBits})`);
 
-    // Protocol-specific safe handshake
-    if(dev.mode === 'can'){
-      for(const f of buildSlcanInitFrames()) await sendRawText(f);
-    } else if(dev.mode === 'rs485'){
-      const frame = buildModbusRtuFrame(parseInt(cfg.rs485SlaveId,10)||1, 0x03, 0x00, 0x00, 0x00, 0x02);
-      await sendRawBytes(frame);
-    } else {
-      await sendRawText('IDENT?\r\n');
-    }
-
-    // Background reader loop
+    // Start background reader loop BEFORE handshake so early boot/reply bytes are never missed
     (async () => {
       try{
         const reader = port.readable.getReader();
@@ -17410,13 +17514,28 @@ const MCU_HUB = (() => {
             gotRx(value.length);
             const hex = Array.from(value).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
             const raw = dec.decode(value, { stream:true }), txt = raw.replace(/[\r\n]+/g, ' ').trim();
-            addLog('RX', txt ? `${txt}  [HEX: ${hex.slice(0,48)}]` : `HEX: ${hex.slice(0,72)}`); readSn(raw);
+            addLog('RX', txt ? `${txt}  [HEX: ${hex.slice(0,48)}]` : `HEX: ${hex.slice(0,72)}`); readSn(raw); _rxLineBuf += raw; const _ls = _rxLineBuf.split(/\r?\n/); _rxLineBuf = _ls.pop() || ''; _ls.forEach(ingestBenchLine);
           }
         }
       }catch(e){
         if(state.readActive) addLog('WARN', `توقف الاستقبال التسلسلي: ${e.message || e}`);
       }
     })();
+
+    // Protocol-specific safe READ_ONLY handshake (with 2s retry for Arduino DTR auto-reset)
+    const sendHello = async () => {
+      if(!state.readActive || state.serialPort !== port) return;
+      if(dev.mode === 'can'){
+        for(const f of buildSlcanInitFrames()) await sendRawText(f);
+      } else if(dev.mode === 'rs485'){
+        const frame = buildModbusRtuFrame(parseInt(cfg.rs485SlaveId,10)||1, 0x03, 0x00, 0x00, 0x00, 0x02);
+        await sendRawBytes(frame);
+      } else {
+        await sendRawText('IDENT?\r\n');
+      }
+    };
+    await sendHello();
+    setTimeout(() => { if(state.readActive && state.serialPort === port && !state.replied) sendHello(); }, 2000);
     return true;
   }
 
@@ -17726,6 +17845,7 @@ const MCU_HUB = (() => {
     if(state.serialWriter){
       state.tTx = performance.now(); await state.serialWriter.write(u8);
       state.txCount += u8.length;
+      try{ window.MCU_LED?.pulseTx(); }catch(_){}
       const hex = Array.from(u8).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
       addLog('TX', `HEX: ${hex}`);
       return true;
@@ -17744,6 +17864,7 @@ const MCU_HUB = (() => {
     if(state.serialWriter){
       state.tTx = performance.now(); await state.serialWriter.write(u8);
       state.txCount += u8.length;
+      try{ window.MCU_LED?.pulseTx(); }catch(_){}
       addLog('TX', txt.trim());
       return true;
     }
@@ -18097,6 +18218,9 @@ const MCU_HUB = (() => {
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button type="button" onclick="MCU_HUB.sendSafeCommand('PING')" class="btn btn-sky" style="min-height:34px;font-size:11.5px">📡 فحص النبض (PING)</button>
           <button type="button" onclick="MCU_HUB.sendSafeCommand('IDENT?')" class="btn btn-green" style="min-height:34px;font-size:11.5px">🪪 قراءة الهوية (IDENT)</button>
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('STATUS?')" class="btn" style="min-height:34px;font-size:11.5px;border-color:#38bdf8;color:#bae6fd">📊 الحالة (STATUS?)</button>
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('ARRAYS?')" class="btn" style="min-height:34px;font-size:11.5px;border-color:#a78bfa;color:#ddd6fe">📐 المصفوفات (ARRAYS?)</button>
+          <button type="button" onclick="MCU_HUB.sendSafeCommand('READ?')" class="btn btn-gold" style="min-height:34px;font-size:11.5px">📥 قراءة واحدة (READ?)</button>
           ${state.activeDevice.mode==='rs485'?`<button type="button" onclick="MCU_HUB.sendSafeCommand('MODBUS_SCAN')" class="btn btn-gold" style="min-height:34px;font-size:11.5px">🔎 مسح عناوين RS485</button>`:''}
           <button type="button" onclick="MCU_HUB.downloadWindowsAutoDriverPack()" class="btn btn-gold" style="min-height:34px;font-size:11.5px">📥 ملف مساعد لتعريف ويندوز</button>
         </div>
@@ -18483,14 +18607,25 @@ const SND = (() => {
     if(p && !p.hidden && !p.contains(e.target) && !e.target.closest('[data-snd-btn]')) p.hidden = true; });
   document.addEventListener('keydown', e => { const p = document.getElementById('sndPanel'); if(e.key === 'Escape' && p) p.hidden = true; });
   new MutationObserver(paintUi).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+  const _locMapAria = () => {
+    const isA = (document.documentElement.lang || 'ar').startsWith('ar');
+    document.querySelectorAll('canvas.maplibregl-canvas[aria-label]').forEach(el => el.setAttribute('aria-label', isA ? 'الخريطة' : 'Map'));
+    document.querySelectorAll('.maplibregl-marker[aria-label]').forEach(el => el.setAttribute('aria-label', isA ? 'علامة على الخريطة' : 'Map marker'));
+  };
+  new MutationObserver(_locMapAria).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+  setTimeout(_locMapAria, 1200);
   paintUi();
   return { panel, fx, cfg, getCfg: () => ({ ...cfg }), setCfg: p => { Object.assign(cfg, p); save(); }, duck: k => { if(master) master.gain.setTargetAtTime(level() * k, ctx.currentTime, .05); }, royalBoot: () => fx.royalBoot(), get ctx(){ return ctx; } };
 })();
 </script>
 <script src="manuals/help-bubbles.js"></script>
+<script src="manuals/book-diagrams.js"></script>
 <script src="manuals/book-operation.js"></script>
 <script src="manuals/book-academic-arrays.js"></script>
 <script src="manuals/book-software-catalogs.js"></script>
+<script src="manuals/book-external-catalogs-pro.js"></script>
+<script src="manuals/book-university-atlas-labs.js"></script>
+<script src="manuals/book-world-classics.js"></script>
 <script src="manuals/book-maintenance-hardware.js"></script>
 <script src="manuals/book-references.js"></script>
 <script>
@@ -18518,6 +18653,7 @@ window.ERT_LIBRARY = (() => {
     txt.trim().split('\n').forEach(l => {
       l = l.trim(); if(!l){ end(); return; } let m;
       if(l === '@@PAGEBREAK@@'){ end(); if(sec){ h += '</div>'; sec = false; } h += '<div class="lib-pb"></div>'; return; }
+      if((m = l.match(/^@@SVG:(ui|arr):([a-z0-9_]+)@@$/))){ end(); if(window.ERT_BOOK_DIAGRAMS){ const p = m[1] === 'ui' ? ERT_BOOK_DIAGRAMS.uiPlate(m[2], isAr() ? 'ar' : 'en') : ERT_BOOK_DIAGRAMS.arrayPlate(m[2], isAr() ? 'ar' : 'en'); if(p) h += p; } return; }
       if(l.startsWith('| ')){ if(!tbl) end(); (tbl = tbl || []).push(l.slice(2).split(' | ')); return; }
       if((m = l.match(/^(- |\d+\. )(.*)/))){ const k = m[1] === '- ' ? 'ul' : 'ol'; if(list !== k){ end(); h += `<${k}>`; list = k; } h += `<li>${inl(m[2])}</li>`; return; }
       end();
@@ -18889,17 +19025,77 @@ Turn the map off in the top bar. A black screen shows the electrodes, injection 
 - **Save as** puts it in the saved files; the name can be changed later.
 - Files live in the browser of this device. Make a **backup of all surveys** often and keep it elsewhere, as clearing the browser data deletes them.`) },
 
-  { id:'arrays', icon:'📐', t:['المصفوفات والمعادلات', 'Arrays and equations'], s:['كل طريقة بالتفصيل، بأرقام مسحك', 'Every method in detail, with your survey’s numbers'], body:arrayBooklet },
-  { id:'profile-method', icon:'📉', t:['القطاع الأفقي','Horizontal profiling'], s:['عمق ثابت','Fixed depth'], body:()=>T('## طريقة القطاع الأفقي\nتتحرك مجموعة وينر على الخط بتباعد ثابت. يُختار التباعد من العمق المتوسط المطلوب ويعرض المنحنى تغير المقاومية على طول الخط.', '## Method\nA Wenner array moves along the line with fixed separation. Spacing is chosen from the median depth and the curve plots apparent resistivity along the line.') },
-  { id:'survey-roll', icon:'📉', t:["الخط الطويل المتتابع Roll-along","Roll-along with saved overlapping spreads"], body:()=>T("## طريقة المسح\nاحفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.","## Method\nSave each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.") },
-  { id:'survey-timelapse', icon:'📉', t:["المسح المتكرر Time-lapse","Time-lapse from saved geometry and a simulated repeat"], body:()=>T("## طريقة المسح\nيُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.","## Method\nThe saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.") },
-  { id:'survey-earthing', icon:'📉', t:["مقاومية التربة للتأريض","Simulate four-pin soil resistivity for earthing"], body:()=>T("## طريقة المسح\nأربعة أوتاد على خط مستقيم بتباعد متساوٍ لكل قراءة. تعرض المحاكاة المقاومية مقابل تباعد الأوتاد، ولا تقرر مطابقة نظام التأريض.","## Method\nFour pins in a line have equal spacing for each reading. The simulation plots resistivity against pin spacing without a grounding compliance determination.") },
-  { id:'survey-ip', icon:'📉', t:["الاستقطاب المستحث IP","Simulate induced polarization and plot apparent chargeability"], body:()=>T("## طريقة المسح\nتحسب الشحنية الظاهرية من نموذجين أماميين باستخدام FWD.charge، وتعرض لكل قراءة بوحدة mV/V. لا تكفي الشحنية وحدها لتحديد معدن.","## Method\nFWD.charge derives apparent chargeability from two forward models. Values are shown per reading in mV/V. Chargeability alone cannot identify a mineral.") },
-  { id:'survey-sp', icon:'📉', t:["الجهد الذاتي SP","Simulate passive self-potential relative to a reference electrode"], body:()=>T("## طريقة المسح\nالمحاكاة تعرض فرق الجهد إلى قطب مرجعي دون حقن، لنموذج كرة ثنائية القطب من المعادلة 1 في Mehanee وآخرين (2023).","## Method\nThe simulation plots the voltage relative to a reference electrode without injection, using the spherical dipole model of Mehanee et al. (2023), eq. 1.") },
-  { id:'survey-crosshole', icon:'📉', t:["دراسة بين بئرين Cross-hole","Document surface solver limits for cross-hole acquisition"], body:()=>T("## طريقة المسح\nيختبر المرجع التحليلي أثر عمق الأقطاب في أرض متجانسة. محرك FWD الحالي يقتصر على أقطاب السطح؛ لذلك لا توجد محاكاة مسح بين بئرين من هذا المحرك.","## Method\nThe homogeneous reference shows the influence of electrode depth. The existing FWD solver only accepts surface electrodes and does not run cross-hole surveys.") },
-  { id:'ves-method', icon:'📈', t:['السبر الرأسي VES','Vertical electrical sounding'], s:['منحنى حول منتصف الخط','A sounding curve centred on the line'], body:()=>T(
-    '## طريقة السبر\nتقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.',
-    '## Method\nAs AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.') },
+  { id:'arrays', icon:'📐', t:['طرق القياس والمصفوفات والمعادلات', 'Measurement Methods, Arrays & Equations'], s:['كل طرق المسح والمصفوفات العشر في كتاب واحد مرجعي', 'All survey methods and 10 arrays in one unified book'], body:() => arrayBooklet() + '\n\n' + T(`## ملحق موسوعي موحّد: طرق القياس والمسح الميدانية المتخصصة
+يضم هذا الكتاب المرجعي الواحد **جميع مصفوفات الحقن العشر** و**جميع طرق القياس الميدانية الثماني** مع مقارنتها وحدود المحاكاة الحالية.
+
+| طريقة القياس | الهدف الأساسي | نمط الحركة / القياس | المخرجات الأساسية |
+| القطاع الأفقي (Horizontal Profiling) | كشف التغيرات الجانبية عند عمق ثابت | مجموعة Wenner بتباعد ثابت على طول الخط | منحنى ρa مقابل المسافة الأفقية |
+| السبر الرأسي (VES) | تحديد تتابع الطبقات الأفقية عموديًا | 7 تباعدات حول نفس المنتصف (زيادة AB/2) | منحنى السبر والطبقات التقريبية |
+| الخط الطويل المتتابع (Roll-along) | تغطية خطوط أطول من الكابل | حفظ كل نقلة ثم تحريك 8 أوتاد مع دمج المكرر | مقطع ظاهري موحّد |
+| المسح المتكرر (Time-lapse) | رصد التغير الزمني (رطوبة/تسرب) | خط أساس + إعادة بنفس الإحداثيات والمصفوفة | نسبة التغير المئوية (0% دون تغير) |
+| مقاومية التربة للتأريض (Earthing) | قياس ρ لتصميم شبكات التأريض | 4 أوتاد مستقيمة بتباعد متساوٍ (Wenner) | ρ مقابل التباعد (دون حكم مطابقة قانوني) |
+| الاستقطاب المستحث (IP) | رصد قابلية الشحن الكهربائي | نموذجان أماميان باستخدام FWD.charge | الشحنية الظاهرية بوحدة mV/V |
+| الجهد الذاتي (SP) | قياس الجهد الطبيعي السلبي دون حقن | فرق جهد بالنسبة لقطب مرجعي (Mehanee 2023) | منحنى الجهد الذاتي |
+| دراسة بين بئرين (Cross-hole) | اختبار أثر عمق الأقطاب | مرجع تحليلي (محدود بأقطاب السطح حاليًا) | ملاحظات حدود المحرك FWD |
+
+### 1. القطاع الأفقي (Horizontal Profiling)
+تتحرك مجموعة وينر على الخط بتباعد ثابت. يُختار التباعد من العمق المتوسط المطلوب ويعرض المنحنى تغير المقاومية على طول الخط.
+
+### 2. السبر الرأسي VES
+تقابل زيادة AB/2 زيادة حجم التربة الذي تساهم مقاوميته في القياس. يعرض نموذج السبر سبعة تباعدات حول وسط الخط، وطبقات تقريبية من المعالجة العكسية. القياس والتفسير محاكاة.
+
+### 3. الخط الطويل المتتابع Roll-along
+احفظ كل نقلة قبل تحريك الأوتاد الثمانية التالية. تدمج المحاكاة القراءات ذات الإحداثيات نفسها وتعرض مقطعًا ظاهريًا موحدًا.
+
+### 4. المسح المتكرر Time-lapse
+يُعاد حساب قراءة مرجعية من إعدادات الخط المحفوظ ثم تُقارن بإعادة محاكية بالإحداثيات والمصفوفة نفسيهما. النسبة المئوية صفر إذا ظل النموذج كما هو.
+
+### 5. مقاومية التربة للتأريض (Earthing)
+أربعة أوتاد على خط مستقيم بتباعد متساوٍ لكل قراءة. تعرض المحاكاة المقاومية مقابل تباعد الأوتاد، ولا تقرر مطابقة نظام التأريض.
+
+### 6. الاستقطاب المستحث IP
+تحسب الشحنية الظاهرية من نموذجين أماميين باستخدام FWD.charge، وتعرض لكل قراءة بوحدة mV/V. لا تكفي الشحنية وحدها لتحديد معدن.
+
+### 7. الجهد الذاتي SP
+المحاكاة تعرض فرق الجهد إلى قطب مرجعي دون حقن، لنموذج كرة ثنائية القطب من المعادلة 1 في Mehanee وآخرين (2023).
+
+### 8. دراسة بين بئرين Cross-hole
+يختبر المرجع التحليلي أثر عمق الأقطاب في أرض متجانسة. محرك FWD الحالي يقتصر على أقطاب السطح؛ لذلك لا توجد محاكاة مسح بين بئرين من هذا المحرك.`, `## Unified Reference Annex: Specialized Field Measurement Methods
+This single reference book consolidates **all 10 injection arrays** and **all 8 specialized field measurement methods**, including their comparative selection table and current simulation boundaries.
+
+| Method | Primary Objective | Spread / Acquisition Mode | Primary Output |
+| Horizontal Profiling | Lateral variations at fixed target depth | Fixed-spacing Wenner spread moved along line | ρa vs. horizontal distance |
+| Vertical Electrical Sounding (VES) | Vertical horizontal-layer stratigraphy | 7 expanding AB/2 spacings around same midpoint | Sounding curve & estimated layers |
+| Roll-along | Lines longer than one cable spread | Save each spread, shift 8 electrodes, deduplicate | Unified pseudosection |
+| Time-lapse Monitoring | Temporal changes (moisture/seepage) | Baseline + repeat with identical geometry/array | % difference (0% if unchanged) |
+| Soil Resistivity for Earthing | Soil ρ for grounding design | 4 collinear pins at equal spacing (Wenner) | ρ vs. pin spacing (no compliance claim) |
+| Induced Polarization (IP) | Electrical chargeability response | Two forward models via FWD.charge | Apparent chargeability (mV/V) |
+| Self-Potential (SP) | Passive natural voltage (no injection) | Voltage vs. reference electrode (Mehanee 2023) | Passive SP profile |
+| Cross-hole Study | Borehole electrode depth effects | Analytical reference (surface solver limit) | FWD solver boundary note |
+
+### 1. Horizontal Profiling
+A Wenner array moves along the line with fixed separation. Spacing is chosen from the median depth and the curve plots apparent resistivity along the line.
+
+### 2. Vertical Electrical Sounding (VES)
+As AB/2 increases, a larger volume of ground contributes to the reading. The simulation uses seven spacings about the same midpoint and estimates horizontal layers from the inverse model.
+
+### 3. Roll-along
+Save each spread before shifting by eight electrode positions. The simulation deduplicates co-located quadrupoles and draws one pseudosection.
+
+### 4. Time-lapse Monitoring
+The saved line settings regenerate a baseline, then the simulation compares a repeat using the same coordinates and array. An unchanged model gives zero percent difference.
+
+### 5. Soil Resistivity for Earthing
+Four pins in a line have equal spacing for each reading. The simulation plots resistivity against pin spacing without a grounding compliance determination.
+
+### 6. Induced Polarization (IP)
+FWD.charge derives apparent chargeability from two forward models. Values are shown per reading in mV/V. Chargeability alone cannot identify a mineral.
+
+### 7. Self-Potential (SP)
+The simulation plots the voltage relative to a reference electrode without injection, using the spherical dipole model of Mehanee et al. (2023), eq. 1.
+
+### 8. Cross-hole Study
+The homogeneous reference shows the influence of electrode depth. The existing FWD solver only accepts surface electrodes and does not run cross-hole surveys.`) },
 
   { id:'laws', icon:'🧮', t:['القوانين والحسابات', 'Laws and calculations'], s:['من قانون أوم إلى حساب العمق والتيار', 'From Ohm’s law to depth and current'], body:() => T(`## 1. من المقاومة إلى المقاومة النوعية
 المقاومة R تخص جسمًا بعينه، والمقاومة النوعية ρ تخص المادة نفسها. وحدتها أوم·متر.
@@ -19763,6 +19959,85 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     s:['الصور التاريخية KML، QGIS، وpyGIMLi / ResIPy', 'KML historical imagery, QGIS, Excel & pyGIMLi'],
     body: () => B.gisEarthManual(bookCtx())
   });
+  if(typeof B.auxAnalysisSoftware === 'function') insertBeforeUpdates({
+    id:'aux_software', icon:'🧰',
+    t:['برامج التحليلية المساعدة', 'Auxiliary Analysis Software'],
+    s:['كتالوجاتنا + الكتالوجات الأصلية + روابط التحميل + مجلد التثبيت', 'Our catalogs, official manuals, downloads & local installer slot'],
+    body: () => B.auxAnalysisSoftware(bookCtx())
+  });
+  if(typeof B.pygimliResipyCatalog === 'function') insertBeforeUpdates({
+    id:'cat_pygimli_resipy', icon:'🧪',
+    t:['كتالوج PyGIMLi / BERT و ResIPy', 'PyGIMLi / BERT & ResIPy Catalog'],
+    s:['العكس الرياضي مفتوح المصدر 2D/3D/IP + الروابط الأصلية', 'Open-source 2D/3D/IP FEM inversion + official links'],
+    body: () => B.pygimliResipyCatalog(bookCtx())
+  });
+  if(typeof B.simpegE4dCatalog === 'function') insertBeforeUpdates({
+    id:'cat_simpeg_e4d', icon:'⚛️',
+    t:['كتالوج SimPEG و E4D', 'SimPEG & E4D Catalog'],
+    s:['العكس متعدد الفيزياء والمراقبة الزمنية 4D + الروابط الأصلية', 'Multi-physics & HPC 4D time-lapse + official links'],
+    body: () => B.simpegE4dCatalog(bookCtx())
+  });
+  if(typeof B.earthImagerAarhusCatalog === 'function') insertBeforeUpdates({
+    id:'cat_earthimager_aarhus', icon:'📈',
+    t:['كتالوج EarthImager و Aarhus Workbench', 'EarthImager & Aarhus Workbench Catalog'],
+    s:['العكس الاحترافي 2D/3D وSCI/LCI + الروابط الأصلية', 'Commercial 2D/3D & SCI/LCI inversion + official links'],
+    body: () => B.earthImagerAarhusCatalog(bookCtx())
+  });
+  if(typeof B.voxlerParaViewCatalog === 'function') insertBeforeUpdates({
+    id:'cat_voxler_paraview', icon:'🧊',
+    t:['كتالوج Voxler و ParaView (مجسمات 3D)', 'Voxler & ParaView 3D Catalog'],
+    s:['الشبكات الحجمية وIsosurfaces والتقطيع 3D + الروابط الأصلية', 'Volumetric grids, Isosurfaces & slicing + official links'],
+    body: () => B.voxlerParaViewCatalog(bookCtx())
+  });
+  if(typeof B.qgisEarthCatalog === 'function') insertBeforeUpdates({
+    id:'cat_qgis_earth', icon:'🛰️',
+    t:['كتالوج QGIS و Google Earth Pro', 'QGIS & Google Earth Pro Catalog'],
+    s:['خرائط GIS والصور التاريخية وDEM وUTM + الروابط الأصلية', 'GIS cartography, historical imagery & UTM + official links'],
+    body: () => B.qgisEarthCatalog(bookCtx())
+  });
+  if(typeof B.dataLabCatalog === 'function') insertBeforeUpdates({
+    id:'cat_data_lab', icon:'🧮',
+    t:['كتالوج معمل البيانات (Excel/Python/MATLAB)', 'Data Lab Catalog (Excel/Python/MATLAB)'],
+    s:['فحص الجودة الإحصائي وأكواد التحليل + الروابط الأصلية', 'Statistical QC lab & ready scripts + official links'],
+    body: () => B.dataLabCatalog(bookCtx())
+  });
+  if(typeof B.worldClassicsBook === 'function') insertBeforeUpdates({
+    id:'world_classics', icon:'🏛️',
+    t:['مجلدات العالم في الجيوفيزياء الكهربائية', 'World Classics in Electrical Geophysics'],
+    s:['14 مرجعاً وكتاباً دولياً بتصميمنا + الموقع الرسمي لكل كتاب', '14 global textbooks, our study editions & official sites'],
+    body: () => B.worldClassicsBook(bookCtx())
+  });
+  if(typeof B.learningPathsBook === 'function') insertBeforeUpdates({
+    id:'learning_paths', icon:'🧭',
+    t:['خرائط القراءة حسب المستوى', 'Guided Learning Paths'],
+    s:['مسار المبتدئ والمهندس والباحث الجامعي', 'Beginner, Engineer & Researcher tracks'],
+    body: () => B.learningPathsBook(bookCtx())
+  });
+  if(typeof B.universityLabsBook === 'function') insertBeforeUpdates({
+    id:'uni_labs', icon:'🎓',
+    t:['دراسات حالة وتجارب جامعية محلولة', 'Worked University Case Studies & Labs'],
+    s:['6 مشاريع تطبيقية + أسئلة امتحان عملي محلولة', '6 applied projects + solved exam problems'],
+    body: () => B.universityLabsBook(bookCtx())
+  });
+  if(typeof B.fieldFaultAtlasBook === 'function') insertBeforeUpdates({
+    id:'fault_atlas', icon:'🚨',
+    t:['أطلس أعطال الميدان والشذوذ المصوّر', 'Illustrated Field Fault & Anomaly Atlas'],
+    s:['لوحات SVG للمقارنة بين السليم والعطل (Rc/50Hz/أنبوب/قطبية)', 'SVG plates comparing normal vs fault curves'],
+    body: () => B.fieldFaultAtlasBook(bookCtx())
+  });
+  insertBeforeUpdates({
+    id:'calc_lab', icon:'🔢',
+    t:['الحاسبات الهندسية التفاعلية', 'Interactive Engineering Calculators'],
+    s:['حساب حي لـ K و ρa و Rc و I و Archie و Reciprocal %', 'Live calculators for K, ρa, Rc, I, Archie & Reciprocal %'],
+    body: () => T(`## الحاسبات الهندسية التفاعلية المباشرة
+عدّل القيم أدناه لحساب المعاملات الجيوفيزيائية فوراً داخل المكتبة:`, `## Live Interactive Engineering Calculators
+Edit values below for instant geophysical calculations inside the Library:`) + "\n" +
+    `@<div id="ertCalcLab" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:8px 0">` +
+    `<div style="padding:10px;border:1px solid rgba(56,189,248,.4);border-radius:10px;background:#050b18"><b style="color:#fde047">1) K & ρa (AM, BM, AN, BN, ΔV, I)</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0;font-size:11px"><label>AM (m)<input id="ck_am" type="number" step="0.5" value="10" oninput="window._ertCalc()"></label><label>BM (m)<input id="ck_bm" type="number" step="0.5" value="20" oninput="window._ertCalc()"></label><label>AN (m)<input id="ck_an" type="number" step="0.5" value="20" oninput="window._ertCalc()"></label><label>BN (m)<input id="ck_bn" type="number" step="0.5" value="10" oninput="window._ertCalc()"></label><label>ΔV (mV)<input id="ck_dv" type="number" step="1" value="48" oninput="window._ertCalc()"></label><label>I (mA)<input id="ck_i" type="number" step="1" value="30" oninput="window._ertCalc()"></label></div><div id="ck_out" class="mono" style="color:#4ade80;font-weight:800;font-size:12px"></div></div>` +
+    `<div style="padding:10px;border:1px solid rgba(56,189,248,.4);border-radius:10px;background:#050b18"><b style="color:#fde047">2) Rc & I = V / (R_A + R_B)</b><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:6px 0;font-size:11px"><label>ρ (Ω·m)<input id="cr_rho" type="number" step="10" value="100" oninput="window._ertCalc()"></label><label>L (m)<input id="cr_l" type="number" step="0.05" value="0.30" oninput="window._ertCalc()"></label><label>d (mm)<input id="cr_d" type="number" step="1" value="12" oninput="window._ertCalc()"></label><label>V (≤120V)<input id="cr_v" type="number" step="5" max="120" value="60" oninput="window._ertCalc()"></label></div><div id="cr_out" class="mono" style="color:#7dd3fc;font-weight:800;font-size:12px"></div></div>` +
+    `<div style="padding:10px;border:1px solid rgba(56,189,248,.4);border-radius:10px;background:#050b18"><b style="color:#fde047">3) Archie & Reciprocal QC %</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0;font-size:11px"><label>φ<input id="ca_phi" type="number" step="0.05" value="0.25" oninput="window._ertCalc()"></label><label>Sw<input id="ca_sw" type="number" step="0.05" value="1.0" oninput="window._ertCalc()"></label><label>ρw<input id="ca_rw" type="number" step="0.5" value="2" oninput="window._ertCalc()"></label><label>R_fwd<input id="cq_f" type="number" step="0.1" value="10.0" oninput="window._ertCalc()"></label><label>R_rec<input id="cq_r" type="number" step="0.1" value="10.2" oninput="window._ertCalc()"></label></div><div id="ca_out" class="mono" style="color:#fde68a;font-weight:800;font-size:12px"></div></div>` +
+    `</div>`
+  });
   if(typeof B.references === 'function') insertBeforeUpdates({
     id:'references', icon:'🔗',
     t:['كتيب المراجع', 'References'],
@@ -19777,11 +20052,42 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
     const maps = (raw.match(/data-sens=/g) || []).length, words = raw.replace(/<svg[\s\S]*?<\/svg>/g, ' ').split(/\s+/).filter(Boolean).length; // the numbers inside a drawing are not words; a map takes about a third of a page
     return Math.max(2, pbs + Math.ceil(words / 260 + maps / 3));
   }
+  const _LIB_PKEY = 'ert_os_lib_progress_v1';
+  const _libProg = () => { try { return JSON.parse(localStorage.getItem(_LIB_PKEY) || '{"bm":[],"done":[]}'); } catch(_) { return { bm:[], done:[] }; } };
+  const _saveLibProg = p => { try { localStorage.setItem(_LIB_PKEY, JSON.stringify(p)); } catch(_) {} };
+  window._ertLibToggle = (kind, id) => {
+    const p = _libProg(), arr = p[kind] || (p[kind] = []);
+    const i = arr.indexOf(id); if(i >= 0) arr.splice(i, 1); else arr.push(id);
+    _saveLibProg(p); renderView();
+  };
+  window._ertCalc = () => {
+    const g = id => +(document.getElementById(id)?.value || 0);
+    const am=g("ck_am"), bm=g("ck_bm"), an=g("ck_an"), bn=g("ck_bn"), dv=g("ck_dv"), ii=g("ck_i");
+    const den = (am?1/am:0) - (bm?1/bm:0) - (an?1/an:0) + (bn?1/bn:0);
+    const K = Math.abs(den) > 1e-9 ? (2 * Math.PI / den) : 0;
+    const rhoA = ii ? K * (dv / ii) : 0;
+    const o1 = document.getElementById("ck_out");
+    if(o1) o1.textContent = `K = ${K.toFixed(2)} m | ρa = ${rhoA.toFixed(2)} Ω·m`;
+    const rho=g("cr_rho"), L=Math.max(0.01,g("cr_l")), dm=Math.max(0.001,g("cr_d")/1000), V=Math.min(120,Math.max(0,g("cr_v")));
+    const Rc = (rho / (2 * Math.PI * L)) * (Math.log(8 * L / dm) - 1);
+    const Imax = Rc > 0 ? (V / (2 * Rc)) * 1000 : 0;
+    const o2 = document.getElementById("cr_out");
+    if(o2) o2.textContent = `Rc ≈ ${Rc.toFixed(1)} Ω | I ≈ ${Imax.toFixed(1)} mA (≤120V)`;
+    const phi=Math.max(0.01,g("ca_phi")), sw=Math.max(0.01,g("ca_sw")), rw=Math.max(0.01,g("ca_rw"));
+    const rRock = rw / (phi * phi * sw * sw);
+    const rf=g("cq_f"), rr=g("cq_r"), avg=(Math.abs(rf)+Math.abs(rr))/2 || 1;
+    const rErr = Math.abs(rf - rr) / avg * 100;
+    const o3 = document.getElementById("ca_out");
+    if(o3) o3.textContent = `Archie ρ ≈ ${rRock.toFixed(1)} Ω·m | Recip = ${rErr.toFixed(2)}% ${rErr<2?"(✅)":rErr<5?"(OK)":"(⚠)"}`;
+  };
   const render = (d, indexed = true) => {
     const n = NOTE[(document.documentElement.lang || '').slice(0, 2)];
     const raw = d.body();
     const pages = estPages(raw);
-    return `<div class="lib-hero"><h2>${d.icon || '📘'} ${esc(pick(d, 't'))} <span style="font-size:12px;color:#7dd3fc;font-weight:700">(${T(`~${pages} صفحة A4`, `~${pages} A4 pages`)})</span></h2><p>${esc(pick(d, 's'))}</p><p class="lib-sim">${SIM()}</p>${n ? `<p>${n}</p>` : ''}</div>` + md(raw, d.id, indexed);
+    const _lp = _libProg(), _isBm = _lp.bm.includes(d.id), _isDn = _lp.done.includes(d.id);
+    const _progBar = indexed ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn ${_isBm?'btn-gold':''}" style="min-height:24px;padding:1px 8px;font-size:11px" onclick="window._ertLibToggle('bm','${d.id}')">${_isBm?'⭐ ':'☆ '}${T('علامة مرجعية','Bookmark')}</button><button type="button" class="btn ${_isDn?'btn-green':''}" style="min-height:24px;padding:1px 8px;font-size:11px" onclick="window._ertLibToggle('done','${d.id}')">${_isDn?'✅ ':'☐ '}${T('أكملت الكتاب','Mark Complete')}</button><span class="mono" style="font-size:11px;color:#94a3b8;align-self:center">${_lp.done.length} / ${docs.length}</span></div>` : '';
+    if(d.id === 'calc_lab') setTimeout(() => { try{ window._ertCalc(); }catch(_){} }, 30);
+    return `<div class="lib-hero"><h2>${d.icon || '📘'} ${esc(pick(d, 't'))} <span style="font-size:12px;color:#7dd3fc;font-weight:700">(${T(`~${pages} صفحة A4`, `~${pages} A4 pages`)})</span></h2><p>${esc(pick(d, 's'))}</p><p class="lib-sim">${SIM()}</p>${n ? `<p>${n}</p>` : ''}${_progBar}</div>` + md(raw, d.id, indexed);
   };
   // register({ id, icon, t:[Arabic, English], s:[…], body:() => text }) adds a booklet or replaces one; it appears in the list, search, print and download
   function register(d){ if(!d || !d.id || !d.t || typeof d.body !== 'function') return; const i = docs.findIndex(x => x.id === d.id); if(i >= 0) docs[i] = d; else docs.splice(docs.length - 1, 0, d); }
@@ -19800,9 +20106,9 @@ ${LOG.map(([d, a, e]) => `| ${d} | ${T(a, e)}`).join('\n')}`; } }
   h1{font-size:23px;margin:0 0 4px}.toc{columns:2;margin:12px 0 24px;padding-inline-start:20px}.chapter+.chapter{break-before:page;page-break-before:always;margin-top:34px}.lib-pb{break-before:page;page-break-before:always;height:0;margin:0;border:none}
   .lib-hero{border-bottom:3px solid #0369a1;padding-bottom:8px;margin-bottom:14px}.lib-hero h2{margin:0;font-size:20px}.lib-hero p{margin:2px 0;color:#334155}.lib-hero .lib-sim{color:#b91c1c;font-weight:700}
   .lib-sec{margin:0 0 16px}.lib-sec h3{margin:0 0 6px;color:#075985;font-size:16px;break-after:avoid}.lib-h4{color:#0f172a!important;border-bottom:1px solid #cbd5e1!important;font-size:14.5px;margin:12px 0 6px;break-after:avoid}.lib-sec p{margin:5px 0}.lib-sec li{margin-bottom:4px}.lib-eq{direction:ltr;text-align:center;font-family:"Cambria Math","Segoe UI",serif;font-size:15px;background:#fefce8;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;margin:7px 0;break-inside:avoid}
-  .lib-svg{width:100%;max-width:440px;height:100px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
+  .lib-svg{width:100%;max-width:440px;height:100px;display:block;background:#0f172a;border-radius:6px;margin:4px auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-svg.ert-plate-svg{max-width:100%!important;height:auto!important}.lib-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lib-tbl th{background:#e2e8f0;padding:6px;border:1px solid #94a3b8;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lib-tbl td{padding:6px;border:1px solid #cbd5e1}.lib-tbl tr{break-inside:avoid}
   .lib-warn,.lib-tip{border-inline-start:4px solid #dc2626;background:#fef2f2;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-tip{border-color:#059669;background:#ecfdf5}.lib-toc{border:1px solid;border-radius:9px;padding:10px 14px;margin-bottom:14px}.lib-toc>ul{list-style:none;padding:0;margin:6px 0;columns:300px 2;column-gap:24px}.lib-toc li{overflow-wrap:anywhere;font-weight:700}.lib-toc li li{break-inside:avoid;font-weight:400}.lib-toc ul ul{list-style:circle;padding-inline-start:22px;margin:0}.lib-more summary{display:none}.lib-toc a{text-decoration:none}.lib-back{font-size:12px}@media print{.lib-back{display:none}}.lib-toc a,.lib-back{color:#075985}.lib-ref{border:1px solid #cbd5e1;border-radius:6px;padding:7px 11px;margin:8px 0;break-inside:avoid}.lib-ref p{margin:2px 0}.lib-ref-by,.lib-ref-u{color:#475569;font-size:11.5px}.lib-ref-u{overflow-wrap:anywhere;text-align:left}.lib-ref-go a{color:#0369a1}code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}button{display:none!important}@page{size:A4;margin:14mm}@media print{body{background:#fff;padding:0}.wrap{padding:0;max-width:none}}@media(max-width:600px){body{padding:8px}.wrap{padding:14px}.toc{columns:1}.lib-tbl{font-size:11px}}
-</style></head><body><div class="wrap"><h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>${one ? '' : `<ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d).replaceAll('<details class="lib-more">', '<details class="lib-more" open>')}</section>`).join('')}</div></body></html>`;
+</style></head><body><div class="wrap">${one ? `<h1>${esc(title)}</h1><div>NORTH NAVIGER P · ${date}</div>` : `<div style="text-align:center;padding:80px 24px 60px;border:3px double #0369a1;border-radius:12px;margin-bottom:28px;break-after:page;page-break-after:always"><div style="font-size:13px;letter-spacing:2px;color:#0369a1;font-weight:800">NORTH NAVIGER P • ERT PRO AI 4000</div><h1 style="font-size:32px;margin:18px 0 10px;color:#0f172a">${esc(title)}</h1><div style="font-size:15px;color:#334155;margin-bottom:24px">${T('موسوعة جامعية مرجعية ومصوّرة — ' + L.length + ' كتاباً', 'University Reference Encyclopedia — ' + L.length + ' Volumes')}</div><div style="display:inline-block;padding:8px 18px;border:1px solid #cbd5e1;border-radius:999px;font-size:13px;color:#475569">${date}</div><p style="margin-top:42px;color:#b91c1c;font-size:12px;font-weight:700">${SIM()}</p></div><h2>${T('فهرس الموسوعة الكامل', 'Master Table of Contents')}</h2><ol class="toc">${L.map(d => `<li><a href="#${d.id}">${esc(pick(d, 't'))}</a></li>`).join('')}</ol>`}${L.map(d => `<section class="chapter" id="${d.id}">${render(d).replaceAll('<details class="lib-more">', '<details class="lib-more" open>')}</section>`).join('')}</div></body></html>`;
   }
   const fileOf = (one, ext) => `ERT_4000_${one ? 'Manual_' + activeId : 'Complete_Library'}_${isAr() ? 'AR' : 'EN'}.${ext}`;
   function downloadHtml(one){ dl(fileOf(one, 'html'), buildPrintableHtml(one)); setStatus('📥 تم تنزيل الملف'); }
@@ -20724,28 +21030,40 @@ window.ERT_AI_VOICE = (() => {
       const score = tokens.reduce((s, t) => s + (text.includes(t) ? 1 : 0), 0);
       if(score > bestScore){ bestScore = score; bestDoc = d; }
     });
+    const _encQ = encodeURIComponent(q);
+    const _extLang = ((document.documentElement.lang || 'ar').slice(0,2) === 'ar') ? 'ar' : 'en';
+    const _extActs = [
+      { lbl:'🌐 Google Scholar', cls:'btn-sky', fn:`window.open('https://scholar.google.com/scholar?q=${_encQ}','_blank','noopener')` },
+      { lbl:'🔎 Google', cls:'', fn:`window.open('https://www.google.com/search?q=${_encQ}','_blank','noopener')` },
+      { lbl:'📘 Wikipedia', cls:'', fn:`window.open('https://${_extLang}.wikipedia.org/w/index.php?search=${_encQ}','_blank','noopener')` }
+    ];
     if(bestDoc && bestScore > 0){
       const docTitle = Array.isArray(bestDoc.t) ? bestDoc.t[two()] : bestDoc.title;
       const docSub = Array.isArray(bestDoc.s) ? bestDoc.s[two()] : bestDoc.subtitle;
+      let snip = '';
+      try {
+        const rawB = window.ERT_LIBRARY?.toText ? window.ERT_LIBRARY.toText(bestDoc) : '';
+        const linesB = rawB.split(/\n+/).map(s => s.trim()).filter(s => s.length > 25);
+        const hitLine = linesB.find(s => tokens.some(tk => s.toLowerCase().includes(tk))) || '';
+        if(hitLine) snip = hitLine.slice(0, 290) + (hitLine.length > 290 ? '…' : '');
+      } catch(_) {}
       return {
-        html: `<b style="color:#fde047">📚 وجدت الإجابة التفصيلية في كتيب «${bestDoc.icon || '📘'} ${docTitle}»:</b>
-          <p style="margin:6px 0">${docSub} — يمكنك فتح الكتيب مباشرة للقراءة الكاملة أو التحميل والطباعة، أو صياغة سؤالك بشكل أدق (مثل ذكر نوع الهدف والعمق المطلوب لأحسب لك خطة علمية جاهزة للتطبيق).</p>`,
+        html: `<b style="color:#fde047">📚 من داخل المكتبة — «${bestDoc.icon || '📘'} ${docTitle}»:</b>
+          ${snip ? `<blockquote style="margin:6px 0;padding:6px 10px;border-inline-start:3px solid #38bdf8;background:rgba(15,23,42,.75);border-radius:6px;font-size:12.5px;color:#e2e8f0">${escH(snip)}</blockquote>` : ''}
+          <p style="margin:5px 0;font-size:12px;color:#cbd5e1">${docSub} — يمكنك فتح الكتيب الكامل، أو البحث خارج المكتبة بالأزرار أدناه.</p>`,
         acts: [
           { lbl:`📖 فتح «${docTitle}»`, cls:'btn-gold', fn:`openModal('manual');ERT_LIBRARY.select('${bestDoc.id}')` },
-          { lbl:'📊 عرض ملخص المسح الحالي', cls:'btn-sky', fn:"ERT_AI_VOICE.ask('ملخص المسح الحالي')" }
-        ]
+          ..._extActs
+        ],
+        extQuery: bestScore < 2 ? q : ''
       };
     }
 
     return {
-      html: `<b style="color:#fde047">🤖 أهلاً بك في المتحدث الذكي الشامل (TerraMind AI):</b>
-        <p style="margin:5px 0">يمكنك سؤالي كتابياً أو بالصوت أو عبر الاتصال المباشر عن أي موضوع:</p>
-        <ul style="margin:4px 0;padding-inline-start:18px">
-          <li><b>تخطيط الاستكشاف العلمي:</b> اكتب مثلاً <i>«عاوز أبحث عن فراغ على عمق 20 متر في أرض صخرية»</i> أو استخدم لوحة <b>🎯 مخطط الاستكشاف الذكي</b> على اليسار.</li>
-          <li><b>دراسة أي مصفوفة:</b> اسأل عن <code>Pole-Dipole</code> أو <code>Pole-Pole</code> أو <code>Dipole-Dipole</code> أو <code>Wenner-Schlumberger</code>.</li>
-          <li><b>حالة مسحك الآن:</b> اسأل <i>«ملخص المسح الحالي»</i> أو عن الصيانة والسلامة والميكروكنترولر والتصدير.</li>
-        </ul>`,
-      acts: [{ lbl:'📚 فتح المكتبة والتعليمات', cls:'btn-sky', fn:"openModal('manual')" }]
+      html: `<b style="color:#fde047">🌐 لم أجد تطابقاً مباشراً داخل المكتبة — يمكنك البحث فوراً خارج المكتبة:</b>
+        <p style="margin:5px 0">اضغط أحد أزرار البحث العلمي أدناه (\`Google Scholar\` / \`Google\` / \`Wikipedia\`). وعند توفر الإنترنت أحاول تلقائياً جلب ملخص موثق من Wikipedia.</p>`,
+      acts: [{ lbl:'📚 فتح المكتبة والتعليمات', cls:'btn-gold', fn:"openModal('manual')" }, ..._extActs],
+      extQuery: q
     };
   }
 
@@ -20777,6 +21095,18 @@ window.ERT_AI_VOICE = (() => {
     addUserMsg(q);
     const ans = generateAnswer(q);
     addBotMsg(ans.html, ans.acts, fromVoice || autoSpeak || callActive);
+    if(ans.extQuery && navigator.onLine && typeof fetch === 'function'){
+      const eq = ans.extQuery, wl = ((document.documentElement.lang || 'ar').slice(0,2) === 'ar') ? 'ar' : 'en';
+      fetch(`https://${wl}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(eq)}`)
+        .then(r => r.ok ? r.json() : (wl !== 'en' ? fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(eq)}`).then(x => x.ok ? x.json() : null) : null))
+        .then(j => {
+          if(j && j.extract && j.type !== 'disambiguation'){
+            const pageUrl = j.content_urls?.desktop?.page || `https://${wl}.wikipedia.org/w/index.php?search=${encodeURIComponent(eq)}`;
+            addBotMsg(`<b style="color:#7dd3fc">🌐 من خارج المكتبة (Wikipedia — ${escH(j.title || eq)}):</b><p style="margin:5px 0;font-size:12.5px">${escH(j.extract.slice(0, 420))}${j.extract.length > 420 ? '…' : ''}</p>`,
+              [{ lbl:'🔗 فتح المقال الأصلي', cls:'btn-sky', fn:`window.open('${pageUrl}','_blank','noopener')` }], false);
+          }
+        }).catch(() => {});
+    }
   }
 
   function clearChat(){ history.length = 0; addWelcome(); }
@@ -57808,6 +58138,7 @@ const L10N = (() => {
   const loc = s => { const t = OTHER[lang()]; return (t && Object.hasOwn(t, s)) ? t[s] : s; };
   Object.assign(EN, {"🔍 بحث": "🔍 Search", "🤖 المساعد": "🤖 Assistant", "ابحث أو اسأل...": "Search or ask...", "إغلاق الويندوز / إعادة تشغيل / تحديث": "Windows Shut down / Restart / Update", "حالة اتصال الميكروكنترولر ولمبتي الإرسال والاستقبال TX / RX": "Microcontroller connection & TX / RX LED status", "إعدادات البطارية والطاقة": "Battery & Power Settings", "بحث ذكي في جميع الصفحات والأدوات": "Smart search across all pages & tools", "المساعد الذكي AI": "Smart AI Assistant", "شاشة كاملة / تصغير": "Fullscreen / Restore", "شاشة كاملة / تصغير (Windows)": "Fullscreen / Restore (Windows)", "(ق{})": "(E{})", "🛠️ أدوات الخريطة والمربع والعرض السريعة": "🛠️ Quick Map, Grid & Display Tools", "🗺️ تفعيل / إيقاف الخريطة": "🗺️ Toggle Map On / Off", "🔄 قلب الخريطة (العمق)": "🔄 Flip Map (Depth)", "▦ إعدادات المربع 3D": "▦ 3D Grid Settings", "🎨 تبديل نظام الألوان": "🎨 Switch Color Palette", "🔌 الاتصالات والجهاز": "🔌 Communications & Device", "💾 الملفات المحفوظة والتصدير": "💾 Saved Files & Export", "⊞ كامل المصفوفة": "⊞ Full Array", "منحنى المقاومات (Ω·m)": "Resistivity Curve (Ω·m)", "⏮ رجوع": "⏮ Prev", "تقدم ⏭": "Next ⏭", "تقليل أو زيادة عدد المنحنيات والنبضات الظاهرة": "Decrease or increase visible curves & pulses", "تقليل العدد (توسيع النبضات)": "Decrease count (wider pulses)", "اكتب عدد القراءات والنبضات الظاهرة": "Enter visible readings & pulses count", "زيادة العدد": "Increase count", "إظهار منحنى المصفوفة بالكامل أو العرض الحالي": "Show full array curve or current window", "تحريك منحنى المقاومات ومنحنى الحقن معاً": "Scroll resistivity & injection curves together", "تحريك أعمدة القراءة": "Scroll reading bars", "الرجوع خطوة للخلف": "Step backward", "إيقاف مؤقت أو تشغيل العرض": "Pause or play animation", "التقدم خطوة للأمام": "Step forward", "طريقة المسح": "Survey Method", "📐 المصفوفة الآن:": "📐 Active array:", "🔊 صوت": "🔊 Sound", "🔇 كتم": "🔇 Mute", "صوت حركة الأقطاب": "Electrode movement sound", "مصدر الخريطة والصور القديمة": "Map Source & Historical Imagery", "تثبيت الموقع / متابعة بالبوصلة": "Lock Location / Follow Compass", "موازاة الخريطة مع الخط": "Align Map to Survey Line", "تدوير يسار (2D / 3D)": "Rotate Left (2D / 3D)", "تدوير يمين (2D / 3D)": "Rotate Right (2D / 3D)", "تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة": "Toggle Section Size: Expand / 50/50 / Expand Map", "تبديل تدرج الألوان": "Switch Color Gradient", "إعدادات الألوان وعدد الدرجات (5 إلى 64)": "Color settings & levels (5 to 64)", "اضغط للتصغير أو التكبير": "Click to collapse or expand", "تصغير / تكبير": "Collapse / Expand", "إخفاء": "Hide", "كبريتيدات/معادن موصلة": "Sulfides / Conductive Minerals", "تمعدن/عرق معدني": "Mineralization / Ore Vein", "تحول صخري/رطوبة": "Alteration / Moisture", "رمال صحراوية/حطام": "Desert Sand / Debris", "صخر متشقق": "Fractured Rock", "صخر مضيف/جاف": "Dry Host Rock", "عرق كوارتز": "Quartz Vein", "كوارتز/عرق ذهب": "Quartz / Gold Vein", "عرق ذهب حر/فراغ": "Free Gold Vein / Void", "ذهب وكوارتز / معادن": "Gold & Quartz / Minerals", "{} ({}%)": "{} ({}%)", "{}: {} ({}%)": "{}: {} ({}%)", "{} • {} ({})": "{} • {} ({})", "{} • {} • {}": "{} • {} • {}"});
   Object.assign(EN, {"شاشة كاملة": "Fullscreen", "📏 الأطوال ({} قطب • {} m):": "📏 Lengths ({} electrodes • {} m):", "▲ الأقطاب الثابتة (فوق):": "▲ Fixed electrodes (top):", "لا يوجد قطب ثابت — كل الأقطاب تتحرك بالتساوي": "No fixed electrode — all electrodes move equally", "⇄ المتغيرة: A، M، N، B": "⇄ Moving: A, M, N, B", "سجل جميع الأقطاب A وB وM وN بالترتيب (دون مسح)": "Log all electrodes A, B, M, and N in order (without clearing)", "📘 قانون المقاومة الظاهرية والمقاومة الكهربائية": "📘 Apparent Resistivity & Electrical Resistance Law", ": المقاومة الظاهرية (Ω·m)": ": Apparent resistivity (Ω·m)", ": المعامل الهندسي (m)": ": Geometric factor (m)", ": فرق الجهد M−N (V)": ": Voltage difference M−N (V)", ": شدة التيار A−B (A)": ": Current intensity A−B (A)", ": المقاومة المقاسة (Ω)": ": Measured resistance (Ω)", ": المسافة = {} m": ": Spacing = {} m", "📐 المعامل الهندسي (K) للمصفوفة المختارة": "📐 Geometric Factor (K) for Selected Array", "قانون عام يغطي جميع المصفوفات (Wenner / Dipole / Schlumberger / Gradient)": "General law covering all arrays (Wenner / Dipole / Schlumberger / Gradient)", "▶ عند a={}m: يُحسب لكل قراءة حسب نوعها (a = {}) m • العمق: حسب المصفوفة الفعّالة": "▶ At a={}m: computed per reading by array type (a = {}) m • Depth: per active array", "▶ عند a=#m: يُحسب لكل قراءة حسب نوعها (a = #) m • العمق: حسب المصفوفة الفعّالة": "▶ At a=#m: computed per reading by array type (a = #) m • Depth: per active array", "القانون العام (4 أقطاب): K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)": "General 4-electrode law: K = 2π / (1/AM − 1/BM − 1/AN + 1/BN)", "⚙️ وضع تشغيل النظام: 🧪 نظام المحاكاة": "⚙️ Operating Mode: 🧪 Simulation Mode", "⚙️ وضع تشغيل النظام: 🏭 نظام التشغيل الكامل": "⚙️ Operating Mode: 🏭 Full Operational Mode", "محاكاة وتدريب": "Simulation & Training", "تشغيل فعلي": "Live Operation", "🧪 نظام المحاكاة (Simulation)": "🧪 Simulation Mode", "🏭 نظام التشغيل الكامل (Operational)": "🏭 Full Operational Mode", "يستخدم نموذج أرضي تقريبي للمحاكاة والتدريب والتخطيط الميداني بدون عتاد متصل.": "Uses an approximate subsurface model for simulation, training, and field planning without connected hardware.", "الألوان والتدرج (5–64)": "Colors & Gradient (5–64)", "اختيار نظام الألوان (ERT-4000/RES2D/Surfer/Zond/Rainbow/Thermal) وعدد الألوان والتداخل والمدى": "Select color palette (ERT-4000/RES2D/Surfer/Zond/Rainbow/Thermal), levels, overlap, and range", "البطارية والطاقة": "Battery & Power", "إظهار البطارية جنب الساعة، اختيار الشكل، حد التنبيه وتوفير الطاقة": "Show battery next to clock, pick style, alert threshold, and power saving", "لوحة المفاتيح": "Keyboard", "اللغة والتخطيط والحجم وطريقة الظهور": "Language, layout, size, and display style", "إعدادات الماوس": "Mouse Settings", "التمرير والتكبير وحساسية السحب والمؤشر": "Scrolling, zooming, drag sensitivity, and pointer", "اختر طريقة الحقن لعرض الرسم المتحرك الكامل وسجل القيم والقوانين الهندسية بشكل واضح ومكبّر.": "Choose an injection method to view the full animation, readings log, and geometric laws enlarged clearly.", "توزيع الأقطاب ومسار المسح والقيود العملية لكل طريقة": "Electrode layout, scan path, and practical limits for each method", "💾 تحديث أوفلاين من فلاشة USB أو ملف محلي": "💾 Offline Update from USB Flash Drive or Local File", "اختر ملف التحديث الموجود على الفلاشة أو على الجهاز لتطبيقه مباشرة بدون إنترنت.": "Select the update file on your USB flash drive or device to apply offline without internet.", "📂 اختيار ملف التحديث من الفلاشة / الجهاز": "📂 Choose Update File from USB / Device", "تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد": "Switch between 3D volume and 2D section", "إظهار أو إخفاء خطي القياس X/Z": "Show or hide X/Z caliper lines", "⇄ عكس": "⇄ Reverse", "تغيير نظام عرض الألوان (ERT-4000 / RES2D / Surfer / Zond / Rainbow / Thermal)": "Switch color palette (ERT-4000 / RES2D / Surfer / Zond / Rainbow / Thermal)", "🎨 الألوان ({})": "🎨 Colors ({})", "⛶ شاشة كاملة": "⛶ Fullscreen", "تكبير الاستوديو لشاشة كاملة أو تصغيره": "Maximize or restore Imaging Studio", "✂️ قص المجسم": "✂️ Cut Volume", "يمين ← يسار": "Right → Left", "قدام ← ورا": "Front → Back", "فوق ← تحت": "Top → Bottom"});
+  Object.assign(EN, {"🔵 جاري تحديد الموقع GPS (أونلاين 🌐)...": "🔵 Acquiring GPS location (Online 🌐)...", "🔌 الحقن + 📈 منحنى المقاومات": "🔌 Injection + 📈 Resistivity Curve", "✂️ قص": "✂️ Cut", "إظهار لوحة قص 3D": "Show 3D cut panel", "🎨 ألوان": "🎨 Colors", "إظهار لوحة الألوان": "Show color panel", "اسحب الفاصل الأوسط لأعلى أو لأسفل لتغيير ارتفاع المنحنيات (نقر مزدوج = افتراضي)": "Drag the middle divider up/down to resize curves (double-click = default)", "اسحب الفاصل الرأسي يميناً أو يساراً لتغيير عرض الحقن والقراءة (نقر مزدوج = افتراضي)": "Drag the vertical divider left/right to resize injection/reading width (double-click = default)", "اسحب لتغيير حجم مربع التحكم من 3 جهات": "Drag to resize Control drawer from 3 sides", "حذف هذا الدبوس من المحفوظات؟": "Delete this pin from saved items?", "الإملاء الصوتي غير مدعوم في هذا المتصفح": "Voice dictation is not supported in this browser", "✅ تم حفظ التفضيل — يُطبّق تلقائياً داخل تطبيق Windows .EXE": "✅ Preference saved — applied automatically inside the Windows .EXE app", "تم تنزيل ملف المسح (.ert.json) ونسخ الملخص.\nهل تريد فتح واتساب لإرسال الملخص الآن؟": "Survey file (.ert.json) downloaded and summary copied.\nOpen WhatsApp to send the summary now?", "هل تريد حقاً إيقاف تشغيل جهاز الويندوز الآن؟ (سيتم إغلاق البرنامج والجهاز)": "Shut down the Windows device now? (The app and device will close)", "هل تريد حقاً إعادة تشغيل جهاز الويندوز الآن؟": "Restart the Windows device now?"});
   for(const k in EN){
     if(k.includes('{}')) pats.push({ re:new RegExp('^' + k.split('{}').map(esc).join('([\\s\\S]*?)') + '$'), key:k.split('{}').sort((a, b) => b.length - a.length)[0], w:k.replace(/\{\}/g, '').length, out:EN[k] });
     else { plain.set(k, EN[k]); const n = k.replace(num, '#'); if(n !== k && !numbered.has(n)) numbered.set(n, EN[k]); }
@@ -57889,12 +58220,115 @@ const L10N = (() => {
   new MutationObserver(() => { all(); try{ drawMiniSection(); drawAllMapLayers(); refreshTomoViews(); }catch(_){} if(S.openModalId && document.getElementById('modalBg').classList.contains('open')) openModal(S.openModalId); }).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   // ---- drawings, dialogs, exported report ----
   const C = CanvasRenderingContext2D.prototype, ft = C.fillText, mt = C.measureText;
-  C.fillText = function(s, ...a){ if(s === 'E4' && this.canvas.id.endsWith('LogoCv')) return ft.call(this, s, ...a); const t = tx(String(s)); if(isAr.test(t)){ const d = this.direction; this.direction = 'rtl'; const al = this.textAlign; ft.call(this, t, ...a); this.direction = d; this.textAlign = al; } else ft.call(this, t, ...a); };
-  C.measureText = function(s){ return mt.call(this, tx(String(s))); };
+  const _skipC = c => { const id = c && c.id; return id === 'titleCv' || id === 'oemCv' || (id && id.endsWith('LogoCv')); };
+  C.fillText = function(s, ...a){ if(_skipC(this.canvas)) return ft.call(this, s, ...a); const t = tx(String(s)); if(isAr.test(t)){ const d = this.direction; this.direction = 'rtl'; const al = this.textAlign; ft.call(this, t, ...a); this.direction = d; this.textAlign = al; } else ft.call(this, t, ...a); };
+  C.measureText = function(s){ if(_skipC(this.canvas)) return mt.call(this, s); return mt.call(this, tx(String(s))); };
   ['alert', 'confirm', 'prompt'].forEach(f => { const o = window[f].bind(window); window[f] = (m, ...a) => o(tx(String(m ?? '')), ...a); });
   function html(h){ const t = document.createElement('template'); t.innerHTML = h; walk(t.content); return t.innerHTML; }
   all(); try{ drawMiniSection(); drawAllMapLayers(); }catch(_){}
   return { tx, txt:tx, html, all, missing: l => Object.values(EN).filter(v => !Object.hasOwn(OTHER[l] || {}, v)) };
+})();
+</script>
+<div id="agFloat" aria-live="off">
+  <div class="agf-hd" id="agFloatDrag">
+    <span class="agf-title"><span>📐</span><span id="agFloatName">Dipole-Dipole</span></span>
+    <button type="button" class="agf-btn agf-sz" id="agfMinus" title="تصغير">−</button>
+    <button type="button" class="agf-btn agf-sz" id="agfPlus" title="تكبير">+</button>
+    <button type="button" class="agf-btn" id="agfFold" title="طي / فتح">▾</button>
+    <button type="button" class="agf-btn" id="agfFull" title="فتح الشاشة الكاملة">⤢</button>
+  </div>
+  <canvas id="agFloatCv"></canvas>
+  <div id="agFloatRz" title="اسحب لتغيير الحجم"></div>
+</div>
+<script>
+(() => {
+  const el = document.getElementById('agFloat'), hd = document.getElementById('agFloatDrag'), rz = document.getElementById('agFloatRz');
+  const bMin = document.getElementById('agfMinus'), bPlus = document.getElementById('agfPlus'), bFold = document.getElementById('agfFold'), bFull = document.getElementById('agfFull');
+  const nmEl = document.getElementById('agFloatName');
+  if(!el || !hd || !rz) return;
+  const isBlk = () => document.body.classList.contains('map-off');
+  const key = () => isBlk() ? 'ert_os_agf_blk_v1' : 'ert_os_agf_map_v1';
+  const def = () => isBlk()
+    ? { w: 216, h: 118, x: 10, y: 46, min: false }
+    : { w: Math.min(310, Math.max(230, Math.round(innerWidth * .25))), h: 168, x: 132, y: 126, min: false };
+  const load = () => {
+    try { const v = JSON.parse(localStorage.getItem(key()) || 'null'); if(v && +v.w && +v.h) return Object.assign(def(), v); } catch(_) {}
+    return def();
+  };
+  let curMode = null, st = load();
+  const save = () => { try { localStorage.setItem(key(), JSON.stringify(st)); } catch(_) {} };
+  const clamp = () => {
+    const maxW = Math.max(172, innerWidth - 16), maxH = Math.max(88, innerHeight - 88);
+    st.w = Math.max(172, Math.min(maxW, Math.round(st.w)));
+    st.h = Math.max(88, Math.min(maxH, Math.round(st.h)));
+    const bw = st.min ? 140 : st.w, bh = st.min ? 28 : st.h;
+    st.x = Math.max(4, Math.min(innerWidth - bw - 4, Math.round(st.x)));
+    st.y = Math.max(4, Math.min(innerHeight - bh - 4, Math.round(st.y)));
+  };
+  const apply = () => {
+    clamp();
+    el.classList.toggle('agf-min', !!st.min);
+    el.style.left = st.x + 'px';
+    el.style.top = st.y + 'px';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    if(!st.min){ el.style.width = st.w + 'px'; el.style.height = st.h + 'px'; }
+    bFold.textContent = st.min ? '▴' : '▾';
+    const _AG = (typeof ARR_GUIDE !== 'undefined') ? ARR_GUIDE : window.ARR_GUIDE;
+    if(_AG && typeof _AG.nm === 'function' && (typeof S !== 'undefined')){
+      const sh = _AG.now ? _AG.now().show : S.arr;
+      const lbl = _AG.nm(sh);
+      if(lbl && nmEl._s !== lbl){ nmEl._s = lbl; nmEl.textContent = lbl; }
+    }
+    if(_AG){
+      if(!st.min && typeof ARR_GUIDE.draw === 'function'){
+        try{ const _cv = document.getElementById('agFloatCv'), _sh = ARR_GUIDE.now ? ARR_GUIDE.now().show : S.arr; if(_cv && _sh) _AG.draw(_cv, _sh, performance.now()); }catch(_){}
+      }
+      if(_AG.run) _AG.run();
+    }
+  };
+  const sync = () => {
+    const m = isBlk() ? 'blk' : 'map';
+    if(m !== curMode){ curMode = m; st = load(); apply(); }
+    const sp = document.getElementById('splashScreen'), ag = document.getElementById('arrGuideBody'), md = document.getElementById('modalBg');
+    const hide = (sp && !sp.classList.contains('hidden')) || (ag && ag.style.display !== 'none') || (md && md.classList.contains('open'));
+    el.classList.toggle('agf-show', !hide);
+    if(!hide){ apply(); }
+  };
+  bMin.addEventListener('click', e => { e.stopPropagation(); st.w -= 46; st.h -= 28; save(); apply(); });
+  bPlus.addEventListener('click', e => { e.stopPropagation(); st.w += 46; st.h += 28; save(); apply(); });
+  bFold.addEventListener('click', e => { e.stopPropagation(); st.min = !st.min; save(); apply(); });
+  bFull.addEventListener('click', e => {
+    e.stopPropagation();
+    const btn = document.getElementById('btnArrGuide');
+    if(btn) btn.click();
+  });
+  let drag = null;
+  hd.addEventListener('pointerdown', e => {
+    if(e.target.closest('button')) return;
+    drag = { type:'move', sx:e.clientX, sy:e.clientY, ox:st.x, oy:st.y };
+    hd.setPointerCapture(e.pointerId);
+  });
+  rz.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    drag = { type:'rz', sx:e.clientX, sy:e.clientY, ow:st.w, oh:st.h, rtl:document.documentElement.dir === 'rtl' };
+    rz.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', e => {
+    if(!drag) return;
+    if(drag.type === 'move'){ st.x = drag.ox + (e.clientX - drag.sx); st.y = drag.oy + (e.clientY - drag.sy); }
+    else { const dx = (drag.rtl ? -1 : 1) * (e.clientX - drag.sx); st.w = drag.ow + dx; st.h = drag.oh + (e.clientY - drag.sy); }
+    apply();
+  });
+  window.addEventListener('pointerup', () => { if(drag){ drag = null; save(); } });
+  window.addEventListener('resize', () => { if(el.classList.contains('agf-show')) apply(); });
+  const mo = new MutationObserver(sync);
+  mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
+  const sp0 = document.getElementById('splashScreen'), ag0 = document.getElementById('arrGuideBody'), md0 = document.getElementById('modalBg');
+  if(sp0) mo.observe(sp0, { attributes:true, attributeFilter:['class'] });
+  if(ag0) mo.observe(ag0, { attributes:true, attributeFilter:['style'] });
+  if(md0) mo.observe(md0, { attributes:true, attributeFilter:['class'] });
+  sync();
 })();
 </script>
 <div id="printReportHost"></div>
