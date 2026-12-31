@@ -6736,7 +6736,7 @@ let _shapeOf = null, _shape = null;
 function arrayShape(){
   if(_shapeOf === S.readings && _shape) return _shape;
   const half = .5 / Math.max(1, S.count - 1), L = new Map(); let e0 = 1, e1 = 0;
-  S.readings.forEach(d => { const k = d.zN.toFixed(3), q = L.get(k) || [d.zN, 1, 0]; q[1] = Math.min(q[1], d.xN); q[2] = Math.max(q[2], d.xN); L.set(k, q);
+  S.readings.forEach(d => { if(!Number.isFinite(d.zN) || !Number.isFinite(d.xN)) return; const k = d.zN.toFixed(3), q = L.get(k) || [d.zN, 1, 0]; q[1] = Math.min(q[1], d.xN); q[2] = Math.max(q[2], d.xN); L.set(k, q);
     [d.a, d.b, d.m, d.n].forEach(e => { if(e){ const x = (e - 1) / Math.max(1, S.count - 1); e0 = Math.min(e0, x); e1 = Math.max(e1, x); } }); });
   const T = [...L.values()].sort((a, b) => b[0] - a[0]); let lo = 1, hi = 0; // from the deepest up
   const out = T.map(([z, a, b]) => { lo = Math.min(lo, Math.max(e0, a - half)); hi = Math.max(hi, Math.min(e1, b + half)); return [z, lo, hi]; }).reverse();
