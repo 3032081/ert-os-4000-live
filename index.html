@@ -20977,28 +20977,40 @@ window.ERT_AI_VOICE = (() => {
       const score = tokens.reduce((s, t) => s + (text.includes(t) ? 1 : 0), 0);
       if(score > bestScore){ bestScore = score; bestDoc = d; }
     });
+    const _encQ = encodeURIComponent(q);
+    const _extLang = ((document.documentElement.lang || 'ar').slice(0,2) === 'ar') ? 'ar' : 'en';
+    const _extActs = [
+      { lbl:'🌐 Google Scholar', cls:'btn-sky', fn:`window.open('https://scholar.google.com/scholar?q=${_encQ}','_blank','noopener')` },
+      { lbl:'🔎 Google', cls:'', fn:`window.open('https://www.google.com/search?q=${_encQ}','_blank','noopener')` },
+      { lbl:'📘 Wikipedia', cls:'', fn:`window.open('https://${_extLang}.wikipedia.org/w/index.php?search=${_encQ}','_blank','noopener')` }
+    ];
     if(bestDoc && bestScore > 0){
       const docTitle = Array.isArray(bestDoc.t) ? bestDoc.t[two()] : bestDoc.title;
       const docSub = Array.isArray(bestDoc.s) ? bestDoc.s[two()] : bestDoc.subtitle;
+      let snip = '';
+      try {
+        const rawB = window.ERT_LIBRARY?.toText ? window.ERT_LIBRARY.toText(bestDoc) : '';
+        const linesB = rawB.split(/\n+/).map(s => s.trim()).filter(s => s.length > 25);
+        const hitLine = linesB.find(s => tokens.some(tk => s.toLowerCase().includes(tk))) || '';
+        if(hitLine) snip = hitLine.slice(0, 290) + (hitLine.length > 290 ? '…' : '');
+      } catch(_) {}
       return {
-        html: `<b style="color:#fde047">📚 وجدت الإجابة التفصيلية في كتيب «${bestDoc.icon || '📘'} ${docTitle}»:</b>
-          <p style="margin:6px 0">${docSub} — يمكنك فتح الكتيب مباشرة للقراءة الكاملة أو التحميل والطباعة، أو صياغة سؤالك بشكل أدق (مثل ذكر نوع الهدف والعمق المطلوب لأحسب لك خطة علمية جاهزة للتطبيق).</p>`,
+        html: `<b style="color:#fde047">📚 من داخل المكتبة — «${bestDoc.icon || '📘'} ${docTitle}»:</b>
+          ${snip ? `<blockquote style="margin:6px 0;padding:6px 10px;border-inline-start:3px solid #38bdf8;background:rgba(15,23,42,.75);border-radius:6px;font-size:12.5px;color:#e2e8f0">${escH(snip)}</blockquote>` : ''}
+          <p style="margin:5px 0;font-size:12px;color:#cbd5e1">${docSub} — يمكنك فتح الكتيب الكامل، أو البحث خارج المكتبة بالأزرار أدناه.</p>`,
         acts: [
           { lbl:`📖 فتح «${docTitle}»`, cls:'btn-gold', fn:`openModal('manual');ERT_LIBRARY.select('${bestDoc.id}')` },
-          { lbl:'📊 عرض ملخص المسح الحالي', cls:'btn-sky', fn:"ERT_AI_VOICE.ask('ملخص المسح الحالي')" }
-        ]
+          ..._extActs
+        ],
+        extQuery: bestScore < 2 ? q : ''
       };
     }
 
     return {
-      html: `<b style="color:#fde047">🤖 أهلاً بك في المتحدث الذكي الشامل (TerraMind AI):</b>
-        <p style="margin:5px 0">يمكنك سؤالي كتابياً أو بالصوت أو عبر الاتصال المباشر عن أي موضوع:</p>
-        <ul style="margin:4px 0;padding-inline-start:18px">
-          <li><b>تخطيط الاستكشاف العلمي:</b> اكتب مثلاً <i>«عاوز أبحث عن فراغ على عمق 20 متر في أرض صخرية»</i> أو استخدم لوحة <b>🎯 مخطط الاستكشاف الذكي</b> على اليسار.</li>
-          <li><b>دراسة أي مصفوفة:</b> اسأل عن <code>Pole-Dipole</code> أو <code>Pole-Pole</code> أو <code>Dipole-Dipole</code> أو <code>Wenner-Schlumberger</code>.</li>
-          <li><b>حالة مسحك الآن:</b> اسأل <i>«ملخص المسح الحالي»</i> أو عن الصيانة والسلامة والميكروكنترولر والتصدير.</li>
-        </ul>`,
-      acts: [{ lbl:'📚 فتح المكتبة والتعليمات', cls:'btn-sky', fn:"openModal('manual')" }]
+      html: `<b style="color:#fde047">🌐 لم أجد تطابقاً مباشراً داخل المكتبة — يمكنك البحث فوراً خارج المكتبة:</b>
+        <p style="margin:5px 0">اضغط أحد أزرار البحث العلمي أدناه (\`Google Scholar\` / \`Google\` / \`Wikipedia\`). وعند توفر الإنترنت أحاول تلقائياً جلب ملخص موثق من Wikipedia.</p>`,
+      acts: [{ lbl:'📚 فتح المكتبة والتعليمات', cls:'btn-gold', fn:"openModal('manual')" }, ..._extActs],
+      extQuery: q
     };
   }
 
@@ -21030,6 +21042,18 @@ window.ERT_AI_VOICE = (() => {
     addUserMsg(q);
     const ans = generateAnswer(q);
     addBotMsg(ans.html, ans.acts, fromVoice || autoSpeak || callActive);
+    if(ans.extQuery && navigator.onLine && typeof fetch === 'function'){
+      const eq = ans.extQuery, wl = ((document.documentElement.lang || 'ar').slice(0,2) === 'ar') ? 'ar' : 'en';
+      fetch(`https://${wl}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(eq)}`)
+        .then(r => r.ok ? r.json() : (wl !== 'en' ? fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(eq)}`).then(x => x.ok ? x.json() : null) : null))
+        .then(j => {
+          if(j && j.extract && j.type !== 'disambiguation'){
+            const pageUrl = j.content_urls?.desktop?.page || `https://${wl}.wikipedia.org/w/index.php?search=${encodeURIComponent(eq)}`;
+            addBotMsg(`<b style="color:#7dd3fc">🌐 من خارج المكتبة (Wikipedia — ${escH(j.title || eq)}):</b><p style="margin:5px 0;font-size:12.5px">${escH(j.extract.slice(0, 420))}${j.extract.length > 420 ? '…' : ''}</p>`,
+              [{ lbl:'🔗 فتح المقال الأصلي', cls:'btn-sky', fn:`window.open('${pageUrl}','_blank','noopener')` }], false);
+          }
+        }).catch(() => {});
+    }
   }
 
   function clearChat(){ history.length = 0; addWelcome(); }
