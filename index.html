@@ -1660,8 +1660,8 @@ const SCR = (() => {
                 <input id="rngMapOp" type="range" min="0" max="100" value="100" oninput="setMapOpacity(this.value)">
               </div>
               <div>
-                <div style="display:flex;justify-content:space-between;font-size:9px;color:#bae6fd;margin-bottom:1px"><span data-i18n="heatOpLbl">🎨 التصوير</span><b id="heatOpTxt" class="mono">72%</b></div>
-                <input id="rngHeatOp" type="range" min="5" max="100" value="72" oninput="setHeatOpacity(this.value)">
+                <div style="display:flex;justify-content:space-between;font-size:9px;color:#bae6fd;margin-bottom:1px"><span data-i18n="heatOpLbl">🎨 التصوير</span><b id="heatOpTxt" class="mono">100%</b></div>
+                <input id="rngHeatOp" type="range" min="5" max="100" value="100" oninput="setHeatOpacity(this.value)">
               </div>
             </div>
             <div class="grid3 mono" style="text-align:center;background:rgba(0,0,0,.38);padding:3px;border-radius:7px;font-size:9.5px">
@@ -2306,7 +2306,7 @@ const S = {
   targetDepthM: 30, mapSliceFrac: 0.45, map3D: false, mapYaw: 0,
   flipped: false, ugStyle: '3d', miniMode: '2d', tomoMode: '3d',
   flipLR: false, isoOnly: false, rotY: 0, rotX: 0.12, volSliceZ: 1.0, volAlpha: (() => { try { const v = parseFloat(localStorage.getItem('ert_vol_alpha_v1')); return (v >= 0.15 && v <= 1) ? v : 0.56; } catch(_) { return 0.56; } })(), volShowTarget: true,
-  mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 0.72,
+  mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 1,
   calOn: true, calX: 0.64, calZ: 0.44, calX1: null, calZ1: null, calX2: null, calZ2: null
 };
 
@@ -3188,7 +3188,8 @@ map.on('load', () => {
 });
 
 map.on('move', () => {
-  if(S.miniMode !== '3d' && !S._secMove) S._secMove = requestAnimationFrame(() => { S._secMove = 0; try{ drawMiniSection(); }catch(_){} }); // the electrodes of the section stay under those of the line
+  if(S.miniMode === '3d') blockFromMap();
+  if(!S._secMove) S._secMove = requestAnimationFrame(() => { S._secMove = 0; try{ drawMiniSection(); }catch(_){} }); // the electrodes of the section stay under those of the line
   const b = map.getBearing(), p = map.getPitch();
   const needle = document.getElementById('gCompassNeedle');
   if(needle) needle.style.transform = `rotate(${-b}deg)`;
@@ -3936,6 +3937,7 @@ function activateRealGps(silent){
   if(S.gpsWatchId !== null){ try{ navigator.geolocation.clearWatch(S.gpsWatchId); }catch(_){} }
   let firstFix = true;
   S.gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    if(GPS_EXT.live()) return; // an external receiver is better than the position of the computer
     _gpsLocked = true;
     if(_gpsRetryTimer){ clearTimeout(_gpsRetryTimer); _gpsRetryTimer = null; }
     S.gpsLat = pos.coords.latitude;
@@ -3960,6 +3962,7 @@ function activateRealGps(silent){
       setStatus(`🟢 تم تثبيت نقطة البداية (START) على موقعك الفعلي بدقة ±${Math.round(S.gpsAcc)} متر`);
     }
   }, err => {
+    if(GPS_EXT.live()) return;
     _gpsLocked = false;
     let cached = null;
     try{ cached = JSON.parse(localStorage.getItem('ert_os_last_gps_v1') || 'null'); }catch(_){}
@@ -4322,7 +4325,6 @@ async function precacheAreaTiles(customName){
   setStatus(`✅ تم حفظ ${urls.length} بلاطة خرائط حول الموقع (${lat.toFixed(4)}, ${lon.toFixed(4)}) للعمل أوفلاين في الصحراء`);
 }
 
-let _serialPort = null;
 function parseNmeaLatLon(val, hemi){
   if(!val || !hemi) return NaN;
   const dot = val.indexOf('.');
@@ -4334,52 +4336,103 @@ function parseNmeaLatLon(val, hemi){
   if(hemi === 'S' || hemi === 'W') res = -res;
   return res;
 }
-async function connectSerialNmeaGps(){
-  if(!('serial' in navigator)){
-    alert('⚠️ منفذ GPS التسلسلي (Web Serial) متاح في Chrome / Edge على Windows/Linux/Android.\nيمكنك استخدام GPS الجهاز الداخلي بالضغط على "التقاط موقعي الفعلي" (يعمل بدون إنترنت عبر الأقمار الصناعية).');
-    return;
+// ================= EXTERNAL GPS / GNSS RECEIVERS =================
+// Reads NMEA 0183 sentences from a cable (USB or COM), a paired Bluetooth receiver (its COM port) or a Bluetooth LE receiver with a serial service.
+// It only reads: nothing is ever sent to the receiver
+const GPS_EXT = (() => {
+  const KEY = 'ert_os_gps_ext_v1', BAUDS = [9600, 115200, 38400, 4800, 57600, 19200, 230400], NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e', NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  let cfg = { baud:'auto', auto:true }; try{ Object.assign(cfg, JSON.parse(localStorage.getItem(KEY)) || {}); }catch(_){}
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_){} };
+  let port = null, ble = null, reader = null, stop = false, buf = '', st = 'off', way = '', baud = 0, lines = [], good = 0, wrong = 0, last = 0, F = {}, err = '';
+  const QUAL = ['لا يوجد تثبيت', 'GPS عادي', 'DGPS / SBAS', 'PPS', 'RTK ثابت', 'RTK عائم', 'تقديري', 'يدوي', 'محاكاة من الجهاز'];
+  // XOR of everything between $ and *; a sentence without a checksum, or with a wrong one, is not used
+  function valid(l){ const m = /^[$!]([^*]+)\*([0-9A-Fa-f]{2})\s*$/.exec(l); if(!m) return null; let c = 0; for(const ch of m[1]) c ^= ch.charCodeAt(0); return c === parseInt(m[2], 16) ? m[1].split(',') : null; }
+  const num = v => v === '' || v === undefined || !isFinite(+v) ? null : +v;
+  function sentence(l){
+    const f = valid(l); if(!f){ if(/^[$!]/.test(l)) wrong++; return false; } good++; lines.unshift(l.trim()); lines.length = Math.min(lines.length, 6); const k = f[0].slice(-3); // talker GP, GN, GL, GA, GB, BD…
+    if(k === 'GGA'){
+      const q = num(f[6]) || 0; Object.assign(F, { utc:f[1], q, sats:num(f[7]), hdop:num(f[8]), alt:num(f[9]) });
+      const la = parseNmeaLatLon(f[2], f[3]), lo = parseNmeaLatLon(f[4], f[5]); if(q > 0 && isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) fix(la, lo); else F.fix = false;
+    } else if(k === 'GST'){ const a = num(f[6]), b = num(f[7]); F.err = a !== null && b !== null ? Math.hypot(a, b) : null; F.errAt = Date.now(); }
+    else if(k === 'RMC'){ F.kmh = num(f[7]) === null ? null : num(f[7]) * 1.852; F.date = f[9]; if(!F.q){ const la = parseNmeaLatLon(f[3], f[4]), lo = parseNmeaLatLon(f[5], f[6]); if(f[2] === 'A' && isFinite(la) && isFinite(lo)){ F.rmc = true; fix(la, lo); } } }
+    return true;
   }
-  const btn = document.getElementById('btnSerialGps');
-  try{
-    _serialPort = await navigator.serial.requestPort();
-    await _serialPort.open({ baudRate: 9600 });
-    if(btn) btn.textContent = '🛰️ GPS خارجي متصل';
-    document.getElementById('gpsStatus').textContent = 'NMEA USB/COM ✓';
-    const decoder = new TextDecoderStream();
-    _serialPort.readable.pipeTo(decoder.writable);
-    const reader = decoder.readable.getReader();
-    let buf = '';
-    while(true){
-      const { value, done } = await reader.read();
-      if(done) break;
-      buf += value;
-      const lines = buf.split(/\r?\n/);
-      buf = lines.pop() || '';
-      for(const line of lines){
-        if(line.startsWith('$GPGGA') || line.startsWith('$GNGGA')){
-          const f = line.split(',');
-          const lat = parseNmeaLatLon(f[2], f[3]);
-          const lon = parseNmeaLatLon(f[4], f[5]);
-          const fixQ = parseInt(f[6], 10) || 0;
-          const sats = parseInt(f[7], 10) || 0;
-          const alt = parseFloat(f[9]);
-          if(!isNaN(lat) && !isNaN(lon) && fixQ > 0){
-            S.gpsLat = lat; S.gpsLon = lon;
-            S.gpsAcc = fixQ === 4 ? 0.02 : fixQ === 5 ? 0.3 : 2.5;
-            document.getElementById('gpsCoordsTxt').textContent = `${lat.toFixed(6)}°N, ${lon.toFixed(6)}°E`;
-            document.getElementById('gpsAccTxt').textContent = `±${S.gpsAcc < 1 ? (S.gpsAcc*100).toFixed(0)+'cm' : S.gpsAcc+'m'} (${sats}sat)`;
-            const altEl = document.getElementById('gpsAltTxt');
-            if(altEl && !isNaN(alt)) altEl.textContent = `Alt: ${alt.toFixed(1)}m | ${sats} Sat`;
-            renderGpsBlueDot();
-          }
-        }
-      }
-    }
-  }catch(err){
-    if(btn) btn.textContent = '🔌 GPS خارجي (USB/COM)';
-    if(err && err.name !== 'NotFoundError') setStatus(L10N.txt('⚠️ تعذر فتح منفذ GPS الخارجي:') + ' ' + err.message);
+  // error in metres: the receiver's own figure when it sends one (GST), else a usual figure for that kind of fix times HDOP
+  const accuracy = () => F.err && Date.now() - F.errAt < 5000 ? { m:F.err, own:true } : { m:F.q === 4 ? .02 : F.q === 5 ? .4 : (F.q === 2 ? 1.5 : 3) * Math.max(1, F.hdop || 1), own:false };
+  function fix(lat, lon){
+    last = Date.now(); const first = !F.fix; F.fix = true; F.lat = lat; F.lon = lon; const a = accuracy(); _gpsLocked = true; S.gpsLat = lat; S.gpsLon = lon; S.gpsAcc = Math.max(.01, a.m);
+    const put = (id, t) => { const e = document.getElementById(id); if(e) e.textContent = t; }; put('gpsStatus', L10N.txt('GPS خارجي ✓')); put('gpsCoordsTxt', `${lat.toFixed(7)}°, ${lon.toFixed(7)}°`); put('gpsAccTxt', `±${a.m < 1 ? Math.round(a.m * 100) + 'cm' : a.m.toFixed(1) + 'm'}`);
+    if(F.alt !== null && F.alt !== undefined) put('gpsAltTxt', `Alt: ${F.alt.toFixed(1)}m`); setGpsBtnState('green', L10N.txt('🛰️ GPS خارجي ✓')); const mc = document.getElementById('manualCoords'); if(mc && document.activeElement !== mc) mc.value = `${lat.toFixed(7)}, ${lon.toFixed(7)}`;
+    if(first){ renderGpsBlueDot(); setStatus(L10N.txt('🛰️ وصل موقع من GPS الخارجي — لم يتغير خط المسح. اضغط (ابدأ الخط من هنا) لاستخدامه')); drawn = last; } else if(last - drawn > 900){ drawn = last; renderGpsBlueDot(); }
   }
-}
+  let drawn = 0;
+  function feed(t){ buf = (buf + t).slice(-4000); const L = buf.split(/\r?\n|\r/); buf = L.pop() || ''; let n = 0; L.forEach(l => { if(sentence(l)) n++; }); if(n){ if(st !== 'on'){ st = 'on'; err = ''; paint(true); } else paint(); } return n; }
+  const live = () => st === 'on' && Date.now() - last < 10000 && !!F.fix;
+  // one speed: opened, listened to for a while; false when no whole sentence came
+  async function listen(p, b, wait){
+    await p.open({ baudRate:b }); port = p; baud = b; buf = ''; good = wrong = 0; stop = false; const dec = new TextDecoder(); reader = p.readable.getReader(); const t0 = Date.now(), me = reader;
+    const run = (async () => { try{ while(!stop){ const { value, done } = await me.read(); if(done) break; if(value) feed(dec.decode(value, { stream:true })); } }catch(e){ if(!stop) err = String(e.message || e); } finally { try{ me.releaseLock(); }catch(_){} } })();
+    while(Date.now() - t0 < wait && !good && !err) await new Promise(ok => setTimeout(ok, 60));
+    if(good){ run.then(() => { if(!stop) lost(); }); return true; }
+    stop = true; try{ await me.cancel(); }catch(_){} await run; try{ await p.close(); }catch(_){} port = null; return false;
+  }
+  function lost(){ st = 'off'; port = null; ble = null; F.fix = false; err = 'انقطع اتصال GPS الخارجي'; setGpsBtnState('red', L10N.txt('🔴 GPS الخارجي انقطع')); setStatus('⚠️ ' + L10N.txt(err)); paint(true); if(typeof activateRealGps === 'function') activateRealGps(true); }
+  async function open(p){
+    st = 'try'; err = ''; F = {}; lines = []; paint(true); const L = cfg.baud === 'auto' ? [...new Set([cfg.lastBaud, ...BAUDS].filter(Boolean))] : [+cfg.baud];
+    for(const b of L){ baud = b; paint(true); let hit = false; try{ hit = await listen(p, b, cfg.baud === 'auto' ? 1700 : 4000); }catch(e){ port = null; st = 'off'; err = 'تعذر فتح المنفذ. أغلق أي برنامج آخر يستخدمه ثم حاول'; paint(true); return false; }
+      if(st === 'off') return false; if(hit){ const i = p.getInfo ? p.getInfo() : {}; Object.assign(cfg, { lastBaud:b, vid:i.usbVendorId, pid:i.usbProductId }); save(); way = 'serial'; st = 'on'; paint(true); return true; } }
+    st = 'off'; err = 'المنفذ مفتوح لكن لم تصل منه جمل NMEA صحيحة. تأكد أنه جهاز GPS وأنه يرسل NMEA 0183'; paint(true); return false;
+  }
+  async function connect(){
+    if(st === 'try') return false; if(st === 'on') await disconnect(true);
+    if(!('serial' in navigator)){ err = 'هذا المتصفح لا يفتح منافذ USB / COM. استخدم Chrome أو Edge على الكمبيوتر أو نسخة ويندوز'; paint(true); setStatus('⚠️ ' + L10N.txt(err)); return false; }
+    let p; try{ p = await navigator.serial.requestPort(); }catch(e){ return false; } // the person closed the list
+    return open(p);
+  }
+  async function connectBle(){
+    if(st === 'try') return false; if(st === 'on') await disconnect(true);
+    if(!navigator.bluetooth){ err = 'البلوتوث منخفض الطاقة غير متاح في هذا المتصفح'; paint(true); setStatus('⚠️ ' + L10N.txt(err)); return false; }
+    try{ const d = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices:[NUS] }); st = 'try'; err = ''; F = {}; lines = []; baud = 0; good = wrong = 0; stop = false; paint(true);
+      const g = await d.gatt.connect(), c = await (await g.getPrimaryService(NUS)).getCharacteristic(NUS_TX), dec = new TextDecoder(); ble = d; way = 'ble'; d.addEventListener('gattserverdisconnected', () => { if(!stop && ble === d) lost(); });
+      c.addEventListener('characteristicvaluechanged', e => feed(dec.decode(e.target.value, { stream:true }))); await c.startNotifications(); setTimeout(() => { if(st === 'try'){ disconnect(true); err = 'الجهاز متصل لكنه لا يرسل جمل NMEA'; paint(true); } }, 8000); return true;
+    }catch(e){ if(e && e.name === 'NotFoundError' && st !== 'try') return false; st = 'off'; ble = null; err = 'هذا الجهاز لا يقدم خدمة بيانات تسلسلية عبر البلوتوث. جرّب إقرانه من ويندوز ثم اختر منفذ COM الخاص به'; paint(true); return false; }
+  }
+  async function disconnect(quiet){
+    stop = true; const p = port, d = ble; port = null; ble = null; st = 'off'; F.fix = false; try{ if(reader) await reader.cancel(); }catch(_){} reader = null; try{ if(p){ await new Promise(ok => setTimeout(ok, 40)); await p.close(); } }catch(_){} try{ if(d) d.gatt.disconnect(); }catch(_){}
+    if(!quiet){ setGpsBtnState('red', L10N.txt('🔴 تفعيل الموقع')); setStatus(L10N.txt('⛔ تم فصل GPS الخارجي — يعود البرنامج إلى موقع الجهاز نفسه')); activateRealGps(true); } paint(true);
+  }
+  // the receiver of last time, when its port was allowed before
+  async function auto(){ if(!cfg.auto || !cfg.vid || st !== 'off' || !navigator.serial?.getPorts) return false; try{ const p = (await navigator.serial.getPorts()).find(mine); return p ? open(p) : false; }catch(_){ return false; } }
+  const mine = p => { if(p === port) return true; const i = p.getInfo ? p.getInfo() : {}; return !!cfg.vid && i.usbVendorId === cfg.vid && i.usbProductId === cfg.pid; };
+  const setCfg = o => { Object.assign(cfg, o); save(); paint(true); };
+  const row = (k, v, c = '#e2e8f0') => `<div><span>${k}</span> <b class="mono" data-raw dir="ltr" style="color:${c}">${v}</b></div>`;
+  function body(){
+    const a = accuracy(), ok = live(), t = st === 'on' ? ok ? ['🟢', 'متصل والموقع مثبت', '#4ade80'] : ['🟡', 'متصل — بانتظار تثبيت الأقمار', '#fde047'] : st === 'try' ? ['🟡', 'جاري البحث عن السرعة المناسبة...', '#fde047'] : ['⚪', 'غير متصل', '#94a3b8'];
+    return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b style="color:${t[2]};font-size:13px"><i data-raw style="font-style:normal">${t[0]}</i> <span>${t[1]}</span></b>${st !== 'off' && baud ? `<span class="mono" data-raw style="color:#7dd3fc;font-size:11px">${baud} baud</span>` : ''}</div>
+      ${err ? `<div style="color:#fca5a5;font-size:12px;line-height:1.6">${err}</div>` : ''}
+      ${st === 'on' ? `<div class="grid2" style="gap:5px;font-size:12px;color:#cbd5e1">${row('خط العرض:', ok ? F.lat.toFixed(7) : '—', '#fde047')}${row('خط الطول:', ok ? F.lon.toFixed(7) : '—', '#fde047')}<div><span>نوع التثبيت:</span> <b style="color:#86efac">${F.rmc && !F.q ? QUAL[1] : QUAL[F.q || 0] || QUAL[0]}</b></div>${row('الأقمار:', F.sats ?? '—', '#7dd3fc')}<div><span>${a.own ? 'الخطأ كما يعلنه الجهاز:' : 'الخطأ المتوقع:'}</span> <b class="mono" data-raw dir="ltr" style="color:#86efac">${ok ? '±' + (a.m < 1 ? (a.m * 100).toFixed(0) + ' cm' : a.m.toFixed(1) + ' m') : '—'}</b></div>${row('HDOP:', F.hdop ?? '—')}${row('الارتفاع:', F.alt === null || F.alt === undefined ? '—' : F.alt.toFixed(1) + ' m')}${row('جمل صحيحة / تالفة:', good + ' / ' + wrong)}</div>
+      <pre class="mono" data-raw dir="ltr" style="margin:0;padding:7px 9px;background:#020612;border:1px solid rgba(56,189,248,.35);border-radius:8px;color:#7dd3fc;font-size:10.5px;line-height:1.5;overflow:auto;text-align:left">${lines.map(l => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('\n')}</pre>` : ''}`;
+  }
+  function card(){
+    return `<div class="card" id="gpsExtCard" style="border-color:rgba(74,222,128,.5);gap:9px"><div class="card-h" style="color:#86efac"><span>🛰️ أجهزة GPS الخارجية</span><span style="font-size:10.5px;color:#94a3b8">قراءة فقط</span></div>
+      <div id="gpsExtBody" style="display:flex;flex-direction:column;gap:7px">${body()}</div>
+      <div class="row" style="gap:7px;flex-wrap:wrap">
+        <button type="button" onclick="GPS_EXT.connect()" class="btn btn-green" style="min-height:40px" ${st === 'try' ? 'disabled' : ''}>🔌 كابل USB أو منفذ COM</button>
+        <button type="button" onclick="GPS_EXT.connectBle()" class="btn btn-sky" style="min-height:40px" ${st === 'try' ? 'disabled' : ''}>📶 بلوتوث BLE</button>
+        ${st === 'on' ? `<button type="button" onclick="GPS_EXT.useStart()" class="btn btn-gold" style="min-height:40px">📍 ابدأ الخط من هنا</button><button type="button" onclick="GPS_EXT.disconnect()" class="btn btn-red" style="min-height:40px">⛔ فصل GPS</button>` : ''}
+      </div>
+      <div class="grid2" style="gap:8px"><label style="font-size:12px;color:#cbd5e1"><span>سرعة المنفذ (Baud):</span><select onchange="GPS_EXT.setCfg({baud:this.value})" style="width:100%;margin-top:4px"><option value="auto" ${cfg.baud === 'auto' ? 'selected' : ''}>تجربة كل السرعات</option>${[...BAUDS].sort((a, b) => a - b).map(b => `<option value="${b}" ${+cfg.baud === b ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#cbd5e1"><input type="checkbox" ${cfg.auto ? 'checked' : ''} onchange="GPS_EXT.setCfg({auto:this.checked})"> <span>اتصال تلقائي بآخر جهاز GPS</span></label></div>
+      <div style="font-size:11.5px;color:#94a3b8;line-height:1.7">أي جهاز يرسل NMEA 0183: GPS وGNSS وRTK. جهاز البلوتوث العادي: أقرنه من إعدادات ويندوز أولًا، ثم اضغط زر الكابل واختر منفذ COM الخاص به.</div></div>`;
+  }
+  let drew = 0; function paint(all){ const c = document.getElementById('gpsExtCard'); if(!c) return; const t = Date.now(); if(all) c.outerHTML = card(); else if(t - drew > 700){ drew = t; document.getElementById('gpsExtBody').innerHTML = body(); } }
+  setInterval(() => { if(st === 'on'){ if(F.fix && Date.now() - last > 10000){ F.fix = false; setGpsBtnState('yellow', L10N.txt('🟡 GPS الخارجي بلا موقع')); } paint(); } }, 1500);
+  const useStart = () => { if(!live()){ guardNote('⚠️ لا يوجد موقع مثبت من GPS الخارجي حتى الآن'); return; } snapStartToGps(); };
+  const show = () => { openSettings('W:mcu'); setTimeout(() => document.getElementById('gpsExtCard')?.scrollIntoView({ block:'start', behavior:'smooth' }), 120); };
+  return { connect, connectBle, disconnect, auto, setCfg, card, live, mine, show, useStart, feed, isOpen:() => st !== 'off', info:() => ({ st, baud, good, wrong, ...F, acc:accuracy() }) };
+})();
+const connectSerialNmeaGps = () => GPS_EXT.show();
+setTimeout(() => GPS_EXT.auto(), 2500);
 
 function getOfflineWaypoints(){ try{ return JSON.parse(localStorage.getItem('ert_os_offline_wps_v1') || '[]'); }catch(_){ return []; } }
 function renderOfflineWaypoints(){
@@ -5104,37 +5157,8 @@ function drawAllMapLayers(){
   electrodeMarkers = [];
   if(S.electrodes.length < 2) return;
 
-  // 1. Progressive Geodesic ERT Heatmap Corridor ON GOOGLE MAPS following the exact bent line!
+  // 1. The colours on the map are the section itself (drawGeoDepthOverlay), not a second drawing
   const heatFeatures = [], targetFeatures = [];
-  const prog = S.readings.length ? (S.scanIdx / S.readings.length) : 0;
-  if(prog > 0.01 && !(S.grid.on && !S.scanning && gridDone() > 1)){
-    const segs = Math.max(1, Math.floor((S.electrodes.length - 1) * Math.min(1, prog * 1.08)));
-    const halfW = Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * 0.12));
-    for(let i=0; i<segs; i++){
-      const e0 = S.electrodes[i], e1 = S.electrodes[i+1];
-      const brg = bearingLL(e0, e1), perpR = (brg + 90) % 360;
-      const xN = (i + 0.5) / (S.electrodes.length - 1);
-      for(let b=0; b<5; b++){
-        const f0 = (b/5)*2 - 1, f1 = ((b+1)/5)*2 - 1, de = Math.abs((f0+f1)/2);
-        const rho = shownRho(xN, Math.min(1, S.mapSliceFrac * (1 - de*0.12)));
-        const c1 = offsetLL(e0.lat, e0.lon, perpR, halfW * f0);
-        const c2 = offsetLL(e1.lat, e1.lon, perpR, halfW * f0);
-        const c3 = offsetLL(e1.lat, e1.lon, perpR, halfW * f1);
-        const c4 = offsetLL(e0.lat, e0.lon, perpR, halfW * f1);
-        heatFeatures.push({
-          type:'Feature',
-          properties:{ col:ertColor(rho, 1), op:+(S.heatAlpha * (1 - de*0.45)).toFixed(3) },
-          geometry:{ type:'Polygon', coordinates:[[[c1.lon,c1.lat],[c2.lon,c2.lat],[c3.lon,c3.lat],[c4.lon,c4.lat],[c1.lon,c1.lat]]] }
-        });
-      }
-    }
-    const own = REAL.marks();
-    if(own ? own.length : prog > 0.65){
-      const tIdx = Math.min(S.electrodes.length-1, Math.floor(S.electrodes.length * (own ? own[0].xN : S.scen==='gold_void'?0.64:0.50)));
-      const te = S.electrodes[tIdx];
-      targetFeatures.push({ type:'Feature', geometry:{ type:'LineString', coordinates:geoCircleRing(te.lat, te.lon, halfW*0.85, 32) } });
-    }
-  }
 
   // 2. Main Survey Polyline + Glowing Purple Active Segment
   const lineFeatures = [{ type:'Feature', properties:{ kind:'main' }, geometry:{ type:'LineString', coordinates:S.electrodes.map(e=>[e.lon,e.lat]) } }];
@@ -5807,6 +5831,8 @@ function rebuildSurvey(fitBounds=false){
   if(fitBounds && S.electrodes.length >= 2){
     const b = new maplibregl.LngLatBounds();
     S.electrodes.forEach(e => b.extend([e.lon, e.lat]));
+    { const A = S.electrodes[0], Z = S.electrodes[S.electrodes.length - 1], side = [90, 270].map(d => (bearingLL(A, Z) + d) % 360).sort((p, q) => Math.cos(p * Math.PI / 180) - Math.cos(q * Math.PI / 180))[0]; // room for the section beside the line
+      [A, Z].forEach(e => { const q = offsetLL(e.lat, e.lon, side, effDepth()); b.extend([q.lon, q.lat]); }); }
     map.fitBounds(b, { padding: 65, duration: 600 });
   }
 }
@@ -6249,7 +6275,7 @@ function setMapOpacity(v){
   document.getElementById('mapOpTxt').textContent = Math.round(S.mapOpacity * 100) + '%';
 }
 function setHeatOpacity(v){
-  S.heatAlpha = Math.max(0.05, Math.min(1, v / 100));
+  S.heatAlpha = Math.max(0.05, Math.min(1, v / 100)); if(S.miniMode === '3d') window._setVolAlpha?.(S.heatAlpha);
   document.getElementById('heatOpTxt').textContent = Math.round(S.heatAlpha * 100) + '%';
   drawAllMapLayers();
 }
@@ -6352,7 +6378,7 @@ async function toggleCompassMode(forceLive){
   }, 600);
 }
 function setUndergroundStyle(m){
-  S.ugStyle = m;
+  S.ugStyle = m; if(S.miniMode !== m) setMiniMode(m); // the map and the lower drawing are the same drawing
   document.getElementById('gmUg-3d')?.classList.toggle('on', m === '3d');
   document.getElementById('gmUg-2d')?.classList.toggle('on', m === '2d');
   drawGeoDepthOverlay();
@@ -6398,137 +6424,46 @@ function drawGeoDepthOverlay(){
     ctx.restore();
   }
 
-  const pitchDeg = map.getPitch();
-  if((pitchDeg < 3 && !S.flipped) || S.electrodes.length < 2) return;
-
-  const mid = S.electrodes[Math.floor(S.electrodes.length / 2)];
-  const pA = map.project([mid.lon, mid.lat]);
-  const east10 = offsetLL(mid.lat, mid.lon, (map.getBearing() + 90) % 360, 10);
-  const pB = map.project([east10.lon, east10.lat]);
-  const pxPerM = Math.max(0.15, Math.hypot(pB.x - pA.x, pB.y - pA.y) / 10);
-  const sinPitch = Math.sin(pitchDeg * Math.PI / 180);
-  const projUG = (lat, lon, depthM) => {
-    const p = map.project([lon, lat]);
-    return { x: p.x, y: p.y + depthM * pxPerM * sinPitch };
-  };
-
-  const zE = effDepth(), zShow = zE * S.volSliceZ;
-  const rev = revealFrac(), preview = rev < 0.01;
-  const N = S.electrodes.length;
-  const halfW = Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * 0.12));
-
-  if(S.ugStyle === '2d'){
-    // Vertical 2D ERT Tomography Curtain hanging straight down from the bent survey line!
-    const rows = 14;
-    for(let i=0; i<N-1; i++){
-      const e0 = S.electrodes[i], e1 = S.electrodes[i+1];
-      let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
-      for(let iz=0; iz<rows; iz++){
-        const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) * S.volSliceZ / 2;
-        if(!isCellMeasured(xN, zNm)) continue;
-        const rho = shownRho(xN, zNm);
-        if(S.isoOnly && !isOddRho(rho, zNm)) continue;
-        const a0 = projUG(e0.lat, e0.lon, zN0 * zShow), a1 = projUG(e1.lat, e1.lon, zN0 * zShow);
-        const b1 = projUG(e1.lat, e1.lon, zN1 * zShow), b0 = projUG(e0.lat, e0.lon, zN1 * zShow);
-        ctx.fillStyle = ertColor(rho, 0.92 * S.heatAlpha);
-        ctx.beginPath(); ctx.moveTo(a0.x,a0.y); ctx.lineTo(a1.x,a1.y); ctx.lineTo(b1.x,b1.y); ctx.lineTo(b0.x,b0.y); ctx.closePath(); ctx.fill();
-      }
-    }
+  if(S.electrodes.length < 2 || !S.readings.length || S.scanIdx <= 0 || gridWhole()) return; // a whole square has its own slice on the map
+  const E = S.electrodes, N = E.length, pitchDeg = map.getPitch(), zE = effDepth(), three = S.miniMode === '3d';
+  const mid = E[Math.floor(N / 2)], pA = map.project([mid.lon, mid.lat]), east10 = offsetLL(mid.lat, mid.lon, (map.getBearing() + 90) % 360, 10), pB = map.project([east10.lon, east10.lat]);
+  const pxPerM = Math.max(0.02, Math.hypot(pB.x - pA.x, pB.y - pA.y) / 10), sinP = Math.sin(pitchDeg * Math.PI / 180);
+  // Place on the line: u = 0 at the first electrode, 1 at the last, along the line as it was laid, also when it is bent
+  const on = u => { const t = Math.max(0, Math.min(1, u)) * (N - 1), k = Math.min(N - 2, Math.floor(t)), f = t - k, a = E[k], b = E[k + 1]; return { lat:a.lat + (b.lat - a.lat) * f, lon:a.lon + (b.lon - a.lon) * f, brg:bearingLL(a, b) }; };
+  const px = q => map.project([q.lon, q.lat]), beside = (q, m) => m ? px(offsetLL(q.lat, q.lon, (q.brg + (m > 0 ? 270 : 90)) % 360, Math.abs(m))) : px(q);
+  // Map tilted: the ground hangs straight down under the line. Map flat: it lies beside the line, on the side nearer to the lower edge; in between it swings
+  const q0 = on(.5), low = beside(q0, -zE).y >= beside(q0, zE).y ? -1 : 1, t = S.flipped ? 1 : Math.max(0, Math.min(1, (pitchDeg - 5) / 25));
+  const place = (u, z) => { const q = on(u), a = px(q), f = t < 1 ? beside(q, low * z * zE) : a, dn = z * zE * pxPerM * Math.max(.25, sinP); return { x:a.x + (f.x - a.x) * (1 - t), y:a.y + (f.y - a.y) * (1 - t) + dn * t + 10 }; }; // 10 px lower: the numbers of the electrodes stay readable
+  const flip = u => S.flipLR ? 1 - u : u;
+  if(three && t > .5){ // the block of the lower drawing, by the same function
+    const half = Math.max(spM() * 1.1, Math.min(28, (N - 1) * spM() * .12)), a = px(on(0)), b = px(on(1));
+    draw3DVolumeOn({}, false, { P, scale:Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2), at:(u, y, z) => { const q = beside(on(flip(u)), (S.flipLR ? -y : y) * half); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } });
   } else {
-    // 3D Volumetric Underground Block + Depth-Slice Plane + Glowing 3D Targets under Google Maps!
-    if(!S.isoOnly){
-      const rows = 10;
-      for(const side of [-1, 1]){
-        for(let i=0; i<N-1; i++){
-          const e0 = S.electrodes[i], e1 = S.electrodes[i+1];
-          const p0 = offsetLL(e0.lat, e0.lon, (bearingLL(e0,e1)+90)%360, side * halfW);
-          const p1 = offsetLL(e1.lat, e1.lon, (bearingLL(e0,e1)+90)%360, side * halfW);
-          let xN = (i + 0.5) / (N - 1); if(S.flipLR) xN = 1 - xN;
-          for(let iz=0; iz<rows; iz++){
-            const zN0 = iz / rows, zN1 = (iz + 1) / rows, zNm = (zN0 + zN1) * S.volSliceZ / 2;
-            if(!isCellMeasured(xN, zNm)) continue;
-            const rho = evalVolume(xN, side * 0.42, zNm);
-            const a0 = projUG(p0.lat, p0.lon, zN0 * zShow), a1 = projUG(p1.lat, p1.lon, zN0 * zShow);
-            const b1 = projUG(p1.lat, p1.lon, zN1 * zShow), b0 = projUG(p0.lat, p0.lon, zN1 * zShow);
-            ctx.fillStyle = ertColor(rho, 0.6 * S.heatAlpha);
-            ctx.beginPath(); ctx.moveTo(a0.x,a0.y); ctx.lineTo(a1.x,a1.y); ctx.lineTo(b1.x,b1.y); ctx.lineTo(b0.x,b0.y); ctx.closePath(); ctx.fill();
-          }
-        }
-      }
+    const T = sectionTexture(), x1 = three ? Math.max(.15, Math.min(1, S.volSliceX ?? 1)) : 1, z0 = three ? 1 - Math.max(.2, Math.min(1, S.volSliceZ)) : 0, n = Math.max(2, Math.min(48, N - 1)), m = 3;
+    ctx.save(); ctx.globalAlpha = three ? Math.max(.15, S.volAlpha ?? .56) : S.heatAlpha; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    for(let i = 0; i < n; i++) for(let k = 0; k < m; k++){
+      const a = i / n * x1, b = (i + 1) / n * x1, c0 = z0 + k / m * (1 - z0), c1 = z0 + (k + 1) / m * (1 - z0), p0 = place(flip(a), c0), p1 = place(flip(b), c0), p2 = place(flip(b), c1), p3 = place(flip(a), c1), X = v => v * T.width, Z = v => v * T.height;
+      textureTri(ctx, T, X(a), Z(c0), X(b), Z(c0), X(b), Z(c1), p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, .4); textureTri(ctx, T, X(a), Z(c0), X(b), Z(c1), X(a), Z(c1), p0.x, p0.y, p2.x, p2.y, p3.x, p3.y, .4);
     }
-    // 3D Wireframe Box around the underground block
-    ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.4;
-    for(const side of [-1, 1]){
-      ctx.beginPath();
-      S.electrodes.forEach((e, i) => {
-        const brg = i < N-1 ? bearingLL(e, S.electrodes[i+1]) : bearingLL(S.electrodes[i-1], e);
-        const sPt = offsetLL(e.lat, e.lon, (brg+90)%360, side * halfW);
-        const p = projUG(sPt.lat, sPt.lon, zShow);
-        i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
-      });
-      ctx.stroke();
-    }
-    // Vertical corner pillars at START and END
-    [0, N-1].forEach(idx => {
-      const e = S.electrodes[idx], brg = idx===0 ? bearingLL(e, S.electrodes[1]) : bearingLL(S.electrodes[N-2], e);
-      [-1, 1].forEach(side => {
-        const sPt = offsetLL(e.lat, e.lon, (brg+90)%360, side * halfW);
-        const top = projUG(sPt.lat, sPt.lon, 0), bot = projUG(sPt.lat, sPt.lon, zShow);
-        ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.lineTo(bot.x, bot.y); ctx.stroke();
-      });
-    });
-
-    // Glowing 3D Underground Targets suspended at their exact geo-location & depth!
-    const targets = REAL.marks() || (S.scen === 'gold_void'
-      ? [{ xN:0.64, zN:0.44, col:'#fde047', lbl:'عرق/فراغ' }, { xN:0.34, zN:0.36, col:'#38bdf8', lbl:'موصل' }]
-      : S.scen === 'void'
-      ? [{ xN:0.50, zN:0.42, col:'#fde047', lbl:'فراغ أثري' }]
-      : [{ xN:0.52, zN:0.50, col:'#38bdf8', lbl:'مياه جوفية' }]);
-    targets.forEach(t => {
-      const xUse = S.flipLR ? 1 - t.xN : t.xN;
-      const idx = Math.min(N - 1, Math.max(0, Math.round(xUse * (N - 1))));
-      const te = S.electrodes[idx];
-      const dM = t.zN * zE;
-      if(dM > zShow) return;
-      const pt = projUG(te.lat, te.lon, dM);
-      const rad = Math.max(12, Math.min(46, halfW * pxPerM * 0.85));
-      const grd = ctx.createRadialGradient(pt.x, pt.y, rad * 0.15, pt.x, pt.y, rad);
-      grd.addColorStop(0, t.col); grd.addColorStop(0.55, t.col + 'aa'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grd;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill();
-      ctx.setLineDash([4,3]); ctx.strokeStyle = t.col; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, rad * 0.78, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText(`${t.lbl} ≈ ${dM.toFixed(1)}m`, pt.x, pt.y - rad * 0.85 - 3);
-    });
+    ctx.restore();
+    // words of the section, upright
+    const word = (q, txt, col, al = 'center') => { ctx.font = 'bold 11px system-ui'; ctx.textAlign = al; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.9)'; const v = L10N.txt(txt); ctx.strokeText(v, q.x, q.y); ctx.fillStyle = col; ctx.fillText(v, q.x, q.y); };
+    sectionTargets().forEach(g => { if(isCellMeasured(g[0], g[1])) word(place(g[0], Math.max(0, g[1] - .2)), `${g[3]} ≈ ${(g[1] * zE).toFixed(1)}m`, g[2]); });
+    if(S.calOn) word(place(S.calX, 1), `X:${(S.calX * (N - 1) * spM()).toFixed(1)}m • Z:${(S.calZ * zE).toFixed(1)}m`, '#fde047');
   }
-
-  // Depth-slice dashed line along the underground curtain + Start/End depth labels
-  const zSl = S.mapSliceFrac * zE;
-  if(zSl <= zShow){
-    ctx.setLineDash([6,4]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    S.electrodes.forEach((e, i) => { const p = projUG(e.lat, e.lon, zSl); i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y); });
-    ctx.stroke(); ctx.setLineDash([]);
-  }
-  const pS0 = projUG(S.electrodes[0].lat, S.electrodes[0].lon, 0), pSb = projUG(S.electrodes[0].lat, S.electrodes[0].lon, zShow);
-  const pEb = projUG(S.electrodes[N-1].lat, S.electrodes[N-1].lon, zShow);
-  ctx.strokeStyle = 'rgba(245,223,148,0.8)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(pS0.x, pS0.y); ctx.lineTo(pSb.x, pSb.y); ctx.lineTo(pEb.x, pEb.y); ctx.stroke();
-  ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px ui-monospace,monospace'; ctx.textAlign = 'right';
-  ctx.fillText(`Z = ${zShow.toFixed(1)}m`, pSb.x - 6, pSb.y + 4);
-  if(S.scanning && liveReading()){
-    const cur = liveReading();
-    const xU = S.flipLR ? 1 - cur.xN : cur.xN;
-    const ei = Math.min(N - 1, Math.max(0, Math.round(xU * (N - 1))));
-    const ap = projUG(S.electrodes[ei].lat, S.electrodes[ei].lon, cur.zN * zE);
-    if(cur.zN * zE <= zShow){
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(ap.x, ap.y, 7, 0, Math.PI*2); ctx.stroke();
-      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ap.x, ap.y, 3.5, 0, Math.PI*2); ctx.fill();
-    }
-  }
+  if(three && t > .5) return; const e = place(flip(0), 1); ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px ui-monospace,monospace'; ctx.textAlign = 'right'; ctx.fillText(L10N.txt(`Z = ${zE.toFixed(1)}m`), e.x - 6, e.y + 4);
 }
+// The 2D section without its words and axes, as a picture for the map. Drawn again only when something in it changed
+let _secTex = null, _secKey = '';
+function sectionTexture(){
+  const live = S.scanning ? S.scanIdx : -1, key = [S.scanIdx, live, S.readings.length, S.arr, S.count, S.scen, effDepth(), S.colorPal, JSON.stringify(S.colorCfg || 0), S.isoOnly, S.flipLR, S.calOn, S.calX, S.calZ, S.calX1, S.calZ1, S.calX2, S.calZ2, S.mapSliceFrac, S.grid.cur, window._benchRev || 0, !!REAL.cur()].join();
+  if(_secTex && _secKey === key && _secTex._of === S.readings) return _secTex;
+  const c = _secTex || document.createElement('canvas'); c.width = 1000; c.height = 330; c._tex = true; draw2DSectionOn(c, false); c._of = S.readings; _secKey = key; return _secTex = c;
+}
+// The lower block and the tilted map turn together: whoever is moved takes the other with it
+const lineYaw = () => S.azDeg + (S.flipLR ? 180 : 0);
+function blockFromMap(){ if(MAP_OFF || !map.getBearing || map.getPitch() <= 15) return false; S.rotY = (90 - (lineYaw() - map.getBearing())) * Math.PI / 180; S.rotX = Math.max(.05, Math.min(1.45, (90 - map.getPitch()) * Math.PI / 180)); return true; }
+function mapFromBlock(){ if(MAP_OFF || !map.jumpTo || map.getPitch() <= 15) return; S.rotX = Math.min(S.rotX, 1.25); map.jumpTo({ bearing:lineYaw() - 90 + S.rotY * 180 / Math.PI, pitch:Math.max(18, Math.min(85, 90 - S.rotX * 180 / Math.PI)) }); S.mapYaw = map.getBearing(); }
 
 // ================= DRAGGABLE UP/DOWN SPLITTER (MAP ↔ GEOMETRIC VIEW) =================
 function setMiniHeightPx(px){
@@ -6649,7 +6584,7 @@ window._setColOpt = (k, v) => {
   if(typeof drawTomoCanvas === 'function') drawTomoCanvas();
 };
 function setMiniMode(m){
-  S.miniMode = m;
+  S.miniMode = m; S.ugStyle = m; ['3d', '2d'].forEach(k => document.getElementById('gmUg-' + k)?.classList.toggle('on', k === m)); if(m === '3d') blockFromMap();
   const b = document.getElementById('ms-mode-tog');
   if(b){
     b.classList.toggle('on', true);
@@ -6698,6 +6633,7 @@ function drawMiniSection(){
   updateCalReadout();
   const c = document.getElementById('miniSecCanvas');
   if(S.miniMode === '3d') draw3DOn(c, false); else draw2DSectionOn(c, false);
+  if(!S._ovDue && !MAP_OFF && typeof map !== 'undefined' && map) S._ovDue = requestAnimationFrame(() => { S._ovDue = 0; try{ drawGeoDepthOverlay(); }catch(_){} }); // lines, start, end and cuts reach the map at once
 }
 function refreshTomoViews(){
   drawGeoDepthOverlay();
@@ -6744,11 +6680,15 @@ function arrayShape(){
   out.unshift([0, Math.min(e0, out[0][1]), Math.max(e1, out[0][2])]);
   _shapeOf = S.readings; return _shape = out;
 }
-function inShape(xN, zN){
-  const T = arrayShape(), n = T.length; if(zN > T[n - 1][0] + .5 / COV_Z) return false;
+function shapeAt(zN){
+  const T = arrayShape(), n = T.length;
   let i = 1; while(i < n - 1 && T[i][0] < zN) i++;
   const a = T[i - 1], b = T[i], f = b[0] > a[0] ? Math.min(1, Math.max(0, (zN - a[0]) / (b[0] - a[0]))) : 1;
-  return xN >= a[1] + (b[1] - a[1]) * f && xN <= a[2] + (b[2] - a[2]) * f;
+  return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+function inShape(xN, zN){
+  const T = arrayShape(); if(zN > T[T.length - 1][0] + .5 / COV_Z) return false;
+  const [a, b] = shapeAt(zN); return xN >= a && xN <= b;
 }
 // The same shape as a path: X and Z change parts of the line and of the depth into places of the drawing
 function shapePath(ctx, X, Z){
@@ -6822,21 +6762,24 @@ function underLine(c, W, pl, pr){
     return Math.abs(p.y - q.y) < 4 && x0 >= pl && x1 <= W - pr && x1 - x0 > (W - pl - pr) * .8 && E.every(e => Math.abs(e.bendM || 0) < .001) ? [x0, W - x1] : null;
   }catch(_){ return null; }
 }
+// bodies marked in the section: place, depth, colour, name
+const sectionTargets = () => { const own = REAL.marks(), T = own ? own.map(t => [t.xN, t.zN, t.col, t.lbl]) : S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
+  return own ? T : T.filter(t => { const q = shownRho(t[0], t[1]); return !(q < 900 && q > 48); }); }; // a line of a square beside the body: nothing to mark there (limits of runAiInterpretation)
 function draw2DSectionOn(c, detailed){ let shown = 0;
-  const P = prepCanvas(c); if(!P) return;
+  const tex = !!c._tex, P = tex ? { ctx:c.getContext('2d'), W:c.width, H:c.height } : prepCanvas(c); if(!P) return; // tex: the picture for the map, without words and axes
   const { ctx, W, H } = P;
-  ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H);
+  if(!tex){ ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H); }
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const compact = !detailed && H < 140;
-  let pl = detailed ? 48 : 38, pr = detailed ? 16 : 12; const u = detailed ? null : underLine(c, W, pl, pr); if(u) [pl, pr] = u;
-  const pt = detailed ? 22 : (compact ? 11 : 18);
-  const pb = detailed ? 28 : (compact ? 14 : 20);
+  let pl = detailed ? 48 : 38, pr = detailed ? 16 : 12; const u = tex ? [0, 0] : detailed ? null : underLine(c, W, pl, pr); if(u) [pl, pr] = u;
+  const pt = tex ? 0 : detailed ? 22 : (compact ? 11 : 18);
+  const pb = tex ? 0 : detailed ? 28 : (compact ? 14 : 20);
   const gw = Math.max(40, W - pl - pr), gh = Math.max(30, H - pt - pb), frame = () => shapePath(ctx, x => pl + x * gw, z => pt + z * gh);
   const empty = S.scanIdx <= 0;
 
   ctx.save();
   frame(); ctx.clip();
-  ctx.fillStyle = '#081122'; ctx.fillRect(pl, pt, gw, gh);
+  if(!tex){ ctx.fillStyle = '#081122'; ctx.fillRect(pl, pt, gw, gh); }
 
   const cols = detailed ? 280 : 200, rows = detailed ? 120 : 88;
   const off2 = document.createElement('canvas'); off2.width = cols; off2.height = rows;
@@ -6880,14 +6823,13 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   }
   // Anomaly outlines once measured
   if(!empty){
-    const own = REAL.marks(), targets = own ? own.map(t => [t.xN, t.zN, t.col, t.lbl]) : S.scen === 'gold_void' ? [[0.64,0.44,'#fde047','عرق/فراغ'],[0.34,0.36,'#38bdf8','موصل']] : S.scen === 'void' ? [[0.5,0.42,'#fde047','فراغ']] : [[0.52,0.5,'#38bdf8','مياه']];
+    const targets = sectionTargets();
     targets.forEach(t => {
       if(!isCellMeasured(t[0], t[1])) return;
-      if(!own){ const q = shownRho(t[0], t[1]); if(q < 900 && q > 48) return; } // a line of a square beside the body: nothing to mark there (limits of runAiInterpretation)
       const x = pl + (S.flipLR ? 1 - t[0] : t[0]) * gw, y = pt + t[1] * gh;
       ctx.setLineDash([5,4]); ctx.strokeStyle = t[2]; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.ellipse(x, y, gw*0.08, gh*0.18, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-      if(detailed || H > 150){
+      if(!tex && (detailed || H > 150)){
         ctx.fillStyle = t[2]; ctx.font = 'bold 10.5px system-ui'; ctx.textAlign = 'center';
         ctx.fillText(`${t[3]} ≈ ${(t[1]*zE).toFixed(1)}m`, x, y - gh*0.18 - 4);
       }
@@ -6907,6 +6849,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
     ctx.fillStyle = '#22c55e'; ctx.fillRect(ex - 1, pt - 2, 2, 3);
   }
 
+  if(!tex){
   ctx.font = (compact ? 8.5 : 10) + 'px ui-monospace,monospace'; ctx.fillStyle = '#94a3b8';
   ctx.textAlign = 'right';
   const zt = compact ? 2 : 5;
@@ -6923,6 +6866,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   if(S.isoOnly && !empty && !shown) isoNote(ctx, W, H);
   const cap = REAL.caption() || (S.grid.on ? `مقطع الخط ${S.grid.cur + 1} من ${S.grid.n}` : '');
   if(cap && gw > 300){ ctx.font = 'bold ' + (compact ? 8.5 : 10) + 'px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; if(ctx.measureText(cap).width < gw - 130) ctx.fillText(cap, pl + gw/2, pt + gh + (compact ? 11 : 15)); }
+  }
 
   // Start/End & Width/Height Caliper Box on 2D drawing
   const xToPx = x => pl + (S.flipLR ? 1 - x : x) * gw;
@@ -6936,16 +6880,16 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
     ctx.strokeStyle = '#22c55e'; ctx.beginPath(); ctx.moveTo(px1, pt); ctx.lineTo(px1, pt+gh); ctx.stroke();
     ctx.strokeStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(px2, pt); ctx.lineTo(px2, pt+gh); ctx.stroke();
     const wm = (Math.abs(S.calX2 - S.calX1) * Lm).toFixed(1), hm = (Math.abs(S.calZ2 - S.calZ1) * zE).toFixed(1);
-    ctx.fillStyle = 'rgba(6,10,18,0.88)'; ctx.fillRect(rx + rw/2 - 64, Math.max(pt+2, ry - 16), 128, 14);
+    if(!tex){ ctx.fillStyle = 'rgba(6,10,18,0.88)'; ctx.fillRect(rx + rw/2 - 64, Math.max(pt+2, ry - 16), 128, 14); }
     ctx.fillStyle = '#fde047'; ctx.font = 'bold 9.5px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(`عرض ${wm}m × ارتفاع ${hm}m`, rx + rw/2, Math.max(pt+12, ry - 5));
+    if(!tex) ctx.fillText(`عرض ${wm}m × ارتفاع ${hm}m`, rx + rw/2, Math.max(pt+12, ry - 5));
   } else if(S.calX1 !== null){
     const px1 = xToPx(S.calX1), pz1 = pt + S.calZ1 * gh;
     ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(px1, pt); ctx.lineTo(px1, pt+gh); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pl, pz1); ctx.lineTo(pl+gw, pz1); ctx.stroke();
     ctx.fillStyle = '#86efac'; ctx.font = 'bold 9.5px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('⊢ بداية', px1, pt + 11);
+    if(!tex) ctx.fillText('⊢ بداية', px1, pt + 11);
   }
 
   // Movable Horizontal (Z) & Vertical (X) Crosshair Lines
@@ -6962,11 +6906,13 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
     ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(vx, hz, 2.5, 0, Math.PI*2); ctx.fill();
     const xm = (S.calX * Lm).toFixed(1), zm = (S.calZ * zE).toFixed(1);
     const eIdx = Math.min(S.count, Math.max(1, Math.round(S.calX * (S.count - 1)) + 1));
+    if(!tex){
     ctx.fillStyle = 'rgba(6,10,18,0.88)'; ctx.fillRect(Math.min(pl+gw-78, Math.max(pl, vx-38)), pt+2, 76, 13);
     ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 9px ui-monospace,monospace'; ctx.textAlign = 'center';
     ctx.fillText(`X:${xm}m E${eIdx}`, Math.min(pl+gw-40, Math.max(pl+38, vx)), pt+12);
     ctx.fillStyle = '#fde047'; ctx.textAlign = 'right';
     ctx.fillText(`Z:${zm}m`, pl - 4, hz + 3);
+    }
   }
 
   if(c._hover){
@@ -7060,14 +7006,36 @@ if(!window._cubeOutsideInit){
     });
   }, true);
 }
-function draw3DVolumeOn(c, interactive){
-  const P = prepCanvas(c); if(!P) return;
+const textureTri = (ctx, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2, pad = 0.45) => {
+  const denom = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
+  if(Math.abs(denom) < 1e-6) return;
+  ctx.save();
+  ctx.beginPath();
+  const mx = (dx0 + dx1 + dx2) / 3, my = (dy0 + dy1 + dy2) / 3;
+  const ex = (x, y) => { const d = Math.hypot(x - mx, y - my) || 1; return [x + (x - mx) / d * pad, y + (y - my) / d * pad]; };
+  const e0 = ex(dx0, dy0), e1 = ex(dx1, dy1), e2 = ex(dx2, dy2);
+  ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]);
+  ctx.closePath();
+  ctx.clip();
+  const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / denom;
+  const b = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / denom;
+  const c2 = ((dx2 - dx0) * (sx1 - sx0) - (dx1 - dx0) * (sx2 - sx0)) / denom;
+  const d = ((dy2 - dy0) * (sx1 - sx0) - (dy1 - dy0) * (sx2 - sx0)) / denom;
+  const e = dx0 - a * sx0 - c2 * sy0;
+  const f = dy0 - b * sx0 - d * sy0;
+  ctx.transform(a, b, c2, d, e, f);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+};
+// onMap: the same block standing under the line on the map: { P, at(u, y, z), scale } gives the places there
+function draw3DVolumeOn(c, interactive, onMap){
+  const P = onMap ? onMap.P : prepCanvas(c); if(!P) return;
   const { ctx, W, H } = P;
   const g = ctx.createLinearGradient(0, 0, 0, H);
   if(c._paper){ g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eef3fb'); }
   else if(S.colorPal === 'ert4k'){ g.addColorStop(0, '#001e4a'); g.addColorStop(1, '#02122b'); document.documentElement.style.setProperty('--cube-bg-top','#001e4a'); document.documentElement.style.setProperty('--cube-bg-bot','#02122b'); }
   else { g.addColorStop(0, '#0a1326'); g.addColorStop(1, '#03060d'); document.documentElement.style.setProperty('--cube-bg-top','#0a1326'); document.documentElement.style.setProperty('--cube-bg-bot','#03060d'); }
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if(!onMap){ ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   const zE = effDepth(), Lm = (S.count - 1) * spM();
   const sX = S.volSliceX != null ? Math.max(0.15, Math.min(1, S.volSliceX)) : 1;
   const sY = S.volSliceY != null ? Math.max(0.15, Math.min(1, S.volSliceY)) : 1;
@@ -7094,14 +7062,17 @@ function draw3DVolumeOn(c, interactive){
     minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y);
   })));
   const padX = interactive ? 34 : 24, padT = interactive ? 28 : 16, padB = interactive ? 28 : 18;
-  const scale = Math.min((W - padX*2) / Math.max(0.1, maxX - minX), (H - padT - padB) / Math.max(0.1, maxY - minY));
+  const scale = onMap ? onMap.scale : Math.min((W - padX*2) / Math.max(0.1, maxX - minX), (H - padT - padB) / Math.max(0.1, maxY - minY));
   const cx = W / 2 - ((minX + maxX) / 2) * scale;
   const cy = padT + (H - padT - padB) / 2 - ((minY + maxY) / 2) * scale;
   const proj = (X, Y, Z) => {
-    const q = projRaw(X, Y, Z);
+    const q = projRaw(X, Y, Z); if(onMap) return { ...onMap.at((X + BX) / (2 * BX), Y / BY, -Z / BZ), d: q.d, f: 1 };
     return { x: cx + q.x * scale, y: cy + q.y * scale, d: q.d, f: q.f };
   };
 
+  // the block has the shape of the section: at every depth from the first to the last place this array reaches
+  const SH = arrayShape(), zB = Math.min(1, SH[SH.length - 1][0] + .5 / COV_Z), wide = z => { const [a, b] = shapeAt(z); return S.flipLR ? [1 - b, 1 - a] : [a, b]; };
+  const xw = x => -BX + 2 * BX * x, zw = z => -BZ * z, side = (x, v) => S.flipLR ? 1 - x : x;
   const empty = S.scanIdx <= 0;
   let none = false;
   if(!S.isoOnly){
@@ -7142,27 +7113,7 @@ function draw3DVolumeOn(c, interactive){
     };
 
     // High-resolution smooth textured face warped via affine triangle mesh (zero pixel squares!)
-    const drawTexturedTri = (img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2, pad = 0.45) => {
-      const denom = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
-      if(Math.abs(denom) < 1e-6) return;
-      ctx.save();
-      ctx.beginPath();
-      const mx = (dx0 + dx1 + dx2) / 3, my = (dy0 + dy1 + dy2) / 3;
-      const ex = (x, y) => { const d = Math.hypot(x - mx, y - my) || 1; return [x + (x - mx) / d * pad, y + (y - my) / d * pad]; };
-      const e0 = ex(dx0, dy0), e1 = ex(dx1, dy1), e2 = ex(dx2, dy2);
-      ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]);
-      ctx.closePath();
-      ctx.clip();
-      const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / denom;
-      const b = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / denom;
-      const c2 = ((dx2 - dx0) * (sx1 - sx0) - (dx1 - dx0) * (sx2 - sx0)) / denom;
-      const d = ((dy2 - dy0) * (sx1 - sx0) - (dy1 - dy0) * (sx2 - sx0)) / denom;
-      const e = dx0 - a * sx0 - c2 * sy0;
-      const f = dy0 - b * sx0 - d * sy0;
-      ctx.transform(a, b, c2, d, e, f);
-      ctx.drawImage(img, 0, 0);
-      ctx.restore();
-    };
+    const drawTexturedTri = (...a) => textureTri(ctx, ...a);
 
     const drawSolidFace = (key, tw, th, ptFn, shade, faceAlpha = 1) => {
       const full = S.scanIdx >= S.readings.length * 0.9;
@@ -7175,10 +7126,8 @@ function draw3DVolumeOn(c, interactive){
         for(let iu = 0; iu < tw; iu++){
           const u = (iu + 0.5) / tw;
           const m = ptFn(u, v);
-          if(!full){
-            if(key !== 'top' && key !== 'bot' && !isCellMeasured(m.xN, m.zN)) continue;
-            if((key === 'top' || key === 'bot') && !isCellMeasured(m.xN, Math.min(0.45, sZ * 0.5)) && !isCellMeasured(m.xN, 0.05)) continue;
-          }
+          if(key === 'top'){ if(!inShape(m.xN, Math.min(zB, zCut + .001))) continue; if(!full && zCut > .02 ? !isCellMeasured(m.xN, zCut) : !full && !isCellMeasured(m.xN, .05) && !isCellMeasured(m.xN, SH.length > 1 ? SH[1][0] : .1)) continue; }
+          else if(!isCellMeasured(m.xN, Math.min(zB, m.zN))) continue;
           const rgb = ertColorRgb(sampleBlockRho(key, m.xN, m.yN, m.zN), shade);
           const idx = (iv * tw + iu) * 4;
           px[idx] = rgb[0]; px[idx+1] = rgb[1]; px[idx+2] = rgb[2]; px[idx+3] = aByte;
@@ -7267,11 +7216,11 @@ function draw3DVolumeOn(c, interactive){
     const twX = interactive ? 168 : 112, thY = interactive ? 84 : 56, thZ = interactive ? 96 : 64;
     const faces = [
       { key:'top',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zTopW), tw:twX, th:thY, shade:1.05, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zTopW, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+v*sY)-0.5, zN:zCut}; } },
-      { key:'bot',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zBotW), tw:twX, th:thY, shade:0.82, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW+(yMaxW-yMinW)*v, Z:zBotW, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+v*sY)-0.5, zN:1}; } },
+      { key:'bot',   center:proj((xMinW+xMaxW)/2,(yMinW+yMaxW)/2,zw(zB)), tw:twX, th:thY, shade:0.82, fn:(u,v)=>{ const [a,b]=wide(zB), xRaw=Math.min(sX,a+(b-a)*(.002+.996*u)); return {X:xw(xRaw), Y:yMinW+(yMaxW-yMinW)*v, Z:zw(zB), xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+v*sY)-0.5, zN:zB-.001}; } },
       { key:'front', center:proj((xMinW+xMaxW)/2,yMaxW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.96, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMaxW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:0.5,   zN:zCut+v*sZ}; } },
       { key:'back',  center:proj((xMinW+xMaxW)/2,yMinW,(zTopW+zBotW)/2), tw:twX, th:thZ, shade:0.94, fn:(u,v)=>{ const xRaw=u*sX; return {X:xMinW+(xMaxW-xMinW)*u, Y:yMinW, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:yCut-0.5, zN:zCut+v*sZ}; } },
-      { key:'left',  center:proj(xMinW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.90, fn:(u,v)=>{ const xRaw=0;    return {X:xMinW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+u*sY)-0.5, zN:zCut+v*sZ}; } },
-      { key:'right', center:proj(xMaxW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.92, fn:(u,v)=>{ const xRaw=sX;   return {X:xMaxW, Y:yMinW+(yMaxW-yMinW)*u, Z:zTopW+(zBotW-zTopW)*v, xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+u*sY)-0.5, zN:zCut+v*sZ}; } }
+      { key:'left',  center:proj(xMinW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.90, fn:(u,v)=>{ const zN=zCut+v*Math.max(0,zB-zCut), xRaw=Math.min(sX,wide(zN)[0]+.001); return {X:xw(xRaw), Y:yMinW+(yMaxW-yMinW)*u, Z:zw(zN), xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+u*sY)-0.5, zN}; } },
+      { key:'right', center:proj(xMaxW,(yMinW+yMaxW)/2,(zTopW+zBotW)/2), tw:thY, th:thZ, shade:0.92, fn:(u,v)=>{ const zN=zCut+v*Math.max(0,zB-zCut), xRaw=Math.min(sX,wide(zN)[1]-.001); return {X:xw(xRaw), Y:yMinW+(yMaxW-yMinW)*u, Z:zw(zN), xN:S.flipLR?1-xRaw:xRaw, yN:(yCut+u*sY)-0.5, zN}; } }
     ];
     // Sort back-to-front: draw translucent interior back faces -> glowing 3D target bodies inside -> front shell faces!
     faces.sort((a,b) => b.center.d - a.center.d);
@@ -7289,8 +7238,8 @@ function draw3DVolumeOn(c, interactive){
     const nx = interactive ? 22 : 16, ny = interactive ? 9 : 6, nz = interactive ? 12 : 8;
     const vox = [];
     for(let ix=0; ix<nx; ix++) for(let iy=0; iy<ny; iy++) for(let iz=0; iz<nz; iz++){
-      const zN = ((iz + 0.5) / nz) * S.volSliceZ;
-      let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5;
+      const zN = (iz + 0.5) / nz;
+      let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5; if(xN > sX || yN + .5 < yCut || zN < zCut) continue;
       if(!isCellMeasured(S.flipLR ? 1 - xN : xN, zN)) continue;
       const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
       const anomaly = isOddRho(rho, zN);
@@ -7334,10 +7283,10 @@ function draw3DVolumeOn(c, interactive){
     edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(fullC[a].x, fullC[a].y); ctx.lineTo(fullC[b].x, fullC[b].y); ctx.stroke(); });
     ctx.setLineDash([]);
   }
-  const corners = [];
-  [xMinW, xMaxW].forEach(X => [yMinW, yMaxW].forEach(Y => [zTopW, zBotW].forEach(Z => corners.push(proj(X, Y, Z)))));
-  ctx.strokeStyle = S.colorPal === 'ert4k' ? 'rgba(186,230,253,0.42)' : 'rgba(212,175,55,0.85)'; ctx.lineWidth = S.colorPal === 'ert4k' ? 1.0 : 1.25;
-  edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(corners[a].x, corners[a].y); ctx.lineTo(corners[b].x, corners[b].y); ctx.stroke(); });
+  ctx.strokeStyle = S.colorPal === 'ert4k' ? 'rgba(186,230,253,0.62)' : 'rgba(212,175,55,0.85)'; ctx.lineWidth = S.colorPal === 'ert4k' ? 1.1 : 1.25;
+  { const Zs = [zCut, ...SH.map(q => q[0]).filter(z => z > zCut + .004 && z < zB), zB], R = Zs.map(z => [z, ...wide(z)]).map(([z, a, b]) => [z, Math.min(sX, a), Math.min(sX, b)]), loop = [...R.map(q => [q[2], q[0]]), ...R.map(q => [q[1], q[0]]).reverse()], e = R.length - 1;
+    [yMinW, yMaxW].forEach(Y => { ctx.beginPath(); loop.forEach(([x, z], i) => { const p = proj(xw(x), Y, zw(z)); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.stroke(); });
+    [[R[0][1], zCut], [R[0][2], zCut], [R[e][1], zB], [R[e][2], zB]].forEach(([x, z]) => { const a = proj(xw(x), yMinW, zw(z)), b = proj(xw(x), yMaxW, zw(z)); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }); }
 
   // Survey line + electrodes on surface
   const pS = proj(-BX, 0, 0), pE = proj(BX, 0, 0);
@@ -7510,7 +7459,7 @@ function attachSectionPointer(c, getMode, redraw){
     if(drag.mode === 'cal3d'){ c._tipShow = true; scheduleTipHide(2200); moveCal3D(e); return; }
     S.rotY += (e.clientX - drag.x) * 0.012;
     S.rotX = Math.max(0.05, Math.min(1.45, S.rotX + (e.clientY - drag.y) * 0.008));
-    drag = { mode:'rot', x: e.clientX, y: e.clientY };
+    drag = { mode:'rot', x: e.clientX, y: e.clientY }; mapFromBlock();
     requestAnimationFrame(redraw);
   });
   const end = () => {
@@ -14966,7 +14915,8 @@ function restoreLastSession(){
   S.azDeg = d.azDeg ?? 90; S.shiftM = d.shiftM ?? 0; S.unit = d.unit || 'm';
   S.spacingVal = d.spacingVal || 5.0; S.targetDepthM = d.targetDepthM || 30;
   S.tonMs = d.tonMs || 1000; S.stacks = d.stacks || 2; S.simSpeed = d.simSpeed || 100;
-  S.mapSliceFrac = d.mapSliceFrac ?? 0.45; S.heatAlpha = d.heatAlpha ?? 0.72;
+  S.mapSliceFrac = d.mapSliceFrac ?? 0.45; S.heatAlpha = d.heatAlpha === undefined || d.heatAlpha === .72 ? 1 : d.heatAlpha; // .72 was the default before the map showed the section itself
+ 
   S.isoOnly = !!d.isoOnly; S.flipLR = !!d.flipLR;
   S.calX = d.calX ?? 0.64; S.calZ = d.calZ ?? 0.44;
   S.calX1 = d.calX1 ?? null; S.calZ1 = d.calZ1 ?? null; S.calX2 = d.calX2 ?? null; S.calZ2 = d.calZ2 ?? null;
@@ -18530,6 +18480,8 @@ const MCU_HUB = (() => {
 
       <div class="mcu-modes">${modePills}</div>
 
+      ${GPS_EXT.card()}
+
       ${renderModeSettings()}
 
       ${discHtml}
@@ -18655,7 +18607,7 @@ const MCU_HUB = (() => {
     _autoConnecting = true;
     updateSplashMcuStatus(ar ? '🔄 جاري فحص الاتصال الذاتي بالميكروكنترولر...' : '🔄 Checking saved microcontroller...', 'warn');
     try{
-      const ports = await navigator.serial.getPorts();
+      const ports = (await navigator.serial.getPorts()).filter(p => !GPS_EXT.mine(p)); // the port of the external GPS is not the instrument
       if(!ports || !ports.length){
         _autoConnecting = false;
         addLog('AUTO', 'لا يوجد منفذ مصرّح به مسبقاً — اضغط (الاتصالات) للربط أول مرة');
@@ -58721,6 +58673,12 @@ const L10N = (() => {
   // Battery, colours, power, communications and readings table; the other languages show the English line until theirs is written
   Object.assign(EN, {"🔋 حالة البطارية المباشرة": "🔋 Live battery status", "⚡ يشحن": "⚡ Charging", "تمت القراءة المباشرة من بطارية الجهاز.": "Battery level read directly from the device.", "المتصفح لا يوفّر قراءة مباشرة للبطارية على هذا الجهاز — يتم عرض الإعدادات الجاهزة للاستخدام على الموبايل واللاب توب.": "This browser does not provide direct battery readings — ready-to-use mobile and laptop settings are shown.", "⚙️ إعدادات عرض البطارية والطاقة": "⚙️ Battery and power display settings", "إظهار نسبة البطارية بجانب الساعة": "Show battery percentage beside the clock", "شكل عرض البطارية بجانب الساعة:": "Battery display style:", "🔋 أيقونة + نسبة (85%)": "🔋 Icon + percentage (85%)", "شريط مستوى ملون + نسبة": "Colored level bar + percentage", "% نسبة فقط": "Percentage only", "حد التنبيه بانخفاض البطارية:": "Low-battery warning threshold:", "تنبيه مرئي عند انخفاض البطارية عن الحد": "Show a warning when the battery is below the threshold", "وضع توفير الطاقة (تقليل المؤثرات والحركة)": "Power-saving mode (reduce effects and motion)", "🎨 أنظمة الألوان (ERT-4000 / RES2D / Surfer / Zond2D / Rainbow / Thermal)": "🎨 Color systems (ERT-4000 / RES2D / Surfer / Zond2D / Rainbow / Thermal)", "عدد الألوان والدرجات (5 إلى 64 لون):": "Number of colors and levels (5 to 64):", "نعومة وتداخل الألوان (0% طبقات حادة ↔ 100% ناعم):": "Color smoothness and blending (0% sharp bands ↔ 100% smooth):", "تباين التدرج (Gamma):": "Gradient contrast (Gamma):", "شفافية غلاف المجسم 3D (رؤية الهدف بالداخل):": "3D volume opacity (see the target inside):", "أقل مقاومة (Ω·m):": "Minimum resistivity (Ω·m):", "أعلى مقاومة (Ω·m):": "Maximum resistivity (Ω·m):", "⚡ ضبط تلقائي من القراءات": "⚡ Auto-fit from readings", "↺ افتراضي ERT-4000": "↺ ERT-4000 defaults", "📊 معاينة جميع الألوان ووصف كل لون وقيمة المقاومة": "📊 Preview all colors with labels and resistivity values", "{}% ⚡ يشحن": "{}% ⚡ Charging", "▮▮▮░ شريط مستوى ملون + نسبة": "▮▮▮░ Colored level bar + percentage", "ERT-4000 · {} لون": "ERT-4000 · {} colors", "🎚️ عدد الألوان وخواص التدرج والتداخل": "🎚️ Number of colors, gradient and blending", "اختيار سريع لعدد الألوان:": "Quick choice of the number of colors:", "👁️ شفافية غلاف المجسم 3D (رؤية الهدف بالداخل):": "👁️ 3D volume opacity (see the target inside):", "📊 معاينة جميع الألوان ووصف كل لون وقيمة المقاومة ({} لون)": "📊 All colors, with the meaning and resistivity of each ({} colors)", "✓ يغطي {}m":"✓ Covers {}m","أقصى عمق للخط: {}m":"Greatest depth of the line: {}m","الوقت: {}":"Time: {}","🔴 الميكروكنترولر: غير متصل (اضغط لاختيار المنفذ)": "🔴 Communications: not connected (press to choose the port)", "الاتصالات ▾": "Communications ▾", "السيريال برنت الحي — اضغط لفتح النافذة الكاملة": "Live serial output — press to open the full window", "مدة المسح": "Survey time", "إظهار / إخفاء نافذة Serial Monitor": "Show / hide the Serial Monitor window", "لا يوجد منفذ مصرّح به مسبقاً — اضغط (الاتصالات) للربط أول مرة": "No port has been allowed yet — press (Communications) to connect the first time", "تُحفظ كل نسخة بالتاريخ والوقت وتشمل الإعدادات، اللغة، الخطوط، الصوت، الدبابيس، والمسوحات.": "Each copy is saved with its date and time, and holds the settings, language, fonts, sound, pins and surveys.", "يعرض سريال الجهاز وقناة الاتصال والسرعة وبيانات الجلسة فقط.": "Shows only the serial number of the device, the channel, the speed and the data of this session.", "📚 مكتبة تعريفات الاتصال": "📚 Library of connection drivers", "⏻ الإيقاف والتشغيل ووضع الجهاز المستقل (Windows)": "⏻ Power and kiosk mode (Windows)", "🌐 وضع المتصفح (يعمل الإغلاق وإعادة التشغيل الحقيقي داخل نسخة Windows .EXE)": "🌐 Browser mode (real shutdown and restart work in the Windows .EXE version)", "🚀 التشغيل التلقائي ووضع الجهاز المستقل (Kiosk Mode)": "🚀 Automatic start and kiosk mode", "عند تفعيل هذا الوضع يعمل البرنامج تلقائياً فور فتح الويندوز وبملء الشاشة الكاملة كأنه البرنامج الوحيد على الجهاز. للخروج الآمن لسطح المكتب في أي وقت اضغط": "With this mode on, the program starts by itself with Windows and fills the screen, as if it were the only program on the device. To leave safely to the desktop at any time, press", "🚀 التشغيل تلقائياً مع فتح الويندوز": "🚀 Start with Windows", "🖥️ وضع الجهاز المستقل الكامل (Kiosk)": "🖥️ Full kiosk mode", "تم حفظ التفضيل محلياً — سيتم تطبيقه فعلياً داخل تطبيق Windows .EXE": "The choice is saved on this device — it takes effect in the Windows .EXE version", "⏻ إيقاف تشغيل الويندوز": "⏻ Shut down Windows", "🔄 إعادة تشغيل الويندوز": "🔄 Restart Windows", "😴 وضع السكون (Sleep)": "😴 Sleep", "🔒 قفل الشاشة (Lock)": "🔒 Lock the screen", "↻ إعادة تشغيل البرنامج": "↻ Restart the program", "🖥️ الخروج لسطح المكتب (Explorer)": "🖥️ Leave to the desktop (Explorer)", "📋 جدول المقاومات ومواقع النقاط والأعماق ({} قراءة • حقن {}ms × {})": "📋 Resistivities, positions and depths ({} readings • injection {}ms × {})", "IEC 61557-5 | كشف متزامن I/Q @ 105Hz": "IEC 61557-5 | Synchronous I/Q detection @ 105Hz", "🌐 لم أجد تطابقاً مباشراً داخل المكتبة — يمكنك البحث فوراً خارج المكتبة:": "🌐 No direct match in the library — you can search outside it now:"});
   Object.assign(EN, {"اضغط أحد أزرار البحث العلمي أدناه (`Google Scholar` / `Google` / `Wikipedia`). وعند توفر الإنترنت أحاول تلقائياً جلب ملخص موثق من Wikipedia.": "Press one of the search buttons below (Google Scholar / Google / Wikipedia). When there is internet, I also try to bring a summary from Wikipedia.", "a = المسافة المتساوية بين كل قطبين (AM = MN = NB = a)": "a = the equal distance between neighbouring electrodes (AM = MN = NB = a)", "▶ عند a={}m: K = {} m • العمق: z ≈ {}": "▶ At a={}m: K = {} m • depth: z ≈ {}", "a = المسافة المتساوية (BA = AM = MN = a) — قراءة ثنائية القطب متساوية": "a = the equal distance (BA = AM = MN = a) — a dipole reading with equal distances", "a = المسافة المتساوية (AM = MB = BN = a) — تداخل تيار وجهد": "a = the equal distance (AM = MB = BN = a) — current and voltage electrodes alternate", "▲ {} (ثابت)": "▲ {} (fixed)", "∞ {} (بعيد ثابت)": "∞ {} (remote, fixed)", "⇄ المتغيرة: {}": "⇄ Moving: {}", "a = MN (ثابت)، و na = AM = NB (متغير لزيادة العمق)": "a = MN (fixed), and na = AM = NB (changes to reach deeper)", "▶ عند a={}m: n=1 ⇒ K={} | n=2 ⇒ K={} m • العمق: z ≈ {} إلى {}": "▶ At a={}m: n=1 ⇒ K={} | n=2 ⇒ K={} m • depth: z ≈ {} to {}", "a = AB = MN، و na = المسافة بين الزوجين (تزيد لزيادة العمق)": "a = AB = MN, and na = the distance between the two pairs (grows to reach deeper)", "A و B ثابتان على الطرفين، و M و N تتحركان بينهما": "A and B are fixed at the two ends, M and N move between them", "▶ عند a={}m: يُحسب لكل خطوة تلقائياً (a = {}) m • العمق: {}": "▶ At a={}m: calculated for every step (a = {}) m • depth: {}", "مطابق للمصفوفة الأساسية": "the same as the main array", "B بعيد جداً وثابت (∞)، و a = MN، و na = AM": "B is very far and fixed (∞), a = MN, and na = AM", "B و N بعيدان وثابتان (∞) في جهتين متعاكستين، و a = AM": "B and N are far and fixed (∞) on opposite sides, and a = AM", "▶ عند a={}m: AM=a ⇒ K={} | AM=2a ⇒ K={} m • العمق: z ≈ {}": "▶ At a={}m: AM=a ⇒ K={} | AM=2a ⇒ K={} m • depth: z ≈ {}", "تبادل AB مع MN للتحقق من صحة القياس: نسبة الخطأ = |R₁−R₂| / Ravg": "AB and MN change places to check the reading: error = |R₁−R₂| / Ravg", "B، A، M، N": "B, A, M, N", "A، M، B، N": "A, M, B, N", "A، M، N، B": "A, M, N, B", "A، B": "A, B", "M، N": "M, N", "A، B، M، N": "A, B, M, N"}); // laws of the arrays in «طريقة الحقن», and the assistant without a match
+  // External GPS receivers
+  Object.assign(EN, {"خط العرض:": "Latitude:", "خط الطول:": "Longitude:", "غير متصل": "Not connected", "الارتفاع:": "Altitude:", "يدوي": "Manual"}); Object.assign(OTHER.fr, {"Latitude:": "Latitude :", "Longitude:": "Longitude :", "Not connected": "Non connecté", "Altitude:": "Altitude :", "Manual": "Manuel"}); Object.assign(OTHER.es, {"Latitude:": "Latitud:", "Longitude:": "Longitud:", "Not connected": "No conectado", "Altitude:": "Altitud:", "Manual": "Manual"});
+  Object.assign(EN, {"تجربة كل السرعات":"Try every speed"}); Object.assign(OTHER.fr, {"Try every speed":"Essayer toutes les vitesses"}); Object.assign(OTHER.es, {"Try every speed":"Probar todas las velocidades"});
+  Object.assign(EN, {"GPS خارجي ✓": "External GPS ✓", "🛰️ GPS خارجي ✓": "🛰️ External GPS ✓", "🛰️ وصل موقع من GPS الخارجي — لم يتغير خط المسح. اضغط (ابدأ الخط من هنا) لاستخدامه": "🛰️ A position came from the external GPS — the survey line did not change. Press (Start the line here) to use it", "انقطع اتصال GPS الخارجي": "The connection to the external GPS was lost", "🔴 GPS الخارجي انقطع": "🔴 External GPS lost", "تعذر فتح المنفذ. أغلق أي برنامج آخر يستخدمه ثم حاول": "The port could not be opened. Close any other program that uses it and try again", "المنفذ مفتوح لكن لم تصل منه جمل NMEA صحيحة. تأكد أنه جهاز GPS وأنه يرسل NMEA 0183": "The port opened, but no valid NMEA sentence came. Check that it is a GPS receiver and that it sends NMEA 0183", "هذا المتصفح لا يفتح منافذ USB / COM. استخدم Chrome أو Edge على الكمبيوتر أو نسخة ويندوز": "This browser cannot open USB / COM ports. Use Chrome or Edge on a computer, or the Windows version", "البلوتوث منخفض الطاقة غير متاح في هذا المتصفح": "Bluetooth LE is not available in this browser", "الجهاز متصل لكنه لا يرسل جمل NMEA": "The receiver is connected but sends no NMEA sentences", "هذا الجهاز لا يقدم خدمة بيانات تسلسلية عبر البلوتوث. جرّب إقرانه من ويندوز ثم اختر منفذ COM الخاص به": "This receiver has no serial data service over Bluetooth LE. Try pairing it in Windows, then choose its COM port", "⛔ تم فصل GPS الخارجي — يعود البرنامج إلى موقع الجهاز نفسه": "⛔ External GPS disconnected — the program goes back to the position of this device", "🟡 GPS الخارجي بلا موقع": "🟡 External GPS: no position", "⚠️ لا يوجد موقع مثبت من GPS الخارجي حتى الآن": "⚠️ The external GPS has no fixed position yet", "لا يوجد تثبيت": "No fix", "GPS عادي": "Standard GPS", "RTK ثابت": "RTK fixed", "RTK عائم": "RTK float", "تقديري": "Estimated", "محاكاة من الجهاز": "Simulated by the receiver", "متصل والموقع مثبت": "Connected, position fixed", "متصل — بانتظار تثبيت الأقمار": "Connected — waiting for satellites", "جاري البحث عن السرعة المناسبة...": "Looking for the right speed...", "نوع التثبيت:": "Kind of fix:", "الأقمار:": "Satellites:", "الخطأ كما يعلنه الجهاز:": "Error reported by the receiver:", "الخطأ المتوقع:": "Expected error:", "جمل صحيحة / تالفة:": "Valid / damaged sentences:", "🛰️ أجهزة GPS الخارجية": "🛰️ External GPS receivers", "قراءة فقط": "Read only", "🔌 كابل USB أو منفذ COM": "🔌 USB cable or COM port", "📶 بلوتوث BLE": "📶 Bluetooth LE", "📍 ابدأ الخط من هنا": "📍 Start the line here", "⛔ فصل GPS": "⛔ Disconnect GPS", "سرعة المنفذ (Baud):": "Port speed (baud):", "اتصال تلقائي بآخر جهاز GPS": "Connect to the last GPS receiver by itself", "أي جهاز يرسل NMEA 0183: GPS وGNSS وRTK. جهاز البلوتوث العادي: أقرنه من إعدادات ويندوز أولًا، ثم اضغط زر الكابل واختر منفذ COM الخاص به.": "Any receiver that sends NMEA 0183: GPS, GNSS and RTK. A classic Bluetooth receiver: pair it in the Windows settings first, then press the cable button and choose its COM port."});
+  Object.assign(OTHER.fr, {"External GPS ✓": "GPS externe ✓", "🛰️ External GPS ✓": "🛰️ GPS externe ✓", "🛰️ A position came from the external GPS — the survey line did not change. Press (Start the line here) to use it": "🛰️ Position reçue du GPS externe — le profil n’a pas changé. Appuyez sur (Commencer le profil ici) pour l’utiliser", "The connection to the external GPS was lost": "La connexion au GPS externe est perdue", "🔴 External GPS lost": "🔴 GPS externe perdu", "The port could not be opened. Close any other program that uses it and try again": "Impossible d’ouvrir le port. Fermez tout autre programme qui l’utilise et réessayez", "The port opened, but no valid NMEA sentence came. Check that it is a GPS receiver and that it sends NMEA 0183": "Le port est ouvert, mais aucune phrase NMEA valide n’est arrivée. Vérifiez que c’est un récepteur GPS et qu’il envoie du NMEA 0183", "This browser cannot open USB / COM ports. Use Chrome or Edge on a computer, or the Windows version": "Ce navigateur ne peut pas ouvrir les ports USB / COM. Utilisez Chrome ou Edge sur ordinateur, ou la version Windows", "Bluetooth LE is not available in this browser": "Le Bluetooth LE n’est pas disponible dans ce navigateur", "The receiver is connected but sends no NMEA sentences": "Le récepteur est connecté mais n’envoie aucune phrase NMEA", "This receiver has no serial data service over Bluetooth LE. Try pairing it in Windows, then choose its COM port": "Ce récepteur n’offre pas de service série en Bluetooth LE. Associez-le dans Windows, puis choisissez son port COM", "⛔ External GPS disconnected — the program goes back to the position of this device": "⛔ GPS externe déconnecté — le programme revient à la position de cet appareil", "🟡 External GPS: no position": "🟡 GPS externe : pas de position", "⚠️ The external GPS has no fixed position yet": "⚠️ Le GPS externe n’a pas encore de position fixe", "No fix": "Pas de position", "Standard GPS": "GPS standard", "RTK fixed": "RTK fixe", "RTK float": "RTK flottant", "Estimated": "Estimé", "Simulated by the receiver": "Simulé par le récepteur", "Connected, position fixed": "Connecté, position fixée", "Connected — waiting for satellites": "Connecté — en attente des satellites", "Looking for the right speed...": "Recherche de la bonne vitesse...", "Kind of fix:": "Type de position :", "Satellites:": "Satellites :", "Error reported by the receiver:": "Erreur annoncée par le récepteur :", "Expected error:": "Erreur attendue :", "Valid / damaged sentences:": "Phrases valides / abîmées :", "🛰️ External GPS receivers": "🛰️ Récepteurs GPS externes", "Read only": "Lecture seule", "🔌 USB cable or COM port": "🔌 Câble USB ou port COM", "📶 Bluetooth LE": "📶 Bluetooth LE", "📍 Start the line here": "📍 Commencer le profil ici", "⛔ Disconnect GPS": "⛔ Déconnecter le GPS", "Port speed (baud):": "Vitesse du port (bauds) :", "Connect to the last GPS receiver by itself": "Se connecter seul au dernier récepteur GPS", "Any receiver that sends NMEA 0183: GPS, GNSS and RTK. A classic Bluetooth receiver: pair it in the Windows settings first, then press the cable button and choose its COM port.": "Tout récepteur qui envoie du NMEA 0183 : GPS, GNSS et RTK. Récepteur Bluetooth classique : associez-le d’abord dans les réglages de Windows, puis appuyez sur le bouton du câble et choisissez son port COM."});
+  Object.assign(OTHER.es, {"External GPS ✓": "GPS externo ✓", "🛰️ External GPS ✓": "🛰️ GPS externo ✓", "🛰️ A position came from the external GPS — the survey line did not change. Press (Start the line here) to use it": "🛰️ Llegó una posición del GPS externo — la línea no cambió. Pulse (Empezar la línea aquí) para usarla", "The connection to the external GPS was lost": "Se perdió la conexión con el GPS externo", "🔴 External GPS lost": "🔴 GPS externo perdido", "The port could not be opened. Close any other program that uses it and try again": "No se pudo abrir el puerto. Cierre cualquier otro programa que lo use e inténtelo de nuevo", "The port opened, but no valid NMEA sentence came. Check that it is a GPS receiver and that it sends NMEA 0183": "El puerto se abrió, pero no llegó ninguna frase NMEA válida. Compruebe que es un receptor GPS y que envía NMEA 0183", "This browser cannot open USB / COM ports. Use Chrome or Edge on a computer, or the Windows version": "Este navegador no puede abrir puertos USB / COM. Use Chrome o Edge en un ordenador, o la versión Windows", "Bluetooth LE is not available in this browser": "Bluetooth LE no está disponible en este navegador", "The receiver is connected but sends no NMEA sentences": "El receptor está conectado pero no envía frases NMEA", "This receiver has no serial data service over Bluetooth LE. Try pairing it in Windows, then choose its COM port": "Este receptor no ofrece servicio serie por Bluetooth LE. Vincúlelo en Windows y elija su puerto COM", "⛔ External GPS disconnected — the program goes back to the position of this device": "⛔ GPS externo desconectado — el programa vuelve a la posición de este equipo", "🟡 External GPS: no position": "🟡 GPS externo: sin posición", "⚠️ The external GPS has no fixed position yet": "⚠️ El GPS externo aún no tiene posición fija", "No fix": "Sin posición", "Standard GPS": "GPS estándar", "RTK fixed": "RTK fijo", "RTK float": "RTK flotante", "Estimated": "Estimado", "Simulated by the receiver": "Simulado por el receptor", "Connected, position fixed": "Conectado, posición fijada", "Connected — waiting for satellites": "Conectado — esperando satélites", "Looking for the right speed...": "Buscando la velocidad correcta...", "Kind of fix:": "Tipo de posición:", "Satellites:": "Satélites:", "Error reported by the receiver:": "Error que indica el receptor:", "Expected error:": "Error esperado:", "Valid / damaged sentences:": "Frases válidas / dañadas:", "🛰️ External GPS receivers": "🛰️ Receptores GPS externos", "Read only": "Solo lectura", "🔌 USB cable or COM port": "🔌 Cable USB o puerto COM", "📶 Bluetooth LE": "📶 Bluetooth LE", "📍 Start the line here": "📍 Empezar la línea aquí", "⛔ Disconnect GPS": "⛔ Desconectar el GPS", "Port speed (baud):": "Velocidad del puerto (baudios):", "Connect to the last GPS receiver by itself": "Conectar solo con el último receptor GPS", "Any receiver that sends NMEA 0183: GPS, GNSS and RTK. A classic Bluetooth receiver: pair it in the Windows settings first, then press the cable button and choose its COM port.": "Cualquier receptor que envíe NMEA 0183: GPS, GNSS y RTK. Receptor Bluetooth clásico: vincúlelo primero en los ajustes de Windows, luego pulse el botón del cable y elija su puerto COM."});
   // A line of another language that was keyed by the Arabic text works too: the key of these tables is the English phrase
   for(const l in OTHER) for(const k of Object.keys(OTHER[l])) if(isAr.test(k) && EN[k] !== undefined){ if(OTHER[l][EN[k]] === undefined && OTHER[l][k] !== EN[k]) OTHER[l][EN[k]] = OTHER[l][k]; }
   for(const k in EN){

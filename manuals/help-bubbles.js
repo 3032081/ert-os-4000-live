@@ -10056,3 +10056,33 @@ Object.assign(ERT_HELP.es, {
 "_ertLibToggle('done'": "Anota que ha terminado este libro.",
 "#kbTestField": "Escriba aquí para probar la velocidad de repetición. Lo que escriba no se guarda."
 });
+
+// External GPS receivers
+Object.assign(ERT_HELP.keys, {
+"GPS_EXT.connect()": [
+"يفتح قائمة المنافذ لتختار جهاز GPS الموصل بكابل، أو منفذ COM لجهاز بلوتوث أقرنته من ويندوز. البرنامج يقرأ منه فقط.",
+"Opens the list of ports: choose the GPS receiver on a cable, or the COM port of a Bluetooth receiver paired in Windows. The program only reads from it."
+],
+"GPS_EXT.connectBle()": [
+"يبحث عن جهاز GPS يعمل بالبلوتوث منخفض الطاقة ويرسل بيانات تسلسلية.",
+"Looks for a GPS receiver with Bluetooth LE that sends serial data."
+],
+"GPS_EXT.useStart()": [
+"ينقل بداية خط المسح إلى موقع GPS الخارجي الآن. لا يعمل أثناء المسح.",
+"Moves the start of the survey line to the present position of the external GPS. Not during a survey."
+],
+"GPS_EXT.disconnect()": [
+"يفصل جهاز GPS الخارجي، ويعود البرنامج إلى موقع الجهاز نفسه.",
+"Disconnects the external GPS; the program goes back to the position of this device."
+],
+"GPS_EXT.setCfg({baud": [
+"سرعة بيانات جهاز GPS. تلقائي يجرب السرعات المعتادة حتى تصل جمل صحيحة.",
+"Data speed of the GPS receiver. Automatic tries the usual speeds until valid sentences come."
+],
+"GPS_EXT.setCfg({auto": [
+"يتصل وحده بآخر جهاز GPS عند فتح البرنامج، إن كان موصلًا وسبق السماح به.",
+"Connects by itself to the last GPS receiver when the program opens, if it is plugged in and was allowed before."
+]
+});
+Object.assign(ERT_HELP.fr, {"GPS_EXT.connect()": "Ouvre la liste des ports : choisissez le récepteur GPS branché par câble, ou le port COM d’un récepteur Bluetooth associé dans Windows. Le programme ne fait que lire.", "GPS_EXT.connectBle()": "Cherche un récepteur GPS en Bluetooth LE qui envoie des données série.", "GPS_EXT.useStart()": "Déplace le début du profil à la position actuelle du GPS externe. Pas pendant un levé.", "GPS_EXT.disconnect()": "Déconnecte le GPS externe ; le programme revient à la position de cet appareil.", "GPS_EXT.setCfg({baud": "Vitesse des données du récepteur GPS. Automatique essaie les vitesses habituelles jusqu’à recevoir des phrases valides.", "GPS_EXT.setCfg({auto": "Se connecte seul au dernier récepteur GPS à l’ouverture du programme, s’il est branché et déjà autorisé."});
+Object.assign(ERT_HELP.es, {"GPS_EXT.connect()": "Abre la lista de puertos: elija el receptor GPS conectado por cable, o el puerto COM de un receptor Bluetooth vinculado en Windows. El programa solo lee.", "GPS_EXT.connectBle()": "Busca un receptor GPS con Bluetooth LE que envíe datos serie.", "GPS_EXT.useStart()": "Mueve el inicio de la línea a la posición actual del GPS externo. No durante un levantamiento.", "GPS_EXT.disconnect()": "Desconecta el GPS externo; el programa vuelve a la posición de este equipo.", "GPS_EXT.setCfg({baud": "Velocidad de datos del receptor GPS. Automático prueba las velocidades habituales hasta recibir frases válidas.", "GPS_EXT.setCfg({auto": "Se conecta solo al último receptor GPS al abrir el programa, si está enchufado y ya fue autorizado."});
