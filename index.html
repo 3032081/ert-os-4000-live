@@ -1516,7 +1516,7 @@ const SCR = (() => {
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
           <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas><input type="range" id="fvReadScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك أعمدة القراءة" oninput="window._onFvReadScroll(this.value)">
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
-          <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span></div><canvas id="fvPlan"></canvas></section>
+          <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span><button type="button" id="fvAll" class="fv-full-btn" onclick="gridShowAll()" style="display:none">▦ كل الخطوط</button></div><canvas id="fvPlan"></canvas></section>
           <div id="fvRowSplit" title="اسحب الفاصل الأوسط لأعلى أو لأسفل لتغيير ارتفاع المنحنيات (نقر مزدوج = افتراضي)"></div>
           <div id="fvColSplit" title="اسحب الفاصل الرأسي يميناً أو يساراً لتغيير عرض الحقن والقراءة (نقر مزدوج = افتراضي)"></div>
         </div>
@@ -1993,6 +1993,7 @@ const SCR = (() => {
             <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
             <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d',true)" class="btn on" title="تبديل العرض 2D / 3D">📊 مقطع 2D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
+            <button id="ms-all" onclick="gridShowAll()" class="btn" style="display:none">▦ كل الخطوط</button>
             <button id="ms-full" onclick="toggleFullBlock()" class="btn">▣ المخطط كامل</button>
             <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const tc=document.getElementById('tm-cal');if(tc)tc.classList.toggle('on',S.calOn);drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
@@ -2725,10 +2726,33 @@ const ARR_GUIDE = (() => {
   const run = () => { if(!raf) raf = requestAnimationFrame(frame); };
   return { distHtml, roles, draw, nm, page, openPage, run, toggleSound, togglePause, step, jumpStep, cardTogglePause, cardStep, isPaused:() => paused, pick:k => { pick = G[k] ? k : ''; held = null; paused = false; pauseMs = 0; syncPauseBtn(); if(_trMap.fvGTrace) _trMap.fvGTrace.key = ''; t0 = performance.now(); if(panelOpen()) fill(); run(); }, info, remote, now, txt, steps, setSpeed, speed:() => spd, clock, stakes, live, keys:Object.keys(G) };
 })();
+// One mark for all the drawings: a press on an electrode, on a line of the square, on a curve or on the section puts the same place on all of them.
+// S.calX / calZ is that place on the section, the block and the map; _fvSelIdx the reading that belongs to it; S.fvE the electrode above it (-1 = none)
+const LINK = (() => {
+  const sel = () => { const i = window._fvSelIdx; return !S.scanning && typeof i === 'number' && i >= 0 && i < S.scanIdx ? S.readings[i] : null; };
+  // the measured reading nearest to a place; an electrode has readings at many depths: the one nearest to the depth marked before
+  const near = (x, z) => { let b = -1, d = 1e9; for(let k = 0; k < Math.min(S.scanIdx, S.readings.length); k++){ const q = S.readings[k], v = Math.abs(q.xN - x) * 4 + Math.abs(q.zN - z); if(v < d){ d = v; b = k; } } return b; };
+  // Resistivity under every electrode, for the colour of its point: the reading nearest to it at the marked depth, so the point has the colour of its bar in the curve
+  const kept = new WeakMap();
+  function under(L, n = L.length){
+    n = Math.min(n, L.length); if(!n) return []; const z = S.calZ || 0, key = [n, S.count, z.toFixed(3), window._benchRev || 0].join('|'), was = kept.get(L); if(was && was.key === key) return was.v;
+    const N = S.count, v = Array(N).fill(null), d = Array(N).fill(1e9);
+    for(let k = 0; k < n; k++){ const q = L[k], at = q.xN * (N - 1); for(let e = Math.max(0, Math.floor(at - 2)); e <= Math.min(N - 1, Math.ceil(at + 2)); e++){ const u = Math.abs(q.xN - e / (N - 1)) * 4 + Math.abs(q.zN - z); if(u < d[e]){ d[e] = u; v[e] = q.rho; } } }
+    kept.set(L, { key, v }); return v;
+  }
+  const eAt = x => Math.max(0, Math.min(S.count - 1, Math.round(x * (S.count - 1))));
+  function paint(){ updateCalReadout(); drawMiniSection(); if(S.openModalId === 'tomo') refreshTomoViews(); drawFieldSide(); if(MAP_OFF) drawBlackGridCanvas(); }
+  const show = i => { window._fvSelIdx = -1; if(i >= 0 && window._fvJumpTo) window._fvJumpTo(i, false, true); };
+  return { sel, near, under,
+    reading(i){ const q = S.readings[i]; if(!q) return; S.calOn = true; S.calX = q.xN; S.calZ = q.zN; S.fvE = eAt(q.xN); paint(); }, // from a curve
+    clear(){ S.fvE = -1; if(MAP_OFF) drawBlackGridCanvas(); },
+    electrode(e){ const x = e / Math.max(1, S.count - 1); S.fvE = e; S.calOn = true; S.calX = x; const i = near(x, S.calZ); if(i >= 0) S.calZ = S.readings[i].zN; show(i); paint(); },
+    section(){ S.fvE = eAt(S.calX); if(!S.scanning) show(near(S.calX, S.calZ)); if(MAP_OFF) drawBlackGridCanvas(); } }; // from the section or the block: the cross stays where it was put
+})();
 // Injection and reading panes beside the electrodes
 function drawFieldSide(){
   const put = (id, t) => { const e = document.getElementById(id); if(e._src !== t){ e._src = t; e.textContent = t; } };
-  const n = S.readings.length, i = S.scanIdx, live = S.scanning, now = liveReading(), last = i > 0 ? S.readings[Math.min(n, i) - 1] : null;
+  const n = S.readings.length, i = S.scanIdx, live = S.scanning, now = LINK.sel() || liveReading(), last = i > 0 ? S.readings[Math.min(n, i) - 1] : null;
   const per = Math.max(1, 3 * S.tonMs * S.stacks), f = (S.pulseAccumMs % per) / per, ph = !live ? 0 : f < .33 ? 1 : f < .5 ? 0 : f < .83 ? -1 : 0, E = S.electrodes, N = E.length; let P;
   if(N < 2) return;
   // 1. electrodes: the line from the first to the last, the four in use, and the current path between A and B
@@ -2754,13 +2778,18 @@ function drawFieldSide(){
       }
       c.setLineDash([]);
     }
+    const RU = LINK.under(S.readings, i);
     E.forEach((e, k) => {
-      const u = use[k], x = X(k), col = u ? (u === 'A' || u === 'B' ? '#ef4444' : '#38bdf8') : !e.checked ? '#64748b' : e.rc > 5 ? '#f97316' : '#22c55e';
+      const u = use[k], x = X(k), contact = !e.checked ? '' : e.rc > 5 ? '#f97316' : '#22c55e', col = !u && RU[k] ? ertColor(RU[k], 1) : u ? (u === 'A' || u === 'B' ? '#ef4444' : '#38bdf8') : !e.checked ? '#64748b' : e.rc > 5 ? '#f97316' : '#22c55e';
       c.fillStyle = col; c.beginPath(); c.arc(x, y0, u ? r * 1.45 : r, 0, 7); c.fill();
+      if(!u && RU[k] && contact){ c.strokeStyle = contact; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y0, r + 2, 0, 7); c.stroke(); } // the ring keeps the result of the check
       if(u){ c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke(); c.font = '900 15px system-ui'; c.fillText(u, x, y0 - r * 1.45 - 6); }
-      if(k % step === 0 || k === N - 1 && (N - 1) % step > step / 2){ c.fillStyle = '#94a3b8'; c.font = '700 10.5px system-ui'; c.fillText('E' + (k + 1), x, y0 + r * 1.45 + 13); }
+      if(k === S.fvE){ c.strokeStyle = '#fde047'; c.lineWidth = 2.6; c.beginPath(); c.arc(x, y0, r * 1.45 + 4, 0, 7); c.stroke(); }
+      if(k === S.fvE || (k % step === 0 || k === N - 1 && (N - 1) % step > step / 2) && Math.abs(k - (S.fvE ?? -99)) >= Math.min(2, step)){ c.fillStyle = k === S.fvE ? '#fde047' : '#94a3b8'; c.font = (k === S.fvE ? '900 12px' : '700 10.5px') + ' system-ui'; c.fillText('E' + (k + 1), x, y0 + r * 1.45 + (k === S.fvE ? 18 : 13)); }
     });
   }
+  { const cv = document.getElementById('fvElec'), at = e => { const [x] = SCR.at(e, cv), W = SCR.rect(cv).width; return Math.max(0, Math.min(S.count - 1, Math.round((x - 24) / (W - 48) * (S.count - 1)))); };
+    if(!cv._pickBound){ cv._pickBound = true; cv.style.cursor = 'pointer'; cv.addEventListener('click', e => LINK.electrode(at(e))); } }
   put('fvLine', (S.grid.on ? `الخط ${S.grid.cur + 1}/${S.grid.n} • ` : '') + `${N} قطب • المسافة ${fmtD(spM())}`);
   // Window/Full toggle, adjustable curve/pulse count (default 32, ±1 or direct input) & synchronized cross-chart jumping
   const WIN_MIN = 2, WIN_MAX = 500;
@@ -2789,7 +2818,7 @@ function drawFieldSide(){
   if(cSc){ cSc.max = String(fullMode ? 0 : maxOff); cSc.value = String(fullMode ? 0 : cStart); cSc.disabled = fullMode || maxOff === 0; }
   if(!window._fvCtrlInit){
     window._fvCtrlInit = true;
-    window._fvJumpTo = (idx, toggle = true) => {
+    window._fvJumpTo = (idx, toggle = true, linked = false) => { // linked = the place is marked already on the other drawings
       const tot = S.scanIdx || 0;
       if(idx < 0 || idx >= tot) return;
       const wm = window._fvWinM || 32;
@@ -2801,9 +2830,9 @@ function drawFieldSide(){
       const desynced = !window._fvFullMode && (curR !== curC || idx < curR || idx >= curR + wm || idx < curC || idx >= curC + wm);
       // Always jump/sync the other chart to idx even if it was scrolled away; only toggle off when both charts already match
       if(toggle && window._fvSelIdx === idx && !desynced){
-        window._fvSelIdx = -1;
+        window._fvSelIdx = -1; LINK.clear();
       } else {
-        window._fvSelIdx = idx;
+        window._fvSelIdx = idx; if(!linked && !S.scanning) LINK.reading(idx);
         if(!window._fvFullMode){
           window._fvReadOff = off;
           window._fvRhoOff = off;
@@ -2841,13 +2870,13 @@ function drawFieldSide(){
       if(S.openModalId) return;
       const ae = document.activeElement;
       if(ae && (ae.isContentEditable || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.type !== 'range'))) return;
-      if(e.key === 'Escape'){ window._fvSelIdx = -1; requestAnimationFrame(drawFieldSide); return; }
+      if(e.key === 'Escape'){ window._fvSelIdx = -1; LINK.clear(); requestAnimationFrame(drawFieldSide); return; }
       const tot = S.scanIdx || 0;
       if(!tot) return;
       e.preventDefault();
       const next = Math.max(0, Math.min(tot - 1, window._fvSelIdx + (e.key === 'ArrowRight' ? 1 : -1)));
       if(next === window._fvSelIdx) return;
-      window._fvSelIdx = next;
+      window._fvSelIdx = next; if(!S.scanning) LINK.reading(next);
       if(!window._fvFullMode){
         const wm = window._fvWinM || 32;
         const mx = Math.max(0, tot - wm);
@@ -2987,6 +3016,7 @@ function drawFieldSide(){
       const isSel = (startIdx + k) === selIdx;
       c.fillStyle = ertColor(q.rho, isSel ? 1 : (selIdx >= 0 ? 0.62 : 1));
       c.fillRect(bx, by, wBar, bh);
+      if(!isSel && selIdx >= 0 && S.fvE >= 0 && Math.abs(q.xN * (S.count - 1) - S.fvE) <= .5){ c.fillStyle = 'rgba(253,224,71,.85)'; c.fillRect(bx, Math.max(1, by - 4), wBar, 2.5); } // the other depths under the same electrode
       if(isSel){
         c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
         c.strokeRect(Math.max(x0, bx - 0.5), Math.max(padT - 1, by - 0.5), Math.min(W - padR - bx + 0.5, wBar + 1), bh + 1);
@@ -3013,7 +3043,7 @@ function drawFieldSide(){
       fvCv.addEventListener('pointermove', e => {
         fvCv.style.cursor = pickAt(e) >= 0 ? 'pointer' : 'default';
       });
-      fvCv.addEventListener('dblclick', () => { window._fvSelIdx = -1; requestAnimationFrame(drawFieldSide); });
+      fvCv.addEventListener('dblclick', () => { window._fvSelIdx = -1; LINK.clear(); requestAnimationFrame(drawFieldSide); });
     }
   }
   const showR = selIdx >= 0 ? S.readings[selIdx] : last;
@@ -3104,21 +3134,36 @@ function drawFieldSide(){
   }
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
-function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
+function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), btn = document.getElementById('fvAll'); if(btn){ btn.style.display = gridDone() + gridFinished() > 1 ? '' : 'none'; btn.classList.toggle('on', gridWhole()); } const t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
 // The square seen from above, drawn from its sizes only: no map is needed
 function squarePlan(cv, fill = .94, len = gridLen(), wid = gridWid()){
   const P = cv && prepCanvas(cv); if(!P) return null; const { ctx:c, W, H } = P, g = S.grid, N = S.count, padX = fill > .9 ? 36 : 50, padY = 18, padR = fill > .9 ? 66 : 50, gL = Math.max(0.1, gridLen()), gW = Math.max(0.1, gridWid()), k = Math.min((W - padX - padR) / gL, (H - 2 * padY) / gW) * fill, w = fill > .9 ? (W - padX - padR) : len * k, h = fill > .9 ? (H - 2 * padY) : wid * k, x0 = fill > .9 ? padX : (W - gL * k) / 2, y0 = fill > .9 ? padY : padY;
   c.fillStyle = 'rgba(56,189,248,.07)'; c.fillRect(x0, y0, w, h); c.strokeStyle = '#38bdf8'; c.lineWidth = 1.2; c.strokeRect(x0, y0, w, h);
-  const q = S.readings.length && (S.scanning || S.scanIdx) ? S.readings[Math.min(S.readings.length - 1, S.scanIdx)] : null, dot = Math.min(3.4, w / N * .3, h / g.n * .4), lab = Math.max(1, Math.ceil(13 / (h / (g.n - 1))));
+  const q = LINK.sel() || (S.readings.length && (S.scanning || S.scanIdx) ? S.readings[Math.min(S.readings.length - 1, S.scanIdx)] : null), dot = Math.min(3.4, w / N * .3, h / g.n * .4), lab = Math.max(1, Math.ceil(13 / (h / (g.n - 1)))), whole = cv.id === 'fvPlan' && gridWhole(), row = h / Math.max(1, g.n - 1);
+  if(cv.id === 'fvPlan'){ // every line has its own strip: the one under the mouse and the one that is shown
+    const strip = (i, col) => { const a = Math.max(y0 - 8, y0 + row * (i - .5)), b = Math.min(y0 + h + 8, y0 + row * (i + .5)); c.fillStyle = col; c.fillRect(x0, a, w, b - a); };
+    if(whole) c.fillStyle = 'rgba(34,197,94,.16)', c.fillRect(x0, y0, w, h); else if(!S.scanning) strip(g.cur, 'rgba(253,224,71,.2)'); if(cv._over >= 0 && cv._over < g.n) strip(cv._over, 'rgba(56,189,248,.22)');
+    cv._plan = { x0, y0, w, h, row };
+  }
   for(let i = 0; i < g.n; i++){
     const y = y0 + h * i / (g.n - 1), cur = i === g.cur, col = g.lines[i] ? '#22c55e' : cur ? '#fde047' : '#64748b';
     c.strokeStyle = col; c.lineWidth = cur ? 2.4 : 1.3; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + w, y); c.stroke();
-    if(dot > .9) for(let e = 0; e < N; e++){ const u = cur && q && (e + 1 === q.a || e + 1 === q.b) ? '#ef4444' : cur && q && (e + 1 === q.m || e + 1 === q.n) ? '#38bdf8' : ''; c.fillStyle = u || col; c.beginPath(); c.arc(x0 + w * e / (N - 1), y, u ? dot * 1.7 : dot, 0, 7); c.fill(); }
+    const RU = g.lines[i] ? LINK.under(g.lines[i]) : cur ? LINK.under(S.readings, S.scanIdx) : [];
+    if(dot > .9) for(let e = 0; e < N; e++){ const u = cur && q && (e + 1 === q.a || e + 1 === q.b) ? '#ef4444' : cur && q && (e + 1 === q.m || e + 1 === q.n) ? '#38bdf8' : ''; c.fillStyle = u || (RU[e] ? ertColor(RU[e], 1) : col); c.beginPath(); c.arc(x0 + w * e / (N - 1), y, u ? dot * 1.7 : RU[e] ? dot * 1.35 : dot, 0, 7); c.fill(); }
+    if(cur && S.fvE >= 0 && S.fvE < N && fill > .9){ c.strokeStyle = '#fde047'; c.lineWidth = 2.2; c.beginPath(); c.arc(x0 + w * S.fvE / (N - 1), y, Math.max(5, dot * 1.7 + 3), 0, 7); c.stroke(); }
     if(cur || i % lab === 0 && Math.abs(i - g.cur) >= lab){ c.fillStyle = col; c.font = '800 10.5px system-ui'; c.textAlign = 'right'; c.fillText(String(i + 1), x0 - 8, y + 4); }
   }
   c.fillStyle = '#7dd3fc'; c.font = '800 11px system-ui'; c.textAlign = 'center'; c.fillText(`${len.toFixed(1)} م`, x0 + w / 2, y0 - 5); c.textAlign = 'left'; c.fillText(`${wid.toFixed(1)} م`, x0 + w + 14, y0 + h / 2 + 4);
   return { x:x0 + w, y:y0 + h, x0, y0, k, c };
 }
+// The drawing on the field screen: pressing a line, or its strip, shows it
+(() => {
+  const cv = document.getElementById('fvPlan'); if(!cv) return;
+  const at = e => { const p = cv._plan; if(!p || !S.grid.on) return -1; const [x, y] = SCR.at(e, cv); return x < p.x0 - 34 || x > p.x0 + p.w + 12 || y < p.y0 - 14 || y > p.y0 + p.h + 14 ? -1 : Math.max(0, Math.min(S.grid.n - 1, Math.round((y - p.y0) / p.row))); };
+  const over = i => { cv.style.cursor = i < 0 ? '' : 'pointer'; if(cv._over === i) return; cv._over = i; squarePlan(cv); };
+  cv.addEventListener('pointermove', e => { if(e.pointerType !== 'touch') over(at(e)); }); cv.addEventListener('pointerleave', () => over(-1));
+  cv.addEventListener('click', e => { const i = at(e); if(i < 0) return; gridShowLine(i); if(S.grid.cur !== i || S.scanning) return; const [x] = SCR.at(e, cv), p = cv._plan; LINK.electrode(Math.max(0, Math.min(S.count - 1, Math.round((x - p.x0) / p.w * (S.count - 1))))); }); // the line, and the electrode under the pointer
+})();
 // Dragging the corner of the drawing changes length and width
 function squarePlanDrag(cv){
   const fill = .72, draw = (l, w) => { const r = squarePlan(cv, fill, l, w); if(r && !gridBusy()){ r.c.fillStyle = '#fde047'; r.c.beginPath(); r.c.arc(r.x, r.y, 8, 0, 7); r.c.fill(); r.c.strokeStyle = '#050a14'; r.c.lineWidth = 2; r.c.stroke(); } return r; };
@@ -4750,16 +4795,36 @@ function gridInvalidate(){ Object.assign(S.grid, { lines:[], vol:null, cur:0, pt
 const gridFinished = () => S.grid.on && !S.scanning && !S.grid.lines[S.grid.cur] && S.readings.length > 0 && S.scanIdx >= S.readings.length; // measured, waiting for 💾
 const gridBusy = () => S.grid.on && (gridDone() > 0 || S.scanIdx > 0);
 function gridGoto(i){
-  const g = S.grid; g.cur = Math.max(0, Math.min(g.n - 1, i));
+  const g = S.grid; g.cur = Math.max(0, Math.min(g.n - 1, i)); g.show = '';
   _gridKeep = true; try{ rebuildSurvey(false); } finally { _gridKeep = false; }
   if(g.lines[g.cur]){ S.readings = g.lines[g.cur]; S.scanIdx = S.readings.length; } // the saved readings themselves, with the ones left out
   syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
 }
+// A press on a line of the drawing shows that line alone: its electrodes, curves, table and section. A line that is measured but not saved yet is saved first, so nothing is lost
+function gridShowLine(i){
+  const g = S.grid; if(S.scanning){ guardNote('⚠️ أكمل الخط الحالي واحفظه أولاً'); return; }
+  let kept = 0;
+  if(i !== g.cur){
+    if(gridFinished()){ gridCommit(); S.unsaved = true; kept = g.cur + 1; }
+    else if(!g.lines[g.cur] && S.scanIdx > 0){ guardNote(scanLocked()); return; }
+    gridGoto(i);
+  }
+  g.show = 'line'; gridRedraw(); if(kept) saveLastSession(); setStatus(kept ? `✓ الخط ${kept} محفوظ` : `مقطع الخط ${i + 1} من ${g.n}`);
+}
+// The block of all the saved lines together, and back to the line
+function gridShowAll(){
+  const g = S.grid; if(S.scanning){ guardNote('⚠️ أكمل الخط الحالي واحفظه أولاً'); return; }
+  if(gridWhole()){ g.show = 'line'; gridRedraw(); return; }
+  if(gridFinished()){ gridCommit(); S.unsaved = true; saveLastSession(); }
+  g.show = 'all'; if(S.miniMode === '3d') gridRedraw(); else { setMiniMode('3d'); gridRedraw(); }
+}
+function gridRedraw(){ syncScanBtns(); updateQualityBar(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews(); if(MAP_OFF) drawBlackGridCanvas(); }
 // A line button in the square window: a line stopped half way keeps its readings, so it is finished or restarted before another one is opened
 function gridPickLine(i){
   const g = S.grid;
   if(S.scanning || gridFinished()){ guardNote('⚠️ أكمل الخط الحالي واحفظه أولاً'); return; }
   if(i !== g.cur){ if(!g.lines[g.cur] && S.scanIdx > 0){ guardNote(scanLocked()); return; } gridGoto(i); }
+  if(g.lines[i]){ g.show = 'line'; gridRedraw(); }
   openModal('grid');
 }
 function gridNext(from){ const g = S.grid; for(let k = 0; k < g.n; k++){ const i = (from + k) % g.n; if(!g.lines[i]) return i; } return -1; }
@@ -6709,6 +6774,7 @@ let _mini3dAt = 0, _mini3dT = 0;
 function drawMiniSection(){
   syncCubePanelFit();
   const ib = document.getElementById('ms-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
+  { const a = document.getElementById('ms-all'); if(a){ a.style.display = S.grid.on && gridDone() + gridFinished() > 1 ? '' : 'none'; a.classList.toggle('on', gridWhole()); } }
   { const f = document.getElementById('ms-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = gridWhole() ? 'none' : ''; } } // a whole square is drawn full already
   const cb = document.getElementById('ms-cal'); if(cb) cb.classList.toggle('on', S.calOn);
   updateCalReadout();
@@ -7112,7 +7178,8 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
 
 // ================= 3D VOLUMETRIC TOMOGRAPHY (AUTO-FIT 100% COMPLETE + LIVE SCAN) =================
 // A square whose lines are all saved is drawn as one block; before that, and in the 2D section, the drawing is the current line
-const gridWhole = () => S.grid.on && !S.scanning && gridNext(0) < 0 && !!gridVolume();
+// S.grid.show: 'line' = only the chosen line, 'all' = the lines saved so far together, else the whole square as soon as every line is saved
+const gridWhole = () => S.grid.on && !S.scanning && S.grid.show !== 'line' && (S.grid.show === 'all' || gridNext(0) < 0) && !!gridVolume();
 function draw3DOn(c, interactive){
   if(!gridWhole()){ draw3DVolumeOn(c, interactive); return; }
   const P = prepCanvas(c); if(!P) return; const { ctx, W, H } = P, view = S.isoOnly ? 'targets' : 'cut', V = gridVolume(); c._plot = null;
@@ -7120,7 +7187,7 @@ function draw3DOn(c, interactive){
   const sY = S.volSliceY != null ? Math.max(0.15, Math.min(1, S.volSliceY)) : 1;
   const sZ = Math.max(0.20, Math.min(1, S.volSliceZ));
   const cuts = { cx: Math.max(0, Math.min(0.85, 1 - sX)), cy: Math.max(0, Math.min(0.85, 1 - sY)), cz: Math.max(0, Math.min(0.80, 1 - sZ)) };
-  drawGrid3D(ctx, W, H, { ...S.grid, ...cuts, view, ry:S.rotY, rx:Math.max(.12, Math.min(1.4, S.rotX)), pt:null, small:H < 190 });
+  drawGrid3D(ctx, W, H, { ...S.grid, ...cuts, view, ry:S.rotY, rx:Math.max(.12, Math.min(1.4, S.rotX)), pt:S.fvE >= 0 && S.calOn ? { x:S.calX, y:S.grid.cur / Math.max(1, S.grid.n - 1), z:S.calZ } : null, small:H < 190 });
   if(S.isoOnly && !V.d.some(v => gridCls(v))) isoNote(ctx, W, H);
 }
 // One line measures nothing across it: the block is drawn this wide (metres), under the line and on the map alike
@@ -7610,7 +7677,7 @@ function attachSectionPointer(c, getMode, redraw){
     let xN = Math.max(0, Math.min(1, (lx - P.pl) / P.gw));
     if(S.flipLR) xN = 1 - xN;
     const zN = Math.max(0, Math.min(1, (ly - P.pt) / P.gh));
-    S.calOn = true; S.calX = xN; S.calZ = zN;
+    S.calOn = true; S.calX = xN; S.calZ = zN; LINK.section();
     updateCalReadout();
     requestAnimationFrame(redraw);
   };
@@ -7627,7 +7694,7 @@ function attachSectionPointer(c, getMode, redraw){
     xN = Math.max(0, Math.min(1, xN));
     zN = Math.max(0, Math.min(1, zN));
     if(S.flipLR) xN = 1 - xN;
-    S.calOn = true; S.calX = xN; S.calZ = zN;
+    S.calOn = true; S.calX = xN; S.calZ = zN; LINK.section();
     updateCalReadout();
     requestAnimationFrame(redraw);
   };
@@ -7781,6 +7848,7 @@ function drawTomoCanvas(){
   const c = document.getElementById('tomoCanvas'); if(!c) return;
   clearTimeout(drawTomoCanvas.t); drawTomoCanvas.t = setTimeout(drawMiniSection, 180); // the section and the map follow what is changed in the studio
   const ib = document.getElementById('tm-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
+  { const a = document.getElementById('tm-all'); if(a){ a.style.display = S.grid.on && gridDone() + gridFinished() > 1 ? '' : 'none'; a.classList.toggle('on', gridWhole()); } }
   { const f = document.getElementById('tm-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = gridWhole() ? 'none' : ''; } } // a whole square is drawn full already
   if(S.tomoMode === '3d') draw3DOn(c, true); else draw2DSectionOn(c, true);
 }
@@ -9636,6 +9704,7 @@ function openModal(id){
       <div class="tomo-bar">
         <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D':'📊 مقطع 2D'}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
+        <button id="tm-all" onclick="gridShowAll()" class="btn" style="display:none">▦ كل الخطوط</button>
         <button id="tm-full" onclick="toggleFullBlock()" class="btn${S.fullBlock?' on':''}">▣ المخطط كامل</button>
         <button id="tm-cal" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const mc=document.getElementById('ms-cal');if(mc)mc.classList.toggle('on',S.calOn);drawTomoCanvas();drawMiniSection();" class="btn ${S.calOn?'on':''}" title="إظهار أو إخفاء خطي القياس X/Z">✛ خطين X/Z</button>
         <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
@@ -59042,6 +59111,8 @@ const L10N = (() => {
   Object.assign(EN, {"عمق الهدف: {} م": "Target depth: {} m"}); Object.entries({"fr": "Profondeur de la cible : {} m", "es": "Profundidad del objetivo: {} m", "de": "Tiefe des Ziels: {} m", "tr": "Hedef derinliği: {} m", "ru": "Глубина цели: {} м", "zh": "目标深度：{} m", "ja": "ターゲットの深度：{} m", "ko": "목표 깊이: {} m", "pt": "Profundidade do alvo: {} m", "it": "Profondità dell’obiettivo: {} m", "nl": "Diepte van het doel: {} m", "pl": "Głębokość celu: {} m", "id": "Kedalaman target: {} m", "uk": "Глибина цілі: {} м", "vi": "Độ sâu mục tiêu: {} m", "el": "Βάθος στόχου: {} m", "hi": "लक्ष्य की गहराई: {} m", "th": "ความลึกของเป้าหมาย: {} m", "fa": "عمق هدف: {} m", "ur": "ہدف کی گہرائی: {} m"}).forEach(([l, v]) => { if(OTHER[l]) OTHER[l]["Target depth: {} m"] = v; });
   // Bars that hide
   Object.assign(EN, {"إخفاء الشرائط تلقائيًا": "Hide the bars automatically", "الشرائط العلوية والوسطى والسفلية تختفي ويبقى منها خط رفيع. قف عليه بالماوس يظهر الشريط.": "The top, middle and bottom bars hide and leave a thin line. Rest the mouse on it to show the bar."}); Object.entries({"fr": ["Masquer les barres automatiquement", "Les barres du haut, du milieu et du bas se cachent et laissent un trait fin. Placez la souris dessus pour afficher la barre."], "es": ["Ocultar las barras automáticamente", "Las barras superior, central e inferior se ocultan y dejan una línea fina. Coloque el ratón sobre ella para mostrar la barra."], "de": ["Leisten automatisch ausblenden", "Die oberen, mittleren und unteren Leisten verschwinden bis auf eine dünne Linie. Zeigen Sie mit der Maus darauf, um die Leiste einzublenden."], "tr": ["Çubukları otomatik gizle", "Üst, orta ve alt çubuklar gizlenir ve ince bir çizgi kalır. Çubuğu göstermek için fareyi çizginin üzerine getirin."], "ru": ["Скрывать панели автоматически", "Верхняя, средние и нижняя панели скрываются, остаётся тонкая линия. Наведите на неё мышь, чтобы показать панель."], "zh": ["自动隐藏工具栏", "顶部、中部和底部的工具栏会隐藏，只留一条细线。将鼠标移到线上即可显示。"], "ja": ["バーを自動的に隠す", "上部・中央・下部のバーが隠れ、細い線だけが残ります。線にマウスを合わせるとバーが表示されます。"], "ko": ["막대 자동 숨기기", "위, 가운데, 아래 막대가 숨겨지고 가는 선만 남습니다. 선 위에 마우스를 올리면 막대가 나타납니다."], "pt": ["Ocultar as barras automaticamente", "As barras superior, do meio e inferior se ocultam e deixam uma linha fina. Passe o mouse sobre ela para mostrar a barra."], "it": ["Nascondi le barre automaticamente", "Le barre in alto, al centro e in basso si nascondono e lasciano una linea sottile. Porta il mouse sulla linea per mostrare la barra."], "nl": ["Balken automatisch verbergen", "De bovenste, middelste en onderste balken verdwijnen en laten een dunne lijn over. Houd de muis erop om de balk te tonen."], "pl": ["Automatycznie ukrywaj paski", "Górny, środkowe i dolny pasek chowają się i zostaje cienka linia. Najedź na nią myszą, aby pokazać pasek."], "id": ["Sembunyikan bilah otomatis", "Bilah atas, tengah, dan bawah tersembunyi dan menyisakan garis tipis. Arahkan mouse ke garis itu untuk menampilkan bilah."], "uk": ["Приховувати панелі автоматично", "Верхня, середні й нижня панелі ховаються, лишається тонка лінія. Наведіть на неї мишу, щоб показати панель."], "vi": ["Tự động ẩn các thanh", "Các thanh trên, giữa và dưới sẽ ẩn, chỉ còn một đường mảnh. Đưa chuột lên đường đó để hiện thanh."], "el": ["Αυτόματη απόκρυψη των γραμμών", "Οι επάνω, μεσαίες και κάτω γραμμές κρύβονται και μένει μια λεπτή γραμμή. Τοποθετήστε το ποντίκι πάνω της για να εμφανιστούν."], "hi": ["पट्टियाँ अपने आप छिपाएँ", "ऊपर, बीच और नीचे की पट्टियाँ छिप जाती हैं और एक पतली रेखा बचती है। पट्टी दिखाने के लिए माउस उस पर रखें।"], "th": ["ซ่อนแถบอัตโนมัติ", "แถบบน กลาง และล่างจะซ่อนและเหลือเพียงเส้นบาง วางเมาส์บนเส้นเพื่อแสดงแถบ"], "fa": ["پنهان کردن خودکار نوارها", "نوارهای بالا، میانی و پایین پنهان می‌شوند و خطی باریک می‌ماند. ماوس را روی آن نگه دارید تا نوار ظاهر شود."], "ur": ["پٹیاں خودکار طور پر چھپائیں", "اوپر، درمیان اور نیچے کی پٹیاں چھپ جاتی ہیں اور ایک باریک لکیر رہ جاتی ہے۔ پٹی دکھانے کے لیے ماؤس اس پر رکھیں۔"]}).forEach(([l, v]) => { if(OTHER[l]) Object.assign(OTHER[l], {"Hide the bars automatically": v[0], "The top, middle and bottom bars hide and leave a thin line. Rest the mouse on it to show the bar.": v[1]}); });
+  // Lines of the square: one alone, or all together
+  Object.assign(EN, {"▦ كل الخطوط": "▦ All lines"}); Object.entries({"fr": "Toutes les lignes", "es": "Todas las líneas", "de": "Alle Linien", "tr": "Tüm hatlar", "ru": "Все линии", "zh": "全部测线", "ja": "全測線", "ko": "모든 측선", "pt": "Todas as linhas", "it": "Tutte le linee", "nl": "Alle lijnen", "pl": "Wszystkie linie", "id": "Semua lintasan", "uk": "Усі лінії", "vi": "Tất cả tuyến", "el": "Όλες οι γραμμές", "hi": "सभी लाइनें", "th": "ทุกแนว", "fa": "همه خطوط", "ur": "تمام لائنیں"}).forEach(([l, v]) => { if(OTHER[l]) OTHER[l]["▦ All lines"] = '▦ ' + v; });
   // Full block
   Object.assign(EN, {"الطول (م)": "Length (m)", "عرض الرسم (م)": "Drawn width (m)"}); Object.entries({"fr": ["Longueur (m)", "Largeur du dessin (m)", "Profondeur (m)"], "es": ["Longitud (m)", "Ancho del dibujo (m)", "Profundidad (m)"], "de": ["Länge (m)", "Breite der Zeichnung (m)", "Tiefe (m)"], "tr": ["Uzunluk (m)", "Çizim genişliği (m)", "Derinlik (m)"], "ru": ["Длина (м)", "Ширина рисунка (м)", "Глубина (м)"], "zh": ["长度 (m)", "图形宽度 (m)", "深度 (m)"], "ja": ["長さ (m)", "図の幅 (m)", "深度 (m)"], "ko": ["길이 (m)", "그림 너비 (m)", "깊이 (m)"], "pt": ["Comprimento (m)", "Largura do desenho (m)", "Profundidade (m)"], "it": ["Lunghezza (m)", "Larghezza del disegno (m)", "Profondità (m)"], "nl": ["Lengte (m)", "Breedte van de tekening (m)", "Diepte (m)"], "pl": ["Długość (m)", "Szerokość rysunku (m)", "Głębokość (m)"], "id": ["Panjang (m)", "Lebar gambar (m)", "Kedalaman (m)"], "uk": ["Довжина (м)", "Ширина рисунка (м)", "Глибина (м)"], "vi": ["Chiều dài (m)", "Chiều rộng hình vẽ (m)", "Độ sâu (m)"], "el": ["Μήκος (m)", "Πλάτος σχεδίου (m)", "Βάθος (m)"], "hi": ["लंबाई (m)", "चित्र की चौड़ाई (m)", "गहराई (m)"], "th": ["ความยาว (m)", "ความกว้างของภาพ (m)", "ความลึก (m)"], "fa": ["طول (m)", "عرض ترسیم (m)", "عمق (m)"], "ur": ["لمبائی (m)", "خاکے کی چوڑائی (m)", "گہرائی (m)"]}).forEach(([l, v]) => { if(OTHER[l]) ["Length (m)", "Drawn width (m)", "Depth (m)"].forEach((k, i) => { if(!OTHER[l][k]) OTHER[l][k] = v[i]; }); });
   Object.assign(EN, {"▣ المخطط كامل": "▣ Full block", "خارج الخط المتقطع: تقدير بلا قراءات": "Outside the dashed line: estimate, no readings"});
