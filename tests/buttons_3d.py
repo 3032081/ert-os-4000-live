@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_page(viewport=dict(width=1366, height=768)); err = []; p.on('pageerror', lambda e: err.append(str(e)))
     p.route('http**://**/*', lambda r: r.abort()); p.goto('file://' + ROOT + '/index.html')
     p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
-    miss = p.evaluate("B3.list.filter(([q]) => !document.querySelector(q.replace(/\\.(on|btn-purp)$/, ''))).map(x => x[0])"); ok('every button of the list exists', not miss, miss)
+    miss = p.evaluate("B3.list.filter(([q]) => !document.querySelector(q.replace(/\\.(on|btn-purp|btn-ct)$/, ''))).map(x => x[0])"); ok('every button of the list exists', not miss, miss)
     J = "q => [...document.querySelectorAll(q)].filter(e => e.offsetParent && !e.matches('.b3,.hdr-orb,.lang-btn')).map(e => e.id || e.textContent.trim())"
     ok('opening page: every button is a 3D one', p.evaluate(J, '.sp-pill,.sp-orbs button') == [], p.evaluate(J, '.sp-pill,.sp-orbs button'))
     for l in ('ar', 'en', 'fr', 'ja'):
@@ -26,9 +26,22 @@ with sync_playwright() as pw:
     ok('a place that was not measured is not called a reservoir', p.evaluate("(()=>{S.calX=.5;S.calZ=.46;updateCalReadout();return calReadout.textContent})()").endswith('لم يُقَس بعد'), p.evaluate("calReadout.textContent"))
     # depth in metres with the spacing in cm
     r = p.evaluate("()=>{S.isoOnly=false;S.scanIdx=S.readings.length;S.unit='cm';toggleMapEnabled();drawFieldSide();const z=S.readings.at(-1).z;return [fvZ.textContent,z]}"); ok('depth is written in metres when the spacing is in cm', r[0].startswith(f'{r[1]:.2f}') and 'سم' not in r[0] and 'cm' not in r[0], r)
-    # look of the resistivity chart: flat first, with depth when chosen, and it stays
-    px = "()=>{drawFieldSide();const c=document.getElementById('fvRead');return c.toDataURL()}"; one = p.evaluate(px); p.evaluate("openSettings('screen')"); p.wait_for_timeout(400)
-    ok('the chart is flat until 3D is chosen', p.evaluate("CHART_LOOK.get()==='2d' && scrChart.value==='2d'")); p.locator('#scrChart').select_option('3d'); two = p.evaluate(px); ok('3D changes the drawing', one != two)
-    p.locator('#scrChart').select_option('2d'); ok('2D brings the flat bars back', p.evaluate(px) == one); p.locator('#scrChart').select_option('3d'); ok('the choice is kept on the device', p.evaluate("localStorage.getItem('ert_os_chart_look_v1')") == '3d')
+    # one look for the whole program: 3D first, flat when chosen, and it stays
+    px = "()=>{drawFieldSide();return ['fvRead','fvElec'].map(i=>document.getElementById(i).toDataURL())}"; one = p.evaluate(px); p.evaluate("openSettings('screen')"); p.wait_for_timeout(400)
+    ok('3D is the first look', p.evaluate("LOOK.is3() && scrLook.value==='3d' && getComputedStyle(document.getElementById('btnRunBelow'),'::before').borderRadius==='50%'"))
+    p.locator('#scrLook').select_option('2d'); p.wait_for_timeout(300); two = p.evaluate(px); ok('2D changes the electrodes and the bars', one[0] != two[0] and one[1] != two[1])
+    ok('2D: no balls, the older signs are back', p.evaluate("!document.querySelector('.b3,.b3s') && /^▶/.test(document.getElementById('btnRunBelow').textContent.trim()) && css3d.media==='not all' && repCss3.media==='not all' && !repStyles().includes('with depth')"), p.evaluate("btnRunBelow.textContent"))
+    ok('the choice is kept on the device', p.evaluate("localStorage.getItem('ert_os_look_v1')") == '2d'); p.locator('#scrLook').select_option('3d'); p.wait_for_timeout(300)
+    ok('3D brings everything back', p.evaluate(px) == one and p.evaluate("btnRunBelow.matches('.b3') && !/^▶/.test(btnRunBelow.textContent.trim()) && repStyles().includes('with depth')"))
+    W = "Math.round(parseFloat(getComputedStyle(document.getElementById('btnRunBelow'),'::before').width))"; w0 = p.evaluate(W); p.locator('[data-help-key="#icoSize"]').last.click(); p.locator('[data-help-key="#icoSize"]').last.click(); ok('the icons grow with +', p.evaluate(W) > w0 and p.evaluate("icoVal.textContent") == '120%', p.evaluate("icoVal.textContent"))
+    p.evaluate("LOOK.size(150)"); p.wait_for_timeout(300); ok('at 150% nothing makes the page wider', p.evaluate("document.documentElement.scrollWidth <= innerWidth")); p.evaluate("LOOK.reset()"); p.evaluate("closeModal(true)")
+    # first start: the program asks, before anything else can be pressed
+    q = b.new_context(viewport=dict(width=1366, height=768)).new_page(); q.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false})"); q.route('http**://**/*', lambda r: r.abort()); held = []; q.route('**/maplibre-gl.js', lambda r: held.append(r)); q.goto('file://' + ROOT + '/index.html', wait_until='commit'); q.wait_for_selector('.sp-orbs', state='attached')
+    for _ in range(100):
+        if held: break
+        q.wait_for_timeout(100)
+    ok('the opening page has depth before the program itself is there', q.evaluate("typeof L10N === 'undefined' && document.querySelectorAll('.sp-pill.b3').length === 5 && !/^🥇/.test(document.querySelector('.sp-pill').textContent)")); held[0].continue_()
+    q.wait_for_selector('#lookAsk', timeout=60000); q.locator('#lookAsk [data-look="2d"]').click(); q.wait_for_timeout(300); ok('first start asks and keeps the answer', q.evaluate("!document.getElementById('lookAsk') && !LOOK.is3() && localStorage.getItem('ert_os_look_v1')==='2d' && /🥇/.test(document.querySelector('.sp-pill').textContent)"), q.evaluate("document.querySelector('.sp-pill').textContent"))
+    q.unroute('**/maplibre-gl.js'); q.reload(); q.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000); q.wait_for_timeout(300); ok('and does not ask again', q.evaluate("!document.getElementById('lookAsk') && !document.querySelector('.b3')"))
     ok('no page errors', not err, err); b.close()
 print('failed:', bad or 'none'); sys.exit(bool(bad))
