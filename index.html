@@ -520,6 +520,7 @@ const SCR = (() => {
   body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer){position:relative;transition:clip-path .16s ease .35s;clip-path:inset(0 0 calc(100% - 7px) 0)}
   body.autobars :is(#fieldActionBar,footer){clip-path:inset(calc(100% - 7px) 0 0 0);margin-top:calc(7px - var(--bh,7px))!important}
   body.autobars :is(#topHdr,.mini-sec-h){margin-bottom:calc(7px - var(--bh,7px))!important}
+  body.autobars #miniSec{height:calc(165px + var(--fbh,0px))}
   body.autobars :is(#fieldActionBar,.mini-sec-h){z-index:700}
   body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer)::after{content:'';position:absolute;inset:0 0 auto 0;height:7px;background:linear-gradient(90deg,#b45309,#fbbf24 50%,#b45309);z-index:99;transition:opacity .1s ease .35s}
   body.autobars :is(#fieldActionBar,footer)::after{inset:auto 0 0 0}
@@ -6775,14 +6776,41 @@ function isCellMeasured(xN, zN){
 // The top, middle and bottom bars hide by themselves and come when the mouse, a finger or the keyboard reaches their edge. Off until the user turns it on
 const BARS = (() => {
   const KEY = 'ert_os_autobars_v1', EDGE = 7, list = () => document.querySelectorAll('#topHdr,#fieldActionBar,#miniSec .mini-sec-h,.app>footer');
-  let on = false; try{ on = localStorage.getItem(KEY) === '1'; }catch(_){}
-  const fit = () => list().forEach(e => e.style.setProperty('--bh', e.offsetHeight + 'px'));
+  let on = false, _raf = 0; try{ on = localStorage.getItem(KEY) === '1'; }catch(_){}
+  const scheduleRedraw = () => {
+    if(_raf) return;
+    _raf = requestAnimationFrame(() => {
+      _raf = 0;
+      try{ if(typeof screenRedraw === 'function') screenRedraw(); }catch(_){}
+    });
+  };
+  const fit = () => {
+    let changed = false;
+    list().forEach(e => {
+      const nv = e.offsetHeight + 'px';
+      if(e.style.getPropertyValue('--bh') !== nv){ e.style.setProperty('--bh', nv); changed = true; }
+    });
+    const ft = document.querySelector('.app>footer');
+    const fbh = ft ? Math.max(0, ft.offsetHeight - EDGE) + 'px' : '0px';
+    if(document.documentElement.style.getPropertyValue('--fbh') !== fbh){
+      document.documentElement.style.setProperty('--fbh', fbh);
+      changed = true;
+    }
+    return changed;
+  };
+  function syncMiniRatio(){
+    const ms = document.getElementById('miniSec'), wrap = document.querySelector('.map-wrap');
+    if(ms && wrap && ms.style.height && typeof S !== 'undefined' && S.miniFrac){
+      setMiniHeightPx(wrap.clientHeight * S.miniFrac);
+    }
+  }
   function apply(){ document.body.classList.toggle('autobars', on); if(on) fit(); }
-  if(window.ResizeObserver){ const o = new ResizeObserver(() => { if(on) fit(); }); list().forEach(e => o.observe(e)); }
+  if(window.ResizeObserver){ const o = new ResizeObserver(() => { if(on && fit()) scheduleRedraw(); }); list().forEach(e => o.observe(e)); }
   document.addEventListener('pointerdown', e => { if(on && e.pointerType === 'touch') list().forEach(b => b.classList.toggle('bar-open', b.contains(e.target))); }, true); // no hover on a touch screen
   apply();
   return { on:() => on, top:() => on ? EDGE : document.getElementById('topHdr').offsetHeight,
-    set(v){ on = !!v; try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(_){} const c = document.getElementById('scrBars'); if(c) c.checked = on; apply(); dockSync(); screenRedraw(); } };
+    sync(){ if(on) fit(); syncMiniRatio(); scheduleRedraw(); },
+    set(v){ on = !!v; try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(_){} const c = document.getElementById('scrBars'); if(c) c.checked = on; apply(); syncMiniRatio(); dockSync(); screenRedraw(); setTimeout(() => { if(on) fit(); scheduleRedraw(); }, 180); } };
 })();
 function screenRedraw(){
   if(typeof map !== 'undefined' && map && !MAP_OFF){ if(map.setPixelRatio) map.setPixelRatio(SCR.cfg().res === 'auto' ? devicePixelRatio || 1 : SCR.k()); map.resize(); }
@@ -15733,7 +15761,7 @@ function enterApp(mode){
     if(_spWantMap3D){
       map.easeTo({ pitch:62, bearing:S.mapYaw || 0, duration:750 });
     }
-    showRestoredView(); _entered = true;
+    showRestoredView(); if(typeof BARS !== 'undefined' && BARS.on()) BARS.sync(); _entered = true;
     if(S.gpsLat !== null && (mode === 'resume' || mode === 'new_gps')){
       map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom:19, duration:700 });
     } else if(S.gpsLat === null && (mode === 'resume' || mode === 'new_gps')){
