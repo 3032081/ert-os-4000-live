@@ -17235,6 +17235,7 @@ const MCU_HUB = (() => {
   // Called for every real byte received: only this makes a device count as connected
   function gotRx(n){
     state.rxCount += n; if(state.tTx){ state.latencyMs = Math.max(1, Math.round(performance.now() - state.tTx)); state.tTx = 0; }
+    try{ window.MCU_LED?.pulseRx(); if(state.status === 'connected' && snOk()) window.MCU_LED?.setConnected(true); }catch(_){}
     if(state.replied) return; state.replied = true;
     if(state.status === 'connected' && snOk()) nowLive();
   }
@@ -17257,6 +17258,7 @@ const MCU_HUB = (() => {
   }
 
   function updateHeaderBtn(){
+    try{ window.MCU_LED?.setConnected(isLive()); }catch(_){}
     const btn = document.getElementById('btnMcuTop');
     if(!btn) return;
     btn.classList.remove('mcu-on', 'mcu-scan');
@@ -17802,6 +17804,7 @@ const MCU_HUB = (() => {
     if(state.serialWriter){
       state.tTx = performance.now(); await state.serialWriter.write(u8);
       state.txCount += u8.length;
+      try{ window.MCU_LED?.pulseTx(); }catch(_){}
       const hex = Array.from(u8).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
       addLog('TX', `HEX: ${hex}`);
       return true;
@@ -17820,6 +17823,7 @@ const MCU_HUB = (() => {
     if(state.serialWriter){
       state.tTx = performance.now(); await state.serialWriter.write(u8);
       state.txCount += u8.length;
+      try{ window.MCU_LED?.pulseTx(); }catch(_){}
       addLog('TX', txt.trim());
       return true;
     }
