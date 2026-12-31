@@ -524,6 +524,7 @@ const SCR = (() => {
   body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer)::after{content:'';position:absolute;inset:0 0 auto 0;height:7px;background:linear-gradient(90deg,#b45309,#fbbf24 50%,#b45309);z-index:99;transition:opacity .1s ease .35s}
   body.autobars :is(#fieldActionBar,footer)::after{inset:auto 0 0 0}
   body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer):is(:hover,.bar-open,:has(:focus-visible)){clip-path:inset(-60px -60px -900px -60px);transition-delay:.08s}
+  body.autobars #topHdr:is(:hover,.bar-open,:has(:focus-visible)){z-index:1600}
   body.autobars :is(#fieldActionBar,footer):is(:hover,.bar-open,:has(:focus-visible)){clip-path:inset(-900px -60px -60px -60px)}
   body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer):is(:hover,.bar-open,:has(:focus-visible))::after{opacity:0;pointer-events:none;transition-delay:.08s}
   footer{padding:5px 10px 7px;background:#080f1e;border-top:1.5px solid rgba(251,191,36,.52);display:flex;flex-direction:column;gap:4px;flex-shrink:0;z-index:1000}
@@ -7057,6 +7058,7 @@ function draw3DOn(c, interactive){
 // One line measures nothing across it: the block is drawn this wide (metres), under the line and on the map alike
 const blockWidthM = () => 2 * Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * .12));
 // Length, width and depth in metres along the outer edges of the block, whichever way it is turned
+const sayTxt = t => typeof L10N === 'undefined' ? t : L10N.txt(t); // the last session is drawn before the languages are ready
 function blockRulers(ctx, proj, BX, BY, BZ, Lm, zE, big, c, W){
   const mid = proj(0, 0, -BZ / 2), nearY = proj(0, -BY, -BZ).d < proj(0, BY, -BZ).d ? -BY : BY, nearX = proj(-BX, 0, -BZ).d < proj(BX, 0, -BZ).d ? -BX : BX, WM = blockWidthM();
   const posts = [[-BX, -BY], [BX, -BY], [BX, BY], [-BX, BY]].sort((a, b) => proj(a[0], a[1], -BZ / 2).x - proj(b[0], b[1], -BZ / 2).x), post = posts[nearX > 0 ? 0 : 3];
@@ -7072,7 +7074,7 @@ function blockRulers(ctx, proj, BX, BY, BZ, Lm, zE, big, c, W){
     const out = Math.abs(nx) >= .5 && Math.abs(b.x - a.x) < 60 ? (nx > 0 ? Math.max(a.x, b.x) : Math.min(a.x, b.x)) : null; // an edge that runs away from the eye: its numbers stand outside the block
     V.forEach(v => { const q = at(v / max); if(n === 1 && v === 0) return; ctx.fillText(String(+v.toFixed(max < 10 ? 2 : 1)), (out ?? q.x) + nx * 10, q.y + ny * (Math.abs(nx) < .5 ? 14 : 10)); });
     ctx.font = 'bold ' + (big ? 12 : 9.5) + 'px system-ui'; ctx.textAlign = 'center'; const o = big ? 30 : 23;
-    if(n === 2) ctx.fillText(name, a.x + nx * 14, a.y - (big ? 16 : 12)); else if(n === 0) ctx.fillText(name, m.x + nx * o, m.y + ny * o); else { const w = ctx.measureText(L10N.txt(name)).width, x = (out ?? m.x) + nx * (big ? 40 : 32), l = nx < -.3 ? x - w : nx > .3 ? x : x - w / 2;
+    if(n === 2) ctx.fillText(name, a.x + nx * 14, a.y - (big ? 16 : 12)); else if(n === 0) ctx.fillText(name, m.x + nx * o, m.y + ny * o); else { const w = ctx.measureText(sayTxt(name)).width, x = (out ?? m.x) + nx * (big ? 40 : 32), l = nx < -.3 ? x - w : nx > .3 ? x : x - w / 2;
       ctx.textAlign = 'left'; ctx.fillText(name, Math.max(4, Math.min(W - w - 4, l)), out === null ? m.y + ny * (big ? 34 : 26) : Math.max(a.y, b.y) + (big ? 20 : 14)); }
     c._rulers.push([name, max, V.length]);
   });
@@ -7080,7 +7082,7 @@ function blockRulers(ctx, proj, BX, BY, BZ, Lm, zE, big, c, W){
 }
 // «عزل» shows only the bodies that stand out: when there is none, the empty drawing says why
 function isoNote(ctx, W, H){
-  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; const L = ['العزل مفعّل: لا يوجد جسم شاذ في هذا الرسم', 'اضغط «عزل» مرة أخرى لإظهار كل الألوان'].map(t => L10N.txt(t)), w = Math.min(W - 8, Math.max(...L.map(t => ctx.measureText(t).width)) + 28);
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; const L = ['العزل مفعّل: لا يوجد جسم شاذ في هذا الرسم', 'اضغط «عزل» مرة أخرى لإظهار كل الألوان'].map(t => sayTxt(t)), w = Math.min(W - 8, Math.max(...L.map(t => ctx.measureText(t).width)) + 28);
   ctx.fillStyle = 'rgba(5,10,20,.92)'; ctx.fillRect(W/2 - w/2, H/2 - 27, w, 54); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2; ctx.strokeRect(W/2 - w/2, H/2 - 27, w, 54);
   ctx.fillStyle = '#fde047'; ctx.fillText(L[0], W/2, H/2 - 6, w - 12); ctx.fillStyle = '#e2e8f0'; ctx.fillText(L[1], W/2, H/2 + 15, w - 12); ctx.restore();
 }
