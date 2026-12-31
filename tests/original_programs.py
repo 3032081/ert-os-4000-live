@@ -38,7 +38,6 @@ with sync_playwright() as pw:
     r = add('zond', 'hello\n1 2\n'); ok('a file without a table is refused', p.evaluate("PROG_CMP.get().length") == 2)
     over = p.evaluate("[...document.querySelectorAll('#aiReportPreviewWrap .rep-page')].map((e, i) => [i + 1, e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]).filter(x => x[1] > 2 || x[2] > 2)"); ok('nothing leaves the page', not over, over)
     if SHOT:
-        p.evaluate("document.querySelectorAll('.modal,.modal *').forEach(e => { if(getComputedStyle(e).overflowY !== 'visible' && !e.closest('.rep-page')) e.style.overflow = 'visible'; }); document.querySelectorAll('.modal-h').forEach(e => e.style.position = 'static')"); p.set_viewport_size(dict(width=1366, height=1500)); p.wait_for_timeout(3500)
         for i, m in ((N - 3, 'col'), (N - 2, 'res')): p.locator('#aiReportPreviewWrap .rep-page').nth(i).screenshot(path=f'{SHOT}_{m}.png')
     for l in ('en', 'fr', 'es'):
         p.evaluate(f"setLanguage('{l}'); closeModal(true); openModal('ai_report')"); p.wait_for_timeout(1000); t = ' '.join(p.locator('#aiReportPreviewWrap .rep-page').nth(i).inner_text() for i in (N - 3, N - 2)); w = p.evaluate("document.getElementById('progSel').closest('.card').innerText"); ok(l + ': no Arabic', not ARAB(t + w), [x for x in (t + w).split('\n') if ARAB(x)][:5])

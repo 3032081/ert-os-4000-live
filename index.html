@@ -286,9 +286,9 @@ const SCR = (() => {
   .win-max-btn{min-width:38px!important;padding:4px 10px!important;font-size:15px!important;font-weight:900!important;line-height:1!important}
   .win-max-btn.is-max{border-color:#fde047!important;color:#fde047!important;background:linear-gradient(180deg,#1e3a8a,#0f172a)!important}
   .modal.modal-full .tomo-fill{height:calc(100dvh / var(--ui,1) - 118px)!important}
-  .tomo-bar{display:flex;align-items:center;gap:5px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:1px}
+  .tomo-bar{display:flex;align-items:center;gap:4px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:1px}
   .tomo-bar::-webkit-scrollbar{display:none}
-  .tomo-bar .btn{flex:0 0 auto;min-height:31px;padding:4px 8px;font-size:11.5px;white-space:nowrap}
+  .tomo-bar .btn{flex:0 0 auto;min-height:31px;padding:4px 6px;font-size:11px;white-space:nowrap}
   @media(min-width:1000px){.modal.wide #modalBody{zoom:calc(1.14 * var(--mk,1))}}
   .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
   .hub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:max(112px,calc(17dvh / var(--ui,1) / 1.14 / var(--mk,1)));padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,#111d36,#090f1d);border:2px solid var(--c);color:#f8fafc;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
@@ -516,6 +516,17 @@ const SCR = (() => {
   .mini-sec canvas{width:100%;flex:1;min-height:0;display:block}
 
   /* FOOTER SEGMENTED RESISTIVITY BAR */
+  /* Bars that hide by themselves (settings, Screen): each keeps a thin edge, and opens over the drawing while the mouse is on it. --bh = its own height, from BARS */
+  body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer){position:relative;transition:clip-path .16s ease .35s;clip-path:inset(0 0 calc(100% - 7px) 0)}
+  body.autobars :is(#fieldActionBar,footer){clip-path:inset(calc(100% - 7px) 0 0 0);margin-top:calc(7px - var(--bh,7px))!important}
+  body.autobars :is(#topHdr,.mini-sec-h){margin-bottom:calc(7px - var(--bh,7px))!important}
+  body.autobars :is(#fieldActionBar,.mini-sec-h){z-index:700}
+  body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer)::after{content:'';position:absolute;inset:0 0 auto 0;height:7px;background:linear-gradient(90deg,#b45309,#fbbf24 50%,#b45309);z-index:99;transition:opacity .1s ease .35s}
+  body.autobars :is(#fieldActionBar,footer)::after{inset:auto 0 0 0}
+  body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer):is(:hover,.bar-open,:has(:focus-visible)){clip-path:inset(-60px -60px -900px -60px);transition-delay:.08s}
+  body.autobars #topHdr:is(:hover,.bar-open,:has(:focus-visible)){z-index:1600}
+  body.autobars :is(#fieldActionBar,footer):is(:hover,.bar-open,:has(:focus-visible)){clip-path:inset(-900px -60px -60px -60px)}
+  body.autobars :is(#topHdr,#fieldActionBar,.mini-sec-h,footer):is(:hover,.bar-open,:has(:focus-visible))::after{opacity:0;pointer-events:none;transition-delay:.08s}
   footer{padding:5px 10px 7px;background:#080f1e;border-top:1.5px solid rgba(251,191,36,.52);display:flex;flex-direction:column;gap:4px;flex-shrink:0;z-index:1000}
   .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(10px,0.85vw,12.5px);font-weight:700;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   /* Keep all main horizontal rows on a single line across zoom/resize (expand to row end, never wrap underneath) */
@@ -1964,8 +1975,9 @@ const SCR = (() => {
         <div class="mini-sec-h">
           <div class="row ms-row" style="gap:5px;flex-wrap:nowrap">
             <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
-            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d')" class="btn on" title="تبديل العرض 2D / 3D">📊 مقطع 2D</button>
+            <button id="ms-mode-tog" onclick="setMiniMode(S.miniMode==='3d'?'2d':'3d',true)" class="btn on" title="تبديل العرض 2D / 3D">📊 مقطع 2D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
+            <button id="ms-full" onclick="toggleFullBlock()" class="btn">▣ المخطط كامل</button>
             <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const tc=document.getElementById('tm-cal');if(tc)tc.classList.toggle('on',S.calOn);drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
             <button onclick="setCalEnd()" data-i18n="calEnd" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
@@ -2317,7 +2329,7 @@ const S = {
   // Target depth + depth slice + 3D map + underground flip + transparency
   targetDepthM: 30, mapSliceFrac: 0.45, map3D: false, mapYaw: 0,
   flipped: false, ugStyle: '3d', miniMode: '2d', tomoMode: '3d',
-  flipLR: false, isoOnly: false, rotY: 0, rotX: 0.12, volSliceZ: 1.0, volAlpha: (() => { try { const v = parseFloat(localStorage.getItem('ert_vol_alpha_v1')); return (v >= 0.15 && v <= 1) ? v : 0.56; } catch(_) { return 0.56; } })(), volShowTarget: true,
+  flipLR: false, isoOnly: false, fullBlock: false, rotY: 0, rotX: 0.12, volSliceZ: 1.0, volAlpha: (() => { try { const v = parseFloat(localStorage.getItem('ert_vol_alpha_v1')); return (v >= 0.15 && v <= 1) ? v : 0.56; } catch(_) { return 0.56; } })(), volShowTarget: true,
   mapOpacity: 1.0, prevMapOpacity: 1.0, heatAlpha: 1,
   calOn: true, calX: 0.64, calZ: 0.44, calX1: null, calZ1: null, calX2: null, calZ2: null
 };
@@ -6320,10 +6332,17 @@ function setHeatOpacity(v){
 }
 
 // ================= REAL GOOGLE-STYLE 3D MAP + UNDERGROUND FLIP =================
+// 2D / 3D is one choice: pressed on the map, on the lower drawing or in the studio, all three follow. Turning the map by hand changes only its angle
+function mapTo3D(on){
+  if(MAP_OFF || !map.easeTo || (map.getPitch() >= 20) === on) return;
+  if(!on && S.flipped){ toggleFlipUnderground(); return; }
+  map.easeTo({ pitch: on ? 62 : 0, bearing: typeof S.mapYaw === 'number' ? S.mapYaw : map.getBearing(), duration: 750 });
+}
 function toggleMap3D(){
-  const go3d = map.getPitch() < 20;
+  const go3d = MAP_OFF ? S.miniMode !== '3d' : map.getPitch() < 20, m = go3d ? '3d' : '2d';
   const keepB = typeof S.mapYaw === 'number' ? S.mapYaw : map.getBearing();
-  map.easeTo({ pitch: go3d ? 62 : 0, bearing: keepB, duration: 750 });
+  if(!go3d && S.flipped) toggleFlipUnderground(); else map.easeTo({ pitch: go3d ? 62 : 0, bearing: keepB, duration: 750 });
+  setMiniMode(m); showTomoMode(m);
   setStatus(go3d ? '🌐 وضع Google Maps 3D الحقيقي — اسحب بإصبعين أو استخدم ↺ ↻ لتدوير الخريطة' : '🗺️ عودة للعرض المسطح 2D (مع الحفاظ على اتجاه الخريطة)');
 }
 function rotateMap3D(deg){
@@ -6476,7 +6495,7 @@ function drawGeoDepthOverlay(){
   const place = (u, z) => { const q = on(u), a = px(q), f = t < 1 ? beside(q, low * z * zE) : a, dn = z * zE * pxPerM * Math.max(.25, sinP); return { x:a.x + (f.x - a.x) * (1 - t), y:a.y + (f.y - a.y) * (1 - t) + dn * t + 10 }; }; // 10 px lower: the numbers of the electrodes stay readable
   const flip = u => S.flipLR ? 1 - u : u;
   if(three && t > .5){ // the block of the lower drawing, by the same function
-    const half = Math.max(spM() * 1.1, Math.min(28, (N - 1) * spM() * .12)), a = px(on(0)), b = px(on(1));
+    const half = blockWidthM() / 2, a = px(on(0)), b = px(on(1));
     draw3DVolumeOn({}, false, { P, scale:Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2), at:(u, y, z) => { const q = beside(on(flip(u)), (S.flipLR ? -y : y) * half); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } });
   } else {
     const T = sectionTexture(), x1 = three ? Math.max(.15, Math.min(1, S.volSliceX ?? 1)) : 1, z0 = three ? 1 - Math.max(.2, Math.min(1, S.volSliceZ)) : 0, n = Math.max(2, Math.min(48, N - 1)), m = 3;
@@ -6488,7 +6507,7 @@ function drawGeoDepthOverlay(){
     ctx.restore();
     // words of the section, upright
     const word = (q, txt, col, al = 'center') => { ctx.font = 'bold 11px system-ui'; ctx.textAlign = al; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.9)'; const v = L10N.txt(txt); ctx.strokeText(v, q.x, q.y); ctx.fillStyle = col; ctx.fillText(v, q.x, q.y); };
-    sectionTargets().forEach(g => { if(isCellMeasured(g[0], g[1])) word(place(g[0], Math.max(0, g[1] - .2)), `${g[3]} ≈ ${(g[1] * zE).toFixed(1)}m`, g[2]); });
+    sectionTargets().forEach(g => { if(isCellRead(g[0], g[1])) word(place(g[0], Math.max(0, g[1] - .2)), `${g[3]} ≈ ${(g[1] * zE).toFixed(1)}m`, g[2]); });
     if(S.calOn) word(place(S.calX, 1), `X:${(S.calX * (N - 1) * spM()).toFixed(1)}m • Z:${(S.calZ * zE).toFixed(1)}m`, '#fde047');
   }
   if(three && t > .5) return; const e = place(flip(0), 1); ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px ui-monospace,monospace'; ctx.textAlign = 'right'; ctx.fillText(L10N.txt(`Z = ${zE.toFixed(1)}m`), e.x - 6, e.y + 4);
@@ -6496,7 +6515,7 @@ function drawGeoDepthOverlay(){
 // The 2D section without its words and axes, as a picture for the map. Drawn again only when something in it changed
 let _secTex = null, _secKey = '';
 function sectionTexture(){
-  const live = S.scanning ? S.scanIdx : -1, key = [S.scanIdx, live, S.readings.length, S.arr, S.count, S.scen, effDepth(), S.colorPal, JSON.stringify(S.colorCfg || 0), S.isoOnly, S.flipLR, S.calOn, S.calX, S.calZ, S.calX1, S.calZ1, S.calX2, S.calZ2, S.mapSliceFrac, S.grid.cur, window._benchRev || 0, !!REAL.cur()].join();
+  const live = S.scanning ? S.scanIdx : -1, key = [S.scanIdx, live, S.readings.length, S.arr, S.count, S.scen, effDepth(), S.colorPal, JSON.stringify(S.colorCfg || 0), S.isoOnly, S.fullBlock, S.flipLR, S.calOn, S.calX, S.calZ, S.calX1, S.calZ1, S.calX2, S.calZ2, S.mapSliceFrac, S.grid.cur, window._benchRev || 0, !!REAL.cur()].join();
   if(_secTex && _secKey === key && _secTex._of === S.readings) return _secTex;
   const c = _secTex || document.createElement('canvas'); c.width = 1000; c.height = 330; c._tex = true; draw2DSectionOn(c, false); c._of = S.readings; _secKey = key; return _secTex = c;
 }
@@ -6623,7 +6642,8 @@ window._setColOpt = (k, v) => {
   if(typeof drawMiniSection === 'function') drawMiniSection();
   if(typeof drawTomoCanvas === 'function') drawTomoCanvas();
 };
-function setMiniMode(m){
+function setMiniMode(m, all){ // all: the button was pressed, so the map and the studio follow
+  if(all){ mapTo3D(m === '3d'); showTomoMode(m); }
   S.miniMode = m; S.ugStyle = m; ['3d', '2d'].forEach(k => document.getElementById('gmUg-' + k)?.classList.toggle('on', k === m)); if(m === '3d') blockFromMap();
   const b = document.getElementById('ms-mode-tog');
   if(b){
@@ -6669,6 +6689,7 @@ function syncCubePanelFit(){
 function drawMiniSection(){
   syncCubePanelFit();
   const ib = document.getElementById('ms-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
+  { const f = document.getElementById('ms-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = gridWhole() ? 'none' : ''; } } // a whole square is drawn full already
   const cb = document.getElementById('ms-cal'); if(cb) cb.classList.toggle('on', S.calOn);
   updateCalReadout();
   const c = document.getElementById('miniSecCanvas');
@@ -6720,21 +6741,27 @@ function arrayShape(){
   out.unshift([0, Math.min(e0, out[0][1]), Math.max(e1, out[0][2])]);
   _shapeOf = S.readings; return _shape = out;
 }
-function shapeAt(zN){
-  const T = arrayShape(), n = T.length;
+// «المخطط كامل»: the drawing fills the whole line down to the chosen depth. The readings still end at arrayShape(), which then stands in it as a dashed line; targets come from inside it only.
+// drawShape() is for drawings; whatever judges readings takes arrayShape()
+const FULL_SHAPE = [[0, 0, 1], [1, 0, 1]], drawShape = () => S.fullBlock ? FULL_SHAPE : arrayShape();
+const FULL_NOTE = 'خارج الخط المتقطع: تقدير بلا قراءات';
+function toggleFullBlock(){ S.fullBlock = !S.fullBlock; drawTomoCanvas(); drawMiniSection(); refreshTomoViews(); saveLastSession(); }
+function shapeAt(zN, T = drawShape()){
+  const n = T.length;
   let i = 1; while(i < n - 1 && T[i][0] < zN) i++;
   const a = T[i - 1], b = T[i], f = b[0] > a[0] ? Math.min(1, Math.max(0, (zN - a[0]) / (b[0] - a[0]))) : 1;
   return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
-function inShape(xN, zN){
-  const T = arrayShape(); if(zN > T[T.length - 1][0] + .5 / COV_Z) return false;
-  const [a, b] = shapeAt(zN); return xN >= a && xN <= b;
+function inShape(xN, zN, T = drawShape()){
+  if(zN > T[T.length - 1][0] + .5 / COV_Z) return false;
+  const [a, b] = shapeAt(zN, T); return xN >= a && xN <= b;
 }
 // The same shape as a path: X and Z change parts of the line and of the depth into places of the drawing
-function shapePath(ctx, X, Z){
-  const T = arrayShape(), n = T.length, zb = Math.min(1, T[n - 1][0] + .5 / COV_Z), P = [...T, [zb, T[n - 1][1], T[n - 1][2]]], x = v => X(S.flipLR ? 1 - v : v);
+function shapePath(ctx, X, Z, T = drawShape()){
+  const n = T.length, zb = Math.min(1, T[n - 1][0] + .5 / COV_Z), P = [...T, [zb, T[n - 1][1], T[n - 1][2]]], x = v => X(S.flipLR ? 1 - v : v);
   ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(x(q[2]), Z(q[0])) : ctx.moveTo(x(q[2]), Z(q[0]))); [...P].reverse().forEach(q => ctx.lineTo(x(q[1]), Z(q[0]))); ctx.closePath();
 }
+const isCellRead = (xN, zN) => inShape(xN, zN, arrayShape()) && isCellMeasured(xN, zN); // inside the readings, also when the drawing is full
 function isCellMeasured(xN, zN){
   if(S.scanIdx <= 0 || !S.readings.length || !inShape(xN, zN)) return false;
   if(S.scanIdx >= S.readings.length) return true;
@@ -6745,6 +6772,18 @@ function isCellMeasured(xN, zN){
 }
 
 // ================= SHARED HELPERS =================
+// The top, middle and bottom bars hide by themselves and come when the mouse, a finger or the keyboard reaches their edge. Off until the user turns it on
+const BARS = (() => {
+  const KEY = 'ert_os_autobars_v1', EDGE = 7, list = () => document.querySelectorAll('#topHdr,#fieldActionBar,#miniSec .mini-sec-h,.app>footer');
+  let on = false; try{ on = localStorage.getItem(KEY) === '1'; }catch(_){}
+  const fit = () => list().forEach(e => e.style.setProperty('--bh', e.offsetHeight + 'px'));
+  function apply(){ document.body.classList.toggle('autobars', on); if(on) fit(); }
+  if(window.ResizeObserver){ const o = new ResizeObserver(() => { if(on) fit(); }); list().forEach(e => o.observe(e)); }
+  document.addEventListener('pointerdown', e => { if(on && e.pointerType === 'touch') list().forEach(b => b.classList.toggle('bar-open', b.contains(e.target))); }, true); // no hover on a touch screen
+  apply();
+  return { on:() => on, top:() => on ? EDGE : document.getElementById('topHdr').offsetHeight,
+    set(v){ on = !!v; try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(_){} const c = document.getElementById('scrBars'); if(c) c.checked = on; apply(); dockSync(); screenRedraw(); } };
+})();
 function screenRedraw(){
   if(typeof map !== 'undefined' && map && !MAP_OFF){ if(map.setPixelRatio) map.setPixelRatio(SCR.cfg().res === 'auto' ? devicePixelRatio || 1 : SCR.k()); map.resize(); }
   syncDrawerEdgeBtn(); drawAllMapLayers(); drawMiniSection(); refreshTomoViews();
@@ -6765,10 +6804,14 @@ function screenCard(){
       ${lab('سلاسة الحركة:', opt('motion', [['high','عالية (60 إطارًا)'],['mid','متوازنة'],['low','موفرة للطاقة']]))}
     </div>
     <div class="grid3" style="gap:8px;margin-top:6px">${bar('bright', 'السطوع', 60, 140)}${bar('contrast', 'التباين', 70, 140)}${bar('sat', 'تشبع الألوان', 50, 150)}</div>
+    <label style="display:flex;align-items:center;gap:9px;margin-top:8px;padding:8px 10px;border:1px solid rgba(251,191,36,.5);border-radius:9px;cursor:pointer">
+      <input type="checkbox" id="scrBars" ${BARS.on() ? 'checked' : ''} onchange="BARS.set(this.checked)" style="width:19px;height:19px;flex-shrink:0;accent-color:#fbbf24">
+      <span><b style="color:#fde047;font-size:12.5px">إخفاء الشرائط تلقائيًا</b><br><span style="font-size:11px;color:#cbd5e1">الشرائط العلوية والوسطى والسفلية تختفي ويبقى منها خط رفيع. قف عليه بالماوس يظهر الشريط.</span></span>
+    </label>
     <div id="scrInfo" class="mono" style="font-size:11px;color:#a7f3d0;background:rgba(0,0,0,.35);border-radius:7px;padding:6px 9px;margin-top:6px">${screenInfo()}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
       <button type="button" onclick="SCR.full().catch(() => setStatus('⚠️ ملء الشاشة غير متاح في هذا المتصفح'))" class="btn btn-sky">⛶ ملء الشاشة</button>
-      <button type="button" onclick="SCR.reset();openModal('settings')" class="btn">↺ إعدادات الشاشة الافتراضية</button>
+      <button type="button" onclick="SCR.reset();BARS.set(false);openModal('settings')" class="btn">↺ إعدادات الشاشة الافتراضية</button>
       <span style="font-size:10.5px;color:#94a3b8;flex:1;min-width:220px">الدقة الأعلى تزيد وضوح الخطوط والمقاطع والمجسمات وتحتاج جهازًا أقوى. دقة الشاشة نفسها تتغير من إعدادات ويندوز.</span>
     </div>
   </div>`;
@@ -6831,7 +6874,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
       let xN = (ix + 0.5) / cols; if(S.flipLR) xN = 1 - xN;
       if(!isCellMeasured(xN, zN)) continue;
       const rho = shownRho(xN, zN);
-      if(S.isoOnly && !isOddRho(rho, zN)) continue;
+      if(S.isoOnly && (!isOddRho(rho, zN) || !isCellRead(xN, zN))) continue;
       shown++;
       const rgb = ertColorRgb(rho, 1);
       const p = (iz * cols + ix) * 4;
@@ -6865,7 +6908,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   if(!empty){
     const targets = sectionTargets();
     targets.forEach(t => {
-      if(!isCellMeasured(t[0], t[1])) return;
+      if(!isCellRead(t[0], t[1])) return;
       const x = pl + (S.flipLR ? 1 - t[0] : t[0]) * gw, y = pt + t[1] * gh;
       ctx.setLineDash([5,4]); ctx.strokeStyle = t[2]; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.ellipse(x, y, gw*0.08, gh*0.18, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
@@ -6884,6 +6927,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   // Frame of the ground this array reaches + top electrode ticks
   ctx.strokeStyle = 'rgba(212,175,55,0.85)'; ctx.lineWidth = 1.4;
   frame(); ctx.stroke();
+  if(S.fullBlock){ ctx.setLineDash([6,4]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; shapePath(ctx, x => pl + x * gw, z => pt + z * gh, arrayShape()); ctx.stroke(); ctx.setLineDash([]); }
   for(let i=0; i<S.count; i++){
     const ex = pl + (i / Math.max(1, S.count - 1)) * gw;
     ctx.fillStyle = '#22c55e'; ctx.fillRect(ex - 1, pt - 2, 2, 3);
@@ -6904,7 +6948,7 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
   ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right'; ctx.fillText(S.flipLR ? '⚓ START' : 'END ■', pl + gw, pt + gh + (compact ? 11 : 15));
   c._plot = { pl, pt, gw, gh };
   if(S.isoOnly && !empty && !shown) isoNote(ctx, W, H);
-  const cap = REAL.caption() || (S.grid.on ? `مقطع الخط ${S.grid.cur + 1} من ${S.grid.n}` : '');
+  const cap = (S.fullBlock ? '' : REAL.caption()) || (S.fullBlock ? FULL_NOTE : S.grid.on ? `مقطع الخط ${S.grid.cur + 1} من ${S.grid.n}` : '');
   if(cap && gw > 300){ ctx.font = 'bold ' + (compact ? 8.5 : 10) + 'px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; if(ctx.measureText(cap).width < gw - 130) ctx.fillText(cap, pl + gw/2, pt + gh + (compact ? 11 : 15)); }
   }
 
@@ -7011,9 +7055,34 @@ function draw3DOn(c, interactive){
   drawGrid3D(ctx, W, H, { ...S.grid, ...cuts, view, ry:S.rotY, rx:Math.max(.12, Math.min(1.4, S.rotX)), pt:null, small:H < 190 });
   if(S.isoOnly && !V.d.some(v => gridCls(v))) isoNote(ctx, W, H);
 }
+// One line measures nothing across it: the block is drawn this wide (metres), under the line and on the map alike
+const blockWidthM = () => 2 * Math.max(spM() * 1.1, Math.min(28, (S.count - 1) * spM() * .12));
+// Length, width and depth in metres along the outer edges of the block, whichever way it is turned
+const sayTxt = t => typeof L10N === 'undefined' ? t : L10N.txt(t); // the last session is drawn before the languages are ready
+function blockRulers(ctx, proj, BX, BY, BZ, Lm, zE, big, c, W){
+  const mid = proj(0, 0, -BZ / 2), nearY = proj(0, -BY, -BZ).d < proj(0, BY, -BZ).d ? -BY : BY, nearX = proj(-BX, 0, -BZ).d < proj(BX, 0, -BZ).d ? -BX : BX, WM = blockWidthM();
+  const posts = [[-BX, -BY], [BX, -BY], [BX, BY], [-BX, BY]].sort((a, b) => proj(a[0], a[1], -BZ / 2).x - proj(b[0], b[1], -BZ / 2).x), post = posts[nearX > 0 ? 0 : 3];
+  const nice = v => { const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+  c._rulers = [];
+  ctx.save(); ctx.lineWidth = 1.2; ctx.textBaseline = 'middle';
+  [['الطول (م)', Lm, '#7dd3fc', t => proj((S.flipLR ? 1 - 2 * t : 2 * t - 1) * BX, nearY, -BZ), 40], ['عرض الرسم (م)', WM, '#86efac', t => proj(nearX, (2 * t - 1) * BY, -BZ), 26], ['العمق (م)', zE, '#fde047', t => proj(post[0], post[1], -t * BZ), 19]].forEach(([name, max, col, at, gap], n) => {
+    const a = at(0), b = at(1), len = Math.hypot(b.x - a.x, b.y - a.y); if(len < 24 || !(max > 0)) return;
+    let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len; const m = at(.5); if((m.x - mid.x) * nx + (m.y - mid.y) * ny < 0){ nx = -nx; ny = -ny; }
+    const st = nice(max * gap / len), V = []; for(let v = 0; v < max - st * .7; v += st) V.push(v); V.push(max);
+    ctx.strokeStyle = ctx.fillStyle = col; ctx.font = (big ? 'bold 11px' : 'bold 9px') + ' ui-monospace,monospace'; ctx.textAlign = Math.abs(nx) < .5 ? 'center' : nx < 0 ? 'right' : 'left';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); V.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 6, q.y + ny * 6); }); ctx.stroke();
+    const out = Math.abs(nx) >= .5 && Math.abs(b.x - a.x) < 60 ? (nx > 0 ? Math.max(a.x, b.x) : Math.min(a.x, b.x)) : null; // an edge that runs away from the eye: its numbers stand outside the block
+    V.forEach(v => { const q = at(v / max); if(n === 1 && v === 0) return; ctx.fillText(String(+v.toFixed(max < 10 ? 2 : 1)), (out ?? q.x) + nx * 10, q.y + ny * (Math.abs(nx) < .5 ? 14 : 10)); });
+    ctx.font = 'bold ' + (big ? 12 : 9.5) + 'px system-ui'; ctx.textAlign = 'center'; const o = big ? 30 : 23;
+    if(n === 2) ctx.fillText(name, a.x + nx * 14, a.y - (big ? 16 : 12)); else if(n === 0) ctx.fillText(name, m.x + nx * o, m.y + ny * o); else { const w = ctx.measureText(sayTxt(name)).width, x = (out ?? m.x) + nx * (big ? 40 : 32), l = nx < -.3 ? x - w : nx > .3 ? x : x - w / 2;
+      ctx.textAlign = 'left'; ctx.fillText(name, Math.max(4, Math.min(W - w - 4, l)), out === null ? m.y + ny * (big ? 34 : 26) : Math.max(a.y, b.y) + (big ? 20 : 14)); }
+    c._rulers.push([name, max, V.length]);
+  });
+  ctx.restore();
+}
 // «عزل» shows only the bodies that stand out: when there is none, the empty drawing says why
 function isoNote(ctx, W, H){
-  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; const L = ['العزل مفعّل: لا يوجد جسم شاذ في هذا الرسم', 'اضغط «عزل» مرة أخرى لإظهار كل الألوان'].map(t => L10N.txt(t)), w = Math.min(W - 8, Math.max(...L.map(t => ctx.measureText(t).width)) + 28);
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; const L = ['العزل مفعّل: لا يوجد جسم شاذ في هذا الرسم', 'اضغط «عزل» مرة أخرى لإظهار كل الألوان'].map(t => sayTxt(t)), w = Math.min(W - 8, Math.max(...L.map(t => ctx.measureText(t).width)) + 28);
   ctx.fillStyle = 'rgba(5,10,20,.92)'; ctx.fillRect(W/2 - w/2, H/2 - 27, w, 54); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2; ctx.strokeRect(W/2 - w/2, H/2 - 27, w, 54);
   ctx.fillStyle = '#fde047'; ctx.fillText(L[0], W/2, H/2 - 6, w - 12); ctx.fillStyle = '#e2e8f0'; ctx.fillText(L[1], W/2, H/2 + 15, w - 12); ctx.restore();
 }
@@ -7105,7 +7174,8 @@ function draw3DVolumeOn(c, interactive, onMap){
     minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x);
     minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y);
   })));
-  const padX = interactive ? 34 : 24, padT = interactive ? 28 : 16, padB = interactive ? 28 : 18;
+  const rul = !onMap && !c._paper && W > 300 && H > 120; // room at the sides for the metres
+  const padX = rul ? (interactive ? 84 : 62) : interactive ? 34 : 24, padT = rul ? (interactive ? 34 : 22) : interactive ? 28 : 16, padB = rul ? (interactive ? 62 : 32) : interactive ? 28 : 18;
   const scale = onMap ? onMap.scale : Math.min((W - padX*2) / Math.max(0.1, maxX - minX), (H - padT - padB) / Math.max(0.1, maxY - minY));
   const cx = W / 2 - ((minX + maxX) / 2) * scale;
   const cy = padT + (H - padT - padB) / 2 - ((minY + maxY) / 2) * scale;
@@ -7115,7 +7185,7 @@ function draw3DVolumeOn(c, interactive, onMap){
   };
 
   // the block has the shape of the section: at every depth from the first to the last place this array reaches
-  const SH = arrayShape(), zB = Math.min(1, SH[SH.length - 1][0] + .5 / COV_Z), wide = z => { const [a, b] = shapeAt(z); return S.flipLR ? [1 - b, 1 - a] : [a, b]; };
+  const SH = drawShape(), zB = Math.min(1, SH[SH.length - 1][0] + .5 / COV_Z), wide = z => { const [a, b] = shapeAt(z); return S.flipLR ? [1 - b, 1 - a] : [a, b]; };
   const xw = x => -BX + 2 * BX * x, zw = z => -BZ * z, side = (x, v) => S.flipLR ? 1 - x : x;
   const empty = S.scanIdx <= 0;
   let none = false;
@@ -7205,7 +7275,7 @@ function draw3DVolumeOn(c, interactive, onMap){
           const yN = yNorm - 0.5;
           for(let iz = 0; iz < nz; iz++){
             const zN = zCut + ((iz + 0.5) / nz) * sZ;
-            if(!isCellMeasured(xN, zN)) continue;
+            if(!isCellRead(xN, zN)) continue;
             const rho = evalVolume(xN, yN, zN);
             if(!isOddRho(rho, zN)) continue;
             const X = xMinW + ((ix + 0.5) / nx) * (xMaxW - xMinW);
@@ -7284,7 +7354,7 @@ function draw3DVolumeOn(c, interactive, onMap){
     for(let ix=0; ix<nx; ix++) for(let iy=0; iy<ny; iy++) for(let iz=0; iz<nz; iz++){
       const zN = (iz + 0.5) / nz;
       let xN = (ix + 0.5) / nx; const yN = (iy + 0.5) / ny - 0.5; if(xN > sX || yN + .5 < yCut || zN < zCut) continue;
-      if(!isCellMeasured(S.flipLR ? 1 - xN : xN, zN)) continue;
+      if(!isCellRead(S.flipLR ? 1 - xN : xN, zN)) continue;
       const rho = evalVolume(S.flipLR ? 1 - xN : xN, yN, zN);
       const anomaly = isOddRho(rho, zN);
       if(!anomaly) continue;
@@ -7319,7 +7389,7 @@ function draw3DVolumeOn(c, interactive, onMap){
 
   // Complete 3D Wireframe Box (subtle dashed ghost of full volume when sliced + crisp border of sliced block)
   const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-  if(sX < 0.999 || sY < 0.999 || sZ < 0.999){
+  if(sX < 0.999 || sY < 0.999 || sZ < 0.999 || (rul && !S.fullBlock)){
     const fullC = [];
     [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => fullC.push(proj(X, Y, Z)))));
     ctx.setLineDash([4,4]);
@@ -7330,7 +7400,13 @@ function draw3DVolumeOn(c, interactive, onMap){
   ctx.strokeStyle = S.colorPal === 'ert4k' ? 'rgba(186,230,253,0.62)' : 'rgba(212,175,55,0.85)'; ctx.lineWidth = S.colorPal === 'ert4k' ? 1.1 : 1.25;
   { const Zs = [zCut, ...SH.map(q => q[0]).filter(z => z > zCut + .004 && z < zB), zB], R = Zs.map(z => [z, ...wide(z)]).map(([z, a, b]) => [z, Math.min(sX, a), Math.min(sX, b)]), loop = [...R.map(q => [q[2], q[0]]), ...R.map(q => [q[1], q[0]]).reverse()], e = R.length - 1;
     [yMinW, yMaxW].forEach(Y => { ctx.beginPath(); loop.forEach(([x, z], i) => { const p = proj(xw(x), Y, zw(z)); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.stroke(); });
-    [[R[0][1], zCut], [R[0][2], zCut], [R[e][1], zB], [R[e][2], zB]].forEach(([x, z]) => { const a = proj(xw(x), yMinW, zw(z)), b = proj(xw(x), yMaxW, zw(z)); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }); }
+    [[R[0][1], zCut], [R[0][2], zCut], [R[e][1], zB], [R[e][2], zB]].forEach(([x, z]) => { const a = proj(xw(x), yMinW, zw(z)), b = proj(xw(x), yMaxW, zw(z)); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
+    if(S.fullBlock){ // where the readings end, on the front face
+      const A = arrayShape(), nearW = proj(0, yMinW, zw(.5)).d < proj(0, yMaxW, zw(.5)).d ? yMinW : yMaxW, zE1 = Math.min(1, A[A.length - 1][0] + .5 / COV_Z), at = z => { const [a, b] = shapeAt(z, A); return S.flipLR ? [1 - b, 1 - a] : [a, b]; };
+      const D = zCut >= zE1 ? [] : [zCut, ...A.map(q => q[0]).filter(z => z > zCut + .004 && z < zE1), zE1].map(z => [z, ...at(z)]).filter(q => q[1] < sX), P = [...D.map(q => [Math.min(sX, q[2]), q[0]]), ...D.map(q => [q[1], q[0]]).reverse()];
+      ctx.setLineDash([6,4]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; { ctx.beginPath(); P.forEach(([x, z], i) => { const p = proj(xw(x), nearW, zw(z)); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.stroke(); } ctx.setLineDash([]);
+      if(!onMap && W > 300){ ctx.font = 'bold ' + (interactive ? 12 : 10) + 'px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = interactive ? 'center' : 'right'; ctx.fillText(FULL_NOTE, interactive ? W / 2 : W - 10, interactive ? H - 5 : 16); }
+    } }
 
   // Survey line + electrodes on surface
   const pS = proj(-BX, 0, 0), pE = proj(BX, 0, 0);
@@ -7410,9 +7486,10 @@ function draw3DVolumeOn(c, interactive, onMap){
   ctx.font = (c._paper ? 'bold 15' : interactive ? 11 : 9) + 'px system-ui'; ctx.textAlign = 'center';
   ctx.fillStyle = c._paper ? '#047857' : '#34d399'; ctx.fillText(S.flipLR ? 'END' : 'START', pS.x, pS.y - 5);
   ctx.fillStyle = c._paper ? '#be123c' : '#fb7185'; ctx.fillText(S.flipLR ? 'START' : 'END', pE.x, pE.y - 5);
+  if(rul) blockRulers(ctx, proj, BX, BY, BZ, Lm, zE, interactive, c, W); else {
   const pb = proj(-BX, -BY, -BZ);
   ctx.fillStyle = c._paper ? '#0f2a5f' : '#7dd3fc'; ctx.fillText(`Z=${(zE*S.volSliceZ).toFixed(1)}m`, pb.x, Math.min(H - 4, pb.y + 12));
-  const pm = proj(0, BY, 0); ctx.fillStyle = c._paper ? '#0f2a5f' : '#94a3b8'; ctx.fillText(`L=${Lm.toFixed(1)}m`, pm.x, Math.max(11, pm.y - 5));
+  const pm = proj(0, BY, 0); ctx.fillStyle = c._paper ? '#0f2a5f' : '#94a3b8'; ctx.fillText(`L=${Lm.toFixed(1)}m`, pm.x, Math.max(11, pm.y - 5)); }
   if(empty){
     ctx.fillStyle = 'rgba(226,232,240,0.82)'; ctx.font = 'bold ' + (interactive ? 12 : 10) + 'px system-ui';
     ctx.fillText('اضغط (▶ بدء المسح) لبناء المجسم 3D لحظياً', W/2, H/2);
@@ -7600,7 +7677,8 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
 window.addEventListener('resize', () => { drawMiniSection(); refreshTomoViews(); });
 
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
-function setTomoMode(m){
+function setTomoMode(m){ mapTo3D(m === '3d'); setMiniMode(m); showTomoMode(m); }
+function showTomoMode(m){
   S.tomoMode = m;
   const b = document.getElementById('tm-mode-tog');
   if(b){
@@ -7615,6 +7693,7 @@ function drawTomoCanvas(){
   const c = document.getElementById('tomoCanvas'); if(!c) return;
   clearTimeout(drawTomoCanvas.t); drawTomoCanvas.t = setTimeout(drawMiniSection, 180); // the section and the map follow what is changed in the studio
   const ib = document.getElementById('tm-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
+  { const f = document.getElementById('tm-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = gridWhole() ? 'none' : ''; } } // a whole square is drawn full already
   if(S.tomoMode === '3d') draw3DOn(c, true); else draw2DSectionOn(c, true);
 }
 
@@ -9469,6 +9548,7 @@ function openModal(id){
       <div class="tomo-bar">
         <button id="tm-mode-tog" onclick="setTomoMode(S.tomoMode==='3d'?'2d':'3d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل بين المجسم ثلاثي الأبعاد والمقطع ثنائي الأبعاد">${S.tomoMode==='3d'?'🧊 مجسم 3D':'📊 مقطع 2D'}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
+        <button id="tm-full" onclick="toggleFullBlock()" class="btn${S.fullBlock?' on':''}">▣ المخطط كامل</button>
         <button id="tm-cal" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const mc=document.getElementById('ms-cal');if(mc)mc.classList.toggle('on',S.calOn);drawTomoCanvas();drawMiniSection();" class="btn ${S.calOn?'on':''}" title="إظهار أو إخفاء خطي القياس X/Z">✛ خطين X/Z</button>
         <button onclick="setCalStart()" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
@@ -13033,7 +13113,7 @@ function _saveDockSize(id, sz){
 function dockApplySize(id){
   const el = dockEl(id), app = document.querySelector('.app');
   if(!el || !app) return;
-  const W = app.offsetWidth, H = app.offsetHeight, T = (dockEl('topHdr')?.offsetHeight || 72) + 6;
+  const W = app.offsetWidth, H = app.offsetHeight, T = (BARS.top() || 72) + 6;
   let sz = _loadDockSizes()[id];
   if(sz && (!isFinite(sz.w) || !isFinite(sz.h) || !isFinite(sz.l) || sz.w < 200 || sz.h < 100)){ _saveDockSize(id, null); sz = null; }
   if(!sz || !W){ el.classList.remove('rz-custom'); el.style.left = ''; el.style.right = ''; el.style.transform = ''; el.style.width = ''; el.style.height = ''; el.style.maxHeight = ''; dockFit(id); return; }
@@ -13181,7 +13261,7 @@ document.addEventListener('pointerdown', e => {
   }
 }, true);
 function dockSync(){
-  const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = dockEl('topHdr').offsetHeight; if(!W) return;
+  const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = BARS.top(); if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
   const entries = Object.entries(DOCK).filter(([, d]) => { const el = dockEl(d.btn); return el && getComputedStyle(el).display !== 'none'; }), pairOverride = {};
   const drVis = dr && dr.offsetParent && dockEl('drawer').classList.contains('closed');
@@ -14516,7 +14596,7 @@ if(window.ResizeObserver){
           nw = rightEdge - nl;
         }
         if(edge === 'b' || edge === 'bl' || edge === 'br'){
-          nh = el.dataset.side === 'bottom' ? Math.max(minH, Math.min(st.t + st.h - dockEl('topHdr').offsetHeight - 6, st.h - dy)) : Math.max(minH, Math.min(st.appH - st.t - 8, st.h + dy));
+          nh = el.dataset.side === 'bottom' ? Math.max(minH, Math.min(st.t + st.h - BARS.top() - 6, st.h - dy)) : Math.max(minH, Math.min(st.appH - st.t - 8, st.h + dy));
         }
         el.style.left = nl + 'px'; el.style.width = nw + 'px'; el.style.height = nh + 'px';
         st.cur = { l: Math.round(nl), w: Math.round(nw), h: Math.round(nh) };
@@ -14539,7 +14619,7 @@ if(window.ResizeObserver){
     b.addEventListener('pointerdown', e => { if(e.button) return; from = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); });
     b.addEventListener('pointermove', e => {
       if(!from || !moved && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 7) return; moved = true; delete d.next;
-      const r = SCR.rect(app), T = dockEl('topHdr').offsetHeight, x = (e.clientX - r.left) / r.z, y = (e.clientY - r.top) / r.z, D = { top:Math.abs(y - T), bottom:Math.abs(r.height - y), left:x, right:r.width - x };
+      const r = SCR.rect(app), T = BARS.top(), x = (e.clientX - r.left) / r.z, y = (e.clientY - r.top) / r.z, D = { top:Math.abs(y - T), bottom:Math.abs(r.height - y), left:x, right:r.width - x };
       d.side = Object.keys(D).reduce((m, k) => D[k] < D[m] ? k : m); d.at = Math.max(0, Math.min(1, d.side === 'top' || d.side === 'bottom' ? x / r.width : (y - T) / (r.height - T))); dockSync();
     });
     const end = () => { if(from && moved) try{ localStorage.setItem('ert_os_dock_v1', JSON.stringify(Object.fromEntries(Object.entries(DOCK).map(([k, v]) => [k, { side:v.side, at:+v.at.toFixed(3), ...(v.next ? { next:1 } : {}) }])))); }catch(_){} from = null; };
@@ -14914,7 +14994,7 @@ window.addEventListener('resize', syncDrawerEdgeBtn);
 // How the screen was left: speciality, map view, size of the drawing. Saved with the session and put back on opening
 function viewState(){
   let want = false, pre = null; try{ want = _entered ? !!S.map3D : _spWantMap3D; pre = _entered ? S.preset : _preset0; }catch(_){}
-  return { preset:pre || null, flipped:!!S.flipped, ug:S.ugStyle, cal:S.calOn !== false, map3D:want, yaw:S.mapYaw || 0, prevOp:S.prevMapOpacity, mini:S.miniFrac || null, det:{ traffic:GM_DETAILS.traffic, transit:GM_DETAILS.transit, bike:GM_DETAILS.bike } };
+  return { preset:pre || null, flipped:!!S.flipped, ug:S.ugStyle, full:!!S.fullBlock, cal:S.calOn !== false, map3D:want, yaw:S.mapYaw || 0, prevOp:S.prevMapOpacity, mini:S.miniFrac || null, det:{ traffic:GM_DETAILS.traffic, transit:GM_DETAILS.transit, bike:GM_DETAILS.bike } };
 }
 const _MAIN_SP_PRESETS = new Set(['gold', 'void', 'water', 'mine']);
 function markPreset(){
@@ -14938,7 +15018,7 @@ function restoreView(v){
   S.flipped = !!v.flipped; S.mapYaw = v.yaw || 0; if(typeof v.prevOp === 'number') S.prevMapOpacity = v.prevOp;
   ['gBtnFlip','gmUg-flip'].forEach(k => document.getElementById(k)?.classList.toggle('on', S.flipped));
   setUndergroundStyle(v.ug === '2d' ? '2d' : '3d');
-  S.calOn = v.cal !== false; document.getElementById('ms-cal')?.classList.toggle('on', S.calOn);
+  S.fullBlock = !!v.full; S.calOn = v.cal !== false; document.getElementById('ms-cal')?.classList.toggle('on', S.calOn);
   S.miniFrac = v.mini > .05 && v.mini < .95 ? v.mini : null;
   if(v.det){ ['traffic','transit','bike'].forEach(k => { GM_DETAILS[k] = !!v.det[k]; }); syncMapDetails(); }
 }
@@ -16524,9 +16604,9 @@ function repScale(x, l, y, w){
 }
 function repSectionImg(T){
   return repFig(700, 500, (x, W, H) => {
-    const l = 56, t = 44, r = 24, b = 70, A = repAxes(x, W, H, l, t, r, b), path = () => shapePath(x, u => l + u * A.gw, v => t + v * A.gh);
+    const l = 56, t = 44, r = 24, b = 70, A = repAxes(x, W, H, l, t, r, b), path = () => shapePath(x, u => l + u * A.gw, v => t + v * A.gh, arrayShape());
     x.save(); path(); x.clip();
-    const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellMeasured(u, v)) continue; x.fillStyle = ertColor(shownRho(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
+    const nx = 170, nz = 80; for(let i = 0; i < nx; i++) for(let k = 0; k < nz; k++){ let u = (i + .5) / nx; const v = (k + .5) / nz; if(S.flipLR) u = 1 - u; if(!isCellRead(u, v)) continue; x.fillStyle = ertColor(shownRho(u, v), 1); x.fillRect(l + i * A.gw / nx, t + k * A.gh / nz, A.gw / nx + .6, A.gh / nz + .6); }
     x.fillStyle = 'rgba(15,23,42,.45)'; repActive().forEach(d => x.fillRect(A.X(d.x) - .9, A.Z(d.z) - .9, 1.8, 1.8)); x.restore();
     path(); x.strokeStyle = REP.ink; x.lineWidth = 1.6; x.stroke();
     S.electrodes.forEach((e, i) => { const px = l + i / Math.max(1, S.count - 1) * A.gw; x.fillStyle = '#047857'; x.beginPath(); x.moveTo(px, t); x.lineTo(px - 3.5, t - 6); x.lineTo(px + 3.5, t - 6); x.fill(); });
@@ -16674,7 +16754,7 @@ function generateQrHtml(url){
 }
 
 function capture3dVolumeImg(){
-  const keep = {}, view = { rotX:.5, rotY:-.62, volSliceZ:1, isoOnly:false, calOn:false }; Object.keys(view).forEach(k => { keep[k] = S[k]; S[k] = view[k]; });
+  const keep = {}, view = { rotX:.5, rotY:-.62, volSliceZ:1, isoOnly:false, calOn:false, fullBlock:false }; Object.keys(view).forEach(k => { keep[k] = S[k]; S[k] = view[k]; });
   try{ const c = document.createElement('canvas'); c._paper = true; c.getBoundingClientRect = () => ({ width:1050, height:640 }); draw3DVolumeOn(c, true); return c.toDataURL('image/png'); }
   catch(_){ return ''; } finally{ Object.assign(S, keep); }
 }
@@ -58838,6 +58918,12 @@ const L10N = (() => {
   Object.assign(EN, {"🔬 مقارنة الأهداف بالبرامج الأصلية": "🔬 Targets compared with the original programs", "التقرير يعرض كل هدف بألوان كل برنامج ويشرحه. ولمقارنة حقيقية: صدّر الملفات، وافتح ملف القراءات في البرنامج الأصلي، واحفظ نتيجته بصيغة XYZ، ثم أضفها هنا.": "The report shows every target in the colours of each program and explains it. For a real comparison: export the files, open the data file in the original program, save its result as XYZ, then add it here.", "📥 أضف نتيجة البرنامج (XYZ)": "📥 Add the result of the program (XYZ)", "لم تُضف نتيجة من برنامج أصلي حتى الآن.": "No result of an original program was added yet.", "الأهداف بألوان كل برنامج أصلي": "Targets in the colours of each original program", "مقارنة الأهداف بالبرامج الأصلية": "Targets compared with the original programs", "البرنامج": "Program", "ماذا يقول اللون عن كل هدف؟": "What does the colour say about each target?", "الألوان والحدود لكل برنامج مطبقة على قراءات هذا المسح. البرامج نفسها لم تُشغَّل هنا، فاتفاقها في هذا الجدول ليس تأكيدًا للهدف.": "The colours and limits of each program are applied to the readings of this survey. The programs themselves were not run here, so their agreement in this table does not confirm a target.", "لا توجد أهداف للمقارنة في هذا المسح.": "This survey has no targets to compare.", "كيف يعمل كل برنامج، وماذا يعني ذلك للهدف؟": "How does each program work, and what does that mean for the target?", "نتائج محسوبة في البرامج الأصلية نفسها": "Results calculated in the original programs themselves", "الهدف": "Target", "يؤكد الهدف": "Confirms the target", "يظهر ضعيفًا": "Shows weakly", "لا يظهر": "Does not show", "خارج ما يغطيه الملف": "Outside the file", "لا يغطيه أي ملف مضاف.": "No added file covers it.", "تؤكده كل النتائج المضافة.": "All added results confirm it.", "تؤكده بعض النتائج فقط: أعد القياس فوقه قبل الاعتماد عليه.": "Only some results confirm it: measure over it again before you rely on it.", "لا تؤكده النتائج المضافة: لا تعتمد عليه.": "The added results do not confirm it: do not rely on it.", "الرقم بعد × هو نسبة مقاومة الهدف إلى الأرض بجانبه في العمق نفسه. يُعد الهدف مؤكدًا عند 1.5 أو أكثر، وهذا حد اخترناه نحن.": "The number after × is the contrast of the target with the ground beside it at the same depth. From 1.5 we call it confirmed; that limit is our own choice.", "لم تُضف نتيجة من برنامج أصلي، فلا نقول هنا إن برنامجًا أكد الهدف أو نفاه. لإضافتها: افتح ملف القراءات المصدّر في البرنامج، واحفظ نتيجته بصيغة XYZ، ثم أضفها من صفحة التقرير.": "No result of an original program was added, so nothing here says that a program confirmed or refused a target. To add one: open the exported data file in the program, save its result as XYZ, then add it on the report page.", "⚠️ لم نجد في الملف جدولًا من ثلاثة أعمدة: المسافة والعمق والمقاومة": "⚠️ No table of three columns was found in the file: distance, depth and resistivity", "⚠️ أُضيف الملف، لكن مسافاته لا تطابق خط المسح الحالي": "⚠️ The file was added, but its distances do not match the present survey line", "✅ أُضيفت النتيجة إلى التقرير": "✅ The result was added to the report", "⚠️ هذا الملف ليس PDF": "⚠️ This file is not a PDF", "✅ حُفظت نسختك على هذا الجهاز": "✅ Your copy is saved on this device", "⚠️ لم نجد النسخة على هذا الجهاز. أضفها مرة أخرى": "⚠️ The copy was not found on this device. Add it again", "من أعلى المقاومات في المسح": "Among the highest resistivities of the survey", "أعلى من المعتاد": "Higher than usual", "في وسط المدى": "In the middle of the range", "أقل من المعتاد": "Lower than usual", "من أقل المقاومات في المسح": "Among the lowest resistivities of the survey", "أبيض": "white", "أسود": "black", "رمادي": "grey", "أحمر داكن": "dark red", "أحمر": "red", "بني": "brown", "برتقالي": "orange", "أصفر": "yellow", "أخضر داكن": "dark green", "أخضر": "green", "سماوي": "cyan", "أزرق داكن": "dark blue", "أزرق": "blue", "بنفسجي": "violet", "بنفسجي داكن": "dark purple", "وردي": "pink", "يعالج القراءات حتى يصل إلى أنعم مقطع يفسرها، فيظهر الهدف بحواف متدرجة وأكبر قليلًا من حقيقته. وفيه خيار Robust يعطي حوافًا حادة، ويناسب الفراغات والجدران.": "Inverts the readings to the smoothest section that explains them, so a target has soft edges and looks a little larger than it is. Its Robust choice gives sharp edges and suits voids and walls.", "الطريقة نفسها لكن في ثلاثة أبعاد، ويحتاج إلى خطوط متوازية. يحدد عرض الهدف بين الخطوط، ولا يفيد مع خط واحد.": "The same method in three dimensions; it needs parallel lines. It finds the width of a target between the lines and is of no use with one line.", "يعالج القراءات ويعطي مقطعًا ناعمًا أو حاد الحواف حسب الإعداد. يفرد ألوانه على مدى كل ملف.": "Inverts the readings to a smooth or sharp section, as set. It spreads its colours over the range of each file.", "يعالج القراءات، ويسمح بإدخال معلومات الآبار والطبقات. أعلى مقاومة فيه وردية وليست حمراء.": "Inverts the readings and accepts what is known from boreholes and layers. Its highest resistivity is pink, not red.", "لا يعالج القراءات، بل يرسم خطوطًا بين النقاط التي تعطيها له. إذا أعطيته القراءات الخام فالعمق ظاهري وليس حقيقيًا.": "Does not invert: it draws contours between the points you give it. With raw readings the depth is apparent, not true.", "مثل Surfer لكن للمجسم: يعرض ولا يعالج. شكل الهدف فيه يتبع المسافة بين الخطوط.": "Like Surfer, for the 3D block: it shows and does not invert. The shape of a target follows the distance between the lines.", "يعالج القراءات على شبكة مثلثات تتبع سطح الأرض، فيناسب الأرض غير المستوية.": "Inverts on a mesh of triangles that follows the ground surface, so it suits uneven ground.", "واجهة سهلة لمعالجة ناعمة، وتستفيد من خطأ كل قراءة إن كان معروفًا.": "An easy window for a smooth inversion; it uses the error of each reading when that is known.", "يعالج في ثلاثة أبعاد ويعرض التوصيلية وليس المقاومة، فألوانه معكوسة: الهدف عالي المقاومة يظهر أزرق.": "Inverts in three dimensions and shows conductivity, not resistivity, so its colours are reversed: a target of high resistivity is blue."});
   Object.assign(OTHER.fr, {"🔬 Targets compared with the original programs": "🔬 Cibles comparées aux programmes d’origine", "The report shows every target in the colours of each program and explains it. For a real comparison: export the files, open the data file in the original program, save its result as XYZ, then add it here.": "Le rapport montre chaque cible dans les couleurs de chaque programme et l’explique. Pour une vraie comparaison : exportez les fichiers, ouvrez le fichier de mesures dans le programme d’origine, enregistrez son résultat en XYZ, puis ajoutez-le ici.", "📥 Add the result of the program (XYZ)": "📥 Ajouter le résultat du programme (XYZ)", "No result of an original program was added yet.": "Aucun résultat d’un programme d’origine n’a encore été ajouté.", "Targets in the colours of each original program": "Cibles dans les couleurs de chaque programme d’origine", "Targets compared with the original programs": "Cibles comparées aux programmes d’origine", "Program": "Programme", "What does the colour say about each target?": "Que dit la couleur de chaque cible ?", "The colours and limits of each program are applied to the readings of this survey. The programs themselves were not run here, so their agreement in this table does not confirm a target.": "Les couleurs et limites de chaque programme sont appliquées aux mesures de ce levé. Les programmes n’ont pas été exécutés ici : leur accord dans ce tableau ne confirme pas une cible.", "This survey has no targets to compare.": "Ce levé n’a pas de cible à comparer.", "How does each program work, and what does that mean for the target?": "Comment travaille chaque programme, et qu’est-ce que cela change pour la cible ?", "Results calculated in the original programs themselves": "Résultats calculés dans les programmes d’origine", "Target": "Cible", "Confirms the target": "Confirme la cible", "Shows weakly": "Apparaît faiblement", "Does not show": "N’apparaît pas", "Outside the file": "Hors du fichier", "No added file covers it.": "Aucun fichier ajouté ne la couvre.", "All added results confirm it.": "Tous les résultats ajoutés la confirment.", "Only some results confirm it: measure over it again before you rely on it.": "Seuls certains résultats la confirment : mesurez de nouveau dessus avant de vous y fier.", "The added results do not confirm it: do not rely on it.": "Les résultats ajoutés ne la confirment pas : ne vous y fiez pas.", "The number after × is the contrast of the target with the ground beside it at the same depth. From 1.5 we call it confirmed; that limit is our own choice.": "Le nombre après × est le contraste de la cible avec le terrain voisin à la même profondeur. À partir de 1.5 nous la disons confirmée ; cette limite est notre choix.", "No result of an original program was added, so nothing here says that a program confirmed or refused a target. To add one: open the exported data file in the program, save its result as XYZ, then add it on the report page.": "Aucun résultat d’un programme d’origine n’a été ajouté : rien ici ne dit qu’un programme a confirmé ou écarté une cible. Pour en ajouter un : ouvrez le fichier exporté dans le programme, enregistrez son résultat en XYZ, puis ajoutez-le sur la page du rapport.", "⚠️ No table of three columns was found in the file: distance, depth and resistivity": "⚠️ Aucun tableau de trois colonnes dans le fichier : distance, profondeur et résistivité", "⚠️ The file was added, but its distances do not match the present survey line": "⚠️ Fichier ajouté, mais ses distances ne correspondent pas au profil actuel", "✅ The result was added to the report": "✅ Le résultat a été ajouté au rapport", "⚠️ This file is not a PDF": "⚠️ Ce fichier n’est pas un PDF", "✅ Your copy is saved on this device": "✅ Votre copie est enregistrée sur cet appareil", "⚠️ The copy was not found on this device. Add it again": "⚠️ Copie introuvable sur cet appareil. Ajoutez-la de nouveau", "Among the highest resistivities of the survey": "Parmi les résistivités les plus fortes du levé", "Higher than usual": "Plus forte que d’habitude", "In the middle of the range": "Au milieu de la plage", "Lower than usual": "Plus faible que d’habitude", "Among the lowest resistivities of the survey": "Parmi les résistivités les plus faibles du levé", "white": "blanc", "black": "noir", "grey": "gris", "dark red": "rouge foncé", "red": "rouge", "brown": "brun", "orange": "orange", "yellow": "jaune", "dark green": "vert foncé", "green": "vert", "cyan": "cyan", "dark blue": "bleu foncé", "blue": "bleu", "violet": "violet", "dark purple": "pourpre foncé", "pink": "rose", "Inverts the readings to the smoothest section that explains them, so a target has soft edges and looks a little larger than it is. Its Robust choice gives sharp edges and suits voids and walls.": "Inverse les mesures jusqu’à la coupe la plus lisse qui les explique : la cible a des bords doux et paraît un peu plus grande. Le choix Robust donne des bords nets et convient aux cavités et aux murs.", "The same method in three dimensions; it needs parallel lines. It finds the width of a target between the lines and is of no use with one line.": "La même méthode en trois dimensions ; il faut des profils parallèles. Elle trouve la largeur d’une cible entre les profils et ne sert à rien avec un seul.", "Inverts the readings to a smooth or sharp section, as set. It spreads its colours over the range of each file.": "Inverse les mesures en une coupe lisse ou nette, selon le réglage. Étale ses couleurs sur la plage de chaque fichier.", "Inverts the readings and accepts what is known from boreholes and layers. Its highest resistivity is pink, not red.": "Inverse les mesures et accepte les données de forages et de couches. La résistivité la plus forte y est rose, pas rouge.", "Does not invert: it draws contours between the points you give it. With raw readings the depth is apparent, not true.": "N’inverse pas : il trace des courbes entre les points fournis. Avec les mesures brutes, la profondeur est apparente, pas réelle.", "Like Surfer, for the 3D block: it shows and does not invert. The shape of a target follows the distance between the lines.": "Comme Surfer, pour le bloc 3D : il montre et n’inverse pas. La forme d’une cible dépend de la distance entre les profils.", "Inverts on a mesh of triangles that follows the ground surface, so it suits uneven ground.": "Inverse sur un maillage de triangles qui suit la surface : convient aux terrains accidentés.", "An easy window for a smooth inversion; it uses the error of each reading when that is known.": "Une interface simple pour une inversion lisse ; elle utilise l’erreur de chaque mesure si elle est connue.", "Inverts in three dimensions and shows conductivity, not resistivity, so its colours are reversed: a target of high resistivity is blue.": "Inverse en trois dimensions et montre la conductivité, pas la résistivité : ses couleurs sont inversées, une cible résistante est bleue."});
   Object.assign(OTHER.es, {"🔬 Targets compared with the original programs": "🔬 Objetivos comparados con los programas originales", "The report shows every target in the colours of each program and explains it. For a real comparison: export the files, open the data file in the original program, save its result as XYZ, then add it here.": "El informe muestra cada objetivo con los colores de cada programa y lo explica. Para una comparación real: exporte los archivos, abra el de lecturas en el programa original, guarde su resultado como XYZ y añádalo aquí.", "📥 Add the result of the program (XYZ)": "📥 Añadir el resultado del programa (XYZ)", "No result of an original program was added yet.": "Aún no se ha añadido ningún resultado de un programa original.", "Targets in the colours of each original program": "Objetivos con los colores de cada programa original", "Targets compared with the original programs": "Objetivos comparados con los programas originales", "Program": "Programa", "What does the colour say about each target?": "¿Qué dice el color de cada objetivo?", "The colours and limits of each program are applied to the readings of this survey. The programs themselves were not run here, so their agreement in this table does not confirm a target.": "Los colores y límites de cada programa se aplican a las lecturas de este levantamiento. Los programas no se ejecutaron aquí, así que su acuerdo en esta tabla no confirma un objetivo.", "This survey has no targets to compare.": "Este levantamiento no tiene objetivos que comparar.", "How does each program work, and what does that mean for the target?": "¿Cómo trabaja cada programa y qué significa para el objetivo?", "Results calculated in the original programs themselves": "Resultados calculados en los propios programas originales", "Target": "Objetivo", "Confirms the target": "Confirma el objetivo", "Shows weakly": "Aparece débil", "Does not show": "No aparece", "Outside the file": "Fuera del archivo", "No added file covers it.": "Ningún archivo añadido lo cubre.", "All added results confirm it.": "Todos los resultados añadidos lo confirman.", "Only some results confirm it: measure over it again before you rely on it.": "Solo algunos resultados lo confirman: mida otra vez encima antes de confiar en él.", "The added results do not confirm it: do not rely on it.": "Los resultados añadidos no lo confirman: no confíe en él.", "The number after × is the contrast of the target with the ground beside it at the same depth. From 1.5 we call it confirmed; that limit is our own choice.": "El número tras × es el contraste del objetivo con el terreno vecino a la misma profundidad. Desde 1.5 lo damos por confirmado; ese límite es elección nuestra.", "No result of an original program was added, so nothing here says that a program confirmed or refused a target. To add one: open the exported data file in the program, save its result as XYZ, then add it on the report page.": "No se añadió ningún resultado de un programa original, así que aquí no se dice que un programa confirmara o descartara un objetivo. Para añadirlo: abra el archivo exportado en el programa, guarde su resultado como XYZ y añádalo en la página del informe.", "⚠️ No table of three columns was found in the file: distance, depth and resistivity": "⚠️ No hay en el archivo una tabla de tres columnas: distancia, profundidad y resistividad", "⚠️ The file was added, but its distances do not match the present survey line": "⚠️ Archivo añadido, pero sus distancias no coinciden con la línea actual", "✅ The result was added to the report": "✅ El resultado se añadió al informe", "⚠️ This file is not a PDF": "⚠️ Este archivo no es un PDF", "✅ Your copy is saved on this device": "✅ Su copia se guardó en este equipo", "⚠️ The copy was not found on this device. Add it again": "⚠️ No se encontró la copia en este equipo. Añádala de nuevo", "Among the highest resistivities of the survey": "Entre las resistividades más altas del levantamiento", "Higher than usual": "Más alta de lo habitual", "In the middle of the range": "En el centro del rango", "Lower than usual": "Más baja de lo habitual", "Among the lowest resistivities of the survey": "Entre las resistividades más bajas del levantamiento", "white": "blanco", "black": "negro", "grey": "gris", "dark red": "rojo oscuro", "red": "rojo", "brown": "marrón", "orange": "naranja", "yellow": "amarillo", "dark green": "verde oscuro", "green": "verde", "cyan": "cian", "dark blue": "azul oscuro", "blue": "azul", "violet": "violeta", "dark purple": "púrpura oscuro", "pink": "rosa", "Inverts the readings to the smoothest section that explains them, so a target has soft edges and looks a little larger than it is. Its Robust choice gives sharp edges and suits voids and walls.": "Invierte las lecturas hasta la sección más suave que las explica: el objetivo tiene bordes suaves y parece algo mayor. La opción Robust da bordes nítidos y conviene a huecos y muros.", "The same method in three dimensions; it needs parallel lines. It finds the width of a target between the lines and is of no use with one line.": "El mismo método en tres dimensiones; necesita líneas paralelas. Halla el ancho del objetivo entre líneas y no sirve con una sola.", "Inverts the readings to a smooth or sharp section, as set. It spreads its colours over the range of each file.": "Invierte las lecturas a una sección suave o nítida, según el ajuste. Reparte sus colores sobre el rango de cada archivo.", "Inverts the readings and accepts what is known from boreholes and layers. Its highest resistivity is pink, not red.": "Invierte las lecturas y admite datos de sondeos y capas. Su resistividad más alta es rosa, no roja.", "Does not invert: it draws contours between the points you give it. With raw readings the depth is apparent, not true.": "No invierte: dibuja curvas entre los puntos que se le dan. Con lecturas sin procesar la profundidad es aparente, no real.", "Like Surfer, for the 3D block: it shows and does not invert. The shape of a target follows the distance between the lines.": "Como Surfer, para el bloque 3D: muestra y no invierte. La forma del objetivo depende de la distancia entre líneas.", "Inverts on a mesh of triangles that follows the ground surface, so it suits uneven ground.": "Invierte en una malla de triángulos que sigue la superficie: conviene a terrenos irregulares.", "An easy window for a smooth inversion; it uses the error of each reading when that is known.": "Una interfaz sencilla para una inversión suave; usa el error de cada lectura si se conoce.", "Inverts in three dimensions and shows conductivity, not resistivity, so its colours are reversed: a target of high resistivity is blue.": "Invierte en tres dimensiones y muestra conductividad, no resistividad: sus colores están invertidos y un objetivo resistivo es azul."});
+  // Bars that hide
+  Object.assign(EN, {"إخفاء الشرائط تلقائيًا": "Hide the bars automatically", "الشرائط العلوية والوسطى والسفلية تختفي ويبقى منها خط رفيع. قف عليه بالماوس يظهر الشريط.": "The top, middle and bottom bars hide and leave a thin line. Rest the mouse on it to show the bar."}); Object.entries({"fr": ["Masquer les barres automatiquement", "Les barres du haut, du milieu et du bas se cachent et laissent un trait fin. Placez la souris dessus pour afficher la barre."], "es": ["Ocultar las barras automáticamente", "Las barras superior, central e inferior se ocultan y dejan una línea fina. Coloque el ratón sobre ella para mostrar la barra."], "de": ["Leisten automatisch ausblenden", "Die oberen, mittleren und unteren Leisten verschwinden bis auf eine dünne Linie. Zeigen Sie mit der Maus darauf, um die Leiste einzublenden."], "tr": ["Çubukları otomatik gizle", "Üst, orta ve alt çubuklar gizlenir ve ince bir çizgi kalır. Çubuğu göstermek için fareyi çizginin üzerine getirin."], "ru": ["Скрывать панели автоматически", "Верхняя, средние и нижняя панели скрываются, остаётся тонкая линия. Наведите на неё мышь, чтобы показать панель."], "zh": ["自动隐藏工具栏", "顶部、中部和底部的工具栏会隐藏，只留一条细线。将鼠标移到线上即可显示。"], "ja": ["バーを自動的に隠す", "上部・中央・下部のバーが隠れ、細い線だけが残ります。線にマウスを合わせるとバーが表示されます。"], "ko": ["막대 자동 숨기기", "위, 가운데, 아래 막대가 숨겨지고 가는 선만 남습니다. 선 위에 마우스를 올리면 막대가 나타납니다."], "pt": ["Ocultar as barras automaticamente", "As barras superior, do meio e inferior se ocultam e deixam uma linha fina. Passe o mouse sobre ela para mostrar a barra."], "it": ["Nascondi le barre automaticamente", "Le barre in alto, al centro e in basso si nascondono e lasciano una linea sottile. Porta il mouse sulla linea per mostrare la barra."], "nl": ["Balken automatisch verbergen", "De bovenste, middelste en onderste balken verdwijnen en laten een dunne lijn over. Houd de muis erop om de balk te tonen."], "pl": ["Automatycznie ukrywaj paski", "Górny, środkowe i dolny pasek chowają się i zostaje cienka linia. Najedź na nią myszą, aby pokazać pasek."], "id": ["Sembunyikan bilah otomatis", "Bilah atas, tengah, dan bawah tersembunyi dan menyisakan garis tipis. Arahkan mouse ke garis itu untuk menampilkan bilah."], "uk": ["Приховувати панелі автоматично", "Верхня, середні й нижня панелі ховаються, лишається тонка лінія. Наведіть на неї мишу, щоб показати панель."], "vi": ["Tự động ẩn các thanh", "Các thanh trên, giữa và dưới sẽ ẩn, chỉ còn một đường mảnh. Đưa chuột lên đường đó để hiện thanh."], "el": ["Αυτόματη απόκρυψη των γραμμών", "Οι επάνω, μεσαίες και κάτω γραμμές κρύβονται και μένει μια λεπτή γραμμή. Τοποθετήστε το ποντίκι πάνω της για να εμφανιστούν."], "hi": ["पट्टियाँ अपने आप छिपाएँ", "ऊपर, बीच और नीचे की पट्टियाँ छिप जाती हैं और एक पतली रेखा बचती है। पट्टी दिखाने के लिए माउस उस पर रखें।"], "th": ["ซ่อนแถบอัตโนมัติ", "แถบบน กลาง และล่างจะซ่อนและเหลือเพียงเส้นบาง วางเมาส์บนเส้นเพื่อแสดงแถบ"], "fa": ["پنهان کردن خودکار نوارها", "نوارهای بالا، میانی و پایین پنهان می‌شوند و خطی باریک می‌ماند. ماوس را روی آن نگه دارید تا نوار ظاهر شود."], "ur": ["پٹیاں خودکار طور پر چھپائیں", "اوپر، درمیان اور نیچے کی پٹیاں چھپ جاتی ہیں اور ایک باریک لکیر رہ جاتی ہے۔ پٹی دکھانے کے لیے ماؤس اس پر رکھیں۔"]}).forEach(([l, v]) => { if(OTHER[l]) Object.assign(OTHER[l], {"Hide the bars automatically": v[0], "The top, middle and bottom bars hide and leave a thin line. Rest the mouse on it to show the bar.": v[1]}); });
+  // Full block
+  Object.assign(EN, {"الطول (م)": "Length (m)", "عرض الرسم (م)": "Drawn width (m)"}); Object.entries({"fr": ["Longueur (m)", "Largeur du dessin (m)", "Profondeur (m)"], "es": ["Longitud (m)", "Ancho del dibujo (m)", "Profundidad (m)"], "de": ["Länge (m)", "Breite der Zeichnung (m)", "Tiefe (m)"], "tr": ["Uzunluk (m)", "Çizim genişliği (m)", "Derinlik (m)"], "ru": ["Длина (м)", "Ширина рисунка (м)", "Глубина (м)"], "zh": ["长度 (m)", "图形宽度 (m)", "深度 (m)"], "ja": ["長さ (m)", "図の幅 (m)", "深度 (m)"], "ko": ["길이 (m)", "그림 너비 (m)", "깊이 (m)"], "pt": ["Comprimento (m)", "Largura do desenho (m)", "Profundidade (m)"], "it": ["Lunghezza (m)", "Larghezza del disegno (m)", "Profondità (m)"], "nl": ["Lengte (m)", "Breedte van de tekening (m)", "Diepte (m)"], "pl": ["Długość (m)", "Szerokość rysunku (m)", "Głębokość (m)"], "id": ["Panjang (m)", "Lebar gambar (m)", "Kedalaman (m)"], "uk": ["Довжина (м)", "Ширина рисунка (м)", "Глибина (м)"], "vi": ["Chiều dài (m)", "Chiều rộng hình vẽ (m)", "Độ sâu (m)"], "el": ["Μήκος (m)", "Πλάτος σχεδίου (m)", "Βάθος (m)"], "hi": ["लंबाई (m)", "चित्र की चौड़ाई (m)", "गहराई (m)"], "th": ["ความยาว (m)", "ความกว้างของภาพ (m)", "ความลึก (m)"], "fa": ["طول (m)", "عرض ترسیم (m)", "عمق (m)"], "ur": ["لمبائی (m)", "خاکے کی چوڑائی (m)", "گہرائی (m)"]}).forEach(([l, v]) => { if(OTHER[l]) ["Length (m)", "Drawn width (m)", "Depth (m)"].forEach((k, i) => { if(!OTHER[l][k]) OTHER[l][k] = v[i]; }); });
+  Object.assign(EN, {"▣ المخطط كامل": "▣ Full block", "خارج الخط المتقطع: تقدير بلا قراءات": "Outside the dashed line: estimate, no readings"});
+  Object.entries({"fr": ["▣ Bloc complet", "Hors du trait pointillé : estimation, sans mesures"], "es": ["▣ Bloque completo", "Fuera de la línea discontinua: estimación, sin lecturas"], "de": ["▣ Ganzer Block", "Außerhalb der gestrichelten Linie: Schätzung, keine Messwerte"], "tr": ["▣ Tam blok", "Kesikli çizginin dışı: tahmin, okuma yok"], "ru": ["▣ Полный блок", "За пунктиром: оценка, измерений нет"], "zh": ["▣ 完整图形", "虚线以外：估计值，无读数"], "ja": ["▣ 全体表示", "破線の外側：推定値、測定値なし"], "ko": ["▣ 전체 블록", "점선 바깥: 추정값, 측정값 없음"], "pt": ["▣ Bloco completo", "Fora da linha tracejada: estimativa, sem leituras"], "it": ["▣ Blocco intero", "Fuori dalla linea tratteggiata: stima, senza letture"], "nl": ["▣ Volledig blok", "Buiten de stippellijn: schatting, geen metingen"], "pl": ["▣ Pełny blok", "Poza linią przerywaną: oszacowanie, brak odczytów"], "id": ["▣ Blok penuh", "Di luar garis putus-putus: perkiraan, tanpa bacaan"], "uk": ["▣ Повний блок", "За пунктиром: оцінка, вимірювань немає"], "vi": ["▣ Khối đầy đủ", "Ngoài đường nét đứt: ước tính, không có số đo"], "el": ["▣ Πλήρες μπλοκ", "Έξω από τη διακεκομμένη γραμμή: εκτίμηση, χωρίς μετρήσεις"], "hi": ["▣ पूरा ब्लॉक", "डैश रेखा के बाहर: अनुमान, कोई रीडिंग नहीं"], "th": ["▣ บล็อกเต็ม", "นอกเส้นประ: ค่าประมาณ ไม่มีค่าที่วัด"], "fa": ["▣ بلوک کامل", "بیرون خط‌چین: برآورد، بدون قرائت"], "ur": ["▣ مکمل بلاک", "نقطہ دار لکیر سے باہر: اندازہ، کوئی ریڈنگ نہیں"]}).forEach(([l, v]) => { if(OTHER[l]) Object.assign(OTHER[l], {"▣ Full block": v[0], "Outside the dashed line: estimate, no readings": v[1]}); });
   // External GPS receivers
   Object.assign(EN, {"خط العرض:": "Latitude:", "خط الطول:": "Longitude:", "غير متصل": "Not connected", "الارتفاع:": "Altitude:", "يدوي": "Manual"}); Object.assign(OTHER.fr, {"Latitude:": "Latitude :", "Longitude:": "Longitude :", "Not connected": "Non connecté", "Altitude:": "Altitude :", "Manual": "Manuel"}); Object.assign(OTHER.es, {"Latitude:": "Latitud:", "Longitude:": "Longitud:", "Not connected": "No conectado", "Altitude:": "Altitud:", "Manual": "Manual"});
   Object.assign(EN, {"تجربة كل السرعات":"Try every speed"}); Object.assign(OTHER.fr, {"Try every speed":"Essayer toutes les vitesses"}); Object.assign(OTHER.es, {"Try every speed":"Probar todas las velocidades"});
