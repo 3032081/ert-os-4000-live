@@ -6127,7 +6127,7 @@ const _mcuFieldAt = (xN, zN) => {
   const v1 = g[row1 + ix] + (g[row1 + ix + 1] - g[row1 + ix]) * tx;
   return v0 + (v1 - v0) * tz;
 };
-const _hasMcuData = () => (S.scanIdx > 0 && S.readings.length > 0 && S.readings.some(r => r && r.src));
+const _hasMcuData = () => ((typeof window.getOpMode !== 'function' || window.getOpMode() !== 'simulation') && S.scanIdx > 0 && S.readings.length > 0 && S.readings.some(r => r && r.src));
 const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : (_hasMcuData() ? _mcuFieldAt(xN, zN) : evalSubsurface(xN, zN));
 const isOddRho = (rho, zN) => REAL.cur() ? REAL.odd(rho, zN) : rho > 1200 || rho < 35;
 const rhoTx = (v, d = 0) => isNaN(v) ? '—' : v.toFixed(d);
@@ -16012,7 +16012,17 @@ window.setOpMode = mode => {
   } else if(m === 'operational'){
     setStatus('🏭 نظام التشغيل الكامل مفعّل — ميكروكنترولر متصل');
   } else {
-    setStatus('🧪 تم التبديل إلى نظام المحاكاة (Simulation)');
+    window._mcuScanActive = false; window._mcuWaiting = false;
+    if(window._mcuReadIv){ clearTimeout(window._mcuReadIv); clearInterval(window._mcuReadIv); window._mcuReadIv = null; }
+    if(Array.isArray(S.readings)) S.readings.forEach(r => { if(r) delete r.src; });
+    window._benchRev = (window._benchRev || 0) + 1;
+    try{ window.MCU_HUB?.resetBenchMap?.(); }catch(_){}
+    if(typeof rebuildSurvey === 'function') rebuildSurvey(false);
+    try{ if(typeof updateQualityBar === 'function') updateQualityBar(); }catch(_){}
+    try{ if(typeof drawAllMapLayers === 'function') drawAllMapLayers(); }catch(_){}
+    try{ if(typeof drawMiniSection === 'function') drawMiniSection(); }catch(_){}
+    try{ if(typeof refreshTomoViews === 'function') refreshTomoViews(); }catch(_){}
+    setStatus('🧪 تم التبديل إلى نظام المحاكاة (Simulation) — الشكل والمنحنيات متطابقة من نفس النموذج');
   }
   if(S.openModalId === 'settings' && (S.settingsPage || 'home') === 'home'){
     openModal('settings');
