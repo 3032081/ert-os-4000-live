@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         boot()
 
         palettes = p.evaluate("Object.keys(COLOR_PALS)")
-        assert len(palettes) == 14, palettes
+        assert len(palettes) == 17, palettes
         signatures = set()
         for palette in palettes:
             for count in (5, 12, 32, 64):
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
                     assert min(abs(a[1]-b[0]),abs(a[0]-b[1])) < .1, (palette,count,a,b)
                     assert a[2][-1] == b[2][0], (palette,count,a,b)
                 signatures.add(str(rows[0][2:])+str([r[2] for r in rows]))
-        assert len(signatures) == 4 * (len(palettes) - 1) # Surfer and Voxler share the six colours of Rainbow.clr
+        assert len(signatures) == 4 * (len(palettes) - 2) # Voxler is as Surfer, RES3DINV as RES2DINV
         for work, rho, word in [('gold',3000,'ذهب'),('gold',1600,'كوارتز'),
                                 ('mine',10,'كبريتيدات'),('void',1800,'فراغ'),('water',20,'مياه')]:
             label, titles = p.evaluate("""([w,r])=>{
