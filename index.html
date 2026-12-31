@@ -6063,7 +6063,22 @@ const REAL = (() => {
   return { fits, cur, source, begin, sync, done, at, beside, odd, targets, marks, caption, set, card, words, NOTE, WEAK, WAIT, isOn:() => on, use:v => { on = !!v; } }; // use = for this page only, not kept
 })();
 // Resistivity that the drawings show at a place of the section
-const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : evalSubsurface(xN, zN);
+const _mcuFieldAt = (xN, zN) => {
+  const rs = S.readings, n = Math.min(S.scanIdx || 0, rs.length);
+  if(!n) return 100;
+  let sw = 0, sl = 0;
+  for(let i = 0; i < n; i++){
+    const r = rs[i];
+    if(!r || !r.src || !isFinite(r.rho) || r.rho <= 0) continue;
+    const dx = xN - (r.xN != null ? r.xN : 0.5);
+    const dz = (zN - (r.zN != null ? r.zN : 0.5)) * 1.4;
+    const w = 1 / (dx * dx + dz * dz + 0.012);
+    sw += w; sl += w * Math.log10(Math.max(0.5, r.rho));
+  }
+  return sw > 0 ? Math.pow(10, sl / sw) : 100;
+};
+const _hasMcuData = () => (S.scanIdx > 0 && S.readings.length > 0 && !!S.readings[0]?.src);
+const shownRho = (xN, zN) => REAL.cur() ? REAL.at(xN, zN) : (_hasMcuData() ? _mcuFieldAt(xN, zN) : evalSubsurface(xN, zN));
 const isOddRho = (rho, zN) => REAL.cur() ? REAL.odd(rho, zN) : rho > 1200 || rho < 35;
 const rhoTx = (v, d = 0) => isNaN(v) ? '—' : v.toFixed(d);
 const pctTx = (v, d) => isNaN(v) ? '—' : v.toFixed(d) + '%'; // the misfit is not known before the section is calculated
@@ -6699,7 +6714,7 @@ function revealFrac(){
 }
 // 3D field: along-line x, across-line y (-0.5..0.5), depth z
 function evalVolume(xN, yN, zN){
-  const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
+  const bg = REAL.cur() ? REAL.beside(zN) : (_hasMcuData() ? shownRho(0.5, zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145));
   const r = shownRho(xN, zN);
   return bg + (r - bg) * Math.exp(-Math.pow(yN / 0.3, 2));
 }
@@ -6990,7 +7005,7 @@ function draw3DVolumeOn(c, interactive){
   if(!S.isoOnly){
     // True tomographic cross-section sampler (vivid contrast, no squishing!)
     const sampleBlockRho = (key, xN, yN, zN) => {
-      const bg = REAL.cur() ? REAL.beside(zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145);
+      const bg = REAL.cur() ? REAL.beside(zN) : (_hasMcuData() ? shownRho(0.5, zN) : (S.scen === 'water') ? (280 + zN*240) : (65 + zN*145));
       if(key === 'front' || key === 'back'){
         const r = shownRho(xN, zN);
         const w = key === 'back' ? 0.98 : (0.70 + 0.30 * Math.exp(-Math.pow(yN / 0.55, 2)));
@@ -17364,13 +17379,19 @@ const MCU_HUB = (() => {
           r.rho = rhoA; r.K = K; r.iMa = I_mA; r.dvMv = dV_mV; r.a = a; r.b = b; r.m = m; r.n = n; r.src = tag;
           if(step + 1 > S.scanIdx) S.scanIdx = Math.min(S.readings.length, step + 1);
         }
+        S.pulseAccumMs = (S.pulseAccumMs || 0) + Math.max(200, S.tonMs || 500);
+        const qt = document.getElementById('quadTxt'), lr = document.getElementById('liveRho'), lz = document.getElementById('liveZ');
+        if(qt) qt.textContent = `${arr} A:${a} B:${b||'∞'} M:${m} N:${n||'∞'}`;
+        if(lr) lr.textContent = rhoA.toFixed(1);
+        if(lz && S.readings[step] && S.readings[step].z != null && typeof fmtD === 'function') lz.textContent = fmtD(S.readings[step].z);
+        try{ if(typeof SND !== 'undefined' && SND.fx && SND.fx.elecStep) SND.fx.elecStep(false, Math.max(1, a), Math.max(1, Math.abs(b - a) || 1)); }catch(_){}
         if(typeof updateQualityBar === 'function') updateQualityBar();
         if(typeof drawAllMapLayers === 'function') drawAllMapLayers();
         if(typeof drawMiniSection === 'function') drawMiniSection();
         if(typeof refreshTomoViews === 'function') refreshTomoViews();
       }
     }catch(_){}
-    setStatus(`📡 قراءة حية #${step} [${tag}] • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
+    setStatus(`📡 قراءة حية ${step+1}/${(typeof S!=='undefined'&&S.readings)?S.readings.length:0} [${tag}] • ${arr} • ρa=${rhoA.toFixed(1)} Ω·m • I=${I_mA.toFixed(1)}mA`);
   }
   // With compatibility on (settings page «توافق الميكروكنترولر») a device counts as connected only after it sends the serial number kept there
   const snOk = () => COMPAT.allows(state.mcuSn);
