@@ -17239,6 +17239,8 @@ const MCU_HUB = (() => {
   const _safe = s => typeof cleanTxt === 'function' ? cleanTxt(String(s ?? '')) : String(s ?? '').replace(/[<>&"]/g, '');
   const READ_ONLY = ['IDENT?', 'PING', 'STATUS?', 'VERSION?', 'ARRAYS?', 'READ?', 'MODBUS_SCAN'];
   const _hex4 = n => (typeof n === 'number' && !isNaN(n)) ? ('0x' + n.toString(16).toUpperCase().padStart(4, '0')) : '—';
+  const _pubDevLabel = d => (d && d.simulated) ? 'ERT-4000 (محاكاة)' : 'وحدة جهاز ERT-4000';
+  const _pubModeLabel = m => ({ all:'بحث شامل', usb:'USB', rs232:'RS232', rs485:'RS485', can:'CAN', fiber:'Fiber Optic', ble:'Bluetooth', wifi:'Wi-Fi', eth:'Ethernet', remote:'Cloud/WSS', extra:'ملحق خارجي' }[m] || String(m||'USB').toUpperCase());
   const _nowT = () => new Date().toLocaleTimeString('en-GB', { hour12:false });
 
   function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(_){} }
@@ -17488,10 +17490,10 @@ const MCU_HUB = (() => {
     dev.framing = dev.framing || drv.framing || '8N1';
     dev.installedAt = new Date().toISOString();
 
-    addLog('SCAN', `تم اكتشاف ميكروكنترولر: ${dev.name} [${(dev.mode||'usb').toUpperCase()}] VID=${_hex4(dev.vid)} PID=${_hex4(dev.pid)}`);
+    addLog('SCAN', `تم اكتشاف وحدة جهاز عبر قناة: ${_pubModeLabel(dev.mode)}`);
     await wait(160);
     state.progress = 32; state.stepIdx = 1; refreshModalIfOpen();
-    addLog('DRV', `مطابقة الشريحة والتعريف: ${dev.chip} → ${dev.winDrv}`);
+    addLog('DRV', `تهيئة قناة الاتصال: ${_pubModeLabel(dev.mode)} • ${cfg.baud||115200} bps`);
     await wait(180);
     state.progress = 58; state.stepIdx = 2; refreshModalIfOpen();
 
@@ -17518,7 +17520,7 @@ const MCU_HUB = (() => {
     dev.id = key;
     installed = [dev, ...installed.filter(x => x.id !== key)].slice(0, 24);
     saveInstalled();
-    addLog('DRV', `تم حفظ بيانات الجهاز في البرنامج (${dev.framing}). تعريف ويندوز لا يتغير من هنا`);
+    addLog('DRV', `تم حفظ إعدادات الاتصال (${cfg.baud||115200} bps • ${dev.framing||'8N1'})`);
     if(cfg.autoInstallWinScript && !dev.simulated){
       downloadWindowsAutoDriverPack(dev);
     }
@@ -18140,8 +18142,8 @@ const MCU_HUB = (() => {
         <div class="grid2" style="gap:8px">
           <label style="font-size:11px;color:#cbd5e1">نوع اتصال البلوتوث:
             <select onchange="MCU_HUB.updateCfg('bleMode',this.value)" style="width:100%;margin-top:4px">
-              <option value="gatt" ${cfg.bleMode==='gatt'?'selected':''}>Bluetooth Low Energy (BLE 4.x/5.x — ESP32 / HM-10 / Nordic)</option>
-              <option value="spp" ${cfg.bleMode==='spp'?'selected':''}>Bluetooth Classic SPP (منفذ COM افتراضي — HC-05 / HC-06)</option>
+              <option value="gatt" ${cfg.bleMode==='gatt'?'selected':''}>Bluetooth Low Energy (BLE 4.x/5.x)</option>
+              <option value="spp" ${cfg.bleMode==='spp'?'selected':''}>Bluetooth Classic SPP (منفذ COM افتراضي)</option>
             </select>
           </label>
           <div style="font-size:11px;color:#cbd5e1;display:flex;align-items:flex-end;padding-bottom:4px">يدعم الاكتشاف المباشر للأجهزة القريبة والربط التلقائي بخدمات UART GATT</div>
@@ -18217,7 +18219,7 @@ const MCU_HUB = (() => {
     const isBusy = state.status === 'scanning' || state.status === 'installing';
     const statusColor = isConn && !isLive() ? '#fbbf24' : isConn ? '#4ade80' : (isBusy ? '#fbbf24' : '#f87171');
     const statusTxt = isConn
-      ? `${state.isSimulated ? '🧪 محاكاة:' : isLive() ? '● متصل:' : '● المنفذ مفتوح — لا يوجد رد من الجهاز:'} ${_safe(state.activeDevice.name)}`
+      ? `${state.isSimulated ? '🧪 محاكاة:' : isLive() ? '● متصل:' : '● المنفذ مفتوح — لا يوجد رد من الجهاز:'} ${_pubDevLabel(state.activeDevice)}${state.mcuSn ? ' • ' + _safe(state.mcuSn) : ''}`
       : (state.status === 'installing' ? '⏳ جاري فتح الاتصال...'
         : (state.status === 'scanning' ? '🔍 جاري البحث في منافذ وأنظمة الاتصال...' : '○ غير متصل بميكروكنترولر حالياً'));
 
@@ -18235,8 +18237,8 @@ const MCU_HUB = (() => {
       <div class="card-h"><span>📡 الأجهزة المكتشفة (${state.discovered.length})</span><span style="font-size:10.5px;color:#86efac">اضغط للاتصال</span></div>
       ${state.discovered.map((d, idx) => `<div class="mcu-dev-row">
         <div>
-          <b style="color:#fef08a;font-size:12px">${_safe(d.name)}</b>
-          <div class="mono" style="font-size:10px;color:#7dd3fc">${(d.mode||'usb').toUpperCase()} • VID:${_hex4(d.vid)} PID:${_hex4(d.pid)} • ${_safe(d.winDrv||'Auto Driver')}</div>
+          <b style="color:#fef08a;font-size:12px">${_pubDevLabel(d)} #${idx+1}</b>
+          <div class="mono" style="font-size:10px;color:#7dd3fc">${_pubModeLabel(d.mode)} • ${cfg.baud||115200} bps • ${_safe(d.framing||'8N1')}</div>
         </div>
         <div class="row" style="gap:5px">
           <button type="button" onclick="MCU_HUB.connectDiscovered(${idx})" class="btn btn-green" style="min-height:32px;font-size:11px">⚡ اتصال</button>
@@ -18250,8 +18252,8 @@ const MCU_HUB = (() => {
       <div style="display:flex;flex-direction:column;gap:5px;max-height:140px;overflow:auto">
         ${installed.map((d, idx) => `<div class="mcu-dev-row" style="border-color:rgba(74,222,128,.25)">
           <div>
-            <b style="color:#e2e8f0;font-size:11.5px">${_safe(d.name)}</b>
-            <div class="mono" style="font-size:10px;color:#94a3b8">${(d.mode||'usb').toUpperCase()} • ${_safe(d.chip||'')} • ${_safe(d.winDrv||'')}</div>
+            <b style="color:#e2e8f0;font-size:11.5px">${_pubDevLabel(d)}</b>
+            <div class="mono" style="font-size:10px;color:#94a3b8">${_pubModeLabel(d.mode)} • ${_safe(d.framing||'8N1')}</div>
           </div>
           <div class="row" style="gap:5px">
             <button type="button" onclick="MCU_HUB.downloadWindowsAutoDriverPack(MCU_HUB.getInstalled(${idx}))" class="btn btn-sky" style="min-height:28px;padding:2px 8px;font-size:10.5px">📥 مساعد التعريف</button>
@@ -18265,7 +18267,7 @@ const MCU_HUB = (() => {
       <div class="mcu-hero">
         <div style="flex:1 1 280px">
           <div style="font-size:13px;font-weight:800;color:${statusColor}">${statusTxt}</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:3px">يتعرف على شرائح CH340 و CP210x و FTDI و STM32 و ESP32 و Arduino و RP2040. للقراءة والفحص فقط.</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:3px">يعرض سريال الجهاز وقناة الاتصال والسرعة وبيانات الجلسة فقط.</div>
         </div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button type="button" onclick="MCU_HUB.startSearch(null,false)" class="btn btn-gold" style="min-height:42px;padding:6px 14px;font-size:13px" ${isBusy?'disabled':''}>🔍 بحث عن الميكروكنترولر</button>
@@ -18295,11 +18297,12 @@ const MCU_HUB = (() => {
           <span id="mcuCounters" class="mono" style="font-size:10.5px;color:#7dd3fc">TX: ${state.txCount} | RX: ${state.rxCount}${state.latencyMs!=null?' | Ping: '+state.latencyMs+'ms':''}</span>
         </div>
         <div class="grid2" style="gap:6px;font-size:11px;color:#cbd5e1">
-          <div>الشريحة: <b style="color:#fef08a">${_safe(state.activeDevice.chip||'—')}</b></div>
-          <div>تعريف ويندوز المناسب: <b style="color:#86efac">${_safe(state.activeDevice.winDrv||'—')}</b></div>
-          <div>وضع الاتصال: <b class="mono" style="color:#7dd3fc">${(state.activeDevice.mode||'').toUpperCase()} (${_safe(state.activeDevice.framing||'')})</b></div>
-          <div>سيريال الميكروكنترولر: <b class="mono" data-raw style="color:#fde047">${_safe(state.mcuSn || '—')}</b></div>
-          <div>معرّف USB (VID/PID): <b class="mono" style="color:#fde047">${_hex4(state.activeDevice.vid)} / ${_hex4(state.activeDevice.pid)}</b></div>
+          <div>سيريال الجهاز: <b class="mono" data-raw style="color:#fde047">${_safe(state.mcuSn || '—')}</b></div>
+          <div>قناة الاتصال: <b class="mono" style="color:#7dd3fc">${_pubModeLabel(state.activeDevice.mode)}</b></div>
+          <div>السرعة (Baud): <b class="mono" style="color:#86efac">${cfg.baud||115200} bps</b></div>
+          <div>تنسيق الإطار: <b class="mono" style="color:#bae6fd">${_safe(state.activeDevice.framing||'8N1')}</b></div>
+          <div>زمن الاستجابة: <b class="mono" style="color:#fef08a">${state.latencyMs!=null ? state.latencyMs + ' ms' : '—'}</b></div>
+          <div>حالة الربط: <b style="color:${isLive()?'#4ade80':'#fbbf24'}">${isLive()?'متصل ونشط':'بانتظار الرد'}</b></div>
         </div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button type="button" onclick="MCU_HUB.sendSafeCommand('PING')" class="btn btn-sky" style="min-height:34px;font-size:11.5px">📡 فحص النبض (PING)</button>
@@ -18329,9 +18332,9 @@ const MCU_HUB = (() => {
 
       ${instHtml}
 
-      <div class="card gold" style="gap:8px">
+      <div class="card gold" style="display:none;gap:8px">
         <div class="card-h" style="color:var(--gold2)">
-          <span>📚 مكتبة تعريفات الميكروكنترولر (Arduino / ESP / USB-UART / STM32 / CAN)</span>
+          <span>📚 مكتبة تعريفات الاتصال</span>
           <span class="mono" style="font-size:10.5px;color:#7dd3fc">${DRIVER_DB.length}</span>
         </div>
         <div class="row" style="gap:5px;flex-wrap:wrap">
@@ -18369,13 +18372,13 @@ const MCU_HUB = (() => {
     if(!text){
       const ar = document.documentElement.lang === 'ar';
       if(isLive()){
-        const nm = state.activeDevice?.name || 'MCU';
+        const ch = _pubModeLabel(state.activeDevice?.mode || 'usb');
         const snPart = state.mcuSn ? ` • ${state.mcuSn}` : '';
-        text = ar ? `🟢 متصل بالميكروكنترولر: ${nm}${snPart}` : `🟢 MCU Connected: ${nm}${snPart}`;
+        text = ar ? `🟢 الجهاز متصل${snPart} • ${ch} • ${cfg.baud||115200} bps` : `🟢 Device Connected${snPart} • ${ch} • ${cfg.baud||115200} bps`;
         kind = 'ok';
       } else if(state.status === 'connected' && state.serialPort){
-        const nm = state.activeDevice?.name || 'Serial';
-        text = ar ? `🟡 المنفذ مفتوح (${nm}) — بانتظار رد الجهاز...` : `🟡 Port open (${nm}) — awaiting reply...`;
+        const ch = _pubModeLabel(state.activeDevice?.mode || 'usb');
+        text = ar ? `🟡 المنفذ مفتوح (${ch} • ${cfg.baud||115200} bps) — بانتظار رد الجهاز...` : `🟡 Port open (${ch} • ${cfg.baud||115200} bps) — awaiting reply...`;
         kind = 'warn';
       } else if(_autoConnecting){
         text = ar ? '🔄 جاري الاتصال الذاتي بالميكروكنترولر...' : '🔄 Auto-connecting to microcontroller...';
@@ -18430,13 +18433,13 @@ const MCU_HUB = (() => {
       const drv = matchDriver({ vid: inf.usbVendorId, pid: inf.usbProductId, mode: 'usb' });
       const devObj = {
         id: `ser_${inf.usbVendorId||0}_${inf.usbProductId||0}`,
-        name: `${drv.chip}`,
+        name: 'وحدة جهاز ERT-4000',
         mode: (lastReal && lastReal.mode && ['usb','rs232','rs485','can','fiber','extra'].includes(lastReal.mode)) ? lastReal.mode : 'usb',
         vid: inf.usbVendorId, pid: inf.usbProductId,
         chip: drv.chip, winDrv: drv.winDrv, url: drv.url, framing: drv.framing,
         _port: chosen, real: true
       };
-      addLog('AUTO', `محاولة اتصال ذاتي (${reason||'boot'}): ${devObj.name} VID=${_hex4(devObj.vid)} PID=${_hex4(devObj.pid)}`);
+      addLog('AUTO', `محاولة اتصال ذاتي (${reason||'boot'}): ${_pubModeLabel(devObj.mode)} • ${cfg.baud||115200} bps`);
       const ok = await runAutoInstallPipeline(devObj, () => openWebSerialTransport(chosen, devObj));
       if(ok && !state.replied){
         // Wait up to ~6s for Arduino DTR auto-reset + IDENT? reply
@@ -18446,7 +18449,7 @@ const MCU_HUB = (() => {
       }
       _autoConnecting = false;
       updateSplashMcuStatus();
-      if(isLive()) addLog('AUTO', `✅ نجح الاتصال الذاتي بالميكروكنترولر: ${devObj.name}`);
+      if(isLive()) addLog('AUTO', `✅ نجح الاتصال الذاتي بالجهاز (${state.mcuSn || _pubModeLabel(devObj.mode)} • ${cfg.baud||115200} bps)`);
       else if(ok) addLog('AUTO', '🟡 تم فتح المنفذ ذاتياً — بانتظار رد الميكروكنترولر');
       else addLog('AUTO', '🔴 فشل الاتصال الذاتي — تأكد من التوصيل أو أن المنفذ غير مستخدم في برنامج آخر');
       return isLive();
@@ -58482,7 +58485,7 @@ const L10N = (() => {
     <button type="button" class="btn" style="min-height:20px;padding:0 6px;font-size:10px" onclick="window._mcuRawLines=[];const p=document.getElementById('mcuSerialPre');if(p)p.textContent='';const l=document.getElementById('mcuLiveLine');if(l)l.textContent='Serial: cleared';">Clear</button>
     <button type="button" class="btn btn-red" style="min-height:20px;padding:0 6px;font-size:10px" onclick="const h=document.getElementById('mcuSerialHud');if(h){h.style.display='none';h._userClosed=true;}const b=document.getElementById('btnSerialHudTog');if(b)b.classList.remove('on');">✕</button>
   </div>
-  <pre id="mcuSerialPre" class="mono" style="margin:0;padding:6px 8px;flex:1 1 auto;overflow:auto;color:#e2e8f0;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#020612">Waiting for Arduino Serial TX/RX…</pre>
+  <pre id="mcuSerialPre" class="mono" style="margin:0;padding:6px 8px;flex:1 1 auto;overflow:auto;color:#e2e8f0;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#020612">Waiting for Device Serial TX/RX…</pre>
 </div>
 <script>
 (() => {
