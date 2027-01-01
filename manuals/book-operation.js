@@ -71,8 +71,8 @@ This book serves as the complete official operating reference for the **ERT PRO 
     fn: ['يفحص بالتتابع أربعة أنظمة: (1) نواة الحقن والمصفوفة، (2) تحميل خرائط 3D، (3) تهيئة محدد الموقع GPS وتحديد حالة الاتصال أونلاين/أوفلاين، (4) التحقق من نظام الأمان وحالة قفل العطل المخزّن.', 'Sequentially checks four subsystems: (1) Injection & array core, (2) 3D map engine loading, (3) GPS positioning readiness and online/offline detection, and (4) Safety FSM & persisted fault-latch verification.'],
     states: ['أصفر/سماوي متحرك: جاري الفحص • أخضر (✓): جاهز • أحمر: عطل مقفول مسبقاً أو عدم توفر الخريطة.', 'Animated gold/sky: checking • Green (✓): ready • Red: persisted fault latch or offline map fallback.'],
     steps: [
-      ['انتظر اكتمال شريط التقدم إلى 100% (يستغرق أقل من ثانيتين في الوضع الطبيعي).', 'راقب سطر الخريطة والموقع للتأكد هل الجهاز في وضع «أونلاين» أم «أوفلاين».', 'تُحفظ أبعاد بطاقة الدخول تلقائياً بعد انتهاء التحميل حتى لا يتغير حجم المربع أو يتحرك موضع الأزرار.', 'تظهر أزرار الدخول الأربعة متراصة بوضوح بمجرد اكتمال الفحص.'],
-      ['Wait for the progress bar to reach 100% (normally under two seconds).', 'Inspect the map and GPS rows to confirm whether the device is operating Online or Offline.', 'The splash card height locks automatically after boot so controls never jump or shift.', 'All four primary entry buttons appear neatly arranged once diagnostics finish.']
+      ['انتظر اكتمال شريط التقدم إلى 100% (تختلف المدة حسب سرعة الجهاز والإنترنت، وقد تصل إلى عدة ثوانٍ).', 'راقب سطر الخريطة والموقع للتأكد هل الجهاز في وضع «أونلاين» أم «أوفلاين».', 'تُحفظ أبعاد بطاقة الدخول تلقائياً بعد انتهاء التحميل حتى لا يتغير حجم المربع أو يتحرك موضع الأزرار.', 'تظهر أزرار الدخول الأربعة متراصة بوضوح بمجرد اكتمال الفحص.'],
+      ['Wait for the progress bar to reach 100% (the time depends on the computer and the internet, and can be several seconds).', 'Inspect the map and GPS rows to confirm whether the device is operating Online or Offline.', 'The splash card height locks automatically after boot so controls never jump or shift.', 'All four primary entry buttons appear neatly arranged once diagnostics finish.']
     ],
     locks: ['لا يمكن تخطي الفحص الذاتي إذا كان قفل المستخدمين مفعّلاً؛ في تلك الحالة يظهر مربع تسجيل الدخول أولاً.', 'Self-test leads directly to the Login Box if Device Lock is enabled.'],
     tip: ['إذا كان الجهاز في الصحراء بدون إنترنت، يكتشف الفحص ذلك تلقائياً ويحول الخرائط إلى الكاش المحلي أو الشاشة السوداء دون أي توقف.', 'In desert offline zones without internet, the boot check automatically switches to cached tiles or the black field screen without stalling.']
@@ -91,7 +91,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
   }));
 
   sections.push(ctrlCard('1.3', 'شريط اختيار اللغة في شاشة الدخول (#spLangWrap) وزر الصوت (.snd-btn)', 'Splash Language Bar (#spLangWrap) & Sound Button (.snd-btn)', {
-    loc: ['أعلى بطاقة الدخول مباشرة: قائمة اللغات (22 لغة منها العربية، الإنجليزية، الفرنسية، الإسبانية، الألمانية، التركية) وبجانبها زر الصوت 🔊.', 'Directly above the splash card: 22-language selector (complete tables for AR, EN, FR, ES, DE, TR) alongside the 🔊 Sound toggle.'],
+    loc: ['أعلى بطاقة الدخول مباشرة: قائمة اللغات (22 لغة، والعبارة التي لم تُترجم بعد في لغة تظهر بالإنجليزية) وبجانبها زر الصوت 🔊.', 'Directly above the splash card: 22-language selector (a phrase not yet translated in a language shows in English) alongside the 🔊 Sound toggle.'],
     fn: ['يغيّر لغة كامل البرنامج (الواجهات، المخططات، التقارير، الوحدات) فوراً دون إعادة تشغيل، ويتحكم زر الصوت في تفعيل/كتم نغمة الإقلاع وأصوات النقرات.', 'Switches the entire application language (UI, plots, reports, units) live without reload; the sound button toggles boot chimes and UI audio.'],
     states: ['اللغة المختارة تظهر بإضاءة ذهبية؛ زر الصوت يظهر 🔊 عند التشغيل أو 🔇 عند الكتم.', 'Active language highlights in gold; sound icon toggles between 🔊 active and 🔇 muted.'],
     steps: [
@@ -276,7 +276,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
 - **العملية الواحدة:** سلسلة القراءات التي تزيد العمق من مكان واحد. الأوتاد نفسها لا تُنقل من الأرض، والجهاز هو الذي يبدّل أدوارها. البرنامج يرتب القراءات من الأقل عمقًا إلى الأعمق، فالمسح والرسم المتحرك ينهيان عمقًا واحدًا على طول الخط ثم ينزلان للتالي. الجدول يصف زيادة العمق من مكان واحد.
 | المصفوفة | الترتيب على الخط | ثابت | يتحرك | في العملية الواحدة
 ${guideTable()}
-- **Pole-Pole:** إذا كان B وN في جهتين متعاكستين على 20 مثل أطول مسافة بين A وM فالخطأ نحو 7.5% في أطول قراءة، وعلى 30 مثلًا نحو 5%.
+- **Pole-Pole:** إذا كان B وN في جهتين متعاكستين على 20 مثل أطول مسافة بين A وM فالخطأ نحو 7.5% في أطول قراءة، وعلى 30 مثلًا نحو 5%. هذا حساب من المعادلة لأرض متجانسة، وليس حدًا مضمونًا في الموقع.
 - **Pole-Dipole:** B على 5 أمثال أطول مسافة بين A وM على الأقل، ويفضل عموديًا على الخط.
 ! لا تلمس أي قطب أو سلك أثناء الحقن، ومنها الأقطاب البعيدة. يقف شخص عند كل قطب بعيد أو يوضع حوله تحذير.`,
 `### 7.2 "Injection method": a moving drawing of every array
@@ -288,7 +288,7 @@ Press the "▼ Injection method" grip (\`#btnArrGuide\`) at the top of the scree
 - **One operation:** the series of readings that goes deeper from one place. The stakes themselves are not moved in the ground; the instrument changes their roles. The program orders the readings from shallow to deep, so the survey and the moving drawing finish one depth along the line and then go to the next. The table describes going deeper from one place.
 | Array | Order on the line | Fixed | Moves | Within one operation
 ${guideTable()}
-- **Pole-Pole:** with B and N on opposite sides at 20 times the longest A–M distance, the longest reading has an error of about 7.5%; at 30 times, about 5%.
+- **Pole-Pole:** with B and N on opposite sides at 20 times the longest A–M distance, the longest reading has an error of about 7.5%; at 30 times, about 5%. This is calculated from the equation for uniform ground; it is not a guaranteed limit on site.
 - **Pole-Dipole:** B at 5 times the longest A–M distance or more, best at right angles to the line.
 ! Do not touch any electrode or cable during injection, the remote ones included. Keep a person or a warning at every remote electrode.`));
 
@@ -380,8 +380,8 @@ ${guideTable()}
     fn: ['يضبط زمن النبضة الموجبة والسالبة `T_on` (بالمللي ثانية: 250 إلى 4000 ms) وفترة السكون `IP` بينهما لإلغاء جهد الاستقطاب الذاتي SP، وعدد مرات تكرار القياس `Stack` (`1×, 2×, 4×, 8×`) لخفض الضوضاء بمقدار `1/√N`، وسرعة عرض المحاكاة (`1×`, `20×`, `100×`, `⚡ فوري`).', 'Configures bipolar pulse duration `T_on` (250–4000 ms) with off-time IP window to cancel Self-Potential (SP), stacking repeats (`1×, 2×, 4×, 8×`) reducing random noise by `1/√N`, and simulation replay speed (`1×`, `20×`, `100×`, `⚡ Instant`).'],
     states: ['يعرض سطر الدورة الحي الصيغة مثل: «دورة: +1.0s / IP 0.5s / -1.0s» والوقت الإجمالي المتوقع للخط.', 'Live cycle summary displays waveform timing (e.g., `+1.0s / IP 0.5s / -1.0s`) and estimated total line duration.'],
     steps: [
-      ['اضبط `T_on = 1000 ms` كقيمة قياسية (مضاعف تام لدورة شبكة الكهرباء 50/60Hz لرفض التداخل).', 'في التربة الجافة أو مع `Dipole-Dipole` ارفع التكديس إلى `4×` أو `8×`.', 'اختر سرعة المحاكاة المناسبة للتدريب أو المعاينة السريعة (`⚡ فوري` لإظهار النتيجة كاملة فوراً).'],
-      ['Set `T_on = 1000 ms` as the standard baseline (exact multiple of 50/60 Hz mains cycles for powerline rejection).', 'In dry ground or with `Dipole-Dipole`, increase stacking to `4×` or `8×`.', 'Choose simulation speed (`⚡ Instant` completes simulated readings immediately).']
+      ['اضبط `T_on = 1000 ms` كقيمة بداية (مضاعف تام لدورة شبكة الكهرباء 50/60Hz لرفض التداخل).', 'في التربة الجافة أو مع `Dipole-Dipole` ارفع التكديس إلى `4×` أو `8×`.', 'اختر سرعة المحاكاة المناسبة للتدريب أو المعاينة السريعة (`⚡ فوري` لإظهار النتيجة كاملة فوراً).'],
+      ['Set `T_on = 1000 ms` as a starting value (exact multiple of 50/60 Hz mains cycles for powerline rejection).', 'In dry ground or with `Dipole-Dipole`, increase stacking to `4×` or `8×`.', 'Choose simulation speed (`⚡ Instant` completes simulated readings immediately).']
     ],
     locks: ['يحافظ القفل على استقرار زمن المسح أثناء التنفيذ، ولا يؤثر تغيير سرعة المحاكاة على معادلات الفيزياء.', 'Changing simulation speed affects playback rate only, never physical calculations.'],
     tip: ['في الاستكشاف المعدني (الكبريتيدات والذهب المصاحب)، استخدم `T_on = 1500–2000 ms` مع جهاز يقيس IP، لأن الحقن الأطول يشحن الأرض أكثر. هذا الإصدار لا يقيس IP.', 'For disseminated sulfides and mineralized veins, use `T_on = 1500–2000 ms` with an instrument that measures IP, because longer injection charges the ground more. This version does not measure IP.']
@@ -481,8 +481,8 @@ ${guideTable()}
     fn: ['ترسم أربعة رسوم هندسية قياسية: (1) منحنى السبر الرأسي VES (`ρa` مقابل العمق `Z`)، (2) البروفيل الأفقي (`ρa` مقابل المسافة `X`)، (3) منحنى تقارب متوسط الخطأ `RMS` مع تقدم القراءات، (4) موجة الحقن الثنائية `+I / OFF / -I` ومنحنى اضمحلال الاستقطاب المستحث `IP`.', 'Plots four standard scientific graphs: (1) Vertical Electrical Sounding VES (`ρa` vs `Z`), (2) Horizontal Profile (`ρa` vs `X`), (3) Misfit/RMS Convergence across readings, and (4) Bipolar Injection Waveform + IP Decay (`+I / OFF / -I`).'],
     states: ['تتحدث الرسوم الأربعة فور تغيير المصفوفة أو اكتمال المسح وتُضمّن صورها تلقائياً في تقرير الـ PDF.', 'All four curves update dynamically with the active survey and embed directly into the printed PDF report.'],
     steps: [
-      ['افتح «📈 المنحنيات» بعد اكتمال المسح أو أثنائه.', 'افحص منحنى VES لتحديد أعماق تغير الطبقات (هبوط حاد = ماء/طين، صعود حاد = صخر/فراغ).', 'افحص البروفيل الأفقي لتحديد الموضع المركزي `X` للهدف بالمتر.', 'تحقق من استقرار منحنى متوسط الخطأ تحت 5% ومنحنى IP هنا رسم توضيحي ثابت: لا تستنتج منه تمعدنًا.'],
-      ['Open "📈 Curves" during or after a scan.', 'Read the VES curve for vertical layer interfaces.', 'Read the Horizontal Profile for exact along-line target position `X`.', 'Confirm RMS convergence stays below 5%; the IP curve here is a fixed illustration, so draw no conclusion about minerals from it.']
+      ['افتح «📈 المنحنيات» بعد اكتمال المسح أو أثنائه.', 'افحص منحنى VES لتحديد أعماق تغير الطبقات (الهبوط الحاد قد يكون ماءً أو طينًا، والصعود الحاد قد يكون صخرًا أو فراغًا؛ المقاومة وحدها لا تحدد المادة، فأكد ببئر أو حفر).', 'افحص البروفيل الأفقي لتحديد الموضع المركزي `X` للهدف بالمتر.', 'تحقق من أن منحنى متوسط الخطأ يستقر أو ينخفض مع زيادة القراءات، فلا يوجد حد واحد يصلح لكل موقع. ومنحنى IP هنا رسم توضيحي ثابت: لا تستنتج منه تمعدنًا.'],
+      ['Open "📈 Curves" during or after a scan.', 'Read the VES curve for vertical layer interfaces (a sharp drop may be water or clay, a sharp rise rock or a void; resistivity alone does not name the material, so confirm with a well or by drilling).', 'Read the Horizontal Profile for exact along-line target position `X`.', 'Check that the misfit curve settles or falls as readings are added; no single limit suits every site. The IP curve here is a fixed illustration, so draw no conclusion about minerals from it.']
     ],
     locks: ['عرض تحليلي غير مدمر للبيانات.', 'Non-destructive analytical display.'],
     tip: ['قارن بين منحنى البروفيل الأفقي والمقطع 2D للتأكد أن القمة الشاذة ليست ناتجة عن نقطة تلامس واحدة معطوبة.', 'Cross-check spikes on the Horizontal Profile against the Contact Resistance chart to rule out single bad-stake artifacts.']
@@ -733,7 +733,7 @@ ${guideTable()}
       items: [
         ['#splashScreen', 'حاوية شاشة الإقلاع الفلكية الكاملة', 'Full-screen astronomical splash host', 'تغطي 100% من نافذة العرض وتُظهر خلفية النجوم الحقيقية (5044 نجماً) وشعار E4 حتى يدخل المستخدم إلى التطبيق.', 'Covers 100% of the viewport showing the 5,044-star sky canvas and live orbital E4 logo until app entry.'],
         ['#splashLogoCv', 'لوحة رسم شعار E4 المداري الحي', 'Live orbital E4 logo canvas', 'ترسم الشمس والأرض والقمر بحركة مدارية مستمرة وتُلتقط صورتها تلقائياً لإدراج الشعار في غلاف تقرير الـ PDF.', 'Draws the live orbital Sun-Earth-Moon logo and exports a high-resolution snapshot into the PDF report cover.'],
-        ['#spLangWrap', 'شريط اختيار اللغة الفوري أعلى بطاقة الدخول', 'Splash top language selector', 'يبدّل اللغة فوراً بين 22 لغة (6 جداول كاملة + fallback إنجليزي منظم) ويعيد توجيه الصفحة RTL/LTR دون إعادة تحميل.', 'Switches immediately among 22 languages with automatic RTL/LTR direction update without reloading.'],
+        ['#spLangWrap', 'شريط اختيار اللغة الفوري أعلى بطاقة الدخول', 'Splash top language selector', 'يبدّل اللغة فوراً بين 22 لغة (والعبارة التي لم تُترجم بعد تظهر بالإنجليزية) ويعيد توجيه الصفحة RTL/LTR دون إعادة تحميل.', 'Switches immediately among 22 languages with automatic RTL/LTR direction update without reloading.'],
         ['.snd-btn', 'زر التحكم السريع بالصوت على شاشة الدخول', 'Splash quick sound toggle button', 'يفتح نافذة التحكم بمستوى الصوت والنغمات أو يكتم صوت نغمة الإقلاع الملكية/الفضائية بضغطة واحدة.', 'Opens the quick audio control panel or mutes the boot chime with one click.'],
         ['#btnCloseSplash', 'زر إغلاق البرنامج من شاشة الدخول (✕)', 'Splash exit close button (✕)', 'يقع خارج بطاقة الدخول في الزاوية العليا اليمنى لإغلاق المنظومة بأمان قبل بدء أي جلسة.', 'Positioned outside the splash card at top-right for clean exit prior to entering the console.'],
         ['#bootPanel', 'لوحة فحص الإقلاع التلقائي (4 مراحل)', '4-stage automatic boot diagnostic panel', 'تتحقق من: نواة الحقن، خرائط 3D، حالة GPS أونلاين/أوفلاين، ونظام الأمان قبل إظهار أزرار الدخول.', 'Verifies injection core, 3D map loader, online/offline GPS state, and safety latch before unlocking entry buttons.'],
@@ -834,8 +834,8 @@ ${guideTable()}
 | ${T('المعرّف البرمجي / العنصر', 'Control Identifier')} | \`${id}\`
 | ${T('الاسم في الواجهة', 'Interface Label')} | **${ar ? tAr : tEn}**
 | ${T('الوصف الوظيفي الدقيق', 'Exact Functional Description')} | ${ar ? dAr : dEn}
-| ${T('سلوك التفاعل والحفظ', 'Interaction & Persistence')} | ${T('يستجيب فورياً بالماوس أو اللمس (أهداف لمس مريحة لقفازات الميدان)، ويحفظ حالته أو يحمي المسح الجاري تلقائياً وفق قواعد القفل المعتمدة في المنظومة.', 'Responds immediately to mouse or touch (field-glove-friendly hit targets) and persists preferences or enforces active survey locks automatically.')}
-| ${T('التوافق مع اللغات والمقاسات', 'Language & Display Compliance')} | ${T('مختبر عبر اللغات الست (العربية، الإنجليزية، الفرنسية، الإسبانية، الألمانية، التركية) ومقاسات 1280×720 و1366×768 و1920×1080 حتى تكبير 150%.', 'Verified across all 6 complete languages (AR/EN/FR/ES/DE/TR) and desktop resolutions from 1280×720 through 1920×1080 at up to 150% UI scaling.')}`);
+| ${T('سلوك التفاعل والحفظ', 'Interaction & Persistence')} | ${T('يستجيب فورياً بالماوس أو اللمس، ويحفظ حالته أو يحمي المسح الجاري تلقائياً وفق قواعد القفل المعتمدة في المنظومة.', 'Responds immediately to mouse or touch and persists preferences or enforces active survey locks automatically.')}
+| ${T('التوافق مع اللغات والمقاسات', 'Language & Display Compliance')} | ${T('يفحص الاختبار الآلي `tests/smoke.py` فتح البرنامج على 1280×720 و1366×768 و1920×1080 ومقاسين للهاتف، والنوافذ الأساسية بثماني عشرة لغة على 1366×768. لا يفحص كل عنصر وحده.', 'The automatic test `tests/smoke.py` opens the program at 1280×720, 1366×768, 1920×1080 and two phone sizes, and the main windows in 18 languages at 1366×768. It does not check every element by itself.')}`);
     });
   });
 
@@ -881,7 +881,7 @@ ${ar ? descAr : descEn}
 | ${T('مياه جوفية / مياه حرارية / تداخل البحر', 'Groundwater / Thermal / Seawater')} | **${T('السبر الرأسي VES', 'Vertical Electrical Sounding (VES)')}** | ${T('تتبع تغير المقاومة رأسياً مع العمق لتحديد الطبقات الحاملة للمياه.', 'Tracks vertical resistivity change with depth to delineate aquifers.')}
 | ${T('تسرب السدود / حقن التربة / انزلاق المنحدرات', 'Dam Seepage / Grouting / Landslides')} | **${T('المسح المتكرر Time-lapse', 'Time-lapse Repeat Survey')}** | ${T('مقارنة نفس الخط عبر الزمن لرصد تغير الرطوبة أو الحقن.', 'Compares the same line over time to track seepage or grout spread.')}
 | ${T('الطرق والسكك / المواسير والأنفاق / التآكل', 'Roads / Utility Pipes / Corrosion')} | **${T('القطاع الأفقي Profiling', 'Horizontal Profiling')}** | ${T('عمق ثابت وحركة أفقية سريعة لرصد العروق والمواسير بطول المسار.', 'Fixed depth along the profile for fast lateral target detection.')}
-| ${T('التعدين والذهب / الفراغات / الأساسات / الآثار', 'Mining & Gold / Voids / Bedrock / Archaeology')} | **${T('خط ثنائي الأبعاد 2D (أو مربع 3D)', '2D Line (or 3D Square Grid)')}** | ${T('تصوير مقطعي كامل للأعماق والأجسام الشاذة (ويمكن التبديل لـ IP/SP عند توفر الدائرة).', 'Full 2D/3D cross-sectional imaging (switchable to IP/SP when special hardware is connected).')}`);
+| ${T('التعدين والذهب / الفراغات / الأساسات / الآثار', 'Mining & Gold / Voids / Bedrock / Archaeology')} | **${T('خط ثنائي الأبعاد 2D (أو مربع 3D)', '2D Line (or 3D Square Grid)')}** | ${T('تصوير مقطعي للأعماق والأجسام الشاذة، ولا يثبت وجود الذهب: يلزم عينات أو حفر (ويمكن التبديل لـ IP/SP عند توفر الدائرة).', '2D/3D imaging of depths and anomalies; it does not prove gold, which needs samples or drilling (switchable to IP/SP when special hardware is connected).')}`);
 
   return sections.join('\n\n');
 };
