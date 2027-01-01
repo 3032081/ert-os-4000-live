@@ -29,5 +29,15 @@ with sync_playwright() as pw:
         p.evaluate("k=>openSettings(k)", k); p.wait_for_timeout(60)
         if not p.evaluate("(()=>{const n=document.getElementById('setNav').getBoundingClientRect(),o=document.querySelector('#setNav .on').getBoundingClientRect();return o.top>=n.top-1&&o.bottom<=n.bottom+1})()"): hid.append(k)
     ok('the chosen line of the side list is in view', not hid, hid)
+    # the two boxes of the work area are grips; the window of the serial port is above everything else, also while it moves
+    p.evaluate("closeModal(true);HELP.set({on:false});if(!document.body.classList.contains('map-off'))toggleMapEnabled()"); p.wait_for_timeout(900)
+    for el, txt, other in (('floatBot', 'lineInfoTxt', 'workGuideCard'), ('workGuideCard', 'wgHeadTitle', 'floatBot')):
+        r = p.locator('#' + el).bounding_box(); o = p.locator('#' + other).bounding_box(); ok(f'{el}: a grip on the lower edge beside the other', r['height'] < 32 and abs(r['y'] + r['height'] - o['y'] - o['height']) < 2 and (r['x'] >= o['x'] + o['width'] or o['x'] >= r['x'] + r['width']), (r, o))
+        t = p.locator('#' + txt).bounding_box(); p.mouse.click(t['x'] + 12, t['y'] + 6); ok(f'{el}: a press on its name opens it', not p.evaluate("i=>document.getElementById(i).classList.contains('min')", el)); p.mouse.click(600, 250); p.wait_for_timeout(120)
+    p.evaluate("_toggleMcuSerialHud()"); under = []
+    def top(): return p.evaluate("(()=>{const r=mcuSerialHud.getBoundingClientRect(),o=[];for(let i=1;i<8;i++)for(let j=1;j<5;j++){const e=document.elementFromPoint(r.left+r.width*i/8,r.top+r.height*j/5);if(!e||!e.closest('#mcuSerialHud'))o.push(e&&(e.id||e.className))}return o})()")
+    h = p.locator('#mcuSerialHdr b').bounding_box(); p.mouse.move(h['x'] + 8, h['y'] + 6); p.mouse.down()
+    for x, y in ((700, 20), (1300, 60), (1300, 400), (700, 720), (30, 300), (640, 90)): p.mouse.move(x, y, steps=3); under += top()
+    p.mouse.up(); p.evaluate("openSettings('home')"); under += top(); ok('the serial window is above the buttons, panels and windows', not under, under[:6]); p.evaluate("closeModal(true);_toggleMcuSerialHud()")
     ok('no page errors', not err, err[:3]); b.close()
 print('failed:', bad or 'none'); sys.exit(bool(bad))

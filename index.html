@@ -179,8 +179,8 @@ const SCR = (() => {
   #botTaskbarBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,4),minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(40px,1fr);align-content:stretch} #botTaskbarBody.dock-panel.rz-custom>.btn{min-height:0}
   #lineToolsBody.dock-panel.rz-custom{grid-template-columns:repeat(var(--dk-cols,5),minmax(0,1fr))}
   /* Android-style long-press UI Edit Mode */
-  @keyframes uiWiggle{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
-  body.ui-edit-mode [data-ui-item]{outline:1.5px dashed rgba(251,191,36,.85)!important;outline-offset:2px;cursor:grab!important;animation:uiWiggle .36s ease-in-out infinite;position:relative;user-select:none!important}
+  @keyframes uiWiggle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+  body.ui-edit-mode [data-ui-item]{outline:1.5px dashed rgba(251,191,36,.85)!important;outline-offset:2px;cursor:grab!important;animation:uiWiggle 1.8s ease-in-out infinite;position:relative;user-select:none!important}
   body.ui-edit-mode [data-ui-item].ui-sel{outline:2.5px solid #38bdf8!important;box-shadow:0 0 0 4px rgba(56,189,248,.35)!important;animation:none}
   body.ui-edit-mode [data-ui-item].ui-drag-over{outline:2.5px solid #4ade80!important;background-color:rgba(74,222,128,.16)!important}
   #uiEditBar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:4800;display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);padding:7px 10px;border-radius:14px;background:rgba(8,15,30,.97);border:1.5px solid #fbbf24;box-shadow:0 12px 32px rgba(0,0,0,.78);font-size:12px;font-weight:800;color:#fef08a}
@@ -525,6 +525,12 @@ const SCR = (() => {
   .wg-row b{color:#fde047;display:block;font-size:10.5px}
   .wg-acts{display:flex;gap:5px;margin-top:2px}
   .wg-acts .btn{flex:1;min-height:26px;padding:2px 6px;font-size:10.5px}
+  /* closed, the two boxes are grips like Tasks and Injection method */
+  :is(.float-bot,.work-guide-card).min[data-edge]{display:flex!important;align-items:center;justify-content:center;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#1e3a8a 0%,#0f172a 55%,#082f49 100%);color:#fde047;box-shadow:0 4px 12px rgba(56,189,248,.32);user-select:none}
+  :is(.float-bot,.work-guide-card).min:is([data-edge=top],[data-edge=bottom]){height:28px;min-width:148px;padding:0 14px;overflow:hidden}
+  .float-bot.min[data-edge]>div:first-child,.work-guide-card.min[data-edge]>.wg-head{display:flex;flex-direction:row-reverse;align-items:center;justify-content:center!important;gap:8px!important;color:inherit!important;font-size:13px;font-weight:900!important;white-space:nowrap;min-width:0}
+  :is(.float-bot,.work-guide-card).min[data-edge] :is(#btnHudMin,#btnWgToggle){background:none!important;border:0!important;box-shadow:none!important;color:inherit!important;text-shadow:inherit;padding:0!important;min-height:0!important;min-width:0!important;font-size:12px!important;line-height:1}
+  :is(.float-bot,.work-guide-card).min[data-edge]:hover{background:linear-gradient(180deg,#fde047 0%,#d97706 100%);color:#050a14}
   @media(max-width:700px){.work-guide-card{top:auto;bottom:44px;width:236px}}
   .fab-btns>.btn{touch-action:none;user-select:none;cursor:grab}
   .fab-btns.fab-custom-order>.btn{order:0!important}
@@ -989,7 +995,7 @@ const SCR = (() => {
   #topHdr .b3:is(.b3,#b3_ #b3_){--o:31px;font-size:calc(10.5px*var(--fk,1))!important;gap:3px!important;padding:0 6px!important}
   #topHdr .hdr-acts{gap:7px}
   #mapQuickBar .b3:is(.b3,#b3_ #b3_){--o:29px}
-  @media(min-width:701px){html[dir=rtl] body:not(.map-off) .float-top{left:138px}} /* the buttons of the map stand in that corner */
+  @media(min-width:701px){html[dir=rtl] .float-top{left:138px}} /* the buttons of the map stand in that corner */
   #btnCloseApp,#btnWinPower,#btnCloseSplash{border-radius:50%!important;border:0!important;background:radial-gradient(ellipse 40% 22% at 50% 16%,rgba(255,255,255,.8),rgba(255,255,255,.1) 80%,transparent),radial-gradient(circle at 35% 26%,#fff 0,#fca5a5 14%,#dc2626 58%,#5c0f0f 100%)!important;box-shadow:0 4px 7px rgba(0,0,0,.6),0 2px 0 #5c0f0f,inset 0 -4px 6px rgba(0,0,0,.35)!important}
   .g-ctrls-cols .g-col>.g-btn{border-radius:50%;border:0;background:radial-gradient(ellipse 34% 12% at 50% 9%,rgba(255,255,255,.75),transparent),radial-gradient(circle at 42% 34%,#4f7fd0 0,#1d4794 38%,#123069 64%,#040b1f 100%);box-shadow:0 6px 9px rgba(0,0,0,.6),0 3px 0 #020617,inset 0 -4px 7px rgba(0,0,0,.4)}
   .g-ctrls-cols .g-col>.g-btn-gm{background:radial-gradient(circle at 35% 24%,#fff 0,#fff 34%,#dbe4ee 66%,#94a3b8 100%)!important;box-shadow:0 6px 9px rgba(0,0,0,.6),0 3px 0 #64748b,inset 0 -4px 6px rgba(15,23,42,.24),inset 0 2px 1px #fff}
@@ -1047,6 +1053,8 @@ const SCR = (() => {
   :is(.dock-grip,.drawer-edge-btn):is([data-side=left],[data-side=right]):not(:hover,.on){background:linear-gradient(90deg,#0c2a6b 0%,#2f6fe0 26%,#8fc0ff 40%,#2a63cf 58%,#0a2258 100%)}
   :is(.dock-grip,.drawer-edge-btn):is([data-side=left],[data-side=right]):is(:hover,.on){background:linear-gradient(90deg,#8a5206 0%,#f3a712 26%,#fff3b0 40%,#e79a0c 58%,#6b3d03 100%)}
   .drawer-edge-btn:not([data-side]):not(:hover){background:linear-gradient(90deg,#0c2a6b 0%,#2f6fe0 26%,#8fc0ff 40%,#2a63cf 58%,#0a2258 100%)}
+  :is(.float-bot,.work-guide-card).min[data-edge]{border-color:#f8d477;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8);color:#fff7cf;background:linear-gradient(180deg,#0c2a6b 0%,#2f6fe0 26%,#8fc0ff 40%,#2a63cf 58%,#0a2258 100%);box-shadow:0 4px 0 #0a1c44,0 9px 13px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.5)}
+  :is(.float-bot,.work-guide-card).min:is([data-edge=left],[data-edge=right]){background:linear-gradient(90deg,#0c2a6b 0%,#2f6fe0 26%,#8fc0ff 40%,#2a63cf 58%,#0a2258 100%)} :is(.float-bot,.work-guide-card).min[data-edge]:hover{color:#fff7cf;background:linear-gradient(180deg,#8a5206 0%,#f3a712 26%,#fff3b0 40%,#e79a0c 58%,#6b3d03 100%)}
   .dock-grip,.drawer-edge-btn{box-shadow:0 4px 0 #0a1c44,0 9px 13px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.5)}
   .b3s::before{content:'';flex:none;width:calc(20px*min(var(--iz,1),1.2));height:calc(20px*min(var(--iz,1),1.2));border-radius:50%;background:var(--ic) center/70% no-repeat,radial-gradient(ellipse 34% 13% at 50% 10%,rgba(255,255,255,.85),rgba(255,255,255,.08) 85%,transparent),radial-gradient(circle at 42% 34%,var(--a) 0,var(--b) 34%,var(--b) 62%,var(--c) 100%);box-shadow:0 2px 3px rgba(0,0,0,.6)}
   /* number of colours: a ball of as many colours, with the number on it */
@@ -6999,7 +7007,7 @@ window._miniHtIdx = 1;
 function cycleMiniHeight(){
   const steps = [[60, '⏶ توسيع الشكل'], [42, '⚖️ 50/50'], [18, '⏷ توسيع الخريطة']];
   window._miniHtIdx = ((window._miniHtIdx ?? 1) + 1) % steps.length;
-  const [pct, lbl] = steps[window._miniHtIdx];
+  const [pct, lbl] = steps[window._miniHtIdx]; // its three words: see HOLD
   setMiniHeightPct(pct);
   const b = document.getElementById('ms-size-tog'); if(b) b.textContent = lbl;
 }
@@ -13917,7 +13925,7 @@ document.addEventListener('pointerdown', e => {
   // 4. Floating Work Guide Card (#workGuideCard)
   const wg = document.getElementById('workGuideCard');
   if(wg && !wg.classList.contains('min') && !t.closest('#workGuideCard')){
-    wg.classList.add('min');
+    wg.classList.add('min'); setTimeout(syncMapOverlaysLayout, 40);
   }
   // 5. Expanded Header Extra Bar (#topHdr.expanded)
   const th = document.getElementById('topHdr');
@@ -14011,47 +14019,19 @@ function syncMapOverlaysLayout(){
   if(wg && wg.dataset.dragged !== '1'){
     wg.style.top = ''; wg.style.bottom = ''; wg.style.left = ''; wg.style.right = ''; wg.style.insetInlineStart = ''; wg.style.maxHeight = ''; wg.style.overflowY = '';
   }
+  if(fb && fb.dataset.dragged !== '1') { fb.dataset.edge = 'bottom'; fb.style.bottom = '0px'; fb.style.insetInlineStart = fb.classList.contains('min') ? '' : '34px'; } // both are grips of the lower edge, like Tasks and Injection method, until they are dragged (owner, 2027-01-01)
   const fbVis = fb && fb.offsetParent !== null;
   const wgVis = wg && wg.offsetParent !== null;
   const fbR = fbVis ? fb.getBoundingClientRect() : null;
   const fbH = fbR ? fbR.height / z : 0, fbW = fbR ? fbR.width / z : 0;
-  let wgBottomPx = 8, wgH = 0;
   if(wgVis && wg.dataset.dragged !== '1'){
-    if(mapOff || narrow){
-      wg.style.top = 'auto';
-      const wgR = wg.getBoundingClientRect(), wgW = wgR.width / z;
-      wgH = Math.ceil(wgR.height / z);
-      const canSideBySide = fbVis && fb.dataset.dragged !== '1' && fb.classList.contains('min') && wg.classList.contains('min') && (fbW + wgW + 56 <= wr.width / z);
-      if(canSideBySide){
-        wgBottomPx = 8;
-        wg.style.bottom = '8px';
-        wg.style.insetInlineStart = (Math.ceil(fbW) + 14) + 'px';
-      } else {
-        wgBottomPx = (fbVis && fb.dataset.dragged !== '1') ? Math.ceil(fbH) + 14 : 8;
-        wg.style.bottom = wgBottomPx + 'px';
-        wg.style.insetInlineStart = '8px';
-      }
-    } else {
-      let topPx = 6;
-      const wgR = wg.getBoundingClientRect();
-      const blockers = [];
-      if(ft && ft.offsetParent !== null) blockers.push(ft.getBoundingClientRect());
-      for(const {btn} of Object.values(DOCK)){
-        const el = dockEl(btn);
-        if(el && el.dataset.side === 'top') blockers.push(el.getBoundingClientRect());
-      }
-      for(const b of blockers){
-        if(b.left < wgR.right && b.right > wgR.left && b.top < wgR.bottom && b.bottom > wgR.top){
-          topPx = Math.max(topPx, Math.ceil((b.bottom - wr.top) / z) + 6);
-        }
-      }
-      wg.style.top = topPx + 'px';
-      if(fbVis && fb.dataset.dragged !== '1'){
-        const maxH = (fbR.top - (wr.top + topPx * z)) / z - 8;
-        if(maxH > 80){ wg.style.maxHeight = Math.floor(maxH) + 'px'; wg.style.overflowY = 'auto'; }
-      }
-    }
+    // beside the distance grip on the lower edge; above it only where the two have no room
+    wg.style.top = 'auto'; wg.dataset.edge = 'bottom';
+    const wgW = wg.getBoundingClientRect().width / z, fbHere = fbVis && fb.dataset.dragged !== '1', beside = !fbHere || fbW + wgW + 24 <= wr.width / z;
+    wg.style.bottom = beside ? '0px' : Math.ceil(fbH) + 4 + 'px'; wg.style.insetInlineStart = (beside && fbHere ? Math.ceil(fbW) + 14 : 8) + 'px';
+    if(!wg.classList.contains('min')){ wg.style.maxHeight = Math.max(90, Math.floor(wr.height / z - (beside ? 0 : fbH) - 44)) + 'px'; wg.style.overflowY = 'auto'; }
   }
+  for(const [el, b] of [[fb, 'btnHudMin'], [wg, 'btnWgToggle']]){ const q = document.getElementById(b), a = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' }[el?.dataset.edge]; if(q && a) q.textContent = a[+!el.classList.contains('min')]; }
   if(mo){
     mo.style.paddingBottom = '';
     if(mapOff && typeof drawFieldSide === 'function') drawFieldSide();
@@ -14332,6 +14312,9 @@ function resolveFloatOverlap(el, wrap, z, allowSwap){
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+    // closed, the whole grip opens it, not only its arrow
+    if(id === 'floatBot') el.addEventListener('click', e => { if(el.classList.contains('min') && !e.target.closest('button')) toggleFloatHud(); });
+    if(id === 'workGuideCard') el.addEventListener('click', e => { if(el.classList.contains('min') && e.target === el) toggleWorkGuideCard(); });
     el.addEventListener('click', e => {
       if(el.dataset.suppressClick === '1'){ e.stopPropagation(); e.preventDefault(); delete el.dataset.suppressClick; }
     }, true);
@@ -59824,7 +59807,7 @@ const L10N = (() => {
   return { tx, txt:tx, html, all, missing: l => Object.values(EN).filter(v => !Object.hasOwn(OTHER[l] || {}, v)) };
 })();
 </script>
-<div id="mcuSerialHud" style="display:none;position:fixed;bottom:86px;inset-inline-end:12px;width:min(340px,calc(100vw - 20px));min-width:220px;min-height:76px;height:150px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 80px);resize:both;z-index:760;flex-direction:column;border-radius:10px;background:rgba(2,6,15,.94);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 28px rgba(0,0,0,.65);overflow:hidden;font-size:10.5px;direction:ltr">
+<div id="mcuSerialHud" style="display:none;position:fixed;bottom:86px;inset-inline-end:12px;width:min(340px,calc(100vw - 20px));min-width:220px;min-height:76px;height:150px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 80px);resize:both;z-index:2500;flex-direction:column;border-radius:10px;background:rgba(2,6,15,.94);border:1.5px solid rgba(56,189,248,.65);box-shadow:0 10px 28px rgba(0,0,0,.65);overflow:hidden;font-size:10.5px;direction:ltr">
   <div id="mcuSerialHdr" style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(56,189,248,.35);flex:0 0 auto;cursor:grab;user-select:none;touch-action:none">
     <b style="color:#fde047;font-size:11px;white-space:nowrap">⠿ 💻 Serial Monitor</b>
     <span id="mcuSerialCnt" class="mono" style="color:#86efac;font-size:10px;margin-inline-end:auto;white-space:nowrap">TX:0 | RX:0</span>
@@ -59836,6 +59819,34 @@ const L10N = (() => {
   </div>
   <pre id="mcuSerialPre" class="mono" style="margin:0;padding:6px 8px;flex:1 1 auto;overflow:auto;color:#e2e8f0;font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#020612">Waiting for Device Serial TX/RX…</pre>
 </div>
+<script>
+// ================= BUTTONS THAT STAY IN THEIR PLACE =================
+// A button whose word changes keeps the width of its longest word, so that nothing beside it moves (owner, 2027-01-01). A button with a new word needs it here; checked by tests/hold.py
+const HOLD = (() => {
+  const words = {
+    'ms-mode-tog':() => Object.values(MODE_WORD), 'ms-size-tog':() => ['⏶ توسيع الشكل', '⚖️ 50/50', '⏷ توسيع الخريطة'],
+    btnPauseBelow:() => { const t = I18N[document.documentElement.lang] || {}; return [t.resume || '▶ استئناف', t.pause || '⏸ إيقاف مؤقت']; },
+    btnGridMode:() => ['خط', 'مربعات'], mapBtnToggleMap:() => ['🗺️ الخريطة: مفعّلة', '🗺️ تفعيل الخريطة'],
+    btnColorPal:() => Object.values(COLOR_PALS).map(p => p.name + ' (64)'),
+    secStats:() => [`${S.readings.length} / ${S.readings.length} (${S.tonMs}ms × ${S.stacks})`], autosaveTxt:() => ['✓ محفوظ 00:00:00']
+  }, ctx = document.createElement('canvas').getContext('2d'), put = (e, k, v) => v ? e.style.setProperty(k, v, 'important') : e.style.removeProperty(k);
+  let last = '';
+  function fit(){
+    const wide = innerWidth > 1000, now = wide + '|' + innerWidth + document.documentElement.lang + LOOK.get() + LOOK.sizeNow() + S.readings.length + S.tonMs + S.stacks; last = now;
+    for(const id in words){
+      const e = document.getElementById(id); if(!e) continue; put(e, 'width'); put(e, 'min-width'); if(!wide || !e.offsetWidth) continue;
+      const c = getComputedStyle(e), b3 = e.classList.contains('b3'), size = t => ctx.measureText((b3 ? t.replace(/^[^\p{L}\p{N}]+/u, '') : t).trim()).width; ctx.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+      const inline = c.display === 'inline'; if(inline) e.style.display = 'inline-block';
+      put(e, 'flex', '0 0 auto'); const own = e.offsetWidth, more = Math.max(0, ...words[id]().map(t => size(L10N.txt(t)))) - size(e.textContent); put(e, 'flex');
+      const w = Math.ceil(own + Math.max(0, more) + 1) + 'px'; put(e, 'width', w); put(e, 'min-width', w);
+    }
+  }
+  let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(() => { try{ fit(); }catch(_){} }, 60); };
+  addEventListener('resize', soon); new MutationObserver(soon).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+  document.fonts?.ready.then(soon); const s0 = document.getElementById('secStats'); if(s0) new MutationObserver(() => { const w = innerWidth + document.documentElement.lang + LOOK.get() + LOOK.sizeNow() + S.readings.length + S.tonMs + S.stacks; if(!last.endsWith('|' + w)) soon(); }).observe(s0, { childList:true, characterData:true, subtree:true });
+  return { fit, soon };
+})();
+</script>
 <script>
 (() => {
   const hud = document.getElementById('mcuSerialHud'), hdr = document.getElementById('mcuSerialHdr');
