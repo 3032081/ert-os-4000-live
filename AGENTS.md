@@ -55,6 +55,16 @@ Claude's hourly round works as a team of three roles, inside the limits above:
 
 Before starting an item, write "محجوز: Claude" or "محجوز: Antigravity" beside it and push, so the same work is not done twice. A claim older than 6 hours with no commit is free again. Mark it "تم" with the commit when finished.
 
+### العمل الدائم / Permanent work (owner's request, 2027-01-01)
+The owner asked for permanent work from Claude's teams, Claude's main chat and ChatGPT. This section goes before older lines that say otherwise (Claude's teams off, Antigravity manages ChatGPT's list). Antigravity joins again when its quota is back.
+- **Base of new work:** the newest unmerged `claude/ci-*` branch that the log names, or `origin/main` if none. Where a team's own instructions say `claude/ready-*`, read `claude/ci-*`. Branches older than 2026-12-31 (`claude/ready-*`, `claude/gpt-merge` and the rest) are finished or refused: do not join them.
+- **Names:** a team pushes to `claude/ci-<topic>`, so that GitHub runs all of `tests/`. Read the result with `gh api repos/3032081/ert-os-4000-live/commits/<sha>/check-runs --paginate`. `smoke` fails for the languages that are not complete yet; nothing else may fail. A new push to the same branch stops its run: push finished steps with `[skip ci]`, the last one without it.
+- **Hourly team (:24):** first review what ChatGPT delivered, then one language of the list per round, from the English phrases and help bubbles that are missing (`L10N.missing`, `ERT_HELP`): id, uk, vi, el, then hi, th, fa, ur. Never the English text in place of a translation.
+- **Science team (:54):** `docs/science-plan.md`. **Apps team (every 4 hours):** `docs/apps-plan.md`; while Antigravity is stopped it also brings `antigravity/apps-windows` and `antigravity/apps-android` up to date with `main`, on its own branches `claude/apps-*`.
+- **ChatGPT:** comment 8104402602 of Issue #1, reports only: sources of the books, second reading of translations, review of new code. No change of the tables or of `index.html`.
+- **Main chat:** the look, what the owner asks for, gathering, and every merge, with his approval. No team merges.
+- A round without an open item writes «لا جديد» and stops; it does not invent work.
+
 ### فرق Antigravity الموازية / Antigravity's parallel teams (owner's request, 2026-12-27)
 Four teams beside Claude's, and a full takeover when Claude stops: who does what, how a round runs, what is open and what waits for the owner is in `docs/handover.md`. In parallel mode the languages of free-list item 1 and the Android app belong to Antigravity; Claude's rounds leave them to it. A full takeover starts only when the owner says so in Antigravity's chat.
 
@@ -128,7 +138,7 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 - Default 16 electrodes on the first use; after that the program opens with the last settings (owner, 2026-12-26). Keep the approved opening page (real sky, E4 on the Sun, gold 3D name, Windows badge under the name, silver 3D tagline that does not move, faint star glints behind the card). The words are: gold, quartz, voids, groundwater, mining; no archaeology or treasure on the opening page.
 
 ## الحالة الآن / Current state
-- **Owner's decision, 2026-12-31: Claude is back at work.** Claude: failing tests, gathering, review and merging with the owner's approval. Antigravity: instrument, Windows, Android, on branches. ChatGPT: translations and book sources, on branches. No new feature until the tests pass; nobody pushes straight to `main`. Claude's three scheduled teams stay off.
+- **Owner's decision, 2026-12-31: Claude is back at work.** Claude: failing tests, gathering, review and merging with the owner's approval. Antigravity: instrument, Windows, Android, on branches. ChatGPT: translations and book sources, on branches. No new feature until the tests pass; nobody pushes straight to `main`. Claude's three scheduled teams: on again since 2027-01-01 (owner), see «العمل الدائم».
 - Live since 2026-12-31, with the owner's approval: `claude/ci-fix-library` (`main` `f3def2a`). Then `claude/ci-gather-3` (`main` `8a1c7d4`). Now: `claude/ci-lang`.
 - Readings of a device cannot be built again: they are saved in `dev` (`devState` / `applyDev`) and stand first in `S.readings`, so that everything before `S.scanIdx` was really measured. Change the mode only through `setOpMode`, which refuses during a survey.
 - (Earlier, replaced by the line above) Owner's decision, 2026-12-27, 22:53: all of Claude's work passes to Antigravity: review, merge and publishing, each merge with his approval in Antigravity's chat. Open work, proposals and decisions: `docs/handover.md`, section 5. Claude's scheduled teams stay off until the owner says otherwise in Claude's chat.
