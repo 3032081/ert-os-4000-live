@@ -333,6 +333,8 @@ const SCR = (() => {
   .dr{display:flex;flex-direction:column;gap:10px;line-height:1.7;font-size:13px} .dr td{white-space:nowrap} .dr-g{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0} .dr-g>*{flex:1 1 150px} .dr-f{display:flex;flex-direction:column;gap:3px;font-weight:800;min-width:0} .dr-f>:is(input,select){width:100%;min-width:0;min-height:42px;box-sizing:border-box} .dr-f>input{background:#020617;color:#fde68a;border:1px solid #64748b;border-radius:10px;padding:0 10px;font:700 14px system-ui} #drForm.no .dr-y{display:none} #drForm [data-dr]{opacity:.55} #drForm [data-dr].on{opacity:1;outline:3px solid #fde047} .ext-a{white-space:pre-wrap;background:#06102a;border:1px solid #38bdf8;border-radius:10px;padding:10px 12px;margin-top:8px;color:#f1f5f9;line-height:1.8;user-select:text}
   .no-conn{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:18px 10px;font-size:15px;line-height:1.8} .no-conn>b{font-size:24px;color:#fca5a5} .nc-i{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:#450a0a;border:3px solid #ef4444}
   #msSysBtn{position:absolute;z-index:6;top:3px;left:50%;transform:translateX(-50%);min-height:26px;height:26px;padding:0 12px;font-size:12px;font-weight:900;white-space:nowrap;max-width:60%} #msSysBtn[data-opt]{padding-inline-end:30px}
+  @media(min-width:1001px){.hdr-row1.hdr-row1,.hdr-acts.hdr-acts{overflow:visible}} /* ROWFIT keeps the buttons inside; a row that can scroll up cuts the top of its balls (owner, 2027-01-02, 00:37) */
+  :root #hdrSearchBox #hdrSearchInp{border:1.5px solid #38bdf8!important}
   .set-ico{display:block;width:1.25em;height:1.25em;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))} .hub.hub-3d .set-ico{width:44px;height:44px}
   .hub.hub-3d button:hover>span{transform:translateY(-4px) scale(1.07);filter:brightness(1.12);box-shadow:0 10px 0 color-mix(in srgb,var(--c,#38bdf8) 42%,#020617),0 20px 30px rgba(0,0,0,.68),0 0 28px color-mix(in srgb,var(--c,#38bdf8) 50%,transparent),inset 0 2px 4px rgba(255,255,255,.56),inset 0 -4px 8px rgba(0,0,0,.4)}
   .hub.hub-3d button:active>span{transform:translateY(3px) scale(.96);box-shadow:0 3px 0 color-mix(in srgb,var(--c,#38bdf8) 38%,#020617),0 6px 12px rgba(0,0,0,.55),inset 0 2px 4px rgba(0,0,0,.45)}
@@ -61505,6 +61507,8 @@ const ROWFIT = (() => {
   const ask = () => { if(!tm) tm = setTimeout(run, 60); };
   const mo = new MutationObserver(M => { if(M.some(m => !(m.type === 'attributes' && m.attributeName === 'style' && SEL.some(s => m.target.matches(s))))) ask(); }), ro = new ResizeObserver(ask);
   SEL.forEach(s => document.querySelectorAll(s).forEach(e => { mo.observe(e, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class', 'style'] }); ro.observe(e); })); new MutationObserver(ask).observe(document.documentElement, { attributes:true, attributeFilter:['class', 'style', 'lang', 'dir'] }); document.fonts?.ready.then(ask); ask();
+  // a row of one line never scrolls up or down: a turn of the wheel over it cut the top of its buttons and it stayed so
+  const ROWS = '.hdr-row1,.hdr-acts,.hdr-extra,.field-act-bar,.mini-sec-h,.fab-row,.fab-btns,.ms-row,#mapQuickBar,.float-top,.pill-bar,.ft-top'; document.addEventListener('scroll', e => { const t = e.target; if(t.scrollTop > 0 && t.matches?.(ROWS)) t.scrollTop = 0; }, true);
   return { run, ask, over, SEL };
 })();
 // ================= BUTTONS THAT STAY IN THEIR PLACE =================
