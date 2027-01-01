@@ -1923,11 +1923,11 @@ const B3 = (() => {
             <button id="gBtnLayers" data-prov="google" onclick="toggleGMapLayersSheet()" class="g-btn g-btn-gm" style="background:#cbe8f5;color:#0f172a" title="طبقات وتفاصيل الخريطة">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
             </button>
-            <button id="gBtnCompass" onclick="toggleCompassMode()" class="g-btn g-btn-gm" title="البوصلة / الشمال الحقيقي">
+            <div id="gBtnCompass" role="img" style="cursor:default" class="g-btn g-btn-gm" title="البوصلة / الشمال الحقيقي">
               <span id="gCompassNeedle">
                 <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12,3 15.5,12 12,11 8.5,12" fill="#dc2626"/><polygon points="12,21 15.5,12 12,13 8.5,12" fill="#cbd5e1" stroke="#64748b" stroke-width=".6"/></svg>
               </span>
-            </button>
+            </div>
             <button id="gBtnPin" onclick="startDropPinMode()" class="g-btn g-btn-gm" title="حفظ دبوس باسم على الخريطة">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#dc2626"/></svg>
             </button>
@@ -3824,7 +3824,7 @@ function _renderProviderBar(){
     return;
   }
   bar.classList.add('open');
-  const locBtn = `<button type="button" class="p-btn" onclick="goToMyLiveLocation(false)" style="border-color:#22c55e;color:#86efac">📍 ${_tMap('موقعي')}</button>`;
+  const locBtn = `<button type="button" class="p-btn" onclick="goToMyLiveLocation()" style="border-color:#22c55e;color:#86efac">📍 ${_tMap('موقعي')}</button>`;
   if(act === 'esri'){
     bar.innerHTML = `
       <span style="color:#7dd3fc;font-weight:900">🌐 Esri ArcGIS:</span>
@@ -4535,7 +4535,7 @@ function _updateLocBtnUI(){
   btn.classList.toggle('on', m !== 'off');
   if(m === 'compass'){
     btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,3 17,20 12,16.5 7,20" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
-    btn.title = 'وضع البوصلة الحية مفعّل — اضغط لإلغاء التثبيت';
+    btn.title = 'البوصلة مفعّلة — اضغط للرجوع إلى الشمال';
   } else if(m === 'follow'){
     btn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="#1d4ed8"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>`;
     btn.title = 'مثبّت على موقعك — اضغط مرة أخرى لتشغيل البوصلة';
@@ -4551,12 +4551,12 @@ if(map && map.on){
     if(S.locMode && S.locMode !== 'off'){
       S.locMode = 'off';
       S.compassLive = false;
-      document.getElementById('gBtnCompass')?.classList.remove('on');
+      
       _updateLocBtnUI();
     }
   });
 }
-function goToMyLiveLocation(forceCycle){
+function goToMyLiveLocation(){
   if(S.gpsLat === null){
     S.locMode = 'follow';
     _updateLocBtnUI();
@@ -4566,7 +4566,7 @@ function goToMyLiveLocation(forceCycle){
         if(!pos || !pos.coords) return;
         S.gpsLat = pos.coords.latitude; S.gpsLon = pos.coords.longitude; S.gpsAcc = pos.coords.accuracy || 10;
         if(typeof renderGpsBlueDot === 'function') renderGpsBlueDot();
-        goToMyLiveLocation(false);
+        goToMyLiveLocation();
       }, () => {}, { enableHighAccuracy:true, timeout:8000 });
     }
     return;
@@ -4588,16 +4588,16 @@ function goToMyLiveLocation(forceCycle){
   if(!MAP_OFF && map && map.flyTo){
     map.flyTo({ center:[S.gpsLon, S.gpsLat], zoom: Math.min(maxZ, Math.max(map.getZoom() || 14, Math.min(17, maxZ))), duration:650 });
   }
-  if(forceCycle && S.locMode === 'follow'){
-    S.locMode = 'compass';
-    toggleCompassMode(true);
-  }
   _updateLocBtnUI();
   setStatus(`📍 تم الانتقال إلى موقعك المباشر (${S.gpsLat.toFixed(5)}, ${S.gpsLon.toFixed(5)})`);
 }
 
+// one button, as in Google Maps (owner, 2027-01-01, 21:33): 1 my position, 2 the map turns with the compass, 3 my position with north on top; a pull of the map switches it off
 function cycleGoogleLocMode(){
-  goToMyLiveLocation(true);
+  const m = S.locMode || 'off';
+  if(m === 'compass'){ resetNorth(); return; }
+  if(m === 'follow' && S.gpsLat !== null){ S.locMode = 'compass'; _updateLocBtnUI(); if(!MAP_OFF) map.easeTo({ center:[S.gpsLon, S.gpsLat], duration:350 }); toggleCompassMode(true); return; }
+  goToMyLiveLocation();
 }
 
 function snapStartToGps(){
@@ -6907,7 +6907,7 @@ function alignMapToLine(){
   const nextB = diffH < 3 ? az : horizB;
   S.mapYaw = nextB;
   S.compassLive = false;
-  document.getElementById('gBtnCompass')?.classList.remove('on');
+  
   if(!MAP_OFF) map.easeTo({ bearing: nextB, pitch: map.getPitch(), duration: 450 });
   setStatus(diffH < 3 ? `📐 موازاة الخريطة رأسيًا مع الخط (${Math.round(az)}°)` : `📐 موازاة الخريطة أفقيًا مع الخط (${Math.round(nextB)}°)`);
 }
@@ -6938,7 +6938,7 @@ function resetNorth(){
   S.compassLive = false;
   S.mapYaw = 0;
   if(S.locMode === 'compass'){ S.locMode = 'follow'; _updateLocBtnUI(); }
-  document.getElementById('gBtnCompass')?.classList.remove('on');
+  
   if(_compassTimer){ clearTimeout(_compassTimer); _compassTimer = null; }
   if(!MAP_OFF) map.easeTo({ bearing: 0, duration: 450 });
   const needle = document.getElementById('gCompassNeedle');
@@ -6950,14 +6950,14 @@ async function toggleCompassMode(forceLive){
   if(!forceLive && (S.compassLive || b > 2)){ resetNorth(); return; }
   S.compassLive = true;
   _compassGotSensor = false;
-  document.getElementById('gBtnCompass')?.classList.add('on');
+  
   try{
     if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
       const perm = await DeviceOrientationEvent.requestPermission();
       if(perm !== 'granted'){
         S.compassLive = false;
         if(S.locMode === 'compass'){ S.locMode = 'follow'; _updateLocBtnUI(); }
-        document.getElementById('gBtnCompass')?.classList.remove('on');
+        
         setStatus('⚠️ لم يتم منح إذن حساس البوصلة');
         return;
       }
@@ -6980,7 +6980,7 @@ async function toggleCompassMode(forceLive){
     if(needle) needle.style.transform = `rotate(${-targetB}deg)`;
     const cone = document.getElementById('gpsHeadingCone');
     if(cone) cone.style.transform = `translate(-50%,-82%) rotate(${Math.round(targetB)}deg)`;
-    setStatus(`🧭 الخريطة مثبتة ومتجهة مع خط المسح (${Math.round(targetB)}° ${_compassDirName(targetB)})`);
+    setStatus('لا يوجد حساس بوصلة في هذا الجهاز. الخريطة متجهة مع خط المسح. اضغط الزر مرة أخرى للشمال.');
   }, 600);
 }
 function setUndergroundStyle(m){
@@ -61007,6 +61007,24 @@ const L10N = (() => {
   Object.assign(OTHER.pl, {"⇄ Reverse the slope": "⇄ Odwróć nachylenie", "The slope is reversed": "Nachylenie odwrócone", "The heights of the map are true and are not reversed. To reverse them, change the start and end of the line and take the heights again.": "Wysokości z mapy są prawdziwe i nie są odwracane. Aby je odwrócić, zamień początek i koniec linii i pobierz wysokości ponownie."});
   Object.assign(OTHER.id, {"⇄ Reverse the slope": "⇄ Balikkan kemiringan", "The slope is reversed": "Kemiringan sudah dibalik", "The heights of the map are true and are not reversed. To reverse them, change the start and end of the line and take the heights again.": "Ketinggian dari peta adalah nyata dan tidak dibalik. Untuk membaliknya, tukar awal dan akhir lintasan lalu ambil ketinggian lagi."});
   Object.assign(OTHER.uk, {"⇄ Reverse the slope": "⇄ Обернути схил", "The slope is reversed": "Схил обернено", "The heights of the map are true and are not reversed. To reverse them, change the start and end of the line and take the heights again.": "Висоти з карти справжні й не обертаються. Для цього поміняйте початок і кінець лінії та візьміть висоти знову."});
+  // my position and compass in one button
+  Object.assign(EN, {"البوصلة مفعّلة — اضغط للرجوع إلى الشمال": "Compass on — press to put north back on top", "لا يوجد حساس بوصلة في هذا الجهاز. الخريطة متجهة مع خط المسح. اضغط الزر مرة أخرى للشمال.": "This device has no compass sensor. The map follows the survey line. Press the button again for north."});
+  Object.assign(OTHER.fr, {"Compass on — press to put north back on top": "Boussole active — appuyez pour remettre le nord en haut", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Cet appareil n’a pas de capteur de boussole. La carte suit la ligne de mesure. Appuyez encore sur le bouton pour le nord."});
+  Object.assign(OTHER.es, {"Compass on — press to put north back on top": "Brújula activa: pulse para volver a poner el norte arriba", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Este equipo no tiene sensor de brújula. El mapa sigue la línea de medición. Pulse otra vez el botón para el norte."});
+  Object.assign(OTHER.de, {"Compass on — press to put north back on top": "Kompass an – drücken, um Norden wieder nach oben zu stellen", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Dieses Gerät hat keinen Kompasssensor. Die Karte folgt der Messlinie. Für Norden die Taste noch einmal drücken."});
+  Object.assign(OTHER.tr, {"Compass on — press to put north back on top": "Pusula açık — kuzeyi yeniden üste almak için basın", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Bu cihazda pusula sensörü yok. Harita ölçüm hattını izliyor. Kuzey için düğmeye yeniden basın."});
+  Object.assign(OTHER.ru, {"Compass on — press to put north back on top": "Компас включён — нажмите, чтобы вернуть север наверх", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "В этом устройстве нет датчика компаса. Карта повёрнута по линии съёмки. Нажмите кнопку ещё раз для севера."});
+  Object.assign(OTHER.zh, {"Compass on — press to put north back on top": "指南针已开启——按下可让正北回到上方", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "此设备没有指南针传感器。地图按测线方向显示。再按一次按钮回到正北。"});
+  Object.assign(OTHER.ja, {"Compass on — press to put north back on top": "コンパス作動中 — 押すと北が上に戻ります", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "この機器にはコンパスセンサーがありません。地図は測線の向きです。もう一度押すと北に戻ります。"});
+  Object.assign(OTHER.ko, {"Compass on — press to put north back on top": "나침반 켜짐 — 누르면 북쪽이 다시 위로 옵니다", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "이 장치에는 나침반 센서가 없습니다. 지도는 측선 방향입니다. 북쪽으로 하려면 버튼을 다시 누르세요."});
+  Object.assign(OTHER.pt, {"Compass on — press to put north back on top": "Bússola ativa — pressione para voltar o norte ao topo", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Este dispositivo não tem sensor de bússola. O mapa segue a linha de medição. Pressione o botão de novo para o norte."});
+  Object.assign(OTHER.it, {"Compass on — press to put north back on top": "Bussola attiva — premi per riportare il nord in alto", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Questo dispositivo non ha un sensore bussola. La mappa segue la linea di misura. Premi di nuovo il pulsante per il nord."});
+  Object.assign(OTHER.nl, {"Compass on — press to put north back on top": "Kompas aan — druk om het noorden weer boven te zetten", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Dit apparaat heeft geen kompassensor. De kaart volgt de meetlijn. Druk nog eens op de knop voor het noorden."});
+  Object.assign(OTHER.pl, {"Compass on — press to put north back on top": "Kompas włączony — naciśnij, aby przywrócić północ u góry", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "To urządzenie nie ma czujnika kompasu. Mapa jest ustawiona wzdłuż linii pomiarowej. Naciśnij przycisk ponownie, aby wrócić do północy."});
+  Object.assign(OTHER.id, {"Compass on — press to put north back on top": "Kompas aktif — tekan untuk mengembalikan utara ke atas", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Alat ini tidak punya sensor kompas. Peta mengikuti arah lintasan. Tekan tombol sekali lagi untuk utara."});
+  Object.assign(OTHER.uk, {"Compass on — press to put north back on top": "Компас увімкнено — натисніть, щоб повернути північ угору", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "У цьому пристрої немає датчика компаса. Карту повернуто вздовж лінії зйомки. Натисніть кнопку ще раз для півночі."});
+  Object.assign(OTHER.vi, {"Compass on — press to put north back on top": "La bàn đang bật — nhấn để đưa hướng bắc trở lại phía trên", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Thiết bị này không có cảm biến la bàn. Bản đồ xoay theo tuyến đo. Nhấn nút lần nữa để về hướng bắc."});
+  Object.assign(OTHER.el, {"Compass on — press to put north back on top": "Η πυξίδα είναι ενεργή — πατήστε για να επανέλθει ο βορράς επάνω", "This device has no compass sensor. The map follows the survey line. Press the button again for north.": "Η συσκευή δεν έχει αισθητήρα πυξίδας. Ο χάρτης ακολουθεί τη γραμμή μέτρησης. Πατήστε ξανά το κουμπί για τον βορρά."});
   // remote electrode
   Object.assign(EN, {"أطول مسافة A–M في هذا الخط:": "Longest A–M distance on this line:", "أكبر خطأ في القراءات من هذه المسافة:": "Largest error in the readings from this distance:", "الإشارة": "Sign (+ / −)", "القطب البعيد يوجد في Pole-Dipole (قطب واحد) وPole-Pole (قطبان) فقط.": "Only Pole-Dipole (one electrode) and Pole-Pole (two electrodes) have a remote electrode.", "المسافة بالمتر": "Distance in metres", "الوسيط:": "Median error:", "بعد آخر قطب": "after the last electrode", "حسب القاعدة": "By the rule", "حسب المصفوفة": "As the array needs", "سالب (−) أزرق": "Negative (−) blue", "عكس الإشارة يعكس إشارة الجهد فقط ولا يغير المقاومة. إذا كان المكان المتاح أقرب، اكتب المسافة الحقيقية ليظهر الخطأ.": "Changing the sign only turns the sign of the voltage, not the resistivity. If the space is shorter, write the real distance to see the error.", "على امتداد الخط بعد آخر قطب": "Along the line, after the last electrode", "على امتداد الخط قبل قطب 1": "Along the line, before electrode 1", "عمودي على الخط عند قطب 1": "At right angles to the line, at electrode 1", "قطب التيار البعيد": "Remote current electrode", "قطب الجهد البعيد": "Remote potential electrode", "لخطأ لا يزيد عن 5%": "For an error of 5% at most", "مكانه": "Where it stands", "من آخر قطب:": "From the last electrode:", "من قطب 1": "from electrode 1", "من قطب 1:": "From electrode 1:", "موجب (+) أحمر": "Positive (+) red", "هذه المصفوفة ليس لها قطب بعيد.": "This array has no remote electrode.", "📍 القطب البعيد": "📍 Remote electrode", "🗺️ اعرضه على الخريطة": "🗺️ Show it on the map"});
   Object.assign(OTHER.fr, {"Longest A–M distance on this line:": "Plus grande distance A–M sur cette ligne :", "Largest error in the readings from this distance:": "Plus grande erreur des mesures due à cette distance :", "Sign (+ / −)": "Signe (+ / −)", "Only Pole-Dipole (one electrode) and Pole-Pole (two electrodes) have a remote electrode.": "Seuls Pole-Dipole (une électrode) et Pole-Pole (deux électrodes) ont une électrode éloignée.", "Distance in metres": "Distance en mètres", "Median error:": "Erreur médiane :", "after the last electrode": "après la dernière électrode", "By the rule": "Selon la règle", "As the array needs": "Selon le dispositif", "Negative (−) blue": "Négatif (−) bleu", "Changing the sign only turns the sign of the voltage, not the resistivity. If the space is shorter, write the real distance to see the error.": "Changer le signe inverse seulement le signe de la tension, pas la résistivité. Si la place manque, écrivez la distance réelle pour voir l’erreur.", "Along the line, after the last electrode": "Dans l’axe de la ligne, après la dernière électrode", "Along the line, before electrode 1": "Dans l’axe de la ligne, avant l’électrode 1", "At right angles to the line, at electrode 1": "Perpendiculaire à la ligne, à l’électrode 1", "Remote current electrode": "Électrode de courant éloignée", "Remote potential electrode": "Électrode de potentiel éloignée", "For an error of 5% at most": "Pour une erreur de 5% au plus", "Where it stands": "Emplacement de l’électrode", "From the last electrode:": "Depuis la dernière électrode :", "from electrode 1": "depuis l’électrode 1", "From electrode 1:": "Depuis l’électrode 1 :", "Positive (+) red": "Positif (+) rouge", "This array has no remote electrode.": "Ce dispositif n’a pas d’électrode éloignée.", "📍 Remote electrode": "📍 Électrode éloignée", "🗺️ Show it on the map": "🗺️ La montrer sur la carte"});

@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         boot()
 
         palettes = p.evaluate("Object.keys(COLOR_PALS)")
-        assert len(palettes) == 18, palettes
+        assert len(palettes) == 19, palettes
         signatures = set()
         for palette in palettes:
             for count in (5, 12, 32, 64):
