@@ -75,7 +75,7 @@ This book serves as the complete official operating reference for the **ERT PRO 
       ['Wait for the progress bar to reach 100% (the time depends on the computer and the internet, and can be several seconds).', 'Inspect the map and GPS rows to confirm whether the device is operating Online or Offline.', 'The splash card height locks automatically after boot so controls never jump or shift.', 'All four primary entry buttons appear neatly arranged once diagnostics finish.']
     ],
     locks: ['لا يمكن تخطي الفحص الذاتي إذا كان قفل المستخدمين مفعّلاً؛ في تلك الحالة يظهر مربع تسجيل الدخول أولاً.', 'Self-test leads directly to the Login Box if Device Lock is enabled.'],
-    tip: ['إذا كان الجهاز في الصحراء بدون إنترنت، يكتشف الفحص ذلك تلقائياً ويحول الخرائط إلى الكاش المحلي أو الشاشة السوداء دون أي توقف.', 'In desert offline zones without internet, the boot check automatically switches to cached tiles or the black field screen without stalling.']
+    tip: ['إذا كان الجهاز في الصحراء بدون إنترنت، يكتشف الفحص ذلك تلقائياً ويحول الخرائط إلى الكاش المحلي أو شاشة المنحنيات دون أي توقف.', 'In desert offline zones without internet, the boot check automatically switches to cached tiles or the curves screen without stalling.']
   }));
 
   sections.push(ctrlCard('1.2', 'شعار NORTH NAVIGER P وشارة Windows وزر الإغلاق ✕', 'NORTH NAVIGER P Emblem, Windows Badge & Close Button (✕)', {
@@ -243,28 +243,28 @@ This book serves as the complete official operating reference for the **ERT PRO 
       ['اضغط «🗺️ الطبقات» لاختيار نوع الخريطة (هجين / قمر صناعي / تضاريس / شوارع) وتفعيل المباني 3D أو مسطرة المسافة أو حفظ خريطة المنطقة أوفلاين.', 'اضغط «🧭 البوصلة» لإعادة الخريطة فوراً لاتجاه الشمال الحقيقي (0°).', 'اضغط «🔵 موقعي» مرة لتوسيط الخريطة على موقعك، ومرة ثانية لتفعيل التدوير التلقائي حسب البوصلة (سحب الخريطة باليد يفك التثبيت تلقائياً).', 'اضغط «📍 حفظ دبوس» لتثبيت موقع أثري/جيولوجي باسم وملاحظة وأيقونة داخل قوائمك المفضلة.', 'اضغط «🧊 3D» لتمييل الخريطة بزاوية 62°، واضغط «🔄 قلب الخريطة» لرؤية قطاع العمق ثلاثي الأبعاد مباشرة أسفل سطح الخريطة مع أزرار التدوير ↺ و↻.'],
       ['Click "🗺️ Layers" to switch map styles, toggle 3D buildings, open distance measure, or cache offline desert tiles.', 'Click "🧭 Compass" to snap map bearing back to True North (0°).', 'Click "🔵 My Location" once to center/follow, and a second time for compass-heading rotation (dragging unlocks automatically).', 'Click "📍 Save Pin" to bookmark a field target with custom icon, note, and list assignment.', 'Click "🧊 3D" for 62° perspective tilt, and "🔄 Flip Map" to reveal the underground 3D section directly beneath the map with ↺ / ↻ rotation buttons.']
     ],
-    locks: ['عند إغلاق الخريطة (`MAP_OFF`)، تُحجب أدوات الخريطة وتظهر الشاشة السوداء الميدانية؛ وأي أداة تحتاج الخريطة تنبّهك برسالة واضحة عبر `mapNeed()`.', 'When Map is switched off (`MAP_OFF`), map-only tools notify clearly via `mapNeed()`.'],
+    locks: ['عند إغلاق الخريطة (`MAP_OFF`)، تُحجب أدوات الخريطة وتظهر شاشة المنحنيات الميدانية؛ وأي أداة تحتاج الخريطة تنبّهك برسالة واضحة عبر `mapNeed()`.', 'When Map is switched off (`MAP_OFF`), map-only tools notify clearly via `mapNeed()`.'],
     tip: ['احفظ بلاطات المنطقة أوفلاين («📥 حفظ خريطة المنطقة للأوفلاين») بينما لديك إنترنت قبل التوجه للصحراء؛ يخزّن النظام حتى 1600 بلاطة محلياً في `TILE_CACHE`.', 'Cache desert map tiles ("📥 Save area map for offline use") before leaving network coverage; up to 1,600 tiles persist locally in `TILE_CACHE`.']
   }));
 
   // ==================== CHAPTER 7: BLACK FIELD SCREEN MODE (MAP_OFF) ====================
   sections.push(chap(7,
-    'العمل بدون خريطة — الشاشة السوداء الميدانية المقسمة (MAP_OFF)',
-    'Mapless Field Operation — Split Black Field Screen (MAP_OFF)',
-    'في المواقع التي لا تتوفر فيها خرائط أو على الأجهزة محدودة الرسوميات (أو بدون WebGL)، يتيح زر **«🗺️ الخريطة مفعّلة / ⬛ الخريطة مغلقة»** التحول الفوري إلى الشاشة السوداء المقسمة عالية التباين التي تعرض كل تفاصيل الحقن والأقطاب والقراءات والمخرجات 2D/3D بوضوح فائق تحت الشمس.',
-    'Where maps are unnecessary or WebGL is unavailable, toggling **"🗺️ Map On / ⬛ Map Off"** switches immediately to the high-contrast Split Black Field Screen displaying live electrode status, injection waveforms, real-time readings, and 2D/3D output diagrams.'));
+    'العمل بدون خريطة — شاشة المنحنيات الميدانية المقسمة (MAP_OFF)',
+    'Mapless Field Operation — Split Curves Screen (MAP_OFF)',
+    'في المواقع التي لا تتوفر فيها خرائط أو على الأجهزة محدودة الرسوميات (أو بدون WebGL)، يتيح زر **«🗺️ الخريطة مفعّلة / ⬛ الخريطة مغلقة»** التحول الفوري إلى شاشة المنحنيات المقسمة عالية التباين التي تعرض كل تفاصيل الحقن والأقطاب والقراءات والمخرجات 2D/3D بوضوح فائق تحت الشمس.',
+    'Where maps are unnecessary or WebGL is unavailable, toggling **"🗺️ Map On / ⬛ Map Off"** switches immediately to the high-contrast Split Curves Screen displaying live electrode status, injection waveforms, real-time readings, and 2D/3D output diagrams.'));
   sections.push('@@SVG:ui:mapoff@@');
 
-  sections.push(ctrlCard('7.1', 'زر تفعيل/إغلاق الخريطة (#btnToggleMap) وأقسام الشاشة السوداء', 'Map Toggle (#btnToggleMap) & Black Field Screen Panels', {
+  sections.push(ctrlCard('7.1', 'زر تفعيل/إغلاق الخريطة (#btnToggleMap) وأقسام شاشة المنحنيات', 'Map Toggle (#btnToggleMap) & Curves Screen Panels', {
     loc: ['في شريط التشغيل السريع أسفل مساحة العرض (#fieldActionBar) وكذلك على شاشة الدخول.', 'In the field action bar (#fieldActionBar) and on the splash entry screen.'],
-    fn: ['يبدّل بين عرض الخريطة الحية وعرض الشاشة السوداء الميدانية المقسمة إلى: (1) شريط الأقطاب E1..En وحالة حقن A–B وقياس M–N بالأسهم والأقواس، (2) موجة الحقن الثنائية الحية، (3) مخطط القراءات الجارية، (4) مخطط المستخرجات السفلي 2D (في وضع الخط) أو 3D (في وضع المربع).', 'Switches between Live Map and the Split Black Field Screen: (1) Electrode strip E1..En with live A–B injection and M–N potential arcs, (2) Live bipolar pulse plot, (3) Live apparent resistivity stream, and (4) Automatic 2D/3D subsurface results view below.'],
+    fn: ['يبدّل بين عرض الخريطة الحية وعرض شاشة المنحنيات الميدانية المقسمة إلى: (1) شريط الأقطاب E1..En وحالة حقن A–B وقياس M–N بالأسهم والأقواس، (2) موجة الحقن الثنائية الحية، (3) مخطط القراءات الجارية، (4) مخطط المستخرجات السفلي 2D (في وضع الخط) أو 3D (في وضع المربع).', 'Switches between Live Map and the Split Curves Screen: (1) Electrode strip E1..En with live A–B injection and M–N potential arcs, (2) Live bipolar pulse plot, (3) Live apparent resistivity stream, and (4) Automatic 2D/3D subsurface results view below.'],
     states: ['أخضر/سماوي «🗺️ الخريطة: مفعّلة» • داكن «⬛ الخريطة: مغلقة».', 'Active: "🗺️ Map: on" • Closed: "⬛ Map: closed".'],
     steps: [
-      ['اضغط زر الخريطة لإغلاقها والدخول للشاشة السوداء المقسمة.', 'تابع شريط الأقطاب العلوي: الأقطاب الخضراء سليمة (<2kΩ)، الصفراء متوسطة (2–5kΩ)، والحمراء تحتاج ترطيباً (>5kΩ).', 'أثناء المسح راقب قوس الحقن الأحمر بين A وB وقوس القياس السماوي بين M وN لكل قراءة.', 'يمكنك في وضع الشاشة السوداء إجراء مسح خط كامل أو مسح مربع 3D كامل عبر إدخال الأبعاد رقمياً بدون أي حاجة للخريطة.'],
-      ['Press the Map toggle to enter the Split Black Field Screen.', 'Monitor the top electrode bar: green (<2 kΩ), yellow (2–5 kΩ), red (>5 kΩ needing repair).', 'During scanning, watch the active red A–B current arc and cyan M–N voltage arc update live.', 'Both 2D line scans and full 3D square surveys run completely without maps via numeric dimensions.']
+      ['اضغط زر الخريطة لإغلاقها والدخول لشاشة المنحنيات المقسمة.', 'تابع شريط الأقطاب العلوي: الأقطاب الخضراء سليمة (<2kΩ)، الصفراء متوسطة (2–5kΩ)، والحمراء تحتاج ترطيباً (>5kΩ).', 'أثناء المسح راقب قوس الحقن الأحمر بين A وB وقوس القياس السماوي بين M وN لكل قراءة.', 'يمكنك في وضع شاشة المنحنيات إجراء مسح خط كامل أو مسح مربع 3D كامل عبر إدخال الأبعاد رقمياً بدون أي حاجة للخريطة.'],
+      ['Press the Map toggle to enter the Split Curves Screen.', 'Monitor the top electrode bar: green (<2 kΩ), yellow (2–5 kΩ), red (>5 kΩ needing repair).', 'During scanning, watch the active red A–B current arc and cyan M–N voltage arc update live.', 'Both 2D line scans and full 3D square surveys run completely without maps via numeric dimensions.']
     ],
-    locks: ['يمكن التبديل بين الخريطة والشاشة السوداء في أي وقت دون فقدان أي قراءة أو إيقاف المسح.', 'Toggling between Map and Black Screen never loses data or interrupts scanning.'],
-    tip: ['الشاشة السوداء تستهلك طاقة أقل بكثير من خرائط WebGL 3D وتطيل عمر بطارية الحاسوب الميداني في الصحراء.', 'Black Field Screen consumes significantly less GPU power than 3D WebGL maps, extending field battery life.']
+    locks: ['يمكن التبديل بين الخريطة وشاشة المنحنيات في أي وقت دون فقدان أي قراءة أو إيقاف المسح.', 'Toggling between Map and Curves Screen never loses data or interrupts scanning.'],
+    tip: ['شاشة المنحنيات تستهلك طاقة أقل بكثير من خرائط WebGL 3D وتطيل عمر بطارية الحاسوب الميداني في الصحراء.', 'Curves Screen consumes significantly less GPU power than 3D WebGL maps, extending field battery life.']
   }));
 
   sections.push(T(`### 7.2 «طريقة الحقن»: رسم متحرك لكل مصفوفة
@@ -661,7 +661,7 @@ ${guideTable()}
 
 ### 20.2 قائمة تنفيذ مسح خط 2D قياسي (2D Line Execution SOP)
 1. افتح البرنامج وانتظر اكتمال الفحص الذاتي 100%، ثم اختر **«🔵 مسح جديد + GPS حي»** (أو استكمل جلسة سابقة).
-2. التقط موقعك الفعلي بالـ GPS أو انتقل للشاشة السوداء المقسمة (\`MAP_OFF\`) إن لم تتوفر خريطة.
+2. التقط موقعك الفعلي بالـ GPS أو انتقل لشاشة المنحنيات المقسمة (\`MAP_OFF\`) إن لم تتوفر خريطة.
 3. حدّد نقطة البداية \`START\` والنهاية \`END\` (أو أدخل عدد الأقطاب \`N\` والمسافة \`a\` يدوياً).
 4. أدخل العمق المستهدف واضغط **«⚡ ضبط المصفوفة والمسافة للعمق»**، واختر المصفوفة المناسبة (استشر المتحدث الذكي AI إن أردت).
 5. إذا وُجد عائق على الخط، طبّق الانحناء الفعلي في قسم «تحريك إلكترود / نطاق انحناء» ليُحسب \`K\` والعمق بدقة من \`distanceLL\`.
@@ -696,7 +696,7 @@ ${guideTable()}
 
 ### 20.2 Standard 2D Line Execution SOP
 1. Launch app, wait for 100% self-test, and choose **"🔵 New survey + live GPS"** (or resume an existing session).
-2. Capture live GPS fix or switch to the Split Black Field Screen (\`MAP_OFF\`) if working without maps.
+2. Capture live GPS fix or switch to the Split Curves Screen (\`MAP_OFF\`) if working without maps.
 3. Place \`START\` and \`END\` on the map (or enter electrode count \`N\` and spacing \`a\` numerically).
 4. Enter target depth, press **"⚡ Fit array and spacing to depth"**, and select the optimal scientific array.
 5. If obstacles force a curved line, enter the exact offset in Bend Controls so \`K\` and \`z\` compute from \`distanceLL\`.
@@ -738,7 +738,7 @@ ${guideTable()}
         ['#btnCloseSplash', 'زر إغلاق البرنامج من شاشة الدخول (✕)', 'Splash exit close button (✕)', 'يقع خارج بطاقة الدخول في الزاوية العليا اليمنى لإغلاق المنظومة بأمان قبل بدء أي جلسة.', 'Positioned outside the splash card at top-right for clean exit prior to entering the console.'],
         ['#bootPanel', 'لوحة فحص الإقلاع التلقائي (4 مراحل)', '4-stage automatic boot diagnostic panel', 'تتحقق من: نواة الحقن، خرائط 3D، حالة GPS أونلاين/أوفلاين، ونظام الأمان قبل إظهار أزرار الدخول.', 'Verifies injection core, 3D map loader, online/offline GPS state, and safety latch before unlocking entry buttons.'],
         ['#bs1 / #bs2 / #bs3 / #bs4', 'صفوف حالة الأنظمة الفرعية الأربعة', 'Four subsystem readiness rows', 'يعرض كل صف أيقونة حالة فورية (جاري الفحص / جاهز / أوفلاين / تحذير عطل).', 'Each row reports real-time readiness (checking / ready / offline / fault warning).'],
-        ['#spBtnMapToggle', 'زر تفعيل/إغلاق الخريطة المسبق على شاشة الدخول', 'Splash pre-entry Map On/Off toggle', 'يحدد هل يفتح البرنامج مباشرة على خريطة 3D الحية أم على الشاشة السوداء الميدانية المقسمة.', 'Pre-selects whether the app launches into Live 3D Map mode or Split Black Field Screen mode.'],
+        ['#spBtnMapToggle', 'زر تفعيل/إغلاق الخريطة المسبق على شاشة الدخول', 'Splash pre-entry Map On/Off toggle', 'يحدد هل يفتح البرنامج مباشرة على خريطة 3D الحية أم على شاشة المنحنيات الميدانية المقسمة.', 'Pre-selects whether the app launches into Live 3D Map mode or Split Curves Screen mode.'],
         ['[data-sp-mode="map3d"]', 'زر تفعيل العرض المائل 3D عند الدخول', 'Splash 3D tilt pre-toggle', 'يضبط زاوية ميل الخريطة على 62° فور الدخول لعرض التضاريس والمباني 3D تلقائياً.', 'Pre-configures a 62° tilted 3D camera view immediately upon entering the map workspace.'],
         ['[data-sp-mode="gold"]', 'تخصص عروق الذهب والكوارتز', 'Gold & Quartz Veins specialty preset', 'يخزّن إعداد `full_matrix` وعمق 12 م وسيناريو عروق الذهب لتطبيقه عند الضغط على «مسح جديد».', 'Queues `full_matrix` at 12 m depth for the Gold/Quartz scenario on New Survey.'],
         ['[data-sp-mode="void"]', 'تخصص الفراغات والكهوف', 'Voids & Caves specialty preset', 'يخزّن إعداد `full_matrix` وعمق 15 م مع التركيز على الشذوذات عالية المقاومة (>900 Ω·m).', 'Queues `full_matrix` at 15 m depth targeting high-resistivity air-filled cavities (>900 Ω·m).'],
@@ -778,7 +778,7 @@ ${guideTable()}
         ['[data-i18n="reset"]', 'زر «↺ إعادة» المسح', 'Reset Survey button', 'يؤرشف القراءات غير المحفوظة تلقائياً ثم يعيد عدّاد المسح إلى الصفر للبدء من جديد.', 'Stashes unsaved data automatically and resets scan index to zero.'],
         ['#btnTomoTop', 'زر التبديل 2D / 3D وفتح الاستوديو', '2D / 3D Studio shortcut', 'يفتح استوديو التصوير عالي الدقة مع أدوات القياس والعزل وقص العمق.', 'Opens the full 2D/3D imaging studio with crosshairs, isolation, and depth slicing.'],
         ['#btnSaveAfterScan', 'زر «💾 حفظ التصوير»', 'Quick Save Survey button', 'يفتح مربع تسمية المسح ويحفظ جميع القراءات ومواقع الأقطاب في الأرشيف.', 'Opens the survey naming dialog and stores readings plus electrode coordinates in Saved Files.'],
-        ['#btnToggleMap', 'زر «🗺️ الخريطة مفعّلة / مغلقة»', 'Map On / Black Field Screen toggle', 'يبدّل فورياً بين الخريطة الحية والشاشة السوداء المقسمة.', 'Toggles instantly between Live Map and Split Black Field Screen.'],
+        ['#btnToggleMap', 'زر «🗺️ الخريطة مفعّلة / مغلقة»', 'Map On / Curves Screen toggle', 'يبدّل فورياً بين الخريطة الحية وشاشة المنحنيات المقسمة.', 'Toggles instantly between Live Map and Split Curves Screen.'],
         ['#btnPickLineTop', 'زر «📍 بداية/نهاية»', 'Line START/END Map Picker', 'يحدد نقطتي بداية ونهاية الخط بلمستين على الخريطة ويحسب الزاوية والمسافة `a`.', 'Sets line START and END with two map taps, auto-computing bearing and spacing `a`.'],
         ['#quadTxt', 'خط قراءات الإلكترودات المباشر', 'Live electrode & reading ticker', 'يعرض بجانب زر الحفظ رقم القراءة الحالية وأقطاب A-B / M-N والعمق والمقاومة الظاهرية لحظياً.', 'Displays live reading index, active A-B / M-N electrodes, depth, and apparent resistivity inline.']
       ]
@@ -851,7 +851,7 @@ ${guideTable()}
     ['السيناريو 8: مسح مربع 3D لغرفة أو منشأة مدفونة (5 خطوط × 16 قطباً)', 'Scenario 8: 3D Square Survey Over Buried Chamber (5 Lines × 16 Electrodes)', 'Dipole-Dipole', 16, 2.0, 1000, 4, 'مسافة بين الخطوط 2.5 م (كثافة ممتازة)؛ يُحفظ كل خط ثم المربع كله، وتُصدّر ملفات RES3DINV.dat وSurfer.dat لرسم الشرائح الأفقية.', '2.5 m inter-line spacing (Excellent density); save every line then whole square, exporting RES3DINV.dat and Surfer.dat for depth slices.'],
     ['السيناريو 9: مسح سدود وطبقات تربة هندسية عالية السرعة (64 قطباً)', 'Scenario 9: Rapid Geotechnical & Dam Seepage Survey (64 Electrodes)', 'Multi-Gradient', 64, 3.0, 500, 2, 'يغطي 189 م بسرعة عالية جداً مع كثافة قياسات كبيرة في منتصف الخط لرصد مسارات التسرب المائي المنخفضة المقاومة.', 'Covers 189 m rapidly with high mid-line data density to map low-resistivity seepage pathways.'],
     ['السيناريو 10: دراسة شقوق وفوالق صخرية مائلة (32 قطباً)', 'Scenario 10: Inclined Fracture & Fault Zone Mapping (32 Electrodes)', 'Wenner-Beta', 32, 2.5, 1000, 4, 'ينفذ خطان متعامدان بزاوية 90° لمقارنة التغير الجانبي؛ كما يمكن مراجعة دراسة Square Array (α/β) في كتاب المصفوفات.', 'Run two perpendicular lines at 90° to resolve strike direction; consult Square Array (α/β) in the Arrays textbook for anisotropy theory.'],
-    ['السيناريو 11: مسح صحراوي كامل بدون إنترنت وبدون خريطة (32 قطباً)', 'Scenario 11: Complete Offline Desert Survey Without Maps (32 Electrodes)', 'Wenner-Schlumberger', 32, 4.0, 1500, 4, 'يُغلق زر الخريطة لتفعيل الشاشة السوداء المقسمة الموفرة للبطارية، وتُحفظ الإحداثيات من GPS الأقمار الصناعية أوفلاين.', 'Turn Map Off for battery-saving Split Black Screen mode while logging offline satellite GPS coordinates.'],
+    ['السيناريو 11: مسح صحراوي كامل بدون إنترنت وبدون خريطة (32 قطباً)', 'Scenario 11: Complete Offline Desert Survey Without Maps (32 Electrodes)', 'Wenner-Schlumberger', 32, 4.0, 1500, 4, 'يُغلق زر الخريطة لتفعيل شاشة المنحنيات المقسمة الموفرة للبطارية، وتُحفظ الإحداثيات من GPS الأقمار الصناعية أوفلاين.', 'Turn Map Off for battery-saving Split Curves Screen mode while logging offline satellite GPS coordinates.'],
     ['السيناريو 12: مسح عالي الدقة للأساسات والأنابيب السطحية (عمق 1.9 م — وحدة سم)', 'Scenario 12: Ultra-Shallow Utilities & Foundation Imaging (1.9 m Depth — cm Unit)', 'Dipole-Dipole', 24, 0.5, 500, 4, 'تُحوّل وحدة المسافة إلى السنتيمتر (50 سم بين الأقطاب) لرصد الفراغات والأنابيب تحت البلاط والأساسات. لعمق متر واحد تكفي 25 سم.', 'Switch spacing unit to centimetres (50 cm spacing; 25 cm is enough for 1 m depth) for shallow utility and sub-slab void detection.']
   ];
 
@@ -887,7 +887,7 @@ ${ar ? descAr : descEn}
 @@PAGEBREAK@@
 ## الملحق و: شاشة «الأرض الواقعية» وصفحة المنحدر
 ### الأرض الواقعية
-زر الخريطة أعلى الشاشة ينتقل بين ثلاث شاشات: الخريطة، الشاشة السوداء، الأرض الواقعية. السهم الصغير عليه يفتح القائمة.
+زر الخريطة أعلى الشاشة ينتقل بين ثلاث شاشات: الخريطة، المنحنيات، الأرض الواقعية. السهم الصغير عليه يفتح القائمة.
 | ماذا تريد | ماذا تفعل
 | لف المجسم أو تقريبه | اسحب، واستخدم العجلة. ضغطتان متتاليتان ترجعان الوضع الأول
 | مقطع أو مجسم | الزر الأول في الشريط
@@ -907,7 +907,7 @@ ${ar ? descAr : descEn}
 @@PAGEBREAK@@
 ## Appendix F: The «Realistic ground» screen and the slope page
 ### Realistic ground
-The map button at the top steps through three screens: map, black screen, realistic ground. Its small arrow opens the list.
+The map button at the top steps through three screens: map, curves screen, realistic ground. Its small arrow opens the list.
 | What you want | What to do
 | Turn or zoom the block | Drag, and use the wheel. Two quick clicks bring back the first view
 | Section or block | The first button of the bar

@@ -180,7 +180,7 @@ window.ERT_BOOKS.learningPathsBook = function(ctx){
 
 ### المسار 1: مشغّل ميداني (مبتدئ — 3 ساعات)
 | الخطوة | الكتاب الموصى به | الهدف العملي |
-| 1 | كتاب التشغيل المصوّر (\`operation\`) | إتقان الشريط العلوي، شريط التشغيل والتايمر، والشاشة السوداء |
+| 1 | كتاب التشغيل المصوّر (\`operation\`) | إتقان الشريط العلوي، شريط التشغيل والتايمر، وشاشة المنحنيات |
 | 2 | دليل الاتصالات (\`comms\`) | توصيل USB/GPS وفحص \`PING/IDENT\` دون أخطاء |
 | 3 | أطلس الأعطال الميدانية (\`fault_atlas\`) | كشف أخطاء الأوتاد والكابلات والتشويش في الميدان |
 | 4 | الحاسبات الهندسية التفاعلية (\`calc_lab\`) | حساب \`Rc\` و\`I\` و\`K\` قبل التشغيل |
@@ -203,7 +203,7 @@ window.ERT_BOOKS.learningPathsBook = function(ctx){
 Choose the track that matches your role for structured mastery:
 
 ### Track 1: Field Operator (Beginner — 3 hrs)
-1. **Illustrated Operations Manual (\`operation\`):** Master header bar, run bar, timer, and black screen.
+1. **Illustrated Operations Manual (\`operation\`):** Master header bar, run bar, timer, and curves screen.
 2. **Communications Manual (\`comms\`):** USB/GPS setup, \`PING/IDENT\`, and \`READ_ONLY\` safety.
 3. **Field Fault Atlas (\`fault_atlas\`):** Spot high \`Rc\`, noise, and polarity errors immediately.
 4. **Interactive Calculators (\`calc_lab\`):** Verify \`Rc\`, \`I\`, and \`K\` before acquisition.
