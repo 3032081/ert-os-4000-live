@@ -48,8 +48,6 @@ const mainActivityJava = `package com.ert4000.mobile;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.webkit.GeolocationPermissions;
-import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.app.ActivityCompat;
@@ -78,23 +76,7 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
             webView.getSettings().setGeolocationEnabled(true);
-            webView.setWebChromeClient(new WebChromeClient() {
-                @Override
-                public void onGeolocationPermissionsShowPrompt(
-                        String origin,
-                        GeolocationPermissions.Callback callback
-                ) {
-                    boolean granted = ContextCompat.checkSelfPermission(
-                            MainActivity.this,
-                            Manifest.permission.ACCESS_FINE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                            || ContextCompat.checkSelfPermission(
-                                    MainActivity.this,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                            ) == PackageManager.PERMISSION_GRANTED;
-                    callback.invoke(origin, granted, false);
-                }
-            });
+            // Keep Capacitor’s client for file selection and permission prompts.
         }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -114,7 +96,7 @@ public class MainActivity extends BridgeActivity {
 
 fs.mkdirSync(path.dirname(mainActivityPath), { recursive: true });
 fs.writeFileSync(mainActivityPath, mainActivityJava, 'utf8');
-console.log('Configured MainActivity.java with GPS WebChromeClient & back-button navigation');
+console.log('Configured MainActivity.java with Capacitor file chooser & back-button navigation');
 
 const resDir = path.join(androidDir, 'app', 'src', 'main', 'res');
 const srcIconsDir = path.resolve('res-icons');
