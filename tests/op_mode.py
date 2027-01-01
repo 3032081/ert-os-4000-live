@@ -22,5 +22,10 @@ with sync_playwright() as pw:
     ok('device readings leave the simulation, after a copy', r == ['operational', 'simulation', 0, False, 1], r)
     r = p.evaluate("()=>{const t={}; SET_NAV.forEach(x=>{openSettings(x[0]); const k=modalTitle.innerText; (t[k]=t[k]||[]).push(x[0])}); return Object.values(t).filter(a=>a.length>1)}")
     ok('every settings page has its own title', not r, r)
+    p.evaluate("closeModal(true);S.scanIdx=0;S.unsaved=false;setOpMode('operational')")
+    for q in ('#btnTestBelow', '#btnRunBelow', '#fieldActionBar [onclick^=fixPoor]'):
+        p.evaluate("closeModal(true);S.electrodes.forEach(e=>e.checked=false)"); p.click(q); p.wait_for_timeout(400); r = p.evaluate("(()=>{const m=document.querySelector('#modalBg .modal').getBoundingClientRect();return [S.openModalId,S.checking,S.scanning,S.electrodes.some(e=>e.checked),Math.abs(m.left+m.width/2-innerWidth/2)<4,modalTitle.innerText]})()"); ok(q + ': no device, no simulation in its place, a window in the middle', r[:5] == ['noconn', False, False, False, True], r)
+        if q == '#btnTestBelow': p.screenshot(path='/tmp/noconn.png')
+    p.click('#modalBody [onclick*=simulation]'); p.wait_for_timeout(300); p.click('#btnTestBelow'); p.wait_for_timeout(300); ok('back to the simulation: the check runs', p.evaluate("getOpMode()==='simulation'&&(S.checking||S.electrodes.some(e=>e.checked))"))
     ok('no page errors', not errs, errs[:2]); b.close()
 print('failed:', bad or 'none'); raise SystemExit(bool(bad))
