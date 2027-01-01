@@ -28,7 +28,6 @@ const model=FWD.apparent(()=>100,6,[[1,6,2,5]])[0];
 return Math.abs(surf-analytic)<1e-9 && Math.abs(model-100)<1e-6 && shallow>deep && deep>0 && document.querySelector('.crosshole-study svg'); }""")
         if lang=='ar':
             shot=base64.b64encode(page.locator('.crosshole-study').screenshot(type='jpeg',quality=58)).decode('ascii')
-            for i in range(0,len(shot),3000): print('MENU61 ar',i,shot[i:i+3000],flush=True)
         page.evaluate("closeModal(true)")
     assert not errors, errors[:4]
     browser.close()

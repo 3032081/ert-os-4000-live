@@ -59,6 +59,5 @@ with sync_playwright() as pw:
         assert page.locator("#tlResult svg circle").count()>0
         if language=="ar":
             raw=base64.b64encode(page.locator(".timelapse-view").screenshot(type="jpeg",quality=62)).decode("ascii")
-            for i in range(0,len(raw),3000): print("MENU57 ar",i,raw[i:i+3000],flush=True)
         ctx.close()
     browser.close()

@@ -22,5 +22,4 @@ with sync_playwright() as pw:
     assert all(abs(2*a['x']-b['x'])<.001 for a,b in zip(data[0],data[1]))
     assert data[2][6]['rho']<data[2][0]['rho']
     data=base64.b64encode(page.locator('.profile-view').screenshot(type='jpeg',quality=62)).decode('ascii')
-    for i in range(0,len(data),3000): print('MENU55 ar',i,data[i:i+3000],flush=True)
     browser.close()

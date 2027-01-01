@@ -23,7 +23,6 @@ with sync_playwright() as pw:
 return s[0].mv===0 && c[10].mv===0 && Math.abs(c[0].mv+c[20].mv)<1e-10 && Math.abs(spPotential(2,2,100)-200/(8**1.5))<1e-10 && document.querySelectorAll('#surveySpBody tbody tr').length===21; }""")
         if lang=='ar':
             shot=base64.b64encode(page.locator('.sp-survey').screenshot(type='jpeg',quality=58)).decode('ascii')
-            for i in range(0,len(shot),3000): print('MENU60 ar',i,shot[i:i+3000],flush=True)
         page.evaluate("closeModal(true)")
     assert not errors, errors[:4]
     browser.close()

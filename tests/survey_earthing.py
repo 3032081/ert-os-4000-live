@@ -29,8 +29,6 @@ with sync_playwright() as pw:
         assert page.locator("#earthingResult svg circle").count() == 6
         if code == "ar":
             data = base64.b64encode(page.locator(".earthing-view").screenshot(type="jpeg", quality=62)).decode("ascii")
-            for i in range(0,len(data),3000):
-                print("MENU58 ar",i,data[i:i+3000],flush=True)
         page.evaluate("closeModal(true)")
     uniform, layered = page.evaluate("()=>[earthingForward(false),earthingForward(true)]")
     for [a,b,m,n], row in zip(uniform["quads"],uniform["rows"]):
