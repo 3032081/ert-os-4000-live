@@ -17,5 +17,9 @@ with sync_playwright() as pw:
     for arr in ('dipole', 'pole_dipole', 'pole_pole', 'schlum'):
         p.evaluate("a=>{S.scanIdx=0;document.getElementById('selArray').value=a;rebuildSurvey(false);S.scanIdx=S.readings.length;setScreen('ground')}", arr)
         p.wait_for_timeout(300); q = p.evaluate("""A0=>{const r=S.readings[S.readings.length*.7|0],L=FIELD.now(r);return [S.arr===A0&&S.readings.length,r.a,r.b,r.m,r.n,L.cur.length,L.cur.every(P=>P.length>5&&P.every(t=>isFinite(t[0]+t[1]))),!!L.m,!!L.n,Math.round(FIELD.cost())]}""", arr); print(arr, q); ok(q[0] and q[6] and q[7] and q[8] == (q[4] > 0), arr)
+    # a hollow is air: no line of current goes deep into it, at every electrode above it, half way and at the end of a survey; a thin empty row between two depths does not cut it
+    p.evaluate("()=>{S.scanIdx=0;S.spacingVal=5;inpSpacing.value=5;selArray.value='pole_pole';rebuildSurvey(false);setScreen('ground')}")
+    for n in (17, 30, 42):
+        q = p.evaluate('''n=>{S.scanIdx=n;const N=S.count,zE=effDepth()/spM(),air=(x,z)=>{const X=x/(N-1),Z=z/zE;return X>0&&X<1&&Z>0&&Z<1&&isCellMeasured(X,Z)&&shownRho(X,Z)>=900};let bad=0,all=0;for(const e of [6,7,8,9])FIELD.now({...S.readings[16],a:e,b:0,m:e+3,n:0}).cur.forEach(P=>{all++;if(P.some(([x,z])=>air(x,z)&&air(x-.3,z)&&air(x+.3,z)&&air(x,z-.3)&&air(x,z+.3)))bad++});let gap=0;for(let i=0;i<28;i++)for(let k=1;k<13;k++){const c=z=>isCellMeasured((i+.5)/28,(z+.5)/14);if(c(k-1)&&!c(k)&&c(k+1))gap++}return [bad,all,gap]}''', n); ok(q[0] == 0 and q[2] == 0, 'the current goes round the hollow', n, q)
     b.close()
 print('failed:', bad or 'none'); sys.exit(bool(bad))
