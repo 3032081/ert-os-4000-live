@@ -17,11 +17,16 @@ const devices = [all.find(d => /^iPhone \d+$/.test(d.name)) || all.find(d => d.n
 if (devices.length < 2) { note('error', 'no iPhone or no iPad simulator on this machine'); process.exit(1); }
 
 async function start(d, lang, step) {
-  const answer = path.join(os.tmpdir(), `ert-${d.udid}-${lang}-${step}.json`); fs.rmSync(answer, { force: true });
+  const answer = path.join(os.tmpdir(), `ert-${d.udid}-${lang}-${step}.json`); fs.rmSync(answer, { force: true }); fs.rmSync(answer + '.state', { force: true });
   sim(['launch', '--terminate-running-process', d.udid, BUNDLE], { SIMCTL_CHILD_ERT_TEST_SCRIPT: path.resolve('test/app-test.js'), SIMCTL_CHILD_ERT_TEST_OUT: answer, SIMCTL_CHILD_ERT_TEST_STEP: step, SIMCTL_CHILD_ERT_TEST_LANG: lang });
-  for (const t = Date.now(); !fs.existsSync(answer) && Date.now() - t < 330000;) await wait(1000);
+  for (const t = Date.now(); !fs.existsSync(answer) && Date.now() - t < (fs.existsSync(answer + '.state') ? 330000 : 90000);) await wait(1000);
   sim(['io', d.udid, 'screenshot', path.join(shots, `${d.name.replace(/[^\w]+/g, '-')}-${lang}-${step}.png`)]);
-  if (!fs.existsSync(answer)) throw new Error(`${step}: the app gave no answer`);
+  if (!fs.existsSync(answer)) {
+    const state = fs.existsSync(answer + '.state') ? fs.readFileSync(answer + '.state', 'utf8') : 'the test did not start';
+    let log = ''; try { log = sim(['spawn', d.udid, 'log', 'show', '--last', '7m', '--style', 'compact', '--predicate', 'process == "App" AND (messageType == error OR messageType == fault OR subsystem == "")']); } catch (e) { log = e.message; }
+    console.log(log.split('\n').slice(0, 60).map(l => l.slice(0, 300)).join('\n'));
+    throw new Error(`${step}: the app gave no answer. Last state: ${state}`);
+  }
   const r = JSON.parse(fs.readFileSync(answer, 'utf8'));
   sim(['terminate', d.udid, BUNDLE]);
   if (r.fail || (r.errors || []).length) throw new Error(`${step}: ${r.fail || 'page errors'} ${(r.errors || []).slice(0, 4).join(' | ')}`);
@@ -39,7 +44,7 @@ for (const d of devices) {
       if (JSON.stringify(b.state) !== JSON.stringify(c.state)) throw new Error(`session did not come back: ${JSON.stringify(b.state)} -> ${JSON.stringify(c.state)}`);
       note('notice', `${where}: opened to 100% after ${a.openedAfter} s, closed and reopened, session came back (${c.state.i} of ${c.state.n} readings), no page errors, ${a.net + b.net + c.net} refused network answers`);
       if (lang === 'ar') note('notice', `${where}: ${JSON.stringify(a.page)} ${JSON.stringify(a.has)}`);
-    } catch (e) { ok = false; note('error', `${where}: ${e.message}`); }
+    } catch (e) { ok = false; note('error', `${where}: ${e.message}`); if (/no answer/.test(e.message)) process.exit(1); }
     try { sim(['uninstall', d.udid, BUNDLE]); } catch (_) {}
   }
   sim(['shutdown', d.udid]);

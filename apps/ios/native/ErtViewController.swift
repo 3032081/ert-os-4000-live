@@ -30,7 +30,9 @@ class ErtViewController: CAPBridgeViewController {
     private func waitForPage() {
         let env = ProcessInfo.processInfo.environment
         guard let script = env["ERT_TEST_SCRIPT"], let out = env["ERT_TEST_OUT"], let web = webView else { return }
-        web.evaluateJavaScript("document.readyState === 'complete' && typeof S === 'object'") { ready, _ in
+        web.evaluateJavaScript("document.readyState === 'complete' && typeof S === 'object'") { ready, error in
+            let state = "\(Date()) url=\(web.url?.absoluteString ?? "none") loading=\(web.isLoading) progress=\(web.estimatedProgress) ready=\(String(describing: ready)) error=\(error?.localizedDescription ?? "none")"
+            try? state.write(toFile: out + ".state", atomically: true, encoding: .utf8)
             guard (ready as? Bool) == true, let body = try? String(contentsOfFile: script, encoding: .utf8) else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.waitForPage() }
                 return
