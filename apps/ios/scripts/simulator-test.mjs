@@ -2,7 +2,6 @@
 // One iPhone and one iPad, Arabic and English. Each time three starts of the real app: opening page, scan and save, then closed and opened again.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const [appPath, shots] = process.argv.slice(2).map(p => path.resolve(p)), BUNDLE = 'com.ert4000.mobile';
@@ -17,13 +16,13 @@ const devices = [all.find(d => /^iPhone \d+$/.test(d.name)) || all.find(d => d.n
 if (devices.length < 2) { note('error', 'no iPhone or no iPad simulator on this machine'); process.exit(1); }
 
 async function start(d, lang, step) {
-  const answer = path.join(os.tmpdir(), `ert-${d.udid}-${lang}-${step}.json`); fs.rmSync(answer, { force: true }); fs.rmSync(answer + '.state', { force: true });
-  sim(['launch', '--terminate-running-process', d.udid, BUNDLE], { SIMCTL_CHILD_ERT_TEST_SCRIPT: path.resolve('test/app-test.js'), SIMCTL_CHILD_ERT_TEST_OUT: answer, SIMCTL_CHILD_ERT_TEST_STEP: step, SIMCTL_CHILD_ERT_TEST_LANG: lang });
+  const answer = path.join(sim(['get_app_container', d.udid, BUNDLE, 'data']).trim(), 'Documents/ert-test.json'); fs.rmSync(answer, { force: true }); fs.rmSync(answer + '.state', { force: true });
+  sim(['launch', '--terminate-running-process', d.udid, BUNDLE], { SIMCTL_CHILD_ERT_TEST_SCRIPT: fs.readFileSync('test/app-test.js', 'utf8'), SIMCTL_CHILD_ERT_TEST_STEP: step, SIMCTL_CHILD_ERT_TEST_LANG: lang });
   for (const t = Date.now(); !fs.existsSync(answer) && Date.now() - t < (fs.existsSync(answer + '.state') ? 330000 : 90000);) await wait(1000);
   sim(['io', d.udid, 'screenshot', path.join(shots, `${d.name.replace(/[^\w]+/g, '-')}-${lang}-${step}.png`)]);
   if (!fs.existsSync(answer)) {
     const state = fs.existsSync(answer + '.state') ? fs.readFileSync(answer + '.state', 'utf8') : 'the test did not start';
-    let log = ''; try { log = sim(['spawn', d.udid, 'log', 'show', '--last', '7m', '--style', 'compact', '--predicate', 'process == "App" AND (messageType == error OR messageType == fault OR subsystem == "")']); } catch (e) { log = e.message; }
+    let log = ''; try { log = sim(['spawn', d.udid, 'log', 'show', '--last', '7m', '--style', 'compact', '--predicate', 'process == "App" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "ERT_TEST")']); } catch (e) { log = e.message; }
     console.log(log.split('\n').slice(0, 60).map(l => l.slice(0, 300)).join('\n'));
     throw new Error(`${step}: the app gave no answer. Last state: ${state}`);
   }

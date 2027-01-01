@@ -3,9 +3,9 @@
 
 /// The window of the program. Capacitor already keeps the page on our own files and opens other addresses in the system browser.
 class ErtViewController: CAPBridgeViewController {
-#if DEBUG && targetEnvironment(simulator)
-    // Only in the simulator build of the automatic test: runs the script named by ERT_TEST_SCRIPT and writes its answer to ERT_TEST_OUT.
-    // A device or Release build does not contain this block.
+#if ERT_TEST && targetEnvironment(simulator)
+    // Only in the simulator build of the automatic test (the workflow sets ERT_TEST): runs the script given in ERT_TEST_SCRIPT
+    // and writes its answer into the Documents folder of the app. Every other build does not contain this block.
     private var started = false
 
     override func capacitorDidLoad() {
@@ -29,11 +29,12 @@ class ErtViewController: CAPBridgeViewController {
 
     private func waitForPage() {
         let env = ProcessInfo.processInfo.environment
-        guard let script = env["ERT_TEST_SCRIPT"], let out = env["ERT_TEST_OUT"], let web = webView else { return }
+        guard let body = env["ERT_TEST_SCRIPT"], let web = webView else { NSLog("ERT_TEST: no script or no page"); return }
+        let out = NSHomeDirectory() + "/Documents/ert-test.json"
         web.evaluateJavaScript("document.readyState === 'complete' && typeof S === 'object'") { ready, error in
             let state = "\(Date()) url=\(web.url?.absoluteString ?? "none") loading=\(web.isLoading) progress=\(web.estimatedProgress) ready=\(String(describing: ready)) error=\(error?.localizedDescription ?? "none")"
             try? state.write(toFile: out + ".state", atomically: true, encoding: .utf8)
-            guard (ready as? Bool) == true, let body = try? String(contentsOfFile: script, encoding: .utf8) else {
+            guard (ready as? Bool) == true else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.waitForPage() }
                 return
             }
