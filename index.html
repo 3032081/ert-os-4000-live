@@ -576,6 +576,9 @@ const SCR = (() => {
   .badge{padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px}
   .b-err{background:rgba(239,68,68,.28);border:1px solid rgba(248,113,113,.65);color:#fee2e2}
   .b-qual{background:rgba(34,197,94,.28);border:1px solid rgba(74,222,128,.65);color:#dcfce7}
+  #ftRms,#ftQual,#btnSerialHudTog{color:#fff!important;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.75)} /* full colours (owner, 2027-01-01) */
+  #ftRms{background:linear-gradient(180deg,#ff4d4d,#e11d1d 45%,#b91010)!important;border-color:#ffb4b4!important} #ftQual{background:linear-gradient(180deg,#22c55e,#12913f 45%,#0b7431)!important;border-color:#a7f3c4!important} #btnSerialHudTog{background:linear-gradient(180deg,#2aa5ff,#0a74dd 45%,#0857b0)!important;border-color:#b5dcff!important}
+  @media(min-width:701px){.ft-top>#calReadout{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
   .seg-bar{min-height:30px;width:100%;border-radius:7px;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;gap:0;border:1px solid rgba(255,255,255,.28);font-size:10.5px;font-weight:800;scrollbar-width:thin;scrollbar-color:#38bdf8 #071022;background:#030812}
   .seg-bar::-webkit-scrollbar{height:5px}
   .seg-bar::-webkit-scrollbar-thumb{background:#38bdf8;border-radius:4px}
@@ -783,7 +786,7 @@ const SCR = (() => {
   #groundView{position:absolute;inset:0;z-index:12;display:none;background:#0b1220;overflow:hidden} body.ground-on #groundView{display:block} body.ground-on #mapOff,body.ground-on .float-top .pill-bar{display:none!important} #gwView{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
   #gwBar{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:max-content;max-width:calc(100% - 16px);z-index:3} #gwBar .btn{min-height:30px;padding:3px 11px;font-size:12.5px;white-space:nowrap}
   #gwNote{position:absolute;bottom:3px;inset-inline-start:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;color:#fde047;background:rgba(6,10,18,.72);padding:1px 10px;border-radius:8px;pointer-events:none;z-index:2} [dir=rtl] #gwNote{transform:translateX(50%)}
-  .gw-grip{display:none!important} body.ground-on .gw-grip{display:flex!important} .gw-dock.dock-panel:not(.rz-custom,.dock-max){width:min(440px,calc(100% - 16px));max-height:min(52vh,430px);padding:10px 14px} .gw-dock.dock-panel[data-side=bottom]:not(.rz-custom,.dock-max){top:auto} .gw-dock .gw-g{background:none;border:0;padding:0;box-shadow:none} .gw-dock .gw-t{display:none}
+  .gw-grip{display:none!important} body.ground-on .gw-grip{display:flex!important} .gw-dock.dock-panel:not(.rz-custom,.dock-max){width:min(440px,calc(100% - 16px));max-height:min(52vh,430px);padding:10px 14px} .gw-dock.dock-panel[data-side=bottom]:not(.rz-custom,.dock-max){top:auto;max-height:min(430px,max(200px,calc(var(--gw-h,400px) - 58px)))} .gw-dock.dock-panel[data-side=bottom]:not(.dock-max){bottom:calc(var(--gw-b,0px) + 26px)} .dock-grip.gw-grip{font-size:11.5px;gap:4px;line-height:1.1} .dock-grip.gw-grip::before{width:14px!important;height:14px!important} .gw-dock .gw-g{background:none;border:0;padding:0;box-shadow:none} .gw-dock .gw-t{display:none}
 .priv-row{display:flex;align-items:center;gap:12px;flex:1 1 100%;min-width:0;padding:10px 14px;border-radius:12px;border:1.5px solid #475569;background:#0b1526;cursor:pointer;color:#e2e8f0}
 .priv-row.on{border-color:#4ade80;background:#052e1a}
 .priv-row input{width:22px;height:22px;flex:none;accent-color:#22c55e}
@@ -13938,7 +13941,7 @@ function toggleFloatHud(forceMin){
 // ================= MOVABLE GRIPS (CONTROL / TASKS) =================
 // Each grip can be dragged along and between the four sides; its panel fills the work area, coming from that side
 const DOCK = { lineToolsBody:{ btn:'btnLineToolsToggle', lbl:'التحكم', side:'top', at:.5 }, botTaskbarBody:{ btn:'btnTaskbarBelow', lbl:'المهام', side:'top', at:.5 }, arrGuideBody:{ btn:'btnArrGuide', lbl:'طريقة الحقن', side:'top', at:.5, next:'botTaskbarBody' },
-  gwLookBody:{ btn:'btnGwLook', lbl:'نظام العرض', side:'bottom', at:.615, stay:1 }, gwSoilBody:{ btn:'btnGwSoil', lbl:'التربة والأجسام', side:'bottom', at:.5, stay:1 }, gwCutBody:{ btn:'btnGwCut', lbl:'القطع', side:'bottom', at:.385, stay:1 } }; // the last three belong to the realistic ground and are seen there only; stay = a press on the ground does not close the panel // next = stands beside that grip until it is dragged
+  gwLookBody:{ btn:'btnGwLook', lbl:'نظام العرض', side:'bottom', at:.255, stay:1 }, gwSoilBody:{ btn:'btnGwSoil', lbl:'التربة والأجسام', side:'bottom', at:.168, stay:1 }, gwCutBody:{ btn:'btnGwCut', lbl:'القطع', side:'bottom', at:.08, stay:1 } }; // the last three belong to the realistic ground and are seen there only; stay = a press on the ground does not close the panel // next = stands beside that grip until it is dragged
 const DOCK_LEN = 148, DOCK_THICK = 26;
 const DOCK_RZ = {};
 const dockEl = id => document.getElementById(id);
@@ -13958,7 +13961,7 @@ function dockApplySize(id){
   const minW = Math.min(290, W - 16), maxW = Math.max(minW, W - 16);
   const w = Math.max(minW, Math.min(maxW, sz.w));
   const l = Math.max(8, Math.min(W - w - 8, sz.l));
-  const minH = 140, maxH = Math.max(minH, H - T - (el.dataset.side === 'bottom' ? 32 : 8)); // a panel at the bottom stands 32px above the edge
+  const minH = 140, maxH = Math.max(minH, H - T - (el.dataset.side === 'bottom' ? el.classList.contains('gw-dock') ? (parseFloat(app.style.getPropertyValue('--gw-b')) || 0) + 26 : 32 : 8)); // a panel at the bottom stands 32px above the edge
   const h = Math.max(minH, Math.min(maxH, sz.h));
   el.classList.add('rz-custom');
   el.style.left = l + 'px'; el.style.right = 'auto'; el.style.transform = 'none';
@@ -14102,7 +14105,7 @@ document.addEventListener('pointerdown', e => {
 function dockSync(){
   const app = document.querySelector('.app'), W = app.offsetWidth, H = app.offsetHeight, T = BARS.top(); if(!W) return;
   app.style.setProperty('--dk-top', T + 'px'); const used = [], dr = dockEl('drawerEdgeBtn');
-  const entries = Object.entries(DOCK).filter(([, d]) => { const el = dockEl(d.btn); return el && getComputedStyle(el).display !== 'none'; }), pairOverride = {};
+  const entries = Object.entries(DOCK).filter(([, d]) => { if(d.stay) return false; const el = dockEl(d.btn); return el && getComputedStyle(el).display !== 'none'; }), pairOverride = {};
   const drVis = dr && dr.offsetParent && dockEl('drawer').classList.contains('closed');
   const drSide = drVis ? (dr.dataset.side || (document.documentElement.dir === 'ltr' ? 'left' : 'right')) : ''; // without a side of its own it stands where the side panel is
   const sameRowCount = (drVis && (drSide === 'top' || drSide === 'bottom') ? 1 : 0) + entries.filter(([, d]) => d.side === (drSide || 'top')).length;
@@ -14162,7 +14165,28 @@ function dockSync(){
     if(b._h !== h + side + len){ b._h = h + side + len; b.innerHTML = h; const sp = b.lastChild; for(let k = .95; k > .6 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1); k -= .05) sp.style.fontSize = k.toFixed(2) + 'em'; } b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); dockEl(id).dataset.side = side;
     if(open){ dockApplySize(id); dockSyncHandles(id); } else dockSyncHandles(id);
   });
-  clearDockOverlap();
+  clearDockOverlap(); gwGrips();
+}
+// The three grips of the realistic ground are smaller and live on the four edges of its frame only (owner, 2027-01-01).
+// They give way to everything that stands on an edge: nearest free place, then a shorter grip, then the next edge (their own stays saved).
+const GW_LEN = 108, GW_THICK = 20;
+function gwGrips(){
+  const list = Object.entries(DOCK).filter(([, d]) => d.stay), gv = dockEl('groundView'), app = document.querySelector('.app'); if(!gv || !document.body.classList.contains('ground-on') || !gv.offsetWidth) return;
+  const a = SCR.rect(app), box = el => { const r = el.getBoundingClientRect(); return [(r.left - a.left) / a.z, (r.top - a.top) / a.z, (r.right - a.left) / a.z, (r.bottom - a.top) / a.z]; };
+  const F = box(gv), W = F[2] - F[0], Hh = F[3] - F[1], H = app.offsetHeight, used = [...document.querySelectorAll('.dock-grip:not(.gw-grip),#drawerEdgeBtn,#floatBot,#workGuideCard,.float-top .btn,#gwBar .btn,#gwNote')].filter(e => e.getClientRects().length).map(box);
+  app.style.setProperty('--gw-b', Math.max(0, Math.min(H - F[3], H - BARS.top() - 236)) + 'px'); app.style.setProperty('--gw-h', Hh + 'px');
+  const at = (sd, c, len) => sd === 'top' || sd === 'bottom' ? [F[0] + c - len / 2, sd === 'top' ? F[1] : F[3] - GW_THICK, F[0] + c + len / 2, sd === 'top' ? F[1] + GW_THICK : F[3]] : [sd === 'left' ? F[0] : F[2] - GW_THICK, F[1] + c - len / 2, sd === 'left' ? F[0] + GW_THICK : F[2], F[1] + c + len / 2];
+  const free = q => !used.some(u => q[0] < u[2] + 4 && q[2] > u[0] - 4 && q[1] < u[3] + 2 && q[3] > u[1] - 2);
+  const find = (sd, t, len) => { const L = sd === 'top' || sd === 'bottom' ? W : Hh, lo = len / 2 + 1, hi = L - lo; if(hi < lo) return; const w = Math.max(lo, Math.min(hi, t * L)); for(let k = 0; k <= L; k += 2) for(const c of [w - k, w + k]) if(c >= lo && c <= hi && free(at(sd, c, len))) return at(sd, c, len); };
+  const S4 = ['bottom', 'left', 'right', 'top'];
+  list.sort((x, y) => x[1].at - y[1].at).forEach(([id, d]) => {
+    let q, side, len; for(len of [GW_LEN, 92, 78]){ for(side of [d.side, ...S4.filter(k => k !== d.side)]) if((q = find(side, d.at, len))) break; if(q) break; }
+    if(!q){ side = d.side; q = at(side, Math.max(len / 2, d.at * (side === 'top' || side === 'bottom' ? W : Hh)), len); }
+    used.push(q); const b = dockEl(d.btn), open = dockEl(id).style.display !== 'none', ar = { top:'▼▲', bottom:'▲▼', left:'▶◀', right:'◀▶' }[side][+open], h = `<i style="font-style:normal">${ar}</i><span>${typeof L10N === 'undefined' ? d.lbl : L10N.txt(d.lbl)}</span>`;
+    b.dataset.side = dockEl(id).dataset.side = side; Object.assign(b.style, { left:q[0] + 'px', top:q[1] + 'px', width:q[2] - q[0] + 'px', height:q[3] - q[1] + 'px' });
+    if(b._h !== h + side + len){ b._h = h + side + len; b.innerHTML = h; const sp = b.lastChild; for(let k = .95; k > .6 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1); k -= .05) sp.style.fontSize = k.toFixed(2) + 'em'; }
+    b.classList.toggle('on', open); b.setAttribute('aria-expanded', open); if(open) dockApplySize(id); dockSyncHandles(id);
+  });
 }
 // Measure the rendered text after map toggles and localization, in screen pixels.
 // Translate only when the unshifted status strip actually intersects a grip.
@@ -15459,6 +15483,7 @@ if(window.ResizeObserver){
     b.addEventListener('pointerdown', e => { if(e.button) return; from = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); });
     b.addEventListener('pointermove', e => {
       if(!from || !moved && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 7) return; moved = true; delete d.next;
+      if(d.stay){ const g = SCR.rect(dockEl('groundView')), x = Math.max(0, Math.min(1, (e.clientX - g.left) / g.z / g.width)), y = Math.max(0, Math.min(1, (e.clientY - g.top) / g.z / g.height)), D = { top:y * g.height, bottom:(1 - y) * g.height, left:x * g.width, right:(1 - x) * g.width }; d.side = Object.keys(D).reduce((m, k) => D[k] < D[m] ? k : m); d.at = d.side === 'top' || d.side === 'bottom' ? x : y; gwGrips(); return; }
       const r = SCR.rect(app), T = BARS.top(), x = (e.clientX - r.left) / r.z, y = (e.clientY - r.top) / r.z, D = { top:Math.abs(y - T), bottom:Math.abs(r.height - y), left:x, right:r.width - x };
       d.side = Object.keys(D).reduce((m, k) => D[k] < D[m] ? k : m); d.at = Math.max(0, Math.min(1, d.side === 'top' || d.side === 'bottom' ? x / r.width : (y - T) / (r.height - T))); dockSync();
     });
@@ -15470,7 +15495,7 @@ if(window.ResizeObserver){
     el.addEventListener('click', e => { if(e.target.closest('button')) setTimeout(() => { if(S.openModalId || S.pickMode) dockOpen(id, false); }, 0); });
   });
   dockEl('botTaskbarBody').querySelector('.dock-h button').before(dockEl('netStatePill'));
-  window.addEventListener('resize', () => dockSync()); if(window.ResizeObserver) new ResizeObserver(() => dockSync()).observe(dockEl('topHdr'));
+  window.addEventListener('resize', () => dockSync()); if(window.ResizeObserver) { new ResizeObserver(() => dockSync()).observe(dockEl('topHdr')); const g = new ResizeObserver(() => gwGrips()); ['groundView', 'floatBot', 'workGuideCard'].forEach(i => g.observe(dockEl(i))); }
 })();
 document.addEventListener('pointerdown', e => {
   if(e.target.closest('.dock-panel,.dock-grip,.dock-rz')) return;
