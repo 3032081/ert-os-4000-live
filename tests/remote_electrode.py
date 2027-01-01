@@ -33,6 +33,12 @@ with sync_playwright() as pw:
     ok('place, distance and sign come back after closing', p.evaluate("S.remote.d===300 && S.remote.B==='+' && S.remote.N==='-'"), p.evaluate("S.remote"))
     p.evaluate("HELP.set({on:false});setLanguage('en');setScreen('ground')"); p.evaluate(SET, 'pole_dipole'); p.evaluate("REMOTE.set('d',0);GROUND.enter()"); p.wait_for_timeout(5000); q = p.evaluate("[REMOTE.list(),REMOTE.error().max]")
     ok('Pole-Dipole: B alone, at right angles, error below 5%', [r['c'] for r in q[0]] == ['B'] and q[0][0]['p'] == 'perp' and q[1] < 5, q)
+    # injection and measurement are drawn on the ground for every array, also when B or N stands far away
+    for a in ('pole_dipole', 'pole_pole', 'dipole'):
+        p.evaluate("a=>{document.getElementById('selArray').value=a;rebuildSurvey();S.scanIdx=S.readings.length;window._fvSelIdx=-1;GROUND.touch()}", a); im = lambda: (p.wait_for_timeout(3500), p.evaluate("()=>{const c=document.getElementById('gwView'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let y=0,b=0;for(let i=0;i<d.length;i+=4){if(d[i]>215&&d[i+1]>185&&d[i+2]<130)y++;if(d[i]<110&&d[i+1]>150&&d[i+2]>215)b++}return [y,b]}"))[1]
+        u = im(); p.evaluate("window._fvSelIdx=S.readings.length>>1;GROUND.touch()"); v = im(); q = [v[0] - u[0], v[1] - u[1]]
+        ok(a + ': injection and measurement on the ground', q[0] > 60 and q[1] > 10, (u, v))
+    p.evaluate("window._fvSelIdx=-1;document.getElementById('selArray').value='pole_dipole';rebuildSurvey()")
     p.evaluate("openModal('remote')"); p.wait_for_timeout(400); x = p.inner_text('#modalBody') ; ok('English window has no Arabic', not __import__('re').search('[\u0600-\u06ff]', x), x); p.evaluate("closeModal(true)")
     h = p.evaluate("()=>{const e=document.querySelector('#gwCutBody>.cube-side-hd'),c=getComputedStyle(e);return [e.classList.contains('b3s'),c.backgroundImage,c.borderTopColor,e.innerText]}")
     ok('heads of the small panels look like the grips', h[0] and 'gradient' in h[1] and h[2] == 'rgb(248, 212, 119)' and '✂' not in h[3], h)
