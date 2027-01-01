@@ -1,7 +1,28 @@
 
 // ---- added by apps/ios/scripts/configure-ios.mjs ----
 
-/// The window of the program. Capacitor already keeps the page on our own files and opens other addresses in the system browser.
+/// Keeps the page clear of the clock, the camera and the line at the bottom of the screen: the page asks for no edge-to-edge
+/// drawing, so without this its top row would stand under the clock.
+class ErtWindowController: UIViewController {
+    private let page = ErtViewController()
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 5 / 255, green: 10 / 255, blue: 20 / 255, alpha: 1)
+        addChild(page)
+        page.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(page.view)
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            page.view.topAnchor.constraint(equalTo: safe.topAnchor), page.view.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            page.view.leadingAnchor.constraint(equalTo: safe.leadingAnchor), page.view.trailingAnchor.constraint(equalTo: safe.trailingAnchor)
+        ])
+        page.didMove(toParent: self)
+    }
+}
+
+/// The page of the program. Capacitor already keeps the page on our own files and opens other addresses in the system browser.
 class ErtViewController: CAPBridgeViewController {
 #if ERT_TEST && targetEnvironment(simulator)
     // Only in the simulator build of the automatic test (the workflow sets ERT_TEST): runs the script given in ERT_TEST_SCRIPT

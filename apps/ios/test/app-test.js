@@ -14,6 +14,7 @@ try {
     const edge = document.createElement('div'); edge.style.cssText = 'position:fixed;visibility:hidden;top:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(edge);
     const e = getComputedStyle(edge), safe = [e.paddingTop, e.paddingRight, e.paddingBottom, e.paddingLeft].join(' '); edge.remove();
     out.page = { url: location.origin, inner: innerWidth + 'x' + innerHeight, screen: screen.width + 'x' + screen.height, safe, secure: isSecureContext, webgl: !!document.createElement('canvas').getContext('webgl'), ios: (navigator.userAgent.match(/OS ([\d_]+)/) || [])[1] };
+    need(innerHeight <= screen.height - 20, 'the page stands under the clock: ' + out.page.inner + ' of ' + out.page.screen);
     out.has = { share: !!navigator.share, print: typeof window.print, geolocation: !!navigator.geolocation, serial: !!navigator.serial, bluetooth: !!navigator.bluetooth, serviceWorker: !!navigator.serviceWorker, speech: !!(window.SpeechRecognition || window.webkitSpeechRecognition) };
     out.node = typeof require; out.look = LOOK.get();
   }

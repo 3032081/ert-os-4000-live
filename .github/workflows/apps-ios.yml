@@ -26,7 +26,6 @@ jobs:
         run: |
           npm install --no-audit --no-fund --no-package-lock --ignore-scripts
           npx cap add ios
-          grep -v '^ *//' ios/App/App/SceneDelegate.swift
           node scripts/configure-ios.mjs
           xcodebuild -version
       - name: Build for the simulator
