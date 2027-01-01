@@ -164,7 +164,7 @@
           { n:9, c:'#c084fc', t:['المتحدث الذكي AI واستوديو الصوت', 'AI Voice assistant & studio'] },
           { n:10, c:'#38bdf8', t:['المكتبة الهندسية الكاملة والكتالوجات', 'Engineering library & manuals'] },
           { n:11, c:'#fbbf24', t:['اختيار اللغة (22 لغة / RTL-LTR)', 'Language picker (22 langs)'] },
-          { n:12, c:'#34d399', t:['تشغيل/إغلاق الخريطة (MAP_OFF)', 'Map On / Black Screen toggle'] }
+          { n:12, c:'#34d399', t:['تشغيل/إغلاق الخريطة (MAP_OFF)', 'Map On / Curves Screen toggle'] }
         ], 30, 134, 820, 3, lang)}
         <text x="440" y="232" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8" font-family="${FONT}">${esc(pick(['ملاحظة: الأسماء التجارية (NORTH NAVIGER P, ERT PRO AI 4000) تبقى بالإنجليزية في جميع اللغات.', 'Note: Brand identifiers (NORTH NAVIGER P, ERT PRO AI 4000) remain in English across all locales.'], lang))}</text>
       `;
@@ -246,7 +246,7 @@
     },
 
     mapoff(lang){
-      const title = ['الشكل 7.1 — الشاشة السوداء الميدانية المقسمة (#mapOff)', 'Plate 7.1 — Black Screen Split View (#mapOff)'];
+      const title = ['الشكل 7.1 — شاشة المنحنيات الميدانية المقسمة (#mapOff)', 'Plate 7.1 — Curves Screen Split View (#mapOff)'];
       const cap = ['تخطيط الألواح الأربعة القابلة لتغيير الحجم بالسحب (الأقطاب، المنحنيات، القراءات، المخطط).', 'Four resizable field panes (Electrodes, Curves, Readings, Plan) with horizontal/vertical splitters.'];
       const body = `
         <rect x="0" y="0" width="880" height="360" rx="8" fill="#030711"/>

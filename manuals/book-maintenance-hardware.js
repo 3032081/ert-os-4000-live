@@ -27,7 +27,7 @@ window.ERT_BOOKS.maintenanceFull = function(ctx){
 | 6 | نسيان الرقم السري للأمان أو تسجيل الدخول | تغيير الرقم المحلي على الجهاز | استخدم رقم المصنع المعتمد من المالك لفتح القفل أو تعيين رقم سري جديد
 | 7 | تعذر تغيير المصفوفة أو العمق أو تحريك الخط | قفل المسح الجاري (\`scanLocked\` / \`lineLocked\`) نشط | احفظ المسح الحالي أولاً أو اضغط \`↺ إعادة المسح\` إذا كنت تريد التصفير
 | 8 | زر GPS يبقى باللون الأحمر أو الأصفر | داخل مبنى أو لم يُمنح إذن الموقع للمتصفح | امنح إذن Location واخرج لمكان مفتوح (يعمل البحث الداخلي تلقائياً) أو اربط GPS خارجي
-| 9 | الخريطة لا تظهر في الصحراء بدون إنترنت | لم تُحفظ بلاطات المنطقة مسبقاً قبل التحرك | اغلق زر الخريطة للعمل فوراً على الشاشة السوداء المقسمة (تعمل 100% أوفلاين)
+| 9 | الخريطة لا تظهر في الصحراء بدون إنترنت | لم تُحفظ بلاطات المنطقة مسبقاً قبل التحرك | اغلق زر الخريطة للعمل فوراً على شاشة المنحنيات المقسمة (تعمل 100% أوفلاين)
 | 10 | رسالة «مساحة التخزين ممتلئة» عند الحفظ | امتلاء سعة \`localStorage\` بالمسوحات القديمة | صدّر نسخة احتياطية كاملة \`.ert.json\` ثم احذف المسوحات القديمة من الأرشيف
 | 11 | عدم إنتاج ملف \`03_RES3DINV.dat\` في حزمة ZIP | المسح خط واحد فقط أو أقل من خطين محفوظين في المربع | احفظ خطين متوازيين على الأقل داخل وضع المربع 3D ثم أعد التصدير
 | 12 | نافذة الاتصالات لا ترسل أوامر حقن | وضع الحماية الإلزامي \`READ_ONLY\` مفعّل | مقصود أمنياً: لا أوامر حقن قبل اعتماد مهندس السلامة الكهربائية
@@ -64,7 +64,7 @@ window.ERT_BOOKS.maintenanceFull = function(ctx){
 4. **Persistent \`FAULT_LATCHED\`:** Never auto-clears across reloads → inspect cables/insulation first, then run 3-step manual PIN unlock in Safety.
 5. **Controls Dimmed / Locked:** Active or unsaved survey lock (\`scanLocked\`/\`lineLocked\`) → Save or Reset survey first.
 6. **GPS Red/Yellow:** Indoors or permission denied → allow Location, move to open sky (auto-retry active) or plug external USB GNSS.
-7. **Offline Desert Without Tiles:** Toggle Map Off to switch instantly to the Split Black Field Screen (100% offline).
+7. **Offline Desert Without Tiles:** Toggle Map Off to switch instantly to the Split Curves Screen (100% offline).
 8. **Storage Full Warning:** Export full \`.ert.json\` backup then delete older archived sessions.
 9. **No \`03_RES3DINV.dat\` in ZIP:** Requires ≥ 2 saved lines in 3D Square Survey mode.
 10. **MCU Refuses Output Commands:** Mandatory \`READ_ONLY\` safety posture until formal electrical safety approval.
