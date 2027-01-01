@@ -5255,7 +5255,7 @@ function gridShowLine(i){
 // The block of all the saved lines together, and back to the line
 function gridShowAll(){
   const g = S.grid; if(S.scanning){ guardNote('⚠️ أكمل الخط الحالي واحفظه أولاً'); return; }
-  if(gridWhole()){ g.show = 'line'; gridRedraw(); return; }
+  if(gridWhole() && S.miniMode !== '2d'){ g.show = 'line'; gridRedraw(); return; }
   if(gridFinished()){ gridCommit(); S.unsaved = true; saveLastSession(); }
   g.show = 'all'; if(S.miniMode === '3d') gridRedraw(); else { setMiniMode('3d'); gridRedraw(); }
 }
@@ -5440,19 +5440,20 @@ function gridPlane(rd, nx, nz){
   return o;
 }
 function gridVolume(){
-  const g = S.grid; if(g.vol) return g.vol;
-  const idx = []; for(let i = 0; i < g.n; i++) if(g.lines[i]) idx.push(i);
+  const g = S.grid, fin = gridFinished() ? S.readings : null, line = i => g.lines[i] || (i === g.cur ? fin : null); // the line just measured counts before it is saved too
+  if(g.vol && g.vol.fin === fin) return g.vol;
+  const idx = []; for(let i = 0; i < g.n; i++) if(line(i)) idx.push(i);
   if(idx.length < 2) return null;
   const nx = 44, nz = 22, ny = Math.min(44, Math.max(12, (g.n - 1) * 4)), planes = {}, d = new Float64Array(nx * ny * nz).fill(NaN);
-  idx.forEach(i => planes[i] = gridPlane(g.lines[i], nx, nz));
+  idx.forEach(i => planes[i] = gridPlane(line(i), nx, nz));
   for(let j = 0; j < ny; j++){
-    const f = (j + .5) / ny * (g.n - 1); let a = -1, b = -1;
+    const f0 = (j + .5) / ny * (g.n - 1), f1 = Math.max(idx[0], Math.min(idx[idx.length - 1], f0)), f = Math.abs(f1 - f0) <= .501 / ny * (g.n - 1) ? f1 : f0; let a = -1, b = -1; // the cell that holds the first or last line belongs to it
     idx.forEach(i => { if(i <= f) a = i; if(i >= f && b < 0) b = i; });
     if(a < 0 || b < 0) continue;
     const t = a === b ? 0 : (f - a) / (b - a), A = planes[a], B = planes[b];
     for(let q = 0; q < nx * nz; q++) d[j * nx * nz + q] = A[q] * (1 - t) + B[q] * t;
   }
-  return g.vol = { nx, ny, nz, d, id:Math.random(), L:gridLen(), W:gridWid(), D:effDepth(), at:(i, j, k) => d[(j * nz + k) * nx + i] };
+  return g.vol = { nx, ny, nz, d, fin, id:Math.random(), L:gridLen(), W:gridWid(), D:effDepth(), at:(i, j, k) => d[(j * nz + k) * nx + i] };
 }
 const gridCls = v => isNaN(v) ? 0 : v >= 2.9542 ? 1 : v <= 1.6812 ? 2 : 0; // ≥900 Ω·m or ≤48 Ω·m, as in the line analysis
 function gridTargets(){
@@ -7694,8 +7695,9 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
 
 // ================= 3D VOLUMETRIC TOMOGRAPHY (AUTO-FIT 100% COMPLETE + LIVE SCAN) =================
 // A square whose lines are all saved is drawn as one block; before that, and in the 2D section, the drawing is the current line
-// S.grid.show: 'line' = only the chosen line, 'all' = the lines saved so far together, else the whole square as soon as every line is saved
-const gridWhole = () => S.grid.on && !S.scanning && S.grid.show !== 'line' && (S.grid.show === 'all' || gridNext(0) < 0) && !!gridVolume();
+// S.grid.show: 'line' = only the chosen line. Else every line measured so far stands in one block, from the second line on (owner, 2027-01-02, 00:46); a line being measured, or stopped half way, is shown alone
+const gridHalf = () => !S.grid.lines[S.grid.cur] && S.scanIdx > 0 && S.scanIdx < S.readings.length;
+const gridWhole = () => S.grid.on && !S.scanning && S.grid.show !== 'line' && (S.grid.show === 'all' || !gridHalf()) && !!gridVolume();
 // Lines X / Z, start and end on the whole square, as on the block of one line: they are planes through all the lines, and are pulled in the same way
 function wholeLines(c, ctx, P){
   if(!S.calOn) return; const y = S.grid.cur / Math.max(1, S.grid.n - 1), pt = (...q) => { const p = P(...q); return { x:p[0], y:p[1] }; };
