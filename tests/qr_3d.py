@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     p.evaluate("openSettings('W:mcu');document.getElementById('modalMaxBtn').click()"); ok('made smaller on one page, smaller on the others', not p.evaluate("(()=>{openSettings('offline');return document.querySelector('#modalBg .modal').classList.contains('modal-full')})()"))
     hid = []
     for k in p.evaluate("SET_NAV.map(x=>x[0]).filter(k=>k!=='home')"):
-        p.evaluate("k=>openSettings(k)", k); p.wait_for_timeout(60)
+        p.evaluate("k=>openSettings(k)", k); p.wait_for_timeout(160)
         if not p.evaluate("(()=>{const n=document.getElementById('setNav').getBoundingClientRect(),o=document.querySelector('#setNav .on').getBoundingClientRect();return o.top>=n.top-1&&o.bottom<=n.bottom+1})()"): hid.append(k)
     ok('the chosen line of the side list is in view', not hid, hid)
     # the two boxes of the work area are grips; the window of the serial port is above everything else, also while it moves

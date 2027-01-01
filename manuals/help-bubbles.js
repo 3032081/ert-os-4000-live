@@ -103,6 +103,7 @@ window.ERT_HELP = {
     "setMiniMode('2d')": ["يعرض مقطعًا رأسيًا تحت الخط: المسافة أفقيًا والعمق رأسيًا.", "Shows a vertical section below the line: distance across, depth down."],
     "setMiniMode('3d')": ["يعرض مجسمًا ثلاثي الأبعاد لما تحت الخط.", "Shows a 3D model of what lies below the line."],
     "#scrLook": ["يغيّر شكل البرنامج كله: مجسم (3D) أو مسطح (2D).", "Changes the look of the whole program: with depth (3D) or flat (2D)."],
+    "CT.tone(": ["المقطعية بالرمادي مثل الفيلم الطبي، أو بألوان النظام المختار. اختيار نظام ألوان يشغّل الألوان أيضًا.", "CT view in greys like a medical film, or in the colours of the chosen system. Choosing a colour system turns them on too."],
     "#icoSize": ["يكبّر أو يصغّر صور الأزرار في كل الشاشات.", "Makes the signs of the buttons larger or smaller on all screens."],
     "#scrBars": ["الشرائط العلوية والوسطى والسفلية تختفي ويبقى منها خط رفيع. قف عليه بالماوس يظهر الشريط.", "The top, middle and bottom bars hide and leave a thin line. Rest the mouse on it to show the bar."],
     "gridShowAll(": ["يعرض كل الخطوط المحفوظة معًا كمجسم واحد. اضغطه مرة أخرى للرجوع إلى الخط وحده. واضغط على أي خط في رسم المربع ليظهر منفصلًا.", "Shows all the saved lines together as one 3D block. Press again to go back to the single line. Press a line in the drawing of the square to see it alone."],
@@ -10143,3 +10144,19 @@ Object.assign(ERT_HELP.id, {"setMiniMode(": "Mengganti tampilan: penampang 2D, b
 Object.assign(ERT_HELP.uk, {"setMiniMode(": "Змінює вигляд: розріз 2D, блок 3D або томограма: три сірі зрізи під прямим кутом. 3D-томограма: ті самі зрізи у просторі, їх повертають мишею.", "setTomoMode(": "Змінює вигляд: розріз 2D, блок 3D або томограма: три сірі зрізи під прямим кутом. 3D-томограма: ті самі зрізи у просторі, їх повертають мишею."});
 Object.assign(ERT_HELP.vi, {"setMiniMode(": "Đổi cách xem: mặt cắt 2D, khối 3D hoặc ảnh cắt lớp: ba lát cắt xám vuông góc nhau. Ảnh cắt lớp 3D: các lát cắt đó đứng trong không gian, xoay bằng chuột.", "setTomoMode(": "Đổi cách xem: mặt cắt 2D, khối 3D hoặc ảnh cắt lớp: ba lát cắt xám vuông góc nhau. Ảnh cắt lớp 3D: các lát cắt đó đứng trong không gian, xoay bằng chuột."});
 Object.assign(ERT_HELP.el, {"setMiniMode(": "Αλλάζει την προβολή: τομή 2D, μπλοκ 3D ή τομογραφία: τρεις γκρίζες τομές σε ορθή γωνία. Τομογραφία 3D: οι ίδιες τομές όρθιες στον χώρο, περιστρέφονται με το ποντίκι.", "setTomoMode(": "Αλλάζει την προβολή: τομή 2D, μπλοκ 3D ή τομογραφία: τρεις γκρίζες τομές σε ορθή γωνία. Τομογραφία 3D: οι ίδιες τομές όρθιες στον χώρο, περιστρέφονται με το ποντίκι."});
+Object.assign(ERT_HELP.fr, {"CT.tone(": "Scanner en gris, comme un film médical, ou dans les couleurs du système choisi. Choisir un système de couleurs les active aussi."});
+Object.assign(ERT_HELP.es, {"CT.tone(": "Tomografía en gris, como una placa médica, o con los colores del sistema elegido. Elegir un sistema de colores también los activa."});
+Object.assign(ERT_HELP.de, {"CT.tone(": "CT-Ansicht in Grau wie ein Röntgenfilm oder in den Farben des gewählten Systems. Die Wahl eines Farbsystems schaltet sie ebenfalls ein."});
+Object.assign(ERT_HELP.tr, {"CT.tone(": "BT görünümü tıbbi film gibi gri ya da seçilen renk sisteminin renkleriyle. Bir renk sistemi seçmek de renkleri açar."});
+Object.assign(ERT_HELP.ru, {"CT.tone(": "Томограмма в серых тонах, как медицинский снимок, или в цветах выбранной системы. Выбор системы цветов тоже включает цвета."});
+Object.assign(ERT_HELP.zh, {"CT.tone(": "断层图可显示为医学胶片式的灰度,或所选配色的颜色。选择配色时也会自动启用彩色。"});
+Object.assign(ERT_HELP.ja, {"CT.tone(": "断層表示を医療フィルムのようなグレー、または選択した配色で表示します。配色を選ぶとカラーも有効になります。"});
+Object.assign(ERT_HELP.ko, {"CT.tone(": "단층 보기를 의료 필름처럼 회색으로, 또는 선택한 색상 체계로 표시합니다. 색상 체계를 고르면 색상도 켜집니다."});
+Object.assign(ERT_HELP.pt, {"CT.tone(": "Tomografia em cinza, como um filme médico, ou nas cores do sistema escolhido. Escolher um sistema de cores também as ativa."});
+Object.assign(ERT_HELP.it, {"CT.tone(": "Vista TAC in grigio, come una lastra medica, o nei colori del sistema scelto. Scegliere un sistema di colori li attiva."});
+Object.assign(ERT_HELP.nl, {"CT.tone(": "CT-weergave in grijs, als een medische foto, of in de kleuren van het gekozen systeem. Een kleursysteem kiezen zet de kleuren ook aan."});
+Object.assign(ERT_HELP.pl, {"CT.tone(": "Widok tomograficzny w szarości, jak klisza medyczna, albo w kolorach wybranego systemu. Wybór systemu kolorów też je włącza."});
+Object.assign(ERT_HELP.id, {"CT.tone(": "Tampilan CT dalam abu-abu seperti film medis, atau dalam warna sistem yang dipilih. Memilih sistem warna juga mengaktifkannya."});
+Object.assign(ERT_HELP.uk, {"CT.tone(": "Томограма в сірих тонах, як медичний знімок, або в кольорах вибраної системи. Вибір системи кольорів також вмикає кольори."});
+Object.assign(ERT_HELP.vi, {"CT.tone(": "Chế độ CT màu xám như phim y tế, hoặc theo màu của hệ màu đã chọn. Chọn một hệ màu cũng bật màu."});
+Object.assign(ERT_HELP.el, {"CT.tone(": "Προβολή τομογραφίας σε γκρι, όπως ιατρικό φιλμ, ή στα χρώματα του επιλεγμένου συστήματος. Η επιλογή συστήματος χρωμάτων τα ενεργοποιεί επίσης."});
