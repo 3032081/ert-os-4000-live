@@ -772,8 +772,8 @@ const SCR = (() => {
   body.map-off #map,body.map-off #geoDepthCanvas{display:none!important}
   #mapOff{position:absolute;inset:0;z-index:12;display:none;background:#04060c;overflow:hidden}
   body.map-off #mapOff{display:grid;grid-template:minmax(0,var(--fv-top,40%)) minmax(0,1fr)/minmax(0,var(--fv-col,50%)) minmax(0,1fr);gap:0;background:#000;padding-top:42px;padding-bottom:0!important}
-  #fvRowSplit{position:absolute;left:0;right:0;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:24;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
-  #fvColSplit{position:absolute;top:calc(42px + (100% - 42px) * var(--fv-top-f,0.4) + 10px);bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  #fvRowSplit{position:absolute;left:0;right:0;top:calc(var(--fv-pad,42px) + (100% - var(--fv-pad,42px)) * var(--fv-top-f,0.4) - 6px);height:12px;z-index:24;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}
+  #fvColSplit{position:absolute;top:calc(var(--fv-pad,42px) + (100% - var(--fv-pad,42px)) * var(--fv-top-f,0.4) + 10px);bottom:0;inset-inline-start:calc(var(--fv-col-f,0.5) * 100% - 6px);width:12px;z-index:23;cursor:ew-resize;touch-action:none;display:none;align-items:center;justify-content:center}
   body.map-off #fvRowSplit,body.map-off #fvColSplit{display:flex}
   body.map-off.sq-on #fvColSplit{display:none}
   #fvRowSplit::before{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(148,163,184,.12);pointer-events:none;transition:background .15s}
@@ -8249,7 +8249,7 @@ attachSectionPointer(document.getElementById('miniSecCanvas'), () => S.miniMode,
     el.addEventListener('dblclick', onReset);
   };
   // Natural 1:1 edge drag: UP -> shrink electrodes & enlarge curves; DOWN -> enlarge electrodes & shrink curves
-  bindDrag(sp, (e, r) => apply((e.clientY - r.top - 42) / Math.max(120, r.height - 42)), () => apply(0.40));
+  bindDrag(sp, (e, r) => { const k = r.height / (box.offsetHeight || r.height), top = (parseFloat(getComputedStyle(box).paddingTop) || 42) * k; apply((e.clientY - r.top - top) / Math.max(120, r.height - top)); }, () => apply(0.40));
   // Drag RIGHT -> shrink injection & enlarge reading; Drag LEFT -> enlarge injection & shrink reading (RTL 1:1)
   bindDrag(spCol,
     (e, r) => { const rtl = getComputedStyle(box).direction === 'rtl'; applyCol((rtl ? (r.right - e.clientX) : (e.clientX - r.left)) / Math.max(120, r.width)); },
@@ -14083,9 +14083,9 @@ function syncMapOverlaysLayout(){
     if(mapOff){
       let topNeed = 42;
       if(ft && ft.offsetParent !== null) topNeed = Math.max(topNeed, Math.ceil((ft.getBoundingClientRect().bottom - wr.top) / z) + 6);
-      mo.style.paddingTop = topNeed + 'px';
+      mo.style.paddingTop = topNeed + 'px'; mo.style.setProperty('--fv-pad', topNeed + 'px'); /* the handles between the drawings start below it */
     } else {
-      mo.style.paddingTop = '';
+      mo.style.paddingTop = ''; mo.style.removeProperty('--fv-pad');
     }
   }
   if(wg && wg.dataset.dragged !== '1'){
