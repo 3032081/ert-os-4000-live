@@ -38,8 +38,8 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'Fixes current electrodes A–B across a wide span s·a while recording multiple M–N potential dipoles moving between them. Both K and median depth are evaluated individually for every quad because sensitivity depth peaks at the center and shallows near A and B. Ideal for multi-channel instruments delivering rapid, high-density coverage with superior SNR over Dipole-Dipole.'
     ],
     pole_dipole: [
-      'تُبعد القطب الثاني للتيار B إلى مسافة كبيرة جداً (r_BM, r_BN ≫ na) فتؤول حدوده إلى الصفر ويبقى K = 2π·n(n+1)·a. لأن التركيب غير متماثل هندسياً، تسبب القراءة الأمامية وحدها انحرافاً ظاهرياً في ميل الشذوذات؛ ولذلك يجمع البرنامج تلقائياً القياس الأمامي (PDF: A–M–N) مع العكسي (PDR: M–N–A) لإلغاء عدم التماثل بالكامل. خطأ المسافة المحدودة للقطب البعيد يتناسب مع مربع النسبة (r_AM / r_BM)²، لذا يشترط إبعاد B مسافة ≥ 5 × أكبر طول خط عمودياً.',
-      'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. The finite remote-electrode error scales with the square of the ratio, (r_AM / r_BM)², requiring B at ≥ 5× maximum spread length perpendicular to the line.'
+      'تُبعد القطب الثاني للتيار B إلى مسافة كبيرة جداً (r_BM, r_BN ≫ na) فتؤول حدوده إلى الصفر ويبقى K = 2π·n(n+1)·a. لأن التركيب غير متماثل هندسياً، تسبب القراءة الأمامية وحدها انحرافاً ظاهرياً في ميل الشذوذات؛ ولذلك يجمع البرنامج تلقائياً القياس الأمامي (PDF: A–M–N) مع العكسي (PDR: M–N–A) لإلغاء عدم التماثل بالكامل. خطأ المسافة المحدودة للقطب البعيد يتناسب مع مربع النسبة (r_AM / r_BM)²، لذا يُبعد B مسافة ≥ 5 × أطول مسافة A–M في المسح، ويفضل عموديًا على الخط (Loke 2001، القسم 2.5.8).',
+      'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. The finite remote-electrode error scales with the square of the ratio, (r_AM / r_BM)², so B goes to ≥ 5× the longest A–M distance of the survey, best at right angles to the line (Loke 2001, section 2.5.8).'
     ],
     pole_pole: [
       'أبسط المصفوفات هندسياً: قطب تيار واحد A وقطب جهد واحد M على الخط بمسافة r_AM = na، بينما يوضع B وN بعيدين جداً في جهتين متعاكستين، فيصبح K = 2π·na والعمق الوسيط z_e = 0.867·na (الأكبر على الإطلاق لنفس طول الخط!). يثبت التحليل الرياضي أن خطأ البعد المحدود هو ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN، أي نحو 7.5% لأطول قراءة إذا كان B وN في جهتين متعاكستين على 20·a_max، ونحو 5% على 30·a_max. ويزول هذا الخطأ إذا حُسب K من الموقعين الفعليين للقطبين B وN.',
@@ -75,6 +75,7 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
 = ΔV = (I · ρ / 2π) · [ (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) ]
 ومنه يُشتق القانون العام للمقاومة الظاهرية (Apparent Resistivity) والمعامل الهندسي العام K (بالمتر):
 = ρₐ = K · (ΔV / I)    |    K = 2π / | (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) |
+الخطان الرأسيان يعطيان K دون إشارته، لذلك يؤخذ ΔV بالقطبية الموافقة لترتيب M وN. تبديل M وN يعكس الإشارة فقط. القراءة التي تبقى سالبة مع القطبية الصحيحة تُراجع (التلامس، والكابل، والأرض شديدة التغير)، ولا تُجعل موجبة.
 
 ## 2. نظرية عمق التحري الوسيط ودالة حساسية فريشيه (Edwards 1977 & Roy-Apparao 1971)
 لا «يرى» تيار الكهرباء حتى عمق حاد ينتهي عنده فجأة؛ بل تسهم كل طبقة رقيقة سمكها dz على عمق z بنصيب من الجهد المقاس يُعبّر عنه بدالة الحساسية الرأسية المتكاملة F(z) (دالة فريشيه التكاملية للوسط المتجانس):
@@ -132,7 +133,7 @@ ${sigTable(2)}
 **أكبر عمق وسيط بالمتر يبقى فيه الجهد 10 مللي فولت أو أكثر**
 | المصفوفة | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
 ${sigTable(3)}
-الحد 10 مللي فولت ليس قانونًا: في مسح منشور على رمل جاف كانت معظم الأخطاء الكبيرة في قراءات أقل منه (Zhou وDahlin 2003). في موقع هادئ وتلامس جيد يمكن قياس أقل منه. إذا كان حد موقعك 1 مللي فولت فاضرب العمق في 10.
+الحد 10 مللي فولت ليس قانونًا: في مسح منشور على رمل جاف كانت معظم الأخطاء الكبيرة في قراءات أقل منه (Zhou وDahlin 2003). في موقع هادئ وتلامس جيد يمكن قياس أقل منه. إذا كان حد موقعك 1 مللي فولت فاضرب العمق في 10، بشرط أن تكبر كل المسافات بالنسبة نفسها وأن تكون الأرض متجانسة. هذا حساب، وليس عمقًا مضمونًا في الموقع.
 في Multi-Gradient، إذا كان الطول من A إلى B يساوي 11a، فالجهد عند عمق 30 مترًا نحو 4.3 مللي فولت قرب قطب التيار و2.2 في الوسط.
 
 **قراءات إعدادك الحالي كلها (${N} قطبًا، a = ${f(a)} م)**
@@ -317,6 +318,7 @@ Applying linear superposition to four surface electrodes — current source (+I 
 = ΔV = (I · ρ / 2π) · [ (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) ]
 Rearranging gives the universal Apparent Resistivity equation and General Geometric Factor K (metres):
 = ρₐ = K · (ΔV / I)    |    K = 2π / | (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) |
+The bars give K without its sign, so ΔV must be taken with the same polarity as the order of M and N. Swapping M and N only turns the sign round. A reading that stays negative with the right polarity is to be checked (contact, cable, very uneven ground), not made positive.
 
 ## 2. Fréchet Sensitivity & Edwards (1977) Median Depth of Investigation
 Electrical current does not terminate abruptly at a sharp depth ceiling; each thin horizontal slice dz at depth z contributes to the measured potential according to the integrated vertical Fréchet sensitivity function F(z) (Roy & Apparao 1971):
@@ -373,7 +375,7 @@ Reaching a depth with a wide spacing and a low level gives a stronger signal tha
 **Greatest median depth in metres at which the voltage is still 10 mV or more**
 | Array | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
 ${sigTable(3)}
-The limit of 10 mV is not a law: in a published survey on dry sand most large errors were in readings below it (Zhou and Dahlin 2003). At a quiet site with good contact less can be measured. If the limit of your site is 1 mV, multiply the depth by 10.
+The limit of 10 mV is not a law: in a published survey on dry sand most large errors were in readings below it (Zhou and Dahlin 2003). At a quiet site with good contact less can be measured. If the limit of your site is 1 mV, multiply the depth by 10, provided that all distances grow in the same ratio and the ground is homogeneous. This is a calculation, not a depth the site guarantees.
 In Multi-Gradient, with 11a from A to B, the voltage at a depth of 30 m is about 4.3 mV near a current electrode and 2.2 mV in the middle.
 
 **All readings of your present setting (${N} electrodes, a = ${f(a)} m)**
@@ -829,7 +831,7 @@ window.ERT_BOOKS.fieldAcademic = function(ctx){
 - **في Pole-Pole:** القطبان البعيدان **B** و**N** يوضعان في **جهتين متعاكستين** بعيداً عن الخط. على **20 مثل** أطول مسافة بين A وM يكون الخطأ نحو **7.5%** في أطول قراءة، وعلى **30 مثلًا** نحو **5%**. يختفي الخطأ إذا حُسب K من المواقع الحقيقية للقطبين، مع تجنب تقاطع سلك التيار B مع سلك الجهد N لمنع الاقتران الكهرومغناطيسي (EM Coupling).
 
 ## 4. الطبوغرافيا والمناخ وسلامة الفريق الميداني
-- **الطبوغرافيا:** إذا زاد ميل الأرض عن 10% سجّل ارتفاع كل قطب (بميزان القامة أو RTK GPS) وأدخله في ملف RES2DINV لأن التضاريس الحادة تخلق شذوذات زائفة (الوديان تبدو موصلة والقمم تبدو مقاومة!).
+- **الطبوغرافيا:** من ميل 10 درجات سجّل ارتفاع كل قطب (ميزان قامة أو RTK GPS أو ميل الهاتف) في صفحة «المنحدرات والارتفاعات». السطح وحده يصنع شذوذًا كاذبًا، واتجاهه يختلف من مصفوفة لأخرى. التفاصيل في الفصل 7.
 - **الطقس والرعد:** أوقف المسح فوراً وافصل الكابلات عند اقتراب عاصفة رعدية؛ كابلات الأقطاب الطويلة تعمل كموصلات صواعق خطيرة.
 - **التوثيق الميداني:** التقط صورة للخط واحفظ دبابيس GPS للقطب الأول والأخير ولكل عائق أو معلم سطحي.
 
@@ -934,7 +936,69 @@ ${stakeErrTable()}
 | المتوقع، ثم المقيس | ........................
 | القرار: نجحت، أو لم تنجح، أو تُعاد ولماذا | ........................
 حدود الحساب: أرض متجانسة، وسطح مستوٍ، والجسم القصير محسوب بتقريب الكرة. أرقام الجسم الطويل قد تتغير بنحو الثلث مع دقة حدوده. لم يُجرّب شيء من هذا على أرض أو جهاز حقيقي.
-المصادر: eLCOSH (2002)؛ ABEM Terrameter LS 2؛ AGI؛ جامعة أوكلاند (2010)؛ ASTM G57؛ Louisiana DOTD TR 429؛ Alao وآخرون (2024).`,
+المصادر: eLCOSH (2002)؛ ABEM Terrameter LS 2؛ AGI؛ جامعة أوكلاند (2010)؛ ASTM G57؛ Louisiana DOTD TR 429؛ Alao وآخرون (2024).
+
+@@PAGEBREAK@@
+## 7. المسح على المنحدرات والتباب
+! كل الأرقام هنا محسوبة لأرض متجانسة. المنحدر الحقيقي يحتاج قياس ارتفاعاته.
+### الفكرة في سطرين
+قوانين المصفوفات مكتوبة لأرض مستوية. على المنحدر يتجمع التيار أو ينتشر حسب شكل السطح، فتتغير القراءة والأرض لم تتغير.
+@<svg class="lib-svg" style="height:auto;width:100%;max-width:640px" viewBox="0 0 640 210" role="img" aria-label="قطاع منحدر"><path d="M0 60H190C250 60 270 150 340 150H640V210H0Z" fill="#a07a4c"/><path d="M0 60H190C250 60 270 150 340 150H640" fill="none" stroke="#5b3f22" stroke-width="3"/><g fill="#e5b93c" stroke="#5b3f22"><circle cx="40" cy="54" r="6"/><circle cx="100" cy="54" r="6"/><circle cx="160" cy="54" r="6"/><circle cx="216" cy="63" r="6"/><circle cx="253" cy="96" r="6"/><circle cx="292" cy="130" r="6"/><circle cx="345" cy="144" r="6"/><circle cx="405" cy="144" r="6"/><circle cx="465" cy="144" r="6"/></g><path d="M253 96L292 130" stroke="#22c55e" stroke-width="4"/><path d="M253 180H292M253 176v8M292 176v8" stroke="#38bdf8" stroke-width="3"/><g font-size="15" font-weight="700" text-anchor="middle"><text x="160" y="30" fill="#f87171">القراءة أعلى</text><text x="420" y="122" fill="#60a5fa">القراءة أقل</text><text x="330" y="100" fill="#4ade80">a</text><text x="272" y="202" fill="#fff">a·cos</text><text x="540" y="186" fill="#fff">العمق عمودي على السطح</text></g></svg>
+### القوانين الستة
+1. **ميل واحد منتظم:** لا تغيير. مهما كان الميل، القوانين صحيحة إذا قيست المسافة \`a\` على سطح الأرض.
+2. **المسافة الأفقية:** \`√(a² − Δh²)\`، وهي \`a × cos\` زاوية الميل. على ميل 20 درجة كل 5 أمتار على الأرض تساوي 4.70 متر على الخريطة.
+3. **تغيّر الميل هو المهم، لا الميل نفسه.** القمة والوادي والحافة هي التي تغير القراءة.
+4. **أسفل المنحدر أقل، وعند قمته أعلى.** الأثر مهم من 10 درجات، إذا كان المنحدر بطول ثنائي القطب أو أكثر (Fox وآخرون 1980).
+5. **التصحيح:** \`ρ = K × V / I ÷ T\`، حيث T ما كانت ستقرؤه أرض متجانسة مقاومتها 1 بالسطح نفسه والأقطاب نفسها. البرنامج يحسب T لكل قراءة.
+6. **العمق** عمودي على سطح الأرض.
+### كم يغيّر السطح القراءة؟
+16 قطبًا كل 5 أمتار. الرقم هو القراءة على القيمة الحقيقية، من أقل قراءة إلى أعلاها، وكل المستويات حتى n = 6:
+| السطح | أكبر ميل | Wenner-Alpha | Wenner-Schlumberger | Dipole-Dipole
+| تبة | 10° | \`0.87 – 1.02\` | \`0.89 – 1.02\` | \`0.95 – 1.19\`
+| تبة | 20° | \`0.76 – 1.03\` | \`0.80 – 1.03\` | \`0.91 – 1.42\`
+| تبة | 30° | \`0.67 – 1.08\` | \`0.71 – 1.09\` | \`0.86 – 1.71\`
+| وادٍ | 10° | \`0.98 – 1.13\` | \`0.98 – 1.10\` | \`0.84 – 1.04\`
+| وادٍ | 20° | \`0.97 – 1.26\` | \`0.97 – 1.20\` | \`0.70 – 1.07\`
+| وادٍ | 30° | \`0.95 – 1.36\` | \`0.95 – 1.27\` | \`0.59 – 1.08\`
+| منحدر بين سطحين | 10° | \`0.93 – 1.07\` | \`0.90 – 1.10\` | \`0.86 – 1.16\`
+| منحدر بين سطحين | 20° | \`0.86 – 1.15\` | \`0.81 – 1.21\` | \`0.74 – 1.33\`
+| منحدر بين سطحين | 30° | \`0.80 – 1.22\` | \`0.73 – 1.29\` | \`0.64 – 1.53\`
+- **المصفوفة تقلب الاتجاه:** على تبة 20 درجة، في أطول مسافات Wenner-Alpha تنزل القراءة تحت القمة إلى 0.83، وفي Dipole-Dipole عند n = 4 ترتفع إلى 1.23. لذلك «القمة تبدو مقاومة» صحيحة مع Dipole-Dipole فقط.
+- **Dipole-Dipole أكثرها تأثرًا** في هذه الأمثلة. زر «أي مصفوفة أقل تأثرًا؟» يقارن على سطحك أنت.
+### خط موازٍ للمنحدر
+الخط كله على ارتفاع واحد، قريب من حافة القمة. أكبر قراءة مع Wenner-Alpha، 16 قطبًا كل 5 أمتار، ومنحدر ارتفاعه 20 مترًا:
+| بعد الخط عن الحافة (× المسافة a) | ميل 20° | ميل 30° | ميل 45° | ميل 60°
+| 0.2 | 1.12 | 1.18 | 1.31 | 1.45
+| 0.5 | 1.11 | 1.17 | 1.27 | 1.39
+| 1 | 1.10 | 1.15 | 1.24 | 1.34
+| 2 | 1.06 | 1.10 | 1.16 | 1.23
+| 5 | 1.02 | 1.03 | 1.04 | 1.06
+- ابتعد عن الحافة **مثلي المسافة** على الأقل في ميل 30 درجة، و**خمسة أمثال** في ميل 45 أو أكثر، ليبقى الأثر 10% أو أقل.
+- قرب حافة شديدة الميل قد تصل القراءة إلى ضعف الحقيقة (Sahbi وآخرون 1997).
+### رص الأقطاب على منحدر
+1. افرد الشريط **على سطح الأرض** نفسه، لا مشدودًا في الهواء.
+2. ثبّت كل وتد عموديًا على السطح، بالعمق نفسه.
+3. ضع وتدًا عند كل تغير واضح في الميل إن أمكن. التغير بين وتدين لا يراه البرنامج.
+4. قِس الميل بين كل وتدين بتطبيق ميزان في الهاتف موضوعًا على عصا مستقيمة بينهما، واكتبه في جدول الأقطاب. أو اكتب ارتفاع النقاط المهمة ثم «املأ ما بين النقاط المكتوبة».
+5. خريطة الارتفاعات تكفي للجبل والمنحدر الطويل. نقاطها نحو كل 30 مترًا، فلا ترى تبة صغيرة.
+6. **مدّ الخط أبعد من المنطقة المهمة** على الجانبين، لأن أطراف الخط أقل عمقًا وأكثر تأثرًا بما خارجه.
+### أي اتجاه أختار؟
+| الحالة | الاتجاه المقترح | السبب
+| منحدر طويل منتظم | أيهما | لا تصحيح يُذكر بعيدًا عن الحواف
+| قرب حافة أو قاع | طالع ونازل، ويعبر الحافة بالكامل | الخط الموازي كله داخل الأثر نفسه، فلا يظهر الخطأ فيه
+| طبقات مائلة مع المنحدر | طالع ونازل | المقطع عمودي على امتداد الطبقة
+| تبة مستديرة | خطان متعامدان فوق القمة | الحساب يفترض أن التبة ممتدة بعرض الخط
+### مثال محسوب
+ميل يبدأ من الصفر إلى 20 درجة، والمسافة 5 أمتار، والفرق بين وتدين \`Δh = 5 × sin 20 = 1.71\` متر. المسافة الأفقية \`√(25 − 2.92) = 4.70\` متر. قراءة 150 أوم·متر ولها \`T = 1.25\` تصبح \`150 ÷ 1.25 = 120\` أوم·متر.
+### أخطاء شائعة
+- قياس المسافات أفقيًا وكتابتها كأنها على السطح. اختر «أفقية» في الصفحة إن قستها كذلك.
+- حساب أثر السطح مرتين: مرة في القراءة ومرة في برنامج المعالجة. ملف RES2DINV من برنامجنا فيه الارتفاعات والقراءات **قبل التصحيح** لهذا السبب. ملفات Surfer وCSV فيها القراءات كما تظهر على الشاشة.
+- اعتبار شذوذ تحت قمة أو وادٍ جسمًا قبل التصحيح.
+### سؤالان
+- خط على ميل ثابت 35 درجة بطوله كله، المسافات على السطح. ما T؟ **الجواب:** 1. لا يوجد تغير في الميل.
+- لماذا لا يكفي التصحيح حول كهف كبير تحت قمة؟ **الجواب:** لأن T محسوب لأرض متجانسة، والكهف يغيّر مسار التيار.
+حدود الحساب: أرض متجانسة، والسطح يتغير في اتجاه واحد، والفرق عن الحالات معروفة الحل أقل من 5%. لم يُجرّب على منحدر حقيقي. المربع ما زال يُحسب مستويًا.
+المصادر: Fox وآخرون (1980)؛ Sahbi وآخرون (1997)، الملخصان فقط؛ دليل Res2DInv، القسم 7.2. الجداول من حسابنا (\`SLOPE_MAKE\`).`,
 `## 1. Site Reconnaissance & Avoiding Cultural Noise
 Before laying cables, walk the site to map cultural interference:
 - **Overhead Powerlines:** Keep distance or orient survey lines perpendicular to powerlines using \`T_on = 1000 ms\` and \`4×–8×\` stacking.
@@ -951,11 +1015,11 @@ With a small electrode spacing a deep stake changes the reading itself: see the 
 
 @@PAGEBREAK@@
 ## 3. Remote Electrode Rules for Pole-Dipole & Pole-Pole
-- **Pole-Dipole:** Place remote electrode **B** perpendicular to the line midpoint at **≥ 5×** maximum spread length in low-resistance moist soil (< 1 kΩ).
+- **Pole-Dipole:** Place remote electrode **B** at **≥ 5×** the longest A–M distance, best at right angles to the line, in low-resistance moist soil (< 1 kΩ).
 - **Pole-Pole:** Place remote **B** and **N** in **opposite directions** far from the line. At **20 times** the longest A–M distance the longest reading has an error of about **7.5%**; at **30 times**, about **5%**. The error disappears when K is worked out from the real positions of both. Never run the current wire B parallel next to potential wire N to avoid inductive EM coupling.
 
 ## 4. Topography, Weather & Crew Safety
-- **Topography:** Whenever terrain slope exceeds 10%, log elevation at each electrode (level or RTK GNSS) for RES2DINV topographic modeling — unmodeled valleys create fake conductive anomalies and ridges create fake resistive highs.
+- **Topography:** From a slope of 10 degrees, record the height of each electrode (level, RTK GNSS or the angle of a phone) on the page «Slopes and heights». The surface alone makes false anomalies, and their direction differs from one array to another. Details in chapter 7.
 - **Lightning:** Suspend work immediately and disconnect cables on any approaching thunderstorm; long multi-core cables act as lightning collectors.
 - **Field Documentation:** Save GPS pins for START, END, and any surface features directly inside the app.
 
@@ -1060,5 +1124,67 @@ The 10% and the ten times are our choice to start with, and change once the nois
 | Expected, then measured | ........................
 | Decision: passed, not passed, or repeat and why | ........................
 Limits of the calculation: uniform ground, flat surface, and the compact object calculated as a sphere. The figures of the long object may change by about a third with the exactness of its edges. None of this was tried on real ground or with a real instrument.
-Sources: eLCOSH (2002); ABEM Terrameter LS 2; AGI; University of Auckland (2010); ASTM G57; Louisiana DOTD TR 429; Alao and others (2024).`);
+Sources: eLCOSH (2002); ABEM Terrameter LS 2; AGI; University of Auckland (2010); ASTM G57; Louisiana DOTD TR 429; Alao and others (2024).
+
+@@PAGEBREAK@@
+## 7. Surveys on slopes and mounds
+! Every figure here is calculated for uniform ground. A real slope needs its heights measured.
+### The idea in two lines
+The laws of the arrays are written for flat ground. On a slope the surface gathers or spreads the current, so the reading changes although the ground did not.
+@<svg class="lib-svg" style="height:auto;width:100%;max-width:640px" viewBox="0 0 640 210" role="img" aria-label="Section of a slope"><path d="M0 60H190C250 60 270 150 340 150H640V210H0Z" fill="#a07a4c"/><path d="M0 60H190C250 60 270 150 340 150H640" fill="none" stroke="#5b3f22" stroke-width="3"/><g fill="#e5b93c" stroke="#5b3f22"><circle cx="40" cy="54" r="6"/><circle cx="100" cy="54" r="6"/><circle cx="160" cy="54" r="6"/><circle cx="216" cy="63" r="6"/><circle cx="253" cy="96" r="6"/><circle cx="292" cy="130" r="6"/><circle cx="345" cy="144" r="6"/><circle cx="405" cy="144" r="6"/><circle cx="465" cy="144" r="6"/></g><path d="M253 96L292 130" stroke="#22c55e" stroke-width="4"/><path d="M253 180H292M253 176v8M292 176v8" stroke="#38bdf8" stroke-width="3"/><g font-size="15" font-weight="700" text-anchor="middle"><text x="160" y="30" fill="#f87171">Reads higher</text><text x="420" y="122" fill="#60a5fa">Reads lower</text><text x="330" y="100" fill="#4ade80">a</text><text x="272" y="202" fill="#fff">a·cos</text><text x="540" y="186" fill="#fff">Depth: at right angles</text></g></svg>
+### The six laws
+1. **One even slope:** nothing changes. Whatever the slope, the laws hold when the distance \`a\` is measured along the ground.
+2. **Horizontal distance:** \`√(a² − Δh²)\`, which is \`a × cos\` of the slope angle. On 20 degrees, 5 m along the ground are 4.70 m on the map.
+3. **The change of slope matters, not the slope.** Tops, valleys and edges change the reading.
+4. **Lower at the foot, higher at the top.** The effect matters from 10 degrees, when the slope is one dipole long or more (Fox and others 1980).
+5. **The correction:** \`ρ = K × V / I ÷ T\`, where T is what uniform ground of 1 Ω·m would read with the same surface and electrodes. The program works out T for every reading.
+6. **Depth** is at right angles to the surface.
+### How much does the surface change a reading?
+16 electrodes every 5 m. The figure is the reading divided by the true value, from the lowest reading to the highest, all levels up to n = 6:
+| Surface | Steepest | Wenner-Alpha | Wenner-Schlumberger | Dipole-Dipole
+| Mound | 10° | \`0.87 – 1.02\` | \`0.89 – 1.02\` | \`0.95 – 1.19\`
+| Mound | 20° | \`0.76 – 1.03\` | \`0.80 – 1.03\` | \`0.91 – 1.42\`
+| Mound | 30° | \`0.67 – 1.08\` | \`0.71 – 1.09\` | \`0.86 – 1.71\`
+| Valley | 10° | \`0.98 – 1.13\` | \`0.98 – 1.10\` | \`0.84 – 1.04\`
+| Valley | 20° | \`0.97 – 1.26\` | \`0.97 – 1.20\` | \`0.70 – 1.07\`
+| Valley | 30° | \`0.95 – 1.36\` | \`0.95 – 1.27\` | \`0.59 – 1.08\`
+| Slope between two levels | 10° | \`0.93 – 1.07\` | \`0.90 – 1.10\` | \`0.86 – 1.16\`
+| Slope between two levels | 20° | \`0.86 – 1.15\` | \`0.81 – 1.21\` | \`0.74 – 1.33\`
+| Slope between two levels | 30° | \`0.80 – 1.22\` | \`0.73 – 1.29\` | \`0.64 – 1.53\`
+- **The array turns the direction round:** on a 20 degree mound, the longest Wenner-Alpha spacings fall to 0.83 under the top, while Dipole-Dipole at n = 4 rises to 1.23. So «a top looks resistive» is true for Dipole-Dipole only.
+- **Dipole-Dipole suffers most** in these examples. The button «Which array is least affected?» compares them on your own surface.
+### A line across the slope
+The whole line is at one height, near the top edge. Highest reading with Wenner-Alpha, 16 electrodes every 5 m, slope 20 m high:
+| Distance from the edge (× spacing a) | 20° | 30° | 45° | 60°
+| 0.2 | 1.12 | 1.18 | 1.31 | 1.45
+| 0.5 | 1.11 | 1.17 | 1.27 | 1.39
+| 1 | 1.10 | 1.15 | 1.24 | 1.34
+| 2 | 1.06 | 1.10 | 1.16 | 1.23
+| 5 | 1.02 | 1.03 | 1.04 | 1.06
+- Keep at least **two spacings** from the edge on a slope of 30 degrees, and **five** on 45 degrees or more, so that the effect stays at 10% or less.
+- Near a very steep edge the reading can reach twice the truth (Sahbi and others 1997).
+### Laying the electrodes on a slope
+1. Lay the tape **along the ground** itself, not stretched in the air.
+2. Drive each stake at right angles to the surface, all to the same depth.
+3. Put a stake at every clear change of slope if you can. The program cannot see a change between two stakes.
+4. Measure the slope between two stakes with a level app on a phone laid on a straight stick, and write it in the table of electrodes. Or write the heights of the important points, then press «Fill between the written points».
+5. The height map is enough for a mountain or a long slope. It has a point about every 30 m and does not see a small mound.
+6. **Extend the line beyond the area of interest** on both sides: its ends reach less deep and are more affected by what lies outside.
+### Which direction?
+| Case | Proposed direction | Why
+| Long even slope | Either | Hardly any correction away from the edges
+| Near an edge or a foot | Up and down, crossing the whole edge | A line across lies all in the same effect, so the error does not show
+| Layers that dip with the slope | Up and down | The section is at right angles to the run of the layer
+| Round mound | Two lines crossing over the top | The calculation takes the mound as continuing across the line
+### Worked example
+A slope of 20 degrees, spacing 5 m: height between two stakes \`Δh = 5 × sin 20 = 1.71\` m. Horizontal distance \`√(25 − 2.92) = 4.70\` m. A reading of 150 Ω·m with \`T = 1.25\` becomes \`150 ÷ 1.25 = 120\` Ω·m.
+### Common mistakes
+- Measuring distances horizontally and entering them as along the ground. Choose «Horizontal» on the page if you measured so.
+- Counting the surface twice: once in the reading and once in the processing program. For this reason the RES2DINV file of this program holds the heights and the readings **before the correction**. The Surfer and CSV files hold the readings as on the screen.
+- Taking an anomaly under a top or a valley for a body before correcting.
+### Two questions
+- A line on a constant slope of 35 degrees over its whole length, distances along the ground. What is T? **Answer:** 1. The slope does not change.
+- Why is the correction not enough around a large cave under a top? **Answer:** T is calculated for uniform ground, and the cave changes the path of the current.
+Limits of the calculation: uniform ground, a surface that changes in one direction, and less than 5% from cases with a known answer. Not tried on a real slope. A square is still calculated as flat.
+Sources: Fox and others (1980); Sahbi and others (1997), abstracts only; Res2DInv manual, section 7.2. The tables are our own calculation (\`SLOPE_MAKE\`).`);
 };

@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     p.evaluate("ERT_LIBRARY.select('originals'); ERT_ORIG.drop('res2dinv')"); p.wait_for_function("!ERT_ORIG.has('res2dinv')"); ok('and can be deleted', p.evaluate("ERT_ORIG.read('res2dinv').then(() => !document.querySelector('#libDocBody iframe'))"))
     # report
     p.evaluate("closeModal(true); openModal('ai_report')"); p.wait_for_timeout(900)
-    T = p.evaluate("runAiInterpretation().anomalies.map(a => [a.x, a.z, a.rho])"); pages = p.locator('#aiReportPreviewWrap .rep-page'); N = pages.count(); ok('there are targets', len(T) > 1, T)
+    T = p.evaluate("runAiInterpretation().anomalies.map(a => [a.x, a.z, a.rho])"); pages = p.locator('#aiReportPreviewWrap .rep-page'); N = pages.count() - 3; ok('there are targets', len(T) > 1, T)
     c = pages.nth(N - 3).inner_text(); r = pages.nth(N - 2).inner_text(); ok('page of the colours: every program', all(k in c for k in ('RES2DINV', 'RES3DINV', 'EarthImager', 'Zond2D', 'Surfer', 'Voxler', 'pyGIMLi', 'ResIPy', 'E4D')), c[:300])
     ok('it says that the programs were not run', 'لم تُشغَّل' in c); ok('no result is written when none was added', 'لم تُضف نتيجة' in r and 'يؤكد الهدف' not in r)
     ok('conductivity turns the colours round', p.evaluate("PROG_CMP.pos('visit', 4000) < .2 && PROG_CMP.pos('res2d', 4000) > .8"))

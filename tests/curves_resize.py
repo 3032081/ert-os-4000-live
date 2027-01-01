@@ -33,7 +33,8 @@ with sync_playwright() as pw:
         box = p.locator('#mapOff').bounding_box()
         x = bar['x']+bar['width']/2
         y = bar['y']+bar['height']/2
-        end = box['y']+42+.63*max(120,box['height']-42)
+        top = p.evaluate("parseFloat(getComputedStyle(mapOff).paddingTop)*SCR.rect(mapOff).height/mapOff.offsetHeight") if p.evaluate("typeof SCR!=='undefined'") else 42
+        end = box['y']+top+.63*max(120,box['height']-top)
         if width < 500:
             cdp = p.context.new_cdp_session(p)
             for event, at in [('touchStart',y),('touchMove',end),('touchEnd',None)]:

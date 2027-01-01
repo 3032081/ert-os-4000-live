@@ -23,7 +23,6 @@ with sync_playwright() as pw:
 return u.every(r=>Math.abs(r.charge-25)<1e-5) && Math.max(...v.map(r=>r.charge)) > Math.min(...v.map(r=>r.charge)) && document.querySelectorAll('#surveyIpBody tbody tr').length===v.length; }""")
         if lang=='ar':
             shot=base64.b64encode(page.locator('.ip-survey').screenshot(type='jpeg',quality=58)).decode('ascii')
-            for i in range(0,len(shot),3000): print('MENU59 ar',i,shot[i:i+3000],flush=True)
         page.evaluate("closeModal(true)")
     assert not errors, errors[:4]
     browser.close()

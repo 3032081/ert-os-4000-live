@@ -28,6 +28,6 @@ with sync_playwright() as pw:
                 }""",lang), (w,lang,sel)
                 if "egipto" in sel:
                     assert "Wayback" in page.locator("#modalBody").inner_text()
-                    assert page.evaluate("modalTitle.innerText.includes(L10N.txt('🗺️ مصدر الخريطة والصور التاريخية'))")
+                    assert page.evaluate("(modalTitle.dataset.bi+' '+modalTitle.innerText).includes(L10N.txt('🗺️ مصدر الخريطة والصور التاريخية'))")
                 page.evaluate("closeModal(true)")
     browser.close()
