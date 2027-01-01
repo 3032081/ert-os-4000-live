@@ -11,8 +11,8 @@ with sync_playwright() as pw:
     p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
     p.evaluate("applySplashPreset('gold');enterApp('new_gps')"); p.wait_for_timeout(900); p.evaluate("S.scanIdx=S.readings.length;setMiniHeightPct(50)")
     seen = [p.evaluate("S.miniMode")]
-    for _ in range(4): p.locator('#ms-mode-tog').click(); seen.append(p.evaluate("S.miniMode"))
-    ok('one button: 2D, 3D, CT, 3D CT and back', seen == ['2d', '3d', 'ct', 'ct3', '2d'], seen); p.evaluate("setMiniMode('ct',true)"); p.wait_for_timeout(200)
+    for _ in range(6): p.locator('#ms-mode-tog').click(); seen.append(p.evaluate("S.miniMode"))
+    ok('one button: 2D, 3D, CT, 3D CT, MR, 3D MR and back', seen == ['2d', '3d', 'ct', 'ct3', 'mr', 'mr3', '2d'], seen); p.evaluate("setMiniMode('ct',true)"); p.wait_for_timeout(200)
     ok('the studio follows', p.evaluate("S.tomoMode") == 'ct'); ok('three pictures', p.evaluate("miniSecCanvas._ct.map(q=>q.kind).join()") == 'xz,yz,xy')
     ok('the pictures are grey', p.evaluate("(()=>{const q=miniSecCanvas._ct[0],k=miniSecCanvas.width/SCR.rect(miniSecCanvas).width,d=miniSecCanvas.getContext('2d').getImageData((q.x+q.w*.3)*k,(q.y+q.h*.6)*k,(q.w*.2)*k,8).data;let m=0,n=0;for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);if(v<12)n++;m++}return n/m})()") > .8)
     ok('the value on the line is that of the section', p.evaluate("[[.3,.4],[.64,.44],[.5,.2]].every(([x,z])=>Math.abs(CT.val(x,.5,z)-Math.log10(shownRho(x,z)))<1e-9)"))
@@ -37,6 +37,11 @@ with sync_playwright() as pw:
     q = p.evaluate("(()=>{const q=miniSecCanvas._ct3[0],u=(q.u0+q.u1)/2,v=(q.v0+q.v1)/2;return [q.A.x+u*(q.U.x-q.A.x)+v*(q.D.x-q.A.x),q.A.y+u*(q.U.y-q.A.y)+v*(q.D.y-q.A.y)]})()"); p.mouse.move(bx['x'] + q[0], bx['y'] + q[1])
     z = p.evaluate("S.calZ"); p.mouse.wheel(0, -300); p.wait_for_timeout(120); ok('the wheel changes the depth', p.evaluate("S.calZ") < z)
     p.evaluate("S.scanIdx=0;drawMiniSection();S.scanIdx=4;drawMiniSection();S.scanIdx=S.readings.length;drawMiniSection();setMiniMode('ct',true)")
+    # MR look: the same cuts with the greys turned round; the values stay, and the picture says that it is only a look
+    lum = "(()=>{const q=miniSecCanvas._ct[0],k=miniSecCanvas.width/SCR.rect(miniSecCanvas).width,g=miniSecCanvas.getContext('2d'),at=(x,z)=>g.getImageData((q.x+q.w*x)*k,(q.y+q.h*z)*k,1,1).data[0];return [at(.64,.44),at(.36,.36)]})()"
+    p.evaluate("_setVolSlice('all',1);S.calOn=false;S.ctY=.5;S.isoOnly=false;CT.tone(false);setMiniMode('ct',true)"); a0 = p.evaluate(lum); v0 = p.evaluate("CT.val(.64,.5,.44)"); p.evaluate("setMiniMode('mr',true)"); a1 = p.evaluate(lum); ok('MR: light = lower resistivity, CT the other way', a0[0] > a0[1] and a1[1] > a1[0] + 60, (a0, a1)); ok('MR changes no value', p.evaluate("CT.val(.64,.5,.44)") == v0)
+    said = p.evaluate("(()=>{const C=CanvasRenderingContext2D.prototype,f=C.fillText,L=[];C.fillText=function(s){L.push(String(s))};for(const m of ['mr','mr3','ct']){L.push('#'+m);setMiniMode(m,true)}C.fillText=f;return L.join('|')})()"); ok('MR says that resistivity is what is measured', said.count('شكل رنين فقط') >= 2 and 'شكل رنين' not in said.split('#ct')[1], said[:200])
+    p.evaluate("setMiniMode('mr3',true)"); ok('MR in space: three cuts, and a place to come back to', p.evaluate("new Set(miniSecCanvas._ct3.map(q=>q.kind)).size===3&&(saveLastSession(),Object.values(localStorage).some(v=>v.includes('\"miniMode\":\"mr3\"')))"))
     # no curtain: with the bodies isolated a cut is glass wherever there is no body
     p.evaluate("_setVolSlice('all',1);S.calOn=false;S.calX=.2;S.calZ=.95;S.ctY=.02;S.isoOnly=true;setMiniMode('ct3',true)"); dark = p.evaluate("(()=>{let a=0,n=0;for(const q of miniSecCanvas._ct3){const cv=q.img;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let i=0;i<d.length;i+=4){n++;if(d[i+3]>0&&Math.max(d[i],d[i+1],d[i+2])<60)a++}}return a/n})()"); ok('isolated: no dark curtain over the body', dark < .01, dark); p.evaluate("S.isoOnly=false;S.calOn=true;S.ctY=.5;drawMiniSection()")
     full = "document.querySelector('#modalBg .modal').classList.contains('modal-full')"

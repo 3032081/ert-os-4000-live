@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     state = "[map.getPitch() >= 20 ? '3d' : '2d', S.miniMode, S.tomoMode].join()"; seen = []
     [(p.locator('#tm-mode-tog').click(), p.wait_for_timeout(1100), seen.append(p.evaluate(state))) for _ in range(4)]; p.evaluate("closeModal(true)")
     p.locator('#ms-mode-tog').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#gBtn3D').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#gBtn3D').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state))
-    ok('the map and the block each keep their own 2D / 3D / CT', seen == ['2d,ct,ct', '2d,ct3,ct3', '2d,2d,2d', '2d,3d,3d', '2d,ct,ct', '3d,ct,ct', '2d,ct,ct'], seen)
+    ok('the map and the block each keep their own 2D / 3D / CT', seen == ['2d,ct,ct', '2d,ct3,ct3', '2d,mr,mr', '2d,mr3,mr3', '2d,2d,2d', '3d,2d,2d', '2d,2d,2d'], seen)
     p.evaluate("openModal('tomo')"); p.evaluate("setLanguage('en')"); p.wait_for_timeout(300)
     ok('English', 'Full block' in p.locator('#tm-full').inner_text(), p.locator('#tm-full').inner_text())
     ok('no page errors', not errs, errs[:2]); b.close()
