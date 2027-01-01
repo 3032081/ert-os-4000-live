@@ -18,7 +18,7 @@ with sync_playwright() as pw:
           JSON.stringify(Array.from(names, name=>({name}))))""", names)
     write('AB')
     page.add_script_tag(content="""
-const userKey=x=>x, cleanTxt=x=>x, suggestSaveName=()=>'',
+const PRIV={box:()=>''}, userKey=x=>x, cleanTxt=x=>x, suggestSaveName=()=>'',
       b=document.querySelector('main'), actions=[];
 GETTER
 function openModal(id){
