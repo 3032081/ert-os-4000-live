@@ -1,0 +1,51 @@
+
+// ---- added by apps/ios/scripts/configure-ios.mjs ----
+
+/// The window of the program. Capacitor already keeps the page on our own files and opens other addresses in the system browser.
+class ErtViewController: CAPBridgeViewController {
+#if DEBUG && targetEnvironment(simulator)
+    // Only in the simulator build of the automatic test: runs the script named by ERT_TEST_SCRIPT and writes its answer to ERT_TEST_OUT.
+    // A device or Release build does not contain this block.
+    private var started = false
+
+    override func capacitorDidLoad() {
+        guard ProcessInfo.processInfo.environment["ERT_TEST_SCRIPT"] != nil else { return }
+        let collect = """
+        window.__ertErrors = []; window.__ertNet = 0;
+        (() => {
+          const add = t => { t = String(t); if (/Failed to load resource|Failed to fetch|Load failed|Offline tile unavailable|The network connection was lost/.test(t)) window.__ertNet++; else window.__ertErrors.push(t.slice(0, 300)); };
+          addEventListener('error', e => { if (e.message) add(e.message + ' @' + (e.filename || '') + ':' + e.lineno); else if (e.target && (e.target.src || e.target.href)) { const u = e.target.src || e.target.href; if (u.startsWith(location.origin)) add('file failed: ' + u); else window.__ertNet++; } }, true);
+          addEventListener('unhandledrejection', e => add('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
+          const old = console.error; console.error = (...a) => { add('console.error: ' + a.map(x => (x && x.message) || x).join(' ')); old.apply(console, a); };
+        })();
+        """
+        webView?.configuration.userContentController.addUserScript(WKUserScript(source: collect, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if !started { started = true; waitForPage() }
+    }
+
+    private func waitForPage() {
+        let env = ProcessInfo.processInfo.environment
+        guard let script = env["ERT_TEST_SCRIPT"], let out = env["ERT_TEST_OUT"], let web = webView else { return }
+        web.evaluateJavaScript("document.readyState === 'complete' && typeof S === 'object'") { ready, _ in
+            guard (ready as? Bool) == true, let body = try? String(contentsOfFile: script, encoding: .utf8) else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.waitForPage() }
+                return
+            }
+            web.callAsyncJavaScript(body, arguments: ["step": env["ERT_TEST_STEP"] ?? "", "lang": env["ERT_TEST_LANG"] ?? "ar"], in: nil, in: .page) { result in
+                var text = ""
+                switch result {
+                case .success(let value): text = value as? String ?? "{\"fail\":\"no answer\"}"
+                case .failure(let error):
+                    let why = (error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription
+                    text = String(data: (try? JSONSerialization.data(withJSONObject: ["fail": why])) ?? Data(), encoding: .utf8) ?? ""
+                }
+                try? text.write(toFile: out, atomically: true, encoding: .utf8)
+            }
+        }
+    }
+#endif
+}
