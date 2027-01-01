@@ -10276,7 +10276,7 @@ Object.assign(ERT_HELP.de, {"targetColours": "Farbe der Ziele in ERT-4000 AI: wi
 Object.assign(ERT_HELP.tr, {"targetColours": "ERT-4000 AI’da hedef rengi: malzemenin görünümü, belirgin kırmızı ve mavi ya da kendi iki renginiz. Hedefin yeri ve ölçümler değişmez."});
 Object.assign(ERT_HELP.ru, {"targetColours": "Цвет целей в ERT-4000 AI: вид материала, чёткие красный и синий или два ваших цвета. Место цели и измерения не меняются."});
 Object.assign(ERT_HELP.zh, {"targetColours": "ERT-4000 AI 中目标的颜色：按材料外观、鲜明的红蓝，或自选两色。目标位置和读数不变。"});
-Object.assign(ERT_HELP.ja, {"targetColours": "ERT-4000 AI のターゲットの色：材料の見た目、はっきりした赤と青、または自分で選ぶ2色。位置も測定値も変わりません。"});
+Object.assign(ERT_HELP.ja, {"targetColours": "ERT-4000 AI のターゲットの色：材料の見た目、はっきりした赤と青、または自分で選ぶ二色。位置も測定値も変わりません。"});
 Object.assign(ERT_HELP.ko, {"targetColours": "ERT-4000 AI의 목표 색: 재료 모습, 뚜렷한 빨강과 파랑, 또는 직접 고른 두 색. 목표 위치와 측정값은 바뀌지 않습니다."});
 Object.assign(ERT_HELP.pt, {"targetColours": "Cor dos alvos no ERT-4000 AI: aparência do material, vermelho e azul nítidos, ou duas cores suas. Nenhum alvo se move e nenhuma leitura muda."});
 Object.assign(ERT_HELP.it, {"targetColours": "Colore degli obiettivi in ERT-4000 AI: aspetto del materiale, rosso e blu netti, o due colori tuoi. Nessun obiettivo si sposta e nessuna lettura cambia."});
@@ -10307,7 +10307,7 @@ if(ERT_HELP.de) Object.assign(ERT_HELP.de, {"#gBtnCompass": "Zeigt, wo auf der K
 if(ERT_HELP.tr) Object.assign(ERT_HELP.tr, {"#gBtnCompass": "Haritada kuzeyin yerini gösterir. Yalnızca bir göstergedir.", "#gBtnLoc": "Konumunuza gider ve izler. İkinci basışta harita pusulayla döner, üçüncüde kuzey yeniden üste gelir. Haritayı çekmek kapatır."});
 if(ERT_HELP.ru) Object.assign(ERT_HELP.ru, {"#gBtnCompass": "Показывает, где на карте север. Это только указатель.", "#gBtnLoc": "Переходит к вашему месту и следует за ним. Второе нажатие поворачивает карту по компасу, третье возвращает север наверх. Сдвиг карты отключает слежение."});
 if(ERT_HELP.zh) Object.assign(ERT_HELP.zh, {"#gBtnCompass": "显示地图上正北的方向，仅作指示。", "#gBtnLoc": "转到您的位置并跟随。按第二次，地图随指南针转动；按第三次，正北回到上方。拖动地图即关闭。"});
-if(ERT_HELP.ja) Object.assign(ERT_HELP.ja, {"#gBtnCompass": "地図上の北の向きを示します。表示だけです。", "#gBtnLoc": "現在地へ移動して追いかけます。2回目で地図がコンパスに合わせて回り、3回目で北が上に戻ります。地図を動かすと解除されます。"});
+if(ERT_HELP.ja) Object.assign(ERT_HELP.ja, {"#gBtnCompass": "地図上の北の向きを示します。表示だけです。", "#gBtnLoc": "現在地へ移動して追いかけます。二回目で地図がコンパスに合わせて回り、三回目で北が上に戻ります。地図を動かすと解除されます。"});
 if(ERT_HELP.ko) Object.assign(ERT_HELP.ko, {"#gBtnCompass": "지도에서 북쪽이 어디인지 보여 줍니다. 표시만 합니다.", "#gBtnLoc": "내 위치로 가서 따라갑니다. 두 번째로 누르면 지도가 나침반에 맞춰 돌고, 세 번째로 누르면 북쪽이 다시 위로 옵니다. 지도를 끌면 꺼집니다."});
 if(ERT_HELP.pt) Object.assign(ERT_HELP.pt, {"#gBtnCompass": "Mostra onde está o norte no mapa. É só um indicador.", "#gBtnLoc": "Vai até sua posição e a segue. Na segunda vez o mapa gira com a bússola, na terceira o norte volta ao topo. Arrastar o mapa desliga."});
 if(ERT_HELP.it) Object.assign(ERT_HELP.it, {"#gBtnCompass": "Mostra dov’è il nord sulla mappa. È solo un indicatore.", "#gBtnLoc": "Va alla tua posizione e la segue. Alla seconda pressione la mappa gira con la bussola, alla terza il nord torna in alto. Trascinare la mappa lo spegne."});
@@ -10328,7 +10328,7 @@ if(ERT_HELP.de) Object.assign(ERT_HELP.de, {"levelShape": "Richtet die Form nach
 if(ERT_HELP.tr) Object.assign(ERT_HELP.tr, {"levelShape": "Döndürülen şekli düzeltir. İlk basış: önden ve düz. İkincisi: köşeden."});
 if(ERT_HELP.ru) Object.assign(ERT_HELP.ru, {"levelShape": "Выравнивает фигуру после поворота. Первое нажатие: ровно, спереди. Второе: с угла."});
 if(ERT_HELP.zh) Object.assign(ERT_HELP.zh, {"levelShape": "图形转动后将其摆正。第一次按：正面水平。第二次：从角上看。"});
-if(ERT_HELP.ja) Object.assign(ERT_HELP.ja, {"levelShape": "回した形をまっすぐにします。1回目は正面から水平、2回目は角から。"});
+if(ERT_HELP.ja) Object.assign(ERT_HELP.ja, {"levelShape": "回した形をまっすぐにします。最初は正面から水平、二回目は角から。"});
 if(ERT_HELP.ko) Object.assign(ERT_HELP.ko, {"levelShape": "돌린 모양을 바로 세웁니다. 첫 번째: 정면에서 수평. 두 번째: 모서리에서."});
 if(ERT_HELP.pt) Object.assign(ERT_HELP.pt, {"levelShape": "Endireita a forma depois de girada. Primeiro toque: nivelada, de frente. Segundo: do canto."});
 if(ERT_HELP.it) Object.assign(ERT_HELP.it, {"levelShape": "Raddrizza la forma dopo la rotazione. Prima pressione: dritta, di fronte. Seconda: dall’angolo."});
