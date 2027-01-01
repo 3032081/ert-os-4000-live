@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     for w, look, lang in ((1536, '3d', 'ar'), (1366, '3d', 'en'), (1366, '2d', 'ar')):
         p = b.new_page(viewport=dict(width=w, height=776)); err = []; p.on('pageerror', lambda e: err.append(str(e))); p.route('http**://**/*', lambda r: r.abort()); p.goto('file://' + ROOT + '/index.html')
         p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000); p.evaluate("([l,g])=>{LOOK.set(l);enterApp('new_gps');setLanguage(g);HELP.set({on:false});S.scanIdx=5}", [look, lang]); p.wait_for_timeout(1300)
-        for k, n in (('ms-mode-tog', 6), ('btnPauseBelow', 3), ('btnColorPal', 15)):
+        for k, n in (('ms-mode-tog', 8), ('btnPauseBelow', 3), ('btnColorPal', 15)):
             a = p.evaluate(POS); worst = 0
             for _ in range(n): p.evaluate("k=>document.getElementById(k).click()", k); p.wait_for_timeout(130); c = p.evaluate(POS); worst = max([worst] + [max(abs(c[i][0] - a[i][0]), abs(c[i][1] - a[i][1])) for i in a if i in c])
             ok(f'{w} {look} {lang}: {k} moves nothing', worst <= 1.5, worst)

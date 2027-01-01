@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_page(viewport=dict(width=1366, height=768)); err = []; p.on('pageerror', lambda e: err.append(str(e)))
     p.route('http**://**/*', lambda r: r.abort()); p.goto('file://' + ROOT + '/index.html')
     p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
-    miss = p.evaluate("B3.list.filter(([q]) => !document.querySelector(q.replace(/\\.(on|btn-purp|btn-ct3?|btn-mr3?)$/, ''))).map(x => x[0])"); ok('every button of the list exists', not miss, miss)
+    miss = p.evaluate("B3.list.filter(([q]) => !document.querySelector(q.replace(/\\.(on|btn-purp|btn-ct3?|btn-mr3?|btn-xr3?)$/, ''))).map(x => x[0])"); ok('every button of the list exists', not miss, miss)
     J = "q => [...document.querySelectorAll(q)].filter(e => e.offsetParent && !e.matches('.b3,.hdr-orb,.lang-btn')).map(e => e.id || e.textContent.trim())"
     ok('opening page: every button is a 3D one', p.evaluate(J, '.sp-pill,.sp-orbs button') == [], p.evaluate(J, '.sp-pill,.sp-orbs button'))
     for l in ('ar', 'en', 'fr', 'ja'):
