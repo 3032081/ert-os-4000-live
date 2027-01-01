@@ -10338,3 +10338,11 @@ if(ERT_HELP.id) Object.assign(ERT_HELP.id, {"levelShape": "Meluruskan bentuk set
 if(ERT_HELP.uk) Object.assign(ERT_HELP.uk, {"levelShape": "Вирівнює фігуру після повороту. Перше натискання: рівно, спереду. Друге: з кута."});
 if(ERT_HELP.vi) Object.assign(ERT_HELP.vi, {"levelShape": "Đặt hình thẳng lại sau khi xoay. Lần nhấn đầu: thẳng, từ phía trước. Lần hai: từ góc."});
 if(ERT_HELP.el) Object.assign(ERT_HELP.el, {"levelShape": "Ισιώνει το σχήμα μετά την περιστροφή. Πρώτο πάτημα: ίσιο, από μπροστά. Δεύτερο: από τη γωνία."});
+
+// Drilling results, own network, outside AI, GPS receivers (2027-01-02): Arabic and English, the other languages follow
+Object.assign(ERT_HELP.keys, {
+  "drillResult": ["اكتب ما وجدته بعد الحفر عند كل هدف. البرنامج يتعلم منه: تزيد قيمة الطرق التي أصابت وتقل قيمة التي أخطأت، لكل نوع عمل وحده.", "Write what you found after drilling at each target. The program learns from it: the methods that were right weigh more and those that were wrong weigh less, for each kind of work apart."],
+  "ownNet": ["تشغيل الشبكة العصبية الخاصة بالبرنامج أو إيقافها. تعمل على جهازك بدون إنترنت، وتقول أين يوجد شيء مختلف ولا تقول ما هو.", "Turns the program’s own neural network on or off. It runs on your device without internet, and says where something is different, not what it is."],
+  "extAi": ["يرسل أرقام المسح إلى Claude أو ChatGPT بمفتاح من حسابك ويعرض الرد. لا يُرسل الموقع ولا الأسماء، والتكلفة على حسابك.", "Sends the numbers of the survey to Claude or ChatGPT with a key of your own account and shows the answer. The place and the names are not sent; the cost is yours."],
+  "gpsPaired": ["يتصل بجهاز GPS بلوتوث عادي بعد إقرانه من إعدادات ويندوز.", "Connects to a classic Bluetooth GPS receiver after it is paired in the Windows settings."],
+  "gpsKinds": ["جدول بأنواع أجهزة GPS المعروفة وطريقة توصيل كل نوع.", "A table of the known kinds of GPS receivers and how to connect each kind."] });
