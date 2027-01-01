@@ -18,7 +18,7 @@
 #include <math.h>
 
 // -------- Configuration --------
-#define FW_VERSION        "1.0.0"
+#define FW_VERSION        "1.1.0"
 #define DEVICE_SN         "ERT-ARD-0001"
 #define SERIAL_BAUD       115200UL
 
@@ -123,8 +123,8 @@ static float computeK(const Quad &q, float aM) {
   return (2.0f * (float)M_PI) / g;
 }
 
-// -------- On-the-Fly Quadrupole Generator matching index.html arrayQuads() EXACTLY --------
-// Matches count, order (A,B,M,N), deduplication, and fallback for ALL 10 arrays (N=4..64) with ZERO RAM table!
+// -------- On-the-Fly Quadrupole Generator in the order of index.html workOrder() EXACTLY --------
+// (1.1.0: before it the order was that of the depth). Checked by tests/firmware_order.py. Matches count, order of the readings and of A,B,M,N, deduplication, and fallback for ALL 10 arrays (N=4..64) with ZERO RAM table!
 static bool isSameQuad(uint8_t a1, uint8_t b1, uint8_t m1, uint8_t n1,
                        uint8_t a2, uint8_t b2, uint8_t m2, uint8_t n2) {
   return a1 == a2 && b1 == b2 && m1 == m2 && n1 == n2;
@@ -192,21 +192,23 @@ static bool getQuadAt(ArrayId arr, uint8_t N, uint16_t target, Quad &out) {
     return false;
   };
 
+  // A-B stands still while M-N walks away from it, then A-B moves one place
   auto genDipole = [&](uint8_t tag, uint8_t ph, uint8_t maxN1, uint8_t maxNS) -> bool {
     for (uint8_t s = 1; 3 * s <= L; s = (uint8_t)(s * 2)) {
       uint8_t lim = (s == 1) ? maxN1 : maxNS;
-      for (uint8_t n = 1; n <= lim && (uint16_t)(n + 2) * s <= L; n++)
-        for (uint8_t b = 1; b + (uint16_t)(n + 2) * s <= N; b = (uint8_t)(b + s))
+      for (uint8_t b = 1; b + 3 * s <= N; b = (uint8_t)(b + s))
+        for (uint8_t n = 1; n <= lim && (uint16_t)b + (uint16_t)(n + 2) * s <= N; n++)
           if (emitCore(b + s, b, b + (n + 1) * s, b + (n + 2) * s, tag, ph, ph == 0)) return true;
     }
     return false;
   };
 
+  // M-N stands still in the middle while A and B open, then M-N moves one place
   auto genSchlum = [&](uint8_t tag, uint8_t ph) -> bool {
     for (uint8_t s = 1; 3 * s <= L; s = (uint8_t)(s * 2))
-      for (uint8_t n = 1; n <= 10 && (uint16_t)(2 * n + 1) * s <= L; n++)
-        for (uint8_t a = 1; a + (uint16_t)(2 * n + 1) * s <= N; a = (uint8_t)(a + s))
-          if (emitCore(a, a + (2 * n + 1) * s, a + n * s, a + (n + 1) * s, tag, ph, ph == 0)) return true;
+      for (uint8_t m = (uint8_t)(1 + s); m + 2 * s <= N; m = (uint8_t)(m + s))
+        for (uint8_t n = 1; n <= 10 && n * s < m && (uint16_t)m + (uint16_t)(n + 1) * s <= N; n++)
+          if (emitCore((uint8_t)(m - n * s), (uint8_t)(m + (n + 1) * s), m, (uint8_t)(m + s), tag, ph, ph == 0)) return true;
     return false;
   };
 
@@ -233,23 +235,25 @@ static bool getQuadAt(ArrayId arr, uint8_t N, uint16_t target, Quad &out) {
     return false;
   };
 
+  // B stays far away. Forward: A stands still while M-N walks away, along the line; then the reverse from the other end
   auto genPoleDipole = [&]() -> bool {
     for (uint8_t s = 1; 2 * s <= L; s = (uint8_t)(s * 2)) {
       uint8_t lim = (s == 1) ? 10 : 6;
-      for (uint8_t n = 1; n <= lim && (uint16_t)(n + 1) * s <= L; n++)
-        for (uint8_t p = 1; p + (uint16_t)(n + 1) * s <= N; p = (uint8_t)(p + s)) {
-          uint8_t q = (uint8_t)(p + (n + 1) * s);
-          if (emitCore(p, 0, (uint8_t)(p + n * s), q, 6, 0, true)) return true; // PDF
-          if (emitCore(q, 0, (uint8_t)(p + s), p, 6, 0, true)) return true;     // PDR
-        }
+      for (uint8_t p = 1; p + 2 * s <= N; p = (uint8_t)(p + s))
+        for (uint8_t n = 1; n <= lim && (uint16_t)p + (uint16_t)(n + 1) * s <= N; n++)
+          if (emitCore(p, 0, (uint8_t)(p + n * s), (uint8_t)(p + (n + 1) * s), 6, 0, true)) return true; // PDF
+      for (int16_t q = (int16_t)(1 + (L / s) * s); q - 2 * s >= 1; q -= s)
+        for (uint8_t n = 1; n <= lim && q - (int16_t)(n + 1) * s >= 1; n++)
+          if (emitCore((uint8_t)q, 0, (uint8_t)(q - n * s), (uint8_t)(q - (n + 1) * s), 6, 0, true)) return true; // PDR
     }
     return false;
   };
 
+  // B and N stay far away: A stands still while M walks to the end of the line
   auto genPolePole = [&]() -> bool {
-    for (uint8_t n = 1; n <= L; n++)
-      for (uint8_t a = 1; a + n <= N; a++)
-        if (emitCore(a, 0, (uint8_t)(a + n), 0, 7, 0, true)) return true;
+    for (uint8_t a = 1; a < N; a++)
+      for (uint8_t m = (uint8_t)(a + 1); m <= N; m++)
+        if (emitCore(a, 0, m, 0, 7, 0, true)) return true;
     return false;
   };
 
