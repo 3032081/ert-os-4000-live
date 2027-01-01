@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         L = lambda c: sum(c) / 3; ok(k + ': the body looks as the kind of work says', {'gold': L(r['b']) > L(r['g']) + 50, 'void': L(r['b']) < 60, 'water': r['b'][2] > r['b'][0] + 30}[k], r); ok(k + ': a picture', r['img'] > 50000)
     p.evaluate("applySplashPreset('gold',null,true);S.scanIdx=S.readings.length;openModal('ai_report')"); p.wait_for_timeout(900)
     for l in ('ar', 'en', 'de', 'zh'):
-        p.evaluate("l=>setLanguage(l)", l); p.wait_for_timeout(600); q = p.evaluate("(()=>{const P=[...document.querySelectorAll('#aiReportPreviewWrap .rep-page')],a=P.at(-3),b=P.at(-2);return {rows:a.querySelectorAll('tbody tr').length,sim:!!a.querySelector('.rep-sim')&&!!b.querySelector('.rep-sim'),img:b.querySelectorAll('img').length,gold:[a,b].every(e=>e.querySelector('.rep-box.gold')),t:a.innerText+b.innerText,w:a.scrollWidth<=a.clientWidth+2}})()")
+        p.evaluate("l=>setLanguage(l)", l); p.wait_for_timeout(600); q = p.evaluate("(()=>{const P=[...document.querySelectorAll('#aiReportPreviewWrap .rep-page')],a=P.at(-4),b=P.at(-3);return {rows:a.querySelectorAll('tbody tr').length,sim:!!a.querySelector('.rep-sim')&&!!b.querySelector('.rep-sim'),img:b.querySelectorAll('img').length,gold:[a,b].every(e=>e.querySelector('.rep-box.gold')),t:a.innerText+b.innerText,w:a.scrollWidth<=a.clientWidth+2}})()")
         ok(l + ': the two pages', q['rows'] == 16 and q['sim'] and q['img'] == 1 and q['gold'] and q['w'], {k: v for k, v in q.items() if k != 't'}); ok(l + ': one language', l == 'ar' or not any('\u0600' <= c <= '\u06ff' for c in q['t']), q['t'][:300])
     ok('no page errors', not err, err[:3])
 print('failed:', bad or 'none'); sys.exit(1 if bad else 0)
