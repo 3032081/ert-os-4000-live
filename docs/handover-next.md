@@ -4,11 +4,11 @@
 
 - [runContactCheck](../index.html#L6108) — فحص التلامس المحاكى
 - [arrayQuads](../index.html#L6312) — توزيع الأقطاب
-- [rebuildSurvey](../index.html#L4481) — إعادة حساب المسح
+- [rebuildSurvey](../index.html#L6356) — إعادة حساب المسح
 - [effDepth](../index.html#L6836) — تقييد العمق
 - [factoryResetAllData](../index.html#L13776) — التحقق قبل المسح الكامل للبيانات
 - [submitAboutFeedback](../index.html#L13873) — روابط التواصل
-- [saveLastSession](../index.html#L5291) — حفظ الجلسة
+- [saveLastSession](../index.html#L15949) — حفظ الجلسة
 - [restoreLastSession](../index.html#L15975) — استعادة الجلسة
 - [recommendWork](../index.html#L16204) — توصية المصفوفة
 - [chooseWork](../index.html#L16236) — تطبيق نوع العمل
