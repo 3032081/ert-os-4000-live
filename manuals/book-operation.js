@@ -883,5 +883,46 @@ ${ar ? descAr : descEn}
 | ${T('الطرق والسكك / المواسير والأنفاق / التآكل', 'Roads / Utility Pipes / Corrosion')} | **${T('القطاع الأفقي Profiling', 'Horizontal Profiling')}** | ${T('عمق ثابت وحركة أفقية سريعة لرصد العروق والمواسير بطول المسار.', 'Fixed depth along the profile for fast lateral target detection.')}
 | ${T('التعدين والذهب / الفراغات / الأساسات / الآثار', 'Mining & Gold / Voids / Bedrock / Archaeology')} | **${T('خط ثنائي الأبعاد 2D (أو مربع 3D)', '2D Line (or 3D Square Grid)')}** | ${T('تصوير مقطعي للأعماق والأجسام الشاذة، ولا يثبت وجود الذهب: يلزم عينات أو حفر (ويمكن التبديل لـ IP/SP عند توفر الدائرة).', '2D/3D imaging of depths and anomalies; it does not prove gold, which needs samples or drilling (switchable to IP/SP when special hardware is connected).')}`);
 
+  sections.push(T(`
+@@PAGEBREAK@@
+## الملحق و: شاشة «الأرض الواقعية» وصفحة المنحدر
+### الأرض الواقعية
+زر الخريطة أعلى الشاشة ينتقل بين ثلاث شاشات: الخريطة، الشاشة السوداء، الأرض الواقعية. السهم الصغير عليه يفتح القائمة.
+| ماذا تريد | ماذا تفعل
+| لف المجسم أو تقريبه | اسحب، واستخدم العجلة. ضغطتان متتاليتان ترجعان الوضع الأول
+| مقطع أو مجسم | الزر الأول في الشريط
+| اختيار نقطة | اضغط عليها. تظهر في كل الرسومات الأخرى
+| تحديد جزء من الخط | اختر نقطة ثم «بداية»، واختر أخرى ثم «نهاية». العلامة تُسحب بالماوس
+| رؤية الأجسام داخل التربة | إعدادات الأرض، ثم «تربة شفافة تظهر الأجسام»
+| ألوان المقاومة على الصورة | إعدادات الأرض، ثم «ألوان المقاومة على الصورة»
+| فتح المجسم | «قطع عند الخط» أو «ركن مفتوح»
+! نوع التربة ومادة الجسم اختيار لشكل الصورة. المقاومة وحدها لا تثبت مادة. مع خط واحد، عرض المجسم مرسوم ولم يُقَس.
+### صفحة «المنحدرات والارتفاعات»
+1. الإعدادات، ثم «المنحدرات والارتفاعات»، واختر اتجاه الخط.
+2. اختر شكل السطح، أو خذه من الخريطة، أو اسحب الأقطاب في الرسم لأعلى ولأسفل.
+3. اقرأ النتيجة، وقارن المصفوفات إن شئت.
+4. في الموقع استخدم «رص الأقطاب خطوة بخطوة»، أو نزّل جدول الأوتاد.
+النقاط الزرقاء في الأرض قراءات أقل من الحقيقة، والحمراء أعلى. البرنامج يصححها إذا كان التصحيح مفعّلًا. القوانين والأمثلة في دليل العمل الحقلي، الفصل 7.`,
+`
+@@PAGEBREAK@@
+## Appendix F: The «Realistic ground» screen and the slope page
+### Realistic ground
+The map button at the top steps through three screens: map, black screen, realistic ground. Its small arrow opens the list.
+| What you want | What to do
+| Turn or zoom the block | Drag, and use the wheel. Two quick clicks bring back the first view
+| Section or block | The first button of the bar
+| Choose a point | Press it. It shows on all the other drawings
+| Mark a part of the line | Choose a point, then Start; choose another, then End. A mark can be dragged
+| See the bodies inside the soil | Ground settings, then «Transparent soil, bodies visible»
+| Resistivity colours on the picture | Ground settings, then «Resistivity colours on the picture»
+| Open the block | «Cut at the line» or «Open corner»
+! The type of soil and the material of a body are a choice for the look of the picture. Resistivity alone proves no material. With one line, the width of the block is drawn, not measured.
+### The page «Slopes and heights»
+1. Settings, then «Slopes and heights», and choose the direction of the line.
+2. Choose the shape of the surface, take it from the map, or pull the electrodes up and down in the drawing.
+3. Read the result, and compare the arrays if you wish.
+4. At the site use «Laying the electrodes step by step», or download the table of stakes.
+Blue points in the ground are readings lower than the truth, red ones higher. The program corrects them when the correction is on. Laws and examples are in the field manual, chapter 7.`));
+
   return sections.join('\n\n');
 };
