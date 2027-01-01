@@ -37,6 +37,8 @@ with sync_playwright() as pw:
     q = p.evaluate("(()=>{const q=miniSecCanvas._ct3[0],u=(q.u0+q.u1)/2,v=(q.v0+q.v1)/2;return [q.A.x+u*(q.U.x-q.A.x)+v*(q.D.x-q.A.x),q.A.y+u*(q.U.y-q.A.y)+v*(q.D.y-q.A.y)]})()"); p.mouse.move(bx['x'] + q[0], bx['y'] + q[1])
     z = p.evaluate("S.calZ"); p.mouse.wheel(0, -300); p.wait_for_timeout(120); ok('the wheel changes the depth', p.evaluate("S.calZ") < z)
     p.evaluate("S.scanIdx=0;drawMiniSection();S.scanIdx=4;drawMiniSection();S.scanIdx=S.readings.length;drawMiniSection();setMiniMode('ct',true)")
+    # no curtain: with the bodies isolated a cut is glass wherever there is no body
+    p.evaluate("_setVolSlice('all',1);S.calOn=false;S.calX=.2;S.calZ=.95;S.ctY=.02;S.isoOnly=true;setMiniMode('ct3',true)"); dark = p.evaluate("(()=>{let a=0,n=0;for(const q of miniSecCanvas._ct3){const cv=q.img;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let i=0;i<d.length;i+=4){n++;if(d[i+3]>0&&Math.max(d[i],d[i+1],d[i+2])<60)a++}}return a/n})()"); ok('isolated: no dark curtain over the body', dark < .01, dark); p.evaluate("S.isoOnly=false;S.calOn=true;S.ctY=.5;drawMiniSection()")
     full = "document.querySelector('#modalBg .modal').classList.contains('modal-full')"
     for _ in range(2):
         p.locator('.ms-row [data-i18n=fullScr]').click(); f = p.evaluate(full); p.evaluate("closeModal(true)"); p.locator('#btnTomoTop').click(); ok('full screen and 2D / 3D open the studio in two sizes', f and not p.evaluate(full) and p.evaluate("S.openModalId") == 'tomo'); p.evaluate("closeModal(true)")

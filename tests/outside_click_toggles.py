@@ -65,7 +65,7 @@ def check(page):
         assert page.evaluate("S.tomoMode") == expected
         expect(mode).to_contain_text(words[expected])
     cal = find("#tm-cal")
-    expect(cal).to_have_text("✛ خطين X/Z")
+    expect(cal).to_have_text("خطين X/Z")
     enabled = cal.evaluate("button => button.classList.contains('on')")
     for state in (not enabled, enabled):
         cal.click()

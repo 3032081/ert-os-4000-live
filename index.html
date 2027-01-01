@@ -361,6 +361,7 @@ const SCR = (() => {
   .lang-empty{padding:12px 8px;text-align:center;font-size:12px;color:#94a3b8;display:none}
 
   /* BUTTONS & INPUTS (MODERN 3D TACTILE FUNCTION-CODED DESIGN) */
+  [data-bi]::before{content:attr(data-bi);display:inline-flex;align-items:center;vertical-align:middle;margin-inline-end:5px}
   .btn{padding:6px 12px;min-height:36px;border-radius:10px;font-size:13.5px;font-weight:800;line-height:1.25;border:1px solid rgba(251,191,36,.42);border-bottom:3px solid #091020;background:linear-gradient(180deg,#233559 0%,#14213d 55%,#0c1528 100%);color:#f8fafc;cursor:pointer;white-space:nowrap;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease,border-color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);min-width:0;text-shadow:none}
   .btn:hover{border-color:#fef08a;color:#fef08a;filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.24)}
   .btn:active{transform:translateY(2px);border-bottom-width:1px;box-shadow:0 1px 4px rgba(0,0,0,.6) inset}
@@ -518,7 +519,7 @@ const SCR = (() => {
   .float-bot.min .fb-body{display:none}
   .work-guide-card{position:absolute;top:6px;inset-inline-start:8px;z-index:780;background:rgba(8,14,28,.93);border:1px solid rgba(56,189,248,.48);border-radius:10px;padding:5px 8px;width:270px;max-width:calc(100vw / var(--ui,1) - 68px);font-size:11px;line-height:1.5;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.55);transition:none;cursor:default;touch-action:none}
   .work-guide-card.min{width:auto;max-width:calc(100% - 12px);padding:4px 8px;box-sizing:border-box}
-  .work-guide-card.min .wg-body{display:none}
+  .work-guide-card.min .wg-body{display:none} .work-guide-card:not(.min){z-index:1600}
   .wg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:800;color:#7dd3fc;cursor:pointer}
   .wg-body{margin-top:5px;display:grid;gap:4px;border-top:1px solid rgba(56,189,248,.22);padding-top:5px}
   .wg-row{background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.2);border-radius:7px;padding:4px 6px}
@@ -579,13 +580,14 @@ const SCR = (() => {
   .seg-bar::-webkit-scrollbar{height:5px}
   .seg-bar::-webkit-scrollbar-thumb{background:#38bdf8;border-radius:4px}
   .seg-z{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 7px;border:0;white-space:nowrap;flex:1 0 auto;line-height:1.15;min-width:86px;text-align:center;background:transparent;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-  .seg-z small{font-size:9px;font-weight:700;opacity:.94;direction:ltr;unicode-bidi:isolate}
+  .seg-z small{font-size:10px;font-weight:900;direction:ltr;unicode-bidi:isolate}
   .seg-bar.few .seg-z{flex:1 1 0;min-width:0}
   /* The whole scale stands in the bar (segFit): names in two or three lines, or with many colours only the numbers that have room; the name is in the label of each colour */
   .seg-bar.fit{overflow-x:hidden}
-  @media(min-width:1001px){#segBar.fit{min-height:38px} #segBar.fit:not(.nums) .seg-z>:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+  @media(min-width:1001px){#segBar.fit{min-height:44px} #segBar.fit:not(.nums) .seg-z>:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
   .seg-bar.fit .seg-z{flex:1 1 0;min-width:0;white-space:normal;padding:1px 2px}
-  .seg-bar.fit.tight .seg-z{font-size:9px;line-height:1.08}
+  .seg-bar.fit .seg-z{font-weight:900}
+  .seg-bar.fit.tight .seg-z{font-size:9.5px;line-height:1.08}
   .seg-bar.fit.nums .seg-z{overflow:visible;white-space:nowrap}
   .seg-bar.fit.nums .seg-z>span{display:none}
   .seg-bar.fit.nums .seg-z>small{visibility:hidden}
@@ -613,6 +615,7 @@ const SCR = (() => {
   .modal-b.dragging{cursor:grabbing;user-select:none}
   table{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
   th{position:sticky;top:0;background:#142038;color:var(--gold2);padding:6px 5px;border-bottom:1px solid var(--border);text-align:center}
+  .rhoc{color:var(--rc)}
   td{padding:5px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
   .curves-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:460px}
   @media(max-width:700px){.curves-grid{grid-template-columns:1fr;height:auto}}
@@ -815,7 +818,7 @@ const SCR = (() => {
   .fv{background:#000 repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(30,58,95,.3) 31px 32px);border:1px solid rgba(51,65,85,.45);min-width:0;min-height:0;padding:5px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
   .fv-e{grid-column:1/-1} .fv-e,.fv-i{padding-inline-start:36px}
   .fv-b{display:flex;gap:6px;flex-shrink:0} .fv-b .btn{min-height:26px;padding:2px 9px;font-size:11px}
-  .fv-e .fv-h span{margin-inline-end:auto}
+  .fv-e .fv-h span{margin-inline-end:auto} .fv-h #fvLine{font-size:14.5px;font-weight:800;color:#fff}
   .fv-h{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px;font-size:12.5px;font-weight:800;color:#fde047;white-space:nowrap}
   .fv-h span{overflow:hidden;text-overflow:ellipsis;color:#cbd5e1;font-weight:700;font-size:11px}
   .fv canvas{width:100%;min-width:0;min-height:0;display:block}
@@ -1100,7 +1103,7 @@ const SCR = (() => {
   #guardNote,#helpBubble,#uiHoldTip{border-top-color:rgba(255,255,255,.7);box-shadow:0 5px 0 rgba(2,6,23,.9),0 18px 30px rgba(0,0,0,.75),inset 0 2px 1px rgba(255,255,255,.4),inset 0 -5px 8px rgba(0,0,0,.35)}
   .g-pin-card,.g-ly-head{box-shadow:0 5px 0 #94a3b8,0 16px 30px rgba(0,0,0,.6),inset 0 2px 1px #fff} .flag-lbl{box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 8px rgba(0,0,0,.5),inset 0 5px 5px -3px rgba(255,255,255,.6)}
   .curve-box,.fv-pane,.fv-box{border-top-color:rgba(255,255,255,.5);box-shadow:0 4px 0 #081730,0 9px 13px rgba(0,0,0,.5),inset 0 2px 1px rgba(255,255,255,.25)} .sec-splitter{background:linear-gradient(180deg,#8a5206 0%,#f3a712 30%,#fff3b0 46%,#b8790c 70%,#5c3403 100%)}
-  @media(min-width:1001px){#segBar.fit{min-height:42px}} #segBar,#tmSegBar{border-radius:10px;box-shadow:0 4px 0 #050b18,0 8px 10px rgba(0,0,0,.5)} footer{background:linear-gradient(180deg,#1f3463 0%,#0f1f42 45%,#091530 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.26)}
+  @media(min-width:1001px){#segBar.fit{min-height:46px}} #segBar,#tmSegBar{border-radius:10px;box-shadow:0 4px 0 #050b18,0 8px 10px rgba(0,0,0,.5)} footer{background:linear-gradient(180deg,#1f3463 0%,#0f1f42 45%,#091530 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.26)}
   input[type=checkbox]{filter:drop-shadow(0 2px 1px rgba(0,0,0,.7))} .modal-b td{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
   /* the guide scale at the foot and the line above it (owner, 2027-01-01): one raised piece without gaps between the colours, the words above on a raised plate */
   :is(#segBar,#tmSegBar){position:relative;isolation:isolate;gap:0;padding:0;border:0;border-radius:12px;box-shadow:0 1px 0 rgba(255,255,255,.35),0 5px 0 #050b18,0 10px 12px rgba(0,0,0,.65);margin-bottom:5px}
@@ -1140,6 +1143,32 @@ const SCR = (() => {
   #oskPanel .osk-k{border-radius:9px;box-shadow:0 3px 0 rgba(0,0,0,.72),0 5px 7px rgba(0,0,0,.45),inset 0 2px 1px rgba(255,255,255,.34),inset 0 -3px 5px rgba(0,0,0,.25)} #oskPanel .osk-rows{gap:8px} #oskPanel.theme-light .osk-k{box-shadow:0 3px 0 #9aa5b8,0 5px 7px rgba(0,0,0,.25),inset 0 2px 1px #fff} #oskPanel .osk-k:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.5)}
   .qr3{padding:13px;border-radius:20px;background:linear-gradient(160deg,#fff3b0 0%,#f5b921 22%,#b86f04 55%,#ffd75e 78%,#8a4c00 100%);box-shadow:0 7px 0 #5a3000,0 15px 22px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.9),inset 0 -3px 5px rgba(70,35,0,.6);margin-bottom:9px}
   .qr3 svg{display:block;width:196px;height:196px;border-radius:10px;box-shadow:0 0 0 1px #6b3a00,inset 0 2px 4px rgba(0,0,0,.4)}
+  /* tables of the windows: every row is a raised bar, the head a raised plate (owner, 2027-01-01) */
+  .modal-b table:not(.lib-tbl,.rep-page *){border-collapse:separate;border-spacing:0 6px} .modal-b table:not(.lib-tbl,.rep-page *) th{border-bottom:0;background:radial-gradient(ellipse 80% 24% at 50% 0,rgba(255,255,255,.4),transparent),linear-gradient(180deg,#3f7fe0 0%,#1f4fa8 48%,#113068 100%);box-shadow:0 4px 0 #071639,0 7px 9px rgba(0,0,0,.45),inset 0 2px 1px rgba(255,255,255,.5);color:#ffe34d;z-index:2}
+  .modal-b table:not(.lib-tbl,.rep-page *) td{border-bottom:0;padding-block:7px;background:linear-gradient(180deg,#2b4f97 0%,#1b3774 46%,#122758 100%);box-shadow:0 4px 0 #061230,0 7px 8px rgba(0,0,0,.4),inset 0 2px 1px rgba(255,255,255,.34),inset 0 -3px 5px rgba(0,0,0,.25);text-shadow:0 1px 2px #020617} .modal-b table:not(.lib-tbl,.rep-page *) tbody tr:nth-child(even) td{background:linear-gradient(180deg,#235a8f 0%,#16406d 46%,#0e2c50 100%)}
+  .modal-b table:not(.lib-tbl,.rep-page *) tbody tr:hover td{background:linear-gradient(180deg,#4b83e0 0%,#2a5cb4 46%,#193d80 100%)}
+  .modal-b table:not(.lib-tbl,.rep-page *) tr>:first-child{border-start-start-radius:11px;border-end-start-radius:11px} .modal-b table:not(.lib-tbl,.rep-page *) tr>:last-child{border-start-end-radius:11px;border-end-end-radius:11px}
+  .modal-b td .rhoc{display:inline-block;min-width:74px;padding:3px 9px;border-radius:999px;background-image:radial-gradient(ellipse 70% 30% at 50% 8%,rgba(255,255,255,.75),transparent),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.3));background-color:var(--rc);color:var(--rf)!important;text-shadow:none;box-shadow:0 3px 0 rgba(2,6,23,.75),0 5px 6px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.7)}
+  /* windows: the sign of a button or title on a pearl ball; search and assistant are balls themselves */
+  [data-bi]::before{width:27px;height:27px;margin-inline-end:8px;border-radius:50%;justify-content:center;flex:none;font-size:15px;line-height:1;color:#0b2a66;text-shadow:0 0 1px rgba(11,42,102,.75),0 1px 2px rgba(11,42,102,.55);background:radial-gradient(ellipse 52% 26% at 50% 15%,#fff,rgba(255,255,255,.2) 85%,transparent),radial-gradient(circle at 50% 38%,#fff 0%,#dbe8ff 48%,#8fb0e8 82%,#4d72b8 100%);box-shadow:0 3px 3px rgba(2,6,23,.6),0 0 0 1.5px rgba(255,255,255,.75),inset 0 -4px 5px rgba(15,42,95,.4)}
+  .btn[data-bi]{padding-block:5px;font-weight:900} :is(.modal,.drawer,#aiSearchModal) .btn{font-weight:900} :is(.work-guide-card,#arrGuideBody,#lineToolsBody,.drawer) .btn[data-bi]::before,.wg-row>b::before,.ag-law-h::before{width:23px!important;height:23px!important;font-size:12.5px!important;margin-inline-end:6px!important} .modal #modalTitle[data-bi]::before{width:31px;height:31px;font-size:18px} :is(.modal,.drawer,#aiSearchModal,.work-guide-card,#arrGuideBody) .btn:is(.btn-gold,.btn-yellow):not(.on){color:#1c0d00;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+  /* small cards of the panels: raised plates, boxes to type in stay sunk */
+  .work-guide-card:not(.min){background:linear-gradient(180deg,#2450a0 0%,#14306a 40%,#0b1d46 100%);border:1.5px solid #fbbf24;border-radius:14px;padding:7px 9px;box-shadow:0 5px 0 #4a3006,0 12px 18px rgba(0,0,0,.55),inset 0 2px 1px rgba(255,255,255,.45)}
+  .wg-row,.ag-tr-row,.ag-law,.modal-b .mono[style*="repeat(4,1fr)"]>div{background:radial-gradient(ellipse 80% 22% at 50% 0,rgba(255,255,255,.22),transparent),linear-gradient(180deg,#2b57a8 0%,#1a3a7c 46%,#10265a 100%)!important;border:1px solid rgba(150,190,255,.5);border-radius:10px;box-shadow:0 3px 0 #061230,0 6px 8px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.4);text-shadow:0 1px 2px #020617} .wg-row{padding:5px 8px;margin-bottom:3px} .ag-tr-row{margin-bottom:3px;flex:none} .modal-b .mono[style*="repeat(4,1fr)"]>div{padding:6px 2px} .modal-b .mono[style*="repeat(4,1fr)"]>div>div{color:#e2e8f0!important;font-size:11px!important}
+  .ag-tr-row.now{background:linear-gradient(180deg,#ffc53a 0%,#e38a00 50%,#8f4700 100%)!important;border-color:#ffe9a8;box-shadow:0 3px 0 #4a2500,0 6px 9px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.7)} .ag-tr-row.now :is(.idx,.mv-v,.sp-v){color:#fff!important;text-shadow:0 1px 2px #3d1c00,0 0 3px #3d1c00}
+  .ag-trace{box-shadow:inset 0 4px 8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.25)} .ag-tr-hd .ag-len,.ag-tr-fix :is(.fx-b,.rm-b){border-radius:999px;padding:2px 9px;color:#fff;background:linear-gradient(180deg,#4f9dff,#1a57c4 50%,#0c2f80);box-shadow:0 2px 0 #061a4a,0 4px 5px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.6);text-shadow:0 1px 2px #020617} .ag-tr-hd .ag-len.hi,.ag-tr-fix .fx-b{background:linear-gradient(180deg,#ffc53a,#d97f00 50%,#8a4500);box-shadow:0 2px 0 #4a2500,0 4px 5px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.7);border-color:#ffe9a8}
+  .ag-law-eq{box-shadow:inset 0 3px 6px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.25)} .ag-law :is(.ag-law-sub,.ag-law-vars){color:#eef4ff}
+  #aiSearchCard{background:linear-gradient(180deg,#1d4389 0%,#102a5e 30%,#08183a 100%);border:2px solid #fbbf24;box-shadow:0 7px 0 #4a3006,0 24px 50px rgba(0,0,0,.8),inset 0 2px 1px rgba(255,255,255,.45)} #aiSearchList{gap:8px;padding:2px 4px 8px}
+  #aiSearchList .ais-item{flex:none;border:1px solid rgba(150,190,255,.55);border-radius:12px;padding:6px 10px;color:#fff;font-weight:900;text-shadow:0 1px 2px #020617;background:radial-gradient(ellipse 80% 24% at 50% 0,rgba(255,255,255,.3),transparent),linear-gradient(180deg,#3468c8 0%,#1d448f 46%,#112b68 100%);box-shadow:0 4px 0 #061230,0 7px 9px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.5)} #aiSearchList .ais-item:is(:hover,:focus,.on,.sel){background:linear-gradient(180deg,#ffc53a 0%,#e38a00 50%,#9a4f00 100%);box-shadow:0 4px 0 #4a2500,0 7px 9px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.7);text-shadow:0 1px 2px #3d1c00,0 0 3px #3d1c00} #aiSearchList .ais-cat{color:#e2ecff}
+  .card-h[data-bi]{justify-content:flex-start} .card-h[data-bi]>:last-child{margin-inline-start:auto} .modal-b a:not([class]){color:#9fd4ff}
+  :is(#lineToolsBody,.drawer) .grid3>.btn[data-bi]{flex-direction:column;gap:3px;padding-inline:4px} :is(#lineToolsBody,.drawer) .grid3>.btn[data-bi]::before{margin:0!important} :is(#lineToolsBody,.drawer) .btn{overflow-wrap:normal;word-break:normal}
+  .ai-chip{color:#fff;font-weight:900;border-color:rgba(160,200,255,.7);background:radial-gradient(ellipse 80% 26% at 50% 0,rgba(255,255,255,.35),transparent),linear-gradient(180deg,#3f78dc 0%,#1f4b9f 48%,#123072 100%);box-shadow:0 3px 0 #061230,0 5px 7px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.5)} .ai-chips{padding:3px 2px 8px} .ai-chip[data-bi]{padding-block:4px} .ai-chip[data-bi]::before{width:22px;height:22px;font-size:12px;margin-inline-end:6px}
+  #setNav button:not(.on){color:#fff;background:radial-gradient(ellipse 80% 22% at 50% 0,rgba(255,255,255,.3),transparent),linear-gradient(180deg,#3464bd 0%,#1d4188 48%,#112a62 100%);box-shadow:0 4px 0 #071639,0 7px 9px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.45)} #setNav button:not(.on):hover{background:linear-gradient(180deg,#4b86ea,#244f9e)}
+  #setNav button>span:first-child{width:29px;height:29px;display:grid;place-items:center;font-size:16px;border-radius:50%;color:#0b2a66;text-shadow:none;background:radial-gradient(ellipse 52% 26% at 50% 15%,#fff,rgba(255,255,255,.2) 85%,transparent),radial-gradient(circle at 50% 38%,#fff 0%,#dbe8ff 48%,#8fb0e8 82%,#4d72b8 100%);box-shadow:0 3px 3px rgba(2,6,23,.6),0 0 0 1.5px rgba(255,255,255,.75),inset 0 -4px 5px rgba(15,42,95,.4)}
+  .modal-b .hub[data-raw]>button,.work-grid section>button{color:#fff;background:radial-gradient(ellipse 80% 20% at 50% 0,rgba(255,255,255,.32),transparent),linear-gradient(180deg,#3a70d0 0%,#1f4a99 46%,#123071 100%)!important;border:1.5px solid color-mix(in srgb,var(--c) 75%,#fff)!important;box-shadow:0 5px 0 #071639,0 9px 12px rgba(0,0,0,.5),inset 0 2px 1px rgba(255,255,255,.5),inset 0 -5px 8px rgba(0,0,0,.28)!important;text-shadow:0 1px 2px #020617} .modal-b .hub[data-raw]>button:hover,.work-grid section>button:hover{filter:brightness(1.18)}
+  .modal .btn>svg:first-child:not(:only-child){width:27px;height:27px;padding:5px;box-sizing:border-box;border-radius:50%;color:#0b2a66;flex:none;vertical-align:middle;background:radial-gradient(ellipse 52% 26% at 50% 15%,#fff,rgba(255,255,255,.2) 85%,transparent),radial-gradient(circle at 50% 38%,#fff 0%,#dbe8ff 48%,#8fb0e8 82%,#4d72b8 100%);box-shadow:0 3px 3px rgba(2,6,23,.6),0 0 0 1.5px rgba(255,255,255,.75)}
+  .modal .btn>svg:first-child:not(:only-child) line{stroke:#0b2a66} .modal .btn>svg:first-child:not(:only-child) circle{fill:#c2410c}
+  .modal #modalSearchBtn,.modal #modalAiBtn,.modal .win-max-btn{width:34px;min-width:34px!important;max-width:34px;height:34px;min-height:34px!important;padding:0!important;border-radius:50%!important;font-size:16px!important;display:inline-grid;place-items:center}
   /* size of the icons (LOOK): --izr is the choice of the user, --iz what a place can take */
   .btn.on:where(:not(.b3,.hdr-orb)){background:linear-gradient(180deg,#ffd24a 0%,#ee9500 46%,#a85400 100%)!important;color:#fff!important;text-shadow:0 1px 2px #3d1c00,0 0 3px #3d1c00}
   /* the coloured plate behind a sign: full colour, its light only at the upper rim */
@@ -2255,13 +2284,13 @@ const B3 = (() => {
             <button onclick="runContactCheck()" id="btnTestBelow" data-i18n="test" class="btn btn-yellow">⚡ فحص الأقطاب</button>
             <button onclick="fixPoorStakes()" data-i18n="fix" class="btn" style="border-color:#38bdf8;color:#bae6fd">💧 إصلاح</button>
             <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
+            <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
+            <button data-fk="fab_6" onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
             <button id="btnGridMode" onclick="window._toggleLineGridBtn()" class="btn btn-purp">▦ مربع 3D</button>
             <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
-            <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
-            <button onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
           </div>
           <div class="fab-stats fab-slot-l" style="flex:1 1 0;min-width:fit-content;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:nowrap">
-            <span id="scanTimerBadge" class="mono" style="color:#fde047;font-size:11.5px;font-weight:900;background:rgba(15,23,42,.88);border:1px solid rgba(251,191,36,.45);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums" title="مدة المسح">⏱ 00:00</span>
+            <span id="scanTimerBadge" class="mono" style="color:#fde047;font-size:15.5px;font-weight:900;background:rgba(15,23,42,.88);border:1.5px solid rgba(251,191,36,.6);border-radius:8px;padding:2px 10px;margin-inline-end:16px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums" title="مدة المسح">⏱ 00:00</span>
             <span id="secStats" class="mono" dir="ltr" style="color:#7dd3fc;font-size:11.5px;font-weight:800">0 / 0</span>
             <span id="autosaveTxt" style="font-size:11.5px;line-height:1.2;max-height:2.4em;overflow:hidden"></span>
           </div>
@@ -3103,7 +3132,7 @@ function drawFieldSide(){
       if(!u && RU[k] && contact){ c.strokeStyle = contact; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y0, r + 2, 0, 7); c.stroke(); } // the ring keeps the result of the check
       if(u){ c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y0, R1, 0, 7); c.stroke(); c.fillStyle = col; c.font = '900 15px system-ui'; c.fillText(u, x, y0 - r * 1.45 - 6); }
       if(k === S.fvE){ c.strokeStyle = '#fde047'; c.lineWidth = 2.6; c.beginPath(); c.arc(x, y0, r * 1.45 + 4, 0, 7); c.stroke(); }
-      if(k === S.fvE || (k % step === 0 || k === N - 1 && (N - 1) % step > step / 2) && Math.abs(k - (S.fvE ?? -99)) >= Math.min(2, step)){ c.fillStyle = k === S.fvE ? '#fde047' : '#94a3b8'; c.font = (k === S.fvE ? '900 12px' : '700 10.5px') + ' system-ui'; c.fillText('E' + (k + 1), x, y0 + r * 1.45 + sk + (k === S.fvE ? 14 : 12)); }
+      if(k === S.fvE || (k % step === 0 || k === N - 1 && (N - 1) % step > step / 2) && Math.abs(k - (S.fvE ?? -99)) >= Math.min(2, step)){ c.fillStyle = k === S.fvE ? '#fde047' : '#cbd5e1'; c.font = (k === S.fvE ? '900 14px' : '800 12.5px') + ' system-ui'; c.fillText('E' + (k + 1), x, y0 + r * 1.45 + sk + (k === S.fvE ? 15 : 13)); }
     });
   }
   { const cv = document.getElementById('fvElec'), at = e => { const [x] = SCR.at(e, cv), W = SCR.rect(cv).width; return Math.max(0, Math.min(S.count - 1, Math.round((x - 24) / (W - 48) * (S.count - 1)))); };
@@ -4983,7 +5012,8 @@ function rhoZoneLabel(r){
   if(r < 2000) return 'صخر متوسط الصلابة';
   return 'صخر صلب/أساس';
 }
-function contrastFg(rgb){ return (0.299*rgb[0] + 0.587*rgb[1] + 0.114*rgb[2]) > 148 ? '#06101e' : '#ffffff'; }
+// dark or white words, whichever stands out more on this colour (contrast by luminance)
+function contrastFg(rgb){ const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, L = .2126 * f(rgb[0]) + .7152 * f(rgb[1]) + .0722 * f(rgb[2]); return L > .2 ? '#020617' : '#ffffff'; }
 function fmtRhoShort(v){ return v >= 1000 ? (v/1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/,'') + 'k' : String(Math.round(v)); }
 function syncPaletteLabel(){
   const el=document.getElementById('btnColorPal');
@@ -6693,7 +6723,7 @@ function updateQualityBar(){
       const cR = ertColorTRgb((i + 1) / nCol);
       const bg = `linear-gradient(${dir}, rgb(${cL[0]},${cL[1]},${cL[2]}) 0%, rgb(${cM[0]},${cM[1]},${cM[2]}) 50%, rgb(${cR[0]},${cR[1]},${cR[2]}) 100%)`;
       const fg = contrastFg(cM);
-      const sh = fg === '#ffffff' ? '0 1px 2px rgba(0,0,0,.65)' : '0 1px 0 rgba(255,255,255,.3)';
+      const sh = fg === '#ffffff' ? '0 0 2px #000,0 1px 2px #000,0 0 4px rgba(0,0,0,.9)' : '0 0 3px rgba(255,255,255,.75),0 0 1px rgba(255,255,255,.9)'; // no grey shadow under dark words
       const p = Math.round((c / tot) * 100);
       const lbl = rhoZoneLabel(rMid);
       return `<div class="seg-z" style="background:${bg};color:${fg};text-shadow:${sh}" title="${lbl}: ${Math.round(r0)}–${Math.round(r1)} Ω·m (${p}%)"><span>${lbl} (${p}%)</span><small><span data-raw>${fmtRhoShort(r0)}–${fmtRhoShort(r1)}</span> Ω·m</small></div>`;
@@ -8252,15 +8282,15 @@ const CT = (() => {
     if(h.kind !== 'xz' || gridWhole()) L.push([`Y = ${(h.y * WM).toFixed(1)}m`, '#86efac', 'bold 10px ui-monospace,monospace']); const bw = Math.max(...L.map(q => { ctx.font = q[2]; return ctx.measureText(q[0]).width; })) + 18, bh = 8 + L.length * 15, bx = h.px + 12 + bw <= W - 4 ? h.px + 12 : Math.max(4, h.px - bw - 12), by = h.py - bh - 8 >= 4 ? h.py - bh - 8 : Math.min(H - bh - 4, h.py + 10), col = no ? '#94a3b8' : ertColor(rho, .98);
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(h.px, h.py, 5, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(6,10,18,.95)'; ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh); ctx.textAlign = 'center'; L.forEach((q, i) => { ctx.font = q[2]; ctx.fillStyle = q[1]; ctx.fillText(q[0], bx + bw / 2, by + 15 + i * 15); });
   }
-  function pic(kind, w, h, c){ // kind: xz along, yz across, xy from above; c = the third coordinate
-    const key = [_hk, tone(), kind, w, h, c.toFixed(3)].join('#'), o = pics[kind]; if(o && o.key === key && of === S.readings) return o.cv;
+  function pic(kind, w, h, c, glass){ // kind: xz along, yz across, xy from above; c = the third coordinate
+    const key = [_hk, tone(), kind, w, h, c.toFixed(3), glass ? 1 : 0].join('#'), slot = kind + (glass ? '3' : ''), o = pics[slot]; if(o && o.key === key && of === S.readings) return o.cv;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data, span = Math.max(.3, win[1] - win[0]);
     for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){
       const u = (i + .5) / w, v = (j + .5) / h, fx = S.flipLR ? 1 - u : u, [x, y, z] = kind === 'xz' ? [fx, c, v] : kind === 'yz' ? [c, u, v] : [fx, v, c], r = val(x, y, z); if(isNaN(r)) continue;
       let t = Math.max(0, Math.min(1, (r - win[0]) / span)); t = t * t * (3 - 2 * t); if(S.isoOnly && !(gridWhole() ? gridCls(r) : isOddRho(10 ** r, z))) t *= .18; // the usual ground stays as a shadow when the bodies are isolated
-      const q = (j * w + i) * 4; d[q + 3] = 255; if(S.ctCol){ const o = ertColorRgb(10 ** r, S.isoOnly && !(gridWhole() ? gridCls(r) : isOddRho(10 ** r, z)) ? .22 : 1); d[q] = o[0]; d[q + 1] = o[1]; d[q + 2] = o[2]; } else { d[q] = 12 + t * 238; d[q + 1] = 14 + t * 238; d[q + 2] = 18 + t * 237; }
+      const q = (j * w + i) * 4; d[q + 3] = !glass || (gridWhole() ? gridCls(r) : isOddRho(10 ** r, z)) ? 255 : S.isoOnly ? 0 : 120; if(S.ctCol){ const o = ertColorRgb(10 ** r, S.isoOnly && !(gridWhole() ? gridCls(r) : isOddRho(10 ** r, z)) ? .22 : 1); d[q] = o[0]; d[q + 1] = o[1]; d[q + 2] = o[2]; } else { d[q] = 12 + t * 238; d[q + 1] = 14 + t * 238; d[q + 2] = 18 + t * 237; }
     }
-    g.putImageData(im, 0, 0); pics[kind] = { key, cv }; return cv;
+    g.putImageData(im, 0, 0); pics[slot] = { key, cv }; return cv;
   }
   function pane(ctx, c, kind, x, y, w, h, title, big){
     const p = at(), third = kind === 'xz' ? p.y : kind === 'yz' ? p.x : p.z, sm = ctx.imageSmoothingEnabled; ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -8301,15 +8331,16 @@ const CT = (() => {
   }
   // ---- the same three cuts standing in space, with the bodies shining through (owner, 2027-01-01). It has its own turn (ry, rx), so the coloured block keeps its own
   let ry = -.62, rx = .5, _vol = null;
-  function bodies(){ // 48 thin leaves across the line: only what differs from the ground beside it, light for high, blue for low resistivity
-    const key = _hk + tone(); if(_vol && _vol.key === key && _vol.of === S.readings) return _vol.L; const V = gridWhole() ? gridVolume() : null, w = 96, h = 40, M = 48, L = []; let mid = 2;
+  function bodies(across){ // 48 thin leaves: only what differs from the ground beside it, light for high, blue for low resistivity. They stand along the line, or across it when it is seen from its end
+    const key = _hk + tone(), slot = across ? 1 : 0; if(!_vol || _vol.key !== key || _vol.of !== S.readings) _vol = { key, of:S.readings, L:[] }; if(_vol.L[slot]) return _vol.L[slot];
+    const V = gridWhole() ? gridVolume() : null, M = 48, w = across ? 64 : V ? 96 : 192, h = V ? 40 : 80, L = []; let mid = 2;
     if(V){ const q = []; for(let i = 0; i < V.d.length; i += 11) if(!isNaN(V.d[i])) q.push(V.d[i]); q.sort((a, b) => a - b); mid = q.length ? q[q.length >> 1] : 2; }
-    const flat2 = V ? null : Array.from({ length:w * h }, (_, n) => { const u = (n % w + .5) / w, z = ((n / w | 0) + .5) / h, x = S.flipLR ? 1 - u : u; return isCellMeasured(x, z) && inShape(x, z) && isOddRho(shownRho(x, z), z) ? Math.log10(Math.max(1, shownRho(x, z))) - host(z) : NaN; });
-    for(let j = 0; j < M; j++){ const y = (j + .5) / M, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
-      for(let n = 0; n < w * h; n++){ let e, abs; if(V){ const u = (n % w + .5) / w, v = val(S.flipLR ? 1 - u : u, y, ((n / w | 0) + .5) / h); e = gridCls(v) ? v - mid : NaN; abs = v; } else { const r = flat2[n]; e = Math.sign(r) * Math.max(0, Math.abs(r) - ((y - .5) * 4.4) ** 2); abs = host(((n / w | 0) + .5) / h) + e; } if(isNaN(e) || !e) continue;
-        const a = Math.min(1, Math.abs(e) / .9), q = n * 4; t = .5 + .5 * a; if(S.ctCol){ const o = ertColorRgb(10 ** abs); d[q] = o[0]; d[q + 1] = o[1]; d[q + 2] = o[2]; } else if(e > 0){ d[q] = 255 * t; d[q + 1] = 246 * t; d[q + 2] = 222 * t; } else { d[q] = 88 * t; d[q + 1] = 168 * t; d[q + 2] = 255 * t; } d[q + 3] = 10 + a * 30; /* darker at the rim: the body looks round */ }
-      g.putImageData(im, 0, 0); L.push({ y, cv }); }
-    _vol = { key, of:S.readings, L }; return L;
+    const nx = across ? M : w, flat2 = V ? null : Array.from({ length:nx * h }, (_, n) => { const u = (n % nx + .5) / nx, z = ((n / nx | 0) + .5) / h, x = S.flipLR ? 1 - u : u; return isCellMeasured(x, z) && inShape(x, z) && isOddRho(shownRho(x, z), z) ? Math.log10(Math.max(1, shownRho(x, z))) - host(z) : NaN; });
+    for(let j = 0; j < M; j++){ const at0 = (j + .5) / M, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+      for(let n = 0; n < w * h; n++){ const i = n % w, k = n / w | 0, u = across ? at0 : (i + .5) / w, y = across ? (i + .5) / w : at0; let e, abs; if(V){ const v = val(S.flipLR ? 1 - u : u, y, (k + .5) / h); e = gridCls(v) ? v - mid : NaN; abs = v; } else { const r = flat2[k * nx + (across ? j : i)]; e = Math.sign(r) * Math.max(0, Math.abs(r) - ((y - .5) * 4.4) ** 2); abs = host((k + .5) / h) + e; } if(isNaN(e) || !e) continue;
+        const a = Math.min(1, Math.abs(e) / .9), q = n * 4, t = .5 + .5 * a; if(S.ctCol){ const o = ertColorRgb(10 ** abs); d[q] = o[0]; d[q + 1] = o[1]; d[q + 2] = o[2]; } else if(e > 0){ d[q] = 255 * t; d[q + 1] = 246 * t; d[q + 2] = 222 * t; } else { d[q] = 88 * t; d[q + 1] = 168 * t; d[q + 2] = 255 * t; } d[q + 3] = 10 + a * 30; /* darker at the rim: the body looks round */ }
+      g.putImageData(im, 0, 0); L.push({ at:at0, cv }); }
+    return _vol.L[slot] = L;
   }
   function draw3(c, big){
     const P = prepCanvas(c); if(!P) return; const { ctx, W, H } = P, whole = gridWhole(), Lm = (S.count - 1) * spM(), WM = whole ? gridWid() : blockWidthM(), zE = effDepth(), p = at(); c._ct = []; c._ct3 = []; c._plot = null; c._calPt = c._calProj = null; c._grab = []; c._hit = null; sync(whole);
@@ -8319,12 +8350,12 @@ const CT = (() => {
     const K = [0, 1].flatMap(a => [0, 1].flatMap(b => [0, 1].map(e => raw(a, b, e)))), x0 = Math.min(...K.map(q => q[0])), x1 = Math.max(...K.map(q => q[0])), y0 = Math.min(...K.map(q => q[1])), y1 = Math.max(...K.map(q => q[1])), foot = H < 150 ? 4 : 22, rul = W > 300 && H > 120, side = W > 620 ? 150 : rul ? 78 : 16, low = rul ? (big ? 34 : 24) : 0, k = Math.min((W - side * 2) / (x1 - x0), (H - foot - 18 - low) / (y1 - y0)), ox = W / 2 - (x0 + x1) / 2 * k, oy = 9 + (H - foot - 18 - low) / 2 - (y0 + y1) / 2 * k, pr = (u, v, z) => { const q = raw(u, v, z); return { x:ox + q[0] * k, y:oy + q[1] * k, d:q[2] }; };
     const line = (a, b, col, w = 1) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }, E = []; for(const a of [0, 1]) for(const b of [0, 1]) E.push([[0, a, b], [1, a, b]], [[a, 0, b], [a, 1, b]], [[a, b, 0], [a, b, 1]]);
     const edges = E.map(([a, b]) => { const A = pr(...a), D = pr(...b); return { A, D, d:(A.d + D.d) / 2 }; }).sort((a, b) => b.d - a.d); edges.slice(0, 9).forEach(e => line(e.A, e.D, 'rgba(148,163,184,.35)'));
-    const ker = kept(), X = within(S.flipLR ? 1 - p.x : p.x, ker.u), pY = within(p.y, ker.y), pZ = within(p.z, ker.z), all = ker.u[1] === 1 && !ker.y[0] && !ker.z[0], Q = [], cutAt = (v, [lo, hi]) => [[lo, v], [v, hi]].filter(q => q[1] - q[0] > .002), put = (kind, w, h, third, f) => { const img = pic(kind, w, h, third), [a, b] = kind === 'xz' ? [X, pZ] : kind === 'yz' ? [pY, pZ] : [X, pY], [ra, rb] = kind === 'xz' ? [ker.u, ker.z] : kind === 'yz' ? [ker.y, ker.z] : [ker.u, ker.y]; cutAt(a, ra).forEach(([u0, u1]) => cutAt(b, rb).forEach(([v0, v1]) => Q.push({ kind, img, u0, u1, v0, v1, f, d:pr(...f((u0 + u1) / 2, (v0 + v1) / 2)).d }))); };
+    const ker = kept(), X = within(S.flipLR ? 1 - p.x : p.x, ker.u), pY = within(p.y, ker.y), pZ = within(p.z, ker.z), all = ker.u[1] === 1 && !ker.y[0] && !ker.z[0], Q = [], cutAt = (v, [lo, hi]) => [[lo, v], [v, hi]].filter(q => q[1] - q[0] > .002), put = (kind, w, h, third, f) => { const img = pic(kind, w, h, third, true), [a, b] = kind === 'xz' ? [X, pZ] : kind === 'yz' ? [pY, pZ] : [X, pY], [ra, rb] = kind === 'xz' ? [ker.u, ker.z] : kind === 'yz' ? [ker.y, ker.z] : [ker.u, ker.y]; cutAt(a, ra).forEach(([u0, u1]) => cutAt(b, rb).forEach(([v0, v1]) => Q.push({ kind, img, u0, u1, v0, v1, f, d:pr(...f((u0 + u1) / 2, (v0 + v1) / 2)).d }))); };
     put('xz', big ? 300 : 220, 100, pY, (u, v) => [u, pY, v]); put('yz', 80, 100, S.flipLR ? 1 - X : X, (u, v) => [X, u, v]); put('xy', big ? 300 : 220, 70, pZ, (u, v) => [u, v, pZ]); // a cut is divided where the others cross it: then what stands behind is simply drawn first
-    const back = cy > 0 ? 1 : -1; const leaf = q => { const A = pr(0, q.y, 0), U = pr(1, q.y, 0), D = pr(0, q.y, 1), w = q.cv.width, h = q.cv.height; ctx.save(); ctx.transform((U.x - A.x) / w, (U.y - A.y) / w, (D.x - A.x) / h, (D.y - A.y) / h, A.x, A.y); { const sx0 = ker.u[0] * w, sy0 = ker.z[0] * h, sw = (ker.u[1] - ker.u[0]) * w, sh = (ker.z[1] - ker.z[0]) * h; ctx.drawImage(q.cv, sx0, sy0, sw, sh, sx0, sy0, sw, sh); } ctx.restore(); };
-    const face = q => { const { width:w, height:h } = q.img, A = pr(...q.f(0, 0)), U = pr(...q.f(1, 0)), D = pr(...q.f(0, 1)); ctx.save(); ctx.beginPath(); [[q.u0, q.v0], [q.u1, q.v0], [q.u1, q.v1], [q.u0, q.v1]].forEach(([a, b], i) => { const m = pr(...q.f(a, b)); i ? ctx.lineTo(m.x, m.y) : ctx.moveTo(m.x, m.y); }); ctx.closePath(); ctx.clip(); ctx.globalAlpha = Math.min(1, .34 + (S.volAlpha ?? .56)); ctx.transform((U.x - A.x) / w, (U.y - A.y) / w, (D.x - A.x) / h, (D.y - A.y) / h, A.x, A.y); ctx.drawImage(q.img, 0, 0); ctx.restore(); c._ct3.unshift({ kind:q.kind, A, U, D, u0:q.u0, u1:q.u1, v0:q.v0, v1:q.v1 }); };
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; const Lf = Math.abs(cy) > .18 ? bodies().filter(q => q.y >= ker.y[0]).sort((a, b) => back * (b.y - a.y)) : bodies(); // seen from the end of the line the leaves stand on edge: they are left to the cuts
-    if(Math.abs(cy) > .18) Lf.filter(q => back * (q.y - pY) > 0).forEach(leaf); Q.sort((a, b) => b.d - a.d).forEach(face); if(Math.abs(cy) > .18) Lf.filter(q => back * (q.y - pY) <= 0).forEach(leaf);
+    const across = Math.abs(cy) * B[0] < Math.abs(sy) * B[1] * 1.6, back = (across ? sy : cy) > 0 ? 1 : -1, leaf = q => { const P3 = across ? (a, b) => pr(q.at, a, b) : (a, b) => pr(a, q.at, b), A = P3(0, 0), U = P3(1, 0), D = P3(0, 1), w = q.cv.width, h = q.cv.height, sd = across ? ker.y : ker.u, sx0 = sd[0] * w, sy0 = ker.z[0] * h, sw = (sd[1] - sd[0]) * w, sh = (ker.z[1] - ker.z[0]) * h; ctx.save(); ctx.transform((U.x - A.x) / w, (U.y - A.y) / w, (D.x - A.x) / h, (D.y - A.y) / h, A.x, A.y); ctx.drawImage(q.cv, sx0, sy0, sw, sh, sx0, sy0, sw, sh); ctx.restore(); };
+    const face = q => { const { width:w, height:h } = q.img, A = pr(...q.f(0, 0)), U = pr(...q.f(1, 0)), D = pr(...q.f(0, 1)); ctx.save(); ctx.beginPath(); [[q.u0, q.v0], [q.u1, q.v0], [q.u1, q.v1], [q.u0, q.v1]].forEach(([a, b], i) => { const m = pr(...q.f(a, b)); i ? ctx.lineTo(m.x, m.y) : ctx.moveTo(m.x, m.y); }); ctx.closePath(); ctx.clip(); ctx.globalAlpha = Math.min(1, .34 + (S.volAlpha ?? .56)); ctx.transform((U.x - A.x) / w, (U.y - A.y) / w, (D.x - A.x) / h, (D.y - A.y) / h, A.x, A.y); ctx.drawImage(q.img, 0, 0); ctx.restore(); c._ct3.unshift({ kind:q.kind, img:q.img, A, U, D, u0:q.u0, u1:q.u1, v0:q.v0, v1:q.v1 }); };
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; const own = across ? ker.u : ker.y, mine = across ? X : pY, Lf = bodies(across).filter(q => q.at >= own[0] && q.at <= own[1]).sort((a, b) => back * (b.at - a.at));
+    Lf.filter(q => back * (q.at - mine) > 0).forEach(leaf); Q.sort((a, b) => b.d - a.d).forEach(face); Lf.filter(q => back * (q.at - mine) <= 0).forEach(leaf);
     const frame = (col, ...L) => { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); L.forEach((q, i) => { const m = pr(...q); i ? ctx.lineTo(m.x, m.y) : ctx.moveTo(m.x, m.y); }); ctx.closePath(); ctx.stroke(); };
     { const [u0, u1] = ker.u, [v0, v1] = ker.y, [z0, z1] = ker.z; if(!all) for(const a of ker.u) for(const b of ker.y) for(const e of ker.z){ const A = pr(a, b, e); if(a === u0) line(A, pr(u1, b, e), 'rgba(253,224,71,.75)'); if(b === v0) line(A, pr(a, v1, e), 'rgba(253,224,71,.75)'); if(e === z0) line(A, pr(a, b, z1), 'rgba(253,224,71,.75)'); } // the part that is left
       c._ct3f = []; if(S.calOn){ const near = L => L.map(q => pr(...q)).sort((a, b) => a.d - b.d)[0], set = (k, col, L, n0, n1, kn) => { frame(col, ...L); const a = pr(...n0), b = pr(...n1); c._ct3f.push({ k, L:L.map(q => pr(...q)), ax:[b.x - a.x, b.y - a.y], kn, col }); };
@@ -10411,7 +10442,7 @@ function openModal(id){
       const p0 = els[i0], p1 = els[i0 + 1];
       if(!p0 || !p1 || p0.lat == null || p1.lat == null || p0.lon == null || p1.lon == null) return '';
       const lat = p0.lat + (p1.lat - p0.lat) * frac, lon = p0.lon + (p1.lon - p0.lon) * frac;
-      return `<div style="font-size:9.5px;color:#94a3b8;direction:ltr">${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
+      return `<div style="font-size:10px;color:#cbd5e1;direction:ltr">${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
     };
     const from = (i, n) => all.slice(i, Math.min(i + n, S.scanIdx || 60)).map((d,k)=>{
       const idx = i + k;
@@ -10419,7 +10450,7 @@ function openModal(id){
       const eIdx = Math.min(S.count, Math.max(1, Math.round((d.xN != null ? d.xN : 0) * (S.count - 1)) + 1));
       const zLbl = typeof rhoZoneLabel === 'function' ? rhoZoneLabel(d.rho) : '';
       const rhoCol = typeof ertColor === 'function' ? ertColor(d.rho, 1) : (d.rho>1000?'#fde047':d.rho<40?'#7dd3fc':'#e2e8f0');
-      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="tickReading(${idx},this.checked)"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td style="text-align:center"><b style="color:#86efac">X: ${d.x} م</b> <span style="font-size:10px;color:#bae6fd">(ق${eIdx})</span>${ptLL(d)}</td><td style="color:#fde047;font-weight:800">${fmtZ(d.z)}</td><td>${d.k}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="color:${rhoCol};font-weight:900">${d.rho}</td><td style="font-size:10.5px;color:#e2e8f0;white-space:nowrap">${zLbl||'—'}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
+      return `<tr><td><input type="checkbox" ${d.active?'checked':''} onchange="tickReading(${idx},this.checked)"></td><td>${d.seq}</td><td style="color:#7dd3fc;font-weight:800">${d.arrTag} L${d.level}</td><td class="mono">${d.a}-${d.b||'∞'}-${d.m}-${d.n||'∞'}</td><td style="text-align:center"><b style="color:#86efac">X: ${d.x} م</b> <span style="font-size:10px;color:#bae6fd">(ق${eIdx})</span>${ptLL(d)}</td><td style="color:#fde047;font-weight:800">${fmtZ(d.z)}</td><td>${d.k}</td><td>${d.v}</td><td>${d.ton}ms</td><td style="font-weight:900"><span class="rhoc" style="--rc:${rhoCol};--rf:${contrastFg(ertColorRgb(d.rho))}">${d.rho}</span></td><td style="font-size:10.5px;color:#e2e8f0;white-space:nowrap">${zLbl||'—'}</td><td>${d.pred ?? '—'}</td><td>${err}</td></tr>`;
     }).join('');
     b.innerHTML = `<table><thead><tr><th>✓</th><th>#</th><th>المصفوفة</th><th>A-B-M-N</th><th>النقطة (X / إحداثيات)</th><th>العمق Z</th><th>K</th><th>V(mV)</th><th>الحقن</th><th>ρa (Ω·m)</th><th>التفسير</th><th>Pred</th><th>الخطأ%</th></tr></thead><tbody>${from(0, 250)}</tbody></table>`;
     // a long survey: the next rows come when the last one is seen, so that every measured reading can be reached
@@ -10447,7 +10478,7 @@ function openModal(id){
       const P=prepCanvas(c); if(!P) return;
       const {ctx,W,H}=P; ctx.fillStyle='#060b14'; ctx.fillRect(0,0,W,H);
       const bw=Math.max(1.5,Math.min(60,(W-24)/S.electrodes.length-(S.count>64?.8:2)));
-      S.electrodes.forEach((e,i)=>{ const h=Math.min(1,e.rc/10)*(H-28); ctx.fillStyle=e.rc>5?'#ef4444':(e.rc>=2?'#f59e0b':'#22c55e'); ctx.fillRect(12+i*((W-24)/S.electrodes.length), H-18-h, bw, h); ctx.fillStyle='#94a3b8'; ctx.font='9px monospace'; ctx.textAlign='center'; if(i===0||(i+1)%elecLabelStep(S.count)===0) ctx.fillText(e.id, 12+i*((W-24)/S.electrodes.length)+bw/2, H-5); });
+      S.electrodes.forEach((e,i)=>{ const h=Math.min(1,e.rc/10)*(H-28); ctx.fillStyle=e.rc>5?'#ef4444':(e.rc>=2?'#f59e0b':'#22c55e'); if(LOOK.is3()) bar3D(ctx, 12+i*((W-24)/S.electrodes.length), H-18-h, bw*.86, h, ctx.fillStyle); else ctx.fillRect(12+i*((W-24)/S.electrodes.length), H-18-h, bw, h); ctx.fillStyle='#cbd5e1'; ctx.font='9px monospace'; ctx.textAlign='center'; if(i===0||(i+1)%elecLabelStep(S.count)===0) ctx.fillText(e.id, 12+i*((W-24)/S.electrodes.length)+bw/2, H-5); });
     }, 40);
   } else if(id === 'safe'){
     t.textContent = '🛡️ أمان REV228 (7-State FSM — L0–L2 Sim) + فاحص أرضي 50V';
@@ -11164,7 +11195,7 @@ function openModal(id){
         <div class="card-h" style="color:#fca5a5"><span>⚠️ استعادة ضبط الإعدادات وضبط المصنع</span></div>
         <div class="row" style="gap:6px;align-items:center">
           <div style="position:relative;flex:1;display:flex;align-items:center">
-            <input id="inpFactoryResetPin" type="password" placeholder="الرقم السري الخاص بالعميل أو المصنع (مطلوب لضبط المصنع)" style="width:100%;padding-inline-end:34px">
+            <input id="inpFactoryResetPin" type="password" placeholder="الرقم السري الخاص بالعميل أو المصنع (مطلوب لضبط المصنع)" style="width:100%;min-height:42px;padding-inline-end:34px">
             <button type="button" id="btnToggleFrPin" onclick="togglePassVis('inpFactoryResetPin','btnToggleFrPin')" style="position:absolute;inset-inline-end:6px;background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:14px">👁️</button>
           </div>
         </div>
@@ -11329,7 +11360,7 @@ function openModal(id){
       </div>
       <div class="grid2" style="gap:8px;padding-top:4px">
         <button onclick="savePinFromModal()" class="btn" style="background:#0f766e;color:#fff;border-color:#0d9488;border-radius:99px;min-height:40px;font-size:14px">تم</button>
-        <button onclick="closeModal()" class="btn" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;border-radius:99px;min-height:40px;font-size:13px">إلغاء الحفظ</button>
+        <button onclick="closeModal()" class="btn" style="background:#e0f2fe;color:#fff;border-color:#bae6fd;border-radius:99px;min-height:40px;font-size:13px">إلغاء الحفظ</button>
       </div>
     </div>`;
   } else if(id === 'saved_pins'){
@@ -16705,11 +16736,11 @@ enableDragScroll(document.getElementById('hdrExtra'));
 
 // Make Run/Action Bar buttons (#fieldActionBar .fab-btns) directly draggable to reorder (saved in localStorage)
 (function initDraggableFabButtons(){
-  const KEY = 'ert_os_fab_order_v1';
+  const KEY = 'ert_os_fab_order_v2';
   const box = document.querySelector('#fieldActionBar .fab-btns');
   if(!box) return;
   const keyOf = el => el.id || el.dataset.i18n || el.getAttribute('onclick') || '';
-  [...box.children].forEach((c, i) => { c.dataset.uiKey = c.id || 'fab_' + i; }); // names for the edit mode, before any reordering
+  [...box.children].forEach((c, i) => { c.dataset.uiKey = c.id || c.dataset.fk || 'fab_' + i; }); // names for the edit mode, before any reordering
   const first = [...box.children];
   const applyOrder = () => {
     try{
@@ -59809,7 +59840,7 @@ const L10N = (() => {
     [/بالـ AI|\bAI\b/g, 'بالذكاء الاصطناعي'], [/START↔END/g, 'البداية والنهاية'], [/البداية START|نقطة البداية START/g, 'البداية'], [/\bSTART\b/g, 'البداية'], [/\bEND\b/g, 'النهاية'],
     [/أمان REV228|الأمان REV228/g, 'نظام الأمان'], [/REV228/g, 'إصدار 228'], [/DESAT/g, 'تشبع الترانزستور'], [/IMD/g, 'مراقب العزل'], [/IEC (\d+-\d+)/g, 'المواصفة $1'], [/WN \+ DP \+ SC \+ GR/g, 'Wenner + Dipole + Schlumberger + Gradient'],
     [/full_matrix/g, 'Full Matrix'],
-    [/ \/ RMS/g, ' / متوسط الخطأ'], [/نسبة الخطأ RMS|خطأ عكس RMS|تقارب RMS/g, m => m.replace(' RMS', '')], [/\bRMS\b/g, 'متوسط الخطأ'], [/منحنى VES/g, 'منحنى السبر الرأسي'], [/\bVES\b/g, 'السبر الرأسي'], [/\+T_on \/ (?:IP|سكون) \/ -T_on/g, 'موجبة ثم سكون ثم سالبة'], [/ ?\(T_on(?: \/ IP)?\)/g, ''], [/FAULT_LATCHED/g, 'عطل'], [/FSM/g, ''], [/T_on\s?=/g, 'المدة = '], [/ ?T_on/g, ''], [/(استقطاب المستحث|الحقن|اضمحلال) \(?(?:ERT \/ )?IP\)?/g, '$1'], [/\bIP\b/g, 'سكون'], [/ERT \/ سكون/g, ''], [/\bRc\b/g, 'المقاومة'], [/ρa?/g, 'المقاومة'], [/المقاومة المقاومة/g, 'المقاومة'],
+    [/السبر الرأسي VES/g, 'السبر الرأسي'], [/ \/ RMS/g, ' / متوسط الخطأ'], [/نسبة الخطأ RMS|خطأ عكس RMS|تقارب RMS/g, m => m.replace(' RMS', '')], [/\bRMS\b/g, 'متوسط الخطأ'], [/منحنى VES/g, 'منحنى السبر الرأسي'], [/\bVES\b/g, 'السبر الرأسي'], [/\+T_on \/ (?:IP|سكون) \/ -T_on/g, 'موجبة ثم سكون ثم سالبة'], [/ ?\(T_on(?: \/ IP)?\)/g, ''], [/FAULT_LATCHED/g, 'عطل'], [/FSM/g, ''], [/T_on\s?=/g, 'المدة = '], [/ ?T_on/g, ''], [/(استقطاب المستحث|الحقن|اضمحلال) \(?(?:ERT \/ )?IP\)?/g, '$1'], [/\bIP\b/g, 'سكون'], [/ERT \/ سكون/g, ''], [/\bRc\b/g, 'المقاومة'], [/ρa?/g, 'المقاومة'], [/المقاومة المقاومة/g, 'المقاومة'],
     [/k ?Ω·m/g, 'ك أوم·م'], [/Ω·m/g, 'أوم·م'], [/kΩ/g, 'ك.أوم'], [/(\d)Ω/g, '$1 أوم'], [/(\d)\s?ms\b/g, '$1 م.ث'], [/\(ms\)/g, '(م.ث)'], [/(\d)\s?s\b/g, '$1 ث'], [/(\d|—)\s?cm\b/g, '$1 سم'], [/(\d)\s?m\b/g, '$1 م'], [/\((m|cm)\)/g, (_, u) => u === 'm' ? '' : ''], [/(\d)V\b/g, '$1 فولت'], [/(\d)mA\b/g, '$1 مللي أمبير'], [/±(\d)/g, '± $1'],
     [/\ba = /g, 'المسافة = '], [/\ba=/g, 'المسافة='], [/\(a\)/g, ''], [/\bL=/g, 'الطول='], [/\bv(\d)/g, '$1'], [/\bE(\d+)\.\.En?/g, 'ق1…'], [/\bT(\d+)\.\.Tn/g, 'هـ1…'], [/\bE(\d+)\b/g, 'ق$1'], [/\bL(\d+)\b/g, 'خ$1'], [/\bT(\d+)\b/g, 'هـ$1'], [/\bP(\d+)\b/g, 'ن$1'], [/\bAlt:/g, 'الارتفاع:'], [/\bWN\b/g, 'Wenner-Alpha'], [/\bDP\b/g, 'Dipole-Dipole'], [/\bSC\b/g, 'Wenner-Schlumberger'], [/\bGR\b/g, 'Multi-Gradient'], [/\+I ON/g, 'حقن موجب'], [/-I ON/g, 'حقن سالب'], [/سكون OFF/g, 'سكون'], [/\bA:(\d+) B:(\d+) M:(\d+) N:(\d+)/g, 'حقن $1-$2 قياس $3-$4'], [/\bRMS=/g, 'متوسط الخطأ='], [/\bCairo\b/g, 'القاهرة'], [/UTC/g, 'غرينتش'], [/  +/g, ' ']
   ];
@@ -59846,7 +59877,11 @@ const L10N = (() => {
   }
   // ---- live page ----
   const mem = new WeakMap(), ATTR = ['title', 'placeholder', 'aria-label', 'alt'], SKIP = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea,[data-raw],.lang-pick,.lib-eq,.lib-tag,.lib-svg'); };
-  function text(n){ if(SKIP(n)) return; const v = n.data, m = mem.get(n), src = m && m.out === v ? m.src : n._cut === v ? n._b3 : v, t = tx(src), out = n.parentElement.closest('.b3') ? t.replace(/^(?:ℹ|[^\p{L}\p{N}])+(?=[\p{L}\p{N}])/u, '') : t; mem.set(n, { src, out }); if(out !== v) n.data = out; } // a 3D button has its sign on the ball (B3)
+  // the sign before the words of a window's button or title goes on a ball of its own (data-bi, drawn by the style sheet), so that the window has depth like the main screen (owner, 2027-01-01)
+  const BALL = '.modal .btn:not(.b3,.hdr-orb),#modalTitle,.modal .card-h,.modal .card-h>span:first-child,.work-guide-card .btn,.wg-row>b,.ag-law-h,#arrGuideBody .btn:not(.b3),#lineToolsBody .btn:not(.b3),.drawer .btn:not(.b3),.drawer .card-h,.drawer .card-h>span:first-child,#aiSearchModal .btn,.ais-item>span:first-child,#lineToolsBody .card-h,#lineToolsBody .card-h>span:first-child,#sndPanel .btn,.modal .ai-chip,.dock-h .btn';
+  function ball(n, t){ const p = n.parentElement, e = p.closest(BALL); if(!e || p !== e || [...e.childNodes].find(c => c.nodeType !== 3 || c.data.trim()) !== n) return t;
+    const m = /^\s*((?:[\p{Extended_Pictographic}\p{So}\p{Sm}\p{RI}\ufe0f\u200d\u20e3])+)\s+(?=\S)/u.exec(t); if(!m){ if(e.dataset.bi && e._bi) delete e.dataset.bi; e._bi = 1; return t; } e._bi = 1; if(e.dataset.bi !== m[1]) e.dataset.bi = m[1]; return t.slice(m[0].length); }
+  function text(n){ if(SKIP(n)){ const p = n.parentElement; if(p && p.closest('[data-raw]') && p.matches(BALL) && mem.get(n) !== n.data){ const o = ball(n, n.data); mem.set(n, o); if(o !== n.data) n.data = o; } return; } const v = n.data, m = mem.get(n), src = m && m.out === v ? m.src : n._cut === v ? n._b3 : v, t = tx(src), out = n.parentElement.closest('.b3') ? t.replace(/^(?:ℹ|[^\p{L}\p{N}])+(?=[\p{L}\p{N}])/u, '') : ball(n, t); mem.set(n, { src, out }); if(out !== v) n.data = out; } // a 3D button has its sign on the ball (B3)
   // Number, date and time boxes take their digits from Windows when the page language is Arabic: give them an English language. Digits typed in Arabic become English (not in passwords).
   function digits(e){ if(e.tagName !== 'INPUT' || !/^(number|date|time|datetime-local)$/.test(e.type)) return; const v = /^(ar|fa|ur)$/.test(lang()) ? 'en-GB' : ''; if((e.getAttribute('lang') || '') !== v) v ? e.setAttribute('lang', v) : e.removeAttribute('lang'); }
   document.addEventListener('input', ev => { const e = ev.target; if(ev.isComposing || !e.matches || !e.matches('textarea,input[type="text"],input[type="search"],input[type="tel"],input:not([type])')) return; const v = e.value, n = v.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15); if(n !== v){ const p = e.selectionStart; e.value = n; try{ e.setSelectionRange(p, p); }catch(_){} } }, true);
