@@ -15,6 +15,8 @@ const delegate = path.join(app, 'AppDelegate.swift');
 if (!read(delegate).includes('import Capacitor')) throw new Error('AppDelegate.swift does not import Capacitor');
 fs.writeFileSync(delegate, 'import WebKit\n' + read(delegate) + read('native/ErtViewController.swift'));
 change(path.join(app, 'Base.lproj/Main.storyboard'), 'customClass="CAPBridgeViewController" customModule="Capacitor"', 'customClass="ErtViewController" customModule="App" customModuleProvider="target"');
+// Capacitor 8 opens its window in SceneDelegate.swift, not from the storyboard: the name must change there too
+change(path.join(app, 'SceneDelegate.swift'), /\bCAPBridgeViewController\b/g, 'ErtViewController');
 
 // 2. What the program uses, with the reason iOS shows before it asks. iOS stops an app that asks without a reason.
 const why = {

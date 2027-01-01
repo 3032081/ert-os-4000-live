@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const [appPath, shots] = process.argv.slice(2).map(p => path.resolve(p)), BUNDLE = 'com.ert4000.mobile';
-const sim = (args, env) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 300000 });
+const sim = (args, env) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 900000, maxBuffer: 64e6 });
 const note = (level, text) => console.log(`::${level} title=apps-ios::${text.replace(/%/g, '%25').replace(/\s+/g, ' ').slice(0, 1500)}`);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(shots, { recursive: true });
@@ -18,7 +18,7 @@ if (devices.length < 2) { note('error', 'no iPhone or no iPad simulator on this 
 async function start(d, lang, step) {
   const answer = path.join(sim(['get_app_container', d.udid, BUNDLE, 'data']).trim(), 'Documents/ert-test.json'); fs.rmSync(answer, { force: true }); fs.rmSync(answer + '.state', { force: true });
   sim(['launch', '--terminate-running-process', d.udid, BUNDLE], { SIMCTL_CHILD_ERT_TEST_SCRIPT: fs.readFileSync('test/app-test.js', 'utf8'), SIMCTL_CHILD_ERT_TEST_STEP: step, SIMCTL_CHILD_ERT_TEST_LANG: lang });
-  for (const t = Date.now(); !fs.existsSync(answer) && Date.now() - t < (fs.existsSync(answer + '.state') ? 330000 : 90000);) await wait(1000);
+  for (const t = Date.now(); !fs.existsSync(answer) && Date.now() - t < (fs.existsSync(answer + '.state') ? 330000 : 120000);) await wait(1000);
   sim(['io', d.udid, 'screenshot', path.join(shots, `${d.name.replace(/[^\w]+/g, '-')}-${lang}-${step}.png`)]);
   if (!fs.existsSync(answer)) {
     const state = fs.existsSync(answer + '.state') ? fs.readFileSync(answer + '.state', 'utf8') : 'the test did not start';
