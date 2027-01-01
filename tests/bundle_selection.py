@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.abort())
     page.evaluate("""async ()=>{
 let _packing=false, reads=0, loads=0, found=false;
-const packEmpty=()=>false,loadSavedSurvey=()=>{loads++;return found},
+const GROUND={ready:async()=>{}},packEmpty=()=>false,loadSavedSurvey=()=>{loads++;return found},
 saveClientMeta=()=>{reads++;throw Error("stop at metadata")};
 SOURCE
 for(const fn of [exportAllFormatsBundle,uploadBundleToGoogleDrive]){
