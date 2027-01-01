@@ -52,6 +52,7 @@ with sync_playwright() as pw:
     page.wait_for_function(splash,timeout=60000)
     page.evaluate("enterApp('new_gps');HELP.set({on:false});openModal('surveyMethods')")
     page.locator("[data-method=roll]").press("Enter")
+    page.wait_for_function("document.querySelectorAll('.roll-view tbody tr').length==2",timeout=15000)
     assert page.locator(".roll-view tbody tr").count()==2
     assert page.evaluate("[ROLL56.load().saved,ROLL56.load().index]")==[2,1]
 

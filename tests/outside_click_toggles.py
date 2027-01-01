@@ -56,11 +56,11 @@ def check(page):
     mode = find("#tm-mode-tog")
     expect(mode).to_be_visible()
     initial = page.evaluate("S.tomoMode")
-    words = {"3d": re.compile("3D|ثلاثي الأبعاد"), "2d": re.compile("2D|ثنائي الأبعاد"), "ct": re.compile("CT|مقطعية")}
+    words = {"3d": re.compile("3D|ثلاثي الأبعاد"), "2d": re.compile("2D|ثنائي الأبعاد"), "ct": re.compile("CT|مقطعية"), "ct3": re.compile("3D CT|مقطعية ثلاثية")}
     expect(mode).to_contain_text(words[initial])
-    order = ["2d", "3d", "ct"]  # one button: section, block, CT
+    order = ["2d", "3d", "ct", "ct3"]  # one button: section, block, CT, CT in space
     k = order.index(initial)
-    for expected in (order[(k + 1) % 3], order[(k + 2) % 3], initial):
+    for expected in (order[(k + 1) % 4], order[(k + 2) % 4], order[(k + 3) % 4], initial):
         mode.click()
         assert page.evaluate("S.tomoMode") == expected
         expect(mode).to_contain_text(words[expected])

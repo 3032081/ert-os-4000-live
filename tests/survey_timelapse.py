@@ -55,6 +55,7 @@ with sync_playwright() as pw:
         page.reload()
         page.wait_for_function(BOOT,timeout=60000)
         page.evaluate("enterApp('resume');openModal('timelapse')")
+        page.wait_for_selector("#tlResult svg circle",state="attached",timeout=15000)
         assert page.locator("#tlResult svg circle").count()>0
         if language=="ar":
             raw=base64.b64encode(page.locator(".timelapse-view").screenshot(type="jpeg",quality=62)).decode("ascii")
