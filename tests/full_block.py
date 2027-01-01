@@ -31,9 +31,9 @@ with sync_playwright() as pw:
     ok('length, width and depth are written at the sides', [q[0] for q in R] == ['الطول (م)', 'عرض الرسم (م)', 'العمق (م)'] and all(q[2] >= 2 for q in R), R)
     ok('and are those of the line', p.evaluate("(() => { const R = document.getElementById('tomoCanvas')._rulers; return R[0][1] === (S.count - 1) * spM() && R[1][1] === blockWidthM() && R[2][1] === effDepth(); })()"))
     state = "[map.getPitch() >= 20 ? '3d' : '2d', S.miniMode, S.tomoMode].join()"; seen = []
-    p.locator('#tm-mode-tog').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#tm-mode-tog').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.evaluate("closeModal(true)")
+    [(p.locator('#tm-mode-tog').click(), p.wait_for_timeout(1100), seen.append(p.evaluate(state))) for _ in range(3)]; p.evaluate("closeModal(true)")
     p.locator('#ms-mode-tog').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#gBtn3D').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state)); p.locator('#gBtn3D').click(); p.wait_for_timeout(1100); seen.append(p.evaluate(state))
-    ok('the map and the block each keep their own 2D / 3D', seen == ['2d,2d,2d', '2d,3d,3d', '2d,2d,2d', '3d,2d,2d', '2d,2d,2d'], seen)
+    ok('the map and the block each keep their own 2D / 3D / CT', seen == ['2d,ct,ct', '2d,2d,2d', '2d,3d,3d', '2d,ct,ct', '3d,ct,ct', '2d,ct,ct'], seen)
     p.evaluate("openModal('tomo')"); p.evaluate("setLanguage('en')"); p.wait_for_timeout(300)
     ok('English', 'Full block' in p.locator('#tm-full').inner_text(), p.locator('#tm-full').inner_text())
     ok('no page errors', not errs, errs[:2]); b.close()
