@@ -10269,3 +10269,18 @@ Object.assign(ERT_HELP.nl, {"soilBase": "Stelt de grondsoort voor uit elektrodec
 Object.assign(ERT_HELP.pl, {"soilBase": "Proponuje grunt z kontroli elektrod, najkrótszych pomiarów i map; zatwierdzasz lub wybierasz sam. Realistyczny grunt i obraz raportu idą za nim; żaden pomiar się nie zmienia."});
 Object.assign(ERT_HELP.id, {"soilBase": "Menyarankan tanah dari pemeriksaan elektroda, pengukuran terpendek, dan peta; Anda setujui atau pilih sendiri. Tanah realistis dan gambar laporan mengikutinya; pengukuran tidak berubah."});
 Object.assign(ERT_HELP.uk, {"soilBase": "Пропонує ґрунт за перевіркою електродів, найкоротшими вимірюваннями й картами; ви погоджуєтеся або вибираєте самі. Реалістичний ґрунт і рисунок звіту йдуть за ним; вимірювання не змінюються."});
+Object.assign(ERT_HELP.keys, {"targetColours": ["لون الأهداف في نظام ERT-4000 AI: بشكل مادتها، أو أحمر وأزرق واضحان، أو لونان تختارهما. لا يتغير مكان الهدف ولا أي قراءة.", "Colour of the targets in ERT-4000 AI: as their material looks, clear red and blue, or two colours of your own. No target moves and no reading changes."]});
+Object.assign(ERT_HELP.fr, {"targetColours": "Couleur des cibles dans ERT-4000 AI : aspect du matériau, rouge et bleu nets, ou deux couleurs à vous. Aucune cible ne bouge, aucune mesure ne change."});
+Object.assign(ERT_HELP.es, {"targetColours": "Color de los objetivos en ERT-4000 AI: aspecto del material, rojo y azul claros, o dos colores propios. Ningún objetivo se mueve y ninguna lectura cambia."});
+Object.assign(ERT_HELP.de, {"targetColours": "Farbe der Ziele in ERT-4000 AI: wie ihr Material, deutliches Rot und Blau oder zwei eigene Farben. Kein Ziel verschiebt sich, kein Messwert ändert sich."});
+Object.assign(ERT_HELP.tr, {"targetColours": "ERT-4000 AI’da hedef rengi: malzemenin görünümü, belirgin kırmızı ve mavi ya da kendi iki renginiz. Hedefin yeri ve ölçümler değişmez."});
+Object.assign(ERT_HELP.ru, {"targetColours": "Цвет целей в ERT-4000 AI: вид материала, чёткие красный и синий или два ваших цвета. Место цели и измерения не меняются."});
+Object.assign(ERT_HELP.zh, {"targetColours": "ERT-4000 AI 中目标的颜色：按材料外观、鲜明的红蓝，或自选两色。目标位置和读数不变。"});
+Object.assign(ERT_HELP.ja, {"targetColours": "ERT-4000 AI のターゲットの色：材料の見た目、はっきりした赤と青、または自分で選ぶ2色。位置も測定値も変わりません。"});
+Object.assign(ERT_HELP.ko, {"targetColours": "ERT-4000 AI의 목표 색: 재료 모습, 뚜렷한 빨강과 파랑, 또는 직접 고른 두 색. 목표 위치와 측정값은 바뀌지 않습니다."});
+Object.assign(ERT_HELP.pt, {"targetColours": "Cor dos alvos no ERT-4000 AI: aparência do material, vermelho e azul nítidos, ou duas cores suas. Nenhum alvo se move e nenhuma leitura muda."});
+Object.assign(ERT_HELP.it, {"targetColours": "Colore degli obiettivi in ERT-4000 AI: aspetto del materiale, rosso e blu netti, o due colori tuoi. Nessun obiettivo si sposta e nessuna lettura cambia."});
+Object.assign(ERT_HELP.nl, {"targetColours": "Kleur van de doelen in ERT-4000 AI: zoals hun materiaal, duidelijk rood en blauw, of twee eigen kleuren. Geen doel verschuift en geen meting verandert."});
+Object.assign(ERT_HELP.pl, {"targetColours": "Barwa celów w ERT-4000 AI: wygląd materiału, wyraźny czerwony i niebieski lub dwie własne barwy. Miejsce celu i pomiary się nie zmieniają."});
+Object.assign(ERT_HELP.id, {"targetColours": "Warna target di ERT-4000 AI: rupa bahannya, merah dan biru jelas, atau dua warna pilihan Anda. Letak target dan pengukuran tidak berubah."});
+Object.assign(ERT_HELP.uk, {"targetColours": "Колір цілей в ERT-4000 AI: вигляд матеріалу, чіткі червоний і синій або два ваші кольори. Місце цілі й вимірювання не змінюються."});
