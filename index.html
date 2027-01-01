@@ -619,6 +619,11 @@ const SCR = (() => {
   #repAiLog{max-height:104px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.5} #repAiLog:empty{display:none} #repAiLog>div{max-width:82%;padding:5px 11px;border-radius:13px;white-space:pre-wrap} #repAiLog .me{align-self:flex-start;background:#1d4ed8;color:#fff} #repAiLog .it{align-self:flex-end;background:#3b2a06;border:1px solid #fbbf24;color:#fff7d6}
   .rep-ai-chips{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 6px;scrollbar-width:thin} .rep-ai-chips .btn{flex:none;min-height:30px;padding:3px 11px;font-size:12px} .rep-ai-row{display:flex;gap:7px;align-items:center} .rep-ai-row input{flex:1;min-width:0;min-height:42px;font-size:14px} .rep-ai-row .btn{min-height:42px} #repAiMic{width:46px;padding:0;font-size:19px} #repAiMic.on{animation:repAiM 1s infinite alternate} @keyframes repAiM{to{box-shadow:0 0 0 6px rgba(248,113,113,.55)}}
   .rep-page .ana-end td{background:#fff3cf!important;border-top:2px solid #c28a0a}
+  /* a button with several choices: the small arrow opens their list (OPT) */
+  [data-opt]{position:relative;padding-inline-end:25px!important} [data-opt]::after{content:'▾';position:absolute;inset-inline-end:5px;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;font-weight:900;color:#fde047;background:#0b1a38;border:1px solid #fbbf24;box-sizing:border-box;text-shadow:none} [data-opt]:hover::after,[data-opt][aria-expanded]::after{background:#fbbf24;color:#1c0d00}
+  .b3[data-opt]:is(.b3,#b3_ #b3_){padding-inline-end:5px!important} .b3[data-opt]:is(.b3,#b3_ #b3_)::after{inset-inline-end:auto;left:calc(50% + var(--o)*var(--iz,1)/2 - 3px);top:calc(var(--o)*var(--iz,1) - 14px)}
+  #optMenu{position:fixed;z-index:9000;min-width:172px;max-width:calc(100vw - 12px);overflow-y:auto;box-sizing:border-box;padding:7px;display:flex;flex-direction:column;gap:5px;border-radius:14px;border:1.5px solid #fbbf24;background:#0c1c3e;box-shadow:0 14px 34px rgba(0,0,0,.75);scrollbar-width:thin}
+  .opt-i{flex:none;display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 11px;border-radius:10px;border:1px solid rgba(125,170,240,.5);background:#16305f;color:#fff;font:inherit;font-size:13.5px;font-weight:800;text-align:start;cursor:pointer;white-space:nowrap} .opt-i:is(:hover,:focus){outline:none;border-color:#fde047;background:#24509c} .opt-i.on{background:#b45f06;border-color:#fde047} .opt-i.on::after{content:'✓';margin-inline-start:auto;padding-inline-start:10px;color:#fff} .opt-sw{width:46px;height:14px;border-radius:5px;border:1px solid rgba(255,255,255,.6);flex:none}
   .rhoc{color:var(--rc)}
   td{padding:5px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
   .curves-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:460px}
@@ -1156,6 +1161,8 @@ const SCR = (() => {
   /* windows: the sign of a button or title on a pearl ball; search and assistant are balls themselves */
   [data-bi]::before{width:27px;height:27px;margin-inline-end:8px;border-radius:50%;justify-content:center;flex:none;font-size:15px;line-height:1;color:#0b2a66;text-shadow:0 0 1px rgba(11,42,102,.75),0 1px 2px rgba(11,42,102,.55);background:radial-gradient(ellipse 52% 26% at 50% 15%,#fff,rgba(255,255,255,.2) 85%,transparent),radial-gradient(circle at 50% 38%,#fff 0%,#dbe8ff 48%,#8fb0e8 82%,#4d72b8 100%);box-shadow:0 3px 3px rgba(2,6,23,.6),0 0 0 1.5px rgba(255,255,255,.75),inset 0 -4px 5px rgba(15,42,95,.4)}
   .btn[data-bi]{padding-block:5px;font-weight:900} :is(.modal,.drawer,#aiSearchModal) .btn{font-weight:900} :is(.work-guide-card,#arrGuideBody,#lineToolsBody,.drawer) .btn[data-bi]::before,.wg-row>b::before,.ag-law-h::before{width:23px!important;height:23px!important;font-size:12.5px!important;margin-inline-end:6px!important} .modal #modalTitle[data-bi]::before{width:31px;height:31px;font-size:18px} :is(.modal,.drawer,#aiSearchModal,.work-guide-card,#arrGuideBody) .btn:is(.btn-gold,.btn-yellow):not(.on){color:#1c0d00;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+  #optMenu{background:linear-gradient(180deg,#234b94 0%,#122c62 40%,#0a1a3e 100%);border:2px solid #fbbf24;box-shadow:0 6px 0 #4a3006,0 18px 34px rgba(0,0,0,.75),inset 0 2px 1px rgba(255,255,255,.45)} .opt-i{background:radial-gradient(ellipse 80% 24% at 50% 0,rgba(255,255,255,.3),transparent),linear-gradient(180deg,#3468c8 0%,#1d448f 46%,#112b68 100%);box-shadow:0 3px 0 #061230,0 5px 7px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.5);text-shadow:0 1px 2px #020617} .opt-i:is(:hover,:focus){background:linear-gradient(180deg,#5a95ff,#2a5cb8)} .opt-i.on{background:linear-gradient(180deg,#ffc53a 0%,#e38a00 50%,#8f4700 100%);text-shadow:0 1px 2px #3d1c00,0 0 3px #3d1c00} .opt-i [data-bi]::before{width:24px;height:24px;font-size:13px}
+  [data-opt]::after{background:linear-gradient(180deg,#ffe38a,#f0a000 55%,#a85f00);color:#1c0d00;border-color:#fff3c4;box-shadow:0 2px 3px rgba(0,0,0,.6)} [data-opt]:hover::after,[data-opt][aria-expanded]::after{background:linear-gradient(180deg,#fff,#ffd24a)}
   /* small cards of the panels: raised plates, boxes to type in stay sunk */
   .work-guide-card:not(.min){background:linear-gradient(180deg,#2450a0 0%,#14306a 40%,#0b1d46 100%);border:1.5px solid #fbbf24;border-radius:14px;padding:7px 9px;box-shadow:0 5px 0 #4a3006,0 12px 18px rgba(0,0,0,.55),inset 0 2px 1px rgba(255,255,255,.45)}
   .wg-row,.ag-tr-row,.ag-law,.modal-b .mono[style*="repeat(4,1fr)"]>div{background:radial-gradient(ellipse 80% 22% at 50% 0,rgba(255,255,255,.22),transparent),linear-gradient(180deg,#2b57a8 0%,#1a3a7c 46%,#10265a 100%)!important;border:1px solid rgba(150,190,255,.5);border-radius:10px;box-shadow:0 3px 0 #061230,0 6px 8px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.4);text-shadow:0 1px 2px #020617} .wg-row{padding:5px 8px;margin-bottom:3px} .ag-tr-row{margin-bottom:3px;flex:none} .modal-b .mono[style*="repeat(4,1fr)"]>div{padding:6px 2px} .modal-b .mono[style*="repeat(4,1fr)"]>div>div{color:#e2e8f0!important;font-size:11px!important}
@@ -1181,6 +1188,8 @@ const SCR = (() => {
   .hdr-orb .orb{width:calc(31px*var(--iz,1));height:calc(31px*var(--iz,1))} .hdr-orb svg{width:calc(18px*var(--iz,1));height:calc(18px*var(--iz,1))}
 </style>
 <style id="css2d" media="not all">
+  @media(min-width:1001px) and (max-width:1560px){.ms-row{gap:3px!important} .ms-row>.btn{padding-inline:4px!important;font-size:10.8px!important;letter-spacing:-.1px} .ms-row>.btn[data-opt]{padding-inline-end:19px!important} .ms-row>.btn[data-opt]::after{inset-inline-end:2px;width:15px;height:15px}} /* the whole row in view on a laptop */
+  @media(min-width:1001px) and (max-width:1330px){.ms-row>.btn{font-size:9.9px!important;padding-inline:3px!important} .ms-row{gap:2px!important}}
   /* === the flat look: what the older look needs beside the first sheet === */
   #splashScreen .sp-orbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px} .sp-orbs>*{grid-column:span 2;min-width:0;white-space:normal} .sp-orbs>:nth-child(-n+2){grid-column:span 3}
   .bat3{display:inline-block;position:relative;width:24px;height:11px;border:1.5px solid #cbd5e1;border-radius:3px;margin:0 6px;vertical-align:-1px;direction:ltr} .bat3 i{display:block;height:100%;background:var(--bc,#22c55e)} .bat3 b{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;line-height:1}
@@ -1801,7 +1810,7 @@ const B3 = (() => {
           <button type="button" onclick="toggleFlipUnderground()" class="btn btn-gold">🔄 قلب الخريطة (العمق)</button>
           <button type="button" onclick="resetNorth()" class="btn">🧭 تثبيت الشمال</button>
           <button type="button" onclick="openModal('grid')" class="btn btn-gold">▦ إعدادات المربع 3D</button>
-          <button type="button" onclick="cycleColorPalette()" class="btn btn-sky">🎨 تبديل نظام الألوان</button>
+          <button type="button" data-opt="pal" aria-haspopup="menu" onclick="cycleColorPalette()" class="btn btn-sky">🎨 تبديل نظام الألوان</button>
           <button type="button" onclick="openModal('elecs')" class="btn btn-purp">📍 مواقع الأقطاب</button>
           <button type="button" onclick="openModal('mcu')" class="btn btn-green">🔌 الاتصالات والجهاز</button>
           <button type="button" onclick="openModal('files')" class="btn" style="grid-column:1 / -1">💾 الملفات المحفوظة والتصدير</button>
@@ -2292,7 +2301,7 @@ const B3 = (() => {
             <button onclick="startSurveyScan()" id="btnRunBelow" data-i18n="run" class="btn btn-green">▶ تشغيل المسح</button>
             <button onclick="pauseSurveyScan()" id="btnPauseBelow" data-i18n="pause" class="btn btn-red">⏸ إيقاف مؤقت</button>
             <button data-fk="fab_6" onclick="resetSurveyScan()" data-i18n="reset" class="btn">↺ إعادة</button>
-            <button id="btnGridMode" onclick="window._toggleLineGridBtn()" class="btn btn-purp">▦ مربع 3D</button>
+            <button id="btnGridMode" data-opt="grid" aria-haspopup="menu" onclick="window._toggleLineGridBtn()" class="btn btn-purp">▦ مربع 3D</button>
             <button onclick="startPickStartDir()" id="btnPickLineTop" data-i18n="pick" class="btn" style="border-color:#34d399;color:#a7f3d0">📍 بداية/نهاية</button>
           </div>
           <div class="fab-stats fab-slot-l" style="flex:1 1 0;min-width:fit-content;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:nowrap">
@@ -2310,8 +2319,8 @@ const B3 = (() => {
       <div id="miniSec" class="mini-sec">
         <div class="mini-sec-h">
           <div class="row ms-row" style="gap:5px;flex-wrap:nowrap">
-            <button id="ms-size-tog" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
-            <button id="ms-mode-tog" onclick="setMiniMode(MODE_NEXT[S.miniMode]||'2d',true)" class="btn on" title="تبديل العرض: مقطع، مجسم، مقطعية">📊 مقطع 2D</button>
+            <button id="ms-size-tog" data-opt="size" aria-haspopup="menu" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
+            <button id="ms-mode-tog" data-opt="view" aria-haspopup="menu" onclick="setMiniMode(MODE_NEXT[S.miniMode]||'2d',true)" class="btn on" title="تبديل العرض: مقطع، مجسم، مقطعية">📊 مقطع 2D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
             <button id="ms-all" onclick="gridShowAll()" class="btn" style="display:none">▦ كل الخطوط</button>
             <button id="ms-full" onclick="toggleFullBlock()" class="btn">▣ المخطط كامل</button>
@@ -2323,8 +2332,8 @@ const B3 = (() => {
             <button onclick="openModal('tomo');openStudio(false)" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
             <button id="btnRhoTable" onclick="openModal('tbl')" class="btn btn-sky" title="جدول المقاومات وموقع كل نقطة وعمقها">📋 جدول المقاومات</button>
             <button onclick="openModal('ai_report')" class="btn btn-smart">🤖 تحليل AI</button>
-            <button id="btnColorPal" onclick="cycleColorPalette()" class="btn btn-sky" title="تبديل تدرج الألوان">🎨 ERT-4000</button>
-            <button id="btnColorCfg" onclick="openSettings('colors')" class="btn" style="border-color:#fbbf24;color:#fef08a;padding:4px 8px" title="إعدادات الألوان وعدد الدرجات (5 إلى 64)">🎨 عدد الألوان</button>
+            <button id="btnColorPal" data-opt="pal" aria-haspopup="menu" onclick="cycleColorPalette()" class="btn btn-sky" title="تبديل تدرج الألوان">🎨 ERT-4000</button>
+            <button id="btnColorCfg" data-opt="count" aria-haspopup="menu" onclick="openSettings('colors')" class="btn" style="border-color:#fbbf24;color:#fef08a;padding:4px 8px" title="إعدادات الألوان وعدد الدرجات (5 إلى 64)">🎨 عدد الألوان</button>
           </div>
         </div>
         <div id="miniSecRow" style="position:relative;flex:1;min-height:0;display:flex;gap:0;align-items:stretch;width:100%">
@@ -8408,6 +8417,32 @@ const CT = (() => {
 CT_BIND.live = true; CT_BIND.forEach(a => CT.bind(...a));
 const MODE_NEXT = { '2d':'3d', '3d':'ct', ct:'ct3', ct3:'mr', mr:'mr3', mr3:'xr', xr:'xr3', xr3:'2d' }, MODE_WORD = { '2d':'📊 مقطع 2D', '3d':'🧊 مجسم 3D', ct:'🩻 مقطعية', ct3:'🩻 مقطعية ثلاثية الأبعاد', mr:'🧲 رنين', mr3:'🧲 رنين ثلاثي الأبعاد', xr:'🔆 أشعة إكس', xr3:'🔆 أشعة إكس ثلاثية الأبعاد' }; // the one button: section, block, then CT, MR and X-ray, each flat and in space
 
+// ================= CHOICES OF A BUTTON =================
+// A button that steps through several choices keeps its press; the small arrow on it opens the list of them (owner, 2027-01-01). The arrow is drawn by the style sheet ([data-opt]), because the words inside these buttons are written again at every change; a press is taken by its place. Right click, the menu key, or Alt and the down arrow open the list too. A new button of this kind needs data-opt and a line here.
+const OPT = (() => {
+  const size = v => () => { window._miniHtIdx = v - 1 < 0 ? 2 : v - 1; cycleMiniHeight(); }, sw = P => `<i class="opt-sw" style="background:linear-gradient(90deg,${P.stops.map(([p, c]) => `rgb(${c}) ${Math.round(p * 100)}%`).join(',')})"></i>`;
+  const view = (now, set) => Object.entries(MODE_WORD).map(([k, t]) => ({ t, on:now() === k, go:() => set(k) })), L = {
+    view:() => view(() => S.miniMode, k => setMiniMode(k, true)), studio:() => view(() => S.tomoMode, k => setTomoMode(k)),
+    size:() => ['⏶ توسيع الشكل', '⚖️ 50/50', '⏷ توسيع الخريطة'].map((t, i) => ({ t, on:(window._miniHtIdx ?? 1) === i, go:size(i) })),
+    pal:() => Object.entries(COLOR_PALS).map(([k, P]) => ({ raw:P.name, pre:sw(P), on:S.colorPal === k, go:() => { ctColours(); COLOR_UI.setPal(k); } })),
+    count:() => [5, 8, 12, 16, 24, 32, 48, 64].map(n => ({ raw:String(n), on:S.colorCfg.count === n, go:() => { ctColours(); COLOR_UI.setCfg({ count:n }); window._syncSidePanels?.(); const e = document.getElementById('tmColBtn'); if(e) e.textContent = `🎨 ${L10N.txt('الألوان')} (${n})`; } })),
+    grid:() => [['خط', false], ['مربعات', true]].map(([t, v]) => ({ t, on:!!S.grid.on === v, go:() => { if(!!S.grid.on !== v || v) v ? openModal('grid') : gridApply('on', false); } }))
+  }, HELP_OF = { view:'setMiniMode(', studio:'setTomoMode(', size:'cycleMiniHeight(', pal:'cycleColorPalette(', count:"openSettings('colors')", grid:'_toggleLineGridBtn(' };
+  let el = null, from = null; const close = back => { if(!el) return; el.remove(); el = null; from?.removeAttribute('aria-expanded'); if(back) from?.focus(); from = null; };
+  function open(b){
+    const same = from === b; close(); if(same) return; const I = L[b.dataset.opt](); from = b; b.setAttribute('aria-expanded', 'true'); el = document.createElement('div'); el.id = 'optMenu'; el.setAttribute('role', 'menu');
+    I.forEach(o => { const e = document.createElement('button'); e.type = 'button'; e.className = 'opt-i' + (o.on ? ' on' : ''); e.setAttribute('role', 'menuitemradio'); e.setAttribute('aria-checked', o.on); e.dataset.helpKey = HELP_OF[b.dataset.opt]; e.innerHTML = o.pre || ''; const t = document.createElement('span'); t.textContent = o.raw || o.t; if(o.raw) t.dataset.raw = '1'; e.append(t); e.onclick = () => { close(true); o.go(); }; el.append(e); });
+    document.body.append(el); const z = SCR.ui(); el.style.zoom = z; const r = b.getBoundingClientRect(), W = el.offsetWidth, H = innerHeight / z, x = Math.max(6, Math.min(innerWidth / z - W - 6, (r.left + r.right) / 2 / z - W / 2)), dn = H - r.bottom / z - 12, up = r.top / z - 12, h = el.scrollHeight + 4, low = h <= dn || dn >= up; el.style.maxHeight = Math.max(120, low ? dn : up) + 'px'; el.style.left = x + 'px'; el.style.top = (low ? r.bottom / z + 6 : Math.max(6, r.top / z - 6 - Math.min(h, up))) + 'px';
+    const on = el.querySelector('.on') || el.firstChild; on.scrollIntoView({ block:'nearest' }); on.focus({ preventScroll:true });
+  }
+  const arrow = (b, e) => { const c = getComputedStyle(b, '::after'), r = b.getBoundingClientRect(), k = r.width / (b.offsetWidth || r.width), x = r.left + parseFloat(c.left) * k, y = r.top + parseFloat(c.top) * k, w = parseFloat(c.width) * k, h = parseFloat(c.height) * k, p = e.pointerType === 'touch' ? 9 : 4; return e.clientX >= x - p && e.clientX <= x + w + p && e.clientY >= y - p && e.clientY <= y + h + p; };
+  document.addEventListener('click', e => { const b = e.target.closest?.('[data-opt]'); if(el && !e.target.closest?.('#optMenu') && !(b && b === from)) close(); if(b && e.detail && !document.body.classList.contains('ui-edit-mode') && arrow(b, e)){ e.preventDefault(); e.stopImmediatePropagation(); open(b); } else if(b && b === from) close(); }, true);
+  document.addEventListener('contextmenu', e => { const b = e.target.closest?.('[data-opt]'); if(b && !document.body.classList.contains('ui-edit-mode') && !(e.pointerType === 'touch')){ e.preventDefault(); if(from !== b) open(b); } }, true);
+  addEventListener('keydown', e => { if(!el){ const b = document.activeElement?.closest?.('[data-opt]'); if(b && e.altKey && e.key === 'ArrowDown'){ e.preventDefault(); e.stopImmediatePropagation(); open(b); } return; } const A = [...el.children], i = A.indexOf(document.activeElement), to = { ArrowDown:i + 1, ArrowUp:i - 1, Home:0, End:A.length - 1 }[e.key]; if(to !== undefined){ A[(to + A.length) % A.length].focus(); } else if(e.key === 'Escape' || e.key === 'Tab') close(true); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  addEventListener('resize', () => close()); addEventListener('blur', () => close());
+  return { open, close, list:k => L[k](), kinds:Object.keys(L), isOpen:() => !!el };
+})();
+
 // ================= FULL 2D / 3D TOMOGRAPHY STUDIO (modal) =================
 function setTomoMode(m){ setMiniMode(m); showTomoMode(m); }
 function showTomoMode(m){
@@ -10290,7 +10325,7 @@ function openModal(id){
     t.textContent = `🧊 استوديو التصوير 2D / 3D (0m → ${effDepth().toFixed(1)}m • العمق المطلوب ${S.targetDepthM}m)`;
     b.innerHTML = `<div class="tomo-fill" style="display:flex;flex-direction:column;gap:8px;height:calc(68dvh / var(--ui,1))">
       <div class="tomo-bar">
-        <button id="tm-mode-tog" onclick="setTomoMode(MODE_NEXT[S.tomoMode]||'2d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل العرض: مقطع، مجسم، مقطعية">${MODE_WORD[S.tomoMode]}</button>
+        <button id="tm-mode-tog" data-opt="studio" aria-haspopup="menu" onclick="setTomoMode(MODE_NEXT[S.tomoMode]||'2d')" class="btn ${S.tomoMode==='3d'?'btn-purp ':''}on" title="تبديل العرض: مقطع، مجسم، مقطعية">${MODE_WORD[S.tomoMode]}</button>
         <button id="tm-iso" onclick="S.isoOnly=!S.isoOnly;drawTomoCanvas();refreshTomoViews();drawMiniSection();" class="btn ${S.isoOnly?'on':''}">💎 عزل الأهداف 3D</button>
         <button id="tm-all" onclick="gridShowAll()" class="btn" style="display:none">▦ كل الخطوط</button>
         <button id="tm-full" onclick="toggleFullBlock()" class="btn${S.fullBlock?' on':''}">▣ المخطط كامل</button>
@@ -10299,8 +10334,8 @@ function openModal(id){
         <button onclick="setCalEnd()" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
         <button onclick="clearCalRange()" class="btn">✕</button>
         <button onclick="S.flipLR=!S.flipLR;drawTomoCanvas();drawMiniSection();" class="btn">⇄ عكس</button>
-        <button id="tmPalBtn" type="button" onclick="cycleColorPalette()" class="btn" style="margin-inline-start:auto;border-color:#38bdf8" title="تغيير نظام عرض الألوان (ERT-4000 / RES2D / Surfer / Zond / Rainbow / Thermal)"></button>
-        <button id="tmColBtn" onclick="openSettings('colors')" class="btn btn-sky">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
+        <button id="tmPalBtn" data-opt="pal" aria-haspopup="menu" type="button" onclick="cycleColorPalette()" class="btn" style="margin-inline-start:auto;border-color:#38bdf8" title="تغيير نظام عرض الألوان (ERT-4000 / RES2D / Surfer / Zond / Rainbow / Thermal)"></button>
+        <button id="tmColBtn" data-opt="count" aria-haspopup="menu" onclick="openSettings('colors')" class="btn btn-sky">🎨 الألوان (${(S.colorCfg&&S.colorCfg.count)||12})</button>
         <button id="tmFullBtn" type="button" onclick="window._toggleTomoFull()" class="btn btn-gold" title="تكبير الاستوديو لشاشة كاملة أو تصغيره">⛶ شاشة كاملة</button>
       </div>
       <div style="position:relative;flex:1;min-height:0;display:flex;gap:0;align-items:stretch;background:linear-gradient(180deg,var(--cube-bg-top) 0%,var(--cube-bg-bot) 100%)">
@@ -15407,6 +15442,7 @@ const KEYS = (() => {
   const shown = id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' ? e : null; };
   // the layer on top: what is behind it is not reached
   function layer(){
+    const om = document.getElementById('optMenu'); if(om) return { el:om, in:true };
     const la = document.getElementById('lookAsk'); if(la) return { el:la, in:true };
     const sr = document.getElementById('aiSearchModal'); if(sr && sr.classList.contains('show')) return { el:sr, in:true };
     const menu = document.querySelector('.lang-menu.open'); if(menu && menu.offsetParent) return { el:menu, in:true };
@@ -15470,6 +15506,7 @@ const KEYS = (() => {
     return false;
   }
   function escape(L){
+    if(L.el.id === 'optMenu'){ OPT.close(true); return true; }
     if(L.el.id === 'lookAsk'){ LOOK.pick('3d'); return true; }
     if(L.el.id === 'aiSearchModal'){ AI_SEARCH.close(); return true; }
     const c = L.el;
@@ -60090,7 +60127,7 @@ const L10N = (() => {
   // ---- live page ----
   const mem = new WeakMap(), ATTR = ['title', 'placeholder', 'aria-label', 'alt'], SKIP = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea,[data-raw],.lang-pick,.lib-eq,.lib-tag,.lib-svg'); };
   // the sign before the words of a window's button or title goes on a ball of its own (data-bi, drawn by the style sheet), so that the window has depth like the main screen (owner, 2027-01-01)
-  const BALL = '.modal .btn:not(.b3,.hdr-orb),#modalTitle,.modal .card-h,.modal .card-h>span:first-child,.work-guide-card .btn,.wg-row>b,.ag-law-h,#arrGuideBody .btn:not(.b3),#lineToolsBody .btn:not(.b3),.drawer .btn:not(.b3),.drawer .card-h,.drawer .card-h>span:first-child,#aiSearchModal .btn,.ais-item>span:first-child,#lineToolsBody .card-h,#lineToolsBody .card-h>span:first-child,#sndPanel .btn,.modal .ai-chip,.dock-h .btn';
+  const BALL = '.opt-i>span,.modal .btn:not(.b3,.hdr-orb),#modalTitle,.modal .card-h,.modal .card-h>span:first-child,.work-guide-card .btn,.wg-row>b,.ag-law-h,#arrGuideBody .btn:not(.b3),#lineToolsBody .btn:not(.b3),.drawer .btn:not(.b3),.drawer .card-h,.drawer .card-h>span:first-child,#aiSearchModal .btn,.ais-item>span:first-child,#lineToolsBody .card-h,#lineToolsBody .card-h>span:first-child,#sndPanel .btn,.modal .ai-chip,.dock-h .btn';
   function ball(n, t){ const p = n.parentElement, e = p.closest(BALL); if(!e || p !== e || [...e.childNodes].find(c => c.nodeType !== 3 || c.data.trim()) !== n) return t;
     const m = /^\s*((?:[\p{Extended_Pictographic}\p{So}\p{Sm}\p{RI}\ufe0f\u200d\u20e3])+)\s+(?=\S)/u.exec(t); if(!m){ if(e.dataset.bi && e._bi) delete e.dataset.bi; e._bi = 1; return t; } e._bi = 1; if(e.dataset.bi !== m[1]) e.dataset.bi = m[1]; return t.slice(m[0].length); }
   function text(n){ if(SKIP(n)){ const p = n.parentElement; if(p && p.closest('[data-raw]') && p.matches(BALL) && mem.get(n) !== n.data){ const o = ball(n, n.data); mem.set(n, o); if(o !== n.data) n.data = o; } return; } const v = n.data, m = mem.get(n), src = m && m.out === v ? m.src : n._cut === v ? n._b3 : v, t = tx(src), out = n.parentElement.closest('.b3') ? t.replace(/^(?:ℹ|[^\p{L}\p{N}])+(?=[\p{L}\p{N}])/u, '') : ball(n, t); mem.set(n, { src, out }); if(out !== v) n.data = out; } // a 3D button has its sign on the ball (B3)
