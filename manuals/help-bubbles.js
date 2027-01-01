@@ -357,6 +357,7 @@ window.ERT_HELP = {
     "#aiAdvTarget": ["ما الذي تبحث عنه؟ يحدد المصفوفة المناسبة.", "What are you looking for? It decides the suitable array."],
     "#aiAdvDepth": ["العمق الذي تتوقع وجود الهدف عنده.", "The depth where you expect the target."],
     "#aiAdvWidth": ["العرض التقريبي للهدف. الهدف الصغير يحتاج مسافة أقل بين الأقطاب.", "Rough width of the target. A small target needs closer electrodes."],
+    "#aiAdvLen": ["طول الأرض التي تريد مسحها بالمتر. الأقصر من اللازم لا يصل إلى العمق، والأطول يُمسح على أكثر من خط متتابع. اتركه فارغًا ليحسبه البرنامج.", "Length of the ground to survey, in metres. Too short does not reach the depth, and a longer one is surveyed in several lines, one after the other. Leave it empty and the program works it out."],
     "#aiAdvSoil": ["طبيعة الأرض تؤثر على التلامس ومدة الحقن.", "The ground affects contact and pulse length."],
     "#aiAdvCount": ["عدد الأقطاب التي معك في الموقع.", "How many electrodes you have at the site."],
     "ERT_AI_VOICE.runAdvisorForm(": ["يحسب خطة مسح مناسبة لما كتبته، ويمكنك تطبيقها بضغطة.", "Works out a survey plan for what you typed. You can apply it with one press."],
