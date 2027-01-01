@@ -17,6 +17,10 @@ with sync_playwright() as pw:
                 z, fit, kinds = p.evaluate(Q, m); tag = f'{w} {l} {m}'
                 check(tag + ': a sign for each', len(z) == n == kinds and all(q[1] for q in z), (len(z), kinds)); check(tag + ': size of the settings, in the middle', all(hub and abs(q[2] - hub) <= 1 and q[3] < 2 for q in z), (hub, z[0])); check(tag + ': names and window fit', fit and all(q[4] for q in z), [q for q in z if not q[4]][:3])
             p.evaluate("closeModal(true)")
+        for pg in ('home', 'tools'):
+            n = p.evaluate("k=>{openSettings(k);return [...document.querySelectorAll('#modalBody .hub button')].filter(b=>!b.querySelector('span svg')).map(b=>b.innerText.trim())}", pg); check(f'{w} {pg}: every plate has a drawing of the program', not n, n)
+        n = p.evaluate("()=>SET_NAV.filter(q=>!icoOf(q[0],q[1]).startsWith('<svg')).map(q=>q[0])"); check(f'{w}: and every line of the side list', not n, n)
+        n = p.evaluate("()=>{openSettings('home');const e=getComputedStyle(document.getElementById('modalTitle'),'::before');return [e.content,/svg/.test(e.backgroundImage)]}"); check(f'{w}: the sign of a title is a drawing too', n == ['""', True], n)
         check(f'{w}: no page error', not err, err); p.close()
     b.close()
 print('failed:', bad or 'none'); sys.exit(bool(bad))
