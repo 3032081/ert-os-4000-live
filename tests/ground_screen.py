@@ -35,6 +35,8 @@ with sync_playwright() as pw:
                 p.evaluate("l=>setLanguage(l)", l); p.wait_for_timeout(250); p.evaluate("GROUND.sheet(true)"); p.wait_for_timeout(250); t = p.inner_text('#groundView'); ar = any('\u0600' <= c <= '\u06ff' for c in t); ok(l + ': one language', ar == (l == 'ar'), t[:300]); p.evaluate("GROUND.sheet(false)")
             p.evaluate("openModal('ai_report')"); p.wait_for_timeout(5000); q = p.evaluate("(()=>{const e=[...document.querySelectorAll('.rep-page')].find(x=>x.querySelector('.rep-page-h').textContent.includes('الأرض الواقعية: مقطع ومجسم'));return e?[e.querySelectorAll('img').length,!!e.querySelector('.rep-sim'),e.innerText.includes('وحدها')]:0})()"); ok('its page in the report: two pictures, the notice, the warning', q == [2, True, True], q); p.evaluate('closeModal(true)')
             p.reload(); p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=90000); ok('the screen is remembered', p.evaluate('screenNow()') == 'ground')
+        if k == 1: # the names of the colours follow the language for every kind of work
+            r = p.evaluate("(()=>{setLanguage('en');const o=[];for(const k of Object.keys(SP_PRESETS)){applySplashPreset(k);S.scanIdx=S.readings.length;for(let v=5;v<2e4;v*=1.25){const t=L10N.txt(rhoZoneLabel(v));if(/[\u0600-\u06ff]/.test(t))o.push(k+': '+t)}}setLanguage('ar');return [...new Set(o)]})()"); ok('names of the colours: one language', not r, r[:6])
         ok(n + 'no page errors', not err, err[:3]); p.close()
     b.close()
 print('failed:', bad or 'none'); sys.exit(1 if bad else 0)
