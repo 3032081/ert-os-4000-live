@@ -17929,6 +17929,8 @@ void main(){ vec2 s=gl_FragCoord.xy/uR,k=(s*2.-1.)*uS; vec3 o,d; if(uOrt>.5){ o=
     if(S.scanIdx <= 0 && !gridWhole()) return ''; const z = zoom, a = hov, key = [mode, W, H, volKey(), JSON.stringify(C), ry, rx, S.calX, S.calZ, S.calX1, S.calX2, S.ctY, S.volSliceX, S.volSliceY, S.volSliceZ, S.calOn, S.colorPal, JSON.stringify(S.colorCfg || 0), document.documentElement.lang, satKey(), topo() ? JSON.stringify(S.topo) : ''].join('|'), old = kept.get(mode + W); if(old && old.key === key && old.of === S.readings) return old.s;
     zoom = 1; hov = null; try{ const Sc = scene(W, H, mode); if(!start()) return ''; const q = Math.max(.3, Math.min(1.4, Math.sqrt(450 / pace(Sc) * 1e6 / (W * H)))); if(!render(Sc, Math.round(W * q), Math.round(H * q), false)) return ''; const c = document.createElement('canvas'); c.width = W * 1.4; c.height = H * 1.4; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, c.width, c.height); x.scale(1.4, 1.4); over(x, Sc, true); const s = c.toDataURL('image/jpeg', .9); kept.set(mode + W, { key, of:S.readings, s }); return s; }catch(e){ console.warn('ground picture', e); return ''; } finally{ zoom = z; hov = a; touch(); }
   }
+  // the pictures of the report one after the other, so that the screen can answer between them; the report then finds them ready
+  async function ready(){ const rest = () => new Promise(ok => setTimeout(ok, 30)); for(const f of [() => start(), () => volume(), () => shot('3d', 1120, 560), () => shot('2d', 1120, 470)]){ await rest(); try{ f(); }catch(_){} } await rest(); }
   // the page of the report: the same ground cut along the line and in space, what was chosen, and why
   function page(){ const a = shot('3d', 1120, 560), b = shot('2d', 1120, 470), nm = (M, k) => typeof M[k] === 'string' ? M[k] : M[k].n || M[k][0], row = (t, v) => `<tr><td>${t}</td><td><b>${v}</b></td></tr>`, s = soil(); return `${a ? `<div class="rep-fig"><div class="rep-ttl">الأرض مجسمة</div><img src="${a}" alt="الأرض مجسمة"></div>` : ''}${b ? `<div class="rep-fig"><div class="rep-ttl">مقطع الأرض بطول الخط</div><img src="${b}" alt="مقطع الأرض بطول الخط"></div>` : ''}<div class="rep-gw"><table class="tight"><tbody>${row('نظام العرض', nm(SYS, C.sys))}${row('نوع التربة', nm(SOIL, s.key))}${row('شكل الطبقات', nm(SHAPE, C.shape))}${row('جسم عالي المقاومة', HI[hi()])}${row('جسم منخفض المقاومة', LO[lo()])}</tbody></table><div class="rep-box gw-why">${why()}</div></div>`; }
   // ---- choices ----
@@ -17962,7 +17964,7 @@ void main(){ vec2 s=gl_FragCoord.xy/uR,k=(s*2.-1.)*uS; vec3 o,d; if(uOrt>.5){ o=
   let tr = 0; const tip = () => { if(!tr) tr = requestAnimationFrame(() => { tr = 0; const c = el('gwView'); if(!G || !gl || busy || !on()) return; const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(cv, 0, 0, c.width, c.height); x.scale(c.width / G.W, c.height / G.H); over(x, G, false); }); };
   function sheet(v){ const s = el('gwSheet'); if(!s) return; const o = typeof v === 'boolean' ? v : s.hidden; s.hidden = !o; el('gwSetBtn')?.classList.toggle('on', o); if(o){ if(!s.firstChild) s.innerHTML = panel(); wk = ''; sync(); } }
   function enter(){ bind(); sync(); if(C.top) window._TOPO?.wantPhoto?.(); touch(); }
-  return { page, tell, C, SOIL, SHAPE, SYS, set, slice, reset, fromMap, panel, sync, sheet, range, photo, enter, touch, moving, draw, shot, soil, why, volume, scene, mode:() => set('mode', C.mode === '3d' ? '2d' : '3d'), lines:() => { S.calOn = !S.calOn; updateCalReadout(); drawMiniSection(); sync(); touch(); }, on, works:() => start(), turn:(a, b) => { ry = a; rx = b; moving(); }, state:() => ({ ry, rx, zoom, q, G, hov }) };
+  return { ready, page, tell, C, SOIL, SHAPE, SYS, set, slice, reset, fromMap, panel, sync, sheet, range, photo, enter, touch, moving, draw, shot, soil, why, volume, scene, mode:() => set('mode', C.mode === '3d' ? '2d' : '3d'), lines:() => { S.calOn = !S.calOn; updateCalReadout(); drawMiniSection(); sync(); touch(); }, on, works:() => start(), turn:(a, b) => { ry = a; rx = b; moving(); }, state:() => ({ ry, rx, zoom, q, G, hov }) };
 })();
 window.GROUND = GROUND;
 
@@ -18775,7 +18777,7 @@ let _packing = false;
 async function exportAllFormatsBundle(idx){
   if(_packing || packEmpty(idx)) return;
   _packing = true; let pkg, zip;
-  try{ pkg = buildAllFormatsPackage(idx); if(!pkg) return; zip = await packZip(pkg.files); } finally { _packing = false; }
+  try{ if(typeof idx === 'number'){ if(!loadSavedSurvey(idx)) return; idx = undefined; } await GROUND.ready(); pkg = buildAllFormatsPackage(idx); if(!pkg) return; zip = await packZip(pkg.files); } finally { _packing = false; }
   const a = document.createElement('a');
   const u = URL.createObjectURL(zip);
   a.href = u;
