@@ -38,8 +38,8 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
       'Fixes current electrodes A–B across a wide span s·a while recording multiple M–N potential dipoles moving between them. Both K and median depth are evaluated individually for every quad because sensitivity depth peaks at the center and shallows near A and B. Ideal for multi-channel instruments delivering rapid, high-density coverage with superior SNR over Dipole-Dipole.'
     ],
     pole_dipole: [
-      'تُبعد القطب الثاني للتيار B إلى مسافة كبيرة جداً (r_BM, r_BN ≫ na) فتؤول حدوده إلى الصفر ويبقى K = 2π·n(n+1)·a. لأن التركيب غير متماثل هندسياً، تسبب القراءة الأمامية وحدها انحرافاً ظاهرياً في ميل الشذوذات؛ ولذلك يجمع البرنامج تلقائياً القياس الأمامي (PDF: A–M–N) مع العكسي (PDR: M–N–A) لإلغاء عدم التماثل بالكامل. خطأ المسافة المحدودة للقطب البعيد يتناسب مع مربع النسبة (r_AM / r_BM)²، لذا يشترط إبعاد B مسافة ≥ 5 × أكبر طول خط عمودياً.',
-      'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. The finite remote-electrode error scales with the square of the ratio, (r_AM / r_BM)², requiring B at ≥ 5× maximum spread length perpendicular to the line.'
+      'تُبعد القطب الثاني للتيار B إلى مسافة كبيرة جداً (r_BM, r_BN ≫ na) فتؤول حدوده إلى الصفر ويبقى K = 2π·n(n+1)·a. لأن التركيب غير متماثل هندسياً، تسبب القراءة الأمامية وحدها انحرافاً ظاهرياً في ميل الشذوذات؛ ولذلك يجمع البرنامج تلقائياً القياس الأمامي (PDF: A–M–N) مع العكسي (PDR: M–N–A) لإلغاء عدم التماثل بالكامل. خطأ المسافة المحدودة للقطب البعيد يتناسب مع مربع النسبة (r_AM / r_BM)²، لذا يُبعد B مسافة ≥ 5 × أطول مسافة A–M في المسح، ويفضل عموديًا على الخط (Loke 2001، القسم 2.5.8).',
+      'Places current electrode B at effective remote distance (r_BM, r_BN ≫ na) so its potential terms vanish, leaving K = 2π·n(n+1)·a. Because single-sided pole-dipole is asymmetric and skews dipping anomalies, this software automatically pairs Forward (PDF: A–M–N) and Reverse (PDR: M–N–A) sweeps to cancel geometric bias. The finite remote-electrode error scales with the square of the ratio, (r_AM / r_BM)², so B goes to ≥ 5× the longest A–M distance of the survey, best at right angles to the line (Loke 2001, section 2.5.8).'
     ],
     pole_pole: [
       'أبسط المصفوفات هندسياً: قطب تيار واحد A وقطب جهد واحد M على الخط بمسافة r_AM = na، بينما يوضع B وN بعيدين جداً في جهتين متعاكستين، فيصبح K = 2π·na والعمق الوسيط z_e = 0.867·na (الأكبر على الإطلاق لنفس طول الخط!). يثبت التحليل الرياضي أن خطأ البعد المحدود هو ε ≈ r_AM/r_BM + r_AM/r_AN − r_AM/r_BN، أي نحو 7.5% لأطول قراءة إذا كان B وN في جهتين متعاكستين على 20·a_max، ونحو 5% على 30·a_max. ويزول هذا الخطأ إذا حُسب K من الموقعين الفعليين للقطبين B وN.',
@@ -75,6 +75,7 @@ window.ERT_BOOKS.arraysAcademic = function(ctx){
 = ΔV = (I · ρ / 2π) · [ (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) ]
 ومنه يُشتق القانون العام للمقاومة الظاهرية (Apparent Resistivity) والمعامل الهندسي العام K (بالمتر):
 = ρₐ = K · (ΔV / I)    |    K = 2π / | (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) |
+الخطان الرأسيان يعطيان K دون إشارته، لذلك يؤخذ ΔV بالقطبية الموافقة لترتيب M وN. تبديل M وN يعكس الإشارة فقط. القراءة التي تبقى سالبة مع القطبية الصحيحة تُراجع (التلامس، والكابل، والأرض شديدة التغير)، ولا تُجعل موجبة.
 
 ## 2. نظرية عمق التحري الوسيط ودالة حساسية فريشيه (Edwards 1977 & Roy-Apparao 1971)
 لا «يرى» تيار الكهرباء حتى عمق حاد ينتهي عنده فجأة؛ بل تسهم كل طبقة رقيقة سمكها dz على عمق z بنصيب من الجهد المقاس يُعبّر عنه بدالة الحساسية الرأسية المتكاملة F(z) (دالة فريشيه التكاملية للوسط المتجانس):
@@ -132,7 +133,7 @@ ${sigTable(2)}
 **أكبر عمق وسيط بالمتر يبقى فيه الجهد 10 مللي فولت أو أكثر**
 | المصفوفة | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
 ${sigTable(3)}
-الحد 10 مللي فولت ليس قانونًا: في مسح منشور على رمل جاف كانت معظم الأخطاء الكبيرة في قراءات أقل منه (Zhou وDahlin 2003). في موقع هادئ وتلامس جيد يمكن قياس أقل منه. إذا كان حد موقعك 1 مللي فولت فاضرب العمق في 10.
+الحد 10 مللي فولت ليس قانونًا: في مسح منشور على رمل جاف كانت معظم الأخطاء الكبيرة في قراءات أقل منه (Zhou وDahlin 2003). في موقع هادئ وتلامس جيد يمكن قياس أقل منه. إذا كان حد موقعك 1 مللي فولت فاضرب العمق في 10، بشرط أن تكبر كل المسافات بالنسبة نفسها وأن تكون الأرض متجانسة. هذا حساب، وليس عمقًا مضمونًا في الموقع.
 في Multi-Gradient، إذا كان الطول من A إلى B يساوي 11a، فالجهد عند عمق 30 مترًا نحو 4.3 مللي فولت قرب قطب التيار و2.2 في الوسط.
 
 **قراءات إعدادك الحالي كلها (${N} قطبًا، a = ${f(a)} م)**
@@ -317,6 +318,7 @@ Applying linear superposition to four surface electrodes — current source (+I 
 = ΔV = (I · ρ / 2π) · [ (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) ]
 Rearranging gives the universal Apparent Resistivity equation and General Geometric Factor K (metres):
 = ρₐ = K · (ΔV / I)    |    K = 2π / | (1 / r_AM) − (1 / r_BM) − (1 / r_AN) + (1 / r_BN) |
+The bars give K without its sign, so ΔV must be taken with the same polarity as the order of M and N. Swapping M and N only turns the sign round. A reading that stays negative with the right polarity is to be checked (contact, cable, very uneven ground), not made positive.
 
 ## 2. Fréchet Sensitivity & Edwards (1977) Median Depth of Investigation
 Electrical current does not terminate abruptly at a sharp depth ceiling; each thin horizontal slice dz at depth z contributes to the measured potential according to the integrated vertical Fréchet sensitivity function F(z) (Roy & Apparao 1971):
@@ -373,7 +375,7 @@ Reaching a depth with a wide spacing and a low level gives a stronger signal tha
 **Greatest median depth in metres at which the voltage is still 10 mV or more**
 | Array | n = 1 | n = 2 | n = 3 | n = 4 | n = 6
 ${sigTable(3)}
-The limit of 10 mV is not a law: in a published survey on dry sand most large errors were in readings below it (Zhou and Dahlin 2003). At a quiet site with good contact less can be measured. If the limit of your site is 1 mV, multiply the depth by 10.
+The limit of 10 mV is not a law: in a published survey on dry sand most large errors were in readings below it (Zhou and Dahlin 2003). At a quiet site with good contact less can be measured. If the limit of your site is 1 mV, multiply the depth by 10, provided that all distances grow in the same ratio and the ground is homogeneous. This is a calculation, not a depth the site guarantees.
 In Multi-Gradient, with 11a from A to B, the voltage at a depth of 30 m is about 4.3 mV near a current electrode and 2.2 mV in the middle.
 
 **All readings of your present setting (${N} electrodes, a = ${f(a)} m)**
@@ -951,7 +953,7 @@ With a small electrode spacing a deep stake changes the reading itself: see the 
 
 @@PAGEBREAK@@
 ## 3. Remote Electrode Rules for Pole-Dipole & Pole-Pole
-- **Pole-Dipole:** Place remote electrode **B** perpendicular to the line midpoint at **≥ 5×** maximum spread length in low-resistance moist soil (< 1 kΩ).
+- **Pole-Dipole:** Place remote electrode **B** at **≥ 5×** the longest A–M distance, best at right angles to the line, in low-resistance moist soil (< 1 kΩ).
 - **Pole-Pole:** Place remote **B** and **N** in **opposite directions** far from the line. At **20 times** the longest A–M distance the longest reading has an error of about **7.5%**; at **30 times**, about **5%**. The error disappears when K is worked out from the real positions of both. Never run the current wire B parallel next to potential wire N to avoid inductive EM coupling.
 
 ## 4. Topography, Weather & Crew Safety
