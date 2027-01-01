@@ -61,7 +61,7 @@ STEP = """async ([grid,axis,value])=>{
     window.frames3d=[];
     if(value==='half'||value==='reset'){
         const label=value==='half'?'½ '+axis:'↺ الكل 100%';
-        const b=[...document.querySelectorAll('#tmCutPanel button')].find(b=>b.textContent.trim()===label);
+        const b=[...document.querySelectorAll('#tmCutPanel button')].find(b=>((b.dataset.bi?b.dataset.bi+' ':'')+b.textContent.trim())===label);
         if(!b) throw Error(label+' missing');
         b.click();
     }else{
