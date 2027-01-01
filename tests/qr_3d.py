@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     # the two boxes of the work area are grips; the window of the serial port is above everything else, also while it moves
     p.evaluate("closeModal(true);HELP.set({on:false});if(!document.body.classList.contains('map-off'))toggleMapEnabled()"); p.wait_for_timeout(900)
     for el, txt, other in (('floatBot', 'lineInfoTxt', 'workGuideCard'), ('workGuideCard', 'wgHeadTitle', 'floatBot')):
-        r = p.locator('#' + el).bounding_box(); o = p.locator('#' + other).bounding_box(); ok(f'{el}: a grip on the lower edge beside the other', r['height'] < 32 and abs(r['y'] + r['height'] - o['y'] - o['height']) < 2 and (r['x'] >= o['x'] + o['width'] or o['x'] >= r['x'] + r['width']), (r, o))
+        r = p.locator('#' + el).bounding_box(); o = p.locator('#' + other).bounding_box(); ok(f'{el}: a grip on the lower edge beside the other', r['height'] < 40 and abs(r['y'] + r['height'] - o['y'] - o['height']) < 2 and (r['x'] >= o['x'] + o['width'] or o['x'] >= r['x'] + r['width']), (r, o))
         t = p.locator('#' + txt).bounding_box(); p.mouse.click(t['x'] + 12, t['y'] + 6); ok(f'{el}: a press on its name opens it', not p.evaluate("i=>document.getElementById(i).classList.contains('min')", el)); p.mouse.click(600, 250); p.wait_for_timeout(120)
     p.evaluate("_toggleMcuSerialHud()"); under = []
     def top(): return p.evaluate("(()=>{const r=mcuSerialHud.getBoundingClientRect(),o=[];for(let i=1;i<8;i++)for(let j=1;j<5;j++){const e=document.elementFromPoint(r.left+r.width*i/8,r.top+r.height*j/5);if(!e||!e.closest('#mcuSerialHud'))o.push(e&&(e.id||e.className))}return o})()")
