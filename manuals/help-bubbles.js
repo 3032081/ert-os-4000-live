@@ -10222,3 +10222,35 @@ Object.assign(ERT_HELP.nl, {"privateReport": "Rapport en bestanden komen zonder 
 Object.assign(ERT_HELP.pl, {"privateReport": "Raport i pliki powstają bez współrzędnych, mapy, nazwy miejsca i odnośnika; położenia są w metrach od początku linii. Zapisany pomiar i kopia zapasowa się nie zmieniają."});
 Object.assign(ERT_HELP.id, {"privateReport": "Laporan dan file keluar tanpa koordinat, peta, nama lokasi, dan tautan; letak dinyatakan dalam meter dari awal lintasan. Survei tersimpan dan cadangan tidak berubah."});
 Object.assign(ERT_HELP.uk, {"privateReport": "Звіт і файли виходять без координат, карти, назви ділянки та посилання; місця подано в метрах від початку лінії. Збережена зйомка й резервна копія не змінюються."});
+// quality of the realistic ground
+Object.assign(ERT_HELP.keys, {"groundQual": ["التلقائي يرسم على قدر سرعة جهازك. «خفيف وسريع» للجهاز البطيء، و«عالية» لصورة أدق تأخذ وقتًا أطول. القراءات لا تتغير.", "Automatic draws as fast as your device allows. Light and fast is for a slow device, High for a finer picture that takes longer. The readings do not change."]});
+Object.assign(ERT_HELP.fr, {"groundQual": "Automatique dessine selon la vitesse de votre appareil. « Légère et rapide » convient à un appareil lent, « Élevée » donne une image plus fine mais plus longue à dessiner. Les lectures ne changent pas."});
+Object.assign(ERT_HELP.es, {"groundQual": "Automático dibuja según la velocidad de su equipo. «Ligera y rápida» es para un equipo lento; «Alta», para una imagen más fina que tarda más. Las lecturas no cambian."});
+Object.assign(ERT_HELP.de, {"groundQual": "Automatisch zeichnet so schnell, wie Ihr Gerät es erlaubt. «Leicht und schnell» ist für ein langsames Gerät, «Hoch» für ein feineres Bild, das länger dauert. Die Messwerte ändern sich nicht."});
+Object.assign(ERT_HELP.tr, {"groundQual": "Otomatik, cihazınızın hızına göre çizer. «Hafif ve hızlı» yavaş cihaz içindir, «Yüksek» daha uzun süren daha ayrıntılı bir görüntü verir. Ölçümler değişmez."});
+Object.assign(ERT_HELP.ru, {"groundQual": "Автоматический режим рисует со скоростью вашего устройства. «Лёгкое и быстрое» — для медленного устройства, «Высокое» — более чёткое изображение, но дольше. Измерения не меняются."});
+Object.assign(ERT_HELP.zh, {"groundQual": "自动模式按设备速度绘制。“轻快”适合较慢的设备，“高”画面更精细但需要更长时间。读数不变。"});
+Object.assign(ERT_HELP.ja, {"groundQual": "自動は機器の速さに合わせて描きます。「軽くて速い」は遅い機器向け、「高い」はより精細ですが時間がかかります。測定値は変わりません。"});
+Object.assign(ERT_HELP.ko, {"groundQual": "자동은 기기 속도에 맞춰 그립니다. «가볍고 빠름»은 느린 기기용이고, «높음»은 더 세밀하지만 시간이 더 걸립니다. 측정값은 바뀌지 않습니다."});
+Object.assign(ERT_HELP.pt, {"groundQual": "O automático desenha conforme a velocidade do seu aparelho. «Leve e rápida» é para um aparelho lento; «Alta», para uma imagem mais fina que demora mais. As leituras não mudam."});
+Object.assign(ERT_HELP.it, {"groundQual": "Automatico disegna secondo la velocità del dispositivo. «Leggera e veloce» è per un dispositivo lento, «Alta» per un’immagine più fine che richiede più tempo. Le letture non cambiano."});
+Object.assign(ERT_HELP.nl, {"groundQual": "Automatisch tekent zo snel als uw apparaat toelaat. «Licht en snel» is voor een traag apparaat, «Hoog» voor een fijner beeld dat langer duurt. De metingen veranderen niet."});
+Object.assign(ERT_HELP.pl, {"groundQual": "Automatycznie rysuje tak szybko, jak pozwala urządzenie. «Lekka i szybka» jest dla wolnego urządzenia, «Wysoka» daje dokładniejszy obraz, ale trwa dłużej. Odczyty się nie zmieniają."});
+Object.assign(ERT_HELP.id, {"groundQual": "Otomatis menggambar sesuai kecepatan perangkat Anda. «Ringan dan cepat» untuk perangkat lambat, «Tinggi» untuk gambar lebih halus yang perlu waktu lebih lama. Bacaan tidak berubah."});
+Object.assign(ERT_HELP.uk, {"groundQual": "Автоматично малює зі швидкістю вашого пристрою. «Легке і швидке» — для повільного пристрою, «Висока» — чіткіше зображення, але довше. Виміри не змінюються."});
+// sloping ground on and off
+Object.assign(ERT_HELP.keys, {"topoPower": ["الإغلاق التام يلغي المنحدر كله: المعاملات والتصحيح والارتفاعات والتنبيه وصفحته في التقرير. القيم تُحفظ جانبًا وترجع عند التشغيل.", "Turning off completely removes the whole slope: factors, correction, heights, notice and its page in the report. The values are kept aside and come back when you turn it on."]});
+Object.assign(ERT_HELP.fr, {"topoPower": "La désactivation complète retire toute la pente : facteurs, correction, hauteurs, avis et sa page du rapport. Les valeurs sont gardées et reviennent à l’activation."});
+Object.assign(ERT_HELP.es, {"topoPower": "Apagar por completo quita toda la pendiente: factores, corrección, alturas, aviso y su página del informe. Los valores se guardan y vuelven al activarlo."});
+Object.assign(ERT_HELP.de, {"topoPower": "Ganz ausschalten entfernt den gesamten Hang: Faktoren, Korrektur, Höhen, Hinweis und die Seite im Bericht. Die Werte bleiben gespeichert und kommen beim Einschalten zurück."});
+Object.assign(ERT_HELP.tr, {"topoPower": "Tamamen kapatmak eğimin tümünü kaldırır: katsayılar, düzeltme, yükseklikler, uyarı ve rapordaki sayfası. Değerler saklanır ve açınca geri gelir."});
+Object.assign(ERT_HELP.ru, {"topoPower": "Полное выключение убирает весь склон: коэффициенты, поправку, высоты, уведомление и страницу отчёта. Значения сохраняются и возвращаются при включении."});
+Object.assign(ERT_HELP.zh, {"topoPower": "完全关闭会去掉整个坡度：系数、校正、高程、提醒和报告中的页面。数值会保留，开启后恢复。"});
+Object.assign(ERT_HELP.ja, {"topoPower": "完全にオフにすると、係数、補正、高さ、通知、報告書のページまで傾斜の処理がすべてなくなります。値は保存され、オンにすると戻ります。"});
+Object.assign(ERT_HELP.ko, {"topoPower": "완전히 끄면 계수, 보정, 높이, 알림, 보고서 쪽까지 경사 처리가 모두 사라집니다. 값은 따로 보관되며 켜면 돌아옵니다."});
+Object.assign(ERT_HELP.pt, {"topoPower": "Desligar por completo retira toda a inclinação: fatores, correção, alturas, aviso e a página no relatório. Os valores ficam guardados e voltam ao ligar."});
+Object.assign(ERT_HELP.it, {"topoPower": "Disattivare del tutto elimina l’intera pendenza: fattori, correzione, altezze, avviso e la pagina nel rapporto. I valori restano salvati e tornano all’attivazione."});
+Object.assign(ERT_HELP.nl, {"topoPower": "Helemaal uitschakelen verwijdert de hele helling: factoren, correctie, hoogten, melding en de pagina in het rapport. De waarden blijven bewaard en komen terug bij het inschakelen."});
+Object.assign(ERT_HELP.pl, {"topoPower": "Całkowite wyłączenie usuwa całe zbocze: współczynniki, poprawkę, wysokości, powiadomienie i stronę w raporcie. Wartości są zachowane i wracają po włączeniu."});
+Object.assign(ERT_HELP.id, {"topoPower": "Mematikan sepenuhnya menghapus seluruh lereng: faktor, koreksi, ketinggian, pemberitahuan, dan halamannya di laporan. Nilainya disimpan dan kembali saat dinyalakan."});
+Object.assign(ERT_HELP.uk, {"topoPower": "Повне вимкнення прибирає весь схил: коефіцієнти, поправку, висоти, сповіщення та сторінку звіту. Значення зберігаються й повертаються після ввімкнення."});
