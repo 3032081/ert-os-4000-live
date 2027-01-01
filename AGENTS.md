@@ -206,6 +206,7 @@ Windows EXE, Android and iOS from the same program. Plan, roles and list: `docs/
 - Open: hardware parts are being chosen with the owner (`docs/hardware-spec.md`); New Pole-Pole was cancelled by the owner (`claude/new-pole-pole` and `claude/npp-design` are not to be merged).
 
 ## سجل التسليم / Handoff log
+- محجوز: Claude (الفريق الدوري، 2027-01-01) — Indonesian (`id`): 417 phrases and 94 help bubbles, `claude/ci-lang-id`.
 - 2027-01-01 — Claude (main chat) — `claude/ci-ct3d`: the larger icons cut 17 px from the Tasks panel when it is pulled to full size; `dockFit` now goes on until it fits. At 150% icons it scrolls a little. Claude's three teams are on again and ChatGPT's list is split into four teams (owner, 03:13 and 03:17). Not merged.
 - 2027-01-01 — Claude (main chat) — `claude/ci-ct3d` (from `claude/ci-icon-size` `0ce2663`, which it holds), owner's request of 02:45: fourth state of the 2D / 3D button, `'ct3'`: the three grey cuts stand in space with the bodies shining through (`CT.draw3`, `bodies`), turned with the mouse on their own (`CT.turn`, not `S.rotX` / `S.rotY`); a press on a cut chooses the point, the wheel the depth. A check of the view mode must know four states. Not merged.
 - 2027-01-01 — Claude (main chat) — `claude/ci-icon-size` (from `claude/ci-icon-clear` `8002251`, which it holds), owner's request of 02:35: 100% of the icon size in the 3D look is 22% larger (`LOOK.paint`, `--izr`); the column of map buttons keeps its size (`--izm`), it has no height to spare. Not merged.
