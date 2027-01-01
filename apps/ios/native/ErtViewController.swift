@@ -9,6 +9,7 @@ class ErtViewController: CAPBridgeViewController {
     private var started = false
 
     override func capacitorDidLoad() {
+        NSLog("ERT_TEST: window loaded")
         guard ProcessInfo.processInfo.environment["ERT_TEST_SCRIPT"] != nil else { return }
         let collect = """
         window.__ertErrors = []; window.__ertNet = 0;
@@ -24,6 +25,7 @@ class ErtViewController: CAPBridgeViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        NSLog("ERT_TEST: window shown")
         if !started { started = true; waitForPage() }
     }
 
@@ -33,6 +35,7 @@ class ErtViewController: CAPBridgeViewController {
         let out = NSHomeDirectory() + "/Documents/ert-test.json"
         web.evaluateJavaScript("document.readyState === 'complete' && typeof S === 'object'") { ready, error in
             let state = "\(Date()) url=\(web.url?.absoluteString ?? "none") loading=\(web.isLoading) progress=\(web.estimatedProgress) ready=\(String(describing: ready)) error=\(error?.localizedDescription ?? "none")"
+            NSLog("ERT_TEST: %@", state)
             try? state.write(toFile: out + ".state", atomically: true, encoding: .utf8)
             guard (ready as? Bool) == true else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.waitForPage() }
