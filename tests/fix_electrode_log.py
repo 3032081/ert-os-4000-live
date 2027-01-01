@@ -11,7 +11,7 @@ def section(start, end):
 
 
 script = """async () => {
-""" + r"""const S={electrodes:[false,true].map((checked,i)=>({id:i+1,lat:30,lon:31,rc:7.25,checked}))};
+""" + r"""const hid=false,S={electrodes:[false,true].map((checked,i)=>({id:i+1,lat:30,lon:31,rc:7.25,checked}))};
 """ + section("const rows = S.electrodes.map((e, i) => `<tr>", "    b.innerHTML = `<div") + r"""
 function csv(){
 """ + section("const rows = S.electrodes.map(e => `${e.id},", "  const blob = new Blob(") + r"""

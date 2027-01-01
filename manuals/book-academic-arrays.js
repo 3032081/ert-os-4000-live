@@ -997,7 +997,7 @@ ${stakeErrTable()}
 ### سؤالان
 - خط على ميل ثابت 35 درجة بطوله كله، المسافات على السطح. ما T؟ **الجواب:** 1. لا يوجد تغير في الميل.
 - لماذا لا يكفي التصحيح حول كهف كبير تحت قمة؟ **الجواب:** لأن T محسوب لأرض متجانسة، والكهف يغيّر مسار التيار.
-حدود الحساب: أرض متجانسة، والسطح يتغير في اتجاه واحد، والفرق عن الحالات معروفة الحل أقل من 5%. لم يُجرّب على منحدر حقيقي. المربع ما زال يُحسب مستويًا.
+حدود الحساب: أرض متجانسة، والسطح يتغير في اتجاه واحد، والفرق عن الحالات معروفة الحل أقل من 5%. لم يُجرّب على منحدر حقيقي. في المربع يُحسب كل خط بسطحه وحده، فالميل بين خط وآخر لا يدخل في الحساب.
 المصادر: Fox وآخرون (1980)؛ Sahbi وآخرون (1997)، الملخصان فقط؛ دليل Res2DInv، القسم 7.2. الجداول من حسابنا (\`SLOPE_MAKE\`).`,
 `## 1. Site Reconnaissance & Avoiding Cultural Noise
 Before laying cables, walk the site to map cultural interference:
@@ -1185,6 +1185,6 @@ A slope of 20 degrees, spacing 5 m: height between two stakes \`Δh = 5 × sin 2
 ### Two questions
 - A line on a constant slope of 35 degrees over its whole length, distances along the ground. What is T? **Answer:** 1. The slope does not change.
 - Why is the correction not enough around a large cave under a top? **Answer:** T is calculated for uniform ground, and the cave changes the path of the current.
-Limits of the calculation: uniform ground, a surface that changes in one direction, and less than 5% from cases with a known answer. Not tried on a real slope. A square is still calculated as flat.
+Limits of the calculation: uniform ground, a surface that changes in one direction, and less than 5% from cases with a known answer. Not tried on a real slope. In a square each line is calculated with its own surface, so the slope from one line to the next is not in the calculation.
 Sources: Fox and others (1980); Sahbi and others (1997), abstracts only; Res2DInv manual, section 7.2. The tables are our own calculation (\`SLOPE_MAKE\`).`);
 };
