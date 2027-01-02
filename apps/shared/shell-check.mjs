@@ -231,3 +231,33 @@ test('W1: COM port picker sorts USB-UART first, supports cancel, and gates permi
   });
   assert.equal(cancelled, '');
 });
+
+test('W2: Windows Location Service runs only after explicit user action from app origin', async () => {
+  const s = await bootWindowsShell({
+    platform: 'win32',
+    mockExecFile: (_cmd, _args, cb) => {
+      cb(null, JSON.stringify({ lat: 30.0444, lon: 31.2357, acc: 18.5, alt: 23 }), '');
+      return { on() {} };
+    }
+  });
+  const handler = s.ipcHandlers.get('ert-get-location');
+  assert.ok(handler, 'ert-get-location handler must exist');
+
+  // Without userInitiated flag -> zero PowerShell calls
+  const noClick = await handler({ senderFrame: { url: 'http://127.0.0.1:4312/index.html' } }, {});
+  assert.equal(noClick.ok, false);
+  assert.equal(s.execCalls.length, 0);
+
+  // Foreign origin -> zero PowerShell calls even with userInitiated: true
+  const badOrigin = await handler({ senderFrame: { url: 'https://evil.example/' } }, { userInitiated: true });
+  assert.equal(badOrigin.ok, false);
+  assert.equal(s.execCalls.length, 0);
+
+  // Valid click from app origin -> returns source & accuracy
+  const ok = await handler({ senderFrame: { url: 'http://127.0.0.1:4312/index.html' } }, { userInitiated: true });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.source, 'windows-location-service');
+  assert.equal(ok.coords.accuracy, 18.5);
+  assert.equal(s.execCalls.length, 1);
+  assert.equal(s.execCalls[0].cmd, 'powershell.exe');
+});

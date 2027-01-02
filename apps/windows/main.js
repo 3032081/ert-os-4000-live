@@ -1,4 +1,5 @@
-const { app, BrowserWindow, shell, session, dialog } = require('electron');
+const { app, BrowserWindow, shell, session, dialog, ipcMain, globalShortcut } = require('electron');
+const cp = require('node:child_process') || {};
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -194,6 +195,76 @@ async function createWindow() {
       openExternal(url);
     }
   });
+
+  if (ipcMain && typeof ipcMain.handle === 'function') {
+    const senderAllowed = (event) => {
+      const url = (event && event.senderFrame && event.senderFrame.url) || (event && event.sender && typeof event.sender.getURL === 'function' ? event.sender.getURL() : '');
+      return isAppUrl(url);
+    };
+    ipcMain.removeHandler?.('ert-get-location');
+    ipcMain.handle('ert-get-location', async (event, opts) => {
+      if (!senderAllowed(event)) {
+        return { ok: false, source: 'windows-location-service', error: 'Denied: non-app origin.' };
+      }
+      if (!opts || opts.userInitiated !== true) {
+        return { ok: false, source: 'windows-location-service', error: 'User action required before requesting location.' };
+      }
+      if (process.platform !== 'win32') {
+        return { ok: false, unsupported: true, source: 'windows-location-service', error: 'Native location requires Windows.' };
+      }
+      if (typeof cp.execFile !== 'function') {
+        return { ok: false, source: 'windows-location-service', error: 'execFile unavailable.' };
+      }
+      const psScript = [
+        'Add-Type -AssemblyName System.Device;',
+        '$w = New-Object System.Device.Location.GeoCoordinateWatcher;',
+        '$w.Start();',
+        '$tries = 0;',
+        "while (($w.Status -ne 'Ready' -or $w.Position.Location.IsUnknown) -and $tries -lt 40) { Start-Sleep -Milliseconds 250; $tries++; }",
+        '$loc = $w.Position.Location;',
+        '$w.Stop();',
+        "if ($loc.IsUnknown) { Write-Output 'UNKNOWN' } else { Write-Output (@{ lat=$loc.Latitude; lon=$loc.Longitude; acc=$loc.HorizontalAccuracy; alt=$loc.Altitude } | ConvertTo-Json -Compress) }"
+      ].join(' ');
+      return new Promise((resolve) => {
+        const child = cp.execFile(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-Command', psScript],
+          { timeout: 13000, windowsHide: true },
+          (err, stdout) => {
+            if (err) return resolve({ ok: false, source: 'windows-location-service', error: err.message });
+            const out = String(stdout || '').trim();
+            if (!out || out === 'UNKNOWN') {
+              return resolve({ ok: false, source: 'windows-location-service', error: 'Location unavailable from Windows Location Service.' });
+            }
+            try {
+              const d = JSON.parse(out);
+              if (typeof d.lat !== 'number' || typeof d.lon !== 'number') {
+                return resolve({ ok: false, source: 'windows-location-service', error: 'Invalid coordinates.' });
+              }
+              resolve({
+                ok: true,
+                source: 'windows-location-service',
+                coords: {
+                  latitude: d.lat,
+                  longitude: d.lon,
+                  accuracy: Number.isFinite(d.acc) && d.acc > 0 ? d.acc : 50,
+                  altitude: Number.isFinite(d.alt) ? d.alt : null,
+                  heading: null,
+                  speed: null
+                },
+                timestamp: Date.now()
+              });
+            } catch (e) {
+              resolve({ ok: false, source: 'windows-location-service', error: e.message });
+            }
+          }
+        );
+        if (child && typeof child.on === 'function') {
+          child.on('error', (e) => resolve({ ok: false, source: 'windows-location-service', error: e.message }));
+        }
+      });
+    });
+  }
 
   await mainWin.loadURL(`${baseUrl}/index.html`);
 
