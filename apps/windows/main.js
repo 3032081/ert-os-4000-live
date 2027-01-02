@@ -60,6 +60,19 @@ async function createWindow() {
   staticSrv = await startStaticServer();
   const { port } = staticSrv.address();
   const baseUrl = `http://127.0.0.1:${port}`;
+  const appOrigin = new URL(baseUrl).origin;
+  function isAppUrl(raw) {
+    if (!URL.canParse(raw)) return false;
+    const url = new URL(raw);
+    return url.protocol === 'http:' && url.origin === appOrigin;
+  }
+  function openExternal(raw) {
+    if (!URL.canParse(raw)) return;
+    const url = new URL(raw);
+    if (['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol)) {
+      shell.openExternal(url.href).catch(err => console.warn('External link failed', err.message));
+    }
+  }
   const sessionTestMode = process.env.ERT_SESSION_TEST;
   const errors = [];
 
@@ -99,7 +112,7 @@ async function createWindow() {
     errors.push(`render-process-gone: ${details.reason}`);
   });
   mainWin.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
-    if (errorCode !== -3 && validatedURL && validatedURL.startsWith(baseUrl)) {
+    if (errorCode !== -3 && validatedURL && isAppUrl(validatedURL)) {
       errors.push(`did-fail-load: ${errorCode} ${errorDescription} (${validatedURL})`);
     }
   });
@@ -114,15 +127,15 @@ async function createWindow() {
   });
 
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(baseUrl)) return { action: 'allow' };
-    shell.openExternal(url);
+    if (isAppUrl(url)) return { action: 'allow' };
+    openExternal(url);
     return { action: 'deny' };
   });
 
   mainWin.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(baseUrl)) {
+    if (!isAppUrl(url)) {
       event.preventDefault();
-      shell.openExternal(url);
+      openExternal(url);
     }
   });
 
