@@ -21,3 +21,8 @@ Choose `water` to model a layer at the default depth of 30 m. Adjust the model u
 4. Compare sections and well logs on a common elevation datum. Low resistivity can indicate clay or saline water. If both models fit, retain both interpretations and specify which observations could distinguish them.
 
 Deliver a map of possible layer extent, depth range and confidence limits. Estimating yield requires a pumping test. Drinking water safety requires water analysis.
+
+## المصادر | Sources consulted
+
+- [إعداد العمق والشكل | Preset depth and geometry](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L16395)
+- [جودة القراءات | Reading quality](../science/quality.md)
