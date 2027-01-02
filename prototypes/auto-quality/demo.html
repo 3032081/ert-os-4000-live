@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نموذج auto-quality — التحكم التلقائي بالجودة دون تذبذب</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b1019; color: #eef3fb; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  h1 { margin: 0; font-size: 1.15rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button { background: #1a2436; color: #f3f7ff; border: 1px solid #3c4f73; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+  button.on { background: #d4a029; color: #09101a; border-color: #f3c95b; }
+  canvas { width: min(760px, 96vw); height: 280px; border-radius: 12px; border: 1px solid #2b3a55; background: #070b12; }
+  .stats { font-family: ui-monospace, monospace; direction: ltr; background: #121a28; border: 1px solid #27344d; border-radius: 8px; padding: 10px 14px; width: min(732px, 92vw); font-size: 0.86rem; }
+</style>
+</head>
+<body>
+  <h1>نموذج مستقل: اختيار جودة الأرض الواقعية حسب زمن الإطار (Hysteresis)</h1>
+  <div class="bar">
+    <button type="button" data-sc="fast">إطارات سريعة (12 ms)</button>
+    <button type="button" data-sc="slow">إطارات بطيئة (75 ms)</button>
+    <button type="button" data-sc="jitter">تذبذب متناوب (14 / 68 ms)</button>
+    <button type="button" data-sc="burst" class="on">هبوط ثم استقرار</button>
+  </div>
+  <canvas id="chart" width="760" height="280"></canvas>
+  <div class="stats" id="stats"></div>
+<script src="./auto-quality.js"></script>
+<script>
+(function () {
+  const cv = document.getElementById('chart');
+  const ctx = cv.getContext('2d');
+  const stats = document.getElementById('stats');
+  const SCENARIOS = {
+    fast: () => Array.from({ length: 80 }, () => 12),
+    slow: () => Array.from({ length: 80 }, () => 75),
+    jitter: () => Array.from({ length: 80 }, (_, i) => i % 2 === 0 ? 14 : 68),
+    burst: () => [
+      ...Array.from({ length: 12 }, () => 14),
+      ...Array.from({ length: 6 }, () => 72),
+      ...Array.from({ length: 6 }, () => 30),
+      ...Array.from({ length: 56 }, () => 12)
+    ]
+  };
+
+  function run(name) {
+    document.querySelectorAll('button[data-sc]').forEach(b => b.classList.toggle('on', b.dataset.sc === name));
+    const q = window.ERTAutoQuality.createAutoQuality({ initialTier: 'high' });
+    const frames = SCENARIOS[name]();
+    const tiers = [];
+    for (const ms of frames) {
+      q.pushFrame(ms);
+      tiers.push(q.getState().tier);
+    }
+    const st = q.getState();
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // Threshold bands (20ms green, 55ms red)
+    const yOf = ms => cv.height - 24 - Math.min(100, ms) * 2.2;
+    ctx.strokeStyle = '#26354d'; ctx.lineWidth = 1;
+    [20, 55].forEach(th => {
+      const y = yOf(th);
+      ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(cv.width - 16, y); ctx.stroke();
+      ctx.fillStyle = th === 55 ? '#f87171' : '#4ade80';
+      ctx.font = '12px monospace';
+      ctx.fillText(th + 'ms', 4, y + 4);
+    });
+    // Frame time bars
+    const bw = (cv.width - 60) / frames.length;
+    frames.forEach((ms, i) => {
+      const x = 44 + i * bw;
+      const y = yOf(ms);
+      ctx.fillStyle = ms > 55 ? '#ef4444' : ms < 20 ? '#22c55e' : '#f59e0b';
+      ctx.fillRect(x, y, Math.max(2, bw - 2), cv.height - 24 - y);
+    });
+    // Quality tier step line
+    const ty = { light: 210, med: 130, high: 48 };
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
+    tiers.forEach((t, i) => {
+      const x = 44 + i * bw + bw / 2;
+      if (i === 0) ctx.moveTo(x, ty[t]); else ctx.lineTo(x, ty[t]);
+    });
+    ctx.stroke();
+    stats.textContent = `Scenario=${name} | FinalTier=${st.tier} (scale=${st.scale}, uFast=${st.fast}) | Transitions=${st.transitions.length} | Log=${st.transitions.map(e => `#${e.frame}:${e.from}->${e.to}`).join(', ') || 'none'}`;
+  }
+
+  document.querySelectorAll('button[data-sc]').forEach(b => b.addEventListener('click', () => run(b.dataset.sc)));
+  run('burst');
+})();
+</script>
+</body>
+</html>
