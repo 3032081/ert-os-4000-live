@@ -1041,7 +1041,7 @@ const SCR = (() => {
   #topHdr .b3:is(.b3,#b3_ #b3_){--o:31px;font-size:calc(10.5px*var(--fk,1))!important;gap:3px!important;padding:0 6px!important}
   #topHdr .hdr-acts{gap:7px}
   #mapQuickBar .b3:is(.b3,#b3_ #b3_){--o:29px}
-  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0}} @media(min-width:701px){html[dir=rtl] .float-top{left:138px}} /* the buttons of the map stand in that corner */
+  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0}} @media(min-width:701px){html[dir=rtl] body:not(.map-off) .float-top{left:138px} #mapQuickBar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content} #mapQuickBar{gap:5px} #mapQuickBar .btn{padding-inline:6px;justify-content:center}} /* the buttons of the map stand in that corner */
   #btnCloseApp,#btnWinPower,#btnCloseSplash{border-radius:50%!important;border:0!important;background:radial-gradient(ellipse 40% 22% at 50% 16%,rgba(255,255,255,.8),rgba(255,255,255,.1) 80%,transparent),radial-gradient(circle at 35% 26%,#fff 0,#fca5a5 14%,#dc2626 58%,#5c0f0f 100%)!important;box-shadow:0 4px 7px rgba(0,0,0,.6),0 2px 0 #5c0f0f,inset 0 -4px 6px rgba(0,0,0,.35)!important}
   .g-ctrls-cols .g-col>.g-btn{border-radius:50%;border:0;background:radial-gradient(ellipse 34% 12% at 50% 9%,rgba(255,255,255,.75),transparent),radial-gradient(circle at 42% 34%,#4f7fd0 0,#1d4794 38%,#123069 64%,#040b1f 100%);box-shadow:0 6px 9px rgba(0,0,0,.6),0 3px 0 #020617,inset 0 -4px 7px rgba(0,0,0,.4)}
   .g-ctrls-cols .g-col>.g-btn-gm{background:radial-gradient(circle at 35% 24%,#fff 0,#fff 34%,#dbe4ee 66%,#94a3b8 100%)!important;box-shadow:0 6px 9px rgba(0,0,0,.6),0 3px 0 #64748b,inset 0 -4px 6px rgba(15,23,42,.24),inset 0 2px 1px #fff}
@@ -1254,7 +1254,7 @@ const SCR = (() => {
   :root .card:is(.gold,.sky,.purp,.red,.green):not(.rep-page *){--k:#0a2250;background:linear-gradient(165deg,#24508a99 0%,#133060 34%,#0c1c3a 100%)!important;border-color:#6b8fce!important;box-shadow:0 6px 0 var(--k),0 13px 20px rgba(0,0,0,.55),inset 0 2px 1px rgba(255,255,255,.28),inset 0 -5px 9px rgba(0,0,0,.38)!important}
 </style>
 <style id="css2d" media="not all">
-  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0} html[dir=rtl] .float-top{left:138px}} /* the buttons of the map stand in that corner */
+  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0} html[dir=rtl] body:not(.map-off) .float-top{left:138px} #mapQuickBar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content} #mapQuickBar{gap:5px} #mapQuickBar .btn{padding-inline:6px;justify-content:center}} /* the buttons of the map stand in that corner */
   .gwp.cp-collapsed .cube-side-hd{background:#0b1a3a;border:1.5px solid #d4af37;border-radius:8px;box-shadow:0 3px 9px rgba(0,0,0,.55)}
   @media(max-width:1400px) and (min-width:701px){#ms-level{font-size:0!important;padding-inline:5px!important;min-width:28px} #ms-level::before{content:'⟺';font-size:15px}} /* no room for its word in the flat row */
   @media(min-width:1001px) and (max-width:1560px){.ms-row{gap:3px!important} .ms-row>.btn{padding-inline:4px!important;font-size:10.8px!important;letter-spacing:-.1px} .ms-row>.btn[data-opt]{padding-inline-end:19px!important} .ms-row>.btn[data-opt]::after{inset-inline-end:2px;width:15px;height:15px}} /* the whole row in view on a laptop */
@@ -61874,11 +61874,11 @@ const HOLD = (() => {
   function fit(){
     const wide = innerWidth > 1000, now = wide + '|' + innerWidth + document.documentElement.lang + LOOK.get() + LOOK.sizeNow() + S.readings.length + S.tonMs + S.stacks; last = now;
     for(const id in words){
-      const e = document.getElementById(id); if(!e) continue; put(e, 'width'); put(e, 'min-width'); if(!wide || !e.offsetWidth) continue;
+      const e = document.getElementById(id); if(!e) continue; const bar = id === 'mapBtnToggleMap'; put(e, 'width'); put(e, 'min-width'); if(bar) put(e, 'justify-self', 'start'); /* the three buttons of that row are as wide as the longest words of them all: measured by its own words, not by the row */ if(!wide || !e.offsetWidth){ if(bar) put(e, 'justify-self'); continue; }
       const c = getComputedStyle(e), b3 = e.classList.contains('b3'), size = t => ctx.measureText((b3 ? t.replace(/^[^\p{L}\p{N}]+/u, '') : t).trim()).width; ctx.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
       const inline = c.display === 'inline'; if(inline) e.style.display = 'inline-block';
       put(e, 'flex', '0 0 auto'); const own = e.offsetWidth, more = Math.max(0, ...words[id]().map(t => size(L10N.txt(t)))) - size(e.textContent); put(e, 'flex');
-      const w = Math.ceil(own + Math.max(0, more) + 1) + 'px'; put(e, 'width', w); put(e, 'min-width', w);
+      const w = Math.ceil(own + Math.max(0, more) + 1) + 'px'; if(bar) put(e, 'justify-self'); else put(e, 'width', w); put(e, 'min-width', w);
     }
   }
   let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(() => { try{ fit(); }catch(_){} }, 60); };
