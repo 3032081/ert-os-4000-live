@@ -22,6 +22,8 @@ with sync_playwright() as pw:
     ok('a saved result opens as it was saved, and saving again changes nothing', q[0] == ['7', 'dry', 'no'] and q[1:] == [1, 'no', 7], q)
     q = p.evaluate('''async()=>{const sent=[],F=window.fetch,C=window.confirm;window.confirm=()=>true;window.fetch=async(u,o)=>{sent.push(JSON.parse(o.body).messages);return {ok:true,json:async()=>({content:[{type:'text',text:'x'}]})}};EXT.set('p','claude');EXT.set('key','test');await EXT.ask('a');await EXT.ask('b');DRILL.put(DRILL.targets()[0],'yes',{note:'new'});await EXT.ask('c');EXT.set('key','');window.fetch=F;window.confirm=C;return sent.map(m=>[m.length,m[m.length-1].content.includes('Survey data')])}''')
     ok('outside AI: one talk for one state of the survey, a new one after a change', q == [[1, True], [3, False], [1, True]], q)
+    q = p.evaluate('''()=>{EXT.set('key','sk-test-not-real');EXT.set('keep',true);const a=JSON.stringify(_collectAllAppState()).includes('sk-test'),b=JSON.stringify(localStorage).includes('sk-test');EXT.set('keep',false);EXT.set('key','');const n=S.scanIdx;S.scanIdx=0;const c=EXT.data?EXT.data().readings_x_z_ohmm.length:0;S.scanIdx=n;return [a,b,c]}''')
+    ok('the key of the outside AI is never in a backup, and nothing is sent before the first reading', q == [False, True, 0], q)
     for l in ('en',):
         p.evaluate("l=>setLanguage(l)", l)
         for o in ("openModal('drill')", "openSettings('ai')"): p.evaluate(o); p.wait_for_timeout(600); t = p.inner_text('#modalBg'); ok(f'{l} {o}: one language', not any('\u0600' <= c <= '\u06ff' for c in t), [x for x in t.split('\n') if any('\u0600' <= c <= '\u06ff' for c in x)][:6])
