@@ -2388,7 +2388,7 @@ const B3 = (() => {
         </div>
         <div class="row fab-row" style="gap:6px;flex-wrap:nowrap;width:100%;align-items:center;justify-content:space-between;direction:rtl">
           <div class="fab-slot-r" style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-start">
-            <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none">💾 حفظ التصوير</button>
+            <button onclick="quickSaveAfterScan()" id="btnSaveAfterScan" data-i18n="saveScan" class="btn btn-green" style="display:none;flex-shrink:0">💾 حفظ التصوير</button>
             <div id="mcuSlotSerial" class="mono" dir="ltr" onclick="window._toggleMcuSerialHud && window._toggleMcuSerialHud()" title="السيريال برنت الحي — اضغط لفتح النافذة الكاملة" style="display:flex;flex-direction:column;justify-content:center;width:100%;max-width:260px;min-width:0;height:34px;padding:1px 6px;border-radius:7px;background:#020612;border:1px solid rgba(56,189,248,.42);color:#7dd3fc;font-size:9px;line-height:10.5px;overflow:hidden;cursor:pointer;text-align:left"><span style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Serial: waiting…</span></div>
           </div>
           <div class="fab-btns" style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap">
@@ -61874,7 +61874,7 @@ const L10N = (() => {
 // A row whose buttons need more than its width makes them smaller, so that none goes out of the screen: any size of icons or letters, any language, both looks (owner, 2027-01-01, 23:24). Checked by tests/row_fit.py
 const ROWFIT = (() => {
   const SEL = ['.ms-row', '#fieldActionBar .fab-row', '.hdr-row1', '#mapQuickBar']; let tm = 0;
-  const btns = e => [...e.querySelectorAll('.btn')].filter(b => b.offsetWidth && b.getClientRects().length), over = e => { const a = e.getBoundingClientRect(), L = btns(e).map(b => b.getBoundingClientRect()); return L.length ? Math.max(e.scrollWidth - e.clientWidth, a.left - Math.min(...L.map(r => r.left)), Math.max(...L.map(r => r.right)) - a.right) : 0; };
+  const btns = e => [...e.querySelectorAll('.btn')].filter(b => b.offsetWidth && b.getClientRects().length), over = e => { const a = e.getBoundingClientRect(), L = btns(e).map(b => b.getBoundingClientRect()); return L.length ? Math.max(e.scrollWidth - e.clientWidth, a.left - Math.min(...L.map(r => r.left)), Math.max(...L.map(r => r.right)) - a.right, ...[...L].sort((p, q) => p.left - q.left).map((r, i, A) => i && A[i - 1].bottom > r.top + 4 && r.bottom > A[i - 1].top + 4 ? A[i - 1].right - r.left : 0)) : 0; }; // also when one button stands on another: «حفظ التصوير» was half covered in the 2D look
   function run(){ tm = 0; for(const s of SEL) for(const e of document.querySelectorAll(s)){ if(!e.offsetWidth) continue; const P = e.style; P.removeProperty('--iz'); P.removeProperty('--fk'); if(innerWidth <= 1000) continue; let f = 1; for(let i = 0; i < 8; i++){ const o = over(e); if(o < 1.5) break; const w = btns(e).reduce((n, b) => n + b.getBoundingClientRect().width, 0); f *= Math.max(.7, Math.min(.985, 1 - o / w)); if(f < .5) break; P.setProperty('--iz', `calc(var(--izr,1)*${f.toFixed(3)})`); } } }
   const ask = () => { if(!tm) tm = setTimeout(run, 60); };
   const mo = new MutationObserver(M => { if(M.some(m => !(m.type === 'attributes' && m.attributeName === 'style' && SEL.some(s => m.target.matches(s))))) ask(); }), ro = new ResizeObserver(ask);
