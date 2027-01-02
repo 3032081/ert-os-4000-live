@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نموذج void-water — فراغ صخري مجوف ورطوبة مسامية</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b1019; color: #eef3fb; display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 12px; }
+  h1 { margin: 0; font-size: 1.15rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  button { background: #1a2436; color: #f3f7ff; border: 1px solid #3c4f73; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+  button.on { background: #d4a029; color: #09101a; border-color: #f3c95b; }
+  canvas { width: min(760px, 96vw); height: auto; border-radius: 12px; border: 1px solid #2b3a55; background: #070a10; cursor: grab; display: block; }
+  canvas:active { cursor: grabbing; }
+  .meta { font-size: 0.9rem; color: #b9c7df; max-width: 760px; text-align: center; line-height: 1.5; }
+  .metrics { font-family: ui-monospace, monospace; direction: ltr; background: #121a28; border: 1px solid #27344d; border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+  <h1>نموذج مستقل: فراغ صخري مجوف + لمعة رطوبة في مسام التربة (GLSL ES 3.00)</h1>
+  <div class="bar">
+    <button id="btnBefore" type="button">قبل (Before)</button>
+    <button id="btnAfter" type="button" class="on">بعد (After)</button>
+    <button id="btnBench" type="button">قياس زمن الرسم (30 إطارًا)</button>
+  </div>
+  <canvas id="glCanvas" width="760" height="440" aria-label="عرض ثلاثي الأبعاد للمقطع"></canvas>
+  <div class="metrics" id="metrics">Mode: after | Ready</div>
+  <p class="meta">
+    يسار الكتلة: شذوذ مقاومة عالية (فراغ مجوف بحواف صخرية). يمين الكتلة: شذوذ مقاومة منخفضة (لمعة رطوبة مسامية دون بركة صريحة).
+    لا تُكتب أسماء مواد على الرسم؛ اسحب بالفأرة لتدوير الكتلة. يعمل هذا النموذج محليًا بالكامل دون إنترنت.
+  </p>
+<script src="./void-water-shader.js"></script>
+<script>
+(function () {
+  const cv = document.getElementById('glCanvas');
+  const metricsEl = document.getElementById('metrics');
+  const btnBefore = document.getElementById('btnBefore');
+  const btnAfter = document.getElementById('btnAfter');
+  const btnBench = document.getElementById('btnBench');
+  const renderer = window.ERTVoidWater.createVoidWaterRenderer(cv);
+  let mode = 'after', ry = -0.22, rx = 0.28, drag = null;
+
+  function render() {
+    const t0 = performance.now();
+    renderer.draw(mode, { ry, rx, finish: true });
+    const dt = (performance.now() - t0).toFixed(2);
+    metricsEl.textContent = `Mode: ${mode} | Single frame: ${dt} ms | ry=${ry.toFixed(2)} rx=${rx.toFixed(2)}`;
+  }
+
+  function setMode(m) {
+    mode = m;
+    btnBefore.classList.toggle('on', m === 'before');
+    btnAfter.classList.toggle('on', m === 'after');
+    render();
+  }
+
+  btnBefore.addEventListener('click', () => setMode('before'));
+  btnAfter.addEventListener('click', () => setMode('after'));
+  btnBench.addEventListener('click', () => {
+    const b = renderer.benchmark('before', 30);
+    const a = renderer.benchmark('after', 30);
+    setMode(mode);
+    metricsEl.textContent = `Benchmark (30f) | Before: ${b.avgMs} ms/frame | After: ${a.avgMs} ms/frame`;
+  });
+
+  cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    ry += (e.clientX - drag.x) * 0.008;
+    rx = Math.max(0.05, Math.min(1.1, rx + (e.clientY - drag.y) * 0.006));
+    drag = { x: e.clientX, y: e.clientY };
+    render();
+  });
+  cv.addEventListener('pointerup', () => { drag = null; });
+
+  window.__VOID_WATER_DEMO__ = { setMode, render, benchmark: (v, n) => renderer.benchmark(v, n) };
+  render();
+})();
+</script>
+</body>
+</html>
