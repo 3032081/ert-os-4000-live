@@ -10,6 +10,7 @@ const CORE_URLS = [
   './icon.svg',
   './manuals/icons3d.js',
   './manuals/help-bubbles.js',
+  './manuals/lang-more.js',
   './manuals/book-operation.js',
   './manuals/book-academic-arrays.js',
   './manuals/book-software-catalogs.js',
