@@ -47,6 +47,8 @@ jobs:
           if (-not $p2.WaitForExit(90000)) { $p2.Kill(); throw "Launch 2 timed out" }
           if ($p2.ExitCode -ne 0) { throw "Launch 2 exited with code $($p2.ExitCode)" }
           if (-not (Test-Path $env:ERT_SMOKE_SHOT)) { throw "Launch 2 screenshot not created" }
+      - name: Generate SHA256SUMS.txt and VERSION.txt
+        run: node apps/windows/scripts/write-checksums.mjs apps/windows/dist
       - name: Upload Windows EXE & Screenshots
         uses: actions/upload-artifact@v4
         if: always()
@@ -54,6 +56,8 @@ jobs:
           name: ert-os-4000-windows-exe
           path: |
             apps/windows/dist/*.exe
+            apps/windows/dist/SHA256SUMS.txt
+            apps/windows/dist/VERSION.txt
             apps/windows/dist/session-launch1.png
             apps/windows/dist/session-launch2.png
           retention-days: 14

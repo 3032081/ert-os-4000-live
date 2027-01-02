@@ -5,7 +5,8 @@
   "main": "main.js",
   "scripts": {
     "prepare-www": "node ../shared/copy-app.mjs www",
-    "pack": "electron-builder --win nsis portable"
+    "pack": "electron-builder --win nsis portable --x64 --ia32",
+    "checksums": "node scripts/write-checksums.mjs dist"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -27,9 +28,31 @@
     "win": {
       "icon": "icon.ico",
       "target": [
-        "nsis",
-        "portable"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
       ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "ERT-OS-4000-Setup-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "ERT-OS-4000-Portable-${version}-${arch}.${ext}"
     }
   }
 }

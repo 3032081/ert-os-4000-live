@@ -414,3 +414,28 @@ test('W5: OS power actions require app origin, idle saved state, and confirmatio
     ]
   );
 });
+
+test('W6: x64 & ia32 Windows targets use package.json version only and write SHA256SUMS.txt', async (t) => {
+  const { createHash } = await import('node:crypto');
+  const pkg = JSON.parse(readFileSync(join(apps, 'windows/package.json'), 'utf8'));
+  assert.match(pkg.scripts.pack, /--x64/);
+  assert.match(pkg.scripts.pack, /--ia32/);
+  assert.equal(pkg.build.buildVersion, undefined, 'no duplicate buildVersion field allowed');
+  assert.match(pkg.build.nsis.artifactName, /\$\{version\}/);
+  assert.match(pkg.build.portable.artifactName, /\$\{version\}/);
+  assert.ok(!pkg.build.nsis.artifactName.includes(pkg.version));
+  assert.ok(!pkg.build.portable.artifactName.includes(pkg.version));
+
+  const dir = mkdtempSync(join(tmpdir(), 'ert-w6-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'a-x64.exe'), 'alpha-binary');
+  writeFileSync(join(dir, 'b-ia32.exe'), 'beta-binary');
+  execFileSync(process.execPath, [join(apps, 'windows/scripts/write-checksums.mjs'), dir]);
+  const sums = readFileSync(join(dir, 'SHA256SUMS.txt'), 'utf8').trim().split('\n');
+  const ver = readFileSync(join(dir, 'VERSION.txt'), 'utf8').trim();
+  assert.equal(ver, pkg.version);
+  assert.deepEqual(sums, [
+    `${createHash('sha256').update('alpha-binary').digest('hex')}  a-x64.exe`,
+    `${createHash('sha256').update('beta-binary').digest('hex')}  b-ia32.exe`
+  ]);
+});
