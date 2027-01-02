@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); bad = []
 def ok(name, good, info=''):
     print(('ok   ' if good else 'FAIL ') + name, '' if good else info)
     if not good: bad.append(name)
-POS = "(()=>{const o={};document.querySelectorAll('.ms-row>.btn,.fab-btns>.btn').forEach((e,i)=>{const r=e.getBoundingClientRect();if(r.width)o[e.id||i]=[r.left+r.width/2,r.top]});return o})()"
+POS = "(()=>{const o={};document.querySelectorAll('.ms-row>.btn,.fab-btns>.btn').forEach((e,i)=>{const r=e.getBoundingClientRect();if(r.width&&getComputedStyle(e).visibility!=='hidden')o[e.id||i]=[r.left+r.width/2,r.top]});return o})()"
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for w, look, lang in ((1536, '3d', 'ar'), (1366, '3d', 'en'), (1366, '2d', 'ar')):
