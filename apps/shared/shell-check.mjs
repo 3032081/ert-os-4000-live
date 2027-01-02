@@ -261,3 +261,53 @@ test('W2: Windows Location Service runs only after explicit user action from app
   assert.equal(s.execCalls.length, 1);
   assert.equal(s.execCalls[0].cmd, 'powershell.exe');
 });
+
+test('W3: single instance, min 1280x720, F11/Esc fullscreen, and save-before-quit', async () => {
+  // When lock denied -> quits immediately without creating BrowserWindow
+  const denied = await bootWindowsShell({ singleInstanceLock: false });
+  assert.equal(denied.appState.quitCalled, 1);
+  assert.equal(denied.winState.opts, null);
+
+  let savedCount = 0;
+  let modalOpen = false;
+  const s = await bootWindowsShell({
+    executeJavaScript: async (expr) => {
+      if (expr.includes('saveLastSession')) { savedCount++; return true; }
+      if (expr.includes('#modalBg.open')) return modalOpen;
+      return {};
+    }
+  });
+  assert.equal(s.winState.opts.minWidth, 1280);
+  assert.equal(s.winState.opts.minHeight, 720);
+
+  // second-instance restores minimized window and focuses it
+  s.winState.minimized = true;
+  s.app.emit('second-instance');
+  assert.equal(s.winState.minimized, false);
+  assert.equal(s.winState.restored, 1);
+  assert.equal(s.winState.focused, 1);
+
+  // F11 toggles fullscreen on & off
+  s.contents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'F11' });
+  assert.equal(s.winState.fullScreen, true);
+  // Esc keeps fullscreen while a modal is open
+  modalOpen = true;
+  s.contents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'Escape' });
+  await new Promise(r => setTimeout(r, 15));
+  assert.equal(s.winState.fullScreen, true);
+  // Esc exits fullscreen when no modal is open
+  modalOpen = false;
+  s.contents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'Escape' });
+  await new Promise(r => setTimeout(r, 15));
+  assert.equal(s.winState.fullScreen, false);
+
+  // quit IPC saves before quitting (and refuses foreign origin)
+  const quitHandler = s.ipcHandlers.get('ert-quit-app');
+  const bad = await quitHandler({ senderFrame: { url: 'https://evil.example/' } });
+  assert.equal(bad.ok, false);
+  assert.equal(savedCount, 0);
+  const ok = await quitHandler({ senderFrame: { url: 'http://127.0.0.1:4312/index.html' } });
+  assert.equal(ok.ok, true);
+  assert.equal(savedCount, 1);
+  assert.equal(s.appState.quitCalled, 1);
+});

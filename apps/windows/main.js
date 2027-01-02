@@ -196,11 +196,65 @@ async function createWindow() {
     }
   });
 
+  let allowClose = false;
+  async function saveBeforeQuit() {
+    if (!mainWin || (typeof mainWin.isDestroyed === 'function' && mainWin.isDestroyed())) return;
+    if (!mainWin.webContents || typeof mainWin.webContents.executeJavaScript !== 'function') return;
+    const call = mainWin.webContents.executeJavaScript(
+      "(() => { try { if (typeof saveLastSession === 'function') { saveLastSession(); return true; } } catch (_) {} return false; })()"
+    ).catch(() => false);
+    const guard = new Promise(r => setTimeout(() => r(false), 1500));
+    await Promise.race([call, guard]);
+  }
+
+  if (!isTestRun && typeof mainWin.on === 'function') {
+    mainWin.on('close', (event) => {
+      if (allowClose) return;
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      allowClose = true;
+      saveBeforeQuit().finally(() => {
+        if (mainWin && (!mainWin.isDestroyed || !mainWin.isDestroyed()) && typeof mainWin.close === 'function') {
+          mainWin.close();
+        }
+      });
+    });
+  }
+
+  if (!isTestRun && mainWin.webContents && typeof mainWin.webContents.on === 'function') {
+    mainWin.webContents.on('before-input-event', (event, input) => {
+      if (!input || input.type !== 'keyDown') return;
+      if (input.key === 'F11' && typeof mainWin.setFullScreen === 'function') {
+        event.preventDefault();
+        mainWin.setFullScreen(!mainWin.isFullScreen());
+        return;
+      }
+      if (input.key === 'Escape' && ((mainWin.isFullScreen && mainWin.isFullScreen()) || (mainWin.isKiosk && mainWin.isKiosk()))) {
+        mainWin.webContents.executeJavaScript(
+          "!!document.querySelector('#modalBg.open,#oskPanel.show,#aiSearchModal.show,#sndPanel:not([hidden])')"
+        ).then((hasModal) => {
+          if (!hasModal && mainWin && (!mainWin.isDestroyed || !mainWin.isDestroyed())) {
+            if (mainWin.isKiosk && mainWin.isKiosk()) mainWin.setKiosk(false);
+            if (mainWin.isFullScreen && mainWin.isFullScreen()) mainWin.setFullScreen(false);
+          }
+        }).catch(() => {});
+      }
+    });
+  }
+
   if (ipcMain && typeof ipcMain.handle === 'function') {
     const senderAllowed = (event) => {
       const url = (event && event.senderFrame && event.senderFrame.url) || (event && event.sender && typeof event.sender.getURL === 'function' ? event.sender.getURL() : '');
       return isAppUrl(url);
     };
+    ipcMain.removeHandler?.('ert-quit-app');
+    ipcMain.handle('ert-quit-app', async (event) => {
+      if (!senderAllowed(event)) return { ok: false, error: 'Denied: non-app origin.' };
+      await saveBeforeQuit();
+      allowClose = true;
+      try { if (staticSrv) staticSrv.close(); } catch (_) {}
+      if (typeof app.quit === 'function') app.quit();
+      return { ok: true };
+    });
     ipcMain.removeHandler?.('ert-get-location');
     ipcMain.handle('ert-get-location', async (event, opts) => {
       if (!senderAllowed(event)) {
@@ -332,11 +386,29 @@ async function createWindow() {
   }
 }
 
-app.whenReady().then(() => createWindow().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
-  app.quit();
-}));
+const isTestEnv = process.env.ERT_SESSION_TEST === '1' || process.env.ERT_SESSION_TEST === '2' || process.env.ERT_SMOKE_TEST === '1';
+let singleLockOk = true;
+if (!isTestEnv && typeof app.requestSingleInstanceLock === 'function') {
+  singleLockOk = app.requestSingleInstanceLock();
+  if (!singleLockOk) {
+    if (typeof app.quit === 'function') app.quit();
+  } else {
+    app.on('second-instance', () => {
+      if (mainWin && (!mainWin.isDestroyed || !mainWin.isDestroyed())) {
+        if (typeof mainWin.isMinimized === 'function' && mainWin.isMinimized()) mainWin.restore();
+        if (typeof mainWin.focus === 'function') mainWin.focus();
+      }
+    });
+  }
+}
+
+if (singleLockOk) {
+  app.whenReady().then(() => createWindow().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+    app.quit();
+  }));
+}
 app.on('window-all-closed', () => {
   if (staticSrv) staticSrv.close();
   app.quit();
