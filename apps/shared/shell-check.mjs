@@ -464,3 +464,35 @@ test('W8: merged install guide, read-only COM checker, and ERT_DESKTOP API spec 
   }
 });
 
+test('A1: Android immersive fullscreen and hardware acceleration preserve keyboard, back button, and file picker', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'ert-a1-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const src = join(cwd, 'android/app/src/main');
+  mkdirSync(src, { recursive: true });
+  writeFileSync(join(src, 'AndroidManifest.xml'), '<manifest><application android:label="ERT"></application></manifest>');
+  const runOnce = () => {
+    execFileSync(process.execPath, [join(apps, 'android/scripts/configure-android.mjs')], { cwd });
+    return {
+      manifest: readFileSync(join(src, 'AndroidManifest.xml'), 'utf8'),
+      java: readFileSync(join(src, 'java/com/ert4000/mobile/MainActivity.java'), 'utf8')
+    };
+  };
+  const first = runOnce();
+  const second = runOnce();
+  assert.equal(second.manifest, first.manifest, 'manifest patch must be idempotent');
+  assert.equal(second.java, first.java, 'MainActivity generation must be idempotent');
+
+  assert.match(first.manifest, /<application\b[^>]*android:hardwareAccelerated="true"/);
+  assert.match(first.java, /WindowInsetsController/);
+  assert.match(first.java, /BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE/);
+  assert.match(first.java, /SOFT_INPUT_ADJUST_RESIZE/);
+  assert.match(first.java, /LAYER_TYPE_HARDWARE/);
+  assert.match(first.java, /setDomStorageEnabled\(true\)/);
+  assert.match(first.java, /setDatabaseEnabled\(true\)/);
+  assert.match(first.java, /OnBackPressedCallback/);
+  assert.match(first.java, /setGeolocationEnabled\(true\)/);
+  assert.doesNotMatch(first.java, /FLAG_LAYOUT_NO_LIMITS/, 'FLAG_LAYOUT_NO_LIMITS breaks soft keyboard adjustResize');
+  assert.doesNotMatch(first.java, /setWebChromeClient\s*\(/, 'must keep Capacitor WebChromeClient for file picker');
+});
+
+
