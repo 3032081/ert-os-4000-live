@@ -1,4 +1,4 @@
-# The three buttons over the drawing (square, slope, screen): at the far left edge where nothing stands in that corner, all as wide as the longest words of them (owner, 2027-01-02, 12:15)
+# The three buttons over the drawing (square, slope, screen): at the far left edge all as wide as the longest words of them (owner, 2027-01-02, 12:15)
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 bad = []
@@ -12,9 +12,10 @@ with sync_playwright() as pw:
                 p.evaluate(f"LOOK.set('{look}'); setLanguage('{lang}')")
                 for s in ('black', 'ground', 'map'):
                     p.evaluate(f"setScreen('{s}')"); p.wait_for_timeout(450)
-                    r = p.evaluate("[...document.querySelectorAll('#mapQuickBar button')].map(e => { const q = e.getBoundingClientRect(); return [q.left, q.width, e.scrollWidth - e.clientWidth]; })"); W = [q[1] for q in r]; good = max(W) - min(W) < 1.5 and max(q[2] for q in r) < 2 and (min(q[0] for q in r) < 16 or s == 'map' and lang == 'ar')
+                    r = p.evaluate("[...document.querySelectorAll('#mapQuickBar button')].map(e => { const q = e.getBoundingClientRect(); return [q.left, q.width, e.scrollWidth - e.clientWidth]; })"); W = [q[1] for q in r]; good = max(W) - min(W) < 1.5 and max(q[2] for q in r) < 2 and min(q[0] for q in r) < 16
                     print('ok  ' if good else 'FAIL', w, look, lang, s, '' if good else r)
                     if not good: bad.append((w, look, lang, s))
+        p.evaluate("setLanguage('ar'); setScreen('map')"); p.wait_for_timeout(700); a = p.evaluate("[document.querySelector('.g-ctrls').getBoundingClientRect().top, mapQuickBar.getBoundingClientRect().bottom]"); print('map buttons under the row', a); bad += [] if a[0] > a[1] - 2 else [('map buttons', w, a)]
         p.close()
     b.close()
 print('failed:', bad or 'none'); raise SystemExit(bool(bad))

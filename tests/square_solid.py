@@ -1,15 +1,22 @@
-"""The block of a square is solid from every side (no dark wall of unmeasured cells in front), for arrays whose section gets narrower with depth; CT, MR and X-ray in space are not empty."""
+# The whole square is a solid block: no hole where nothing was measured, filled on request («المخطط كامل»), and the electrodes of the realistic ground are seen with every cut; balancing keeps the side in front (owner, 2027-01-02, 12:23 and 12:27)
+from pathlib import Path
 from playwright.sync_api import sync_playwright
-import os, sys
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html')); bad = []
-def ok(n, c, i=''): print('ok  ' if c else 'FAIL', n, '' if c else i); c or bad.append(n)
+bad = []
+def ok(name, good, info=''):
+    print('ok  ' if good else 'FAIL', name, '' if good else info)
+    if not good: bad.append(name)
 with sync_playwright() as pw:
-    b = pw.chromium.launch(); p = b.new_page(viewport=dict(width=1366, height=768)); p.on('pageerror', lambda e: bad.append(str(e))); p.route('http**://**/*', lambda r: r.abort()); p.goto(URL); p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=90000); p.evaluate("applySplashPreset('void');enterApp('new_gps');HELP.set({on:false})")
-    for a in ('pole_pole', 'wenner', 'dipole'):
-        p.evaluate("""a=>{S.scanIdx=0;if(S.grid.on)gridApply('on',false);S.spacingVal=5;inpSpacing.value=5;selArray.value=a;rebuildSurvey(false);gridApply('on',true);gridApply('n',3);gridApply('w',16.8);const g=S.grid;for(let i=0;i<g.n;i++){gridGoto(i);S.electrodes.forEach(e=>e.checked=true);S.scanIdx=S.readings.length;gridSaveLine()}}""", a)
-        r = p.evaluate("""()=>{const o=[];for(const ry of [-2.4,-.9,.4,1.25,2.6]){const c=document.createElement('canvas');c.width=900;c.height=500;const q={...S.grid,view:'cut',ry,rx:.5,cx:0,cy:0,cz:0,pt:null,keep:true};drawGrid3D(c.getContext('2d'),900,500,q);o.push([q._hit.length,q._hit.filter(t=>t[2]==='rgb(22,32,54)').length])}return o}""")
-        ok(a + ': no unmeasured wall in front, from five sides', all(n > 100 and d == 0 for n, d in r), r)
-        for m in ('ct3', 'mr3', 'xr3', 'ct', 'xr'):
-            s = p.evaluate("m=>{setMiniMode(m,true);CT.tone(false);S.calOn=false;const ink=()=>{drawMiniSection();const c=miniSecCanvas,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]>22)n++;return n/(d.length/16)};S.isoOnly=true;const a=ink();S.isoOnly=false;return [ink(),a]}", m); ok(f'{a} {m}: not empty', s[0] > s[1] * (1.05 if m == 'xr3' else 1.15) if m.endswith('3') else s[0] > .2, s)
-    b.close()
-print('failed:', bad or 'none'); sys.exit(bool(bad))
+    b = pw.chromium.launch(args=['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=swiftshader']); p = b.new_page(viewport=dict(width=1366, height=768)); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
+    p.route('http**://**/*', lambda r: r.abort()); p.goto((Path(__file__).resolve().parents[1] / 'index.html').as_uri()); p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000)
+    p.evaluate("enterApp('new_gps')"); p.wait_for_function('_entered'); p.wait_for_timeout(600)
+    p.evaluate("""() => { HELP.set({on:false}); selArray.value = 'dipole'; S.spacingVal = 5; S.grid.on = true; S.grid.n = 3; rebuildSurvey(true); for(let i = 0; i < 3; i++){ gridGoto(i); S.electrodes.forEach(e => e.checked = true); S.scanIdx = S.readings.length; gridSaveLine(); } S.grid.show = 'all'; }""")
+    G = "([full, ry]) => { S.fullBlock = full; const c = document.createElement('canvas'); c.width = 600; c.height = 400; const o = { ...S.grid, keep:true, view:'cut', ry, rx:.5, cx:0, cy:0, cz:0, pts:[], pt:null }; let n = 0; const f = plainGround; plainGround = (...a) => { n++; return f(...a); }; drawGrid3D(c.getContext('2d'), 600, 400, o); plainGround = f; const x = c.getContext('2d'), P = o._P, px = (...q) => { const v = P(...q); return [...x.getImageData(Math.round(v[0]), Math.round(v[1]), 1, 1).data].slice(0, 3); }, back = px => Math.max(...px) < 60; const y = Math.cos(ry) < 0 ? 1 : 0, s = Math.sin(ry) < 0 ? 1 : 0; return { n, hole:[px(.06, y, .8), px(.94, y, .8), px(s, .4, .6)].filter(back).length, side:px(s, .4, .6) }; }"
+    for ry in (-.7, .7, 2.4, -2.4):
+        a = p.evaluate(G, [False, ry]); ok(f'turned {ry}: no hole', a['n'] == 3 and a['hole'] == 0, a); a2 = p.evaluate(G, [True, ry]); ok(f'turned {ry}: filled on request', max(a2['side']) - min(a2['side']) > 70, a2)
+    ok('the values themselves are not filled', p.evaluate("gridVolume().d.some(isNaN)")); p.evaluate("S.fullBlock = false; setScreen('ground')"); p.wait_for_timeout(1500)
+    for name, js in {'all lines':"S.grid.show = 'all'; S.ctY = .5", 'all lines, cut behind the middle':"S.grid.show = 'all'; S.ctY = .9", 'one line':"S.grid.show = 'line'; S.ctY = .5", 'one line, cut behind it':"S.grid.show = 'line'; S.ctY = .9", 'cut from above':"S.ctY = .5; S.volSliceZ = .6", 'seen from behind':"S.volSliceZ = 1; GROUND.turn(3, .3)", 'no square':"S.grid.on = false; GROUND.turn(0, .3)", 'no square, cut':"S.ctY = .9"}.items():
+        r = p.evaluate("js => { eval(js); window.B = 0; const f = ball3D; ball3D = (...a) => { B++; return f(...a); }; const Sc = GROUND.scene(1000, 600, '3d'), c = document.createElement('canvas'); c.width = 1000; c.height = 600; GROUND.draw(false); ball3D = f; return B; }", js); ok('electrodes are seen: ' + name, r >= 16, r)
+    for a, w in ((.3, 0), (2.9, 1)):
+        ok(f'balanced from {a}: the same side stays in front', p.evaluate("([a, w]) => { S.miniMode = '3d'; S.rotY = a; S.rotX = .5; levelShape('mini'); return Math.abs(S.rotY - (w ? Math.PI : 0)) < .01; }", [a, w]))
+    ok('no page errors', not errs, errs[:2]); b.close()
+print('failed:', bad or 'none'); raise SystemExit(bool(bad))

@@ -779,6 +779,8 @@ const SCR = (() => {
   @container (max-height:345px){.g-ctrls{zoom:.84}}
   @container (max-height:290px){.g-ctrls{zoom:.7}}
   @container (max-height:245px){.g-ctrls{zoom:.56}}
+  /* Arabic: the row of three buttons stands over the map buttons at the left edge, so the names of the map stand beside them and not above */
+  @media(min-width:701px){ html[dir=rtl] .g-ctrls{flex-direction:row;align-items:flex-start} html[dir=rtl] .g-ctrls-head{align-items:flex-start} html[dir=rtl] .g-ctrls{zoom:var(--gcz,1)} }
   .splash-card{zoom:var(--ui-splash,1)}
   /* Computer screens that are not tall: the same opening card, scaled to be seen whole */
   @media(min-width:701px) and (max-height:920px){.splash-card{zoom:.88}}
@@ -1041,7 +1043,7 @@ const SCR = (() => {
   #topHdr .b3:is(.b3,#b3_ #b3_){--o:31px;font-size:calc(10.5px*var(--fk,1))!important;gap:3px!important;padding:0 6px!important}
   #topHdr .hdr-acts{gap:7px}
   #mapQuickBar .b3:is(.b3,#b3_ #b3_){--o:29px}
-  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0}} @media(min-width:701px){html[dir=rtl] body:not(.map-off) .float-top{left:138px} #mapQuickBar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content} #mapQuickBar{gap:5px} #mapQuickBar .btn{padding-inline:6px;justify-content:center}} /* the buttons of the map stand in that corner */
+  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0}} @media(min-width:701px){#mapQuickBar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content} #mapQuickBar{gap:5px} #mapQuickBar .btn{padding-inline:6px;justify-content:center}} /* the buttons of the map stand below it in that corner */
   #btnCloseApp,#btnWinPower,#btnCloseSplash{border-radius:50%!important;border:0!important;background:radial-gradient(ellipse 40% 22% at 50% 16%,rgba(255,255,255,.8),rgba(255,255,255,.1) 80%,transparent),radial-gradient(circle at 35% 26%,#fff 0,#fca5a5 14%,#dc2626 58%,#5c0f0f 100%)!important;box-shadow:0 4px 7px rgba(0,0,0,.6),0 2px 0 #5c0f0f,inset 0 -4px 6px rgba(0,0,0,.35)!important}
   .g-ctrls-cols .g-col>.g-btn{border-radius:50%;border:0;background:radial-gradient(ellipse 34% 12% at 50% 9%,rgba(255,255,255,.75),transparent),radial-gradient(circle at 42% 34%,#4f7fd0 0,#1d4794 38%,#123069 64%,#040b1f 100%);box-shadow:0 6px 9px rgba(0,0,0,.6),0 3px 0 #020617,inset 0 -4px 7px rgba(0,0,0,.4)}
   .g-ctrls-cols .g-col>.g-btn-gm{background:radial-gradient(circle at 35% 24%,#fff 0,#fff 34%,#dbe4ee 66%,#94a3b8 100%)!important;box-shadow:0 6px 9px rgba(0,0,0,.6),0 3px 0 #64748b,inset 0 -4px 6px rgba(15,23,42,.24),inset 0 2px 1px #fff}
@@ -1254,7 +1256,7 @@ const SCR = (() => {
   :root .card:is(.gold,.sky,.purp,.red,.green):not(.rep-page *){--k:#0a2250;background:linear-gradient(165deg,#24508a99 0%,#133060 34%,#0c1c3a 100%)!important;border-color:#6b8fce!important;box-shadow:0 6px 0 var(--k),0 13px 20px rgba(0,0,0,.55),inset 0 2px 1px rgba(255,255,255,.28),inset 0 -5px 9px rgba(0,0,0,.38)!important}
 </style>
 <style id="css2d" media="not all">
-  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0} html[dir=rtl] body:not(.map-off) .float-top{left:138px} #mapQuickBar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content} #mapQuickBar{gap:5px} #mapQuickBar .btn{padding-inline:6px;justify-content:center}} /* the buttons of the map stand in that corner */
+  @media(min-width:701px){.float-top{flex-wrap:nowrap} #mapQuickBar{flex:none} .float-top .pill-bar{flex:0 1 auto;min-width:0} #mapQuickBar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content} #mapQuickBar{gap:5px} #mapQuickBar .btn{padding-inline:6px;justify-content:center}} /* the buttons of the map stand below it in that corner */
   .gwp.cp-collapsed .cube-side-hd{background:#0b1a3a;border:1.5px solid #d4af37;border-radius:8px;box-shadow:0 3px 9px rgba(0,0,0,.55)}
   @media(max-width:1400px) and (min-width:701px){#ms-level{font-size:0!important;padding-inline:5px!important;min-width:28px} #ms-level::before{content:'⟺';font-size:15px}} /* no room for its word in the flat row */
   @media(min-width:1001px) and (max-width:1560px){.ms-row{gap:3px!important} .ms-row>.btn{padding-inline:4px!important;font-size:10.8px!important;letter-spacing:-.1px} .ms-row>.btn[data-opt]{padding-inline-end:19px!important} .ms-row>.btn[data-opt]::after{inset-inline-end:2px;width:15px;height:15px}} /* the whole row in view on a laptop */
@@ -5522,8 +5524,15 @@ function gridTargets(){
 }
 
 // ---- 3D drawing on a plain 2D canvas, so it works without WebGL ----
+// «المخطط كامل» for the whole square: a place without readings takes the nearest measured one at its depth, else the one above it. For the drawing only, never for the targets, the report or a file
+function gridFull(V){
+  if(V.full) return V.full; const d = V.d.slice(), { nx, ny, nz } = V;
+  for(let j = 0; j < ny; j++) for(let k = 0; k < nz; k++){ const b = (j * nz + k) * nx, have = []; for(let i = 0; i < nx; i++) if(!isNaN(V.d[b + i])) have.push(i);
+    for(let i = 0; i < nx; i++) if(isNaN(d[b + i])) d[b + i] = have.length ? V.d[b + have.reduce((p, q) => Math.abs(q - i) < Math.abs(p - i) ? q : p)] : k ? d[b - nx + i] : NaN; }
+  return V.full = { ...V, d, full:null, at:(i, j, k) => d[(j * nz + k) * nx + i] };
+}
 function drawGrid3D(ctx, W, H, o){
-  const V = gridVolume(); if(!o.at){ ctx.fillStyle = S.colorPal === 'ert4k' ? '#00193f' : '#060c18'; ctx.fillRect(0, 0, W, H); } if(!V) return; // o.at: standing on the map
+  const V0 = gridVolume(), V = V0 && S.fullBlock && o.view === 'cut' && o.full !== false ? gridFull(V0) : V0, solid = o.view === 'cut'; if(!o.at){ ctx.fillStyle = S.colorPal === 'ert4k' ? '#00193f' : '#060c18'; ctx.fillRect(0, 0, W, H); } if(!V) return; // o.at: standing on the map
   const { nx, ny, nz } = V, m = Math.max(V.L, V.W), bx = V.L/m, by = V.W/m, ex = Math.max(1, .42*m/V.D), bz = V.D/m*ex;
   const sr = Math.sin(o.ry), cr = Math.cos(o.ry), sp = Math.sin(o.rx), cp = Math.cos(o.rx);
   const R = Math.hypot(bx, by), sc = Math.min(W * .86 / R, H * (o.small ? .94 : .8) / (R * sp + bz * cp));
@@ -5538,11 +5547,11 @@ function drawGrid3D(ctx, W, H, o){
   const faceZ = (z, k, x0, x1, y0, y1, al) => { for(let i = x0; i < x1; i++) for(let j = y0; j < y1; j++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,j/ny,z],[(i+1)/nx,j/ny,z],[(i+1)/nx,(j+1)/ny,z],[i/nx,(j+1)/ny,z], col(V.at(i,j,k)), al); };
   const wire = (x0, x1, y0, y1, z0, c) => { ctx.strokeStyle = c; ctx.lineWidth = 1; [[0,0],[1,0],[1,1],[0,1]].forEach((q, n, A) => { const r = A[(n+1)%4], e = (a, b) => { const p = P(...a), s = P(...b); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(s[0],s[1]); ctx.stroke(); };
     const X = v => x0 + v*(x1-x0), Y = v => y0 + v*(y1-y0); e([X(q[0]),Y(q[1]),z0],[X(r[0]),Y(r[1]),z0]); e([X(q[0]),Y(q[1]),1],[X(r[0]),Y(r[1]),1]); e([X(q[0]),Y(q[1]),z0],[X(q[0]),Y(q[1]),1]); }); };
-  if(o.at && o.view === 'cut'){ const A = [lx/nx, hx/nx, ly/ny, hy/ny, iz/nz], x = sr < 0 ? A[1] : A[0], y = cr < 0 ? A[3] : A[2], f = (sh, ...q) => plainGround(ctx, q.map(v => { const p = P(...v); return { x:p[0], y:p[1] }; }), sh); // a raised piece is solid: unmeasured ground is plain
+  if(solid){ const A = [lx/nx, hx/nx, ly/ny, hy/ny, iz/nz], x = sr < 0 ? A[1] : A[0], y = cr < 0 ? A[3] : A[2], f = (sh, ...q) => plainGround(ctx, q.map(v => { const p = P(...v); return { x:p[0], y:p[1] }; }), sh); // the piece is solid everywhere: unmeasured ground is plain, never a hole (owner, 2027-01-02, 12:23)
     f(.62, [x,A[2],A[4]], [x,A[3],A[4]], [x,A[3],1], [x,A[2],1]); f(.85, [A[0],y,A[4]], [A[1],y,A[4]], [A[1],y,1], [A[0],y,1]); f(.95, [A[0],A[2],A[4]], [A[1],A[2],A[4]], [A[1],A[3],A[4]], [A[0],A[3],A[4]]); }
   if(o.view === 'cut'){ // solid block, cropped by the sliders: only the faces turned to the viewer
     // the body ends where the measuring ends: a place that no reading reached is left out, and the face behind it is drawn. Before, it stood in front as a dark wall and the block looked hollow (owner, 2027-01-02, 00:31)
-    const in1 = (i, j, k) => i >= lx && i < hx && j >= ly && j < hy && k >= iz && k < nz && (o.at || !isNaN(V.at(i,j,k))), di = sr < 0 ? 1 : -1, dj = cr < 0 ? 1 : -1, dark = (v, f) => f === 1 ? col(v) : `rgb(${ertColorRgb(10**v).map(q => q * f | 0).join()})`;
+    const in1 = (i, j, k) => i >= lx && i < hx && j >= ly && j < hy && k >= iz && k < nz, di = sr < 0 ? 1 : -1, dj = cr < 0 ? 1 : -1, dark = (v, f) => f === 1 ? col(v) : `rgb(${ertColorRgb(10**v).map(q => q * f | 0).join()})`;
     for(let j = ly; j < hy; j++) for(let k = iz; k < nz; k++) for(let i = lx; i < hx; i++){ const v = V.at(i,j,k); if(isNaN(v)) continue; const X = i/nx, Y = j/ny, Z = k/nz, X1 = (i+1)/nx, Y1 = (j+1)/ny, Z1 = (k+1)/nz;
       if(!in1(i,j,k-1)) quad([X,Y,Z],[X1,Y,Z],[X1,Y1,Z],[X,Y1,Z], dark(v, 1)); if(!in1(i+di,j,k)){ const x = di > 0 ? X1 : X; quad([x,Y,Z],[x,Y1,Z],[x,Y1,Z1],[x,Y,Z1], dark(v, .8)); } if(!in1(i,j+dj,k)){ const y = dj > 0 ? Y1 : Y; quad([X,y,Z],[X1,y,Z],[X1,y,Z1],[X,y,Z1], dark(v, .92)); } }
   } else if(o.view === 'slices'){ const cell = (v, n) => Math.min(n-1, Math.floor(v*n)), i = cell(o.cx, nx), j = cell(o.cy, ny), k = cell(o.cz, nz); // the same cells as gridPtInfo and the three sections
@@ -5560,6 +5569,10 @@ function drawGrid3D(ctx, W, H, o){
   Q.sort((a, b) => b[0] - a[0]).forEach(([, p, f, al]) => { ctx.globalAlpha = al; ctx.fillStyle = ctx.strokeStyle = f; ctx.lineWidth = .7; ctx.beginPath(); p.forEach((q, n) => n ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); });
   if(o === S.grid || o.keep){ o._hit = Q; o._P = P; }
   ctx.globalAlpha = 1; if(o.view === 'cut') wire(lx/nx, hx/nx, ly/ny, hy/ny, iz/nz, 'rgba(254,240,138,.75)');
+  if(V !== V0){ // where the readings end, on the long side turned to the eye
+    const y = cr < 0 ? hy/ny : ly/ny, j = cr < 0 ? hy - 1 : ly, E = []; for(let k = iz; k < nz; k++){ let a = -1, b = -1; for(let i = lx; i < hx; i++) if(!isNaN(V0.at(i, j, k))){ if(a < 0) a = i; b = i + 1; } if(a >= 0) E.push([a/nx, b/nx, k/nz, (k+1)/nz]); }
+    const L = [...E.flatMap(e => [[e[1], e[2]], [e[1], e[3]]]), ...E.flatMap(e => [[e[0], e[2]], [e[0], e[3]]]).reverse()]; if(L.length){ ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); L.forEach((q, n) => { const p = P(q[0], y, q[1]); n ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); ctx.restore(); }
+    if(!o.at){ ctx.save(); ctx.font = 'bold 11px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'right'; ctx.fillText(FULL_NOTE, W - 10, H - 10); ctx.restore(); } }
   // Survey lines on the surface
   const g = S.grid, y0 = P(-.05,0,0), y1 = P(-.05,1,0), st = o.small ? Math.max(1, Math.ceil(13 * (g.n-1) / Math.hypot(y1[0]-y0[0], y1[1]-y0[1]))) : g.n > 17 ? 4 : g.n > 9 ? 2 : 1; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.textAlign = 'center';
   for(let i = 0; i < g.n; i++){ const y = i/(g.n-1), a = P(0,y,0), b = P(1,y,0); ctx.strokeStyle = g.lines[i] ? 'rgba(134,239,172,.85)' : 'rgba(148,163,184,.4)'; ctx.setLineDash(g.lines[i] ? [] : [4,4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
@@ -5581,7 +5594,7 @@ function gridRender(){
   if(r.width < 10) return; c.width = r.width*k; c.height = r.height*k; const x = c.getContext('2d'); x.setTransform(k,0,0,k,0,0); drawGrid3D(x, r.width, r.height, S.grid);
   const V = S.grid.vol, T = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v.toFixed(1)+'m'; }; if(V){ T('gX', S.grid.cx*V.L); T('gY', S.grid.cy*V.W); T('gZ', S.grid.cz*V.D); }
 }
-function gridShot(view, w = 860, h = 460){ const c = document.createElement('canvas'); c.width = w; c.height = h; drawGrid3D(c.getContext('2d'), w, h, { ...S.grid, view, ry:-.7, rx:.52, ...gridCutAt(view), pt:null }); return c.toDataURL('image/png'); }
+function gridShot(view, w = 860, h = 460){ const c = document.createElement('canvas'); c.width = w; c.height = h; drawGrid3D(c.getContext('2d'), w, h, { ...S.grid, view, full:false, ry:-.7, rx:.52, ...gridCutAt(view), pt:null }); return c.toDataURL('image/png'); }
 // Opening position of the cuts: straight through the largest target
 function gridCutAt(view){ const V = gridVolume(), T = V && gridTargets()[0], y = T ? T.y/V.W : .5; return view === 'slices' ? { cx:T ? T.x/V.L : .5, cy:y, cz:T ? T.z/V.D : .4 } : { cx:0, cy:Math.min(.9, y), cz:0 }; }
 function gridSliders(){ ['cx','cy','cz'].forEach(k => { const e = document.getElementById('gs_'+k); if(e) e.value = Math.round(S.grid[k]*100); }); }
@@ -7437,7 +7450,7 @@ function drawMiniSection(){
   syncCubePanelFit();
   const ib = document.getElementById('ms-iso'); if(ib) ib.classList.toggle('on', S.isoOnly); if(!S.isoOnly) isoNote.key = '';
   { const a = document.getElementById('ms-all'); if(a){ a.style.display = S.grid.on && gridDone() + gridFinished() > 1 ? '' : 'none'; a.classList.toggle('on', gridWhole()); } }
-  { const f = document.getElementById('ms-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = gridWhole() ? 'none' : ''; } } // a whole square is drawn full already
+  { const f = document.getElementById('ms-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = ''; } }
   const cb = document.getElementById('ms-cal'); if(cb) cb.classList.toggle('on', S.calOn);
   updateCalReadout();
   const c = document.getElementById('miniSecCanvas');
@@ -7520,11 +7533,11 @@ const FULL_NOTE = 'خارج الخط المتقطع: تقدير بلا قراء�
 
 function levelShape(w){
   const m = w === 'mini' ? S.miniMode : w === 'tomo' ? S.tomoMode : '3d'; if(w !== 'grid' && m !== '3d' && !/3$/.test(m || '')){ setStatus('⟺ المقطع متوازن دائمًا. الزر يعمل في الأشكال المجسمة.'); return; }
-  const now = w === 'grid' ? [S.grid.ry, S.grid.rx] : m === '3d' ? [S.rotY, S.rotX] : CT.turn(), front = Math.abs(Math.sin(now[0])) < .02 && Math.cos(now[0]) > 0 && now[1] < .2, [ry, rx] = front ? [-.62, .5] : [0, .12];
+  const now = w === 'grid' ? [S.grid.ry, S.grid.rx] : m === '3d' ? [S.rotY, S.rotX] : CT.turn(), s0 = Math.cos(now[0]) < 0 ? Math.PI : 0, front = Math.abs(Math.sin(now[0])) < .02 && now[1] < .2, [ry, rx] = front ? [s0 - .62, .5] : [s0, .12]; // it only straightens: the side he looks at stays in front (owner, 2027-01-02, 12:27)
   if(w === 'grid'){ S.grid.ry = ry; S.grid.rx = rx; gridRender(); } else if(m === '3d'){ S.rotY = ry; S.rotX = rx; } else CT.turnTo(ry, rx);
   if(w !== 'grid'){ drawMiniSection(); if(S.openModalId === 'tomo') drawTomoCanvas(); } setStatus(front ? '⟺ الشكل من الركن' : '⟺ الشكل متوازن من الأمام');
 }
-function toggleFullBlock(){ S.fullBlock = !S.fullBlock; drawTomoCanvas(); drawMiniSection(); refreshTomoViews(); saveLastSession(); }
+function toggleFullBlock(){ S.fullBlock = !S.fullBlock; drawTomoCanvas(); drawMiniSection(); if(gridWhole()) drawGeoDepthOverlay(); refreshTomoViews(); saveLastSession(); }
 function shapeAt(zN, T = drawShape()){
   const n = T.length;
   let i = 1; while(i < n - 1 && T[i][0] < zN) i++;
@@ -8803,7 +8816,7 @@ function drawTomoCanvas(){
   clearTimeout(drawTomoCanvas.t); drawTomoCanvas.t = setTimeout(drawMiniSection, 180); // the section and the map follow what is changed in the studio
   const ib = document.getElementById('tm-iso'); if(ib) ib.classList.toggle('on', S.isoOnly);
   { const a = document.getElementById('tm-all'); if(a){ a.style.display = S.grid.on && gridDone() + gridFinished() > 1 ? '' : 'none'; a.classList.toggle('on', gridWhole()); } }
-  { const f = document.getElementById('tm-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = gridWhole() ? 'none' : ''; } } // a whole square is drawn full already
+  { const f = document.getElementById('tm-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = ''; } }
   if(VIEW.flat(S.tomoMode)) CT.draw(c, true, S.tomoMode); else if(VIEW.space(S.tomoMode)) CT.draw3(c, true, S.tomoMode); else if(S.tomoMode === '3d') draw3DOn(c, true); else draw2DSectionOn(c, true);
 }
 
@@ -18616,9 +18629,9 @@ void main(){ vec2 s=gl_FragCoord.xy/uR,k=(s*2.-1.)*uS; vec3 o,d; if(uOrt>.5){ o=
     k.lo[1] = 1 - clamp(S.volSliceY ?? 1, .15, 1); k.hi[0] = clamp(S.volSliceX ?? 1, .15, 1); k.lo[2] = (1 - clamp(S.volSliceZ ?? 1, .2, 1)) * tall; const yc = clamp(S.ctY ?? (whole ? S.grid.cur / Math.max(1, S.grid.n - 1) : .5), 0, 1), top = H > 280 && LOOK.is3() ? 74 : 46, pad = flat ? { l:58, r:16, t:H > 280 ? (LOOK.is3() ? 136 : 112) : 40, b:H > 280 ? 58 : 26 } : null;
     let B, E, F, X, Up, sx, sy, front = 1;
     if(flat){ const w = Math.max(60, W - pad.l - pad.r), h = Math.max(40, H - pad.t - pad.b), z = h / w * 2 / tall; const m = 1.6; B = [m, .42, z * m]; F = [0, 1, 0]; X = [1, 0, 0]; Up = [0, 0, 1]; sx = W / w * m; sy = H / h * z * tall / 2 * m; E = [(W / 2 - pad.l - w / 2) / w * 2 * m, -4, -(H / 2 - pad.t) / h * z * tall * m]; k.lo[1] = Math.max(k.lo[1], Math.min(.985, yc)); if(zoom > 1){ sx /= zoom; sy /= zoom; E[0] += fx; } }
-    else { const bz = .84 / Math.max(1, tall * .72); const bx = clamp(W / H * .74, 1, 2.2); B = [bx, clamp(whole ? WM / Lm * bx : .46, .32, bx), bz]; const c = Math.cos(rx), s = Math.sin(rx); F = [Math.sin(ry) * c, Math.cos(ry) * c, -s]; X = [Math.cos(ry), -Math.sin(ry), 0]; Up = [X[1] * F[2] - X[2] * F[1], X[2] * F[0] - X[0] * F[2], X[0] * F[1] - X[1] * F[0]]; front = F[1] >= 0 ? 1 : -1; sy = .34; sx = sy * W / H;
+    else { const bz = .84 / Math.max(1, tall * .72); const bx = clamp(W / H * .74, 1, 2.2); B = [bx, clamp(whole ? WM / Lm * bx : .46, .32, bx), bz]; const c = Math.cos(rx), s = Math.sin(rx); F = [Math.sin(ry) * c, Math.cos(ry) * c, -s]; X = [Math.cos(ry), -Math.sin(ry), 0]; Up = [X[1] * F[2] - X[2] * F[1], X[2] * F[0] - X[0] * F[2], X[0] * F[1] - X[1] * F[0]]; front = F[1] >= 0 ? 1 : -1; sy = .17; sx = sy * W / H;
       if(front < 0){ k.lo[1] = 0; k.hi[1] = clamp(S.volSliceY ?? 1, .15, 1); } if(C.cut === 'line'){ const m = whole ? .55 : .95; if(front > 0) k.lo[1] = Math.max(k.lo[1], Math.min(m, yc)); else k.hi[1] = Math.min(k.hi[1], Math.max(1 - m, yc)); } // of a square at least half of the block stays
-      const mid = [0, (k.lo[1] + k.hi[1] - 1) * B[1], -B[2] * tall / 2], hiV = 1 - 2 * (top + 38) / H, loV = -1 + 92 / H, vc = (hiV + loV) / 2, eye = d => mid.map((v, j) => v - F[j] * d - Up[j] * vc * sy * d); let a = 1.5, b = 30; for(let i = 0; i < 22; i++){ const d = (a + b) / 2, M = eye(d); // the block stands in the middle of the place between the buttons and the lower edge
+      const mid = [0, (k.lo[1] + k.hi[1] - 1) * B[1], -B[2] * tall / 2], hiV = 1 - 2 * (top + (H > 260 ? 56 : 38)) / H, loV = -1 + 92 / H, vc = (hiV + loV) / 2, eye = d => mid.map((v, j) => v - F[j] * d - Up[j] * vc * sy * d); let a = 1.5, b = 60; for(let i = 0; i < 24; i++){ const d = (a + b) / 2, M = eye(d); // the block stands in the middle of the place between the buttons and the lower edge
       let okk = true; for(let n = 0; n < 8; n++){ const p = [n & 1 ? B[0] : -B[0], ((n & 2 ? k.hi[1] : k.lo[1]) - .5) * 2 * B[1], n & 4 ? -B[2] * tall : .09], r = p.map((v, j) => v - M[j]), f = r[0] * F[0] + r[1] * F[1] + r[2] * F[2], u = (r[0] * X[0] + r[1] * X[1]) / f / sx, v = (r[0] * Up[0] + r[1] * Up[1] + r[2] * Up[2]) / f / sy; if(f < .1 || Math.abs(u) > 1 - 90 / W || v > hiV || v < loV) okk = false; } if(okk) b = d; else a = d; } const d = b / zoom; E = eye(d); }
     const notch = !flat && C.cut === 'corner', cX = S.flipLR ? 1 - S.calX : S.calX, drop = (u, y = yc) => P ? (P.max - P.at(S.flipLR ? 1 - u : u, y)) / zE : 0;
     const w3 = q => [(q[0] - .5) * 2 * B[0], (q[1] - .5) * 2 * B[1], -q[2] * B[2]], proj = q => { const p = w3(q), r = p.map((v, j) => v - E[j]), dt = A => r[0] * A[0] + r[1] * A[1] + r[2] * A[2], f = flat ? 1 : dt(F); return { x:(dt(X) / f / sx + 1) * W / 2, y:(1 - dt(Up) / f / sy) * H / 2, f }; };
@@ -18656,9 +18669,9 @@ void main(){ vec2 s=gl_FragCoord.xy/uR,k=(s*2.-1.)*uS; vec3 o,d; if(uOrt>.5){ o=
       const ue = flat || proj([0, yF, 0]).x < proj([k.hi[0], yF, 0]).x ? 0 : k.hi[0], c = proj([ue, yF, drop(ue, yF)]), d = proj([ue, yF, drop(ue, yF) + 1]), R = metreScale(zE, Math.hypot(d.x - c.x, d.y - c.y), paper ? 32 : 22); R.ticks.concat(zE).forEach(v => { const z = drop(ue, yF) + v / zE; if(z < k.lo[2] - 1e-6) return; const n = R.nums.includes(v), p = tick([ue, yF, z], [ue + (ue ? .05 : -.05), yF, z], n); if(n && v) say(num(v, zE), p[0] - (ue ? 0 : 5), p[1], fs); });
       if(!flat && uS !== null && WM > 0){ const e = proj([uS, 0, k.hi[2]]), g = proj([uS, 1, k.hi[2]]), Y = metreScale(WM, Math.hypot(g.x - e.x, g.y - e.y), 34); Y.ticks.concat(WM).forEach(v => { const y = v / WM; if(y < k.lo[1] - 1e-6 || y > k.hi[1] + 1e-6) return; const n = Y.nums.includes(v), p = tick([uS, y, k.hi[2]], [uS + (uS ? .09 : -.09), y, k.hi[2] + .05], n); if(n && v) say(num(v, WM), p[0], p[1], fs); }); } }
     // electrodes on their stakes, on every line of a square; the four in use and the current between A and B
-    const now = LINK.sel() || (before() && !S.scanning ? null : liveReading()), rows = whole ? Array.from({ length:S.grid.n }, (_, i) => i / Math.max(1, S.grid.n - 1)) : [flat ? yF : .5], N = S.count, far = []; if(front < 0) rows.reverse(); rows.forEach(y => { if(y < k.lo[1] - .02 || y > k.hi[1] + .02) return; const P = []; for(let i = 0; i < N; i++){ const u = fl(i / Math.max(1, N - 1)); if(u <= k.hi[0] + 1e-6){ const Y = clamp(y, k.lo[1], k.hi[1]), q = [u, Y, zTop(u, Y)]; if(!Sc.inNot(q)) P.push([proj(q), i + 1]); } } if(k.lo[2] > drop(0) + .01) return; far.unshift([y, P]); });
+    const now = LINK.sel() || (before() && !S.scanning ? null : liveReading()), rows = whole ? Array.from({ length:S.grid.n }, (_, i) => i / Math.max(1, S.grid.n - 1)) : [flat ? yF : .5], N = S.count, far = []; if(front < 0) rows.reverse(); const seen = y => y >= k.lo[1] - .02 && y <= k.hi[1] + .02, vis = rows.filter(seen), cur0 = whole ? S.grid.cur / Math.max(1, S.grid.n - 1) : rows[0], named = vis.some(y => Math.abs(y - cur0) < 1e-6) || !vis.length ? cur0 : vis[0]; (vis.length ? vis : [cur0]).forEach(y => { /* a cut never takes the electrodes away: the line that is left, or the line itself at the edge of the cut (owner, 2027-01-02, 12:27) */ const P = []; for(let i = 0; i < N; i++){ const u = fl(i / Math.max(1, N - 1)); if(u <= k.hi[0] + 1e-6){ const Y = clamp(y, k.lo[1], k.hi[1]), q = [u, Y, zTop(u, Y)]; if(!Sc.inNot(q)) P.push([proj(q), i + 1]); } } far.unshift([y, P]); });
     far.forEach(([y, P]) => { if(P.length < 2) return; const step = Math.hypot(P[1][0].x - P[0][0].x, P[1][0].y - P[0][0].y), r = clamp(step * .17, 1.6, paper ? 7 : 5.5), up = r * 2.6; x.strokeStyle = '#111827'; x.lineWidth = Math.max(1.4, r * .55); x.beginPath(); P.forEach(([p], i) => { const Y = p.y - up; if(!i) x.moveTo(p.x, Y); else { const a = P[i - 1][0]; x.quadraticCurveTo((a.x + p.x) / 2, (a.y + p.y) / 2 - up + Math.min(7, step * .12), p.x, Y); } }); x.stroke();
-      const main = !whole || Math.abs(y - S.grid.cur / Math.max(1, S.grid.n - 1)) < 1e-6; P.forEach(([p, n]) => { const c = main && now ? n === now.a || n === now.b ? '#ef4444' : n === now.m || n === now.n ? '#38bdf8' : '#e5b93c' : '#e5b93c'; if(main) dots.els.push([p.x, p.y - up, n - 1]); if(r > 2.2) stake3D(x, p.x, p.y - up + 1, r, up + r); ball3D(x, p.x, p.y - up, r, c); if(main && step > 15 && !(now && (S.scanning || LINK.sel()) && [now.a, now.b, now.m, now.n].includes(n)) && (n === 1 || n === N || n % (step > 26 ? 1 : 4) === 0)) say(String(n), p.x, p.y - up - r - 4, paper ? 13 : 10.5); });
+      const main = !whole || Math.abs(y - S.grid.cur / Math.max(1, S.grid.n - 1)) < 1e-6; P.forEach(([p, n]) => { const c = main && now ? n === now.a || n === now.b ? '#ef4444' : n === now.m || n === now.n ? '#38bdf8' : '#e5b93c' : '#e5b93c'; if(main) dots.els.push([p.x, p.y - up, n - 1]); if(r > 2.2) stake3D(x, p.x, p.y - up + 1, r, up + r); ball3D(x, p.x, p.y - up, r, c); if(Math.abs(y - named) < 1e-6 && step > 15 && !(now && (S.scanning || LINK.sel()) && [now.a, now.b, now.m, now.n].includes(n)) && (n === 1 || n === N || n % (step > 26 ? 1 : 4) === 0)) say(String(n), p.x, p.y - up - r - 4, paper ? 13 : 10.5); });
       if(main && P[0][1] === 1 && window.REMOTE){ let n = 0; REMOTE.list().forEach(q => { const R = REMOTE.side(q), e = R ? P[P.length - 1] : P[0]; if(R && e[1] !== N) return; const o = P[R ? P.length - 2 : 1][0], dx = Math.sign(e[0].x - o.x) || (R ? 1 : -1), k = n && !R ? 1 : 0; if(!R) n++; const px = clamp(e[0].x + dx * 46, 34, W - 34), py = Math.max(70, e[0].y - up - 30 - k * 52), rr = paper ? 10 : 8.5; REMOTE.draw(x, e[0].x, e[0].y - up, px, py, q, rr, (t, a, b) => say(t, a, b, paper ? 15 : 13), now && S.scanning && (q.c === 'B' ? now.b === 0 : now.n === 0)); if(now && S.scanning && !paper && !quiet && q.c === 'B' && now.b === 0 && now.a){ const ax = e[0].x + (px - e[0].x) * .36, ay = e[0].y - up + (py - e[0].y + up) * .36; x.save(); x.translate(ax, ay); x.rotate(Math.atan2(py - e[0].y + up, px - e[0].x)); x.fillStyle = '#ef4444'; x.strokeStyle = '#fff'; x.lineWidth = 1; x.beginPath(); x.moveTo(8, 0); x.lineTo(-6, 6); x.lineTo(-6, -6); x.closePath(); x.fill(); x.stroke(); x.restore(); } /* the current of A ends at the far B; nothing flows to N, it only measures */ say(REMOTE.label(q), px, py + rr + 13, paper ? 14 : 12, 'center', '#fde047'); dots.far.push([px, py, q]); }); }
       // The current in red, the colour of A and B; the voltage in blue, the colour of M and N. Both paths are calculated over the section (FIELD)
       if(!S.scanning) quiet = false; const lines = S.scanning && !paper && !quiet; // only while the survey runs, never in a result or report, and a press on a place takes them away until the next start (owner, 2027-01-02, 02:03)
@@ -18747,7 +18760,7 @@ void main(){ vec2 s=gl_FragCoord.xy/uR,k=(s*2.-1.)*uS; vec3 o,d; if(uOrt>.5){ o=
   // what the picture shows at this place: the soil of its layer, or the chosen material of a body
   function made(x, z, rho){ const Y = layers(); if(isOddRho(rho, z)) return ['الجسم المعروض', (rho >= 900 ? HI : LO)[rho >= 900 ? hi() : lo()], '#fde047']; if(!Y || !Y.K || C.shape !== 'real') return ['التربة المعروضة', SOIL[soil().key].n, '#e7c58f']; return ['التربة المعروضة', SOIL[Y.K[clamp(Math.floor((layerAt(x, z) - Y.a) / Y.st), 0, Y.n - 1)].k].n, '#e7c58f']; }
   function enter(){ bind(); fill(); sync(); dockSync(); if(C.top) window._TOPO?.wantPhoto?.(); touch(); }
-  return { ready, page, tell, C, mats:() => [hi(), lo()], keep:save, SOIL, SHAPE, SYS, set, slice, reset, fromMap, layers, layerAt, inLayer:(x, z) => { const v = volume(), k = clamp(z * NZ | 0, 0, NZ - 1); return !!v.open[k * NX + clamp(x * NX | 0, 0, NX - 1)] || !!v.lay[k] && !isOddRho(shownRho(x, z), z); }, panel, sync, range, photo, enter, touch, moving, draw, shot, soil, why, volume, scene, mode:() => set('mode', C.mode === '3d' ? '2d' : '3d'), lines:() => { S.calOn = !S.calOn; updateCalReadout(); drawMiniSection(); sync(); touch(); }, on, works:() => start(), turn:(a, b) => { ry = a; rx = b; moving(); }, level:() => { if(C.mode !== '3d'){ zoom = 1; fx = 0; moving(); setStatus('⟺ الشكل متوازن من الأمام'); return; } const f = Math.abs(ry) < .02 && rx < .2; zoom = 1; fx = 0; ry = f ? -.42 : 0; rx = f ? .36 : .12; moving(); setStatus(f ? '⟺ الشكل من الركن' : '⟺ الشكل متوازن من الأمام'); }, state:() => ({ ry, rx, zoom, q, G, hov, job, perPt, fence:!!fence, busy, size:cv ? [cv.width, cv.height] : null }) };
+  return { ready, page, tell, C, mats:() => [hi(), lo()], keep:save, SOIL, SHAPE, SYS, set, slice, reset, fromMap, layers, layerAt, inLayer:(x, z) => { const v = volume(), k = clamp(z * NZ | 0, 0, NZ - 1); return !!v.open[k * NX + clamp(x * NX | 0, 0, NX - 1)] || !!v.lay[k] && !isOddRho(shownRho(x, z), z); }, panel, sync, range, photo, enter, touch, moving, draw, shot, soil, why, volume, scene, mode:() => set('mode', C.mode === '3d' ? '2d' : '3d'), lines:() => { S.calOn = !S.calOn; updateCalReadout(); drawMiniSection(); sync(); touch(); }, on, works:() => start(), turn:(a, b) => { ry = a; rx = b; moving(); }, level:() => { if(C.mode !== '3d'){ zoom = 1; fx = 0; moving(); setStatus('⟺ الشكل متوازن من الأمام'); return; } const s0 = Math.cos(ry) < 0 ? Math.PI : 0, f = Math.abs(Math.sin(ry)) < .02 && rx < .2; zoom = 1; fx = 0; ry = s0 + (f ? -.42 : 0); rx = f ? .36 : .12; moving(); setStatus(f ? '⟺ الشكل من الركن' : '⟺ الشكل متوازن من الأمام'); }, state:() => ({ ry, rx, zoom, q, G, hov, job, perPt, fence:!!fence, busy, size:cv ? [cv.width, cv.height] : null }) };
 })();
 window.GROUND = GROUND;
 
@@ -61862,6 +61875,12 @@ const ROWFIT = (() => {
 })();
 // ================= BUTTONS THAT STAY IN THEIR PLACE =================
 // A button whose word changes keeps the width of its longest word, so that nothing beside it moves (owner, 2027-01-01). A button with a new word needs it here; checked by tests/hold.py
+// The map buttons fill the place under the row of three buttons at the same edge, smaller only when it is too low for them
+(() => {
+  const g = document.querySelector('.g-ctrls'), q = document.getElementById('mapQuickBar'), m = document.getElementById('map'); if(!g || !q || !m) return; let t = 0;
+  const fit = () => { t = 0; if(!g.offsetHeight || innerWidth < 701 || document.documentElement.dir !== 'rtl') return; const z = +getComputedStyle(g).zoom || 1, a = m.getBoundingClientRect(), b = q.getBoundingClientRect(), h = g.getBoundingClientRect().height / z, k = 1, v = Math.max(.5, Math.min(1, (a.bottom - b.bottom - 14 * k) / h)).toFixed(3); if(Math.abs(v - (parseFloat(g.style.getPropertyValue('--gcz')) || 1)) > .012) g.style.setProperty('--gcz', v); }, soon = () => { if(!t) t = requestAnimationFrame(fit); };
+  const o = new ResizeObserver(soon); [m, q, g].forEach(e => o.observe(e)); new MutationObserver(soon).observe(document.documentElement, { attributes:true, attributeFilter:['dir', 'lang', 'class'] }); new MutationObserver(soon).observe(document.body, { attributes:true, attributeFilter:['class'] }); soon();
+})();
 const HOLD = (() => {
   const words = {
     'ms-mode-tog':() => Object.values(MODE_WORD), 'ms-size-tog':() => ['⏶ توسيع الشكل', '⚖️ 50/50', '⏷ توسيع الخريطة'],
