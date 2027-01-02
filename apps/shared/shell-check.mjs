@@ -353,3 +353,64 @@ test('W4: auto-start and kiosk mode are OFF by default and emergency shortcut ex
   assert.equal(s.winState.fullScreen, false);
   assert.equal(JSON.parse(savedRaw).kioskMode, false);
 });
+
+test('W5: OS power actions require app origin, idle saved state, and confirmation (mocked commands only)', async () => {
+  let pageState = { scanning: false, unsaved: false };
+  let confirmReply = 0;
+  const s = await bootWindowsShell({
+    platform: 'win32',
+    dialogResponse: () => ({ response: confirmReply }),
+    executeJavaScript: async (expr) => {
+      if (expr.includes('S.scanning')) return pageState;
+      return true;
+    }
+  });
+  const power = s.ipcHandlers.get('ert-power');
+  const localEv = { senderFrame: { url: 'http://127.0.0.1:4312/index.html' } };
+  const badEv = { senderFrame: { url: 'https://evil.example/' } };
+
+  // Foreign origin denied
+  assert.equal((await power(badEv, 'shutdown')).ok, false);
+  assert.equal(s.execCalls.length, 0);
+
+  // Blocked while scanning
+  pageState = { scanning: true, unsaved: false };
+  confirmReply = 1;
+  const rScan = await power(localEv, 'shutdown');
+  assert.equal(rScan.ok, false);
+  assert.equal(rScan.blocked, true);
+  assert.equal(rScan.reason, 'scan_active');
+  assert.equal(s.execCalls.length, 0);
+
+  // Blocked while unsaved
+  pageState = { scanning: false, unsaved: true };
+  const rUnsaved = await power(localEv, 'restart_pc');
+  assert.equal(rUnsaved.ok, false);
+  assert.equal(rUnsaved.blocked, true);
+  assert.equal(rUnsaved.reason, 'unsaved_work');
+  assert.equal(s.execCalls.length, 0);
+
+  // Cancelled when user declines confirmation dialog
+  pageState = { scanning: false, unsaved: false };
+  confirmReply = 0;
+  const rCancel = await power(localEv, 'shutdown');
+  assert.equal(rCancel.ok, false);
+  assert.equal(rCancel.cancelled, true);
+  assert.equal(s.execCalls.length, 0);
+
+  // Allowed after confirm + idle + saved (mocked execFile only)
+  confirmReply = 1;
+  assert.equal((await power(localEv, 'shutdown')).ok, true);
+  assert.equal((await power(localEv, 'restart_pc')).ok, true);
+  assert.equal((await power(localEv, 'sleep')).ok, true);
+  assert.equal((await power(localEv, 'lock')).ok, true);
+  assert.deepEqual(
+    s.execCalls.map(c => [c.cmd, ...Array.from(c.args)]),
+    [
+      ['shutdown', '/s', '/t', '0'],
+      ['shutdown', '/r', '/t', '0'],
+      ['rundll32.exe', 'powrprof.dll,SetSuspendState', '0,1,0'],
+      ['rundll32.exe', 'user32.dll,LockWorkStation']
+    ]
+  );
+});

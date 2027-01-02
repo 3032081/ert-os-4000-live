@@ -343,6 +343,93 @@ async function createWindow() {
         escapeShortcut: 'Ctrl+Shift+Alt+X'
       };
     });
+    ipcMain.removeHandler?.('ert-power');
+    ipcMain.handle('ert-power', async (event, action) => {
+      if (!senderAllowed(event)) return { ok: false, error: 'Denied: non-app origin.' };
+      const act = String(action || '').toLowerCase();
+      const POWER_LABELS = {
+        shutdown: 'إيقاف تشغيل الجهاز (Shut Down)',
+        restart_pc: 'إعادة تشغيل الجهاز (Restart PC)',
+        sleep: 'وضع السكون (Sleep)',
+        lock: 'قفل الشاشة (Lock)',
+        restart: 'إعادة تشغيل البرنامج (Restart App)',
+        quit: 'إغلاق البرنامج (Quit)',
+        exit_kiosk: 'الخروج من وضع Kiosk'
+      };
+      if (!Object.prototype.hasOwnProperty.call(POWER_LABELS, act)) {
+        return { ok: false, error: `Unknown power action: ${act}` };
+      }
+      if (act === 'exit_kiosk') {
+        desktopCfg.kioskMode = false;
+        desktopCfg.alwaysOnTop = false;
+        saveCfg(desktopCfg);
+        applyAutoStart(desktopCfg);
+        applyKiosk(desktopCfg);
+        return { ok: true, action: act };
+      }
+      // Block OS power/quit actions while a scan is active or work is unsaved
+      let guard = { scanning: false, unsaved: false };
+      if (mainWin && mainWin.webContents && typeof mainWin.webContents.executeJavaScript === 'function') {
+        try {
+          const st = await mainWin.webContents.executeJavaScript(
+            '({ scanning: Boolean(window.S && S.scanning), unsaved: Boolean(window.S && S.unsaved) })'
+          );
+          if (st && typeof st === 'object') guard = { scanning: Boolean(st.scanning), unsaved: Boolean(st.unsaved) };
+        } catch (_) {}
+      }
+      if (guard.scanning || guard.unsaved) {
+        return { ok: false, blocked: true, reason: guard.scanning ? 'scan_active' : 'unsaved_work' };
+      }
+      if (!dialog || typeof dialog.showMessageBox !== 'function') {
+        return { ok: false, error: 'Confirmation dialog unavailable.' };
+      }
+      const res = await dialog.showMessageBox(mainWin, {
+        type: 'warning',
+        title: 'تأكيد إجراء الطاقة / Confirm Power Action',
+        message: `هل تريد تنفيذ: ${POWER_LABELS[act]}؟`,
+        buttons: ['إلغاء / Cancel', 'تأكيد / Confirm'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true
+      });
+      if (!res || res.response !== 1) {
+        return { ok: false, cancelled: true, action: act };
+      }
+      if (act === 'quit') {
+        await saveBeforeQuit();
+        allowClose = true;
+        try { if (staticSrv) staticSrv.close(); } catch (_) {}
+        if (typeof app.quit === 'function') app.quit();
+        return { ok: true, action: act };
+      }
+      if (act === 'restart') {
+        await saveBeforeQuit();
+        allowClose = true;
+        try { if (staticSrv) staticSrv.close(); } catch (_) {}
+        if (typeof app.relaunch === 'function') app.relaunch({ args: desktopCfg.kioskMode ? ['--kiosk'] : [] });
+        if (typeof app.exit === 'function') app.exit(0);
+        return { ok: true, action: act };
+      }
+      if (process.platform !== 'win32') {
+        return { ok: false, unsupported: true, platform: process.platform, error: 'OS power commands require Windows.' };
+      }
+      const runCmd = (cmd, args) => new Promise((resolve) => {
+        if (typeof cp.execFile !== 'function') return resolve({ ok: false, error: 'execFile unavailable.' });
+        try {
+          cp.execFile(cmd, args, { windowsHide: true }, (err) => {
+            if (err) resolve({ ok: false, action: act, error: err.message });
+            else resolve({ ok: true, action: act, cmd, args });
+          });
+        } catch (e) {
+          resolve({ ok: false, action: act, error: String((e && e.message) || e) });
+        }
+      });
+      if (act === 'shutdown') return await runCmd('shutdown', ['/s', '/t', '0']);
+      if (act === 'restart_pc') return await runCmd('shutdown', ['/r', '/t', '0']);
+      if (act === 'sleep') return await runCmd('rundll32.exe', ['powrprof.dll,SetSuspendState', '0,1,0']);
+      if (act === 'lock') return await runCmd('rundll32.exe', ['user32.dll,LockWorkStation']);
+      return { ok: false, error: `Unknown power action: ${act}` };
+    });
     ipcMain.removeHandler?.('ert-quit-app');
     ipcMain.handle('ert-quit-app', async (event) => {
       if (!senderAllowed(event)) return { ok: false, error: 'Denied: non-app origin.' };
