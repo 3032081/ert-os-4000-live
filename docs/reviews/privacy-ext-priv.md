@@ -14,6 +14,10 @@
 
 المراجعة تغطي المسارات المذكورة ولا تضمن خلو جميع صيغ الملفات أو النسخ التي شاركها المستخدم سابقًا.
 
+## نتائج التصدير
+
+نجح tests/private_report.py في Chromium على بيانات تجريبية للخط والمربع. اختفى الموقع من الملفات التي اختبرها، وبقي اسم العميل في أسماء ملفات مثل ERT_Report_Client A.html. عند 19309 و19660 يفضّل اسم الملف اسم العميل، وعند 19312 يستخدم مسار المشاركة رقم الهاتف عند إدخاله. راجع أيضًا اسم الملف والمستلم قبل تسليم نسخة مجهولة الهوية.
+
 ## المصادر التي راجعتها
 
 - [index.html#L17706-L17715](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L17706-L17715)
@@ -21,3 +25,6 @@
 - [index.html#L14015-L14035](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L14015-L14035)
 - [index.html#L18389-L18403](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L18389-L18403)
 - [index.html#L18757-L18760](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L18757-L18760)
+- [اختبار التصدير](../../tests/private_report.py)
+- [المشاركة](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L19306-L19312)
+- [تسمية التقرير](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L19659-L19662)
