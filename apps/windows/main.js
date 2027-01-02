@@ -69,7 +69,7 @@ async function createWindow() {
     }
   };
   const openExternalLink = value => {
-    if (/^https?:\/\//i.test(value)) {
+    if (/^(?:https?:\/\/|mailto:|tel:)/i.test(value)) {
       shell.openExternal(value).catch(err => console.warn('External link failed', err.message));
     }
   };
