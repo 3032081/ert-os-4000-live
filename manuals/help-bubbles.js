@@ -153,6 +153,7 @@ window.ERT_HELP = {
     "#opModeNo": ["يبقى الوضع كما هو.", "Leaves the mode as it is."],
     "openSettings('opmode')": ["اختيار المحاكاة والتدريب، أو التشغيل الكامل بقراءات الجهاز المتصل.", "Choose simulation and training, or full operation with the readings of the connected instrument."],
     "openSettings('ctl')": ["كل أدوات المسح: العمق والأقطاب والمصفوفة والحقن وشكل الخط والقيم الافتراضية.", "All survey tools: depth, electrodes, array, injection, line shape and default values."],
+    "openSettings('ai')": ["الشبكة الذكية داخل البرنامج، والربط الاختياري بـ Claude أو ChatGPT بمفتاحك، وما تعلمه البرنامج من نتائج الحفر.", "The network inside the program, the optional link to Claude or ChatGPT with your own key, and what the program learnt from drilling results."],
     "openSettings('tools')": ["الملفات والتقرير والمنحنيات والمكتبة وباقي الأدوات.", "Files, report, curves, library and the other tools."],
     "openSettings('lang')": ["لغة البرنامج ونوع الخط وحجمه ووحدة المسافة.", "Program language, font, text size and distance unit."],
     "openSettings('maps')": ["نوع الخريطة وشفافيتها وGPS والدبابيس والخرائط بدون إنترنت.", "Map type and transparency, GPS, pins and offline maps."],
