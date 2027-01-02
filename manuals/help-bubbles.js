@@ -362,6 +362,7 @@ window.ERT_HELP = {
     "#aiAdvDepth": ["العمق الذي تتوقع وجود الهدف عنده.", "The depth where you expect the target."],
     "#aiAdvWidth": ["العرض التقريبي للهدف. الهدف الصغير يحتاج مسافة أقل بين الأقطاب.", "Rough width of the target. A small target needs closer electrodes."],
     "#aiAdvLen": ["طول الأرض التي تريد مسحها بالمتر. الأقصر من اللازم لا يصل إلى العمق، والأطول يُمسح على أكثر من خط متتابع. اتركه فارغًا ليحسبه البرنامج.", "Length of the ground to survey, in metres. Too short does not reach the depth, and a longer one is surveyed in several lines, one after the other. Leave it empty and the program works it out."],
+    "#inpAvailLen": ["طول الأرض المتاحة لفرد الأقطاب. البرنامج يقول هل العمق المطلوب متاح فيه. اتركه فارغًا إذا لم يكن له حد.", "Length of ground that is free for the electrodes. The program says whether the wanted depth is available in it. Leave it empty when there is no limit."],
     "#aiAdvSoil": ["طبيعة الأرض تؤثر على التلامس ومدة الحقن.", "The ground affects contact and pulse length."],
     "#aiAdvCount": ["عدد الأقطاب التي معك في الموقع.", "How many electrodes you have at the site."],
     "ERT_AI_VOICE.runAdvisorForm(": ["يحسب خطة مسح مناسبة لما كتبته، ويمكنك تطبيقها بضغطة.", "Works out a survey plan for what you typed. You can apply it with one press."],
@@ -10352,5 +10353,7 @@ Object.assign(ERT_HELP.keys, {
   "gpsPaired": ["يتصل بجهاز GPS بلوتوث عادي بعد إقرانه من إعدادات ويندوز.", "Connects to a classic Bluetooth GPS receiver after it is paired in the Windows settings."],
   "noConn": ["وضع التشغيل الكامل يحتاج جهازًا متصلًا. افتح الاتصالات لتوصيله، أو ارجع إلى المحاكاة للتدريب.", "Full operation needs a connected device. Open Communications to connect it, or go back to the simulation to practise."],
   "minBlock": ["يفتح كتاب المصفوفات عند جدول أصغر كتلة تبدأ تظهر بوضعك الحالي: الطول والعرض والارتفاع والحجم لكل عمق، مع رسم ومقارنة بين المصفوفات.", "Opens the arrays book at the table of the smallest block that starts to show with the present setting: length, width, height and volume for every depth, with a drawing and a comparison of the arrays."],
+  "availFit": ["يجعل طول الخط على قدر العمق، ولا يتعدى الطول المتاح الذي كتبته.", "Makes the line as long as the depth needs, and never longer than the free length you wrote."],
+  "availArr": ["مصفوفة أخرى تصل إلى العمق المطلوب في الطول المتاح. بعضها يحتاج إلى قطب بعيد.", "Another array that reaches the wanted depth within the free length. Some of them need a remote electrode."],
   "ctSys": ["أنظمة عرض مثل أجهزة الأشعة الحقيقية: AI يضبط التباين ويحدد الجسم، وPET يلون مكان الهدف، والنوافذ تُظهر الفراغ أو الطبقات أو المياه. الشكل فقط يتغير، والقياس مقاومة كهربية.", "Display systems like those of real scanners: AI sets the contrast and outlines the body, PET colours the place of the target, and the windows show voids, layers or water. Only the look changes; what is measured is resistivity."],
   "gpsKinds": ["جدول بأنواع أجهزة GPS المعروفة وطريقة توصيل كل نوع.", "A table of the known kinds of GPS receivers and how to connect each kind."] });
