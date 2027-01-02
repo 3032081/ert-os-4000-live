@@ -27,6 +27,11 @@ with sync_playwright() as pw:
     do("S.grid.on = true; S.grid.n = 5; rebuildSurvey(true); for(let i = 0; i < 5; i++){ gridGoto(i); S.electrodes.forEach(e => e.checked = true); S.scanIdx = S.readings.length; gridSaveLine(); }" + LOOK % 60, 500)
     N = "() => { let n = 0; const f = drawGrid3D; drawGrid3D = (...a) => { n++; return f(...a); }; drawGeoDepthOverlay(); drawGrid3D = f; return [n, !!gridWhole()]; }"
     p.evaluate("S.grid.show = 'all'; drawAllMapLayers()"); p.wait_for_timeout(300); a = p.evaluate(N); ok('square: the whole block stands on the map', a == [1, True], a)
+    F = "() => { const c = geoDepthCanvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for(let i = 3; i < d.length; i += 16) if(d[i] > 200) n++; return [drawGeoDepthOverlay.hit?.length || 0, n, S.grid.cur]; }"
+    for name, js, pitch in (('flat map', "S.ugStyle = '3d'", 0), ('2D on the tilted map', "S.ugStyle = '2d'", 60)):
+        do("S.grid.show = 'all'; " + js + ";" + LOOK % pitch); q = p.evaluate(F); ok(name + ': the section of every line stands there', q[0] == 5 * 240 and q[1] > 2000, q); p.screenshot(path=f'/tmp/pv/m{pitch}.png')
+        r = p.evaluate("() => { const H = drawGeoDepthOverlay.hit, h = H[H.length - 130], m = h[1].reduce((a, v) => [a[0] + v[0] / 4, a[1] + v[1] / 4], [0, 0]); LINK.onMap({ point:{ x:m[0], y:m[1] } }); return [S.calX - h[4][0], S.calZ - h[4][2], S.grid.cur - h[4][1] * 4, gridWhole()]; }"); ok(name + ': a press takes its place and line', max(map(abs, r[:3])) < .01 and r[3], r)
+    do("S.ugStyle = '3d'; S.grid.show = 'all';" + LOOK % 60); p.screenshot(path='/tmp/pv/m3.png')
     p.evaluate("gridShowLine(2)"); p.wait_for_timeout(300); a = p.evaluate(N); ok('square: one line alone when it is chosen', a == [0, False] and max(p.evaluate(INFO)['lift']) < -30, a)
     ok('no page errors', not errs, errs[:2]); b.close()
 print('failed:', bad or 'none'); raise SystemExit(bool(bad))

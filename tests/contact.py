@@ -87,7 +87,7 @@ async def main():
                 await pg.evaluate("S.scanIdx=0;Object.assign(S.grid,{on:true,n:4,gap:5});gridInvalidate();gridGoto(0)")
                 for line in (0, 1):
                     await pg.evaluate("S.simSpeed=999;startSurveyScan()")
-                    await pg.wait_for_function("gridFinished()", timeout=30000)
+                    await pg.wait_for_function("!S.scanning && !!S.grid.lines[S.grid.cur]", timeout=30000)
                     await untick(line + 1)
                     await pg.evaluate("closeModal(true);gridSaveLine()")
                 L = "S.grid.lines.map(l=>l?l.filter(d=>!d.active).map(d=>d.seq):0)"

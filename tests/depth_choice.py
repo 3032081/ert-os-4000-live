@@ -1,0 +1,20 @@
+# Greatest depth of the electrodes in the ground, offered beside the chosen depth in the page of the soil (owner, 2027-01-02, 15:18)
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+bad = []
+def ok(name, good, info=''):
+    print('ok  ' if good else 'FAIL', name, '' if good else info)
+    if not good: bad.append(name)
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); p = b.new_page(viewport=dict(width=1280, height=720)); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.route('http**://**/*', lambda r: r.abort())
+    p.goto((Path(__file__).resolve().parents[1] / 'index.html').as_uri()); p.wait_for_function("getComputedStyle(document.getElementById('splashActions')).display!='none'", timeout=60000); p.evaluate("enterApp('new_gps')"); p.wait_for_function('_entered'); p.evaluate("() => { HELP.set({on:false}); window._soilTest = true; selArray.value = 'dipole'; S.spacingVal = 5; S.targetDepthM = 10; rebuildSurvey(true); S.electrodes.forEach(e => { e.rc = 1; e.checked = false; }); openModal('soil'); }")
+    ok('before the check it asks for the check', p.evaluate("!document.querySelector('.so-dk') && !!document.querySelector('.so-d [onclick*=recheck]')"))
+    A = "(() => { const D = BASE.deepest(); return [D.n, D.f, D.l, D.max && D.max.m, D.own && D.own.m, D.max && D.max.k]; })()"
+    p.evaluate("S.electrodes.forEach(e => e.checked = true); BASE.show()"); a = p.evaluate(A); m = p.evaluate("Math.max(...['full_matrix','wenner','schlum','gradient','dipole','wenner_beta','wenner_gamma'].map(k => arrayQuads(k, S.count).reach)) * spM()"); ok('all good: the farthest pair is the first and the last', a[:3] == [16, 1, 16], a); ok('all good: the depth is the one of the deepest array', m * .8 < a[3] <= m * 1.001, (a, m))
+    t = p.evaluate("[...document.querySelectorAll('.so-dk')].map(e => [e.querySelector('b').textContent, getComputedStyle(e).backgroundColor, e.classList.contains('on')])"); ok('two choices in two colours, the chosen depth first', len(t) == 2 and t[0][0].startswith('10') and t[0][1] != t[1][1] and t[0][2] and not t[1][2], t); ok('it is the first card of the page', p.evaluate("document.querySelector('#soilPage > *').classList.contains('so-d')")); p.screenshot(path='/tmp/pv/depth.png')
+    p.evaluate("S.electrodes[15].rc = S.electrodes[14].rc = S.electrodes[0].rc = 9; BASE.show()"); c = p.evaluate(A); ok('poor electrodes at the ends: shorter pair, less depth', c[:3] == [13, 2, 14] and c[3] < a[3] * .95, (a, c))
+    p.evaluate("S.electrodes.forEach(e => e.rc = 1); BASE.show()"); p.click('.so-dk.max'); r = p.evaluate("[S.targetDepthM, S.arr, maxReachM(), S.electrodes.every(e => e.checked), document.querySelector('.so-dk.max').classList.contains('on'), effDepth()]"); ok('the greatest depth is taken: depth, array, and the check stays', abs(r[0] - a[3]) < .11 and r[1] == a[5] and r[2] >= r[0] - .01 and r[3] and r[4] and abs(r[5] - r[0]) < .01, r)
+    p.evaluate("() => { closeModal(true); BASE.again(); S.scanIdx = 0; S.unsaved = false; S.simSpeed = 20; S.electrodes.forEach(e => { e.checked = false; e.rc = 1; }); syncScanBtns(); }"); p.click('#btnRunBelow'); p.wait_for_function("S.openModalId === 'soil'", timeout=9000); p.wait_for_selector('[onclick="BASE.start()"]', timeout=20000); ok('check, then scan: the page comes first and the survey waits', p.evaluate("!S.scanning")); p.click('[onclick="BASE.start()"]'); p.wait_for_timeout(200); ok('its green button starts the survey', p.evaluate("S.scanning && !S.openModalId"))
+    p.evaluate("openModal('soil')"); ok('during a survey the depth cannot be changed', p.evaluate("document.querySelector('.so-dk.max').disabled && !document.querySelector('[onclick=\"BASE.start()\"]')")); p.evaluate("() => { S.scanning = false; S.scanIdx = 0; S.unsaved = false; setLanguage('en'); openModal('soil'); }"); p.wait_for_timeout(300); e = p.evaluate("document.querySelector('.so-d').innerText"); ok('English: no Arabic', not any('\u0600' <= x <= '\u06ff' for x in e), e)
+    ok('no page errors', not errs, errs[:2]); b.close()
+print('failed:', bad or 'none'); raise SystemExit(bool(bad))
