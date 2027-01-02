@@ -478,6 +478,7 @@ const SCR = (() => {
   #map{position:absolute;inset:0;width:100%;height:100%;z-index:1}
   #mapProviderFrame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:20;display:none;background:#050a14}
   #geoDepthCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
+  #map #geoDepthCanvas{zoom:1;z-index:0} #map .maplibregl-canvas-container{width:100%;height:100%} /* under the electrodes, which stand on the raised piece */
   .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{z-index:25!important}
   .prov-bar{display:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;padding:5px 10px;background:#070d18;border-bottom:1.5px solid rgba(56,189,248,.45);font-size:11.5px;color:#e2e8f0;width:100%;z-index:770;flex-shrink:0}
   .prov-bar.open{display:flex}
@@ -3746,6 +3747,7 @@ map.on('move', () => {
   drawGeoDepthOverlay();
 });
 map.on('resize', () => drawGeoDepthOverlay());
+if(!MAP_OFF) try{ map.getCanvas().after(document.getElementById('geoDepthCanvas')); }catch(_){}
 map.on('contextmenu', ev => {
   if(!ev || !ev.lngLat) return;
   openSavePinModal(ev.lngLat.lat, ev.lngLat.lng);
@@ -5521,11 +5523,11 @@ function gridTargets(){
 
 // ---- 3D drawing on a plain 2D canvas, so it works without WebGL ----
 function drawGrid3D(ctx, W, H, o){
-  const V = gridVolume(); ctx.fillStyle = S.colorPal === 'ert4k' ? '#00193f' : '#060c18'; ctx.fillRect(0, 0, W, H); if(!V) return;
+  const V = gridVolume(); if(!o.at){ ctx.fillStyle = S.colorPal === 'ert4k' ? '#00193f' : '#060c18'; ctx.fillRect(0, 0, W, H); } if(!V) return; // o.at: standing on the map
   const { nx, ny, nz } = V, m = Math.max(V.L, V.W), bx = V.L/m, by = V.W/m, ex = Math.max(1, .42*m/V.D), bz = V.D/m*ex;
   const sr = Math.sin(o.ry), cr = Math.cos(o.ry), sp = Math.sin(o.rx), cp = Math.cos(o.rx);
   const R = Math.hypot(bx, by), sc = Math.min(W * .86 / R, H * (o.small ? .94 : .8) / (R * sp + bz * cp));
-  const P = (x, y, z) => { const a = (x-.5)*bx, b = (y-.5)*by, c = (.5-z)*bz, u = a*cr - b*sr, v = a*sr + b*cr; return [W/2 + u*sc, H/2 + 4 - (c*cp + v*sp)*sc, v*cp - c*sp]; };
+  const P = o.at || ((x, y, z) => { const a = (x-.5)*bx, b = (y-.5)*by, c = (.5-z)*bz, u = a*cr - b*sr, v = a*sr + b*cr; return [W/2 + u*sc, H/2 + 4 - (c*cp + v*sp)*sc, v*cp - c*sp]; });
   const col = v => isNaN(v) ? 'rgb(22,32,54)' : ertColor(10**v, 1);
   const Q = [], quad = (a, b, c, d, f, al) => { const p = [P(...a),P(...b),P(...c),P(...d)]; Q.push([(p[0][2]+p[2][2])/2, p, f, al || 1, [(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2]]); };
   const iz = Math.max(0, Math.min(nz-1, Math.round((o.cz || 0)*nz)));
@@ -5536,9 +5538,11 @@ function drawGrid3D(ctx, W, H, o){
   const faceZ = (z, k, x0, x1, y0, y1, al) => { for(let i = x0; i < x1; i++) for(let j = y0; j < y1; j++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,j/ny,z],[(i+1)/nx,j/ny,z],[(i+1)/nx,(j+1)/ny,z],[i/nx,(j+1)/ny,z], col(V.at(i,j,k)), al); };
   const wire = (x0, x1, y0, y1, z0, c) => { ctx.strokeStyle = c; ctx.lineWidth = 1; [[0,0],[1,0],[1,1],[0,1]].forEach((q, n, A) => { const r = A[(n+1)%4], e = (a, b) => { const p = P(...a), s = P(...b); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(s[0],s[1]); ctx.stroke(); };
     const X = v => x0 + v*(x1-x0), Y = v => y0 + v*(y1-y0); e([X(q[0]),Y(q[1]),z0],[X(r[0]),Y(r[1]),z0]); e([X(q[0]),Y(q[1]),1],[X(r[0]),Y(r[1]),1]); e([X(q[0]),Y(q[1]),z0],[X(q[0]),Y(q[1]),1]); }); };
+  if(o.at && o.view === 'cut'){ const A = [lx/nx, hx/nx, ly/ny, hy/ny, iz/nz], x = sr < 0 ? A[1] : A[0], y = cr < 0 ? A[3] : A[2], f = (sh, ...q) => plainGround(ctx, q.map(v => { const p = P(...v); return { x:p[0], y:p[1] }; }), sh); // a raised piece is solid: unmeasured ground is plain
+    f(.62, [x,A[2],A[4]], [x,A[3],A[4]], [x,A[3],1], [x,A[2],1]); f(.85, [A[0],y,A[4]], [A[1],y,A[4]], [A[1],y,1], [A[0],y,1]); f(.95, [A[0],A[2],A[4]], [A[1],A[2],A[4]], [A[1],A[3],A[4]], [A[0],A[3],A[4]]); }
   if(o.view === 'cut'){ // solid block, cropped by the sliders: only the faces turned to the viewer
     // the body ends where the measuring ends: a place that no reading reached is left out, and the face behind it is drawn. Before, it stood in front as a dark wall and the block looked hollow (owner, 2027-01-02, 00:31)
-    const in1 = (i, j, k) => i >= lx && i < hx && j >= ly && j < hy && k >= iz && k < nz && !isNaN(V.at(i,j,k)), di = sr < 0 ? 1 : -1, dj = cr < 0 ? 1 : -1, dark = (v, f) => f === 1 ? col(v) : `rgb(${ertColorRgb(10**v).map(q => q * f | 0).join()})`;
+    const in1 = (i, j, k) => i >= lx && i < hx && j >= ly && j < hy && k >= iz && k < nz && (o.at || !isNaN(V.at(i,j,k))), di = sr < 0 ? 1 : -1, dj = cr < 0 ? 1 : -1, dark = (v, f) => f === 1 ? col(v) : `rgb(${ertColorRgb(10**v).map(q => q * f | 0).join()})`;
     for(let j = ly; j < hy; j++) for(let k = iz; k < nz; k++) for(let i = lx; i < hx; i++){ const v = V.at(i,j,k); if(isNaN(v)) continue; const X = i/nx, Y = j/ny, Z = k/nz, X1 = (i+1)/nx, Y1 = (j+1)/ny, Z1 = (k+1)/nz;
       if(!in1(i,j,k-1)) quad([X,Y,Z],[X1,Y,Z],[X1,Y1,Z],[X,Y1,Z], dark(v, 1)); if(!in1(i+di,j,k)){ const x = di > 0 ? X1 : X; quad([x,Y,Z],[x,Y1,Z],[x,Y1,Z1],[x,Y,Z1], dark(v, .8)); } if(!in1(i,j+dj,k)){ const y = dj > 0 ? Y1 : Y; quad([X,y,Z],[X1,y,Z],[X1,y,Z1],[X,y,Z1], dark(v, .92)); } }
   } else if(o.view === 'slices'){ const cell = (v, n) => Math.min(n-1, Math.floor(v*n)), i = cell(o.cx, nx), j = cell(o.cy, ny), k = cell(o.cz, nz); // the same cells as gridPtInfo and the three sections
@@ -5560,7 +5564,7 @@ function drawGrid3D(ctx, W, H, o){
   const g = S.grid, y0 = P(-.05,0,0), y1 = P(-.05,1,0), st = o.small ? Math.max(1, Math.ceil(13 * (g.n-1) / Math.hypot(y1[0]-y0[0], y1[1]-y0[1]))) : g.n > 17 ? 4 : g.n > 9 ? 2 : 1; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.textAlign = 'center';
   for(let i = 0; i < g.n; i++){ const y = i/(g.n-1), a = P(0,y,0), b = P(1,y,0); ctx.strokeStyle = g.lines[i] ? 'rgba(134,239,172,.85)' : 'rgba(148,163,184,.4)'; ctx.setLineDash(g.lines[i] ? [] : [4,4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
     if(i % st === 0 && (st === 1 || !o.small || g.n-1-i >= st) || i === g.n-1){ const e = P(-.05,y,0); ctx.fillStyle = '#bbf7d0'; ctx.fillText('L'+(i+1), e[0], e[1]+3); } }
-  ctx.setLineDash([]); ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px ui-monospace,monospace';
+  ctx.setLineDash([]); if(o.at){ ctx.textAlign = 'left'; return; } ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px ui-monospace,monospace';
   let row = 0; const t = (p, s) => { const q = o.small ? [W - 60, 16 + 16 * row++] : P(...p); // in a short panel the lengths stand at the side, not on the block
     ctx.fillText(s, Math.max(48, Math.min(W-48, q[0])), Math.max(12, Math.min(H-6, q[1]))); };
   t([.5,1.13,0], `X ${V.L.toFixed(1)}m`); t([1.12,.5,0], `Y ${V.W.toFixed(1)}m`); t([1.06,1.06,1], `Z ${V.D.toFixed(1)}m`);
@@ -7061,7 +7065,7 @@ function alignMapToLine(){
   S.mapYaw = nextB;
   S.compassLive = false;
   
-  const midE = S.electrodes[S.electrodes.length >> 1]; if(!MAP_OFF) map.easeTo({ bearing: nextB, pitch: map.getPitch(), duration: 450, ...(midE ? { center:[midE.lon, midE.lat] } : {}) }); // the shape also comes back to the middle
+  const midE = S.electrodes[S.electrodes.length >> 1]; if(!MAP_OFF) map.easeTo({ bearing: nextB, pitch: map.getPitch(), duration: 450, ...(midE ? { center:[midE.lon, midE.lat], offset:[0, Math.max(0, -(drawGeoDepthOverlay.lift?.(S.electrodes.length >> 1)[1] || 0) / 2)] } : {}) }); // the shape also comes back to the middle
   setStatus(diffH < 3 ? `📐 موازاة الخريطة رأسيًا مع الخط (${Math.round(az)}°)` : `📐 موازاة الخريطة أفقيًا مع الخط (${Math.round(nextB)}°)`);
 }
 let _compassGotSensor = false, _compassTimer = null, _compassBound = false;
@@ -7160,6 +7164,22 @@ function toggleFlipUnderground(){
   }
 }
 
+// The plain ground of the raised piece, where nothing was measured: grey like the same places of the realistic ground, never a colour of the resistivity
+function plainGround(ctx, Q, shade = 1){
+  if(!plainGround.c){ const c = plainGround.c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#a39c92'; x.fillRect(0, 0, 96, 96); let n = 7; const rnd = () => (n = n * 16807 % 2147483647) / 2147483647; for(let i = 0; i < 620; i++){ x.fillStyle = rnd() > .5 ? 'rgba(255,248,235,.2)' : 'rgba(60,50,40,.22)'; const d = rnd() * 1.7 + .5; x.fillRect(rnd() * 96, rnd() * 96, d, d); } }
+  ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fillStyle = ctx.createPattern(plainGround.c, 'repeat'); ctx.fill(); if(shade < 1){ ctx.fillStyle = `rgba(20,14,8,${1 - shade})`; ctx.fill(); }
+}
+// A piece that has just risen stays in view: its line was on the screen and its surface would be above the upper edge
+function showLift(f){
+  const r = SCR.rect(document.getElementById('geoDepthCanvas')), n = S.electrodes.length, i = n >> 1, e = S.electrodes[i]; if(!r.height || !e) return; const a = map.project([e.lon, e.lat]), h = -f(i)[1], top = Math.min(120, r.height * .3);
+  if(a.x < 0 || a.x > r.width || a.y < 0 || a.y > r.height || a.y - h > top) return; const room = r.height - top - 40, z = Math.min(0, Math.log2(room / Math.max(1, h))), mid = top + (room + Math.min(room, h)) / 2;
+  setTimeout(() => { if(!MAP_OFF) map.easeTo({ center:[e.lon, e.lat], zoom:map.getZoom() + z, offset:[0, mid - r.height / 2], duration:600 }); }, 0);
+}
+// The electrodes and the start / end flags stand on the surface of the raised piece; the place they belong to on the map stays what it is
+function liftPins(f){
+  drawGeoDepthOverlay.lift = f; if(!f) liftPins.was = false; else if(!liftPins.was){ liftPins.was = true; showLift(f); } const at = new Map(); S.electrodes.forEach((e, i) => at.set(e.lon + ',' + e.lat, i));
+  electrodeMarkers.forEach(m => { if(!m.setOffset) return; const o = m._base || (m._base = (q => q ? [q.x, q.y] : [0, 0])(m.getOffset?.())), l = m.getLngLat(), i = at.get(l.lng + ',' + l.lat); if(i === undefined) return; const d = f ? f(i) : [0, 0]; m.setOffset([o[0] + d[0], o[1] + d[1]]); });
+}
 // ================= GEO-LOCKED UNDERGROUND 2D/3D OVERLAY ON GOOGLE MAPS =================
 function drawGeoDepthOverlay(){
   if(typeof L10N === 'undefined'){ clearTimeout(drawGeoDepthOverlay.t); drawGeoDepthOverlay.t = setTimeout(drawGeoDepthOverlay, 300); return; } // the program is still opening: the map asks for it before the languages are ready
@@ -7184,24 +7204,37 @@ function drawGeoDepthOverlay(){
     ctx.restore();
   }
 
-  drawGeoDepthOverlay.place = null; if(S.electrodes.length < 2 || !S.readings.length || S.scanIdx <= 0 || gridWhole()) return; // a whole square has its own slice on the map
-  const E = S.electrodes, N = E.length, pitchDeg = map.getPitch(), zE = effDepth(), three = S.ugStyle === '3d' && (S.flipped || pitchDeg > 17.5); // the map tilted: the block; flat: the section
+  drawGeoDepthOverlay.place = null; if(S.electrodes.length < 2 || !S.readings.length || S.scanIdx <= 0 && !gridWhole() || gridWhole() && map.getPitch() <= 17.5 && !S.flipped){ liftPins(null); return; } // map flat: a whole square has its own slice on the map
+  const E = S.electrodes, N = E.length, pitchDeg = map.getPitch(), whole = gridWhole(), zE = whole && S.ugStyle === '3d' ? gridVolume().D : effDepth(), three = S.ugStyle === '3d' && (S.flipped || pitchDeg > 17.5); // the map tilted: the block; flat: the section
   const mid = E[Math.floor(N / 2)], pA = map.project([mid.lon, mid.lat]), east10 = offsetLL(mid.lat, mid.lon, (map.getBearing() + 90) % 360, 10), pB = map.project([east10.lon, east10.lat]);
   const pxPerM = Math.max(0.02, Math.hypot(pB.x - pA.x, pB.y - pA.y) / 10), sinP = Math.sin(pitchDeg * Math.PI / 180);
+  // The piece is cut out of the ground and stands on the map: its lower face on the line, its surface and its electrodes above it, as high as it is deep. Turned over («قلب») it hangs under the map as before (owner, 2027-01-02, 12:03)
+  const up = S.flipped ? 0 : 1;
   // Place on the line: u = 0 at the first electrode, 1 at the last, along the line as it was laid, also when it is bent
   const on = u => { const t = Math.max(0, Math.min(1, u)) * (N - 1), k = Math.min(N - 2, Math.floor(t)), f = t - k, a = E[k], b = E[k + 1]; return { lat:a.lat + (b.lat - a.lat) * f, lon:a.lon + (b.lon - a.lon) * f, brg:bearingLL(a, b) }; };
   const px = q => map.project([q.lon, q.lat]), beside = (q, m) => m ? px(offsetLL(q.lat, q.lon, (q.brg + (m > 0 ? 270 : 90)) % 360, Math.abs(m))) : px(q);
   // Map tilted: the ground hangs straight down under the line. Map flat: it lies beside the line, on the side nearer to the lower edge; in between it swings
   const q0 = on(.5), low = beside(q0, -zE).y >= beside(q0, zE).y ? -1 : 1, t = S.flipped ? 1 : Math.max(0, Math.min(1, (pitchDeg - 5) / 25));
-  const place = (u, z) => { const q = on(u), a = px(q), f = t < 1 ? beside(q, low * z * zE) : a, dn = z * zE * pxPerM * Math.max(.25, sinP); return { x:a.x + (f.x - a.x) * (1 - t), y:a.y + (f.y - a.y) * (1 - t) + dn * t + 10 }; }; // 10 px lower: the numbers of the electrodes stay readable
+  const place = (u, z) => { const q = on(u), a = px(q), f = t < 1 ? beside(q, low * (z - up) * zE) : a, dn = (z - up) * zE * pxPerM * Math.max(.25, sinP); return { x:a.x + (f.x - a.x) * (1 - t), y:a.y + (f.y - a.y) * (1 - t) + dn * t + (up ? 0 : 10) }; }; // hanging: 10 px lower, so that the numbers of the electrodes stay readable
   const flip = u => S.flipLR ? 1 - u : u;
-  drawGeoDepthOverlay.place = three && t > .5 ? (u, z) => { const q = px(on(u)); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } : (u, z) => place(flip(u), z); // for a press on it
+  const nearH = !up || !(three && t > .5) ? 0 : (h => beside(on(.5), h).y > beside(on(.5), -h).y ? h : -h)(blockWidthM() / 2); // the face turned to the eye
+  drawGeoDepthOverlay.place = three && t > .5 ? (u, z) => { const q = beside(on(u), nearH); return { x:q.x, y:q.y + (z - up) * zE * pxPerM * sinP }; } : (u, z) => place(flip(u), z); // for a press on it
+  const top = three && t > .5 ? u => { const q = px(on(u)); return { x:q.x, y:q.y - up * zE * pxPerM * sinP }; } : u => place(u, 0); liftPins(up ? i => { const a = px(E[i]), b = top(i / (N - 1)); return [b.x - a.x, b.y - a.y - 7]; } : null);
+  const foot = (Q, sx, sy) => { if(!up) return; ctx.save(); ctx.filter = 'blur(7px)'; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); [...Q, ...Q.map(q => ({ x:q.x + sx, y:q.y + sy })).reverse()].forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); }, hi = zE * pxPerM; // its shadow on the map
+  const metres = at => { const k = [1, 2, 5, 10, 20, 50, 100].find(v => v * hi * Math.max(.25, sinP) / zE >= 22) || 200; ctx.save(); ctx.font = 'bold 11px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,10,20,.9)'; const a0 = at(.5, 0), s = at(0, 0).x < a0.x ? -1 : 1; ctx.textAlign = s < 0 ? 'right' : 'left'; for(let d = 0; d <= zE + .01; d += k){ if(d && zE - d < k * .5) break; row(d); } row(zE, 1); function row(d, last){ const q = at(0, d / zE), v = '\u200e' + (last ? L10N.txt(zE.toFixed(1) + ' م') : d); ctx.fillStyle = '#fff'; ctx.fillRect(q.x + (s < 0 ? -6 : 0), q.y - .75, 6, 1.5); ctx.strokeText(v, q.x + s * 9, q.y + 4); ctx.fillText(v, q.x + s * 9, q.y + 4); } ctx.restore(); }; // its height in metres, 0 at its surface
+  if(whole && three){ const g = S.grid, L = gridLen(), W0 = gridWid(), o = gridLL(0, 0), b = map.getBearing() * Math.PI / 180, fw = q => { const m = 111320, n = (q.lat - o.lat) * m, e = (q.lon - o.lon) * m * Math.cos(o.lat * Math.PI / 180); return n * Math.cos(b) + e * Math.sin(b); }, X = gridLL(L, 0), Y = gridLL(0, W0), sp = Math.cos(pitchDeg * Math.PI / 180), at = (x, y, z) => { const l = gridLL(x * L, y * W0), q = px(l); return [q.x, q.y + (z - up) * zE * pxPerM * sinP, fw(l) * sinP + z * zE * sp]; }, P2 = (x, y) => { const q = at(x, y, up); return { x:q[0], y:q[1] }; };
+    foot([P2(0, 0), P2(1, 0), P2(1, 1), P2(0, 1)], hi * .35, -hi * .2 * sp); const sc = v => v == null ? 1 : Math.max(.15, Math.min(1, v));
+    drawGrid3D(ctx, W, H, { ...g, pts:[], pt:null, at, view:S.isoOnly ? 'targets' : 'cut', ry:Math.atan2(fw(X) / L, fw(Y) / W0), rx:1, cx:1 - sc(S.volSliceX), cy:1 - sc(S.volSliceY), cz:1 - Math.max(.2, sc(S.volSliceZ)) });
+    const c4 = [[0, 0], [1, 0], [1, 1], [0, 1]].sort((p, q) => at(...p, 1)[0] - at(...q, 1)[0])[0]; metres((u, z) => { const q = at(u ? .5 : c4[0], u ? .5 : c4[1], z); return { x:q[0], y:q[1] }; }); drawGeoDepthOverlay.place = null; return; }
   if(three && t > .5){ // the block of the lower drawing, by the same function
+    { const h2 = blockWidthM() / 2, n = 12, Q = []; x1 = Math.max(.15, Math.min(1, S.volSliceX ?? 1)); for(let i = 0; i <= n; i++) Q.push(beside(on(flip(i / n * x1)), h2)); for(let i = n; i >= 0; i--) Q.push(beside(on(flip(i / n * x1)), -h2)); if(up){ ctx.save(); ctx.filter = 'blur(7px)'; ctx.fillStyle = 'rgba(0,0,0,.5)'; for(const k of [0, .35, .7, 1]){ ctx.beginPath(); Q.forEach((q, i) => { const x = q.x + hi * .35 * k, y = q.y - hi * .16 * k; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.globalAlpha = .6; ctx.fill(); } ctx.restore(); } }
     const half = blockWidthM() / 2, a = px(on(0)), b = px(on(1));
-    draw3DVolumeOn({}, false, { P, ry:mapBlockYaw(), rx:Math.max(.05, Math.min(1.45, (90 - pitchDeg) * Math.PI / 180)), scale:Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2), at:(u, y, z) => { const q = beside(on(flip(u)), (S.flipLR ? -y : y) * half); return { x:q.x, y:q.y + z * zE * pxPerM * sinP }; } });
+    draw3DVolumeOn({}, false, { P, up, ry:mapBlockYaw(), rx:Math.max(.05, Math.min(1.45, (90 - pitchDeg) * Math.PI / 180)), scale:Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2), at:(u, y, z) => { const q = beside(on(flip(u)), (S.flipLR ? -y : y) * half); return { x:q.x, y:q.y + (z - up) * zE * pxPerM * sinP }; } });
   } else {
+    foot(Array.from({ length:13 }, (_, i) => place(i / 12, 1)), hi * .18, -hi * .16);
+    if(up){ const n = 12, x = three ? Math.max(.15, Math.min(1, S.volSliceX ?? 1)) : 1, z = three ? 1 - Math.max(.2, Math.min(1, S.volSliceZ)) : 0; ctx.save(); ctx.globalAlpha = Math.min(1, (three ? S.volAlpha ?? .56 : S.heatAlpha) / .5); const R = [...Array.from({ length:n + 1 }, (_, i) => place(flip(i / n * x), z)), ...Array.from({ length:n + 1 }, (_, i) => place(flip((n - i) / n * x), 1))]; plainGround(ctx, R); ctx.strokeStyle = 'rgba(15,10,5,.75)'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.restore(); }
     const T = sectionTexture(), x1 = three ? Math.max(.15, Math.min(1, S.volSliceX ?? 1)) : 1, z0 = three ? 1 - Math.max(.2, Math.min(1, S.volSliceZ)) : 0, n = Math.max(2, Math.min(48, N - 1)), m = 3;
-    ctx.save(); ctx.globalAlpha = three ? Math.max(.15, S.volAlpha ?? .56) : S.heatAlpha; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.save(); ctx.globalAlpha = (a => up ? Math.min(1, a / .5) : a)(three ? Math.max(.15, S.volAlpha ?? .56) : S.heatAlpha); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     for(let i = 0; i < n; i++) for(let k = 0; k < m; k++){
       const a = i / n * x1, b = (i + 1) / n * x1, c0 = z0 + k / m * (1 - z0), c1 = z0 + (k + 1) / m * (1 - z0), p0 = place(flip(a), c0), p1 = place(flip(b), c0), p2 = place(flip(b), c1), p3 = place(flip(a), c1), X = v => v * T.width, Z = v => v * T.height;
       textureTri(ctx, T, X(a), Z(c0), X(b), Z(c0), X(b), Z(c1), p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, .4); textureTri(ctx, T, X(a), Z(c0), X(b), Z(c1), X(a), Z(c1), p0.x, p0.y, p2.x, p2.y, p3.x, p3.y, .4);
@@ -7212,6 +7245,7 @@ function drawGeoDepthOverlay(){
     sectionTargets().forEach(g => { if(isCellRead(g[0], g[1])) word(place(g[0], Math.max(0, g[1] - .2)), `${g[3]} ≈ ${(g[1] * zE).toFixed(1)}m`, g[2]); });
     if(S.calOn) word(place(S.calX, 1), `X:${(S.calX * (N - 1) * spM()).toFixed(1)}m • Z:${(S.calZ * zE).toFixed(1)}m`, '#fde047');
   }
+  if(up){ const h2 = blockWidthM() / 2, far = three && t > .5, u0 = px(on(0)).x <= px(on(1)).x ? 0 : 1, sd = far ? (beside(on(u0), h2).x + 0 <= beside(on(u0), -h2).x ? h2 : -h2) : 0; metres((u, z) => far ? (q => ({ x:q.x, y:q.y + (z - 1) * zE * pxPerM * sinP }))(beside(on(u ? .5 : u0), u ? 0 : sd)) : place(u ? .5 : u0, z)); return; }
   if(three && t > .5) return; const e = place(flip(0), 1); ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px ui-monospace,monospace'; ctx.textAlign = 'right'; ctx.fillText(L10N.txt(`Z = ${zE.toFixed(1)}m`), e.x - 6, e.y + 4);
 }
 // The 2D section without its words and axes, as a picture for the map. Drawn again only when something in it changed
@@ -8162,6 +8196,13 @@ function draw3DVolumeOn(c, interactive, onMap){
     ];
     // Sort back-to-front: draw translucent interior back faces -> glowing 3D target bodies inside -> front shell faces!
     faces.sort((a,b) => b.center.d - a.center.d);
+    if(onMap?.up){ // a solid piece of ground: only the faces turned to the eye, the unmeasured places plain
+      const solid = Math.min(1, (S.volAlpha ?? .56) / .5), pt = (x, y, z) => proj(x, y, z), [a, b, m, n, t2, z] = [xMinW, xMaxW, yMinW, yMaxW, zTopW, zBotW], nearY = proj(0, m, 0).d < proj(0, n, 0).d, nearX = proj(a, 0, 0).d < proj(b, 0, 0).d, y = nearY ? m : n, x = nearX ? a : b, F = k => faces.find(q => q.key === k); ctx.globalAlpha = solid;
+      if(solid < 1) drawInternalTargets3D(); ctx.globalAlpha = solid;
+      plainGround(ctx, [pt(x, m, t2), pt(x, n, t2), pt(x, n, z), pt(x, m, z)], .62); plainGround(ctx, [pt(a, y, t2), pt(b, y, t2), pt(b, y, z), pt(a, y, z)]); plainGround(ctx, [pt(a, m, t2), pt(b, m, t2), pt(b, n, t2), pt(a, n, t2)], .9); ctx.globalAlpha = 1;
+      if(!nearX && sX < .999) drawSolidFace('right', F('right').tw, F('right').th, F('right').fn, .7, solid); // the cut across the line
+      for(const k of [nearY ? 'back' : 'front', 'top']) drawSolidFace(k, F(k).tw, F(k).th, F(k).fn, k === 'top' ? .86 : 1.04, solid);
+    } else {
     const vAlpha = S.volAlpha != null ? Math.max(0.12, Math.min(1, S.volAlpha)) : 0.56;
     const isXray = vAlpha < 0.98;
     if(isXray){
@@ -8171,6 +8212,7 @@ function draw3DVolumeOn(c, interactive, onMap){
       faces.slice(3).forEach(f => drawSolidFace(f.key, f.tw, f.th, f.fn, f.shade, vAlpha * 0.62));
     } else {
       faces.slice(3).forEach(f => drawSolidFace(f.key, f.tw, f.th, f.fn, f.shade, 1));
+    }
     }
   } else {
     const nx = interactive ? 44 : 32, ny = interactive ? 13 : 9, nz = interactive ? 24 : 16;
@@ -8195,6 +8237,14 @@ function draw3DVolumeOn(c, interactive, onMap){
       ctx.beginPath(); ctx.arc(v.p.x, v.p.y, s * 0.52, 0, Math.PI*2); ctx.fill();
     });
     ctx.shadowBlur = 0;
+  }
+
+  if(onMap?.up){ // its edges; the electrodes, the metres and the ends are drawn by the map itself
+    const q = (x, y, z) => proj(x, y, z), yy = proj(0, yMinW, 0).d < proj(0, yMaxW, 0).d ? yMinW : yMaxW, xx = proj(xMinW, 0, 0).d < proj(xMaxW, 0, 0).d ? xMinW : xMaxW, L = (...p) => { ctx.beginPath(); p.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.stroke(); }, [t, z] = [zTopW, zBotW];
+    ctx.strokeStyle = 'rgba(15,10,5,.75)'; ctx.lineWidth = 1.3; L(q(xMinW, yMinW, t), q(xMaxW, yMinW, t), q(xMaxW, yMaxW, t), q(xMinW, yMaxW, t), q(xMinW, yMinW, t)); L(q(xMinW, yy, t), q(xMinW, yy, z), q(xMaxW, yy, z), q(xMaxW, yy, t)); const o = yy === yMinW ? yMaxW : yMinW; L(q(xx, yy, z), q(xx, o, z), q(xx, o, t));
+    if(S.calOn){ const x = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX, c3 = -S.calZ * BZ; if(x <= xMaxW && c3 <= t){ ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#38bdf8'; L(q(x, o, t), q(x, yy, t), q(x, yy, z)); ctx.strokeStyle = '#fde047'; L(q(xMinW, yy, c3), q(xMaxW, yy, c3)); ctx.setLineDash([]); const p = q(x, yy, c3); ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); ctx.stroke(); } }
+    const cur = S.scanning && liveReading(); if(cur){ const p = q(-BX + (S.flipLR ? 1 - cur.xN : cur.xN) * 2 * BX, yy, -cur.zN * BZ); ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); ctx.stroke(); }
+    return;
   }
 
   // Live active measuring probe inside 3D volume!
@@ -19011,7 +19061,7 @@ const BUB = (() => {
   // ---- the map ----
   function onMap(p){
     if(S.electrodes.length < 2) return null; const P = q => map.project([q.lon, q.lat]), d = q => Math.hypot(q.x - p.x, q.y - p.y), g = S.grid; let b = null;
-    for(let i = 0; i < N(); i++){ const k = d(P(S.electrodes[i])); if(k < 11 && (!b || k < b.k)) b = { i, k }; } if(b) return electrode(b.i);
+    for(let i = 0; i < N(); i++){ const o = drawGeoDepthOverlay.lift?.(i) || [0, 0], q = P(S.electrodes[i]), k = d({ x:q.x + o[0], y:q.y + o[1] }); if(k < 11 && (!b || k < b.k)) b = { i, k }; } if(b) return electrode(b.i);
     if(window.REMOTE) for(const q of REMOTE.list()) if(d(P(REMOTE.where(q))) < 17) return remote(q);
     if(gridWhole()){ const V = gridVolume(), o = gridLL(0, 0), L = gridLen(), W = gridWid(), a = gridLL(L, 0), c = gridLL(0, W), u = map.unproject([p.x, p.y]), m = Math.cos(o.lat * Math.PI / 180), ax = (a.lon - o.lon) * m, ay = a.lat - o.lat, cx = (c.lon - o.lon) * m, cy = c.lat - o.lat, ux = (u.lng - o.lon) * m, uy = u.lat - o.lat, D = ax * cy - ay * cx, x = (ux * cy - uy * cx) / D, y = (ax * uy - ay * ux) / D; if(!V || !(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return null; const k = Math.min(V.nz - 1, Math.floor(S.mapSliceFrac * V.nz)), v = V.at(Math.min(V.nx - 1, x * V.nx | 0), Math.min(V.ny - 1, y * V.ny | 0), k); return place(x, (k + .5) / V.nz, y * W, isNaN(v) ? NaN : 10 ** v); }
     const f = drawGeoDepthOverlay.place; if(f && S.scanIdx > 0){ let q = null; for(let k = 0; k <= 12; k++) for(let j = 0; j <= 24; j++){ const u = j / 24, z = k / 12, t = d(f(u, z)); if(!q || t < q.t) q = { u, z, t }; }
