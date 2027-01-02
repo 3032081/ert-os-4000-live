@@ -1,0 +1,160 @@
+/* ERT OS 4000 — Outdoor Sunlight High-Contrast Theme (CSS-only, WCAG AAA >= 7:1)
+ * Item 11 (prototypes/sun-contrast/sun-contrast.css)
+ * Covers both 2D ([data-look="2d"]) and 3D ([data-look="3d"]) looks via [data-sun-contrast="1"] on <html>.
+ */
+
+:root[data-sun-contrast="1"] {
+  --sun-bg: #ffffff;
+  --sun-surface: #f3f4f6;
+  --sun-fg: #000000;
+  --sun-muted: #1f2937;
+  --sun-border: #000000;
+  --sun-focus: #0044cc;
+
+  --sun-btn-bg: #0b2247;
+  --sun-btn-fg: #ffffff;
+  --sun-gold-bg: #ffe066;
+  --sun-gold-fg: #000000;
+  --sun-sky-bg: #003f7d;
+  --sun-sky-fg: #ffffff;
+  --sun-green-bg: #0b4f25;
+  --sun-green-fg: #ffffff;
+  --sun-red-bg: #8b0000;
+  --sun-red-fg: #ffffff;
+  --sun-purp-bg: #3b0764;
+  --sun-purp-fg: #ffffff;
+
+  --sun-on-bg: #000000;
+  --sun-on-fg: #ffea00;
+
+  --sun-dis-bg: #e2e8f0;
+  --sun-dis-fg: #1e293b;
+  --sun-dis-border: #334155;
+
+  --sun-warn-bg: #fff3bf;
+  --sun-warn-fg: #000000;
+  --sun-warn-border: #8b0000;
+}
+
+:root[data-sun-contrast="1"] body {
+  background: var(--sun-bg) !important;
+  color: var(--sun-fg) !important;
+}
+
+:root[data-sun-contrast="1"] :is(.card, .modal, .drawer, .topbar, .hdr, .panel, .gw-dock, #aiSearchModal, .work-guide-card) {
+  background: var(--sun-surface) !important;
+  color: var(--sun-fg) !important;
+  border: 2px solid var(--sun-border) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 2px 0 #000000 !important;
+}
+
+:root[data-sun-contrast="1"] :is(small, .muted, .sub, .hint, label, th, td, p, h1, h2, h3, h4) {
+  color: var(--sun-muted) !important;
+  text-shadow: none !important;
+}
+
+:root[data-sun-contrast="1"] :is(b, strong, h1, h2, h3, .card-h, .ttl) {
+  color: var(--sun-fg) !important;
+}
+
+/* Base solid high-contrast buttons (no translucent gloss in direct sun) */
+:root[data-sun-contrast="1"] .btn {
+  background: var(--sun-btn-bg) !important;
+  color: var(--sun-btn-fg) !important;
+  border: 2px solid var(--sun-border) !important;
+  text-shadow: none !important;
+  font-weight: 800 !important;
+  filter: none !important;
+}
+
+:root[data-sun-contrast="1"] .btn:is(.btn-gold, .btn-yellow, .btn-smart) {
+  background: var(--sun-gold-bg) !important;
+  color: var(--sun-gold-fg) !important;
+}
+
+:root[data-sun-contrast="1"] .btn.btn-sky {
+  background: var(--sun-sky-bg) !important;
+  color: var(--sun-sky-fg) !important;
+}
+
+:root[data-sun-contrast="1"] .btn.btn-green {
+  background: var(--sun-green-bg) !important;
+  color: var(--sun-green-fg) !important;
+}
+
+:root[data-sun-contrast="1"] .btn:is(.btn-red, .btn-gps) {
+  background: var(--sun-red-bg) !important;
+  color: var(--sun-red-fg) !important;
+}
+
+:root[data-sun-contrast="1"] .btn.btn-purp {
+  background: var(--sun-purp-bg) !important;
+  color: var(--sun-purp-fg) !important;
+}
+
+/* Active / selected state: inverted black + high-vis yellow + thick ring */
+:root[data-sun-contrast="1"] .btn:is(.on, .active, [aria-pressed="true"]) {
+  background: var(--sun-on-bg) !important;
+  color: var(--sun-on-fg) !important;
+  border: 2.5px solid var(--sun-border) !important;
+  outline: 3px solid var(--sun-focus) !important;
+  outline-offset: 1px !important;
+}
+
+/* Disabled state: unmistakably inactive via dashed border + hatched surface, yet >= 7:1 readable */
+:root[data-sun-contrast="1"] :is(.btn, button, input, select):is(:disabled, [disabled], [aria-disabled="true"], .is-disabled) {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--sun-dis-bg),
+    var(--sun-dis-bg) 8px,
+    #cbd5e1 8px,
+    #cbd5e1 10px
+  ) !important;
+  color: var(--sun-dis-fg) !important;
+  border: 2px dashed var(--sun-dis-border) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  text-decoration: line-through 1.5px !important;
+}
+
+/* Inputs and selects */
+:root[data-sun-contrast="1"] :is(input, select, textarea) {
+  background: var(--sun-bg) !important;
+  color: var(--sun-fg) !important;
+  border: 2px solid var(--sun-border) !important;
+}
+
+:root[data-sun-contrast="1"] :is(.btn, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--sun-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Simulation & field warning banners stay prominent and crisp */
+:root[data-sun-contrast="1"] :is(.gw-warn, .sim-banner, .rep-sim, .warn-box) {
+  background: var(--sun-warn-bg) !important;
+  color: var(--sun-warn-fg) !important;
+  border: 2.5px solid var(--sun-warn-border) !important;
+  font-weight: 800 !important;
+}
+
+/* 3D Look: preserve solid tactile depth without glare or translucent shadows */
+:root[data-sun-contrast="1"][data-look="3d"] .btn:not(:disabled):not([aria-disabled="true"]):not(.is-disabled) {
+  border-bottom-width: 4px !important;
+  box-shadow: 0 3px 0 #000000 !important;
+  border-radius: 12px !important;
+}
+
+:root[data-sun-contrast="1"][data-look="3d"] .btn:not(:disabled):active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #000000 !important;
+}
+
+/* 2D Look: crisp flat geometry with zero drop shadow */
+:root[data-sun-contrast="1"][data-look="2d"] .btn {
+  border-width: 2px !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
