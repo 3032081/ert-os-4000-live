@@ -1,6 +1,6 @@
 # تقدم الفريق الرئيسي — الدراسات العلمية
 
-التالي: ع3 — `docs/science/remote-distance.md` و`docs/science/remote_distance.py`
+التالي: ع4 — docs/science/works-resistivity.md
 
 ## مراجعة مفتوحة أُغلقت
 - ع1 مراجعة `S.stacks` ومعادلة جودة الفحص: `docs/science/review-a8.md`, commit `d95513f0904ce02cc4978779d0454351915593ce`.
@@ -12,3 +12,6 @@
 ## غير المتحقق
 - لا مقارنة رقمية مع `MINB` ممكنة قبل أن يظهر ثابت بهذا الاسم في البرنامج.
 - لم يُشغّل جهاز أو موقع حقيقي.
+
+- ع3: `docs/science/remote_distance.py`, commit `be36c8f046e6e3d0d37626a6801ed246644e4850`; شُغّل فعليًا لامتدادات 5/10/20/50/100a واتجاهين.
+- ع3: `docs/science/remote-distance.md`, commit `d9665f599085632ec454124666bcb9d6bcc540b1`; وثّق المعادلة والمصادر، ولم تُدعَ مقارنة REMOTE لأن نافذة/ثابت REMOTE غير موجود آليًا في main.
