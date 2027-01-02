@@ -45,7 +45,7 @@ SETUP = """() => {
     for(const name of ['moveTo','lineTo']){
         const native=proto[name];
         proto[name]=function(x,y){
-            if(this.canvas.id===window.watched && /^(rgba?\\((148, 163, 184|254, 240, 138|186, 230, 253|212, 175, 55),)/.test(this.strokeStyle)){
+            if(this.canvas.id===window.watched && /^(rgba?\\((148, 163, 184|254, 240, 138|186, 230, 253|212, 175, 55|226, 232, 240, 0?\\.3),?)/.test(this.strokeStyle)){
                 const p=new DOMPoint(x,y).matrixTransform(this.getTransform());
                 const m=this.lineWidth*this.getTransform().a/2;
                 frames3d.push([p.x,p.y,Math.min(p.x,p.y,this.canvas.width-p.x,this.canvas.height-p.y)-m]);
