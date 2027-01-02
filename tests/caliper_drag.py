@@ -97,7 +97,7 @@ def check(page, lang, mode):
         assert y<=line['top']<line['bottom']<=y+h, (line,report['box'])
     page.evaluate("OPT.list('cal')[2].go()")
     assert page.evaluate('[S.calX1,S.calZ1,S.calX2,S.calZ2]') == start+end
-    colors = (['rgba(74,222,128,0.95)','rgba(244,63,94,0.95)'] if mode=='3d'
+    colors = (['rgba(74,222,128,0.6)','rgba(244,63,94,0.6)'] if mode=='3d'
               else ['#22c55e','#f43f5e'])
     strokes = canvas.evaluate(PROBE)['strokes']
     assert all(color in strokes for color in colors), set(strokes)
@@ -109,7 +109,7 @@ def check(page, lang, mode):
     clear()
     assert page.evaluate("!S.calOn && !document.querySelector('#ms-cal').classList.contains('on')")
     hidden = canvas.evaluate(PROBE)['strokes']
-    cross = 'rgba(56,189,248,0.9)' if mode=='3d' else '#38bdf8'
+    cross = 'rgba(56,189,248,0.38)' if mode=='3d' else '#38bdf8'
     assert hidden.count(cross)<after.count(cross)
     print('PASS',lang,mode,first['t'],second['t'])
 

@@ -5548,7 +5548,7 @@ function drawGrid3D(ctx, W, H, o){
   const faceX = (x, i, y0, y1, z0, al) => { for(let j = y0; j < y1; j++) for(let k = z0; k < nz; k++) if(!(al && isNaN(V.at(i,j,k)))) quad([x,j/ny,k/nz],[x,(j+1)/ny,k/nz],[x,(j+1)/ny,(k+1)/nz],[x,j/ny,(k+1)/nz], col(V.at(i,j,k)), al); };
   const faceY = (y, j, x0, x1, z0, al) => { for(let i = x0; i < x1; i++) for(let k = z0; k < nz; k++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,y,k/nz],[(i+1)/nx,y,k/nz],[(i+1)/nx,y,(k+1)/nz],[i/nx,y,(k+1)/nz], col(V.at(i,j,k)), al); };
   const faceZ = (z, k, x0, x1, y0, y1, al) => { for(let i = x0; i < x1; i++) for(let j = y0; j < y1; j++) if(!(al && isNaN(V.at(i,j,k)))) quad([i/nx,j/ny,z],[(i+1)/nx,j/ny,z],[(i+1)/nx,(j+1)/ny,z],[i/nx,(j+1)/ny,z], col(V.at(i,j,k)), al); };
-  const wire = (x0, x1, y0, y1, z0, c) => { ctx.strokeStyle = c; ctx.lineWidth = 1; [[0,0],[1,0],[1,1],[0,1]].forEach((q, n, A) => { const r = A[(n+1)%4], e = (a, b) => { const p = P(...a), s = P(...b); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(s[0],s[1]); ctx.stroke(); };
+  const wire = (x0, x1, y0, y1, z0, c) => { ctx.strokeStyle = c; ctx.lineWidth = .9; ctx.setLineDash(FAINT); [[0,0],[1,0],[1,1],[0,1]].forEach((q, n, A) => { const r = A[(n+1)%4], e = (a, b) => { const p = P(...a), s = P(...b); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(s[0],s[1]); ctx.stroke(); };
     const X = v => x0 + v*(x1-x0), Y = v => y0 + v*(y1-y0); e([X(q[0]),Y(q[1]),z0],[X(r[0]),Y(r[1]),z0]); e([X(q[0]),Y(q[1]),1],[X(r[0]),Y(r[1]),1]); e([X(q[0]),Y(q[1]),z0],[X(q[0]),Y(q[1]),1]); }); };
   if(solid){ const A = [lx/nx, hx/nx, ly/ny, hy/ny, iz/nz], x = sr < 0 ? A[1] : A[0], y = cr < 0 ? A[3] : A[2], f = (sh, ...q) => plainGround(ctx, q.map(v => { const p = P(...v); return { x:p[0], y:p[1] }; }), sh); // the piece is solid everywhere: unmeasured ground is plain, never a hole (owner, 2027-01-02, 12:23)
     f(.62, [x,A[2],A[4]], [x,A[3],A[4]], [x,A[3],1], [x,A[2],1]); f(.85, [A[0],y,A[4]], [A[1],y,A[4]], [A[1],y,1], [A[0],y,1]); f(.95, [A[0],A[2],A[4]], [A[1],A[2],A[4]], [A[1],A[3],A[4]], [A[0],A[3],A[4]]); }
@@ -5568,24 +5568,24 @@ function drawGrid3D(ctx, W, H, o){
       const dj = cr < 0 ? 1 : -1, yy = dj > 0 ? Y1 : Y; if(!same(i,j+dj,k)) quad([X,yy,Z],[X1,yy,Z],[X1,yy,Z1],[X,yy,Z1], sh(c,.86));
     }
   }
-  wire(0, 1, 0, 1, 0, 'rgba(148,163,184,.5)');
+  wire(0, 1, 0, 1, 0, 'rgba(148,163,184,.3)'); ctx.setLineDash([]);
   Q.sort((a, b) => b[0] - a[0]).forEach(([, p, f, al]) => { ctx.globalAlpha = al; ctx.fillStyle = ctx.strokeStyle = f; ctx.lineWidth = .7; ctx.beginPath(); p.forEach((q, n) => n ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); });
   if(o === S.grid || o.keep){ o._hit = Q; o._P = P; }
-  ctx.globalAlpha = 1; if(o.view === 'cut') wire(lx/nx, hx/nx, ly/ny, hy/ny, iz/nz, 'rgba(254,240,138,.75)');
+  ctx.globalAlpha = 1; if(o.view === 'cut') wire(lx/nx, hx/nx, ly/ny, hy/ny, iz/nz, 'rgba(226,232,240,.3)'); ctx.setLineDash([]);
   if(V !== V0){ // where the readings end, on the long side turned to the eye
     const y = cr < 0 ? hy/ny : ly/ny, j = cr < 0 ? hy - 1 : ly, E = []; for(let k = iz; k < nz; k++){ let a = -1, b = -1; for(let i = lx; i < hx; i++) if(!isNaN(V0.at(i, j, k))){ if(a < 0) a = i; b = i + 1; } if(a >= 0) E.push([a/nx, b/nx, k/nz, (k+1)/nz]); }
-    const L = [...E.flatMap(e => [[e[1], e[2]], [e[1], e[3]]]), ...E.flatMap(e => [[e[0], e[2]], [e[0], e[3]]]).reverse()]; if(L.length){ ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); L.forEach((q, n) => { const p = P(q[0], y, q[1]); n ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); ctx.restore(); }
+    const L = [...E.flatMap(e => [[e[1], e[2]], [e[1], e[3]]]), ...E.flatMap(e => [[e[0], e[2]], [e[0], e[3]]]).reverse()]; if(L.length){ ctx.save(); ctx.setLineDash([3,5]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath(); L.forEach((q, n) => { const p = P(q[0], y, q[1]); n ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); ctx.restore(); }
     if(!o.at){ ctx.save(); ctx.font = 'bold 11px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'right'; ctx.fillText(FULL_NOTE, W - 10, H - 10); ctx.restore(); } }
   // Survey lines on the surface
   const PL = o.line || P, g = S.grid, y0 = P(-.05,0,0), y1 = P(-.05,1,0), st = o.small ? Math.max(1, Math.ceil(13 * (g.n-1) / Math.hypot(y1[0]-y0[0], y1[1]-y0[1]))) : g.n > 17 ? 4 : g.n > 9 ? 2 : 1; ctx.font = 'bold 10px ui-monospace,monospace'; ctx.textAlign = 'center';
-  for(let i = 0; i < g.n; i++){ const y = i/(g.n-1), a = PL(0,y,0), b = PL(1,y,0); ctx.strokeStyle = g.lines[i] ? 'rgba(134,239,172,.85)' : 'rgba(148,163,184,.4)'; ctx.setLineDash(g.lines[i] ? [] : [4,4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+  for(let i = 0; i < g.n; i++){ const y = i/(g.n-1), a = PL(0,y,0), b = PL(1,y,0); ctx.strokeStyle = g.lines[i] ? 'rgba(226,232,240,.4)' : 'rgba(148,163,184,.25)'; ctx.setLineDash(FAINT); ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
     if(i % st === 0 && (st === 1 || !o.small || g.n-1-i >= st) || i === g.n-1){ const e = PL(-.05,y,0); ctx.fillStyle = '#bbf7d0'; ctx.fillText('L'+(i+1), e[0], e[1]+3); } }
   if(!o.targetsOnly){ const N = S.count, near = PL(0, 0, 0), far = PL(1, 0, 0), st2 = Math.hypot(far[0] - near[0], far[1] - near[1]) / Math.max(1, N - 1); if(st2 > 3.5) for(let i = 0; i < g.n; i++) for(let e = 0; e < N; e++){ if(o.line && i === g.cur) break; const q = PL(e / (N - 1), i / (g.n - 1), 0); ball3D(ctx, q[0], q[1], Math.min(o.line ? 4.5 : 3.6, st2 * .22), g.lines[i] || i === g.cur ? '#22c55e' : '#64748b'); } }
   ctx.setLineDash([]); if(o.at){ ctx.textAlign = 'left'; return; } ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px ui-monospace,monospace';
   let row = 0; const t = (p, s) => { const q = o.small ? [W - 60, 16 + 16 * row++] : P(...p); // in a short panel the lengths stand at the side, not on the block
     ctx.fillText(s, Math.max(48, Math.min(W-48, q[0])), Math.max(12, Math.min(H-6, q[1]))); };
   t([.5,1.13,0], `X ${V.L.toFixed(1)}m`); t([1.12,.5,0], `Y ${V.W.toFixed(1)}m`); t([1.06,1.06,1], `Z ${V.D.toFixed(1)}m`);
-  const mark = (p, n, c, big) => { const a = P(p.x,p.y,p.z), i = gridPtInfo(p); if(big){ ctx.strokeStyle = c; ctx.lineWidth = 1.3; ctx.setLineDash([4,3]); [[p.x,p.y,0],[0,p.y,p.z],[p.x,0,p.z]].forEach(q => { const b = P(...q); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }); ctx.setLineDash([]); }
+  const mark = (p, n, c, big) => { const a = P(p.x,p.y,p.z), i = gridPtInfo(p); if(big){ ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = .9; ctx.setLineDash(FAINT); [[p.x,p.y,0],[0,p.y,p.z],[p.x,0,p.z]].forEach(q => { const b = P(...q); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }); ctx.setLineDash([]); }
     ctx.fillStyle = c; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(a[0],a[1],big?6:4.5,0,7); ctx.fill(); ctx.stroke(); const s = big ? `X ${i.x.toFixed(1)}  Y ${i.y.toFixed(1)}  Z ${i.z.toFixed(1)} m` : n; ctx.font = 'bold 11px ui-monospace,monospace'; const w = ctx.measureText(s).width + 10, lx = Math.max(4, Math.min(W-w-4, a[0]+9)), ly = Math.max(16, a[1]-9); ctx.fillStyle = 'rgba(5,10,20,.88)'; ctx.fillRect(lx, ly-13, w, 18); ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.fillText(s, lx+5, ly); };
   (o.pts || []).forEach((p, i) => mark(p, 'P'+(i+1), '#f0abfc')); if(o.pt) mark(o.pt, '', '#ffffff', true);
   ctx.textAlign = 'left'; ctx.font = '10px ui-monospace,monospace'; ctx.fillStyle = '#94a3b8';
@@ -7886,14 +7886,16 @@ function draw2DSectionOn(c, detailed){ let shown = 0;
 // S.grid.show: 'line' = only the chosen line. Else every line measured so far stands in one block, from the second line on (owner, 2027-01-02, 00:46); a line being measured, or stopped half way, is shown alone
 const gridHalf = () => !S.grid.lines[S.grid.cur] && S.scanIdx > 0 && S.scanIdx < S.readings.length;
 const gridWhole = () => S.grid.on && !S.scanning && S.grid.show !== 'line' && (S.grid.show === 'all' || !gridHalf()) && !!gridVolume();
+// Every line that is drawn over a block is a very light broken one: the block and its metres are what is looked at (owner, 2027-01-02, 13:08)
+const FAINT = [2, 5];
 // Lines X / Z, start and end on the whole square, as on the block of one line: they are planes through all the lines, and are pulled in the same way
 function wholeLines(c, ctx, P){
   if(!S.calOn) return; const y = S.grid.cur / Math.max(1, S.grid.n - 1), pt = (...q) => { const p = P(...q); return { x:p[0], y:p[1] }; };
   const loop = (q, col, w, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]); };
   const wall = x => [pt(x,0,0), pt(x,1,0), pt(x,1,1), pt(x,0,1)], z = S.calZ;
-  loop(wall(S.calX), 'rgba(56,189,248,.95)', 1.5, [4,3]); loop([pt(0,0,z), pt(1,0,z), pt(1,1,z), pt(0,1,z)], 'rgba(253,224,71,.95)', 1.5, [4,3]);
+  loop(wall(S.calX), 'rgba(56,189,248,.38)', .9, FAINT); loop([pt(0,0,z), pt(1,0,z), pt(1,1,z), pt(0,1,z)], 'rgba(253,224,71,.38)', .9, FAINT);
   [[1, S.calX1, '#16a34a', '#4ade80', '⊢'], [2, S.calX2, '#e11d48', '#fb7185', '⊣']].forEach(([n, x, col, line, t]) => { if(x === null) return;
-    const q = wall(x), h = q[0].y > q[1].y ? q[0] : q[1]; loop(q, line, 2, []); c._grab.push({ n, tab:[h.x, h.y], seg:q.map((a, i) => { const b = q[(i + 1) % 4]; return [a.x, a.y, b.x, b.y]; }) });
+    const q = wall(x), h = q[0].y > q[1].y ? q[0] : q[1]; ctx.globalAlpha = .6; loop(q, line, 1.1, FAINT); ctx.globalAlpha = 1; c._grab.push({ n, tab:[h.x, h.y], seg:q.map((a, i) => { const b = q[(i + 1) % 4]; return [a.x, a.y, b.x, b.y]; }) });
     ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(h.x - 11, h.y - 9, 22, 18, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(t, h.x, h.y + 4.5); });
   c._calPt = pt(S.calX, y, z); c._calProj = { p00:pt(0,y,0), p10:pt(1,y,0), p01:pt(0,y,1) };
 }
@@ -7925,13 +7927,13 @@ function blockRulers(ctx, proj, BX, BY, BZ, Lm, zE, big, c, W, WM = blockWidthM(
   const mid = proj(0, 0, -BZ / 2), nearY = proj(0, -BY, -BZ).d < proj(0, BY, -BZ).d ? -BY : BY, nearX = proj(-BX, 0, -BZ).d < proj(BX, 0, -BZ).d ? -BX : BX;
   const posts = [[-BX, -BY], [BX, -BY], [BX, BY], [-BX, BY]].sort((a, b) => proj(a[0], a[1], -BZ / 2).x - proj(b[0], b[1], -BZ / 2).x), post = posts[nearX > 0 ? 0 : 3];
   c._rulers = [];
-  ctx.save(); ctx.lineWidth = 1.2; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.lineWidth = .9; ctx.textBaseline = 'middle';
   [['الطول (م)', Lm, '#7dd3fc', t => proj((S.flipLR ? 1 - 2 * t : 2 * t - 1) * BX, nearY, -BZ), 40], ['عرض الرسم (م)', WM, '#86efac', t => proj(nearX, (2 * t - 1) * BY, -BZ), 26], ['العمق (م)', zE, '#fde047', t => proj(post[0], post[1], -t * BZ), 19]].forEach(([name, max, col, at, gap], n) => {
     const a = at(0), b = at(1), len = Math.hypot(b.x - a.x, b.y - a.y); if(len < 24 || !(max > 0)) return;
     let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len; const m = at(.5); if((m.x - mid.x) * nx + (m.y - mid.y) * ny < 0){ nx = -nx; ny = -ny; }
     const { ticks, nums:V } = metreScale(max, len, gap);
     ctx.strokeStyle = ctx.fillStyle = col; ctx.font = (big ? '900 13px' : '900 11.5px') + ' Cairo,Segoe UI,sans-serif'; ctx.textAlign = Math.abs(nx) < .5 ? 'center' : nx < 0 ? 'right' : 'left';
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ticks.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 3, q.y + ny * 3); }); V.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 6, q.y + ny * 6); }); ctx.stroke();
+    ctx.globalAlpha = .45; ctx.setLineDash(FAINT); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ticks.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 3, q.y + ny * 3); }); V.forEach(v => { const q = at(v / max); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + nx * 6, q.y + ny * 6); }); ctx.stroke(); ctx.globalAlpha = .9;
     const out = Math.abs(nx) >= .5 && Math.abs(b.x - a.x) < 60 ? (nx > 0 ? Math.max(a.x, b.x) : Math.min(a.x, b.x)) : null; // an edge that runs away from the eye: its numbers stand outside the block
     V.forEach(v => { const q = at(v / max); if(n === 1 && v === 0) return; ctx.fillText(String(+v.toFixed(max < 10 ? 2 : 1)), (out ?? q.x) + nx * 10, q.y + ny * (Math.abs(nx) < .5 ? 14 : 10)); });
     ctx.font = '900 ' + (big ? 14 : 12) + 'px Cairo,Segoe UI,sans-serif'; ctx.textAlign = 'center'; const o = big ? 34 : 26;
@@ -8263,8 +8265,8 @@ function draw3DVolumeOn(c, interactive, onMap){
 
   if(onMap?.up){ // its edges; the electrodes, the metres and the ends are drawn by the map itself
     const q = (x, y, z) => proj(x, y, z), yy = proj(0, yMinW, 0).d < proj(0, yMaxW, 0).d ? yMinW : yMaxW, xx = proj(xMinW, 0, 0).d < proj(xMaxW, 0, 0).d ? xMinW : xMaxW, L = (...p) => { ctx.beginPath(); p.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.stroke(); }, [t, z] = [zTopW, zBotW];
-    ctx.strokeStyle = 'rgba(15,10,5,.75)'; ctx.lineWidth = 1.3; L(q(xMinW, yMinW, t), q(xMaxW, yMinW, t), q(xMaxW, yMaxW, t), q(xMinW, yMaxW, t), q(xMinW, yMinW, t)); L(q(xMinW, yy, t), q(xMinW, yy, z), q(xMaxW, yy, z), q(xMaxW, yy, t)); const o = yy === yMinW ? yMaxW : yMinW; L(q(xx, yy, z), q(xx, o, z), q(xx, o, t));
-    if(S.calOn){ const x = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX, c3 = -S.calZ * BZ; if(x <= xMaxW && c3 <= t){ ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#38bdf8'; L(q(x, o, t), q(x, yy, t), q(x, yy, z)); ctx.strokeStyle = '#fde047'; L(q(xMinW, yy, c3), q(xMaxW, yy, c3)); ctx.setLineDash([]); const p = q(x, yy, c3); ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); ctx.stroke(); } }
+    ctx.strokeStyle = 'rgba(15,10,5,.45)'; ctx.lineWidth = 1; L(q(xMinW, yMinW, t), q(xMaxW, yMinW, t), q(xMaxW, yMaxW, t), q(xMinW, yMaxW, t), q(xMinW, yMinW, t)); L(q(xMinW, yy, t), q(xMinW, yy, z), q(xMaxW, yy, z), q(xMaxW, yy, t)); const o = yy === yMinW ? yMaxW : yMinW; L(q(xx, yy, z), q(xx, o, z), q(xx, o, t));
+    if(S.calOn){ const x = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX, c3 = -S.calZ * BZ; if(x <= xMaxW && c3 <= t){ ctx.setLineDash(FAINT); ctx.lineWidth = .9; ctx.strokeStyle = 'rgba(255,255,255,.5)'; L(q(x, o, t), q(x, yy, t), q(x, yy, z)); L(q(xMinW, yy, c3), q(xMaxW, yy, c3)); ctx.setLineDash([]); const p = q(x, yy, c3); ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); ctx.stroke(); } }
     const cur = S.scanning && liveReading(); if(cur){ const p = q(-BX + (S.flipLR ? 1 - cur.xN : cur.xN) * 2 * BX, yy, -cur.zN * BZ); ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); ctx.stroke(); }
     return;
   }
@@ -8287,25 +8289,26 @@ function draw3DVolumeOn(c, interactive, onMap){
   if(sX < 0.999 || sY < 0.999 || sZ < 0.999 || (rul && !S.fullBlock)){
     const fullC = [];
     [-BX, BX].forEach(X => [-BY, BY].forEach(Y => [0, -BZ].forEach(Z => fullC.push(proj(X, Y, Z)))));
-    ctx.setLineDash([4,4]);
-    ctx.strokeStyle = 'rgba(148,163,184,0.32)'; ctx.lineWidth = 0.9;
+    ctx.setLineDash(FAINT);
+    ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.lineWidth = 0.9;
     edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(fullC[a].x, fullC[a].y); ctx.lineTo(fullC[b].x, fullC[b].y); ctx.stroke(); });
     ctx.setLineDash([]);
   }
-  ctx.strokeStyle = S.colorPal === 'ert4k' ? 'rgba(186,230,253,0.62)' : 'rgba(212,175,55,0.85)'; ctx.lineWidth = S.colorPal === 'ert4k' ? 1.1 : 1.25;
+  ctx.strokeStyle = c._paper ? 'rgba(51,65,85,.5)' : 'rgba(226,232,240,.32)'; ctx.lineWidth = .9; ctx.setLineDash(FAINT);
   { const Zs = [zCut, ...SH.map(q => q[0]).filter(z => z > zCut + .004 && z < zB), zB], R = Zs.map(z => [z, ...wide(z)]).map(([z, a, b]) => [z, Math.min(sX, a), Math.min(sX, b)]), loop = [...R.map(q => [q[2], q[0]]), ...R.map(q => [q[1], q[0]]).reverse()], e = R.length - 1;
     [yMinW, yMaxW].forEach(Y => { ctx.beginPath(); loop.forEach(([x, z], i) => { const p = proj(xw(x), Y, zw(z)); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.stroke(); });
     [[R[0][1], zCut], [R[0][2], zCut], [R[e][1], zB], [R[e][2], zB]].forEach(([x, z]) => { const a = proj(xw(x), yMinW, zw(z)), b = proj(xw(x), yMaxW, zw(z)); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
     if(S.fullBlock){ // where the readings end, on the front face
       const A = arrayShape(), nearW = proj(0, yMinW, zw(.5)).d < proj(0, yMaxW, zw(.5)).d ? yMinW : yMaxW, zE1 = Math.min(1, A[A.length - 1][0] + .5 / COV_Z), at = z => { const [a, b] = shapeAt(z, A); return S.flipLR ? [1 - b, 1 - a] : [a, b]; };
       const D = zCut >= zE1 ? [] : [zCut, ...A.map(q => q[0]).filter(z => z > zCut + .004 && z < zE1), zE1].map(z => [z, ...at(z)]).filter(q => q[1] < sX), P = [...D.map(q => [Math.min(sX, q[2]), q[0]]), ...D.map(q => [q[1], q[0]]).reverse()];
-      ctx.setLineDash([6,4]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; { ctx.beginPath(); P.forEach(([x, z], i) => { const p = proj(xw(x), nearW, zw(z)); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.stroke(); } ctx.setLineDash([]);
+      ctx.setLineDash([3,5]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; { ctx.beginPath(); P.forEach(([x, z], i) => { const p = proj(xw(x), nearW, zw(z)); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.stroke(); } ctx.setLineDash([]);
       if(!onMap && W > 300){ ctx.font = 'bold ' + (interactive ? 12 : 10) + 'px system-ui'; ctx.fillStyle = '#fde047'; ctx.textAlign = interactive ? 'center' : 'right'; ctx.fillText(FULL_NOTE, interactive ? W / 2 : W - 10, interactive ? H - 5 : 16); }
     } }
 
+  ctx.setLineDash([]);
   // Survey line + electrodes on surface
   const pS = proj(-BX, 0, 0), pE = proj(BX, 0, 0);
-  ctx.strokeStyle = c._paper ? '#0f172a' : '#f5df94'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pS.x, pS.y); ctx.lineTo(pE.x, pE.y); ctx.stroke();
+  ctx.strokeStyle = c._paper ? 'rgba(15,23,42,.5)' : 'rgba(226,232,240,.4)'; ctx.lineWidth = .9; ctx.setLineDash(FAINT); ctx.beginPath(); ctx.moveTo(pS.x, pS.y); ctx.lineTo(pE.x, pE.y); ctx.stroke(); ctx.setLineDash([]);
   const ne = Math.min(S.count, interactive ? 128 : 32);
   for(let i=0; i<ne; i++){ const p = proj(-BX + 2*BX*i/(ne-1), 0, 0); ball3D(ctx, p.x, p.y, ne > 64 ? 2 : interactive ? 3.4 : 2.6, '#22c55e'); }
 
@@ -8318,19 +8321,19 @@ function draw3DVolumeOn(c, interactive, onMap){
   if(S.calOn){
     const cx3 = -BX + (S.flipLR ? 1 - S.calX : S.calX) * 2 * BX;
     const cz3 = -S.calZ * BZ;
-    ctx.setLineDash([4,3]);
-    ctx.strokeStyle = 'rgba(56,189,248,0.9)'; ctx.lineWidth = 1.4;
+    ctx.setLineDash(FAINT);
+    ctx.strokeStyle = 'rgba(56,189,248,0.38)'; ctx.lineWidth = .9;
     const vq = [proj(cx3,-BY,0), proj(cx3,BY,0), proj(cx3,BY,-BZ), proj(cx3,-BY,-BZ)];
     ctx.beginPath(); vq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
     if(S.calX1 !== null){
       const sx3 = -BX + (S.flipLR ? 1 - S.calX1 : S.calX1) * 2 * BX;
-      ctx.strokeStyle = 'rgba(74,222,128,0.95)'; ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(74,222,128,0.6)'; ctx.lineWidth = 1.1;
       const sq = [proj(sx3,-BY,0), proj(sx3,BY,0), proj(sx3,BY,-BZ), proj(sx3,-BY,-BZ)];
       ctx.beginPath(); sq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
     }
     if(S.calX2 !== null){
       const ex3 = -BX + (S.flipLR ? 1 - S.calX2 : S.calX2) * 2 * BX;
-      ctx.strokeStyle = 'rgba(244,63,94,0.95)'; ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(244,63,94,0.6)'; ctx.lineWidth = 1.1;
       const eq = [proj(ex3,-BY,0), proj(ex3,BY,0), proj(ex3,BY,-BZ), proj(ex3,-BY,-BZ)];
       ctx.beginPath(); eq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
     }
@@ -8338,9 +8341,9 @@ function draw3DVolumeOn(c, interactive, onMap){
     [[1, S.calX1, '#16a34a', '⊢'], [2, S.calX2, '#e11d48', '⊣']].forEach(([n, x, col, t]) => { if(x === null) return;
       const X = -BX + (S.flipLR ? 1 - x : x) * 2 * BX, q = [proj(X, -BY, 0), proj(X, BY, 0), proj(X, BY, -BZ), proj(X, -BY, -BZ)], h = q[0].y > q[1].y ? q[0] : q[1]; c._grab.push({ n, tab:[h.x, h.y], seg:q.map((a, i) => { const b = q[(i + 1) % 4]; return [a.x, a.y, b.x, b.y]; }) });
       ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(h.x - 11, h.y - 9, 22, 18, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(t, h.x, h.y + 4.5); });
-    ctx.setLineDash([4,3]);
+    ctx.setLineDash(FAINT);
     if(-cz3 <= BZ){
-      ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(253,224,71,0.38)'; ctx.lineWidth = .9;
       const hq = [proj(-BX,-BY,cz3), proj(BX,-BY,cz3), proj(BX,BY,cz3), proj(-BX,BY,cz3)];
       ctx.beginPath(); hq.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
       const ip = proj(cx3, 0, cz3);
@@ -8378,7 +8381,7 @@ function draw3DVolumeOn(c, interactive, onMap){
   const zs = -S.mapSliceFrac * 0.62;
   if(-zs <= BZ){
     const q = [proj(-BX,-BY,zs), proj(BX,-BY,zs), proj(BX,BY,zs), proj(-BX,BY,zs)];
-    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.strokeStyle = c._paper ? '#1d4ed8' : 'rgba(255,255,255,0.7)'; ctx.setLineDash([4,4]);
+    ctx.lineWidth = .8; ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.strokeStyle = c._paper ? 'rgba(29,78,216,.4)' : 'rgba(255,255,255,0.2)'; ctx.setLineDash(FAINT);
     ctx.beginPath(); q.forEach((p,i)=> i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
   }
 
@@ -8729,7 +8732,7 @@ const CT = (() => {
     const B = [1, whole ? squareWide(WM / Lm, .34) : .34, Math.max(.36, Math.min(.8, zE / Lm))], cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx); // half sizes of the box: length, width, depth
     const raw = (u, v, z) => { const X = (u * 2 - 1) * B[0], Y = (v * 2 - 1) * B[1], Z = (z * 2 - 1) * B[2], d = X * sy + Y * cy; return [X * cy - Y * sy, Z * cx - d * sx, d * cx + Z * sx]; }; // right, down, away from the eye
     const K = [0, 1].flatMap(a => [0, 1].flatMap(b => [0, 1].map(e => raw(a, b, e)))), x0 = Math.min(...K.map(q => q[0])), x1 = Math.max(...K.map(q => q[0])), y0 = Math.min(...K.map(q => q[1])), y1 = Math.max(...K.map(q => q[1])), foot = H < 150 ? 4 : 22, rul = W > 300 && H > 120, side = W > 620 ? 150 : rul ? 78 : 16, low = rul ? (big ? 34 : 24) : 0, k = Math.min((W - side * 2) / (x1 - x0), (H - foot - 18 - low) / (y1 - y0)), ox = W / 2 - (x0 + x1) / 2 * k, oy = 9 + (H - foot - 18 - low) / 2 - (y0 + y1) / 2 * k, pr = (u, v, z) => { const q = raw(u, v, z); return { x:ox + q[0] * k, y:oy + q[1] * k, d:q[2] }; };
-    const line = (a, b, col, w = 1) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }, E = []; for(const a of [0, 1]) for(const b of [0, 1]) E.push([[0, a, b], [1, a, b]], [[a, 0, b], [a, 1, b]], [[a, b, 0], [a, b, 1]]);
+    const line = (a, b, col, w = .9) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(FAINT); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); }, E = []; for(const a of [0, 1]) for(const b of [0, 1]) E.push([[0, a, b], [1, a, b]], [[a, 0, b], [a, 1, b]], [[a, b, 0], [a, b, 1]]);
     const edges = E.map(([a, b]) => { const A = pr(...a), D = pr(...b); return { A, D, d:(A.d + D.d) / 2 }; }).sort((a, b) => b.d - a.d); edges.slice(0, 9).forEach(e => line(e.A, e.D, 'rgba(148,163,184,.35)'));
     const ker = kept(), X = within(S.flipLR ? 1 - p.x : p.x, ker.u), pY = within(p.y, ker.y), pZ = within(p.z, ker.z), all = ker.u[1] === 1 && !ker.y[0] && !ker.z[0], Q = [], cutAt = (v, [lo, hi]) => [[lo, v], [v, hi]].filter(q => q[1] - q[0] > .002), put = (kind, w, h, third, f) => { const img = pic(kind, w, h, third, true), [a, b] = kind === 'xz' ? [X, pZ] : kind === 'yz' ? [pY, pZ] : [X, pY], [ra, rb] = kind === 'xz' ? [ker.u, ker.z] : kind === 'yz' ? [ker.y, ker.z] : [ker.u, ker.y]; cutAt(a, ra).forEach(([u0, u1]) => cutAt(b, rb).forEach(([v0, v1]) => Q.push({ kind, img, u0, u1, v0, v1, f, d:pr(...f((u0 + u1) / 2, (v0 + v1) / 2)).d }))); };
     const wY = xr ? within(cy > 0 ? 1 : 0, ker.y) : pY, wX = xr ? within(sy > 0 ? 1 : 0, ker.u) : X, wZ = xr ? within(1, ker.z) : pZ; put('xz', big ? 300 : 220, 100, pY, (u, v) => [u, wY, v]); put('yz', 80, 100, S.flipLR ? 1 - X : X, (u, v) => [wX, u, v]); put('xy', big ? 300 : 220, 70, pZ, (u, v) => [u, v, wZ]); // a cut is divided where the others cross it: then what stands behind is simply drawn first
@@ -8737,13 +8740,13 @@ const CT = (() => {
     const face = q => { const { width:w, height:h } = q.img, A = pr(...q.f(0, 0)), U = pr(...q.f(1, 0)), D = pr(...q.f(0, 1)); ctx.save(); ctx.beginPath(); [[q.u0, q.v0], [q.u1, q.v0], [q.u1, q.v1], [q.u0, q.v1]].forEach(([a, b], i) => { const m = pr(...q.f(a, b)); i ? ctx.lineTo(m.x, m.y) : ctx.moveTo(m.x, m.y); }); ctx.closePath(); ctx.clip(); ctx.globalAlpha = Math.min(1, .34 + (S.volAlpha ?? .56)); ctx.transform((U.x - A.x) / w, (U.y - A.y) / w, (D.x - A.x) / h, (D.y - A.y) / h, A.x, A.y); ctx.drawImage(q.img, 0, 0); ctx.restore(); c._ct3.unshift({ kind:q.kind, img:q.img, A, U, D, u0:q.u0, u1:q.u1, v0:q.v0, v1:q.v1 }); };
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; const own = across ? ker.u : ker.y, mine = across ? X : pY, Lf = bodies(across).filter(q => q.at >= own[0] && q.at <= own[1]).sort((a, b) => back * (b.at - a.at));
     if(xr){ Q.sort((a, b) => b.d - a.d).forEach(face); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .34; Lf.forEach(leaf); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } else { Lf.filter(q => back * (q.at - mine) > 0).forEach(leaf); Q.sort((a, b) => b.d - a.d).forEach(face); Lf.filter(q => back * (q.at - mine) <= 0).forEach(leaf); }
-    const frame = (col, ...L) => { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); L.forEach((q, i) => { const m = pr(...q); i ? ctx.lineTo(m.x, m.y) : ctx.moveTo(m.x, m.y); }); ctx.closePath(); ctx.stroke(); };
-    { const [u0, u1] = ker.u, [v0, v1] = ker.y, [z0, z1] = ker.z; if(!all) for(const a of ker.u) for(const b of ker.y) for(const e of ker.z){ const A = pr(a, b, e); if(a === u0) line(A, pr(u1, b, e), 'rgba(253,224,71,.75)'); if(b === v0) line(A, pr(a, v1, e), 'rgba(253,224,71,.75)'); if(e === z0) line(A, pr(a, b, z1), 'rgba(253,224,71,.75)'); } // the part that is left
-      c._ct3f = []; if(S.calOn){ const near = L => L.map(q => pr(...q)).sort((a, b) => a.d - b.d)[0], set = (k, col, L, n0, n1, kn) => { frame(col, ...L); const a = pr(...n0), b = pr(...n1); c._ct3f.push({ k, L:L.map(q => pr(...q)), ax:[b.x - a.x, b.y - a.y], kn, col }); };
-        set('y', 'rgba(74,222,128,.9)', [[u0, pY, z0], [u1, pY, z0], [u1, pY, z1], [u0, pY, z1]], [.5, 0, .5], [.5, 1, .5], near([[u0, pY, z0], [u1, pY, z0]])); set('x', 'rgba(248,113,113,.9)', [[X, v0, z0], [X, v1, z0], [X, v1, z1], [X, v0, z1]], [0, .5, .5], [1, .5, .5], near([[X, v0, z0], [X, v1, z0]])); set('z', 'rgba(56,189,248,.9)', [[u0, v0, pZ], [u1, v0, pZ], [u1, v1, pZ], [u0, v1, pZ]], [.5, .5, 0], [.5, .5, 1], [[u0, v0, pZ], [u1, v0, pZ], [u1, v1, pZ], [u0, v1, pZ]].map(q => pr(...q)).sort((a, b) => a.x - b.x)[0]);
-        for(const f of c._ct3f){ const q = f.kn; ctx.fillStyle = f.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, big ? 8 : 6.5, 0, 7); ctx.fill(); ctx.stroke(); } // the round grip of each line: pull it, or the line itself
+    const frame = (col, ...L) => { ctx.strokeStyle = col; ctx.lineWidth = .9; ctx.setLineDash(FAINT); ctx.beginPath(); L.forEach((q, i) => { const m = pr(...q); i ? ctx.lineTo(m.x, m.y) : ctx.moveTo(m.x, m.y); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]); };
+    { const [u0, u1] = ker.u, [v0, v1] = ker.y, [z0, z1] = ker.z; if(!all) for(const a of ker.u) for(const b of ker.y) for(const e of ker.z){ const A = pr(a, b, e); if(a === u0) line(A, pr(u1, b, e), 'rgba(253,224,71,.35)'); if(b === v0) line(A, pr(a, v1, e), 'rgba(253,224,71,.35)'); if(e === z0) line(A, pr(a, b, z1), 'rgba(253,224,71,.35)'); } // the part that is left
+      c._ct3f = []; if(S.calOn){ const near = L => L.map(q => pr(...q)).sort((a, b) => a.d - b.d)[0], set = (k, col, L, n0, n1, kn) => { frame(col, ...L); const a = pr(...n0), b = pr(...n1); c._ct3f.push({ k, full:col.replace(',.5)', ',.9)'), L:L.map(q => pr(...q)), ax:[b.x - a.x, b.y - a.y], kn, col }); };
+        set('y', 'rgba(74,222,128,.5)', [[u0, pY, z0], [u1, pY, z0], [u1, pY, z1], [u0, pY, z1]], [.5, 0, .5], [.5, 1, .5], near([[u0, pY, z0], [u1, pY, z0]])); set('x', 'rgba(248,113,113,.5)', [[X, v0, z0], [X, v1, z0], [X, v1, z1], [X, v0, z1]], [0, .5, .5], [1, .5, .5], near([[X, v0, z0], [X, v1, z0]])); set('z', 'rgba(56,189,248,.5)', [[u0, v0, pZ], [u1, v0, pZ], [u1, v1, pZ], [u0, v1, pZ]], [.5, .5, 0], [.5, .5, 1], [[u0, v0, pZ], [u1, v0, pZ], [u1, v1, pZ], [u0, v1, pZ]].map(q => pr(...q)).sort((a, b) => a.x - b.x)[0]);
+        for(const f of c._ct3f){ const q = f.kn; ctx.fillStyle = f.full; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, big ? 7 : 5, 0, 7); ctx.fill(); ctx.stroke(); } // the round grip of each line: pull it, or the line itself
         const m = pr(X, pY, pZ); c._ct3p = [m.x, m.y]; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, 5, 0, 7); ctx.stroke(); } }
-    edges.slice(9).forEach(e => line(e.A, e.D, 'rgba(203,213,225,.7)')); for(const y of whole ? Array.from({ length:S.grid.n }, (_, i) => i / Math.max(1, S.grid.n - 1)) : [.5]){ const n = Math.min(S.count, 64); for(let i = 0; i < n; i++){ const q = pr(i / (n - 1), y, 0); ball3D(ctx, q.x, q.y, n > 40 ? 1.8 : 3, '#22c55e'); } }
+    edges.slice(9).forEach(e => line(e.A, e.D, 'rgba(203,213,225,.35)')); for(const y of whole ? Array.from({ length:S.grid.n }, (_, i) => i / Math.max(1, S.grid.n - 1)) : [.5]){ const n = Math.min(S.count, 64); for(let i = 0; i < n; i++){ const q = pr(i / (n - 1), y, 0); ball3D(ctx, q.x, q.y, n > 40 ? 1.8 : 3, '#22c55e'); } }
     if(rul) blockRulers(ctx, (X, Y, Z) => pr((X / B[0] + 1) / 2, (Y / B[1] + 1) / 2, -Z / B[2]), B[0], B[1], B[2], Lm, zE, big, c, W, WM); else { const t = (txt, q, col) => { ctx.font = `800 ${big ? 12 : 10.5}px system-ui`; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width; ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(q.x - w / 2 - 3, q.y - 10, w + 6, 14); ctx.fillStyle = col; ctx.fillText(txt, q.x, q.y + 1); }, v = cy > 0 ? 0 : 1, e = sy > 0 ? 0 : 1, n = v; t(`${Lm.toFixed(1)}m`, pr(.5, v, 1), '#7dd3fc'); t(`${WM.toFixed(1)}m`, pr(e, .5, 1), '#86efac'); t(`${zE.toFixed(1)}m`, pr(e ? 0 : 1, n, .5), '#fde047'); }
     if(W > 620 && H > 90){ const w = 132, h = Math.min(104, H - foot - 10); info(ctx, 8, 6, w, h, p, Lm, WM, zE); }
     if(foot > 10){ ctx.fillStyle = '#94a3b8'; ctx.font = '700 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('اسحب للتدوير، واضغط على قطع لاختيار نقطة، والعجلة تغيّر العمق', W * (whole && !mr && !xr ? .5 : .3), H - 7, W * .56); if(mr || xr || !whole) ctx.fillText(xr ? 'شكل أشعة فقط، والقياس مقاومة كهربية' : mr ? 'شكل رنين فقط، والقياس مقاومة كهربية' : 'عرض الخط الواحد للرسم فقط وليس مقاسًا', W * (whole ? .87 : .8), H - 7, W * (whole ? .24 : .36)); }
@@ -18670,11 +18673,11 @@ void main(){ vec2 s=gl_FragCoord.xy/uR,k=(s*2.-1.)*uS; vec3 o,d; if(uOrt>.5){ o=
     x.textBaseline = 'alphabetic'; x.textAlign = 'center';
     // edges, then the three lines of the chosen place on the sides that are seen
     path(surf(yF), 'rgba(28,18,10,.7)', 1.4); if(uS !== null) path([[uS, yF, zTop(uS)], [uS, yF, k.hi[2]]], 'rgba(28,18,10,.55)', 1.2);
-    if(S.calOn){ const u = fl(S.calX), z = S.calZ; if(u <= k.hi[0]){ path(seg([u, yF, zTop(u)], [u, yF, k.hi[2]]), 'rgba(248,113,113,.95)', 1.7, [7, 5]); if(!flat) path(Array.from({ length:25 }, (_, i) => { const y = yF + (yB - yF) * i / 24; return [u, y, zTop(u, y)]; }), 'rgba(248,113,113,.95)', 1.7, [7, 5]); }
-      path(Array.from({ length:61 }, (_, i) => { const q = k.hi[0] * i / 60; return z + drop(q, yF) >= k.lo[2] ? [q, yF, drop(q, yF) + z] : null; }), 'rgba(56,189,248,.95)', 1.7, [7, 5]); if(uS !== null) path(Array.from({ length:25 }, (_, i) => { const y = yF + (yB - yF) * i / 24; return [uS, y, drop(uS, y) + z]; }), 'rgba(56,189,248,.95)', 1.7, [7, 5]);
-      if(!flat && yc >= k.lo[1] - .01 && yc <= k.hi[1] + .01){ path(surf(yc), 'rgba(74,222,128,.95)', 1.7, [7, 5]); if(uS !== null) path(seg([uS, yc, zTop(uS, yc)], [uS, yc, k.hi[2]]), 'rgba(74,222,128,.95)', 1.7, [7, 5]); } }
+    if(S.calOn){ const u = fl(S.calX), z = S.calZ; if(u <= k.hi[0]){ path(seg([u, yF, zTop(u)], [u, yF, k.hi[2]]), 'rgba(248,113,113,.5)', 1, FAINT); if(!flat) path(Array.from({ length:25 }, (_, i) => { const y = yF + (yB - yF) * i / 24; return [u, y, zTop(u, y)]; }), 'rgba(248,113,113,.5)', 1, FAINT); }
+      path(Array.from({ length:61 }, (_, i) => { const q = k.hi[0] * i / 60; return z + drop(q, yF) >= k.lo[2] ? [q, yF, drop(q, yF) + z] : null; }), 'rgba(56,189,248,.5)', 1, FAINT); if(uS !== null) path(Array.from({ length:25 }, (_, i) => { const y = yF + (yB - yF) * i / 24; return [uS, y, drop(uS, y) + z]; }), 'rgba(56,189,248,.5)', 1, FAINT);
+      if(!flat && yc >= k.lo[1] - .01 && yc <= k.hi[1] + .01){ path(surf(yc), 'rgba(74,222,128,.5)', 1, FAINT); if(uS !== null) path(seg([uS, yc, zTop(uS, yc)], [uS, yc, k.hi[2]]), 'rgba(74,222,128,.5)', 1, FAINT); } }
     // rulers in metres: length, depth, width
-    if(W > 340 && H > 190){ const fs = paper ? 15 : 11, a = proj([0, yF, k.hi[2]]), b = proj([1, yF, k.hi[2]]), px = Math.hypot(b.x - a.x, b.y - a.y), M = metreScale(Lm, px, paper ? 56 : 40), tick = (q, r, n) => { const p = proj(q), o = proj(r), L = Math.hypot(o.x - p.x, o.y - p.y) || 1, dx = (o.x - p.x) / L, dy = (o.y - p.y) / L; x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + dx * (n ? 8 : 4), p.y + dy * (n ? 8 : 4)); x.stroke(); return [p.x + dx * (fs + 9), p.y + dy * (fs + 9) + fs * .35]; }, num = (v, m) => v === m ? `${+v.toFixed(1)}m` : String(+v.toFixed(2));
+    if(W > 340 && H > 190){ const fs = paper ? 15 : 11, a = proj([0, yF, k.hi[2]]), b = proj([1, yF, k.hi[2]]), px = Math.hypot(b.x - a.x, b.y - a.y), M = metreScale(Lm, px, paper ? 56 : 40), tick = (q, r, n) => { const p = proj(q), o = proj(r), L = Math.hypot(o.x - p.x, o.y - p.y) || 1, dx = (o.x - p.x) / L, dy = (o.y - p.y) / L; x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 1; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + dx * (n ? 8 : 4), p.y + dy * (n ? 8 : 4)); x.stroke(); return [p.x + dx * (fs + 9), p.y + dy * (fs + 9) + fs * .35]; }, num = (v, m) => v === m ? `${+v.toFixed(1)}m` : String(+v.toFixed(2));
       M.ticks.concat(Lm).forEach(v => { const u = fl(v / Lm); if(u > k.hi[0] + 1e-6) return; const n = M.nums.includes(v), p = flat ? tick([u, yF, k.hi[2]], [u, yF, k.hi[2] + .1], n) : tick([u, yF, k.hi[2]], [u, yF - front * .2, k.hi[2] + .05], n); if(n) say(num(v, Lm), clamp(p[0], 20, W - 24), p[1], fs); });
       const ue = flat || proj([0, yF, 0]).x < proj([k.hi[0], yF, 0]).x ? 0 : k.hi[0], c = proj([ue, yF, drop(ue, yF)]), d = proj([ue, yF, drop(ue, yF) + 1]), R = metreScale(zE, Math.hypot(d.x - c.x, d.y - c.y), paper ? 32 : 22); R.ticks.concat(zE).forEach(v => { const z = drop(ue, yF) + v / zE; if(z < k.lo[2] - 1e-6) return; const n = R.nums.includes(v), p = tick([ue, yF, z], [ue + (ue ? .05 : -.05), yF, z], n); if(n && v) say(num(v, zE), p[0] - (ue ? 0 : 5), p[1], fs); });
       if(!flat && uS !== null && WM > 0){ const e = proj([uS, 0, k.hi[2]]), g = proj([uS, 1, k.hi[2]]), Y = metreScale(WM, Math.hypot(g.x - e.x, g.y - e.y), 34); Y.ticks.concat(WM).forEach(v => { const y = v / WM; if(y < k.lo[1] - 1e-6 || y > k.hi[1] + 1e-6) return; const n = Y.nums.includes(v), p = tick([uS, y, k.hi[2]], [uS + (uS ? .09 : -.09), y, k.hi[2] + .05], n); if(n && v) say(num(v, WM), p[0], p[1], fs); }); } }
@@ -18690,7 +18693,7 @@ void main(){ vec2 s=gl_FragCoord.xy/uR,k=(s*2.-1.)*uS; vec3 o,d; if(uOrt>.5){ o=
         [Q.m, Q.n].forEach(L => L && two(L, '#1fa8ff', 1.8));
         [[now.a, 'A', '#ff5a5a'], [now.b, 'B', '#ff5a5a'], [now.m, 'M', '#5cc8ff'], [now.n, 'N', '#5cc8ff']].forEach(([n, t, c]) => { const q = n > 0 && top(n); if(!q) return; x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.beginPath(); x.arc(q[0].x, q[0].y - up, r + 2.2, 0, 7); x.stroke(); say(t + n, q[0].x, q[0].y - up - r - 5, paper ? 17 : 15, 'center', c); }); const e = lines && (top(now.a) || top(now.b)); if(e) say(`${typeof L10N !== 'undefined' ? L10N.txt('مدة الحقن') : 'مدة الحقن'} ${S.tonMs} ms`, clamp(e[0].x, 50, W - 50), e[0].y - up - r - 23, 12, 'center', '#fde047'); } });
     // start and end
-    [[S.calX1, '#22c55e', 'البداية'], [S.calX2, '#ef4444', 'النهاية']].forEach(([v, c, t]) => { if(v == null) return; const u = fl(v); if(u > k.hi[0]) return; path(seg([u, yF, zTop(u)], [u, yF, k.hi[2]], 24), c, 2.6); if(!flat) path(Array.from({ length:13 }, (_, i) => { const y = yF + (yB - yF) * i / 12; return [u, y, zTop(u, y)]; }), c, 2.6); const p = proj([u, yF, k.hi[2] - .07]); say(`${t} ${(v * Lm).toFixed(1)}m`, p.x, p.y, 11.5, 'center', c === '#22c55e' ? '#bbf7d0' : '#fecaca'); });
+    [[S.calX1, '#22c55e', 'البداية'], [S.calX2, '#ef4444', 'النهاية']].forEach(([v, c, t]) => { if(v == null) return; const u = fl(v); if(u > k.hi[0]) return; path(seg([u, yF, zTop(u)], [u, yF, k.hi[2]], 24), c, 1.3, [4, 5]); if(!flat) path(Array.from({ length:13 }, (_, i) => { const y = yF + (yB - yF) * i / 12; return [u, y, zTop(u, y)]; }), c, 1.3, [4, 5]); const p = proj([u, yF, k.hi[2] - .07]); say(`${t} ${(v * Lm).toFixed(1)}m`, p.x, p.y, 11.5, 'center', c === '#22c55e' ? '#bbf7d0' : '#fecaca'); });
     if(C.tg && !before()) targets().forEach((a, i) => { const z = a.z / zE, u = fl(a.x / Lm), Y = whole && !flat ? clamp(a.y / WM, k.lo[1], k.hi[1]) : yF, q = [u, Y, drop(u, Y) + z]; if(u > k.hi[0] || z > 1 || Sc.inNot(q)) return; const p = proj(q); x.save(); x.translate(p.x, p.y); const s = paper ? 1.1 : .8; x.scale(s, s); repPin(x, 0, 0, i + 1, a.kind); x.restore(); dots.tg.push([p.x, p.y, a, i]); if(H > 240) say(`${Math.round(a.rho)} Ω·m`, p.x, p.y + (paper ? 30 : 23), paper ? 14 : 11); });
     if(S.calOn && !paper){ const u = fl(S.calX), Y = flat ? yF : clamp(yc, k.lo[1], k.hi[1]), q = [u, Y, drop(u, Y) + S.calZ]; if(u <= k.hi[0]){ const p = proj(q); ball3D(x, p.x, p.y, 5.5, '#fde047'); } }
     if(before() && !paper) say(named() ? 'تربة مختارة — لم يبدأ القياس بعد' : 'حدد نوع التربة لتظهر الأرض', W / 2, flat ? H * .62 : H - 40, 14, 'center', '#fde047');
