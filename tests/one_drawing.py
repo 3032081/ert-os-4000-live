@@ -14,9 +14,9 @@ with sync_playwright() as pw:
     if p.evaluate('MAP_OFF'): print('no WebGL here: map part not tried'); raise SystemExit(0)
     def do(js, ms=350): p.evaluate(js); p.wait_for_timeout(ms)
     WIDE = """() => { const c = document.getElementById('geoDepthCanvas'), x = c.getContext('2d'), k = c.width / SCR.rect(c).width, box = document.getElementById('map').getBoundingClientRect(), r = c.getBoundingClientRect(); // electrodes with colour just below them
-      return S.electrodes.map(e => { const q = map.project([e.lon, e.lat]), f = r.width / c.width; for(const d of [5, 8, 11, 14]){ const X = Math.round((box.left + q.x - r.left) / f), Y = Math.round((box.top + q.y + d - r.top) / f); if(X < 0 || Y < 0 || X >= c.width || Y >= c.height) return 'out'; if(x.getImageData(X, Y, 1, 1).data[3] > 60) return 1; } return 0; }); }"""
+      return S.electrodes.map(e => { const g = map.project([e.lon, e.lat]), l = drawGeoDepthOverlay.lift?.(S.electrodes.indexOf(e)) || [0, 0], q = { x:g.x + l[0], y:g.y + l[1] + 7 }, f = r.width / c.width; for(const d of [5, 8, 11, 14]){ const X = Math.round((box.left + q.x - r.left) / f), Y = Math.round((box.top + q.y + d - r.top) / f); if(X < 0 || Y < 0 || X >= c.width || Y >= c.height) return 'out'; const v = x.getImageData(X, Y, 1, 1).data; if(v[3] > 60 && Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 70) return 1; } return 0; }); }"""
     do("HELP.set({on:false}); S.azDeg = 90; selArray.value = 'dipole'; rebuildSurvey(true)", 1200)
-    do("S.scanIdx = Math.round(S.readings.length * .36); setMiniMode('2d'); drawAllMapLayers()")
+    do("S.scanIdx = Math.round(S.readings.length * .36); setMiniMode('2d'); drawAllMapLayers()", 1300)
     w = p.evaluate(WIDE); m = p.evaluate("S.electrodes.map((e, i) => [.03, .06, .09].some(z => isCellMeasured(i / (S.count - 1), z)) ? 1 : 0)"); ok('36% of the survey: colour on the map where the section has it (the survey follows the array along the line)', 3 <= sum(m) < 16 and sum(a != b for a, b in zip(w, m)) <= 2, (w, m))
     do("S.scanIdx = S.readings.length; drawMiniSection(); drawAllMapLayers()"); w = p.evaluate(WIDE); ok('the finished survey: colour along the whole line', w[1:-1].count(1) >= 12, w)
     ok('no second drawing on the map', p.evaluate("!drawAllMapLayers.toString().includes('heatFeatures.push')"))

@@ -3,7 +3,7 @@
 window.ERT_BOOKS = window.ERT_BOOKS || {};
 
 window.ERT_BOOKS.arraysAcademic = function(ctx){
-  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, usgsTable } = ctx;
+  const { T, isAr, S, spM, f, withRoles, arrayQuads, arrTerms, medianOf, ARR, OFF, nameOf, depthTable, sensMap, sensLegend, guideBlock, sigTable, sigLive, stakeTable, pickTable, pickNoise, fwdTable, invTable, findTable, invFig, ipTable, ipSignal, qcTable, qcInv, usgsTable, blockTable, blockArrays, blockFig } = ctx;
   const ar = isAr();
   const N = S.count, a = spM(), I = 0.03, rho = 100;
 
@@ -183,6 +183,25 @@ ${pickNoise()}
 **المقارنة بالمنشور:** في نماذج Dahlin وZhou (2004) كانت Pole-Dipole وDipole-Dipole وWenner-Beta من الأفضل في حفر النفايات، وWenner-Gamma وPole-Pole الأضعف. وفي دراسة تجاويف منشورة سنة 2021 كانت Dipole-Dipole الأنسب وPole-Pole الأقل. الحساب هنا يضع الثلاث الأولى نفسها في المقدمة للكتلة، وWenner-Gamma وPole-Pole بعيدًا عنها. والاختلاف في أمرين: لا يوصي Dahlin وZhou بـ Wenner-Beta كاختيار عام، ويوصيان بـ Multi-Gradient، وهي ضعيفة هنا لأن البرنامج يأخذ منها قراءات قليلة مع 16 قطبًا.
 ! النسبة تقدير للمقارنة بين المصفوفات، وليست وعدًا بأن الهدف سيظهر، ولا دليلًا على مادته. الحساب لأرض متجانسة وتباين صغير وهدف ممتد عموديًا على الخط. والتشويش رقم مفترض: قِس تشويش موقعك.
 المصادر: Dahlin وZhou (2004)؛ دراسة التجاويف في Applied Sciences 11(7), 3143 (2021)؛ Loke (2015) للحساسية.
+
+### أصغر كتلة تبدأ تظهر بوضعك الحالي (طول × عرض × ارتفاع)
+محسوبة الآن لإعداداتك: **${nameOf(S.arr)}**، ${S.count} قطبًا كل ${f(spM())} م${S.grid.on ? `، وخطوط بينها ${f(S.grid.gap)} م (الجسم في أسوأ مكان: بين خطين)` : '، والجسم تحت الخط مباشرة'}. غيّر المصفوفة أو المسافة أو عدد الأقطاب وافتح الكتاب من جديد، فتتغير الأرقام.
+@${blockFig()}
+الرسم بمقياس واحد: كل مكعب هو أصغر ما يبدأ يظهر إذا كان أعلاه على العمق المكتوب فوقه.
+**كتلة مدمجة (مكعب):** الطول × العرض × الارتفاع بالمتر، ثم الحجم بالمتر المكعب.
+| عمق أعلى الكتلة (م) | فراغ هواء | مقاومته 10 أمثال الأرض | مقاومته عُشر الأرض
+${blockTable(false)}
+**جسم طويل يعبر الخط (نفق أو عرق أو ماسورة واسعة):** الطول المكتوب هو ما يكفي ليُحسب الجسم طويلًا، والأطول منه مثله.
+| عمق أعلى الجسم (م) | فراغ هواء | مقاومته 10 أمثال الأرض | مقاومته عُشر الأرض
+${blockTable(true)}
+**القاعدة التي تخرج من الجدول:** المكعب المفرد يحتاج إلى ضلع قريب من عمق أعلاه، والجسم الطويل يكفيه نحو نصف العمق. فإذا كان هدفك أصغر من الجدول، قرّب الأقطاب أو اجعل الخط أقرب إليه، ولا تقل إن المكان خالٍ.
+**كل المصفوفات بنفس الأقطاب والمسافة** (${({ air:'فراغ هواء', high:'جسم مقاومته أعلى', low:'جسم مقاومته أقل' })[window.MINB.fam()]}):
+| المصفوفة | أعلاه على ${window.MINB.num(ctx.effDepth() / 2)} م | أعلاه على ${window.MINB.num(ctx.effDepth())} م
+${blockArrays()}
+- **معنى «يبدأ يظهر»:** ثلاث قراءات على الأقل تتغير 6%، أي ضعف خطأ القياس المعتاد 3%. مع تشويش أعلى يجب أن تكون الكتلة أكبر.
+- **بعد الظهور:** المقاس الذي يرسمه المقطع ليس المقاس الحقيقي بدقة. الجسم القريب من هذا الحد يظهر باهتًا وأعرض من حقيقته.
+! تقدير لأرض متجانسة وسطح مستوٍ، وليس وعدًا بالظهور. قورن الحساب بالنموذج الأمامي لأجسام طويلة، فكان الفرق قرب هذا الحد نحو 15% أو أقل للفراغ والجسم الأعلى مقاومة، وللجسم الأقل مقاومة يعطي الجدول مقاسًا أكبر من اللازم. ولم يُجرَّب على أرض حقيقية.
+القراءات التجريبية في البرنامج أبسط من هذا الحساب، فقد يظهر فيها جسم أصغر مما يظهر في الحقل.
 
 ### كم يظهر من الجسم في القراءة نفسها؟
 القراءة لا تقيس نقطة واحدة تحتها، بل متوسطًا لكل الأرض التي يمر فيها التيار. لذلك يظهر الجسم في القراءة أضعف كثيرًا من حقيقته. الجدول محسوب بنموذج أمامي: البرنامج يحل معادلة التيار في مقطع الأرض ويحسب ما يقيسه كل وضع للأقطاب.
@@ -425,6 +444,25 @@ ${pickNoise()}
 **Against published work:** in the models of Dahlin and Zhou (2004) Pole-Dipole, Dipole-Dipole and Wenner-Beta were among the best over waste ponds, and Wenner-Gamma and Pole-Pole the weakest. In a cavity study published in 2021 Dipole-Dipole was the most suitable and Pole-Pole the least. The calculation here puts the same three first for a block, with Wenner-Gamma and Pole-Pole far behind. Two things differ: Dahlin and Zhou do not recommend Wenner-Beta as a general choice, and they do recommend Multi-Gradient, which is weak here because the program takes few readings with it at 16 electrodes.
 ! The percentage is an estimate for comparing arrays. It is not a promise that the target will be seen, and not evidence of what it is made of. It holds for uniform ground, a small contrast and a target that extends across the line. The noise is an assumed figure: measure the noise of your site.
 Sources: Dahlin and Zhou (2004); the cavity study in Applied Sciences 11(7), 3143 (2021); Loke (2015) for the sensitivity.
+
+### Smallest block that starts to show with your present setting (length × width × height)
+Calculated now for your setting: **${nameOf(S.arr)}**, ${S.count} electrodes every ${f(spM())} m${S.grid.on ? `, lines ${f(S.grid.gap)} m apart (the body at the worst place: between two lines)` : ', the body right under the line'}. Change the array, the spacing or the number of electrodes and open the book again: the figures change.
+@${blockFig()}
+The drawing has one scale: every cube is the smallest that starts to show when its top is at the depth written above it.
+**Compact block (a cube):** length × width × height in metres, then the volume in cubic metres.
+| Depth of the top (m) | Empty void | 10 times the ground | One tenth of the ground
+${blockTable(false)}
+**Long body across the line (a tunnel, a vein, a wide pipe):** the length given is enough for the body to count as long; a longer one is the same.
+| Depth of the top (m) | Empty void | 10 times the ground | One tenth of the ground
+${blockTable(true)}
+**The rule behind the table:** a single cube needs a side close to the depth of its top; a long body needs about half of that depth. If your target is smaller than the table, put the electrodes closer or bring the line nearer to it, and do not say that the place is empty.
+**All arrays with the same electrodes and spacing** (${({ air:'empty void', high:'higher resistivity', low:'lower resistivity' })[window.MINB.fam()]}):
+| Array | Top at ${window.MINB.num(ctx.effDepth() / 2)} m | Top at ${window.MINB.num(ctx.effDepth())} m
+${blockArrays()}
+- **"Starts to show" means:** at least three readings change by 6%, twice the usual measuring error of 3%. With more noise the block must be larger.
+- **After it shows:** the size drawn in the section is not its exact size. A body close to this limit looks faint and wider than it is.
+! An estimate for even ground and a flat surface, not a promise that the body will show. Compared with the forward model for long bodies, the difference near this limit was about 15% or less for a void and a body of higher resistivity; for a body of lower resistivity the table gives a size larger than needed. Not tried on real ground.
+The simulated readings of the program are simpler than this calculation, so a body smaller than in the field can show in them.
 
 ### How much of a body do the readings themselves show?
 A reading does not measure one point below it. It is an average of all the ground that the current passes through, so a body shows much weaker in a reading than it really is. The table is calculated with a forward model: the program solves the equation of the current in a section of the ground and works out what every electrode position would measure.
@@ -850,6 +888,7 @@ ${fieldTable()}
 - **بعد الخطوط:** لا يزيد على مثلي المسافة بين الأقطاب إذا أردت مجسمًا 3D (Loke 2015).
 - **عدد الخطوط** = الطول الذي تريد تغطيته ÷ البعد بينها + 1، ولا يقل عن ثلاثة خطوط متوازية: الجسم الذي يظهر في خط واحد قد يكون بجانبه لا تحته.
 - **الاتجاه:** الخطوط عمودية على العرق أو الصدع، وخط متعامد فوق كل هدف مهم.
+- **أصغر كتلة بإعداداتك:** الطول × العرض × الارتفاع والحجم لكل عمق في كتاب المصفوفات، قسم «أصغر كتلة تبدأ تظهر بوضعك الحالي».
 - الفروق الأقل من 3 نقاط بين مصفوفتين تساوٍ. Pole-Dipole تصل إلى العمق نفسه بخط أقصر، وتحتاج إلى قطب بعيد.
 ### ذهب وكوارتز
 - **ما نبحث عنه:** عرق الكوارتز أو نطاق التغير حوله، لا الذهب نفسه.
@@ -1035,6 +1074,7 @@ The mean difference is smaller than a measuring error of 3%, and real ground is 
 32 electrodes, with the depths of the speciality buttons and an assumed width of the target. The share is what comes back from the target after processing, as in the arrays book:
 | Target | Its middle and width (m) | Array | Second choice | Spacing (m) | Line length (m) | Greatest distance between lines (m)
 ${fieldTable()}
+- **Smallest block with your setting:** length × width × height and volume for every depth are in the arrays book, section "Smallest block that starts to show with your present setting".
 - **Distance between lines:** not more than twice the electrode spacing when you want a 3D block (Loke 2015).
 - **Number of lines** = the length to cover ÷ the distance between them + 1, and at least three parallel lines: a body that shows in one line may lie beside it, not under it.
 - **Direction:** lines perpendicular to the vein or fault, and a crossing line over every important target.

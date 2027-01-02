@@ -73,7 +73,7 @@ def check(page, lang, mode):
         page.click('#ms-cal')
     page.evaluate('drawMiniSection()')
     start = page.evaluate('[S.calX,S.calZ]')
-    page.click('#miniSec [onclick="setCalStart()"]')
+    page.evaluate("OPT.list('cal')[1].go()")
     goal = [0.29, 0.71] if mode == '3d' else [0.76, 0.36]
     page.mouse.move(*canvas.evaluate(POSITION, None))
     page.mouse.down()
@@ -95,21 +95,21 @@ def check(page, lang, mode):
     for line in report['lines']:
         assert abs(line['x']-x-w/2)<1 and x<=line['left']<line['right']<=x+w, (line,report['box'])
         assert y<=line['top']<line['bottom']<=y+h, (line,report['box'])
-    page.click('#miniSec [onclick="setCalEnd()"]')
+    page.evaluate("OPT.list('cal')[2].go()")
     assert page.evaluate('[S.calX1,S.calZ1,S.calX2,S.calZ2]') == start+end
-    colors = (['rgba(74,222,128,0.95)','rgba(244,63,94,0.95)'] if mode=='3d'
+    colors = (['rgba(74,222,128,0.6)','rgba(244,63,94,0.6)'] if mode=='3d'
               else ['#22c55e','#f43f5e'])
     strokes = canvas.evaluate(PROBE)['strokes']
     assert all(color in strokes for color in colors), set(strokes)
-    clear = page.locator('#miniSec [onclick="clearCalRange()"]')
-    clear.click()
+    clear = lambda: page.evaluate("OPT.list('cal')[3].go()")
+    clear()
     assert page.evaluate('S.calOn && [S.calX1,S.calZ1,S.calX2,S.calZ2].every(x=>x===null)')
     after = canvas.evaluate(PROBE)['strokes']
     assert all(after.count(c)<strokes.count(c) for c in colors)
-    clear.click()
+    clear()
     assert page.evaluate("!S.calOn && !document.querySelector('#ms-cal').classList.contains('on')")
     hidden = canvas.evaluate(PROBE)['strokes']
-    cross = 'rgba(56,189,248,0.9)' if mode=='3d' else '#38bdf8'
+    cross = 'rgba(56,189,248,0.38)' if mode=='3d' else '#38bdf8'
     assert hidden.count(cross)<after.count(cross)
     print('PASS',lang,mode,first['t'],second['t'])
 

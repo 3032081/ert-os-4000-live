@@ -11,8 +11,13 @@ with sync_playwright() as pw:
             p.evaluate("l=>LOOK.set(l)", look)
             for l in ('ar', 'de', 'ru', 'en') if w != 1366 else ('ar', 'ru'):
                 for z in (1, 1.5) if l in ('ar', 'de') else (1,):
-                    p.evaluate("([l,z])=>{if(document.documentElement.lang!==l)setLanguage(l);LOOK.size(z*100)}", [l, z]); p.wait_for_timeout(700); o = p.evaluate(J); print('ok ' if not o else 'BAD', w, look, l, z, o, flush=True); o and bad.append((w, look, l, z, o))
+                    p.evaluate("([l,z])=>{if(document.documentElement.lang!==l)setLanguage(l);LOOK.size(z*100)}", [l, z]); p.wait_for_timeout(700); o = p.evaluate(J); o = o or []
+                    for _ in range(12): # a slow machine settles later
+                        if not o: break
+                        p.wait_for_timeout(500); o = p.evaluate(J)
+                    print('ok ' if not o else 'BAD', w, look, l, z, o, flush=True); o and bad.append((w, look, l, z, o))
                     if (w, look, l, z) == (1536, '2d', 'ar', 1.5) or (w, look, l, z) == (1536, '2d', 'ar', 1): p.screenshot(path=f'/tmp/rf_{z}.png')
+        q = p.evaluate("async()=>{LOOK.set('3d');LOOK.size(120);await new Promise(r=>setTimeout(r,500));const o=[];for(const e of document.querySelectorAll('.hdr-row1,.hdr-acts,.field-act-bar,.mini-sec-h,.fab-row,.fab-btns,.ms-row,.float-top')){if(!e.offsetWidth)continue;e.style.paddingBottom='30px';const h=e.style.height;e.style.height=e.clientHeight-22+'px';e.scrollTop=20;for(let k=0;k<25&&e.scrollTop>0;k++)await new Promise(r=>setTimeout(r,100));if(e.scrollTop>0)o.push(e.className);e.style.paddingBottom='';e.style.height=h}return o}"); print('ok ' if not q else 'BAD', w, 'no row stays scrolled up', q); q and bad.append((w, 'scrolled', q))
         p.close()
     b.close()
 print('failed:', bad or 'none'); sys.exit(bool(bad))

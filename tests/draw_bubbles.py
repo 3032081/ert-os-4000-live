@@ -16,7 +16,7 @@ with sync_playwright() as pw:
             x, y = p.evaluate("js=>{const r=map.getCanvas().getBoundingClientRect(),q=eval(js);return [r.left+q.x,r.top+q.y]}", js); p.mouse.move(x - 3, y); p.mouse.move(x, y); p.wait_for_timeout(500); return p.evaluate(TXT)
         rho = p.evaluate("rhoTx(shownRho(.6,.45),1)"); t = at("drawGeoDepthOverlay.place(.6,.45)"); v = float(re.search(r'[\d.]+', t or '0')[0]); ok('section on the map: value, kind and place', abs(v - float(rho)) < .05 * float(rho) and 'النوع' in t and 'X:' in t and 'Z:' in t, (t, rho))
         ok('the help bubble stays away from it', not p.evaluate("document.getElementById('helpBubble')?.classList.contains('show')"))
-        t = at("map.project([S.electrodes[4].lon,S.electrodes[4].lat])"); ok('electrode on the map', 'القطب' in t and '5' in t and 'مقاومة التلامس' in t, t)
+        t = at("(()=>{const q=map.project([S.electrodes[4].lon,S.electrodes[4].lat]),l=drawGeoDepthOverlay.lift?.(4)||[0,0];return {x:q.x+l[0],y:q.y+l[1]}})()"); ok('electrode on the map', 'القطب' in t and '5' in t and 'مقاومة التلامس' in t, t)
         p.evaluate("map.jumpTo({pitch:60,zoom:19});setUndergroundStyle('3d')"); p.wait_for_timeout(1200); t = at("drawGeoDepthOverlay.place(.6,.5)"); ok('block on the map', 'النوع' in t and 'Z:' in t, t)
         p.evaluate("map.jumpTo({pitch:0})"); p.evaluate("REMOTE.onMap()"); p.wait_for_timeout(1500); t = at("(()=>{const q=REMOTE.where(REMOTE.list()[0]);return map.project([q.lon,q.lat])})()"); ok('remote electrode on the map', '255' in t and '%' in t, t)
     p.evaluate("S.fullBlock=true;setScreen('ground');GROUND.enter()"); p.wait_for_function("GROUND.state().G?.dots?.els?.length>5", timeout=60000); p.wait_for_timeout(1500)
