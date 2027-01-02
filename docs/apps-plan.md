@@ -45,7 +45,17 @@
 - أيقونة التطبيق واسمه على المتاجر.
 
 ## مطلوب من البرنامج / Needed in index.html
-(لا شيء بعد)
+الواجهة المكشوفة من `apps/windows/preload.js` عبر `window.ERT_DESKTOP` (موجودة فقط داخل غلاف Windows Electron، ومقيّدة بأصل التطبيق المحلي `isAppUrl`):
+
+| الدالة / الخاصية | المدخلات | النتيجة المتوقعة | الربط المقترح في `index.html` |
+|---|---|---|---|
+| `ERT_DESKTOP.isDesktopShell` / `platform` | — | `true` و`'win32'` (أو نظام التشغيل) | إظهار خيارات سطح المكتب فقط عندما `window.ERT_DESKTOP?.isDesktopShell` |
+| `ERT_DESKTOP.getLocation()` | بدون مدخلات (يرسل داخليًا `{ userInitiated: true }`؛ يُستدعى فقط داخل معالج ضغطة المستخدم) | `Promise<{ ok: boolean, source: 'windows-location-service', coords?: { latitude, longitude, accuracy, altitude, heading, speed }, timestamp?: number, unsupported?: boolean, error?: string }>` | بديل تلقائي عند فشل `navigator.geolocation` بعد ضغطة زر «تحديد الموقع»، مع إظهار المصدر (`Windows Location Service`) والدقة بالمتر |
+| `ERT_DESKTOP.quit()` | بدون مدخلات | `Promise<{ ok: boolean, error?: string }>` (يستدعي `saveLastSession()` قبل الإغلاق) | زر الخروج في الشريط العلوي / نافذة الطاقة |
+| `ERT_DESKTOP.getConfig()` | بدون مدخلات | `Promise<{ ok: boolean, config?: { kioskMode: boolean, autoStart: boolean, alwaysOnTop: boolean }, error?: string }>` | قراءة حالة الخيارات عند فتح صفحة إعدادات سطح المكتب / الطاقة |
+| `ERT_DESKTOP.setConfig(patch)` | `patch`: كائن اختياري `{ kioskMode?, autoStart?, alwaysOnTop? }` (قيم منطقية فقط) | `Promise<{ ok: boolean, config?: { kioskMode, autoStart, alwaysOnTop }, error?: string }>` | مفاتيح «تشغيل مع ويندوز» و«وضع Kiosk» (مغلقان افتراضيًا، مع عرض ملاحظة مفتاح الخروج `Ctrl+Shift+Alt+X`) |
+| `ERT_DESKTOP.getStatus()` | بدون مدخلات | `Promise<{ ok: boolean, platform, isPackaged, version, kioskMode, autoStart, alwaysOnTop, escapeShortcut: 'Ctrl+Shift+Alt+X' }>` | عرض الإصدار وحالة وضع Kiosk ومفتاح الخروج الطارئ في «عنا» / صفحة الطاقة |
+| `ERT_DESKTOP.power(action, opts?)` | `action`: أحد `'shutdown' \| 'restart_pc' \| 'sleep' \| 'lock' \| 'restart' \| 'quit' \| 'exit_kiosk'` | `Promise<{ ok: boolean, action?: string, blocked?: boolean, reason?: 'scan_active' \| 'unsaved_work', cancelled?: boolean, unsupported?: boolean, error?: string }>` | أزرار نافذة الطاقة (يعرض رسالة واضحة عند `blocked: true` أثناء المسح أو وجود عمل غير محفوظ؛ الغلاف يطلب تأكيدًا قبل التنفيذ) |
 
 ## النتائج / Results
 - 2026-12-27 — البند 1 — `b43172e` — نجح التشغيل على الأنظمة الثلاثة (windows-latest وubuntu-latest وmacos-latest): https://github.com/3032081/ert-os-4000-live/actions/runs/52100103839 . ثبت: `apps/shared/copy-app.mjs` ينسخ البرنامج وقت البناء ويرفض نسخة ناقصة، و`apps/shared/page-check.mjs` يفتحها في Chrome 159 بالعربية والإنجليزية حتى 100% دون أخطاء في الصفحة، ثم يغلق المتصفح ويفتحه دون الخادم فتعود الجلسة (القراءة 7 من 198). لم يثبت: لا يوجد تطبيق بعد، والفحص للصفحة في المتصفح لا لملف EXE أو APK. لم تُجرَّب خرائط حقيقية ولا GPS ولا جهاز ولا هاتف. صور Windows وmacOS محفوظة 7 أيام في صفحة التشغيل ولم تُفتح هنا، لأن بيئة Claude لا تصل إلى خادم تنزيلها.
@@ -65,14 +75,14 @@
 
 | # | البند | المصدر | يُراجع قبل النقل |
 |---|---|---|---|
-| W1 | [ ] اختيار منفذ COM من قائمة، ومنافذ USB-UART أولًا | `0ddf8b6` | أذونات usb و hid و bluetooth لصفحة البرنامج وحدها (`isAppUrl`)، والحافظة للكتابة فقط. الأوامر تبقى قراءة فقط |
-| W2 | [ ] الموقع من خدمة ويندوز عندما لا يعطيه المتصفح | `014205c`، `b15eb5a` | يُطلب بضغطة من المستخدم، ويظهر أن مصدره ويندوز ودقته |
-| W3 | [ ] نافذة واحدة فقط، وخروج سليم، وملء الشاشة بـ F11 و Esc | `8017dd7`، `59cb5e2`، `7f1f1c8` | الحفظ قبل الخروج. أقل مقاس يبقى 1280×720 (القديم جعله 1024×680) |
-| W4 | [ ] تشغيل تلقائي مع ويندوز ووضع Kiosk، اختياري ومغلق افتراضيًا | `59cb5e2`، `58f5d22` | من إعدادات البرنامج وليس من ملفات `.bat`. مفتاح خروج معروف مكتوب في الدليل |
-| W5 | [ ] إغلاق الجهاز وإعادة تشغيله وسكونه وقفله من صفحة الطاقة | `59cb5e2` | تأكيد قبل التنفيذ، ورفض أثناء المسح أو مع عمل غير محفوظ، ومن صفحة البرنامج وحدها |
-| W6 | [ ] نسختا 64 و32 بت، وملف `SHA256SUMS.txt` | `8e64e9e`، `afb00c0`، `69da05b` | رقم الإصدار يُقرأ من `package.json` وليس مكتوبًا في كل ملف |
+| W1 | [x] اختيار منفذ COM من قائمة، ومنافذ USB-UART أولًا (`antigravity/batch-1@aa688d6` — فُحص بـ `shell-check.mjs`، لم يُجرَّب على ويندوز حقيقي) | `0ddf8b6` | أذونات usb و hid و bluetooth لصفحة البرنامج وحدها (`isAppUrl`)، والحافظة للكتابة فقط. الأوامر تبقى قراءة فقط |
+| W2 | [x] الموقع من خدمة ويندوز عندما لا يعطيه المتصفح (`antigravity/batch-1@b447f37` — فُحص بـ `shell-check.mjs`، لم يُجرَّب على ويندوز حقيقي) | `014205c`، `b15eb5a` | يُطلب بضغطة من المستخدم، ويظهر أن مصدره ويندوز ودقته |
+| W3 | [x] نافذة واحدة فقط، وخروج سليم، وملء الشاشة بـ F11 و Esc (`antigravity/batch-1@3a911d3` — فُحص بـ `shell-check.mjs`، لم يُجرَّب على ويندوز حقيقي) | `8017dd7`، `59cb5e2`، `7f1f1c8` | الحفظ قبل الخروج. أقل مقاس يبقى 1280×720 (القديم جعله 1024×680) |
+| W4 | [x] تشغيل تلقائي مع ويندوز ووضع Kiosk، اختياري ومغلق افتراضيًا (`antigravity/batch-1@662584b` — فُحص بـ `shell-check.mjs`، لم يُجرَّب على ويندوز حقيقي) | `59cb5e2`، `58f5d22` | من إعدادات البرنامج وليس من ملفات `.bat`. مفتاح خروج معروف مكتوب في الدليل |
+| W5 | [x] إغلاق الجهاز وإعادة تشغيله وسكونه وقفله من صفحة الطاقة (`antigravity/batch-1@b7757bc` — فُحص بـ `shell-check.mjs`، لم يُجرَّب على ويندوز حقيقي) | `59cb5e2` | تأكيد قبل التنفيذ، ورفض أثناء المسح أو مع عمل غير محفوظ، ومن صفحة البرنامج وحدها |
+| W6 | [x] نسختا 64 و32 بت، وملف `SHA256SUMS.txt` (`antigravity/batch-1@836d563` — فُحص بـ `shell-check.mjs`، لم يُجرَّب بناء ويندوز بعد) | `8e64e9e`، `afb00c0`، `69da05b` | رقم الإصدار يُقرأ من `package.json` وليس مكتوبًا في كل ملف |
 | W7 | [ ] توقيع EXE من أسرار GitHub | `69da05b`، `35824e2` | يحتاج شهادة مدفوعة: قرار صاحب المشروع. لا مفتاح في المستودع |
-| W8 | [ ] دليل التثبيت والتعريفات بالعربية، وفاحص منافذ COM | `01faaec` | يُدمج مع `docs/reviews/install-guide.md`. الروابط تُفتح وتُراجع |
+| W8 | [x] دليل التثبيت والتعريفات بالعربية، وفاحص منافذ COM (`antigravity/batch-1` — دُمج في `docs/reviews/install-guide.md` وفُحصت الروابط في `2027-01-02`، لم يُجرَّب على ويندوز حقيقي) | `01faaec` | يُدمج مع `docs/reviews/install-guide.md`. الروابط تُفتح وتُراجع |
 | W9 | [ ] معالج التشغيل `AUTORUN_WIZARD.ps1` و`autorun.inf` | `2250143` | الأقل أولوية: يتجاوز سياسة PowerShell، وقد توقفه برامج الحماية. الأفضل أن يقوم بعمله ملف التثبيت نفسه |
 | A1 | [ ] أندرويد: ملء الشاشة، وتسريع العرض | `64de27b` | ألا يمنع لوحة المفاتيح أو زر الرجوع أو اختيار الملفات |
 | A2 | [ ] أندرويد: توقيع APK وAAB من أسرار GitHub، ورقم الإصدار | `1e8a0ab` | المفتاح عند صاحب المشروع وحده، ونسخة احتياطية منه خارج المستودع |

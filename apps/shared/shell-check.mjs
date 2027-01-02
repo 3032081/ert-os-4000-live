@@ -439,3 +439,28 @@ test('W6: x64 & ia32 Windows targets use package.json version only and write SHA
     `${createHash('sha256').update('beta-binary').digest('hex')}  b-ia32.exe`
   ]);
 });
+
+test('W8: merged install guide, read-only COM checker, and ERT_DESKTOP API spec in apps-plan', () => {
+  const repoRoot = join(apps, '..');
+  const guide = readFileSync(join(repoRoot, 'docs/reviews/install-guide.md'), 'utf8');
+  const bat = readFileSync(join(apps, 'windows/drivers/check-drivers.bat'), 'utf8');
+  const plan = readFileSync(join(repoRoot, 'docs/apps-plan.md'), 'utf8');
+
+  assert.match(guide, /## Android/);
+  assert.match(guide, /## Windows/);
+  assert.match(guide, /## iPhone/);
+  assert.match(guide, /Ctrl \+ Shift \+ Alt \+ X/);
+  assert.match(guide, /2027-01-02/);
+  assert.match(guide, /CH341SER_EXE\.html/);
+  assert.match(guide, /pl2303gt/);
+  assert.doesNotMatch(guide, /ShowProduct\.aspx\?p_id=225/, 'dead Prolific 404 link must not remain');
+
+  assert.match(bat, /Win32_PnPEntity/);
+  assert.doesNotMatch(bat, /ExecutionPolicy\s+Bypass/i, 'must not bypass PowerShell execution policy');
+  assert.doesNotMatch(bat, /\breg\s+add\b/i, 'COM checker must be strictly read-only');
+
+  for (const fn of ['getLocation', 'quit', 'getConfig', 'setConfig', 'getStatus', 'power']) {
+    assert.match(plan, new RegExp(`ERT_DESKTOP\\.${fn}\\b`), `apps-plan must document ERT_DESKTOP.${fn}`);
+  }
+});
+
