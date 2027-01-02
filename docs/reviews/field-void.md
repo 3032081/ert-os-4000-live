@@ -21,3 +21,8 @@ Choose `void` to simulate a block at the default depth of 15 m. Vary width and d
 4. Air can increase resistivity while clay or saline water can lower it. Compare the response with pipes and dry rock. Seek independent confirmation using microgravity or ground-penetrating radar where soil conditions permit.
 
 Give the responsible engineer the suspected footprint, coverage limits and uncertain areas. A resistivity section cannot establish safe roof thickness.
+
+## المصادر | Sources consulted
+
+- [إعداد العمق والشكل | Preset depth and geometry](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L16394)
+- [أثر حجم الجسم | Target size](../science/smallest-block.md)
