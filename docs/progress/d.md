@@ -1,4 +1,6 @@
-التالي: دليل حقلي لأول ثلاثة أعمال في SP_PRESETS → docs/reviews/field-<work>.md
+التالي: docs/reviews/field-mine.md ثم field-arch.md ثم field-utility.md
 
 ## اكتمل
-(لا شيء بعد)
+- docs/reviews/field-gold.md — 8f9170e
+- docs/reviews/field-void.md — fa37da5
+- docs/reviews/field-water.md — 7b0ebb1
