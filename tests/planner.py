@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     plan = lambda **a: p.evaluate("a=>{const r=ERT_AI_VOICE.computePlan(a);return {...r.plan,html:r.html}}", a)
     P = [(t, d, c, l, plan(target=t, depth=d, width=3, count=c, soil='dry', length=l)) for t in ('gold', 'void', 'water', 'utility', 'corrosion') for d in (5, 30) for c in (16, 48) for l in (0, 20, 100, 400)]
     check('a length that fits is laid exactly, a longer one is covered', all(q['covered'] >= l - .01 * c - .1 for t, d, c, l, q in P if l and q['lineLen'] >= 0.25 * (c - 1) + .1), [(t, d, c, l, q['lineLen'], q['covered']) for t, d, c, l, q in P if l and q['covered'] < l - .01 * c - .1][:3])
+    q = plan(target='void', depth=3, width=1, count=128, soil='dry', length=10); check('128 electrodes in 10 m: fewer electrodes, the line stays inside', q['count'] == 32 and q['lineLen'] <= 10 and '128' in q['html'], (q['count'], q['lineLen']))
     check('one line is never longer than the length written', all(q['lineLen'] <= l + .1 for t, d, c, l, q in P if l and not q['moves']))
     check('the warning stands when, and only when, the depth is not reached', all(('لا يكفي لعمق' in q['html']) == (q['reach'] < d * .995) for t, d, c, l, q in P if l and not q['moves']))
     check('without a length the plan is the one for the depth', all(q['reach'] >= d * .99 and q['moves'] == 0 and 'طول المسح:' not in q['html'] for t, d, c, l, q in P if not l))

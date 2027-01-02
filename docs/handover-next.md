@@ -14,7 +14,7 @@
 - [chooseWork](../index.html#L16563) — تطبيق نوع العمل
 - [onSurveyMethodSelect](../index.html#L16611) — تبديل الطريقة
 - [updateWorkGuideCard](../index.html#L16654) — شرح الاختيار
-- [buildAiReportHtml](../index.html#L19116) — معاينة التقرير
+- [buildAiReportHtml](../index.html#L19117) — معاينة التقرير
 
 ## فحوص Arduino وESP32 لدى الفريق المختص
 
