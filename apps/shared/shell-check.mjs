@@ -311,3 +311,45 @@ test('W3: single instance, min 1280x720, F11/Esc fullscreen, and save-before-qui
   assert.equal(savedCount, 1);
   assert.equal(s.appState.quitCalled, 1);
 });
+
+test('W4: auto-start and kiosk mode are OFF by default and emergency shortcut exits kiosk', async () => {
+  let savedRaw = '';
+  const s = await bootWindowsShell({
+    existsSync: p => p.endsWith('ert-desktop-config.json') && Boolean(savedRaw),
+    readFileSync: () => savedRaw,
+    writeFileSync: (_p, data) => { savedRaw = data; }
+  });
+  const localEv = { senderFrame: { url: 'http://127.0.0.1:4312/index.html' } };
+  const badEv = { senderFrame: { url: 'https://evil.example/' } };
+
+  const init = await s.ipcHandlers.get('ert-get-config')(localEv);
+  assert.equal(init.ok, true);
+  assert.equal(init.config.autoStart, false);
+  assert.equal(init.config.kioskMode, false);
+  assert.equal(s.winState.kiosk, false);
+  assert.equal(s.loginCalls.at(-1).openAtLogin, false);
+
+  // Foreign origin cannot read/write config
+  assert.equal((await s.ipcHandlers.get('ert-set-config')(badEv, { kioskMode: true })).ok, false);
+  assert.equal((await s.ipcHandlers.get('ert-get-status')(badEv)).ok, false);
+
+  // Enable auto-start + kiosk
+  const upd = await s.ipcHandlers.get('ert-set-config')(localEv, { autoStart: true, kioskMode: true });
+  assert.equal(upd.ok, true);
+  assert.equal(s.winState.kiosk, true);
+  assert.equal(s.winState.fullScreen, true);
+  assert.equal(s.loginCalls.at(-1).openAtLogin, true);
+  assert.deepEqual(Array.from(s.loginCalls.at(-1).args), ['--kiosk']);
+  assert.match(savedRaw, /"kioskMode": true/);
+
+  const st = await s.ipcHandlers.get('ert-get-status')(localEv);
+  assert.equal(st.escapeShortcut, 'Ctrl+Shift+Alt+X');
+
+  // Emergency exit shortcut clears kiosk and restores window
+  const escFn = s.shortcuts.get('CommandOrControl+Shift+Alt+X');
+  assert.ok(escFn, 'emergency escape shortcut must be registered');
+  escFn();
+  assert.equal(s.winState.kiosk, false);
+  assert.equal(s.winState.fullScreen, false);
+  assert.equal(JSON.parse(savedRaw).kioskMode, false);
+});

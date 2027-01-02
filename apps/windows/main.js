@@ -241,11 +241,108 @@ async function createWindow() {
     });
   }
 
+  const DEFAULT_CFG = { kioskMode: false, autoStart: false, alwaysOnTop: false };
+  const cfgFile = () => path.join(typeof app.getPath === 'function' ? app.getPath('userData') : __dirname, 'ert-desktop-config.json');
+  const loadCfg = () => {
+    try {
+      if (typeof fs.existsSync === 'function' && fs.existsSync(cfgFile())) {
+        const raw = JSON.parse(fs.readFileSync(cfgFile(), 'utf8'));
+        return {
+          kioskMode: Boolean(raw && raw.kioskMode),
+          autoStart: Boolean(raw && raw.autoStart),
+          alwaysOnTop: Boolean(raw && raw.alwaysOnTop)
+        };
+      }
+    } catch (_) {}
+    return { ...DEFAULT_CFG };
+  };
+  const saveCfg = (c) => {
+    try {
+      if (typeof fs.mkdirSync === 'function') fs.mkdirSync(path.dirname(cfgFile()), { recursive: true });
+      if (typeof fs.writeFileSync === 'function') fs.writeFileSync(cfgFile(), JSON.stringify(c, null, 2), 'utf8');
+    } catch (_) {}
+  };
+  const desktopCfg = loadCfg();
+  if (Array.isArray(process.argv) && process.argv.includes('--kiosk')) desktopCfg.kioskMode = true;
+  const applyAutoStart = (c) => {
+    if (isTestRun || typeof app.setLoginItemSettings !== 'function') return;
+    if (process.platform === 'win32' || process.platform === 'darwin') {
+      try {
+        app.setLoginItemSettings({
+          openAtLogin: !!c.autoStart,
+          path: process.execPath,
+          args: c.kioskMode ? ['--kiosk'] : []
+        });
+      } catch (_) {}
+    }
+  };
+  const applyKiosk = (c) => {
+    if (isTestRun || !mainWin || (mainWin.isDestroyed && mainWin.isDestroyed())) return;
+    const k = !!c.kioskMode;
+    try {
+      if (typeof mainWin.setAlwaysOnTop === 'function') mainWin.setAlwaysOnTop(k || !!c.alwaysOnTop);
+      if (typeof mainWin.setKiosk === 'function') mainWin.setKiosk(k);
+      if (typeof mainWin.setFullScreen === 'function') mainWin.setFullScreen(k);
+      if (typeof mainWin.setMenuBarVisibility === 'function') mainWin.setMenuBarVisibility(!k);
+    } catch (_) {}
+  };
+  applyAutoStart(desktopCfg);
+  if (desktopCfg.kioskMode) applyKiosk(desktopCfg);
+
+  if (!isTestRun && globalShortcut && typeof globalShortcut.register === 'function') {
+    try {
+      globalShortcut.register('CommandOrControl+Shift+Alt+X', () => {
+        desktopCfg.kioskMode = false;
+        desktopCfg.alwaysOnTop = false;
+        saveCfg(desktopCfg);
+        applyAutoStart(desktopCfg);
+        applyKiosk(desktopCfg);
+      });
+    } catch (_) {}
+  }
+  if (typeof app.on === 'function') {
+    app.on('will-quit', () => {
+      try { if (globalShortcut && typeof globalShortcut.unregisterAll === 'function') globalShortcut.unregisterAll(); } catch (_) {}
+    });
+  }
+
   if (ipcMain && typeof ipcMain.handle === 'function') {
     const senderAllowed = (event) => {
       const url = (event && event.senderFrame && event.senderFrame.url) || (event && event.sender && typeof event.sender.getURL === 'function' ? event.sender.getURL() : '');
       return isAppUrl(url);
     };
+    ipcMain.removeHandler?.('ert-get-config');
+    ipcMain.handle('ert-get-config', async (event) => {
+      if (!senderAllowed(event)) return { ok: false, error: 'Denied: non-app origin.' };
+      return { ok: true, config: { ...desktopCfg } };
+    });
+    ipcMain.removeHandler?.('ert-set-config');
+    ipcMain.handle('ert-set-config', async (event, patch) => {
+      if (!senderAllowed(event)) return { ok: false, error: 'Denied: non-app origin.' };
+      if (patch && typeof patch === 'object') {
+        if (typeof patch.kioskMode === 'boolean') desktopCfg.kioskMode = patch.kioskMode;
+        if (typeof patch.autoStart === 'boolean') desktopCfg.autoStart = patch.autoStart;
+        if (typeof patch.alwaysOnTop === 'boolean') desktopCfg.alwaysOnTop = patch.alwaysOnTop;
+      }
+      saveCfg(desktopCfg);
+      applyAutoStart(desktopCfg);
+      applyKiosk(desktopCfg);
+      return { ok: true, config: { ...desktopCfg } };
+    });
+    ipcMain.removeHandler?.('ert-get-status');
+    ipcMain.handle('ert-get-status', async (event) => {
+      if (!senderAllowed(event)) return { ok: false, error: 'Denied: non-app origin.' };
+      return {
+        ok: true,
+        platform: process.platform,
+        isPackaged: Boolean(app.isPackaged),
+        version: typeof app.getVersion === 'function' ? app.getVersion() : '0.0.0',
+        kioskMode: !!desktopCfg.kioskMode,
+        autoStart: !!desktopCfg.autoStart,
+        alwaysOnTop: !!desktopCfg.alwaysOnTop,
+        escapeShortcut: 'Ctrl+Shift+Alt+X'
+      };
+    });
     ipcMain.removeHandler?.('ert-quit-app');
     ipcMain.handle('ert-quit-app', async (event) => {
       if (!senderAllowed(event)) return { ok: false, error: 'Denied: non-app origin.' };
