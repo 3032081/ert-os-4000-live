@@ -21,3 +21,8 @@ Select `gold` in the planner. The default model places a vein at 12 m. Use the s
 4. Offset a parallel line along strike. Compare anomaly coordinates and induced polarization data where available. Host rock can also be resistive, and barren sulfides can produce a polarization response.
 
 Deliver mapped crossings, sections and a quality log. Keep simulations separate from measurements. Confirm gold through assays of authorized samples.
+
+## المصادر | Sources consulted
+
+- [إعداد العمق والشكل | Preset depth and geometry](https://github.com/3032081/ert-os-4000-live/blob/8709e2340b45c366b61968f800b6a8d3e5f3a383/index.html#L16393)
+- [الاستقطاب المستحث وحدوده | Induced polarization](../science/ip.md)
