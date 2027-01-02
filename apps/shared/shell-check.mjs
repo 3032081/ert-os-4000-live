@@ -70,3 +70,164 @@ test('Window opening and navigation use the exact local origin', async () => {
   }
   assert.deepEqual(external, [local + '7/', local + '7/', 'https://127.0.0.1:4312/', 'https://127.0.0.1:4312/']);
 });
+
+async function bootWindowsShell(opts = {}) {
+  const contents = new EventEmitter();
+  contents.setWindowOpenHandler = fn => { contents.open = fn; };
+  contents.executeJavaScript = opts.executeJavaScript || (async () => ({}));
+  contents.getURL = opts.getURL || (() => 'http://127.0.0.1:4312/index.html');
+
+  let permCheck, permReq, devPerm;
+  const ses = Object.assign(new EventEmitter(), {
+    setPermissionCheckHandler: fn => { permCheck = fn; },
+    setPermissionRequestHandler: fn => { permReq = fn; },
+    setDevicePermissionHandler: fn => { devPerm = fn; }
+  });
+  const ipcHandlers = new Map();
+  const ipcOnHandlers = new Map();
+  const shortcuts = new Map();
+  const loginCalls = [];
+  const execCalls = [];
+  const dialogCalls = [];
+  const appState = { quitCalled: 0, relaunchCalls: 0, exitCodes: [] };
+  const winState = { fullScreen: false, kiosk: false, alwaysOnTop: false, menuVisible: true, minimized: false, focused: 0, restored: 0, closed: 0, opts: null };
+
+  const app = new EventEmitter();
+  app.whenReady = () => ({ then(fn) { ready = fn(); } });
+  app.getPath = name => opts.userDataDir || tmpdir();
+  app.setPath = () => {};
+  app.getVersion = () => '1.0.0';
+  app.isPackaged = false;
+  app.quit = () => { appState.quitCalled++; };
+  app.exit = code => { appState.exitCodes.push(code); };
+  app.relaunch = () => { appState.relaunchCalls++; };
+  app.setLoginItemSettings = s => { loginCalls.push(s); };
+  app.requestSingleInstanceLock = () => opts.singleInstanceLock !== false;
+
+  let ready;
+  class BrowserWindow {
+    constructor(o) {
+      winState.opts = o;
+      this.webContents = contents;
+      this._ev = new EventEmitter();
+      this.on = (...a) => this._ev.on(...a);
+      this.emit = (...a) => this._ev.emit(...a);
+    }
+    loadURL(url) { this.loadedUrl = url; return Promise.resolve(); }
+    isDestroyed() { return false; }
+    isMinimized() { return winState.minimized; }
+    restore() { winState.minimized = false; winState.restored++; }
+    focus() { winState.focused++; }
+    isFullScreen() { return winState.fullScreen; }
+    setFullScreen(v) { winState.fullScreen = !!v; }
+    isKiosk() { return winState.kiosk; }
+    setKiosk(v) { winState.kiosk = !!v; }
+    setAlwaysOnTop(v) { winState.alwaysOnTop = !!v; }
+    setMenuBarVisibility(v) { winState.menuVisible = !!v; }
+    setFullScreenable() {}
+    close() { winState.closed++; this._ev.emit('close', { preventDefault() {} }); }
+  }
+
+  const electron = {
+    app,
+    BrowserWindow,
+    session: { defaultSession: ses },
+    shell: { openExternal: async () => {} },
+    dialog: {
+      showMessageBox: async (_win, cfg) => {
+        dialogCalls.push(cfg);
+        return typeof opts.dialogResponse === 'function' ? opts.dialogResponse(cfg) : { response: opts.dialogResponse ?? 0 };
+      }
+    },
+    ipcMain: {
+      handle: (ch, fn) => ipcHandlers.set(ch, fn),
+      on: (ch, fn) => ipcOnHandlers.set(ch, fn)
+    },
+    globalShortcut: {
+      register: (accel, fn) => { shortcuts.set(accel, fn); return true; },
+      unregisterAll: () => { shortcuts.clear(); }
+    }
+  };
+  const http = {
+    createServer() {
+      return Object.assign(new EventEmitter(), {
+        address: () => ({ port: 4312 }),
+        listen: (_p, _h, cb) => cb(),
+        close() {}
+      });
+    }
+  };
+  const childProcess = {
+    execFile: (cmd, args, _o, cb) => {
+      execCalls.push({ cmd, args });
+      if (opts.mockExecFile) return opts.mockExecFile(cmd, args, cb);
+      if (typeof cb === 'function') cb(null, '', '');
+      return { on() {} };
+    }
+  };
+  const realFs = {
+    existsSync: opts.existsSync || (() => false),
+    readFileSync: opts.readFileSync || (() => ''),
+    writeFileSync: opts.writeFileSync || (() => {}),
+    mkdirSync: () => {},
+    statSync: () => ({ isDirectory: () => false })
+  };
+  const __dirname = join(apps, 'windows');
+  runInNewContext(readFileSync(join(__dirname, 'main.js'), 'utf8'), {
+    __dirname, URL, console, setTimeout, clearTimeout,
+    process: { env: opts.env || {}, platform: opts.platform || 'win32', execPath: 'C:\\ERT\\ERT.exe', argv: opts.argv || [] },
+    require: id => ({
+      electron,
+      'node:http': http,
+      'node:path': { join, resolve: (...a) => join(...a), dirname: p => p.replace(/[\\/][^\\/]*$/, ''), extname: p => (p.match(/\.[^.]+$/) || [''])[0] },
+      'node:fs': realFs,
+      'node:child_process': childProcess
+    })[id]
+  });
+  await ready;
+  return { app, contents, ses, permCheck, permReq, devPerm, ipcHandlers, ipcOnHandlers, shortcuts, loginCalls, execCalls, dialogCalls, appState, winState };
+}
+
+test('W1: COM port picker sorts USB-UART first, supports cancel, and gates permissions by isAppUrl', async () => {
+  const portList = [
+    { portId: 'bt1', portName: 'COM8', displayName: 'Standard Serial over Bluetooth link' },
+    { portId: 'gen1', portName: 'COM3', displayName: 'Communications Port' },
+    { portId: 'usb1', portName: 'COM5', displayName: 'USB-SERIAL CH340 (COM5)' }
+  ];
+  const shellPick = await bootWindowsShell({ dialogResponse: 0 });
+  const local = 'http://127.0.0.1:4312/index.html';
+  const foreigns = ['https://evil.example/', 'http://127.0.0.1:43127/index.html', 'file:///tmp/x.html'];
+
+  // Allowed permissions for app origin, denied for clipboard-read and foreign origins
+  for (const p of ['serial', 'usb', 'hid', 'bluetooth', 'geolocation', 'clipboard-sanitized-write']) {
+    assert.equal(shellPick.permCheck(null, p, local), true, `perm ${p} should be allowed for app`);
+    await new Promise(res => shellPick.permReq(null, p, ok => { assert.equal(ok, true); res(); }, { requestingUrl: local }));
+  }
+  assert.equal(shellPick.permCheck(null, 'clipboard-read', local), false, 'clipboard-read must be denied');
+  for (const bad of foreigns) {
+    assert.equal(shellPick.permCheck(null, 'serial', bad), false, `serial must be denied for ${bad}`);
+    assert.equal(shellPick.devPerm({ deviceType: 'usb', origin: bad }), false, `usb device must be denied for ${bad}`);
+  }
+  assert.equal(shellPick.devPerm({ deviceType: 'serial', origin: 'http://127.0.0.1:4312' }), true);
+  assert.equal(shellPick.devPerm({ deviceType: 'hid', origin: 'http://127.0.0.1:4312' }), true);
+
+  // Foreign webContents rejected on select-serial-port
+  let rejectedId = 'unset';
+  shellPick.ses.emit('select-serial-port', { preventDefault() {} }, portList, { getURL: () => 'https://evil.example/' }, id => { rejectedId = id; });
+  assert.equal(rejectedId, '');
+
+  // USB-UART sorted first and selected when user picks button 0
+  const picked = await new Promise(res => {
+    shellPick.ses.emit('select-serial-port', { preventDefault() {} }, portList, { getURL: () => local }, res);
+  });
+  assert.equal(picked, 'usb1');
+  assert.match(shellPick.dialogCalls[0].buttons[0], /COM5.*CH340/);
+  assert.match(shellPick.dialogCalls[0].buttons[2], /Bluetooth/);
+
+  // Cancel button returns empty string
+  const shellCancel = await bootWindowsShell({ dialogResponse: cfg => ({ response: cfg.cancelId }) });
+  const cancelled = await new Promise(res => {
+    shellCancel.ses.emit('select-serial-port', { preventDefault() {} }, portList, { getURL: () => local }, res);
+  });
+  assert.equal(cancelled, '');
+});

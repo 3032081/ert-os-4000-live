@@ -1,7 +1,22 @@
-const { app, BrowserWindow, shell, session } = require('electron');
+const { app, BrowserWindow, shell, session, dialog } = require('electron');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+
+const ALLOWED_PERMS = new Set(['serial', 'usb', 'hid', 'bluetooth', 'geolocation', 'clipboard-sanitized-write']);
+const ALLOWED_DEVS = new Set(['serial', 'usb', 'hid', 'bluetooth']);
+
+function portPriority(p) {
+  const s = `${(p && p.displayName) || ''} ${(p && p.portName) || ''}`.toLowerCase();
+  if (/ch340|ch341|cp210|ftdi|ft232|stm32|esp32|arduino|silicon labs|wch|usb[- ]?serial|usb[- ]?uart/.test(s)) return 0;
+  if (/bluetooth|intel.*sol|standard serial|modem|virtual/.test(s)) return 2;
+  return 1;
+}
+
+function sortSerialPorts(portList) {
+  if (!Array.isArray(portList)) return [];
+  return [...portList].sort((a, b) => portPriority(a) - portPriority(b));
+}
 
 const WWW_DIR = path.join(__dirname, 'www');
 const MIME = {
@@ -81,11 +96,52 @@ async function createWindow() {
   }
 
   const ses = session.defaultSession;
-  ses.setPermissionCheckHandler((_wc, permission) => permission === 'serial');
-  ses.setDevicePermissionHandler((details) => details.deviceType === 'serial');
-  ses.on('select-serial-port', (event, portList, _wc, callback) => {
+  const isTestRun = process.env.ERT_SESSION_TEST === '1' || process.env.ERT_SESSION_TEST === '2' || process.env.ERT_SMOKE_TEST === '1';
+  ses.setPermissionCheckHandler((wc, permission, requestingOrigin, details) => {
+    const src = requestingOrigin || (details && details.requestingUrl) || (wc && typeof wc.getURL === 'function' ? wc.getURL() : '');
+    return isAppUrl(src) && ALLOWED_PERMS.has(permission);
+  });
+  if (typeof ses.setPermissionRequestHandler === 'function') {
+    ses.setPermissionRequestHandler((wc, permission, callback, details) => {
+      const src = (details && details.requestingUrl) || (wc && typeof wc.getURL === 'function' ? wc.getURL() : '');
+      callback(isAppUrl(src) && ALLOWED_PERMS.has(permission));
+    });
+  }
+  ses.setDevicePermissionHandler((details) => {
+    const src = (details && (details.origin || details.requestingUrl)) || '';
+    return isAppUrl(src) && ALLOWED_DEVS.has(details.deviceType);
+  });
+  ses.on('select-serial-port', (event, portList, wc, callback) => {
     event.preventDefault();
-    callback(portList && portList.length ? portList[0].portId : '');
+    const src = wc && typeof wc.getURL === 'function' ? wc.getURL() : '';
+    if (!isAppUrl(src)) {
+      callback('');
+      return;
+    }
+    const sorted = sortSerialPorts(portList);
+    if (!sorted.length) {
+      callback('');
+      return;
+    }
+    if (isTestRun || !dialog || typeof dialog.showMessageBox !== 'function') {
+      callback(sorted[0].portId);
+      return;
+    }
+    const labels = sorted.map((p) => `${p.portName || 'COM?'} — ${p.displayName || 'Serial Device'}`);
+    const cancelIdx = labels.length;
+    dialog.showMessageBox(mainWin, {
+      type: 'question',
+      title: 'اختر منفذ الميكروكنترولر / Select COM Port',
+      message: 'تم العثور على منافذ تسلسلية. اختر المنفذ المتصل بالجهاز (USB-UART أولًا):',
+      detail: 'نصيحة: اختر CH340 / CP210x / FTDI / STM32 / ESP32 وتجنّب منافذ Bluetooth الوهمية.',
+      buttons: [...labels, 'إلغاء / Cancel'],
+      defaultId: 0,
+      cancelId: cancelIdx,
+      noLink: true
+    }).then((res) => {
+      const idx = res && typeof res.response === 'number' ? res.response : cancelIdx;
+      callback(idx >= 0 && idx < sorted.length ? sorted[idx].portId : '');
+    }).catch(() => callback(''));
   });
 
   mainWin = new BrowserWindow({
