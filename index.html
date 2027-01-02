@@ -5403,12 +5403,13 @@ function gridBar(){
   else if(S.scanIdx > 0){ t = `⏸ الخط ${k} متوقف عند ${pct}%`; a = B('startSurveyScan()', `▶ أكمل الخط ${k}`, 'btn-green'); }
   else { t = gridDone() ? `انقل الأقطاب إلى الخط ${k} من ${g.n}` : `الخط ${k} من ${g.n} جاهز`; a = B('gridRun()', `▶ ابدأ مسح الخط ${k}`, 'btn-green'); }
   const two = gridDone() + gridFinished() > 1, dots = pk ? '' : `<span class="sq-lines" role="group">${two ? `<button type="button" class="sq-all" data-help-key="gridShowAll(" onclick="gridShowAll(true)">▦ كل الخطوط</button>` : ''}${Array.from({length:g.n}, (_, i) => `<button type="button" data-line="${i}" data-help-key="gridPickLine(" class="${g.lines[i] ? 'ok' : i === g.cur ? 'cur' : ''}" ${!g.lines[i] && i === g.cur ? `style="--p:${pct}%"` : ''} onclick="gridShowLine(${i})">${i + 1}</button>`).join('')}</span>`; // the lines of the square and all of them as one block, in one place for every screen (owner, 2027-01-02, 12:38)
-  const h = `<b style="font-size:13px;color:#fef08a;flex:0 1 auto">${t}</b>${dots}${a}${pk ? '' : B("openModal('grid')", '▦', 'btn-purp') + `<button id="sqMore" onclick="document.body.classList.toggle('sq-more');setTimeout(()=>{map.resize();drawGeoDepthOverlay();drawMiniSection()},80)" class="btn">☰</button>`}`; if(el._h !== h){ el._h = h; el.innerHTML = h; }
-  const m = document.getElementById('gridStep'); if(m && m._h !== h){ m._h = h; m.innerHTML = h; const q = m.querySelector('#sqMore'); if(q) q.remove(); }
+  const h = `<b style="font-size:13px;color:#fef08a;flex:0 1 auto">${t}</b>${dots}${a}${pk ? '' : B("openModal('grid')", '▦', 'btn-purp') + `<button id="sqMore" onclick="document.body.classList.toggle('sq-more');setTimeout(()=>{map.resize();drawGeoDepthOverlay();drawMiniSection()},80)" class="btn">☰</button>`}`; const put = e => { const o = e.querySelector('.sq-lines'), x = o && o.scrollLeft; e._h = h; e.innerHTML = h; const q = e.querySelector('.sq-lines'); if(q && x) q.scrollLeft = x; gridBar.cur = -1; }; if(el._h !== h) put(el); // the numbers stay where the user pulled them to
+  const m = document.getElementById('gridStep'); if(m && m._h !== h){ put(m); const q = m.querySelector('#sqMore'); if(q) q.remove(); }
   gridLines();
 }
 // Which of them is on the screen now
-function gridLines(){ const g = S.grid; if(!g.on) return; const w = gridWhole(); document.querySelectorAll('.sq-all').forEach(e => e.classList.toggle('on', w)); document.querySelectorAll('.sq-lines [data-line]').forEach(e => e.classList.toggle('on', !w && +e.dataset.line === g.cur)); }
+function gridLines(){ const g = S.grid; if(!g.on) return; const w = gridWhole(); document.querySelectorAll('.sq-all').forEach(e => e.classList.toggle('on', w)); document.querySelectorAll('.sq-lines [data-line]').forEach(e => e.classList.toggle('on', !w && +e.dataset.line === g.cur));
+  if(gridBar.cur !== g.cur){ gridBar.cur = g.cur; document.querySelectorAll(`.sq-lines [data-line="${g.cur}"]`).forEach(e => { const b = e.parentElement, p = b.getBoundingClientRect(), q = e.getBoundingClientRect(), k = p.width / (b.offsetWidth || 1) || 1; if(!p.width) return; if(q.left < p.left) b.scrollLeft -= (p.left - q.left) / k + 6; else if(q.right > p.right) b.scrollLeft += (q.right - p.right) / k + 6; }); } } // the present line is always in view
 
 // ---- Point picking: X along the line, Y across the lines, Z depth ----
 function gridPtInfo(p){ const V = gridVolume(); if(!V || !p) return null; const c = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n))), v = V.at(c(p.x, V.nx), c(p.y, V.ny), c(p.z, V.nz)), x = p.x*V.L, y = p.y*V.W, z = p.z*V.D; return { x, y, z, rho:isNaN(v) ? null : Math.round(10**v), ...gridLL(x, y) }; }
@@ -7190,11 +7191,11 @@ function plainGround(ctx, Q, shade = 1){
 function showLift(f){
   const r = SCR.rect(document.getElementById('geoDepthCanvas')), n = S.electrodes.length, i = n >> 1, e = S.electrodes[i]; if(!r.height || !e) return; const a = map.project([e.lon, e.lat]), h = -f(i)[1], top = Math.min(120, r.height * .3);
   if(a.x < 0 || a.x > r.width || a.y < 0 || a.y > r.height || a.y - h > top) return; const room = r.height - top - 40, z = Math.min(0, Math.log2(room / Math.max(1, h))), mid = top + (room + Math.min(room, h)) / 2;
-  setTimeout(() => { if(!MAP_OFF) map.easeTo({ center:[e.lon, e.lat], zoom:map.getZoom() + z, offset:[0, mid - r.height / 2], duration:600 }); }, 0);
+  clearTimeout(showLift.t); showLift.t = setTimeout(() => { if(!MAP_OFF && drawGeoDepthOverlay.lift) map.easeTo({ center:[e.lon, e.lat], zoom:map.getZoom() + z, offset:[0, mid - r.height / 2], duration:600 }); }, 0);
 }
 // The electrodes and the start / end flags stand on the surface of the raised piece; the place they belong to on the map stays what it is
 function liftPins(f){
-  drawGeoDepthOverlay.lift = f; if(!f) liftPins.was = false; else if(!liftPins.was){ liftPins.was = true; showLift(f); } const at = new Map(); S.electrodes.forEach((e, i) => at.set(e.lon + ',' + e.lat, i));
+  drawGeoDepthOverlay.lift = f; if(!f){ liftPins.was = false; clearTimeout(showLift.t); } else if(!liftPins.was){ liftPins.was = true; showLift(f); } const at = new Map(); S.electrodes.forEach((e, i) => at.set(e.lon + ',' + e.lat, i));
   electrodeMarkers.forEach(m => { if(!m.setOffset) return; const o = m._base || (m._base = (q => q ? [q.x, q.y] : [0, 0])(m.getOffset?.())), l = m.getLngLat(), i = at.get(l.lng + ',' + l.lat); if(i === undefined) return; const d = f ? f(i) : [0, 0]; m.setOffset([o[0] + d[0], o[1] + d[1]]); });
 }
 // ================= GEO-LOCKED UNDERGROUND 2D/3D OVERLAY ON GOOGLE MAPS =================
