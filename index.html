@@ -745,6 +745,9 @@ const SCR = (() => {
     body.sq-on:not(.sq-more) #miniSec .mini-sec-h{display:none}
   }
   #sqMore{display:none}
+  .sq-lines{display:flex;gap:4px;flex:1 1 180px;min-width:0;align-items:center;overflow-x:auto;scrollbar-width:none} .sq-lines::-webkit-scrollbar{display:none}
+  .sq-lines button{flex:1 1 24px;min-width:24px;max-width:90px;height:28px;border-radius:8px;border:1.5px solid #334155;background:#1e293b;color:#cbd5e1;font:800 12px Cairo,system-ui,sans-serif;cursor:pointer;padding:0 4px} .sq-lines .sq-all{flex:0 0 auto;max-width:none;padding:0 12px;border-color:#fbbf24;color:#fef08a;white-space:nowrap;position:sticky;inset-inline-start:0;z-index:1}
+  .sq-lines .ok{background:#14532d;border-color:#22c55e;color:#dcfce7} .sq-lines .cur{background:linear-gradient(to left,#a16207 var(--p,0%),#1e293b var(--p,0%));border-color:#fbbf24;color:#fff} html[dir=ltr] .sq-lines .cur{background:linear-gradient(to right,#a16207 var(--p,0%),#1e293b var(--p,0%))} .sq-lines button.on{background:#fbbf24!important;border-color:#fff;color:#1c1205}
   @media(max-width:820px){body.sq-on #sqMore{display:inline-flex}}
   /* Phones: every tool row is one line that slides sideways, so the map and the section keep the screen */
   @media(max-width:700px){
@@ -1522,7 +1525,7 @@ const B3 = (() => {
     vein:F('M8 4h8l2 5H6zM3.5 12h7l2 6.5h-11zM13.5 12h7l2 6.5h-11z'), cave:F('M2 20C3 10 7 4 12 4s9 6 10 16h-5c0-5-2-8.5-5-8.5S7 15 7 20z'), wave:L('M2.5 8c2.4-2.6 4.7-2.6 7.1 0s4.7 2.6 7.1 0 3.6-2.4 4.8-1.4M2.5 13c2.4-2.6 4.7-2.6 7.1 0s4.7 2.6 7.1 0 3.6-2.4 4.8-1.4M2.5 18c2.4-2.6 4.7-2.6 7.1 0s4.7 2.6 7.1 0 3.6-2.4 4.8-1.4'), pick:L('M4 9C8 3.5 15 3 20.5 7.5M12.5 6 5 20.5'), all:F('M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z') };
   const B = [
     ['#btnTestBelow','bolt','gold'], ['.fab-btns>[data-i18n=fix]','drop','sky'], ['#btnRunBelow','play','green'], ['#btnGridMode','line','purp'], ['#btnGridMode.on','grid','purp'], ['#btnPickLineTop','pin','teal'], ['#btnPauseBelow','pause','red'], ['#btnPauseBelow.on','play','orange'], ['.fab-btns>[data-i18n=reset]','redo','slate'], ['#btnSaveAfterScan','save','green'],
-    ['#ms-size-tog','size','slate'], ['#ms-mode-tog','sect','blue'], ['#ms-mode-tog.btn-purp','cube','purp'], ['#ms-mode-tog.btn-ct','film','slate'], ['#ms-mode-tog.btn-ct3','film','purp'], ['#ms-mode-tog.btn-mr','magnet','teal'], ['#ms-mode-tog.btn-mr3','magnet','red'], ['#ms-mode-tog.btn-xr','xray','sky'], ['#ms-mode-tog.btn-xr3','xray','blue'], ['#ms-iso','gem','teal'], ['#ms-all','rows','green'], ['#ms-full','full','blue'], ['#ms-level','level','purp'], ['#ms-cal','cross','gold'], ['.ms-row>[data-i18n=calStart]','start','green'], ['.ms-row>[data-i18n=calEnd]','end','red'], ['.ms-row>[onclick="clearCalRange()"]','x','slate'], ['.ms-row>[data-i18n=fullScr]','expand','orange'], ['#btnTomoTop','cube','gold'], ['#btnRhoTable','table','sky'], ['.ms-row>.btn-smart','ai','purp'], ['#btnColorPal','pal','sky'], ['#btnColorCfg','bars','orange'],
+    ['#ms-size-tog','size','slate'], ['#ms-mode-tog','sect','blue'], ['#ms-mode-tog.btn-purp','cube','purp'], ['#ms-mode-tog.btn-ct','film','slate'], ['#ms-mode-tog.btn-ct3','film','purp'], ['#ms-mode-tog.btn-mr','magnet','teal'], ['#ms-mode-tog.btn-mr3','magnet','red'], ['#ms-mode-tog.btn-xr','xray','sky'], ['#ms-mode-tog.btn-xr3','xray','blue'], ['#ms-iso','gem','teal'], ['#ms-full','full','blue'], ['#ms-level','level','purp'], ['#ms-cal','cross','gold'], ['.ms-row>[data-i18n=fullScr]','expand','orange'], ['#btnTomoTop','cube','gold'], ['#btnRhoTable','table','sky'], ['.ms-row>.btn-smart','ai','purp'], ['#btnColorPal','pal','sky'], ['#btnColorCfg','bars','orange'],
     ['#btnMcuTop','plug','sky'], ['#btnGlobalSearch','find','blue'], ['#btnGlobalAi','ai','purp'], ['.hdr-acts>[data-i18n=set]','gear','gold'], ['#mapQuickBar>.btn-gold','grid','gold'], ['#btnSlope','hill','slate'], ['#btnSlope.on','hill','green'], ['#mapBtnToggleMap','curve','slate'], ['#mapBtnToggleMap.on','map','teal'],
     ['.sp-pill[data-sp-mode=gold]','vein','gold'], ['.sp-pill[data-sp-mode=void]','cave','orange'], ['.sp-pill[data-sp-mode=water]','wave','sky'], ['.sp-pill[data-sp-mode=mine]','pick','purp'], ['.sp-pill[data-help-key=workTypes]','all','teal'],
     ['.sp-orbs>[data-i18n=spNewGps]','radar','blue'], ['.sp-orbs>[data-i18n=files]','files','teal'], ['#spBtnMapToggle','map','slate'], ['#spBtnMapToggle.on','map','green'], ['.sp-orbs>[data-i18n=set]','gear','gold'], ['#spBtnAbout','info','sky'], ['.sp-card-top>[data-snd-btn]','sound','purp'], ['#btnLineToolsToggle','ctl','gold','b3s'], ['#drawerEdgeBtn','ctl','gold','b3s'], ['#btnTaskbarBelow','all','teal','b3s'], ['#btnArrGuide','bolt','red','b3s'],
@@ -1932,7 +1935,7 @@ const B3 = (() => {
               <div class="fv-n"><div>التيار <b id="fvI">—</b></div><div>مدة النبضة <b id="fvTon">—</b></div><div>التكرار <b id="fvStk">—</b></div><div>الأقطاب <b id="fvQuad">—</b></div></div></section>
           <section class="fv fv-r"><div class="fv-h">📊 القراءة<span>محاكاة — ليست نتائج ميدانية</span></div><canvas id="fvRead"></canvas><input type="range" id="fvReadScroll" class="fv-scroll" min="0" max="0" value="0" title="تحريك أعمدة القراءة" oninput="window._onFvReadScroll(this.value)">
               <div class="fv-n"><div>المقاومية <b id="fvRho" class="big">—</b></div><div>الجهد <b id="fvV">—</b></div><div>العمق <b id="fvZ">—</b></div><div>القراءات <b id="fvCnt">—</b></div></div></section>
-          <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span><button type="button" id="fvAll" class="fv-full-btn" onclick="gridShowAll()" style="display:none">▦ كل الخطوط</button></div><canvas id="fvPlan"></canvas></section>
+          <section class="fv fv-p"><div class="fv-h">▦ المربع<span id="fvSq"></span></div><canvas id="fvPlan"></canvas></section>
           <div id="fvRowSplit" title="اسحب الفاصل الأوسط لأعلى أو لأسفل لتغيير ارتفاع المنحنيات (نقر مزدوج = افتراضي)"></div>
           <div id="fvColSplit" title="اسحب الفاصل الرأسي يميناً أو يساراً لتغيير عرض الحقن والقراءة (نقر مزدوج = افتراضي)"></div>
         </div>
@@ -2415,13 +2418,9 @@ const B3 = (() => {
             <button id="ms-size-tog" data-opt="size" aria-haspopup="menu" onclick="cycleMiniHeight()" class="btn" title="تبديل حجم المقطع: توسيع الشكل / 50/50 / توسيع الخريطة">⚖️ 50/50</button>
             <button id="ms-mode-tog" data-opt="view" aria-haspopup="menu" onclick="setMiniMode(MODE_NEXT[S.miniMode]||'2d',true)" class="btn on" title="تبديل العرض: مقطع، مجسم، مقطعية">📊 مقطع 2D</button>
             <button onclick="S.isoOnly=!S.isoOnly;drawMiniSection();refreshTomoViews();" id="ms-iso" data-i18n="isoShort" class="btn">💎 عزل</button>
-            <button id="ms-all" onclick="gridShowAll()" class="btn" style="display:none">▦ كل الخطوط</button>
             <button id="ms-full" onclick="toggleFullBlock()" class="btn">▣ المخطط كامل</button>
             <button type="button" id="ms-level" class="btn" data-help-key="levelShape" onclick="levelShape('mini')">⟺ موازنة الشكل</button>
-            <button id="ms-cal" data-i18n="calBtn" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const tc=document.getElementById('tm-cal');if(tc)tc.classList.toggle('on',S.calOn);drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
-            <button onclick="setCalStart()" data-i18n="calStart" class="btn" style="border-color:#22c55e;color:#86efac">⊢ بداية</button>
-            <button onclick="setCalEnd()" data-i18n="calEnd" class="btn" style="border-color:#f43f5e;color:#fda4af">⊣ نهاية</button>
-            <button onclick="clearCalRange()" class="btn">✕ إلغاء</button>
+            <button id="ms-cal" data-opt="cal" aria-haspopup="menu" data-i18n="calBtn" onclick="S.calOn=!S.calOn;this.classList.toggle('on',S.calOn);const tc=document.getElementById('tm-cal');if(tc)tc.classList.toggle('on',S.calOn);drawMiniSection();refreshTomoViews();" class="btn on">✛ خطين X/Z</button>
             <button onclick="openStudio(true)" data-help-key="_toggleTomoFull(" data-i18n="fullScr" class="btn btn-gold">⤢ ملء الشاشة</button>
             <button onclick="openModal('tomo');openStudio(false)" id="btnTomoTop" data-i18n="tomo" class="btn btn-gold">🧊 2D / 3D</button>
             <button id="btnRhoTable" onclick="openModal('tbl')" class="btn btn-sky" title="جدول المقاومات وموقع كل نقطة وعمقها">📋 جدول المقاومات</button>
@@ -3595,7 +3594,7 @@ function drawFieldSide(){
   }
 }
 if(window.ResizeObserver) new ResizeObserver(() => { if(MAP_OFF) try{ drawBlackGridCanvas(); }catch(_){} }).observe(document.getElementById('mapStage'));
-function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'), btn = document.getElementById('fvAll'); if(btn){ btn.style.display = gridDone() + gridFinished() > 1 ? '' : 'none'; btn.classList.toggle('on', gridWhole()); } const t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
+function drawBlackGridCanvas(){ drawFieldSide(); if(S.grid.on){ squarePlan(document.getElementById('fvPlan')); const e = document.getElementById('fvSq'); const t = `${gridLen().toFixed(1)} × ${gridWid().toFixed(1)} م • المحفوظ ${gridDone()}/${S.grid.n}`; if(e._src !== t){ e._src = t; e.textContent = t; } } }
 // The square seen from above, drawn from its sizes only: no map is needed
 function squarePlan(cv, fill = .94, len = gridLen(), wid = gridWid()){
   const P = cv && prepCanvas(cv); if(!P) return null; const { ctx:c, W, H } = P, g = S.grid, N = S.count, padX = fill > .9 ? 36 : 50, padY = 18, padR = fill > .9 ? 66 : 50, gL = Math.max(0.1, gridLen()), gW = Math.max(0.1, gridWid()), k = Math.min((W - padX - padR) / gL, (H - 2 * padY) / gW) * fill, w = fill > .9 ? (W - padX - padR) : len * k, h = fill > .9 ? (H - 2 * padY) : wid * k, x0 = fill > .9 ? padX : (W - gL * k) / 2, y0 = fill > .9 ? padY : padY;
@@ -5300,8 +5299,9 @@ function gridShowLine(i){
   g.show = 'line'; gridRedraw(); if(kept) saveLastSession(); setStatus(kept ? `✓ الخط ${kept} محفوظ` : `مقطع الخط ${i + 1} من ${g.n}`);
 }
 // The block of all the saved lines together, and back to the line
-function gridShowAll(){
+function gridShowAll(only){ // only: a second press does not go back to the line; the lines have their own buttons beside it
   const g = S.grid; if(S.scanning){ guardNote('⚠️ أكمل الخط الحالي واحفظه أولاً'); return; }
+  if(only && gridWhole() && S.miniMode !== '2d') return;
   if(gridWhole() && S.miniMode !== '2d'){ g.show = 'line'; gridRedraw(); return; }
   if(gridFinished()){ gridCommit(); S.unsaved = true; saveLastSession(); }
   g.show = 'all'; if(S.miniMode === '3d') gridRedraw(); else { setMiniMode('3d'); gridRedraw(); }
@@ -5398,14 +5398,17 @@ function gridBar(){
   if(pk){ t = SQ_STEP[S.pickMode]; a = B('gridPickEnd()', '✕ إلغاء', 'btn-red'); }
   else if(S.scanning){ t = `▶ جاري مسح الخط ${k} من ${g.n} — ${pct}%`; a = B('pauseSurveyScan()', '⏸ إيقاف مؤقت', 'btn-red'); }
   else if(gridFinished()){ t = `✅ اكتمل الخط ${k} — راجعه ثم احفظه`; a = B('gridSaveLine()', `💾 احفظ الخط ${k}`, 'btn-gold') + B('gridRedoLine()', '↺ أعد مسحه', ''); }
-  else if(nx < 0){ t = S.unsaved ? `✅ كل الخطوط محفوظة (${g.n})` : `✓ المربع كله محفوظ في الملفات`; a = (S.unsaved ? B('gridSaveAll()', '💾 احفظ المربع كله', 'btn-gold') : '') + B("openModal('grid')", '🧊 مجسم 3D', 'btn-purp'); }
+  else if(nx < 0){ t = S.unsaved ? `✅ كل الخطوط محفوظة (${g.n})` : `✓ المربع كله محفوظ في الملفات`; a = (S.unsaved ? B('gridSaveAll()', '💾 احفظ المربع كله', 'btn-gold') : ''); }
   else if(g.lines[g.cur]){ t = `✓ الخط ${k} محفوظ`; a = B(`gridGoto(${nx})`, `انتقل إلى الخط ${nx + 1}`, 'btn-sky') + B('gridRedoLine()', '↺ أعد مسحه', ''); }
   else if(S.scanIdx > 0){ t = `⏸ الخط ${k} متوقف عند ${pct}%`; a = B('startSurveyScan()', `▶ أكمل الخط ${k}`, 'btn-green'); }
   else { t = gridDone() ? `انقل الأقطاب إلى الخط ${k} من ${g.n}` : `الخط ${k} من ${g.n} جاهز`; a = B('gridRun()', `▶ ابدأ مسح الخط ${k}`, 'btn-green'); }
-  const dots = pk ? '' : `<span style="display:flex;gap:2px;flex:1 1 100%">${Array.from({length:g.n}, (_, i) => `<i style="flex:1;height:6px;border-radius:3px;background:${g.lines[i] ? '#22c55e' : i === g.cur ? `linear-gradient(to left,#fde047 ${pct}%,#6b5a14 ${pct}%)` : '#334155'}"></i>`).join('')}</span>`;
-  const h = `<b style="font-size:13px;color:#fef08a;flex:1 1 150px">${t}</b>${a}${pk ? '' : B("openModal('grid')", '▦', 'btn-purp') + `<button id="sqMore" onclick="document.body.classList.toggle('sq-more');setTimeout(()=>{map.resize();drawGeoDepthOverlay();drawMiniSection()},80)" class="btn">☰</button>`}${dots}`; if(el._h !== h){ el._h = h; el.innerHTML = h; }
+  const two = gridDone() + gridFinished() > 1, dots = pk ? '' : `<span class="sq-lines" role="group">${two ? `<button type="button" class="sq-all" data-help-key="gridShowAll(" onclick="gridShowAll(true)">▦ كل الخطوط</button>` : ''}${Array.from({length:g.n}, (_, i) => `<button type="button" data-line="${i}" data-help-key="gridPickLine(" class="${g.lines[i] ? 'ok' : i === g.cur ? 'cur' : ''}" ${!g.lines[i] && i === g.cur ? `style="--p:${pct}%"` : ''} onclick="gridShowLine(${i})">${i + 1}</button>`).join('')}</span>`; // the lines of the square and all of them as one block, in one place for every screen (owner, 2027-01-02, 12:38)
+  const h = `<b style="font-size:13px;color:#fef08a;flex:0 1 auto">${t}</b>${dots}${a}${pk ? '' : B("openModal('grid')", '▦', 'btn-purp') + `<button id="sqMore" onclick="document.body.classList.toggle('sq-more');setTimeout(()=>{map.resize();drawGeoDepthOverlay();drawMiniSection()},80)" class="btn">☰</button>`}`; if(el._h !== h){ el._h = h; el.innerHTML = h; }
   const m = document.getElementById('gridStep'); if(m && m._h !== h){ m._h = h; m.innerHTML = h; const q = m.querySelector('#sqMore'); if(q) q.remove(); }
+  gridLines();
 }
+// Which of them is on the screen now
+function gridLines(){ const g = S.grid; if(!g.on) return; const w = gridWhole(); document.querySelectorAll('.sq-all').forEach(e => e.classList.toggle('on', w)); document.querySelectorAll('.sq-lines [data-line]').forEach(e => e.classList.toggle('on', !w && +e.dataset.line === g.cur)); }
 
 // ---- Point picking: X along the line, Y across the lines, Z depth ----
 function gridPtInfo(p){ const V = gridVolume(); if(!V || !p) return null; const c = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n))), v = V.at(c(p.x, V.nx), c(p.y, V.ny), c(p.z, V.nz)), x = p.x*V.L, y = p.y*V.W, z = p.z*V.D; return { x, y, z, rho:isNaN(v) ? null : Math.round(10**v), ...gridLL(x, y) }; }
@@ -7449,7 +7452,7 @@ function drawMiniSection(){
   if(S.groundOn) window.GROUND?.touch();
   syncCubePanelFit();
   const ib = document.getElementById('ms-iso'); if(ib) ib.classList.toggle('on', S.isoOnly); if(!S.isoOnly) isoNote.key = '';
-  { const a = document.getElementById('ms-all'); if(a){ a.style.display = S.grid.on && gridDone() + gridFinished() > 1 ? '' : 'none'; a.classList.toggle('on', gridWhole()); } }
+  gridLines();
   { const f = document.getElementById('ms-full'); if(f){ f.classList.toggle('on', !!S.fullBlock); f.style.display = ''; } }
   const cb = document.getElementById('ms-cal'); if(cb) cb.classList.toggle('on', S.calOn);
   updateCalReadout();
@@ -8781,8 +8784,9 @@ const OPT = (() => {
     pal:() => Object.entries(COLOR_PALS).map(([k, P]) => ({ raw:P.name, pre:sw(P), on:S.colorPal === k, go:() => { ctColours(); COLOR_UI.setPal(k); } })),
     count:() => [5, 8, 12, 16, 24, 32, 48, 64, 96, 128].map(n => ({ raw:String(n), on:S.colorCfg.count === n, go:() => { ctColours(); COLOR_UI.setCfg({ count:n }); window._syncSidePanels?.(); const e = document.getElementById('tmColBtn'); if(e) e.textContent = `🎨 ${L10N.txt('الألوان')} (${n})`; } })),
     screen:() => Object.entries(SCREENS).filter(([k]) => k !== 'map' || !MAP_WEBGL_UNAVAILABLE).map(([k, t]) => ({ t, on:screenNow() === k, go:() => setScreen(k) })),
+    cal:() => [['✛ خطين X/Z', S.calOn, () => document.getElementById('ms-cal').click()], ['⊢ بداية', S.calX1 != null, setCalStart], ['⊣ نهاية', S.calX2 != null, setCalEnd], ['✕ إلغاء', false, clearCalRange]].map(([t, on, go]) => ({ t, on, go })),
     grid:() => [['خط', false], ['مربعات', true]].map(([t, v]) => ({ t, on:!!S.grid.on === v, go:() => { if(!!S.grid.on !== v || v) v ? openModal('grid') : gridApply('on', false); } }))
-  }, HELP_OF = { ctsys:'ctSys', view:'setMiniMode(', studio:'setTomoMode(', size:'cycleMiniHeight(', pal:'cycleColorPalette(', count:"openSettings('colors')", grid:'_toggleLineGridBtn(', screen:'nextScreen(' };
+  }, HELP_OF = { cal:'setCalStart(', ctsys:'ctSys', view:'setMiniMode(', studio:'setTomoMode(', size:'cycleMiniHeight(', pal:'cycleColorPalette(', count:"openSettings('colors')", grid:'_toggleLineGridBtn(', screen:'nextScreen(' };
   let el = null, from = null; const close = back => { if(!el) return; el.remove(); el = null; from?.removeAttribute('aria-expanded'); if(back) from?.focus(); from = null; };
   function open(b){
     const same = from === b; close(); if(same) return; const I = L[b.dataset.opt](); from = b; b.setAttribute('aria-expanded', 'true'); el = document.createElement('div'); el.id = 'optMenu'; el.setAttribute('role', 'menu');
@@ -61897,7 +61901,7 @@ const HOLD = (() => {
       const c = getComputedStyle(e), b3 = e.classList.contains('b3'), size = t => ctx.measureText((b3 ? t.replace(/^[^\p{L}\p{N}]+/u, '') : t).trim()).width; ctx.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
       const inline = c.display === 'inline'; if(inline) e.style.display = 'inline-block';
       put(e, 'flex', '0 0 auto'); const own = e.offsetWidth, more = Math.max(0, ...words[id]().map(t => size(L10N.txt(t)))) - size(e.textContent); put(e, 'flex');
-      const w = Math.ceil(own + Math.max(0, more) + 1) + 'px'; if(bar) put(e, 'justify-self'); else put(e, 'width', w); put(e, 'min-width', w);
+      const w = Math.ceil(own + Math.max(0, more) + 4) + 'px'; if(bar) put(e, 'justify-self'); else put(e, 'width', w); put(e, 'min-width', w);
     }
   }
   let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(() => { try{ fit(); }catch(_){} }, 60); };
