@@ -18,5 +18,7 @@ with sync_playwright() as pw:
         r = p.evaluate("js => { eval(js); window.B = 0; const f = ball3D; ball3D = (...a) => { B++; return f(...a); }; const Sc = GROUND.scene(1000, 600, '3d'), c = document.createElement('canvas'); c.width = 1000; c.height = 600; GROUND.draw(false); ball3D = f; return B; }", js); ok('electrodes are seen: ' + name, r >= 16, r)
     for a, w in ((.3, 0), (2.9, 1)):
         ok(f'balanced from {a}: the same side stays in front', p.evaluate("([a, w]) => { S.miniMode = '3d'; S.rotY = a; S.rotX = .5; levelShape('mini'); return Math.abs(S.rotY - (w ? Math.PI : 0)) < .01; }", [a, w]))
+    w = p.evaluate("() => { S.grid.on = true; gridShowLine(0); const a = GROUND.scene(1000, 600, '3d'), one = a.B[1] * (a.k.hi[1] - a.k.lo[1]), w1 = blockWidthM(); gridShowAll(); const b = GROUND.scene(1000, 600, '3d'); return [one, b.B[1] * (b.k.hi[1] - b.k.lo[1]), b.k.lo[1], b.k.hi[1], w1, gridGapM(), a.B[1]]; }")
+    ok('realistic ground: three lines, three times the width, nothing cut away', abs(w[1] / w[6] - 3) < .05 and w[2] == 0 and w[3] == 1 and abs(w[4] - w[5]) < .01, w)
     ok('no page errors', not errs, errs[:2]); b.close()
 print('failed:', bad or 'none'); raise SystemExit(bool(bad))
