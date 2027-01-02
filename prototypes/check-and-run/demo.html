@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نموذج check-and-run — فحص الأقطاب ثم بدء المسح بضغطة واحدة</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b1019; color: #eef3fb; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .card { width: min(740px, 95vw); background: #131c2c; border: 1px solid #2b3c5a; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { background: #1d2c47; color: #f8fafc; border: 1px solid #4c648f; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+  button.go { background: #16a34a; border-color: #86efac; }
+  button.stop { background: #dc2626; border-color: #fca5a5; }
+  button.warn { background: #f59e0b; color: #090d16; border-color: #fde047; }
+  .badge { font-family: ui-monospace, monospace; direction: ltr; padding: 6px 10px; border-radius: 8px; background: #09101a; border: 1px solid #38bdf8; color: #7dd3fc; font-weight: 800; }
+  .log { font-family: ui-monospace, monospace; direction: ltr; font-size: 0.84rem; background: #070b12; border: 1px solid #23314a; border-radius: 8px; padding: 10px; min-height: 90px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1 style="margin:0;font-size:1.15rem">نموذج مستقل: تسلسل «فحص الأقطاب ثم بدء المسح» بضغطة واحدة</h1>
+    <div class="row">
+      <label><input type="checkbox" id="chkPoor"> وجود قطب ضعيف (&gt; 10 kΩ)</label>
+      <label><input type="checkbox" id="chkFault"> قفل عطل نشط (FAULT_LATCHED)</label>
+      <label><input type="checkbox" id="chkNoDev"> وضع التشغيل الكامل بدون جهاز</label>
+    </div>
+    <div class="row">
+      <button type="button" class="go" id="btnStart">▶ فحص الأقطاب ثم بدء المسح</button>
+      <button type="button" class="warn" id="btnCont" hidden>متابعة رغم القطب الضعيف</button>
+      <button type="button" id="btnRecheck" hidden>إعادة فحص الأقطاب</button>
+      <button type="button" class="stop" id="btnStop">⏹ إيقاف فوري</button>
+      <span class="badge" id="stateBadge">IDLE</span>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+<script src="./check-and-run.js"></script>
+<script>
+(function () {
+  const badge = document.getElementById('stateBadge');
+  const log = document.getElementById('log');
+  const btnCont = document.getElementById('btnCont');
+  const btnRecheck = document.getElementById('btnRecheck');
+  const chkPoor = document.getElementById('chkPoor');
+  const chkFault = document.getElementById('chkFault');
+  const chkNoDev = document.getElementById('chkNoDev');
+
+  const sleep = (ms, signal) => new Promise((resolve, reject) => {
+    const id = setTimeout(resolve, ms);
+    if (signal) signal.addEventListener('abort', () => { clearTimeout(id); reject(new Error('aborted')); }, { once: true });
+  });
+
+  const fsm = window.ERTCheckAndRun.createCheckAndRunFSM({
+    poorThresholdKOhm: 10,
+    isFaultLatched: () => chkFault.checked,
+    isDeviceRequired: () => chkNoDev.checked,
+    isDeviceConnected: () => !chkNoDev.checked,
+    runContactCheck: async (signal) => {
+      await sleep(700, signal);
+      return {
+        stakes: chkPoor.checked
+          ? [{ id: 1, kOhm: 2.3 }, { id: 4, kOhm: 26.5 }, { id: 8, kOhm: 3.1 }]
+          : [{ id: 1, kOhm: 2.3 }, { id: 4, kOhm: 4.1 }, { id: 8, kOhm: 3.1 }]
+      };
+    },
+    startSurveyScan: async (signal) => { await sleep(900, signal); },
+    onStateChange: (snap) => {
+      badge.textContent = snap.state;
+      btnCont.hidden = snap.state !== 'ASK_POOR_STAKES';
+      btnRecheck.hidden = snap.state !== 'ASK_POOR_STAKES';
+      log.textContent += `[${snap.state}] ${snap.reason}${snap.poorStakes.length ? ' -> ' + JSON.stringify(snap.poorStakes) : ''}\n`;
+    }
+  });
+
+  document.getElementById('btnStart').addEventListener('click', () => { log.textContent = ''; fsm.start(); });
+  btnCont.addEventListener('click', () => fsm.confirmContinueWithPoorStakes());
+  btnRecheck.addEventListener('click', () => fsm.recheck());
+  document.getElementById('btnStop').addEventListener('click', () => fsm.abort());
+})();
+</script>
+</body>
+</html>
